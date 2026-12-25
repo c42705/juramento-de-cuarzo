@@ -5,3 +5,4 @@ prueba/
 # capturas de pruebas y borradores descartados
 .pruebas/
 cine/borradores/
+__pycache__/
