@@ -10,6 +10,7 @@ import type { AccessoryId, StatusType, ZoneId } from '../types';
  *   W  reja que se abre al vencer a los guardianes marcados con guarda
  *   t  cristal alterno: cambia que barreras estan alzadas; A alzadas al entrar, B bajadas
  *   ^  trampa que brota a ratos            1-9  enemigos
+ *   s  mueble del lugar, estorba: sarcofago en la cripta, banco en la capilla, atril en el claustro
  * Tras tocar un plano: node tools/pruebas/mazmorras.mjs comprueba que se puede terminar y que nadie queda encerrado.
  */
 export const LADO = 22;
@@ -32,21 +33,21 @@ export const PLANOS: Partial<Record<ZoneId, Plano>> = {
     mapa: [
       '######################',
       '######################',
-      '########......########',
+      '########s....s########',
       '########p.k..p##bc.b##',
       '########.1..2.##....##',
       '########......##.bb.##',
       '##########xx######x###',
-      '##....##......##....##',
-      '##p..p##.p..p.##b...##',
+      '##s..s##......##....##',
+      '##p..p##.p..p.##b.s.##',
       '##....##..^^..##....##',
       '##.c..DD.^..^........#',
       '##....DD.^..^........#',
       '##.3.3##..^^..##....##',
-      '##p..p##.p..p.##.b..##',
+      '##p..p##.p..p.##.bs.##',
       '##....##......##....##',
       '##########..##########',
-      '##bb..##......########',
+      '##bb..##s....s########',
       '##.c..WW.4..5.########',
       '##....WW......########',
       '##b..b##b.^^.b########',
@@ -73,9 +74,9 @@ export const PLANOS: Partial<Record<ZoneId, Plano>> = {
       '######.p..b..p..######',
       '##...#..........#...##',
       '##.i.#....11....#.i.##',
-      '##...#..........#...##',
+      '##...#.ss....ss.#...##',
       '##...^...p..p...x...##',
-      '##.b.^..........x.b.##',
+      '##.b.^.ss....ss.x.b.##',
       '##...#..........#.2.##',
       '##..##..........##..##',
       '##xx######SS##########',
@@ -101,7 +102,7 @@ export const PLANOS: Partial<Record<ZoneId, Plano>> = {
       '####.p....A......p####',
       '####b.....A....b..####',
       '####...########...####',
-      '####...#......#...####',
+      '####...#s....s#...####',
       '####.t.#.1..1.#...####',
       '####...#......#.2.#..#',
       '####...#.p..p.#...#..#',
@@ -110,7 +111,7 @@ export const PLANOS: Partial<Record<ZoneId, Plano>> = {
       '####...#.p..p.#...#33#',
       '####...#......#...#..#',
       '####...#......#.t.####',
-      '####...#......#...#b.#',
+      '####...#s....s#...#b.#',
       '####BBB########^^^#.c#',
       '####.......^......x..#',
       '####.p..2..^....bp#..#',

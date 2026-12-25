@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { bordillo, Laminas } from './interiores';
 import { FORMA, daForma } from '../../systems/formas';
 import { warningTexture } from '../scenery';
 import { makeTiledTex, createLanternPillar, stoneTop, createCrystalSpire, createPortalBeacon, type Obra } from './comun';
@@ -15,10 +16,9 @@ export function altoSello(o: Obra): void {
   o.sunIntensity = 2.1;
 
   deco.ground({
-    base: 'losa', mid: 'tierra', path: 'adoquin', scale: [0.2, 0.26, 0.24], tint: 0xe8d0d4, rough: 0.84,
+    base: 'losa', mid: 'tierra', path: 'adoquin', scale: [0.2, 0.26, 0.24], paneles: 2, tint: 0xe8d0d4, rough: 0.84,
     paint: (m) => {
       m.disc(0, -4.5, 10.8, 0.8);
-      m.road([[0, 6], [0, 26]], 4.6, 0.8);
       for (const [x, z, r] of [[-14, 8, 3], [14, 7, 3], [-15, -12, 3], [15, -13, 3]]) m.dirt(x, z, r, 0.8);
     },
   });
@@ -57,6 +57,33 @@ export function altoSello(o: Obra): void {
   motherCrystal.position.set(0, 2.35, -7.8);
   group.add(motherCrystal);
   animatedObjects.push({ mesh: motherCrystal, baseY: 2.35, phase: 0.5, spin: 0.65 });
+
+  // borde labrado del estrado, aro interior, escalones de subida y alfombra en la antesala; el ruedo queda liso para que el Rey se lea bien
+  const lam = new Laminas(deco, group);
+  bordillo(deco, 0, -4.5, 10.85, 0.34, 0.62);
+  bordillo(deco, 0, -4.5, 8.35, 0.25, 0.3);
+  for (const [w, h, z] of [[6.2, 0.1, 7.35], [5.4, 0.2, 6.9]]) for (let i = -2; i <= 2; i++) deco.bloque('cantera', w / 5 - 0.04, h + (i % 2) * 0.012, 0.56, (i * w) / 5, h / 2, z);
+  lam.alfombra('alfombra', 0, 18.2, 0, 7.8);
+  // muro del fondo con vidrieras y pendones de la corona
+  const ZF = -17.6, AF = 4.4;
+  deco.bloque('muro', 30, AF, 1.6, 0, AF / 2, ZF);
+  deco.bloque('cantera', 30, 0.36, 0.3, 0, 0.18, ZF + 0.9);
+  deco.bloque('cantera', 30, 0.14, 0.2, 0, 1.72, ZF + 0.86);
+  deco.bloque('cantera', 30, 0.26, 2, 0, AF + 0.1, ZF);
+  for (let i = -3; i <= 3; i++) {
+    const x = i * 4.4;
+    deco.bloque('cantera', 0.95, 0.5, 0.7, x, 0.25, ZF + 1.05);
+    deco.cilindro('cantera', 0.36, 0.31, AF - 0.9, x, 0.5, ZF + 1.05, 12);
+    deco.cilindro('cantera', 0.32, 0.5, 0.3, x, AF - 0.4, ZF + 1.05, 12);
+    deco.bloque('cantera', 1, 0.2, 0.8, x, AF, ZF + 1.05);
+    if (i === 3) break;
+    for (const [n, dx, y] of [['pendon_rojo', -1.2, 2], ['vidriera', 0, 2.1], ['pendon_rojo', 1.2, 2]] as const) lam.pared(n, x + 2.2 + dx * 1.02, y, ZF + 0.83);
+    lam.pared('nicho', x + 2.2, 0.42, ZF + 0.83);
+  }
+  for (let x = -14; x <= 14; x += 2) colliders.push({ x, z: ZF, r: 1.5 });
+  for (const [n, x, z] of [['velas', -1.7, -7.1], ['velas', 1.7, -7.1], ['velas', -2.1, -7.9], ['velas', 2.1, -7.9]] as const) lam.pie(n, x, z, 0.23);
+  for (const [n, x, z] of [['cascote', -13.6, -14.8], ['libros', 9.2, 15.4], ['urna', -9.6, 13], ['velas', 7.4, 13], ['cascote', 14.2, 9.6], ['cascote', -14.6, 3.6]] as const) lam.pie(n, x, z);
+  lam.cierra();
 
   // Glowing icy-blue quartz vein materials for Alto Sello final boss atmosphere
   const quartzVeinMat = new THREE.MeshStandardMaterial({

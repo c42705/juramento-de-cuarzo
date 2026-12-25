@@ -10,7 +10,7 @@ const DIR = 'assets/world/';
 const COLOR_MAPS = ['adoquin', 'tierra', 'hierba', 'losa', 'hojarasca', 'teja', 'muro', 'madera', 'yeso', 'roca', 'piedra', 'barril', 'caja', 'farol', 'helecho', 'pino', 'hoja', 'mata'] as const;
 const NORMAL_MAPS = ['adoquin', 'tierra', 'hierba', 'losa', 'hojarasca', 'teja', 'muro', 'madera', 'roca', 'piedra', 'barril', 'caja', 'farol'] as const;
 export type GroundMap = 'adoquin' | 'tierra' | 'hierba' | 'losa' | 'hojarasca' | 'sima';
-type SolidMat = 'muro' | 'yeso' | 'madera' | 'teja' | 'hierro' | 'luz' | 'puerta';
+type SolidMat = 'muro' | 'cantera' | 'yeso' | 'madera' | 'teja' | 'hierro' | 'luz' | 'puerta';
 
 interface ModelEntry { v: number; i: number; o: number; t: [number, number, number]; u32: boolean }
 
@@ -152,6 +152,8 @@ export interface GroundSpec {
   /** repeticiones por metro de cada capa */
   scale: [number, number, number];
   size?: number;
+  /** lado en metros de los pannos de losas: cada uno gira y desplaza la textura para que no se repita */
+  paneles?: number;
   tint?: number;
   glow?: number;
   rough?: number;
@@ -254,6 +256,12 @@ export class Scenery {
       if (s.nor[n]) { s.nor[n].flipY = false; s.nor[n].needsUpdate = true; }
     }
     if (pp?.sprites) await Promise.all(Object.keys(pp.sprites).map(async (n) => (s.map[n] = await tex(n, true))));
+    for (const n of ['interior', 'interior_luz']) {
+      const t = (s.map[n] = await L.loadAsync(`${DIR}${n}.png`));
+      t.magFilter = THREE.NearestFilter;
+      t.anisotropy = aniso;
+      t.colorSpace = THREE.SRGBColorSpace;
+    }
     if (pp) { sima = await tex('sima', true); bark = await tex('corteza', true); }
     s.map.sima = sima.clone();
     s.map.sima.wrapS = s.map.sima.wrapT = THREE.RepeatWrapping;
@@ -286,6 +294,8 @@ export class Scenery {
     this.mats.helecho = this.foliage('helecho', 0.02, 0, THREE.DoubleSide, false);
     this.mats.muro = std('muro');
     this.mats.yeso = std('yeso', { roughness: 0.95 });
+    this.mats.cantera = std('yeso', { roughness: 0.88, color: 0x98a8c0 }); // piedra labrada: zocalos, columnas y cornisas
+    this.mats.interior = this.interiorMat();
     this.mats.madera = std('madera');
     this.mats.teja = std('teja', { roughness: 0.85 });
     this.mats.hierro = new THREE.MeshStandardMaterial({ color: 0x2c2a2c, roughness: 0.55, metalness: 0.4 });
@@ -335,6 +345,18 @@ export class Scenery {
       return g;
     };
     this.geos.troncoArbol = mergeGeometries([trunk(3.6, 0.32, 0.14), limb(1, 0.2, -0.85), limb(-1, 0.1, -0.9), limb(0.1, 1, -0.7)])!;
+  }
+
+  /** Laminas de interior: lo pintado en interior_luz brilla con el color del vertice y titila */
+  private interiorMat(): THREE.MeshStandardMaterial {
+    const m = new THREE.MeshStandardMaterial({ map: this.map.interior, emissiveMap: this.map.interior_luz, emissive: 0xffffff, emissiveIntensity: 1.5, alphaTest: 0.5, roughness: 0.92, vertexColors: true, side: THREE.DoubleSide });
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uTime = sceneryUniforms.uTime;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; varying float vTit;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTit = 0.86 + 0.1 * sin(uTime * 7.0 + position.x * 2.3 + position.z) + 0.06 * sin(uTime * 17.0 + position.x * 5.1);');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vTit;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor.rgb * vTit;');
+    };
+    m.customProgramCacheKey = () => 'interior';
+    return m;
   }
 
   /** Lamina recortada con viento; la normal viene de la forma del arbol, no de la lamina */
@@ -541,7 +563,7 @@ export class Deco {
     const p = q.attributes.position;
     const n = q.attributes.normal;
     const uv = new Float32Array(p.count * 2);
-    const off = this.rnd() * 5, piel = this.s.piel, lado = piel?.tam[mat === 'puerta' ? 'madera' : mat];
+    const off = this.rnd() * 5, piel = this.s.piel, lado = piel?.tam[mat === 'puerta' ? 'madera' : mat === 'cantera' ? 'yeso' : mat];
     if (piel && lado) uvScale = 1 / (lado * piel.px);
     for (let i = 0; i < p.count; i++) {
       const ax = Math.abs(n.getX(i));
@@ -572,6 +594,13 @@ export class Deco {
   /** Bloque suelto con la textura del decorado, centrado en (x, y, z) */
   bloque(mat: SolidMat, w: number, h: number, d: number, x: number, y: number, z: number, rz = 0, ry = 0): void {
     this.box(mat, new THREE.Matrix4(), w, h, d, x, y, z, rz, ry);
+  }
+  /** Fuste o tambor vertical con la base en y */
+  cilindro(mat: SolidMat, abajo: number, arriba: number, h: number, x: number, y: number, z: number, lados = 10): void {
+    this.solid(mat, new THREE.CylinderGeometry(arriba, abajo, h, lados), new THREE.Matrix4().makeTranslation(x, y + h / 2, z));
+  }
+  get laminas(): THREE.Material {
+    return this.s.mats.interior;
   }
   sombra(x: number, z: number, r: number): void {
     this.stand(x, z, r);
@@ -752,7 +781,7 @@ export class Deco {
     tm.flipY = false;
     const mat = new THREE.MeshStandardMaterial({ color: sp.tint ?? 0xffffff, roughness: sp.rough ?? 0.93, metalness: 0 });
     const piel = this.s.piel;
-    const blank = this.s.nor.tierra ?? planaNormal();
+    const blank = this.s.nor.tierra ?? planaNormal(), P = (sp.paneles ?? 2).toFixed(2);
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, {
         uMask: { value: tm }, uNoise: { value: this.s.noise }, uSize: { value: size }, uScale: { value: new THREE.Vector3(...(piel ? [sp.base, sp.mid, sp.path].map((n) => 1 / (piel.tam[n] * piel.px)) : sp.scale)) }, uGlow: { value: sp.glow ?? 0 }, uWet: sceneryUniforms.uWet,
@@ -771,7 +800,13 @@ export class Deco {
           vec3 mk = texture2D(uMask, mu).rgb; float ao = texture2D(uMask, vW / uSize + 0.5).b;
           vec3 cA = texture2D(tA, vW * uScale.x).rgb;
           cA = mix(cA, texture2D(tA, vec2(-vW.y, vW.x) * uScale.x * ${piel ? '1.0' : '0.73'} + ${piel ? '0.5' : '0.37'}).rgb, ${piel ? 'step(0.5, ' : 'smoothstep(0.35, 0.65, '}q3.z * 0.6 + q1.z * 0.4) * ${sp.base === 'hierba' ? '1.0' : '0.0'});
+          ${sp.paneles ? `vec2 pc = floor(vW / ${P}), pf = vW - pc * ${P}; float ph = fract(sin(dot(pc, vec2(12.9898, 78.233))) * 43758.5453), pg = fract(ph * 57.31), pk = fract(ph * 91.7);
+          vec2 pu = (ph < 0.5 ? vW : vec2(-vW.y, vW.x)) * uScale.x + floor(vec2(pg, pk) * 16.0) / 16.0, gx = dFdx(${piel ? 'vWr' : 'vW'}) * uScale.x, gy = dFdy(${piel ? 'vWr' : 'vW'}) * uScale.x;
+          cA = textureGrad(tA, pu, gx, gy).rgb;` : ''}
           vec3 cB = texture2D(tB, vW * uScale.y).rgb, cC = texture2D(tC, vW * uScale.z).rgb;
+          ${sp.paneles ? `// pannos: tono propio, alguno gastado, junta oscura y canto iluminado al norte y al oeste
+          cA *= 0.88 + 0.24 * pk + (mod(pc.x + pc.y, 2.0) - 0.5) * 0.07; if (pg > 0.84) cA = mix(cA, cB, ${piel ? 'step(0.56, n2)' : 'smoothstep(0.48, 0.62, n2)'});
+          vec2 pe = min(pf, ${P} - pf); float pj = min(pe.x, pe.y); cA *= pj < 0.036 ? 0.42 : min(pf.x, pf.y) < 0.075 ? 1.22 : 1.0;` : ''}
           float hC = dot(cC, vec3(0.6)), hA = dot(cA, vec3(1.0));
           gD = smoothstep(0.36, 0.62, mk.g + (n2 - 0.5) * 0.35 - (hA - 0.25) * 0.5);
           gC = smoothstep(0.40, 0.56, mk.r + (clamp(hC * 2.4, 0.0, 1.0) - 0.5) * 0.42);
@@ -790,7 +825,7 @@ export class Deco {
           tn.xy *= 1.0 - 0.9 * gPud; normal = normalize((viewMatrix * vec4(normalize(vec3(tn.x, tn.z, -tn.y)), 0.0)).xyz);`)
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += gGlow;');
     };
-    mat.customProgramCacheKey = () => `suelo_${sp.base === 'hierba'}_${piel?.id ?? ''}`;
+    mat.customProgramCacheKey = () => `suelo_${sp.base === 'hierba'}_${piel?.id ?? ''}_${sp.paneles ?? 0}`;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
     m.rotation.x = -Math.PI / 2;
     m.receiveShadow = true;

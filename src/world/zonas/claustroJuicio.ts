@@ -13,11 +13,10 @@ export function claustroJuicio(o: Obra): void {
   o.sunIntensity = 2.05;
 
   deco.ground({
-    base: 'losa', mid: 'tierra', path: 'adoquin', scale: [0.2, 0.26, 0.24], tint: 0xf4ecff, rough: 0.82,
+    base: 'losa', mid: 'tierra', path: 'adoquin', scale: [0.2, 0.26, 0.24], paneles: 2, tint: 0xf4ecff, rough: 0.82,
     paint: (m) => {
-      m.road([[-20, 0], [-12, 0]], 2.8, 0.9);
-      m.road([[-12, -16], [12, -16], [12, 15], [-12, 15], [-12, -16]], 2.8, 0.9);
-      m.disc(0, 0, 3.6, 1.2);
+      for (const [x, z, r] of [[-15, -9, 2.4], [14, 6, 2.6], [-6, 16, 2], [6, -17, 2]]) m.dirt(x, z, r, 0.8);
+      m.disc(0, 1, 5.4, 0.6);
     },
   });
   levantaPlano(o, [-16.5, 0]);

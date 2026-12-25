@@ -1,6 +1,7 @@
 // Prueba el juego en Chrome sin ventana. Salida en .pruebas/ (se puede borrar)
-//   node --experimental-websocket tools/pruebas/juego.mjs zonas [zona:x:z,...]   capturas y fps (HORA=1 delante: a esa hora)
+//   node --experimental-websocket tools/pruebas/juego.mjs zonas [zona:x:z,...]   capturas y fps (HORA=1 delante: a esa hora; ESTILO=hoy|a|b|c: con ese decorado)
 //   node --experimental-websocket tools/pruebas/juego.mjs jefes [zona,...]       cada custodio x fase x ataque, en anticipacion y golpe
+//   node --experimental-websocket tools/pruebas/juego.mjs quema                la quemadura cierra una fase de jefe sin romper el juego
 //   node --experimental-websocket tools/pruebas/juego.mjs ritmo [zona,...]       ataques y danio por jefe y fase
 //   node --experimental-websocket tools/pruebas/juego.mjs comunes [clase,...]   cada enemigo corriente x ataque: pega, se esquiva, se para; muerte y ceniza
 //   node --experimental-websocket tools/pruebas/juego.mjs grupo                fluidez con 0 y con 6 enemigos corrientes peleando a la vez
@@ -25,6 +26,7 @@ try {
   for (let i = 0; i < 60; i++) { await w(250); if (await ev(`!!window.game&&[...document.querySelectorAll('button')].some(b=>b.offsetParent&&/nuev|comenz|empez|inici|jugar/i.test(b.innerText))`)) break; }
   await ev(`[...document.querySelectorAll('button')].filter(b=>b.offsetParent).find(b=>/nuev|comenz|empez|inici|jugar/i.test(b.innerText))?.click()`); await w(3000); await tecla('Enter', 'Enter', 13); await w(400);
   console.log('estado', await ev('game.state.screen'));
+  if (process.env.ESTILO) { await ev(`game.interno.cambiaEstilo('${process.env.ESTILO}')`); await w(1500); }
   if (modo == 'zonas') for (const q of (arg || 'vado_ceniza:-9:-3,prados_ceniza:0:6,sendero_molino:-4:2,vega_cuarzo:0:8,sima_cuarzo:6:4,alto_sello:0:4,cripta_ceniza:4:3,capilla_escarcha:0:4,claustro_juicio:0:4').split(',')) {
     const [z, x, zz] = q.split(':'); await ev('game.restoreHealth()'); await ev(`game.teleport('${z}',${x},${zz})`); if (process.env.HORA) await ev(`game.setWorldTime(${process.env.HORA})`); await w(900); fs.writeFileSync(`${O}/${z}.png`, Buffer.from((await c('Page.captureScreenshot')).result.data, 'base64')); console.log(z, await fps());
   } else if (modo == 'mazmorras') { // un robot recorre cada mazmorra entera con las reglas reales: golpea bloques, junta llaves, abre todo y vuelve a la salida
@@ -61,6 +63,8 @@ try {
         await ev('game.restoreHealth()'); await ev(`game.debugBoss(${f},'${a}')`); await ev(`game.sim(${t1})`); await foto(`${z}_${f}_${k++}`); if (t2) { await ev(`game.sim(${t2})`); await foto(`${z}_${f}_${k++}`); } await ev('game.sim(.5)');
       }
     }
+  } else if (modo == 'quema') { // la quemadura acaba una fase con otro estado encima
+    for (const [z, x, zz] of [['vega_cuarzo', -2, 0], ['sima_cuarzo', -7, 1.5], ['alto_sello', -2.4, .6]]) { await ev(`game.teleport('${z}',${x},${zz})`); console.log(z, await ev(`(()=>{try{game.debugBoss(1);const g=game.interno,b=g.getActiveBoss();b.hp=1;b.statuses=[{type:'chill',remaining:5},{type:'burn',remaining:5,tickTimer:.01},{type:'marked',remaining:5}];game.sim(.3);return 'bien: fase '+b.phase+' '+(b.phaseTransitionState||'')+' estados '+b.statuses.length}catch(e){return 'FALLO '+e.message}})()`)); }
   } else if (modo == 'ritmo') {
     // 20 s por jefe y fase con Sela quieta: ataques elegidos, danio recibido y hueco medio entre avisos
     for (const z of (arg || 'vega_cuarzo,sima_cuarzo,alto_sello').split(',')) for (const f of [1, 2, 3]) {

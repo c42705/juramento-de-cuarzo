@@ -107,8 +107,8 @@ export function makeTiledTex(tex: THREE.Texture, rx: number, ry: number, srgb = 
   return c;
 }
 
-export function createLanternPillar(x: number, z: number, deco: Deco, glowColor = 0xffb24c): THREE.Group {
-  deco.pillar(x, z);
+export function createLanternPillar(x: number, z: number, deco: Deco, glowColor = 0xffb24c, pilar = true): THREE.Group {
+  if (pilar) deco.pillar(x, z);
   const g = new THREE.Group();
   const lamp = new THREE.Mesh(
     new THREE.CylinderGeometry(0.2, 0.15, 0.42, 6),

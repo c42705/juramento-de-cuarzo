@@ -77,9 +77,9 @@ Sistema en `src/world/scenery.ts`; recursos en `assets/world/`, generados con `t
 - [x] Cristales, pilares, altares y portales; contraluz en personajes; suelo mojado con lluvia
 - [x] Estilo del mundo en pixel art: los cuatro se eligen en Ajustes; muestra en `prueba/estilos.html` (`tools/mundo/pieles.py`, `node tools/estilos.mjs`). El motor ya admite `Scenery.load(..., 'b')`
 - [x] Mazmorras con trazados interesantes: obstáculos, puertas y bloques destruibles (25-12-2026, ver más abajo)
-- [ ] Interiores (Cripta, Capilla, Claustro, Alto Sello): les faltan paredes, columnas y objetos propios
-- [ ] Bordillos y escalones como en `referencias/plaza.png`
-- [ ] Repetición visible en las losas grandes
+- [x] Interiores (Cripta, Capilla, Claustro, Alto Sello): les faltaban paredes, columnas y objetos propios
+- [x] Bordillos y escalones como en `referencias/plaza.png`
+- [x] Repetición visible en las losas grandes (en interiores: paños de 2 m; al aire libre sigue igual)
 
 ## 6. Mapa y biomas
 - [ ] Ampliar las zonas actuales
@@ -97,7 +97,7 @@ Sistema en `src/world/scenery.ts`; recursos en `assets/world/`, generados con `t
 ## Orden acordado (25-12-2026)
 El usuario pidió estas cuatro cosas mientras revisa los guiones de los finales. Van en este orden:
 1. [x] Partida completa y enemigos: recorrer el juego de principio a fin y corregir lo que falle; después, borrador de Sabueso, Errante y Acólito con huesos, avisos y ataques nuevos (enseñarlo antes de integrarlo).
-2. [ ] Interiores de mazmorras: paredes, columnas y objetos propios para Cripta, Capilla, Claustro y Alto Sello; bordillos, escalones y losas sin repetición.
+2. [x] Interiores de mazmorras: paredes, columnas y objetos propios para Cripta, Capilla, Claustro y Alto Sello; bordillos, escalones y losas sin repetición.
 3. [ ] Pulir a Sela en combate: ataques de frente y de espaldas, vista de tres cuartos en diagonal, arte del arma en mando y pantalla táctil.
 4. [ ] Biomas nuevos: borrador visual de bosque petrificado, marisma de sal, minas de cuarzo y cumbres heladas, para que elija antes de construir.
 
@@ -145,3 +145,14 @@ Del usuario: guiones, claves de ElevenLabs, jugar para opinar de dificultad y da
 - La tormenta ya no vela la imagen: enfría el color y su niebla baja de 0,042 a la de la zona + 0,012.
 - Pruebas: `juego.mjs comunes [clase,…]` (pega, se esquiva, se para, muere), `juego.mjs grupo` (fluidez; `LIBRE=1` sin tope), `juego.mjs negros`. Borrador para mirar: `prueba/enemigos.html` (`node tools/enemigos.mjs`).
 - Medido: seis enemigos cuestan 1,4 ms más por cuadro que antes; más de 90 fps sin tope. Las tres rutas completas, 0 fallos.
+
+## Interiores (25-dic-2026)
+- `tools/mundo/interiores.py` dibuja el atlas en píxel 16 bits (`assets/world/interior.png` y lo que brilla en `interior_luz.png`); `src/world/zonas/interiores.ts` lo coloca.
+- El muro del fondo de cada sala sube a 3 m (detrás solo hay más muro: no tapa nada). Zócalo, columnas en esquinas y pilastras: cuadradas en la Cripta, ochavadas en la Capilla, redondas en el Claustro.
+- Cripta: nichos con calaveras y urnas, antorchas, sarcófagos. Capilla: vidrieras, pendones, carámbanos, bancos. Claustro: estanterías, pendones, atriles. Alto Sello: borde labrado del estrado, escalones, alfombra en la antesala y muro con vidrieras.
+- Muebles: letra `s` en el plano; estorban el paso. Suelo: `paneles` en `deco.ground` gira y desplaza las losas por paños.
+- El ruedo del Rey Ciego se deja sin alfombra: sobre rojo oscuro no se le distinguía.
+- Los bordillos quedan por debajo de los avisos de ataque (0,06 m).
+- **Fallo antiguo corregido:** si la quemadura acababa una fase de un custodio que tenía otro estado encima, el juego se rompía (`updateEnemies`). Prueba: `juego.mjs quema`.
+- Comprobado: planos terminables, el robot completa las 3 mazmorras, las 3 partidas completas sin fallos, los 4 estilos, y la misma fluidez que antes (sin límite: 54-60 / 72-81 / 96-106 / 106-117 fps; antes 42-56 / 77-80 / 100-105 / 109-114).
+- Las pruebas piden `NODE_OPTIONS=--experimental-websocket` con Node 20.

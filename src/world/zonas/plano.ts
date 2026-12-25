@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { CASILLA, LADO, PLANOS, type Plano, type Tema } from '../../data/mazmorras';
 import type { ZoneId } from '../../types';
 import type { Deco } from '../scenery';
+import { ALTO, ALTO2, visteInterior } from './interiores';
 import { createCrystalSpire, createLanternPillar, type Obra } from './comun';
 
 /** Levanta una mazmorra a partir de su plano de letras (src/data/mazmorras.ts). Las reglas viven en src/juego/mazmorra.ts */
@@ -44,7 +45,6 @@ const TEMA: Record<Tema, { color: number; techo: number; luz: number }> = {
   escarcha: { color: 0x6ce8ff, techo: 0x0d141d, luz: 16 },
   cuarzo: { color: 0xc87aff, techo: 0x130f1b, luz: 17 },
 };
-const ALTO = 1.5;
 const techos = new Map<Tema, THREE.Material>();
 const brillos = new Map<string, THREE.MeshBasicMaterial>();
 let oro: THREE.Material | undefined;
@@ -65,8 +65,13 @@ export function levantaPlano(o: Obra, entrada: [number, number]): void {
   const m: Mazmorra = { zona: o.zoneId, plano, solido: new Uint8Array(LADO * LADO), piezas: [], guardas: new Set(), faroles: [], color: T.color, luz: T.luz, entrada };
   o.mazmorra = m;
 
+  // el muro del fondo de cada sala sube al doble: detras solo hay mas muro, asi que no tapa nada
+  const fondo = (c: number, r: number): boolean => muro(c, r) && !muro(c, r + 1) && r + 1 < LADO && muro(c, r - 1), alta = (c: number, r: number): boolean => fondo(c, r) || (muro(c, r) && muro(c, r - 1) && c >= 0 && c < LADO && (fondo(c - 1, r) || fondo(c + 1, r))), lleno = (c: number, r: number): boolean => fondo(c, r) || (alta(c, r) && fondo(c - 1, r) && fondo(c + 1, r));
   // muros: solo se levantan las casillas que dan a algun pasillo; el resto es techo oscuro
-  const techo: number[] = [], losa = (x0: number, z0: number, x1: number, z1: number, y = ALTO): void => { techo.push(x0, y, z0, x0, y, z1, x1, y, z1, x0, y, z0, x1, y, z1, x1, y, z0); };
+  const techo: number[] = [], tonos: number[] = [], negro = new THREE.Color(T.techo), claro = new THREE.Color(T.techo).multiplyScalar(5);
+  // el techo se aclara junto a los pasillos, para que se lea como la coronacion del muro
+  const tono = (x: number, z: number): THREE.Color => { const c = Math.round(x / 2 + LADO / 2), r = Math.round(z / 2 + LADO / 2); return c > 0 && c < LADO && r > 0 && r < LADO && [0, 1].some((a) => [0, 1].some((b) => !muro(c - a, r - b))) ? claro : negro; };
+  const losa = (x0: number, z0: number, x1: number, z1: number, y = ALTO): void => { for (const [x, z] of [[x0, z0], [x0, z1], [x1, z1], [x0, z0], [x1, z1], [x1, z0]]) { techo.push(x, y, z); tonos.push(...tono(x, z).toArray()); } };
   for (let r = 0; r < LADO; r++) {
     let ini = -1;
     for (let c = 0; c <= LADO; c++) {
@@ -74,6 +79,12 @@ export function levantaPlano(o: Obra, entrada: [number, number]): void {
       if (w) {
         m.solido[r * LADO + c] = 1;
         losa(centro(c) - 1.01, centro(r) - 1.01, centro(c) + 1.01, centro(r) + 1.01);
+        if (alta(c, r)) {
+          // entero, o solo el grueso de la pared si es la esquina de la sala
+          const x0 = lleno(c, r) || !fondo(c + 1, r) ? -1 : 0.3, x1 = lleno(c, r) || !fondo(c - 1, r) ? 1 : -0.3;
+          losa(centro(c) + x0, centro(r) - 1, centro(c) + x1, centro(r) + 1, ALTO2);
+          deco.bloque('muro', x1 - x0, ALTO2 - ALTO + 0.05, 2, centro(c) + (x0 + x1) / 2, (ALTO2 + ALTO) / 2 - 0.05, centro(r));
+        }
       }
       if (borde && ini < 0) ini = c;
       if (!borde && ini >= 0) {
@@ -87,7 +98,7 @@ export function levantaPlano(o: Obra, entrada: [number, number]): void {
         if (c + a < 0 || c + a >= LADO || r + b < 0 || r + b >= LADO || muro(c + a, r + b)) continue;
         for (const s of [-0.5, 0.5]) {
           const v = ((c * 7 + r * 13 + (s > 0 ? 5 : 0)) % 7) / 7, x = centro(c) + a * 0.78 + (a ? 0 : s), z = centro(r) + b * 0.78 + (b ? 0 : s);
-          deco.bloque('muro', a ? 0.56 : 0.95, 0.2 + v * 0.12, a ? 0.95 : 0.56, x, ALTO + 0.09 + v * 0.04, z, 0, (v - 0.5) * 0.07);
+          deco.bloque('muro', a ? 0.56 : 0.95, 0.2 + v * 0.12, a ? 0.95 : 0.56, x, (lleno(c, r) ? ALTO2 : ALTO) + 0.09 + v * 0.04, z, 0, (v - 0.5) * 0.07);
           deco.sombra(centro(c) + a * 1.05 + (a ? 0 : s), centro(r) + b * 1.05 + (b ? 0 : s), 0.55);
         }
       }
@@ -96,13 +107,15 @@ export function levantaPlano(o: Obra, entrada: [number, number]): void {
   const L = LADO, F = 16;
   losa(-L - F, -L - F, L + F, 1 - L, ALTO - 0.03); losa(-L - F, L - 1, L + F, L + F, ALTO - 0.03); losa(-L - F, -L, 1 - L, L, ALTO - 0.03); losa(L - 1, -L, L + F, L, ALTO - 0.03);
   let mt = techos.get(plano.tema);
-  if (!mt) techos.set(plano.tema, (mt = new THREE.MeshStandardMaterial({ color: T.techo, roughness: 1 })));
+  if (!mt) techos.set(plano.tema, (mt = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })));
   const gt = new THREE.BufferGeometry();
   gt.setAttribute('position', new THREE.Float32BufferAttribute(techo, 3));
+  gt.setAttribute('color', new THREE.Float32BufferAttribute(tonos, 3));
   gt.computeVertexNormals();
   const tapa = new THREE.Mesh(gt, mt);
   tapa.userData.own = tapa.receiveShadow = true;
   group.add(tapa);
+  const interior = visteInterior(o, plano, muro, fondo, lleno, T.color);
 
   // casillas con contenido
   const visto = new Set<number>(), cuenta: Record<string, number> = {};
@@ -111,9 +124,14 @@ export function levantaPlano(o: Obra, entrada: [number, number]): void {
     const q = en(c, r), x = centro(c), z = centro(r);
     if (q === '#' || q === '.' || visto.has(r * LADO + c)) continue;
     if (q === 'p') {
-      group.add(createLanternPillar(x, z, deco, T.color));
+      group.add(createLanternPillar(x, z, deco, T.color, !interior.pilar(x, z)));
       m.solido[r * LADO + c] = 2;
       m.faroles.push({ x, z });
+      continue;
+    }
+    if (q === 's') {
+      interior.mueble(c, r);
+      m.solido[r * LADO + c] = 2;
       continue;
     }
     const en1 = plano.enemigos[q];
@@ -231,6 +249,7 @@ export function levantaPlano(o: Obra, entrada: [number, number]): void {
     if (q === 'B') { p.hecha = true; p.anim = 1; }
     m.piezas.push(p);
   }
+  interior.cierra();
   const cerca = [...m.faroles].sort((a, b) => Math.hypot(a.x - entrada[0], a.z - entrada[1]) - Math.hypot(b.x - entrada[0], b.z - entrada[1]));
   for (const f of cerca.slice(0, 3)) o.lanternPositions.push({ x: f.x, y: 2.6, z: f.z, color: T.color, intensity: T.luz });
 }

@@ -13,10 +13,9 @@ export function criptaCeniza(o: Obra): void {
   o.sunIntensity = 1.95;
 
   deco.ground({
-    base: 'losa', mid: 'tierra', path: 'adoquin', scale: [0.2, 0.26, 0.24], tint: 0xffe6d8, rough: 0.88,
+    base: 'losa', mid: 'tierra', path: 'adoquin', scale: [0.2, 0.26, 0.24], paneles: 2, tint: 0xffe6d8, rough: 0.88,
     paint: (m) => {
-      m.road([[-18, 0], [20, 0]], 2.6, 0.9);
-      m.road([[0, 0], [0, 15]], 2.6, 0.8);
+      m.disc(0, 0, 5.2, 0.9);
       for (const [x, z, r] of [[-15, 0, 3], [1, -15, 3.4], [2, 14, 3.4], [15, -13, 2.4], [-15, 14, 2.4]]) m.dirt(x, z, r);
     },
   });

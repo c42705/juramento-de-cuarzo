@@ -250,8 +250,8 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
     if (e.temple) e.temple = Math.max(0, e.temple - dt);
 
     // Status ticks + billboarded status particles sync
-    for (let i = e.statuses.length - 1; i >= 0; i--) {
-      const st = e.statuses[i];
+    for (const st of [...e.statuses]) {
+      if (!e.statuses.includes(st)) continue; // la quemadura puede cerrar una fase y dejarlo sin estados a mitad de la vuelta
       const decayMult = st.type === 'burn' && this.weather === 'lluvia' && !e.arch.isBoss ? 2.5 : 1.0;
       st.remaining -= dt * decayMult;
       if (st.type === 'burn') {
@@ -266,7 +266,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
           }
         }
       }
-      if (st.remaining <= 0) e.statuses.splice(i, 1);
+      if (st.remaining <= 0) e.statuses = e.statuses.filter((s) => s !== st);
     }
     if (e.dead) {
       if (e.statusParticles) {
