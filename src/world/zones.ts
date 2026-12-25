@@ -13,7 +13,7 @@ import { claustroJuicio } from './zonas/claustroJuicio';
 export type { ZonePortal, ZoneInteractable, EnemySpawn, ColliderCircle, ZoneQuartzDust, BuiltZone, SharedTextures } from './zonas/comun';
 
 /** Cada zona vive en su archivo de zonas/ */
-const ZONAS: Record<ZoneId, (o: Obra) => void> = {
+export const ZONAS: Record<ZoneId, (o: Obra) => void> = {
   vado_ceniza: vadoCeniza,
   prados_ceniza: pradosCeniza,
   sendero_molino: senderoMolino,

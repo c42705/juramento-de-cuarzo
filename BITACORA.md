@@ -99,7 +99,7 @@ El usuario pidió estas cuatro cosas mientras revisa los guiones de los finales.
 1. [x] Partida completa y enemigos: recorrer el juego de principio a fin y corregir lo que falle; después, borrador de Sabueso, Errante y Acólito con huesos, avisos y ataques nuevos (enseñarlo antes de integrarlo).
 2. [x] Interiores de mazmorras: paredes, columnas y objetos propios para Cripta, Capilla, Claustro y Alto Sello; bordillos, escalones y losas sin repetición.
 3. [x] Pulir a Sela en combate: ataques de frente y de espaldas, vista de tres cuartos en diagonal, arte del arma en mando y pantalla táctil.
-4. [ ] Biomas nuevos: borrador visual de bosque petrificado, marisma de sal, minas de cuarzo y cumbres heladas, para que elija antes de construir.
+4. [?] (borrador hecho, falta que el usuario elija) Biomas nuevos: borrador visual de bosque petrificado, marisma de sal, minas de cuarzo y cumbres heladas, para que elija antes de construir.
 
 Aparte: cabeza de Sela en 3D (desde el 26-12-2026 a las 14:00) y, cuando cierre los guiones, finales más largos con voces de ElevenLabs.
 Del usuario: guiones, claves de ElevenLabs, jugar para opinar de dificultad y daño, y dónde guardar una copia.
@@ -166,3 +166,9 @@ Del usuario: guiones, claves de ElevenLabs, jugar para opinar de dificultad y da
 - Pruebas: `juego.mjs golpes [cadenas]` (`ROSA=S,N,SE…`, `ARMA=`), `rosa` (clip en las ocho direcciones; `SOLO=1` solo mide), `mando` (R2 y botón táctil), `proyectiles`, `GOLPES=1 … negros`.
 - Comprobado: las 3 partidas completas sin fallos; misma fluidez que antes (sin límite: antes 98-101 fps, ahora 94-96).
 - Por vigilar: una foto de prueba salió negra una vez; no se repitió en 2.160 cuadros de combate.
+
+## Borrador de biomas (25-dic-2026)
+- `prueba/biomas.html`: una captura por bioma hecha en el motor, con propuestas de peligro, rival y secreto. Nada de esto está en el juego todavía.
+- `tools/biomas/fotos.sh [bioma,…]` lo rehace: `pinta.py` dibuja los suelos y láminas (píxel de 3,5 cm), `piezas.ts` tiene árboles de piedra, rocas talladas y capas de nieve o sal, y `biomas.ts` monta las escenas en el sitio de Prados de Ceniza.
+- Los cuatro van a 60 fps. Solo están pensados para el estilo «16 bits»; al construir el elegido hay que dibujar sus suelos para los otros tres estilos.
+- Ojo: la capa `mid` del suelo no aparece sobre bases muy claras (sal, nieve); el lago helado es una malla aparte (`charco`).
