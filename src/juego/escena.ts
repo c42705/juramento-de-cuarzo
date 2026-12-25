@@ -1,0 +1,473 @@
+import * as THREE from 'three';
+import { RIG_W, RIG_H, RIG_M_POR_PX, RIG_PAD } from '../systems/selaRig';
+import { ZONE_META } from '../data/narrative';
+import { saveProgress } from '../systems/storage';
+import { loadStatusParticleTextures, StatusParticleRig } from '../systems/statusParticles';
+import { daForma } from '../systems/formas';
+import type { EstiloMundo } from '../data/estilos';
+import { atlasesJefe } from '../systems/jefeRig';
+import type { ZoneId } from '../types';
+import { MAP_ROOMS } from '../world/mapData';
+import { createProceduralPropTextures } from '../world/proceduralTextures';
+import { buildZone, type BuiltZone } from '../world/zones';
+import { Scenery, disposeZoneGroup, addRimLight } from '../world/scenery';
+import { SPRITE_BOTTOM_PAD, GROUNDED_BILLBOARD_Q, createGroundedSpriteGeometry, createContactShadow, createOcclusionSilhouetteMaterial } from './comun';
+import type { JuramentoGame } from '../main';
+
+/** Escena: luces, carga de texturas, estilo del mundo, zonas y Sela */
+
+export function initLightsAndParticles(this: JuramentoGame): void {
+  this.scene.add(this.hemiLight);
+
+  const isMobile =
+    window.matchMedia?.('(pointer: coarse)').matches ||
+    Math.min(window.innerWidth, window.innerHeight) < 500;
+
+  this.dirLight.position.set(9, 18, 10);
+  this.dirLight.castShadow = true;
+  const shadowRes = isMobile ? 1024 : 2048;
+  this.dirLight.shadow.mapSize.set(shadowRes, shadowRes);
+  this.dirLight.shadow.camera.near = 2;
+  this.dirLight.shadow.camera.far = 58;
+  this.dirLight.shadow.camera.left = -21;
+  this.dirLight.shadow.camera.right = 21;
+  this.dirLight.shadow.camera.top = 21;
+  this.dirLight.shadow.camera.bottom = -19;
+  this.dirLight.shadow.bias = -0.0004;
+  this.dirLight.shadow.normalBias = 0.035;
+  this.dirLight.shadow.radius = 4.5; // Soft PCF diorama shadow edges
+  this.scene.add(this.dirLight);
+  this.scene.add(this.dirLight.target);
+
+  // Pooled PointLights kept always visible to avoid mid-game shader recompiles (2 on mobile, 3 on desktop + 1 spell flashLight = max 4)
+  const maxLights = isMobile ? 2 : 3;
+  for (let i = 0; i < maxLights; i++) {
+    const pl = new THREE.PointLight(0xffaa44, 0, 18, 1.6);
+    pl.position.set(0, 2.5, 0);
+    this.scene.add(pl);
+    this.pooledLights.push(pl);
+  }
+
+  // Quartz storm floating crystal dust particles
+  const count = 260;
+  const positions = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    positions[i * 3] = (Math.random() - 0.5) * 44;
+    positions[i * 3 + 1] = Math.random() * 6 + 0.3;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 44;
+  }
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const pMat = new THREE.PointsMaterial({
+    color: 0x9ceeff,
+    size: 0.2,
+    transparent: true,
+    opacity: 0.25,
+    depthWrite: false,
+  });
+  this.formaClima = daForma(pMat, false);
+  this.stormPoints = new THREE.Points(pGeo, pMat);
+  this.scene.add(this.stormPoints);
+
+  // Rain streaks (LineSegments) for Rain (Lluvia) weather state
+  const rainCount = 220;
+  const rainPositions = new Float32Array(rainCount * 2 * 3);
+  for (let i = 0; i < rainCount; i++) {
+    const rx = (Math.random() - 0.5) * 42;
+    const ry = Math.random() * 8.5 + 0.4;
+    const rz = (Math.random() - 0.5) * 42;
+    const base = i * 6;
+    rainPositions[base] = rx;
+    rainPositions[base + 1] = ry;
+    rainPositions[base + 2] = rz;
+    rainPositions[base + 3] = rx - 0.14;
+    rainPositions[base + 4] = ry - 0.56;
+    rainPositions[base + 5] = rz;
+  }
+  const rGeo = new THREE.BufferGeometry();
+  rGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
+  const rMat = new THREE.LineBasicMaterial({
+    color: 0xb4dcf5,
+    transparent: true,
+    opacity: 0.0,
+    depthWrite: false,
+  });
+  this.rainLines = new THREE.LineSegments(rGeo, rMat);
+  this.rainLines.visible = false;
+  this.scene.add(this.rainLines);
+}
+/** Cada estilo del mundo se carga la primera vez que se pide */
+export function cargaEscenario(this: JuramentoGame, id: EstiloMundo, sima = this.textures.sima, bark = this.textures.pineBark): Promise<Scenery> {
+  let p = this.escenarios.get(id);
+  if (!p) {
+    p = Scenery.load(sima, bark, Math.min(8, this.renderer.capabilities.getMaxAnisotropy()), id === 'hoy' ? undefined : id);
+    p.catch(() => this.escenarios.delete(id));
+    this.escenarios.set(id, p);
+  }
+  return p;
+}
+/** Cambia el decorado sin tocar nada mas: posicion, enemigos y combate siguen como estaban */
+export async function cambiaEstilo(this: JuramentoGame, id: EstiloMundo): Promise<void> {
+  if (id === this.estilo) return;
+  const antes = this.estilo;
+  this.estilo = id;
+  this.hud.applyWorldStyle(id);
+  try {
+    const esc = await this.cargaEscenario(id);
+    if (this.estilo !== id) return; // ya se pidio otro
+    this.textures.scenery = esc;
+    if (this.currentZone) this.montaDecorado(this.currentZone.id);
+    this.persistSettings();
+  } catch {
+    this.estilo = antes;
+    this.hud.applyWorldStyle(antes);
+    this.hud.toast('No se pudo cargar ese estilo del mundo', 2.6);
+  }
+}
+
+export async function loadCoreAssets(this: JuramentoGame): Promise<void> {
+  const [cobble, grass, sima, stoneWall, pineFoliage, pineBark, bushFoliage, moss] = await Promise.all([
+    this.loadTexture('assets/textures/tex_cobble.png'),
+    this.loadTexture('assets/textures/tex_grass.png'),
+    this.loadTexture('assets/textures/tex_sima.png'),
+    this.loadTexture('assets/textures/tex_stone_wall.png'),
+    this.loadTexture('assets/textures/tex_pine_foliage.png'),
+    this.loadTexture('assets/textures/tex_pine_bark.png'),
+    this.loadTexture('assets/textures/tex_bush_foliage.png'),
+    this.loadTexture('assets/textures/tex_moss.png'),
+  ]);
+  const props = createProceduralPropTextures();
+  const scenery = await this.cargaEscenario(this.estilo, sima, pineBark);
+  this.textures = { cobble, grass, sima, stoneWall, pineFoliage, pineBark, bushFoliage, moss, props, scenery };
+  await this.rig.equip(this.progress.equippedArmor, this.progress.equippedWeapon);
+
+  // Preload all enemy, awakened boss & NPC sprites
+  const spritePaths = [
+    'assets/sprites/boss_centinela.png',
+    'assets/sprites/boss_centinela_awakened.png',
+    'assets/sprites/boss_maren.png',
+    'assets/sprites/boss_maren_awakened.png',
+    'assets/sprites/boss_rey_ciego.png',
+    'assets/sprites/boss_rey_ciego_awakened.png',
+    ...['centinela', 'maren', 'rey_ciego'].flatMap(atlasesJefe),
+    'assets/sprites/enemy_errante.png',
+    'assets/sprites/enemy_sabueso.png',
+    'assets/sprites/enemy_acolito.png',
+    'assets/sprites/npc_mercader.png',
+    'assets/sprites/npc_recaudador.png',
+    'assets/sprites/npc_clerigo.png',
+  ];
+  await Promise.all(
+    spritePaths.map(async (p) => {
+      const tex = await this.loadTexture(p, true);
+      this.spriteTexCache.set(p, tex);
+    })
+  );
+
+  // Warm-cache ending illustrations & unified skill icons so menus and battle HUD render instantaneously
+  for (const url of [
+    'assets/ui/ending_shatter.png',
+    'assets/ui/ending_shatter_2.png',
+    'assets/ui/ending_shatter_3.png',
+    'assets/ui/ending_seal.png',
+    'assets/ui/ending_seal_2.png',
+    'assets/ui/ending_seal_3.png',
+    'assets/ui/ending_ash.png',
+    'assets/ui/ending_ash_2.png',
+    'assets/ui/ending_ash_3.png',
+    'assets/ui/atb/icon_ember.png',
+    'assets/ui/atb/icon_frost_ring.png',
+    'assets/ui/atb/icon_mend.png',
+    'assets/ui/atb/icon_storm_lash.png',
+    'assets/ui/atb/icon_night_veil.png',
+    'assets/ui/atb/icon_crystal_judgment.png',
+    'assets/ui/atb/icon_guard_break.png',
+    'assets/ui/atb/icon_whirl.png',
+  ]) {
+    const img = new Image();
+    img.src = url;
+  }
+}
+
+export function buildPlayerRig(this: JuramentoGame): void {
+  const mat = new THREE.MeshStandardMaterial({
+    map: this.selaTex,
+    emissiveMap: this.selaTex,
+    transparent: true,
+    alphaTest: 0.45,
+    side: THREE.DoubleSide,
+    roughness: 0.85,
+    metalness: 0.05,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0,
+  });
+  addRimLight(mat, 1.2 / RIG_W);
+  const planeGeo = createGroundedSpriteGeometry(RIG_W * RIG_M_POR_PX, RIG_H * RIG_M_POR_PX, RIG_PAD);
+  const plane = new THREE.Mesh(planeGeo, mat);
+  plane.position.y = 0.04;
+  plane.castShadow = true;
+  plane.renderOrder = 10;
+  this.selaMesh = plane;
+  this.playerGroup.add(plane);
+
+  // Reusable 2-layer billboarded pixel-art status particles (local_coords = true, attached to Sela)
+  this.statusParticleTextures = loadStatusParticleTextures(this.texLoader);
+  this.playerStatusParticles = new StatusParticleRig(this.statusParticleTextures, {
+    baseAmount: 18,
+    sparkAmount: 8,
+    emissionShape: 'box',
+    boxSize: [0.76, 0.95, 0.42],
+    centerY: 1.05,
+    sizeMultiplier: 1.0,
+  });
+  this.playerGroup.add(this.playerStatusParticles.group);
+
+  // Occlusion silhouette mesh: pivoted at feet, offset slightly toward camera (+z) so it never self-occludes
+  this.selaSilMat = createOcclusionSilhouetteMaterial(this.selaTex, 0x72e8ff, 0.68);
+  this.selaSilhouetteMesh = new THREE.Mesh(planeGeo, this.selaSilMat);
+  this.selaSilhouetteMesh.position.set(0, 0.04, 0.05);
+  this.selaSilhouetteMesh.renderOrder = 25;
+  this.playerGroup.add(this.selaSilhouetteMesh);
+
+  this.playerGroup.add(createContactShadow(0.68));
+
+  // Charge attack ring around Sela's feet
+  const ringGeo = new THREE.RingGeometry(0.65, 0.85, 24);
+  ringGeo.rotateX(-Math.PI / 2);
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: 0x72e0ee,
+    transparent: true,
+    opacity: 0,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  this.chargeRing = new THREE.Mesh(ringGeo, ringMat);
+  this.chargeRing.position.y = 0.08;
+  this.playerGroup.add(this.chargeRing);
+
+  this.playerGroup.add(this.escudo.mesh);
+
+  this.scene.add(this.playerGroup);
+  this.scene.add(this.impactVfx.group);
+  this.scene.add(this.magia.group);
+  this.magia.alRomper = (x, y, z, color) => this.impactVfx.shatter(x, y, z, 0, 1, 2, color);
+  this.rig.update(0, 0, false);
+}
+
+export function applyEquippedArmorSprite(this: JuramentoGame): void {
+  void this.rig.equip(this.progress.equippedArmor, this.progress.equippedWeapon);
+}
+
+export function updateDirectionRow(this: JuramentoGame, dx: number, dz: number): void {
+  const angle = Math.atan2(dz, dx); // 0 = +X (East), PI/2 = +Z (South)
+  // Map to 8 rows: 0=S, 1=SW, 2=W, 3=NW, 4=N, 5=NE, 6=E, 7=SE
+  const octant = Math.round(angle / (Math.PI / 4));
+  const map: Record<number, number> = {
+    2: 0,  // S
+    3: 1,  // SW
+    4: 2,  // W
+    [-4]: 2, // W
+    [-3]: 3, // NW
+    [-2]: 4, // N
+    [-1]: 5, // NE
+    0: 6,  // E
+    1: 7,  // SE
+  };
+  this.playerDirRow = map[octant] ?? 0;
+}
+
+/** Construye el decorado de la zona (suelo, casas, luces, niebla) y retira el anterior */
+export function montaDecorado(this: JuramentoGame, zoneId: ZoneId): BuiltZone {
+  if (this.currentZone) {
+    this.scene.remove(this.currentZone.group);
+    disposeZoneGroup(this.currentZone.group);
+  }
+  const built = buildZone(zoneId, this.textures, this.progress);
+  this.currentZone = built;
+  this.scene.add(built.group);
+
+  // Apply zone lighting & fog
+  this.fog.color.setHex(built.fogColor);
+  this.fog.density = built.fogDensity;
+  (this.scene.background as THREE.Color).setHex(built.fogColor);
+  this.hemiLight.color.setHex(built.ambientSky);
+  this.hemiLight.groundColor.setHex(built.ambientGround);
+  this.hemiLight.intensity = built.ambientIntensity;
+  this.dirLight.color.setHex(built.sunColor);
+  this.dirLight.intensity = built.sunIntensity;
+
+  this.baseLightIntensities = [];
+  for (let i = 0; i < this.pooledLights.length; i++) {
+    const lp = built.lanternPositions[i];
+    if (lp) {
+      this.pooledLights[i].position.set(lp.x, lp.y, lp.z);
+      this.pooledLights[i].color.setHex(lp.color);
+      this.pooledLights[i].intensity = lp.intensity;
+      this.baseLightIntensities[i] = lp.intensity;
+    } else {
+      this.pooledLights[i].intensity = 0;
+      this.baseLightIntensities[i] = 0;
+    }
+  }
+  return built;
+}
+
+export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, spawnZ: number): void {
+  for (const npc of this.npcMeshes) this.scene.remove(npc);
+  this.npcMeshes = [];
+  this.arenaNpcMeshes = [];
+  this.npcSprites = [];
+  this.audio.stopCustodianPhaseVoice();
+  for (const e of this.enemies) {
+    e.statusParticles?.dispose();
+    this.scene.remove(e.group);
+  }
+  this.enemies = [];
+  for (const v of this.vfxList) this.vfxGroup.remove(v.mesh);
+  this.vfxList = [];
+  for (const a of this.dashAfterimages) this.vfxGroup.remove(a.mesh);
+  this.dashAfterimages = [];
+
+  this.progress.zone = zoneId;
+  if (!Array.isArray(this.progress.discoveredRooms)) {
+    this.progress.discoveredRooms = ['vado_ceniza'];
+  }
+  if (!Array.isArray(this.progress.unlockedFastTravelPois)) {
+    this.progress.unlockedFastTravelPois = ['poi_vado_plaza'];
+  }
+  const newlyDiscovered = !this.progress.discoveredRooms.includes(zoneId);
+  if (newlyDiscovered) {
+    this.progress.discoveredRooms.push(zoneId);
+  }
+  const roomDef = MAP_ROOMS[zoneId];
+  let unlockedNewPoi = false;
+  if (roomDef) {
+    for (const poi of roomDef.fast_travel_points) {
+      if (!this.progress.unlockedFastTravelPois.includes(poi.poi_id)) {
+        this.progress.unlockedFastTravelPois.push(poi.poi_id);
+        unlockedNewPoi = true;
+      }
+    }
+  }
+  const built = this.montaDecorado(zoneId);
+
+  // Spawn NPCs
+  for (const inter of built.interactables) {
+    if (!inter.spritePath) continue;
+    const tex = this.spriteTexCache.get(inter.spritePath);
+    if (!tex) continue;
+    const g = new THREE.Group();
+    const s = inter.spriteScale ?? 2.0;
+    const pad = SPRITE_BOTTOM_PAD[inter.spritePath] ?? 0.06;
+    const mat = new THREE.MeshStandardMaterial({
+      map: tex,
+      transparent: true,
+      alphaTest: 0.45,
+      side: THREE.DoubleSide,
+      roughness: 0.85,
+    });
+    addRimLight(mat);
+    const planeGeo = createGroundedSpriteGeometry(s, s, pad);
+    const plane = new THREE.Mesh(planeGeo, mat);
+    plane.position.y = 0.04;
+    plane.castShadow = true;
+    plane.renderOrder = 10;
+    g.add(plane);
+    const npcSil = new THREE.Mesh(planeGeo, createOcclusionSilhouetteMaterial(tex, 0xe8d29c, 0.52));
+    npcSil.position.set(0, 0.04, 0.05);
+    npcSil.renderOrder = 24;
+    g.add(npcSil);
+    this.npcSprites.push(plane, npcSil);
+    g.add(createContactShadow(0.72));
+    g.position.set(inter.x, 0, inter.z);
+    this.scene.add(g);
+    this.npcMeshes.push(g);
+    this.arenaNpcMeshes.push({ id: inter.id, group: g, isArenaNpc: Boolean(inter.isArenaNpc) });
+  }
+
+  // Spawn enemies & bosses
+  for (const sp of built.enemySpawns) {
+    this.spawnEnemy(sp.id, sp.kind, sp.x, sp.z);
+  }
+
+  this.syncArenaNpcsForBossBattle();
+  this.refreshQuestMarkers();
+
+  this.playerGroup.position.set(spawnX, 0, spawnZ);
+  this.camFocusX = spawnX;
+  this.camFocusZ = spawnZ;
+  this.smoothCamDist = 11.8 * (this.cameraDistancePercent / 100);
+  // Strict 45-degree diorama camera perspective (dy = dz = camDist -> atan2(camDist, camDist) = 45°)
+  this.camera.position.set(spawnX, 0.85 + this.smoothCamDist, spawnZ + this.smoothCamDist);
+  this.camera.lookAt(spawnX, 0.85, spawnZ);
+  this.alignAllBillboardsToCamera();
+
+  this.stormActive = false;
+  this.weather = 'despejado';
+  this.stormClock = 0;
+  this.audio.setRainAmbience(false);
+  this.rebuildBossDropsForZone(zoneId);
+
+  if (this.screen === 'playing') {
+    if (this.hasActiveBoss()) {
+      this.audio.playBossPhaseBgm(1);
+    } else {
+      this.audio.playBgm('vado', 1200);
+    }
+    if (newlyDiscovered) {
+      this.hud.toast(
+        unlockedNewPoi
+          ? `Región descubierta: ${ZONE_META[zoneId].name} · Viaje rápido desbloqueado`
+          : `Región descubierta: ${ZONE_META[zoneId].name}`,
+        2.8
+      );
+    } else {
+      this.hud.toast(ZONE_META[zoneId].name, 2.2);
+    }
+    void saveProgress(this.snapshotProgress());
+  }
+}
+
+export function isNightTime(this: JuramentoGame): boolean {
+  const h = this.progress.worldTimeHours;
+  return h >= 20.0 || h < 5.0;
+}
+
+export function getTimePhaseLabel(this: JuramentoGame): string {
+  const h = this.progress.worldTimeHours;
+  if (h >= 5.0 && h < 7.5) return 'Amanecer';
+  if (h >= 7.5 && h < 17.5) return 'Día';
+  if (h >= 17.5 && h < 20.0) return 'Atardecer';
+  return 'Noche';
+}
+
+export function formatClockText(this: JuramentoGame): string {
+  const totalMins = Math.floor(((this.progress.worldTimeHours % 24) + 24) % 24 * 60);
+  const hh = String(Math.floor(totalMins / 60)).padStart(2, '0');
+  const mm = String(totalMins % 60).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
+export function getWeatherLabel(this: JuramentoGame): string {
+  if (this.weather === 'tormenta') return 'Tormenta de cuarzo';
+  if (this.weather === 'lluvia') return 'Lluvia';
+  if (this.weather === 'ceniza') return 'Ceniza ligera';
+  return 'Despejado';
+}
+
+export function alignAllBillboardsToCamera(this: JuramentoGame): void {
+  const q = GROUNDED_BILLBOARD_Q;
+  if (this.selaMesh) this.selaMesh.quaternion.copy(q);
+  if (this.selaSilhouetteMesh) this.selaSilhouetteMesh.quaternion.copy(q);
+  for (const sp of this.npcSprites) {
+    sp.quaternion.copy(q);
+  }
+  for (const e of this.enemies) {
+    if (e.dead) continue;
+    e.spriteMesh.quaternion.copy(q);
+    if (e.silhouetteMesh) e.silhouetteMesh.quaternion.copy(q);
+  }
+  for (const ghost of this.dashAfterimages) {
+    ghost.mesh.quaternion.copy(q);
+  }
+}

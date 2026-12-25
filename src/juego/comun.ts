@@ -1,0 +1,236 @@
+import * as THREE from 'three';
+import type { LiveEnemy } from '../systems/combat';
+import type { ElementType, WeaponId } from '../types';
+
+/** Tipos, medidas y materiales que comparten los modulos del juego */
+
+export interface WeaponVfxProfile {
+  outerHex: number;
+  coreHex: number;
+  sparkHex: number;
+  particleCount: number;
+  sfxKind: 'swish' | 'swoosh' | 'fire' | 'frost' | 'night' | 'crystal';
+}
+
+export const WEAPON_VFX_PROFILES: Record<WeaponId, WeaponVfxProfile> = {
+  'weapon.cracked_sword': {
+    outerHex: 0xc8d2dc,
+    coreHex: 0xf4f7fa,
+    sparkHex: 0xe0e6ec,
+    particleCount: 10,
+    sfxKind: 'swish',
+  },
+  'weapon.vado_blade': {
+    outerHex: 0xe2d4b4,
+    coreHex: 0xfff8e6,
+    sparkHex: 0xf2dca6,
+    particleCount: 12,
+    sfxKind: 'swoosh',
+  },
+  'weapon.quartz_dagger': {
+    outerHex: 0x7ef5e8,
+    coreHex: 0xffffff,
+    sparkHex: 0x9ef8ff,
+    particleCount: 16,
+    sfxKind: 'crystal',
+  },
+  'weapon.sun_edge': {
+    outerHex: 0xff7820,
+    coreHex: 0xfff0a0,
+    sparkHex: 0xffb838,
+    particleCount: 22,
+    sfxKind: 'fire',
+  },
+  'weapon.frost_fang': {
+    outerHex: 0x58e4ff,
+    coreHex: 0xe8fcff,
+    sparkHex: 0xa6f4ff,
+    particleCount: 22,
+    sfxKind: 'frost',
+  },
+  'weapon.night_verdict': {
+    outerHex: 0xa84cff,
+    coreHex: 0xf0c8ff,
+    sparkHex: 0xc878ff,
+    particleCount: 22,
+    sfxKind: 'night',
+  },
+};
+
+export interface ActiveVfx {
+  mesh: THREE.Object3D;
+  vx: number;
+  vz: number;
+  life: number;
+  maxLife: number;
+  radius: number;
+  damage: number;
+  element: ElementType;
+  appliesStatus?: 'burn' | 'chill' | 'frozen' | 'marked' | 'stagger';
+  secondaryStatus?: 'burn' | 'chill' | 'frozen' | 'marked' | 'stagger';
+  ignoresDefRatio?: number;
+  hitIds: Set<string>;
+  expand?: boolean;
+  fromEnemy?: boolean;
+  /** Quien lanzo el golpe: sin esto el parry no aturde a nadie */
+  owner?: LiveEnemy;
+  unblockable?: boolean;
+  breaksParry?: boolean;
+  sourceComboStep?: number;
+  carga?: number;
+  remate?: number;
+  colorHex?: number;
+}
+
+export interface DashAfterimage {
+  mesh: THREE.Mesh;
+  life: number;
+  maxLife: number;
+}
+
+export interface QuestMarkerEntry {
+  group: THREE.Group;
+  baseY: number;
+  prioritized: boolean;
+  phase: number;
+}
+
+/**
+ * Exact measured bottom transparent padding fraction per sprite PNG so feet sit flush on y = 0.
+ */
+export const SPRITE_BOTTOM_PAD: Record<string, number> = {
+  'assets/sprites/sela_walk.png': 0.0,
+  'assets/sprites/npc_clerigo.png': 0.082,
+  'assets/sprites/npc_mercader.png': 0.062,
+  'assets/sprites/npc_recaudador.png': 0.062,
+  'assets/sprites/enemy_acolito.png': 0.074,
+  'assets/sprites/enemy_errante.png': 0.062,
+  'assets/sprites/enemy_sabueso.png': 0.184,
+  'assets/sprites/boss_centinela.png': 0.031,
+  'assets/sprites/boss_centinela_awakened.png': 0.008,
+  'assets/sprites/boss_maren.png': 0.039,
+  'assets/sprites/boss_maren_awakened.png': 0.008,
+  'assets/sprites/boss_rey_ciego.png': 0.055,
+  'assets/sprites/boss_rey_ciego_awakened.png': 0.008,
+};
+
+/**
+ * Grounded HD-2D standee orientation: subtle ~14° tilt toward the 45° diorama camera
+ * while pivoting at the feet (y = 0) so characters never float like camera-pasted stickers
+ * and cast crisp directional shadows onto the ground behind them.
+ */
+/** Altura de los custodios por fase, en metros (Sela mide 1,7) */
+export const BOSS_TALLA = [2.25, 3.9, 5.6];
+export const BOSS_ALCANCE = [0.78, 1.15, 1.5];
+export const BOSS_CUERPO = [0.9, 1.45, 2.05];
+export const GROUNDED_BILLBOARD_Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.24, 0, 0));
+
+export function createGroundedSpriteGeometry(
+  width: number,
+  height: number,
+  bottomPadFrac = 0
+): THREE.PlaneGeometry {
+  const geo = new THREE.PlaneGeometry(width, height);
+  // Shift plane up so local origin (0, 0, 0) sits directly at the sprite's visual feet
+  geo.translate(0, (0.5 - bottomPadFrac) * height, 0);
+  return geo;
+}
+
+export const CONTACT_SHADOW_MAT = new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  polygonOffset: true,
+  polygonOffsetFactor: -2,
+  uniforms: { uOpacity: { value: 0.72 } },
+  vertexShader: `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: `
+    uniform float uOpacity;
+    varying vec2 vUv;
+    void main() {
+      float d = length(vUv - 0.5) * 2.0;
+      float core = 1.0 - smoothstep(0.06, 0.58, d);
+      float penumbra = (1.0 - smoothstep(0.28, 1.0, d)) * 0.58;
+      float alpha = clamp(max(core, penumbra), 0.0, 1.0) * uOpacity;
+      gl_FragColor = vec4(0.015, 0.02, 0.045, alpha);
+    }
+  `,
+});
+
+export function createContactShadow(radius = 0.72): THREE.Mesh {
+  const geo = new THREE.PlaneGeometry(radius * 2.15, radius * 1.62);
+  geo.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(geo, CONTACT_SHADOW_MAT);
+  // Sit at y = 0.048 so contact shadows never get buried under roads (y = 0.03) or arenas (y = 0.04)
+  m.position.y = 0.048;
+  m.renderOrder = 3;
+  return m;
+}
+
+/**
+ * Renders a crisp glowing silhouette ONLY when the character sprite is occluded behind
+ * closer 3D world geometry (trees, pillars, boulders, wells, walls) via GreaterDepth test.
+ */
+export function createOcclusionSilhouetteMaterial(
+  tex: THREE.Texture | null,
+  colorHex: number,
+  opacity = 0.62,
+  repeatX = 1,
+  repeatY = 1
+): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthTest: true,
+    depthFunc: THREE.GreaterDepth,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    uniforms: {
+      uMap: { value: tex },
+      uColor: { value: new THREE.Color(colorHex) },
+      uOpacity: { value: opacity },
+      uOffset: { value: new THREE.Vector2(0, 0) },
+      uRepeat: { value: new THREE.Vector2(repeatX, repeatY) },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D uMap;
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      uniform vec2 uOffset;
+      uniform vec2 uRepeat;
+      varying vec2 vUv;
+      void main() {
+        vec2 sampleUv = vUv * uRepeat + uOffset;
+        vec4 texel = texture2D(uMap, sampleUv);
+        if (texel.a < 0.42) discard;
+        // Subtle vertical gradient rim so the silhouette reads clearly against dark obstacles
+        vec3 col = mix(uColor * 0.78, uColor * 1.25, clamp(vUv.y, 0.0, 1.0));
+        gl_FragColor = vec4(col, uOpacity);
+      }
+    `,
+  });
+}
+
+/** Color de los ataques: el cuarzo del Centinela es azul hasta que despierta */
+export const colorJefe = (e: LiveEnemy): number | undefined => 
+  e.arch.kind === 'centinela' ? (e.phase === 1 ? 0xffc64a : e.arch.weaponColor)
+  : e.arch.kind === 'maren' ? (e.furia ? 0xb45cff : e.phase === 3 ? 0xd8f6ff : 0x7fe0f4)
+  : e.arch.kind === 'rey_ciego' ? [0xff4a52, 0xff3040, 0xffb43c][e.phase - 1]
+  : e.arch.weaponColor;
+/** brillo del custodio en las fases II, III y furia */
+export const BRILLO: Record<string, number[]> = { centinela: [0x9c5418, 0xb52430], maren: [0x2a88b5, 0x3ec8e8, 0x7a3ec8], rey_ciego: [0xa82c34, 0xb5742c] };
+/** golpes de la cadena en cada fase; el Rey remata con el verdugo desde la fase II */
+/** color con el que despiertan a la fase II y a la III */
+export const COLOR_DESPERTAR: Record<string, [number, number]> = { centinela: [0xff9b38, 0xff3b42], maren: [0x62e2ff, 0xdff6ff], rey_ciego: [0xb564ff, 0xffb43c] };
+export const CADENA = (e: LiveEnemy): number => (e.arch.kind === 'rey_ciego' ? e.phase + 1 : e.phase);

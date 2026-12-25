@@ -1,0 +1,656 @@
+import * as THREE from 'three';
+import { EQUIPMENT, WEAPONS } from '../data/items';
+import { ZONE_META } from '../data/narrative';
+import { SPELLS } from '../data/spells';
+import { applyStatus, hasStatus, type LiveEnemy } from '../systems/combat';
+import { calculateAbilityEffect, ProgressionTier } from '../systems/progression';
+import type { ElementType } from '../types';
+import { COMBOS, CONTRA, FUGAZ, LEGENDARIAS, elementoDe, encadena, type Efecto, type Golpe, type Pulso } from '../data/combos';
+import { NUM_ELEM } from '../systems/legendVfx';
+import { WEAPON_VFX_PROFILES, type ActiveVfx, BOSS_ALCANCE, BOSS_CUERPO } from './comun';
+import type { JuramentoGame } from '../main';
+
+/** Lo que hace Sela en combate: cadenas, remates, escudo, esquiva, armas legendarias y hechizos */
+
+export function getStats(this: JuramentoGame): { atk: number; mag: number; def: number; spd: number } {
+  const w = WEAPONS[this.progress.equippedWeapon];
+  const arm = EQUIPMENT[this.progress.equippedArmor];
+  const acc = EQUIPMENT[this.progress.equippedAccessory];
+  const isNight = this.isNightTime() || ZONE_META[this.progress.zone].isNight;
+  let atk = 12 + w.atk;
+  if (this.progress.equippedWeapon === 'weapon.night_verdict' && isNight) {
+    atk = Math.round(atk * 1.2);
+  }
+  const iceWallBonus = this.iceWallDefTimer > 0 ? 5 : 0;
+  return {
+    atk,
+    mag: 6 + w.mag + (arm?.mag ?? 0) + (acc?.mag ?? 0),
+    def: (arm?.def ?? 0) + (acc?.def ?? 0) + iceWallBonus,
+    spd: 5.4 + (w.spd + (arm?.spd ?? 0) + (acc?.spd ?? 0)) * 0.42,
+  };
+}
+
+export function deactivateShield(this: JuramentoGame, startCooldown = true): void {
+  if (!this.blockActive && this.shieldActiveTimer <= 0) return;
+  this.blockActive = false;
+  this.escudo.bajar();
+  this.shieldActiveTimer = 0;
+  if (startCooldown && this.shieldCooldownTimer <= 0) {
+    this.shieldCooldownTimer = this.shieldMaxCooldown;
+  }
+}
+
+export function triggerBlockParry(this: JuramentoGame): void {
+  if (this.screen !== 'playing' || this.dodgeTimer > 0) return;
+  if (this.blockActive) {
+    // Toggle off cleanly if pressed again while active
+    this.deactivateShield(true);
+    this.audio.uiSfx('cancel', 0.7);
+    return;
+  }
+  if (this.shieldCooldownTimer > 0) {
+    this.audio.uiSfx('cancel', 0.6);
+    this.hud.toast(`Escudo en enfriamiento (${this.shieldCooldownTimer.toFixed(1)} s)`, 1.1);
+    return;
+  }
+  this.blockActive = true;
+  this.shieldActiveTimer = this.shieldMaxDuration; // 8.0 s max duration
+  this.shieldPoise = 100;
+  this.parryWindowTimer = 0.28;
+  this.blockPulseTimer = 0.45;
+  this.escudo.levantar();
+  this.rig.play('parry');
+  this.audio.sfx('block', { volume: 0.68, rate: 1.15 });
+  this.hud.flashBattleCommand('block');
+  const px = this.playerGroup.position.x;
+  const pz = this.playerGroup.position.z;
+  this.vfxParticles.burst(px, 1.05, pz, 0x9ef4ff, 14, { speed: 3.4, upward: 1.8, life: 0.28 });
+}
+
+export function getWeaponElementalAdvantage(this: JuramentoGame): {
+  element: ElementType;
+  status: 'burn' | 'chill' | 'frozen' | 'marked' | 'stagger';
+  accentCss: string;
+  colorHex: number;
+  label: string;
+} {
+  switch (this.progress.equippedWeapon) {
+    case 'weapon.frost_fang':
+      return {
+        element: 'frost',
+        status: 'chill',
+        accentCss: '#72e0ee',
+        colorHex: 0x72e0ee,
+        label: 'Escarcha · Congela al rival y -1 ATB',
+      };
+    case 'weapon.sun_edge':
+      return {
+        element: 'fire',
+        status: 'burn',
+        accentCss: '#ff9442',
+        colorHex: 0xff8432,
+        label: 'Ascua · Siguiente golpe inflige Quemadura y -1 ATB',
+      };
+    case 'weapon.night_verdict':
+      return {
+        element: 'night',
+        status: 'marked',
+        accentCss: '#c880ff',
+        colorHex: 0xc270ff,
+        label: 'Penumbra · Siguiente golpe aplica Marcado y -1 ATB',
+      };
+    case 'weapon.quartz_dagger':
+      return {
+        element: 'crystal',
+        status: 'stagger',
+        accentCss: '#9ef4ff',
+        colorHex: 0x9ef4ff,
+        label: 'Cuarzo · Siguiente golpe aturde (+45% daño) y -1 ATB',
+      };
+    default:
+      return {
+        element: 'crystal',
+        status: 'chill',
+        accentCss: '#8ce8ff',
+        colorHex: 0x8ce8ff,
+        label: 'Astilla de Cuarzo · Ataque imbuido (+40% daño) y -1 ATB',
+      };
+  }
+}
+
+/** Encara al enemigo mas cercano dentro de `max` metros y devuelve cual es. */
+export function encarar(this: JuramentoGame, max: number): LiveEnemy | null {
+  const p = this.playerGroup.position;
+  let mejor: LiveEnemy | null = null, best = max;
+  for (const e of this.enemies) {
+    const d = Math.hypot(e.x - p.x, e.z - p.z) - (e.arch.isBoss ? BOSS_CUERPO[e.phase - 1] : 0.4);
+    if (!e.dead && d < best) {
+      best = d;
+      mejor = e;
+    }
+  }
+  if (mejor) {
+    const dx = mejor.x - p.x, dz = mejor.z - p.z, d = Math.max(0.01, Math.hypot(dx, dz));
+    this.playerFacing.set(dx / d, dz / d);
+    if (Math.abs(dx) > 0.15) this.rig.side = dx > 0 ? 1 : -1;
+  } else if (Math.abs(this.playerFacing.x) > 0.12) this.rig.side = this.playerFacing.x > 0 ? 1 : -1;
+  return mejor;
+}
+
+/** Dibuja el golpe: forma segun la animacion, materia segun el arma. */
+export function golpeVfx(this: JuramentoGame, fx: Efecto, g: Golpe): void {
+  const vert = Math.abs(this.playerFacing.x) < 0.9 ? this.playerFacing.y : 0, v = this.impactVfx, s = this.rig.side;
+  const x = this.playerGroup.position.x - s * Math.abs(vert) * 0.3 + s * 0.25, z = this.playerGroup.position.z + 0.12 + vert * 0.75, y = 1.05 + this.rig.altura;
+  const wid = this.progress.equippedWeapon, el = elementoDe(wid), c = (WEAPON_VFX_PROFILES[wid] ?? WEAPON_VFX_PROFILES['weapon.cracked_sword']).outerHex;
+  const suelta = (n: number, dx: number, dy: number, f: number, lejos = 1.3) => this.magia.soltar(el, x + s * lejos, y, z + 0.1, n, dx * s, dy, f, 0.55);
+  v.elem = NUM_ELEM[el]; // solo lo que dibuja Sela lleva la materia de su arma
+  switch (fx) {
+    case 'tajoBaja': v.crescent(x, y, z, s, 1.6, 2.75, -0.62, c); suelta(9, 1.8, -0.4, 1.3); break;
+    case 'tajoSube': v.crescent(x, y, z, s, 1.65, -1.25, 1.75, c); suelta(9, 1.2, 1.8, 1.3); break;
+    case 'cruz1': v.crescent(x, y, z, s, 1.8, 2.5, -0.8, c); suelta(8, 1.8, -0.6, 1.4); break;
+    case 'cruz2': v.crescent(x, y, z, s, 1.95, -1.5, 1.9, c); v.burst(x + s * 1.3, y, z + 0.2, 1.8, c); suelta(14, 1.4, 1.2, 1.9); break;
+    case 'reves': v.crescent(x, y, z, s, 2.15, 2.9, -0.7, c, 0.62); suelta(16, 2.4, 0.5, 1.7); v.dust(x, z, s, 2); break;
+    case 'alza': v.crescent(x, y + 0.35, z, s, 2.0, -1.5, 2.2, c); v.ring(x + s * 0.6, z, 2.4, c); suelta(16, 0.6, 3.4, 1.5, 1.1); break;
+    case 'estocada': v.lance(x + s * 0.1, y - 0.03, z, s, 2.9, c); suelta(14, 3.6, 0.1, 1.2, 1.7); break;
+    case 'aguijon': v.lance(x + s * 0.1, y + (Math.random() - 0.5) * 0.7, z, s, 2.3 + Math.random() * 0.4, c); suelta(5, 3, 0, 1, 1.6); break;
+    case 'giro':
+      v.crescent(x - s * 0.25, y - 0.1, z, s, 2.35, 3.1, -3.1, c, 0.46);
+      v.dust(x, z, s, 2);
+      this.magia.soltar(el, x, 0.7, z, 14, 0, 0.5, 3, 1.4);
+      break;
+    case 'mazazo':
+    case 'onda': {
+      const tip = this.rig.weaponPoint(), k = fx === 'onda' ? 1.35 : 1, tx = this.playerGroup.position.x + tip.x;
+      v.crescent(x, 1.1 + this.rig.altura * 0.4, z, s, 2 * k, 2.4, -0.95, c);
+      v.burst(tx, 0.25, z + 0.2, 2.4 * k, c);
+      v.ring(tx, z, 4.2 * k, c);
+      v.shatter(tx, 0.2, z, s, 0, 10, c);
+      v.dust(tx, z, s, 4);
+      this.magia.soltar(el, tx, 0.3, z, fx === 'onda' ? 30 : 16, s * 0.6, 2.2, 2, 0.6);
+      this.magia.marca(tx, z, 2.6 * k, el);
+      this.shakeTimer = Math.max(this.shakeTimer, fx === 'onda' ? 0.3 : 0.16);
+      break;
+    }
+    case 'clavar': {
+      const tx = this.playerGroup.position.x + s * 0.75;
+      v.burst(tx, 0.4, z + 0.2, 3, c);
+      v.ring(tx, z, 5.6, c);
+      v.shatter(tx, 0.2, z, s, 0, 16, c);
+      v.dust(tx, z, s, 5);
+      this.magia.runas(tx, z, 4.4, el);
+      this.shakeTimer = Math.max(this.shakeTimer, 0.36);
+      break;
+    }
+  }
+  v.elem = 0;
+  if (g.remate && fx !== 'clavar' && fx !== 'onda') this.shakeTimer = Math.max(this.shakeTimer, 0.18);
+  v.dust(this.playerGroup.position.x - s * 0.3, z, -s, 1);
+}
+
+export function ejecutar(this: JuramentoGame, g: Golpe, p: Pulso, avisa = true): void {
+  const stats = this.getStats(), wid = this.progress.equippedWeapon, leg = LEGENDARIAS[wid];
+  const prof = WEAPON_VFX_PROFILES[wid] ?? WEAPON_VFX_PROFILES['weapon.cracked_sword'];
+  const imbued = this.imbuedAttackReady && this.frostDiscountTimer > 0, adv = imbued ? this.getWeaponElementalAdvantage() : null;
+  if (imbued) this.imbuedAttackReady = false;
+  const largo = this.cadena.length || 3, ultimo = g.impactos.length - 1;
+  this.encarar(4.5);
+  this.attackCooldown = this.rig.cutTime(g.accion);
+  this.comboResetTimer = this.rig.total(g.accion) + 0.55;
+  if (avisa) this.guia.golpe(this.cadena, g, this.comboResetTimer + 0.15);
+  this.hud.flashBattleCommand(p === 'd' ? 'attack' : 'charged');
+  if (p === 'f') this.triggerHaptic(0.55, 95);
+  if (g.remate) this.invulnTimer = Math.max(this.invulnTimer, this.rig.cutTime(g.accion) * 0.8); // el remate no se corta a medias
+
+  this.rig.play(g.accion, (k) => {
+    const im = g.impactos[k], fin = k === ultimo, pos = this.playerGroup.position, f = this.playerFacing;
+    this.playerKbVx += f.x * im.avance;
+    this.playerKbVz += f.y * im.avance;
+    this.golpeVfx(im.fx, g);
+    this.audio.playSwordSfx(im.fx === 'mazazo' || im.fx === 'onda' || im.fx === 'clavar' ? 'blam' : k % 2 ? 'swoosh' : 'swish', { volume: 0.8, comboStep: Math.min(4, largo) });
+    if (fin && (leg || prof.sfxKind === 'crystal')) this.audio.playSwordSfx(prof.sfxKind, { volume: g.remate ? 0.9 : 0.46, rate: g.remate ? 0.86 : 1.04 });
+    const lejos = im.fx === 'giro' ? 0 : im.fx === 'clavar' ? 0.9 : 1.15;
+    this.spawnSlashVfx(pos.x + f.x * lejos, pos.z + f.y * lejos, im.radio, Math.round(stats.atk * im.mult * (imbued ? 1.45 : 1)), adv?.element ?? WEAPONS[wid].element, k === 0 ? adv?.status : undefined, adv?.colorHex ?? prof.outerHex, {
+      coreHex: prof.coreHex, sparkHex: prof.sparkHex, particleCount: fin ? 10 : 5, sourceComboStep: Math.min(3, largo), breaksParry: g.rompe, carga: g.carga, remate: fin ? g.remate : undefined,
+    });
+    if (fin && g.remate) {
+      this.magia.remate(elementoDe(wid), pos.x + f.x * 1.3, pos.z + f.y * 1.3, this.rig.side, g.remate);
+      this.zoomGolpe = 0.5 + g.remate * 0.25;
+      if (g.remate > 1) this.perfectDodgeSlowMo = 0.46 + g.remate * 0.03;
+      this.audio.playSwordSfx('bloom', { volume: 0.7, rate: 0.92 });
+    }
+    // ola del Filo del Alba con el tajo pesado suelto
+    if (wid === 'weapon.sun_edge' && g === COMBOS.f) this.spawnProjectileVfx(pos.x, pos.z, f.x * 11, f.y * 11, 0.75, 1.7, Math.round(stats.atk * 0.9 + stats.mag), 'fire', undefined, 0xff6820);
+  });
+}
+
+export function golpea(this: JuramentoGame, p: Pulso): void {
+  if (this.attackCooldown > 0) {
+    this.attackBuffer = 0.3;
+    this.pulso = p;
+  }
+  if (this.attackCooldown > 0 || this.playerRecoilTimer > 0) return;
+  this.attackBuffer = 0;
+  if (this.dodgeTimer > 0) {
+    // atacar en plena esquiva la convierte en estocada
+    this.dodgeTimer = 0;
+    this.cadena = '';
+    this.ejecutar(FUGAZ, p);
+    return;
+  }
+  if (this.contraTimer > 0) {
+    this.contraTimer = 0;
+    this.cadena = '';
+    this.ejecutar(CONTRA, p);
+    return;
+  }
+  this.cadena = encadena(COMBOS[this.cadena]?.remate ? '' : this.cadena, p);
+  this.ejecutar(COMBOS[this.cadena], p);
+}
+
+export function performMeleeCombo(this: JuramentoGame): void {
+  this.golpea('d');
+}
+export function performChargedAttack(this: JuramentoGame): void {
+  this.golpea('f');
+}
+
+/** Habilidad del arma (L): 2 tramos de ATB las legendarias, 1 las demas. */
+export function arteLegendario(this: JuramentoGame): void {
+  if (this.attackCooldown > 0 || this.arteCd > 0 || this.playerRecoilTimer > 0) return;
+  const wid = this.progress.equippedWeapon, leg = LEGENDARIAS[wid], coste = leg ? 2 : 1;
+  if (this.progress.atb < coste) {
+    this.hud.toast(`${leg?.arte ?? 'Filo de Cuarzo'}: hacen falta ${coste} tramos de ATB`, 1.3);
+    return;
+  }
+  this.progress.atb -= coste;
+  this.arteCd = 1.2;
+  this.dodgeTimer = 0;
+  this.cadena = '';
+  const el = elementoDe(wid), st = this.getStats(), prof = WEAPON_VFX_PROFILES[wid], pos = this.playerGroup.position, presa = this.encarar(11), f = this.playerFacing.clone();
+  const g: Golpe = { nombre: leg?.arte ?? 'Filo de Cuarzo', accion: 'arte', carga: 0, impactos: [], remate: 3 };
+  this.attackCooldown = this.rig.cutTime('arte');
+  this.guia.golpe('', g, 1.6);
+  this.invulnTimer = Math.max(this.invulnTimer, 0.75);
+  this.zoomGolpe = 0.8;
+  this.magia.runas(pos.x, pos.z, 3.4, el, 1.2);
+  this.audio.playSwordSfx('bloom', { volume: 0.8, rate: 0.8 });
+  const zona = (x: number, z: number, r: number, mult: number, status?: ActiveVfx['appliesStatus'], remate?: number) =>
+    this.spawnSlashVfx(x, z, r, Math.round((st.atk + st.mag * 0.6) * mult), WEAPONS[wid].element, status, prof.outerHex, { coreHex: prof.coreHex, sparkHex: prof.sparkHex, particleCount: 4, breaksParry: true, carga: 0, remate });
+  this.rig.play('arte', () => {
+    const x0 = pos.x, z0 = pos.z;
+    this.magia.soltar(el, x0, 1.8, z0 + 0.1, 40, 0, 1.6, 2.6, 0.5);
+    this.impactVfx.ring(x0, z0, 5, prof.outerHex);
+    this.shakeTimer = 0.24;
+    if (wid === 'weapon.sun_edge') {
+      for (let i = 0; i < 6; i++) this.diferidos.push({ t: i * 0.11, f: () => {
+        const x = x0 + f.x * (1.5 + i * 1.35), z = z0 + f.y * (1.5 + i * 1.35);
+        this.magia.columna(x, z, 2.8 + i * 0.34, 0, i % 2 === 0);
+        this.magia.soltar('fuego', x, 0.5, z, 14, 0, 2.4, 2, 0.6);
+        this.audio.playSwordSfx('fire', { volume: 0.6, rate: 0.85 + i * 0.05 });
+        this.shakeTimer = Math.max(this.shakeTimer, 0.14);
+        zona(x, z, 1.7, 1.15, 'burn');
+      } });
+    } else if (wid === 'weapon.frost_fang') {
+      for (let i = 0; i < 6; i++) this.diferidos.push({ t: i * 0.07, f: () => {
+        const d = 1.2 + i * 1.05, ancho = 0.4 + i * 0.32, x = x0 + f.x * d, z = z0 + f.y * d;
+        for (let k = -2; k <= 2; k++) this.magia.pico(x - f.y * k * ancho * 0.6 + (Math.random() - 0.5) * 0.3, z + f.x * k * ancho * 0.6, 1.1 + i * 0.28 + Math.random() * 0.7 - Math.abs(k) * 0.16, f.x + k * 0.1, 'escarcha', 0, 1.5 - i * 0.07);
+        this.magia.soltar('escarcha', x, 0.6, z, 9, f.x, 1.2, 1.8, ancho);
+        this.magia.marca(x, z, 1.6 + ancho * 2, 'escarcha');
+        this.audio.playSwordSfx('frost', { volume: 0.5, rate: 0.9 + i * 0.06 });
+        zona(x, z, 1.2 + ancho, i === 5 ? 1.6 : 0.8, i === 3 ? 'frozen' : undefined);
+      } });
+    } else if (wid === 'weapon.night_verdict') {
+      // desaparece, cruza al rival y los cortes caen cuando ya esta al otro lado
+      const b = this.currentZone?.bounds, salto = presa ? Math.hypot(presa.x - x0, presa.z - z0) + (presa.arch.isBoss ? BOSS_CUERPO[presa.phase - 1] : 0.5) + 1.4 : 5.5, cx = presa?.x ?? x0 + f.x * 2.8, cz = presa?.z ?? z0 + f.y * 2.8;
+      for (let i = 0; i < 4; i++) {
+        pos.set(x0 + (f.x * salto * i) / 4, pos.y, z0 + (f.y * salto * i) / 4);
+        this.spawnDashAfterimage();
+        this.magia.soltar('noche', pos.x, 1, pos.z, 10, 0, 0.6, 1.4, 0.5);
+      }
+      pos.set(x0 + f.x * salto, pos.y, z0 + f.y * salto);
+      if (b) pos.set(Math.max(b.minX, Math.min(b.maxX, pos.x)), pos.y, Math.max(b.minZ, Math.min(b.maxZ, pos.z)));
+      this.magia.runas(cx, cz, 5.4, 'noche', 1.5);
+      const h = presa?.talla ?? 1.8;
+      for (let i = 0; i < 6; i++) this.diferidos.push({ t: 0.3 + i * 0.085, f: () => {
+        const x = presa && !presa.dead ? presa.x : cx, z = presa && !presa.dead ? presa.z : cz, a = [0.5, -0.6, 1.2, -1.1, 0.12, 2.4][i];
+        this.magia.corte(x, Math.min(2.4, h * 0.42) + (Math.random() - 0.5) * 0.5, z, 3.6 + h * 0.6, a, 'noche');
+        this.magia.soltar('noche', x, h * 0.4, z + 0.2, 9, Math.cos(a) * 2, Math.sin(a) * 2, 1.6, 0.4);
+        this.audio.playSwordSfx('swish', { volume: 0.7, rate: 0.95 + i * 0.07 });
+        zona(x, z, 1.8, i === 5 ? 2 : 0.7, i === 5 ? 'marked' : undefined);
+      } });
+    } else {
+      this.spawnProjectileVfx(x0, z0, f.x * 12, f.y * 12, 0.8, 1.6, Math.round(st.atk * 1.7 + st.mag), WEAPONS[wid].element, undefined, prof.outerHex);
+      for (let i = 0; i < 7; i++) this.magia.pico(x0 + f.x * (1 + i * 0.9), z0 + f.y * (1 + i * 0.9), 0.8 + Math.random() * 0.7, f.x, el === 'acero' ? 'cuarzo' : el, i * 0.06, 0.7);
+    }
+  });
+}
+
+/** Las legendarias acumulan su estado golpe a golpe; el remate lo hace estallar. Devuelve el multiplicador del golpe. */
+export function estallaEstado(this: JuramentoGame, enemy: LiveEnemy, remate?: number): number {
+  const leg = LEGENDARIAS[this.progress.equippedWeapon];
+  if (!remate || !leg) return 1;
+  const prendido = hasStatus(enemy.statuses, leg.estado) || (leg.estado === 'chill' && hasStatus(enemy.statuses, 'frozen'));
+  if (!prendido) return 1;
+  enemy.statuses = enemy.statuses.filter((s) => s.type !== leg.estado && (leg.estado !== 'chill' || s.type !== 'frozen'));
+  enemy.cargaArma = 0;
+  const alto = enemy.rig ? enemy.talla : 1.8;
+  this.spawnWorldFloatingText(enemy.x, Math.min(4.2, alto + 0.7), enemy.z, leg.remate, 'guard-break');
+  this.magia.remate(leg.elemento, enemy.x, enemy.z + 0.15, this.rig.side, remate);
+  this.magia.soltar(leg.elemento, enemy.x, alto * 0.45, enemy.z + 0.25, 44, 0, 1.6, 3.4, alto * 0.3);
+  this.audio.sfx('crit', { rate: 0.8, volume: 0.9 });
+  this.zoomGolpe = 1;
+  if (leg.elemento === 'noche') {
+    const cura = Math.round(this.progress.maxHp * 0.05 * remate);
+    this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + cura);
+    this.spawnWorldFloatingText(this.playerGroup.position.x, 2.2, this.playerGroup.position.z, `+${cura}`, 'weak');
+  }
+  return 1.35 + remate * 0.2;
+}
+export function cargaEstado(this: JuramentoGame, enemy: LiveEnemy, carga: number, remate?: number): void {
+  const leg = LEGENDARIAS[this.progress.equippedWeapon];
+  if (!leg || enemy.dead || hasStatus(enemy.statuses, leg.estado) || hasStatus(enemy.statuses, 'frozen')) return;
+  enemy.cargaArma = (enemy.cargaArma ?? 0) + carga * (remate ? 1.5 : 1);
+  if (enemy.cargaArma < 100) return;
+  enemy.cargaArma = 0;
+  applyStatus(enemy.statuses, leg.estado, leg.dura);
+  enemy.statusParticles?.syncStatuses(enemy.statuses);
+  enemy.statusParticles?.triggerTickBurst(leg.estado, 10);
+  const alto = enemy.rig ? enemy.talla : 1.8;
+  this.magia.estado(leg.elemento, enemy.x, enemy.z, alto);
+  this.spawnWorldFloatingText(enemy.x, Math.min(4, alto + 0.5), enemy.z, leg.aviso, 'weak');
+  this.audio.playSwordSfx(WEAPON_VFX_PROFILES[this.progress.equippedWeapon].sfxKind, { volume: 0.9, rate: 0.8 });
+}
+
+export function updateArma(this: JuramentoGame, dt: number, rawDt: number): void {
+  const wid = this.progress.equippedWeapon, leg = LEGENDARIAS[wid], el = elementoDe(wid), p = this.playerGroup.position, act = this.rig.busy;
+  if (this.colorGuia !== (leg?.color ?? 0xf0c258)) {
+    this.colorGuia = leg?.color ?? 0xf0c258;
+    this.guia.color(this.colorGuia);
+  }
+  if (this.contraTimer > 0) this.contraTimer -= rawDt;
+  if (this.arteCd > 0) this.arteCd -= dt;
+  this.zoomGolpe = Math.max(0, this.zoomGolpe - rawDt * 2.1);
+  for (const d of [...this.diferidos]) {
+    d.t -= dt;
+    if (d.t > 0) continue;
+    this.diferidos.splice(this.diferidos.indexOf(d), 1);
+    d.f();
+  }
+  this.magia.filo(el, dt, (u) => this.rig.weaponPoint(u), p.x, p.z, Boolean(act && act !== 'dash' && act !== 'hurt' && act !== 'encaja'));
+  this.magia.update(dt);
+  this.guia.update(rawDt);
+  const jefe = this.getActiveBoss();
+  this.guia.medidor(leg ? { fuego: 'ASCUA', escarcha: 'ESCARCHA', noche: 'DEUDA', cuarzo: '', acero: '' }[leg.elemento] : '', leg && jefe ? (hasStatus(jefe.statuses, leg.estado) || (leg.estado === 'chill' && hasStatus(jefe.statuses, 'frozen')) ? 100 : jefe.cargaArma ?? 0) : -1);
+}
+
+export function triggerPerfectDodge(this: JuramentoGame, attacker?: LiveEnemy): void {
+  const px = this.playerGroup.position.x;
+  const pz = this.playerGroup.position.z;
+  const adv = this.getWeaponElementalAdvantage();
+
+  // Smooth temporal slow-down (0.68s total: 0.26s deep slow-mo + 0.42s smooth recovery)
+  this.perfectDodgeSlowMo = 0.68;
+  this.progress.atb = Math.min(3.0, this.progress.atb + 0.75);
+  this.frostDiscountTimer = 6.0;
+  this.imbuedAttackReady = true;
+
+  // Crystalline audio + tactile feedback
+  this.audio.sfx('crit', { rate: 1.38, volume: 0.92 });
+  this.audio.sfx('atb_full', { rate: 1.28, volume: 0.74 });
+  this.triggerHaptic(0.68, 95);
+
+  // Clear visual feedback: crystal flash on Sela + expanding shockwave + elemental sparks
+  this.playerFlashTimer = 0.24;
+  this.playerFlashColor = adv.colorHex;
+  this.vfxParticles.ringBurst(px, 0.55, pz, 3.2, adv.colorHex, 30);
+  this.vfxParticles.burst(px, 1.15, pz, 0xffffff, 18, {
+    speed: 6.4,
+    upward: 2.8,
+    gravity: 2.2,
+    life: 0.42,
+    spread: 0.4,
+  });
+  this.vfxParticles.flash(px, 1.65, pz, adv.colorHex, 42, 0.3);
+
+  if (this.progress.equippedWeapon === 'weapon.frost_fang' && attacker && !attacker.dead) {
+    applyStatus(attacker.statuses, 'frozen', 3.5);
+    attacker.statusParticles?.triggerTickBurst('frozen', 8);
+  }
+
+  this.hud.showPerfectDodgeBanner(`${adv.label} (+0.75 ATB)`, adv.accentCss, 1.85);
+}
+
+export function performDodge(this: JuramentoGame): void {
+  if (this.dodgeCooldown > 0 || this.dodgeTimer > 0) return;
+  // Upgraded Dash: longer distance (~5.3m), faster burst, afterimages & speed streaks!
+  this.dodgeTimer = 0.28;
+  this.dodgeCooldown = 0.56;
+  this.invulnTimer = 0.36;
+  this.dashTrailAccum = 0;
+  this.dodgeDir.copy(this.playerFacing).normalize();
+  this.rig.face(this.dodgeDir.x, this.dodgeDir.y);
+  this.rig.play('dash');
+  this.impactVfx.dust(this.playerGroup.position.x, this.playerGroup.position.z, -this.rig.side, 4);
+  this.audio.sfx('dodge');
+  this.hud.flashBattleCommand('dodge');
+  this.spawnDashAfterimage();
+
+  const px = this.playerGroup.position.x;
+  const pz = this.playerGroup.position.z;
+  this.vfxParticles.burst(px, 0.85, pz, 0x9ef4ff, 18, {
+    speed: 5.8,
+    upward: 1.5,
+    gravity: 2.0,
+    life: 0.34,
+    spread: 0.45,
+  });
+  this.vfxParticles.flash(px, 1.2, pz, 0x8ef4ff, 20, 0.16);
+
+  // Check Perfect Dodge: enemy/boss telegraphing nearby OR incoming enemy projectile about to hit!
+  const attacker = this.enemies.find((e) => {
+    if (e.dead || e.telegraph <= 0) return false;
+    const dist = Math.hypot(e.x - px, e.z - pz);
+    const triggerRange = e.arch.isBoss ? Math.max(e.arch.attackRange * BOSS_ALCANCE[e.phase - 1] + 2.4, 6.2) : e.arch.attackRange + 2.1;
+    return dist <= triggerRange;
+  });
+  const incomingProj = this.vfxList.some(
+    (v) => v.fromEnemy && Math.hypot(v.mesh.position.x - px, v.mesh.position.z - pz) <= v.radius + 2.3
+  );
+  if (attacker || incomingProj) {
+    this.triggerPerfectDodge(attacker);
+  }
+}
+
+export function castSpellSlot(this: JuramentoGame, slotIndex: number): void {
+  if (this.screen !== 'playing') return;
+  const spellId = this.progress.equippedSpells[slotIndex];
+  if (!spellId) return;
+  const sp = SPELLS[spellId];
+  if (!sp) return;
+  const discount = this.frostDiscountTimer > 0 ? 1.0 : 0;
+  const effCost = Math.max(0.5, sp.atbCost - discount);
+
+  if (this.progress.atb < effCost) {
+    this.hud.toast(`ATB insuficiente (${effCost.toFixed(1)} requerido)`, 1.2);
+    return;
+  }
+
+  this.rig.play('cast');
+  this.hud.flashBattleCommand(`spell${slotIndex}` as 'spell0' | 'spell1' | 'spell2' | 'spell3');
+
+  this.progress.atb = Math.max(0, this.progress.atb - effCost);
+  if (discount > 0) this.frostDiscountTimer = 0;
+
+  const stats = this.getStats();
+  const px = this.playerGroup.position.x;
+  const pz = this.playerGroup.position.z;
+  const hexColor = new THREE.Color(sp.color).getHex();
+  const scaledEffect = calculateAbilityEffect(
+    {
+      tier: sp.tier as ProgressionTier,
+      basePower: sp.power,
+      weightMag: sp.weightMag,
+      weightAtk: sp.weightAtk,
+    },
+    stats.mag,
+    stats.atk,
+    false
+  );
+
+  if (spellId === 'mend') {
+    const heal = Math.max(30, scaledEffect);
+    this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + heal);
+    this.playerStatuses = this.playerStatuses.filter((s) => s.type !== 'burn' && s.type !== 'chill');
+    this.audio.sfx('heal');
+    this.spawnRingVfx(px, pz, 2.2, 0, 'crystal', undefined, hexColor);
+    this.hud.toast(`Costura de Luz (+${heal} PV · Limpia Frío/Quemadura)`, 1.7);
+    return;
+  }
+
+  if (spellId === 'night_veil') {
+    applyStatus(this.playerStatuses, 'haste', 8.0);
+    this.audio.sfx('spell');
+    this.spawnRingVfx(px, pz, 2.2, 0, 'night', undefined, hexColor);
+    this.hud.toast('Velo Nocturno · Prisa activa (8 s)', 1.6);
+    return;
+  }
+
+  this.audio.sfx('spell');
+  this.triggerHaptic(0.4, 70);
+
+  if (spellId === 'ice_wall') {
+    this.iceWallDefTimer = 8.0;
+    this.hud.toast('Muro de Glaciar · DEF +5 (8 s)', 1.8);
+    this.spawnRingVfx(px, pz, sp.radius, scaledEffect, sp.element, 'frozen', hexColor, false, true);
+    return;
+  }
+
+  if (sp.deliveryType === 'chain') {
+    // Storm Lash: chains to up to 2 nearest enemies within range!
+    const maxTargets = sp.chainTargets ?? 2;
+    const targets = this.enemies
+      .filter((e) => !e.dead && Math.hypot(e.x - px, e.z - pz) <= sp.range + 1.5)
+      .sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz))
+      .slice(0, maxTargets);
+    if (targets.length > 0) {
+      for (const t of targets) {
+        this.vfxParticles.ringBurst(t.x, 1.0, t.z, 2.0, hexColor, 18);
+        this.vfxParticles.flash(t.x, 1.4, t.z, hexColor, 26, 0.25);
+        this.damageEnemy(t, scaledEffect, sp.element, sp.appliesStatus === 'haste' ? undefined : sp.appliesStatus, false, {
+          breaksParry: true,
+        });
+      }
+      return;
+    }
+    // Fallback projectile if no enemies in chain range
+    this.spawnProjectileVfx(
+      px,
+      pz,
+      this.playerFacing.x * 14,
+      this.playerFacing.y * 14,
+      sp.range / 14,
+      sp.radius,
+      scaledEffect,
+      sp.element,
+      sp.appliesStatus === 'haste' ? undefined : sp.appliesStatus,
+      hexColor,
+      false,
+      true
+    );
+    return;
+  }
+
+  if (sp.deliveryType === 'cone') {
+    // Inferno Wave: 3-way 6m fire cone in facing direction
+    const baseAngle = Math.atan2(this.playerFacing.y, this.playerFacing.x);
+    for (const offset of [-0.36, 0, 0.36]) {
+      const ang = baseAngle + offset;
+      this.spawnProjectileVfx(
+        px,
+        pz,
+        Math.cos(ang) * 11,
+        Math.sin(ang) * 11,
+        sp.range / 11,
+        2.0,
+        scaledEffect,
+        sp.element,
+        sp.appliesStatus === 'haste' ? undefined : sp.appliesStatus,
+        hexColor,
+        false,
+        false
+      );
+    }
+    return;
+  }
+
+  if (sp.deliveryType === 'line') {
+    // Shock Burst: 10m high-speed piercing lightning line
+    this.spawnProjectileVfx(
+      px,
+      pz,
+      this.playerFacing.x * 16,
+      this.playerFacing.y * 16,
+      sp.range / 16,
+      sp.radius,
+      scaledEffect,
+      sp.element,
+      sp.appliesStatus === 'haste' ? undefined : sp.appliesStatus,
+      hexColor,
+      false,
+      true
+    );
+    return;
+  }
+
+  if (sp.deliveryType === 'room') {
+    // Abyssal Eclipse: room-wide devastation applying Marked + Stagger
+    this.spawnRingVfx(
+      px,
+      pz,
+      sp.radius,
+      scaledEffect,
+      sp.element,
+      sp.appliesStatus === 'haste' ? undefined : sp.appliesStatus,
+      hexColor,
+      false,
+      true,
+      false,
+      sp.secondaryStatus === 'haste' ? undefined : sp.secondaryStatus,
+      sp.ignoresDefRatio
+    );
+    this.hud.toast('¡Eclipse Abisal desatado!', 2.2);
+    return;
+  }
+
+  if (sp.range > 0 && sp.deliveryType === 'projectile') {
+    this.spawnProjectileVfx(
+      px,
+      pz,
+      this.playerFacing.x * 12,
+      this.playerFacing.y * 12,
+      sp.range / 12,
+      sp.radius,
+      scaledEffect,
+      sp.element,
+      sp.appliesStatus === 'haste' ? undefined : sp.appliesStatus,
+      hexColor,
+      false,
+      spellId === 'guard_break'
+    );
+  } else {
+    this.spawnRingVfx(
+      px,
+      pz,
+      sp.radius,
+      scaledEffect,
+      sp.element,
+      sp.appliesStatus === 'haste' ? undefined : sp.appliesStatus,
+      hexColor,
+      false,
+      spellId === 'guard_break' || spellId === 'crystal_judgment',
+      false,
+      sp.secondaryStatus === 'haste' ? undefined : sp.secondaryStatus,
+      sp.ignoresDefRatio
+    );
+  }
+}

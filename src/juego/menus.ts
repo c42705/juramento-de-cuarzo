@@ -1,0 +1,287 @@
+import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
+import { canCraftRecipe, CRAFT_RECIPES } from '../data/recipes';
+import { getBuyPrice, getEquipmentSellPrice, getItemSellPrice, playerEconomy } from '../systems/economy';
+import { saveProgress } from '../systems/storage';
+import type { AcquisitionPopupPayload, ArmorId, AccessoryId, MenuTabId, SpellId, WeaponId } from '../types';
+import type { JuramentoGame } from '../main';
+
+/** Menu, tienda, forja, equipo y consumibles */
+
+export function openMenu(this: JuramentoGame, tab?: MenuTabId, fromTitle = false): void {
+  if (fromTitle) {
+    this.menuOpenedFromTitle = true;
+    this.hud.showTitle(false, false);
+  } else if (this.screen !== 'playing' && this.screen !== 'menu') {
+    return;
+  }
+  this.screen = 'menu';
+  this.updateTouchControls();
+  const inBattle = this.enemies.some((e) => !e.dead);
+  this.hud.showMenu(true, this.progress, inBattle, tab, this.hasActiveBoss());
+}
+
+export function closeMenu(this: JuramentoGame, playCancelSfx = true): void {
+  if (playCancelSfx) this.audio.uiSfx('cancel');
+  this.hud.showMenu(false, this.progress, false);
+  if (this.menuOpenedFromTitle) {
+    this.menuOpenedFromTitle = false;
+    this.screen = 'title';
+    this.hud.showTitle(true);
+  } else {
+    this.screen = 'playing';
+  }
+  this.updateTouchControls();
+}
+
+export function openShop(this: JuramentoGame, shopId: 'shop_vado' | 'shop_alto_sello'): void {
+  this.activeShopId = shopId;
+  this.screen = 'shop';
+  this.updateTouchControls();
+  this.hud.showShop(shopId, this.progress);
+}
+
+export function closeShop(this: JuramentoGame, playCancelSfx = true): void {
+  if (playCancelSfx) this.audio.uiSfx('cancel');
+  this.activeShopId = null;
+  this.hud.showShop(null, this.progress);
+  this.screen = 'playing';
+  this.updateTouchControls();
+}
+
+export function applyConsumableEffect(this: JuramentoGame, itemId: string): boolean {
+  const qty = this.progress.inventory[itemId] ?? 0;
+  if (qty <= 0) return false;
+  const px = this.playerGroup.position.x;
+  const pz = this.playerGroup.position.z;
+  if (itemId === 'potion_minor') {
+    this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + 40);
+    this.audio.sfx('heal');
+    this.vfxParticles.burst(px, 1.0, pz, 0x52e8a4, 14, { forma: 'cruz', speed: 2.6, upward: 2.2, life: 0.42 });
+  } else if (itemId === 'potion_major') {
+    this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + 120);
+    this.audio.sfx('heal');
+    this.vfxParticles.burst(px, 1.0, pz, 0x72f8c4, 20, { forma: 'cruz', speed: 3.2, upward: 2.5, life: 0.5 });
+  } else if (itemId === 'antidote') {
+    this.playerStatuses = this.playerStatuses.filter((s) => s.type !== 'burn' && s.type !== 'chill' && s.type !== 'frozen');
+    this.audio.sfx('heal');
+    this.vfxParticles.burst(px, 1.0, pz, 0x8ce6f5, 14, { speed: 2.8, upward: 2.2, life: 0.4 });
+  } else if (itemId === 'crystal_splinter') {
+    this.progress.atb = Math.min(this.maxAtb, this.progress.atb + 1.0);
+    this.playerStatuses = this.playerStatuses.filter((s) => s.type !== 'marked');
+    this.audio.sfx('crit');
+    this.vfxParticles.burst(px, 1.1, pz, 0x9ef4ff, 18, { speed: 3.5, upward: 2.4, life: 0.44 });
+  } else if (itemId === 'resurrection_ember') {
+    this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + 65);
+    this.progress.atb = Math.min(this.maxAtb, this.progress.atb + 1.0);
+    this.audio.sfx('heal');
+    this.vfxParticles.burst(px, 1.1, pz, 0xffc66e, 22, { speed: 3.4, upward: 2.8, life: 0.5 });
+  } else {
+    return false;
+  }
+  this.progress.inventory[itemId] = qty - 1;
+  return true;
+}
+
+export function useInventoryItem(this: JuramentoGame, itemId: string): void {
+  if (!this.applyConsumableEffect(itemId)) return;
+  this.openMenu();
+}
+
+export function useQuickItemSlot(this: JuramentoGame, slotIndex: number): void {
+  if (this.screen !== 'playing' || this.hud.isAcquisitionPopupOpen()) return;
+  const quickIds = this.progress.quickItems;
+  const itemId = quickIds?.[slotIndex];
+  if (!itemId) return;
+  const def = ITEMS[itemId];
+  const qty = this.progress.inventory[itemId] ?? 0;
+  if (!def || qty <= 0) {
+    this.audio.uiSfx('cancel');
+    this.hud.toast(`Sin existencias de ${def?.name ?? 'objeto rápido'}.`, 1.8);
+    return;
+  }
+  if (this.applyConsumableEffect(itemId)) {
+    this.hud.flashBattleCommand(`item${slotIndex}` as 'item0' | 'item1' | 'item2' | 'item3');
+    this.hud.toast(`Usado: ${def.name} (×${this.progress.inventory[itemId] ?? 0})`, 1.8);
+  }
+}
+
+export function assignQuickItem(this: JuramentoGame, itemId: string, slotIndex: number): void {
+  if (slotIndex < 0 || slotIndex > 3) return;
+  if (!Array.isArray(this.progress.quickItems) || this.progress.quickItems.length !== 4) {
+    this.progress.quickItems = ['potion_minor', 'antidote', 'crystal_splinter', 'resurrection_ember'];
+  }
+  const existingIdx = this.progress.quickItems.indexOf(itemId);
+  if (existingIdx >= 0) {
+    this.progress.quickItems[existingIdx] = this.progress.quickItems[slotIndex];
+  }
+  this.progress.quickItems[slotIndex] = itemId;
+  this.audio.sfx('ui');
+  this.openMenu();
+}
+
+export function equipWeapon(this: JuramentoGame, wid: WeaponId): void {
+  if (!this.progress.unlockedWeapons.includes(wid)) return;
+  this.progress.equippedWeapon = wid;
+  this.applyEquippedArmorSprite();
+  playerEconomy.notifyEquipmentChanged('weapon', wid);
+  this.audio.sfx('ui');
+  this.openMenu();
+}
+
+export function equipGear(this: JuramentoGame, gid: ArmorId | AccessoryId): void {
+  const def = EQUIPMENT[gid];
+  if (!def) return;
+  if (def.slot === 'armor') {
+    const oldBonus = EQUIPMENT[this.progress.equippedArmor]?.hpBonus ?? 0;
+    this.progress.equippedArmor = gid as ArmorId;
+    this.progress.maxHp = Math.max(100, this.progress.maxHp - oldBonus + def.hpBonus);
+    this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + def.hpBonus);
+    this.applyEquippedArmorSprite();
+    playerEconomy.notifyEquipmentChanged('armor', gid);
+  } else {
+    this.progress.equippedAccessory = gid as AccessoryId;
+    playerEconomy.notifyEquipmentChanged('accessory', gid);
+  }
+  this.audio.sfx('ui');
+  this.openMenu();
+}
+
+export function assignSpell(this: JuramentoGame, sid: SpellId, slotIndex: number): void {
+  const existingIdx = this.progress.equippedSpells.indexOf(sid);
+  if (existingIdx >= 0) {
+    this.progress.equippedSpells[existingIdx] = this.progress.equippedSpells[slotIndex];
+  }
+  this.progress.equippedSpells[slotIndex] = sid;
+  this.audio.sfx('ui');
+  this.openMenu();
+}
+
+export function buyFromShop(this: JuramentoGame,
+  shopId: 'shop_vado' | 'shop_alto_sello',
+  itemId: string,
+  kind: 'item' | 'equip' | 'weapon'
+): void {
+  const discount =
+    shopId === 'shop_alto_sello' && this.progress.millToll === 'paid'
+      ? 0.85
+      : shopId === 'shop_alto_sello' && this.progress.millToll === 'refused'
+      ? 1.2
+      : 1.0;
+  let popupToShow: AcquisitionPopupPayload | null = null;
+  if (kind === 'weapon') {
+    const w = WEAPONS[itemId as WeaponId];
+    const price = getBuyPrice(w?.price ?? 90, discount);
+    if (!w || this.progress.unlockedWeapons.includes(w.id) || !playerEconomy.removeCoins(price)) return;
+    this.progress.unlockedWeapons.push(w.id);
+    this.hud.toast(`Filo adquirido: ${w.name}`, 2.0);
+    popupToShow = buildWeaponAcquisitionPayload(w.id);
+  } else if (kind === 'equip') {
+    const eq = EQUIPMENT[itemId as ArmorId | AccessoryId];
+    const price = getBuyPrice(eq.price, discount);
+    if (!eq || this.progress.ownedEquipment.includes(eq.id) || !playerEconomy.removeCoins(price)) return;
+    this.progress.ownedEquipment.push(eq.id);
+    popupToShow = buildEquipmentAcquisitionPayload(eq.id);
+  } else {
+    const def = ITEMS[itemId];
+    const price = getBuyPrice(def.price, discount);
+    if (!def || !playerEconomy.removeCoins(price)) return;
+    this.progress.inventory[itemId] = (this.progress.inventory[itemId] ?? 0) + 1;
+    if (def.category === 'key') {
+      popupToShow = buildItemAcquisitionPayload(def.id);
+    }
+  }
+  this.audio.uiSfx('confirm');
+  this.hud.showShop(shopId, this.progress);
+  if (popupToShow) {
+    this.hud.enqueueAcquisitionPopup(popupToShow);
+  }
+  void saveProgress(this.snapshotProgress());
+}
+
+export function sellInShop(this: JuramentoGame, itemId: string, kind: 'item' | 'equip' = 'item'): void {
+  if (kind === 'equip') {
+    const eqId = itemId as ArmorId | AccessoryId;
+    if (
+      eqId === 'acc.none' ||
+      eqId === this.progress.equippedArmor ||
+      eqId === this.progress.equippedAccessory
+    ) {
+      return;
+    }
+    const idx = this.progress.ownedEquipment.indexOf(eqId);
+    const eq = EQUIPMENT[eqId];
+    if (idx < 0 || !eq) return;
+    const gain = getEquipmentSellPrice(eq);
+    if (gain <= 0) return;
+    this.progress.ownedEquipment.splice(idx, 1);
+    playerEconomy.addCoins(gain);
+    this.audio.sfx('ui');
+    if (this.activeShopId) this.hud.showShop(this.activeShopId, this.progress);
+    void saveProgress(this.snapshotProgress());
+    return;
+  }
+
+  const def = ITEMS[itemId];
+  const qty = this.progress.inventory[itemId] ?? 0;
+  if (!def || def.unsellable || qty <= 0) return;
+  const gain = getItemSellPrice(def);
+  if (gain <= 0) return;
+  this.progress.inventory[itemId] = qty - 1;
+  playerEconomy.addCoins(gain);
+  this.audio.sfx('ui');
+  if (this.activeShopId) this.hud.showShop(this.activeShopId, this.progress);
+  void saveProgress(this.snapshotProgress());
+}
+
+export function craftRecipe(this: JuramentoGame, recipeId: string): boolean {
+  const rec = CRAFT_RECIPES.find((r) => r.id === recipeId);
+  if (!rec) return false;
+  const check = canCraftRecipe(
+    rec,
+    this.progress.coins,
+    this.progress.inventory,
+    this.progress.unlockedWeapons,
+    this.progress.ownedEquipment
+  );
+  if (!check.ok) {
+    this.audio.uiSfx('cancel');
+    this.hud.toast(check.reason ?? 'No se puede forjar esta receta.', 1.8);
+    return false;
+  }
+
+  if (!playerEconomy.removeCoins(rec.coinCost)) return false;
+  for (const [matId, needed] of Object.entries(rec.requiredMaterials)) {
+    this.progress.inventory[matId] = Math.max(0, (this.progress.inventory[matId] ?? 0) - needed);
+  }
+
+  let popupToShow: AcquisitionPopupPayload | null = null;
+  if (rec.resultKind === 'weapon') {
+    const wid = rec.resultId as WeaponId;
+    if (!this.progress.unlockedWeapons.includes(wid)) {
+      this.progress.unlockedWeapons.push(wid);
+      popupToShow = buildWeaponAcquisitionPayload(wid);
+    }
+  } else if (rec.resultKind === 'equip') {
+    const eqId = rec.resultId as ArmorId | AccessoryId;
+    if (!this.progress.ownedEquipment.includes(eqId)) {
+      this.progress.ownedEquipment.push(eqId);
+      popupToShow = buildEquipmentAcquisitionPayload(eqId);
+    }
+  } else {
+    const qty = Math.max(1, rec.resultQty ?? 1);
+    this.progress.inventory[rec.resultId] = (this.progress.inventory[rec.resultId] ?? 0) + qty;
+  }
+
+  this.audio.uiSfx('confirm');
+  this.hud.toast(`Forja completada: ${rec.name}`, 2.2);
+  if (this.screen === 'shop' && this.activeShopId) {
+    this.hud.showShop(this.activeShopId, this.progress);
+  } else if (this.screen === 'menu') {
+    this.openMenu('craft');
+  }
+  if (popupToShow) {
+    this.hud.enqueueAcquisitionPopup(popupToShow);
+  }
+  void saveProgress(this.snapshotProgress());
+  return true;
+}

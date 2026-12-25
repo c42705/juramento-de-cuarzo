@@ -1,0 +1,651 @@
+import * as THREE from 'three';
+import { ZONE_META } from '../data/narrative';
+import { hasStatus } from '../systems/combat';
+import { FORMA } from '../systems/formas';
+import type { WeatherType } from '../types';
+import type { BossHudInfo, EnvHudInfo } from '../ui/hud';
+import { sceneryUniforms } from '../world/scenery';
+import { BOSS_TALLA, GROUNDED_BILLBOARD_Q, COLOR_DESPERTAR } from './comun';
+import type { JuramentoGame } from '../main';
+
+/** Un paso de simulacion y la tormenta de cuarzo */
+
+export function stepSimulation(this: JuramentoGame, rawDt: number): void {
+  if (this.paused) return;
+  this.hud.tickToast(rawDt);
+  this.hud.tickDialogue(rawDt);
+  this.hud.tickMenuVisuals(rawDt);
+  if (this.screen === 'ending') {
+    this.hud.tickEnding(rawDt);
+  }
+  this.tickKeyboardMenuRepeat(rawDt);
+  this.vfxParticles.update(rawDt);
+
+  // Poll PlayStation controller on ALL screens (Title, Menu, Shop, Dialogue, Ending, Playing)
+  const { gx, gz } = this.pollGamepad(rawDt);
+
+  // Subtle idle animations, floating quest markers, warm lantern fire flicker, and ambient embers even on title/menu!
+  const t = performance.now() * 0.001;
+  for (const qm of this.questMarkers) {
+    qm.group.position.y = qm.baseY + Math.sin(t * (qm.prioritized ? 3.8 : 2.4) + qm.phase) * (qm.prioritized ? 0.22 : 0.12);
+    qm.group.rotation.y += rawDt * (qm.prioritized ? 2.6 : 1.4);
+  }
+
+  // Fade out dash afterimages
+  for (let i = this.dashAfterimages.length - 1; i >= 0; i--) {
+    const ghost = this.dashAfterimages[i];
+    ghost.life -= rawDt;
+    if (ghost.life <= 0) {
+      this.vfxGroup.remove(ghost.mesh);
+      (ghost.mesh.material as THREE.MeshBasicMaterial).map?.dispose();
+      (ghost.mesh.material as THREE.MeshBasicMaterial).dispose();
+      ghost.mesh.geometry.dispose();
+      this.dashAfterimages.splice(i, 1);
+    } else {
+      (ghost.mesh.material as THREE.MeshBasicMaterial).opacity = (ghost.life / ghost.maxLife) * 0.58;
+    }
+  }
+
+  if (this.currentZone) {
+    for (const a of this.currentZone.animatedObjects) {
+      a.mesh.position.y = a.baseY + Math.sin(t * 2.2 + a.phase) * 0.14;
+      if (a.spin) a.mesh.rotation.y += rawDt * a.spin;
+    }
+    for (let i = 0; i < this.pooledLights.length; i++) {
+      const base = this.baseLightIntensities[i] ?? 0;
+      if (base > 0) {
+        const lp = this.currentZone.lanternPositions[i];
+        if (lp?.pulse) {
+          const pSpd = lp.pulseSpeed ?? 2.4;
+          this.pooledLights[i].intensity =
+            base * this.lanternNightMult * (0.68 + 0.36 * Math.sin(t * pSpd + i * 1.7));
+        } else {
+          this.pooledLights[i].intensity =
+            base * this.lanternNightMult * (0.9 + 0.12 * Math.sin(t * 7.4 + i * 2.1));
+        }
+      }
+    }
+    if (this.currentZone.quartzDust) {
+      const dust = this.currentZone.quartzDust;
+      const posAttr = dust.points.geometry.getAttribute('position') as THREE.BufferAttribute;
+      const arr = posAttr.array as Float32Array;
+      const n = dust.baseY.length;
+      for (let i = 0; i < n; i++) {
+        const ph = dust.phases[i];
+        const sp = dust.speeds[i];
+        arr[i * 3 + 1] = dust.baseY[i] + Math.sin(t * sp + ph) * 0.65;
+        arr[i * 3] += Math.cos(t * 0.45 + ph) * rawDt * 0.18;
+        arr[i * 3 + 2] += Math.sin(t * 0.38 + ph) * rawDt * 0.18;
+      }
+      posAttr.needsUpdate = true;
+    }
+    const activeBoss = this.getActiveBoss();
+    this.vfxParticles.emitAmbient(
+      rawDt,
+      this.currentZone.lanternPositions,
+      this.playerGroup.position,
+      activeBoss ? { x: activeBoss.x, z: activeBoss.z, phase: activeBoss.phase } : null
+    );
+  }
+
+  // Keep camera smoothly updated to user's cameraDistance setting even while in menus/dialogue/popups!
+  const camDist = 11.8 * (this.cameraDistancePercent / 100);
+  if (this.screen !== 'playing' || this.hud.isAcquisitionPopupOpen()) {
+    const cpx = this.playerGroup.position.x;
+    const cpz = this.playerGroup.position.z;
+    this.camera.position.x += (cpx - this.camera.position.x) * Math.min(1, rawDt * 6);
+    this.camera.position.y += (0.85 + camDist - this.camera.position.y) * Math.min(1, rawDt * 6);
+    this.camera.position.z += (cpz + camDist - this.camera.position.z) * Math.min(1, rawDt * 6);
+    this.camera.lookAt(cpx, 0.85, cpz);
+    this.alignAllBillboardsToCamera();
+    return;
+  }
+
+  if (this.hitstopTimer > 0) {
+    this.hitstopTimer -= rawDt;
+    this.impactVfx.update(rawDt * 0.3);
+    return;
+  }
+
+  // Smooth Perfect Dodge temporal slow-down with gradual quadratic ease-out recovery
+  let slowMoScale = 1.0;
+  if (this.perfectDodgeSlowMo > 0) {
+    const elapsed = 0.68 - this.perfectDodgeSlowMo;
+    if (elapsed < 0.26) {
+      slowMoScale = 0.24;
+    } else {
+      const t = Math.min(1, (elapsed - 0.26) / 0.42);
+      slowMoScale = 0.24 + 0.76 * (1 - (1 - t) * (1 - t));
+    }
+    this.perfectDodgeSlowMo = Math.max(0, this.perfectDodgeSlowMo - rawDt);
+  }
+  const dt = rawDt * slowMoScale;
+  if (this.frostDiscountTimer > 0) {
+    this.frostDiscountTimer = Math.max(0, this.frostDiscountTimer - rawDt);
+    if (this.frostDiscountTimer <= 0) this.imbuedAttackReady = false;
+  }
+  if (this.attackCooldown > 0) this.attackCooldown -= dt;
+  this.updateArma(dt, rawDt);
+  this.impactVfx.update(dt);
+  sceneryUniforms.uTime.value += dt;
+  sceneryUniforms.uPlayer.value.copy(this.playerGroup.position);
+  const wet = this.weather === 'lluvia' ? 1 : 0;
+  sceneryUniforms.uWet.value += (wet - sceneryUniforms.uWet.value) * Math.min(1, dt * (wet ? 0.35 : 0.12));
+  if (this.attackBuffer > 0) {
+    this.attackBuffer -= rawDt;
+    if (this.attackCooldown <= 0) this.golpea(this.pulso);
+  }
+  if (this.dodgeCooldown > 0) this.dodgeCooldown -= dt;
+  if (this.invulnTimer > 0) this.invulnTimer -= dt;
+  if (this.playerRecoilTimer > 0) this.playerRecoilTimer = Math.max(0, this.playerRecoilTimer - dt);
+  if (this.parryWindowTimer > 0) this.parryWindowTimer = Math.max(0, this.parryWindowTimer - dt);
+  if (this.blockPulseTimer > 0) this.blockPulseTimer = Math.max(0, this.blockPulseTimer - dt);
+
+  // Explicit Escudo de Cuarzo skill duration (8 s max) and 10 s cooldown
+  if (this.blockActive) {
+    this.shieldActiveTimer = Math.max(0, this.shieldActiveTimer - rawDt);
+    if (this.shieldActiveTimer <= 0) {
+      this.deactivateShield(true);
+      this.hud.toast('Escudo de Cuarzo expirado (10 s enfriamiento)', 1.4);
+    }
+  } else if (this.shieldCooldownTimer > 0) {
+    this.shieldCooldownTimer = Math.max(0, this.shieldCooldownTimer - rawDt);
+    if (this.shieldCooldownTimer <= 0) {
+      this.shieldPoise = 100;
+    }
+  }
+  this.hud.updateShieldSkillHud(
+    this.shieldActiveTimer,
+    this.shieldMaxDuration,
+    this.shieldCooldownTimer,
+    this.shieldMaxCooldown,
+    this.shieldPoise
+  );
+
+  if (this.comboResetTimer > 0) {
+    this.comboResetTimer -= dt;
+    if (this.comboResetTimer <= 0) this.cadena = '';
+  }
+
+  // Left-edge active combo counter decay & damage bonus HUD
+  if (this.hitComboTimer > 0) {
+    this.hitComboTimer = Math.max(0, this.hitComboTimer - rawDt);
+    if (this.hitComboTimer <= 0) {
+      this.hitComboCount = 0;
+    }
+  }
+  const activeComboBonus = this.hitComboCount >= 2 ? Math.min(40, this.hitComboCount * 4) : 0;
+  this.hud.updateComboHud(
+    this.hitComboCount,
+    this.hitComboTimer / this.hitComboMaxTime,
+    activeComboBonus
+  );
+
+  // Ice Wall DEF buff decay
+  if (this.iceWallDefTimer > 0) {
+    this.iceWallDefTimer = Math.max(0, this.iceWallDefTimer - dt);
+  }
+
+  // ATB regeneration + simultaneous audio chime & haptic pulse on full segment!
+  const hasteMult = hasStatus(this.playerStatuses, 'haste') ? 1.35 : 1.0;
+  const prevSeg = Math.floor(this.progress.atb);
+  this.progress.atb = Math.min(this.maxAtb, this.progress.atb + dt * 0.24 * hasteMult);
+  const curSeg = Math.floor(this.progress.atb);
+  if (curSeg > prevSeg && curSeg > this.lastAtbSegment) {
+    this.audio.sfx('atb_full', { volume: 0.78, rate: 0.96 + curSeg * 0.06 });
+    this.triggerHaptic(0.36, 55);
+    this.hud.pulseAtbSegment(Math.min(2, curSeg - 1));
+  }
+  this.lastAtbSegment = curSeg;
+
+  // Sela hit-flash & guard shield ring visuals
+  const selaMat = this.selaMesh.material as THREE.MeshStandardMaterial;
+  if (this.playerFlashTimer > 0) {
+    this.playerFlashTimer = Math.max(0, this.playerFlashTimer - rawDt);
+    selaMat.emissive.setHex(this.playerFlashColor);
+    selaMat.emissiveIntensity = 1.65;
+  } else if (this.parryWindowTimer > 0) {
+    selaMat.emissive.setHex(0xfff2a8);
+    selaMat.emissiveIntensity = 0.65;
+  } else if (this.blockActive) {
+    selaMat.emissive.setHex(0x72e0ee);
+    selaMat.emissiveIntensity = 0.35;
+  } else {
+    selaMat.emissive.setHex(0x000000);
+    selaMat.emissiveIntensity = 0;
+  }
+
+  // Escudo: mira al enemigo mas cercano; si no hay, hacia donde mira Sela
+  let gdx = this.playerFacing.x, gdz = this.playerFacing.y, cerca = 9;
+  for (const e of this.enemies) {
+    const ex = e.x - this.playerGroup.position.x, ez = e.z - this.playerGroup.position.z, d = Math.hypot(ex, ez);
+    if (!e.dead && d < cerca) {
+      cerca = d;
+      gdx = ex;
+      gdz = ez;
+    }
+  }
+  this.escudo.update(dt, gdx, gdz);
+  this.rig.guardia = this.blockActive;
+  if (this.blockActive && !this.rig.busy && Math.abs(gdx) > 0.15) this.rig.side = gdx > 0 ? 1 : -1;
+
+  // Charge attack visual ring
+  if (this.attackHeld) {
+    this.chargeTime += dt;
+    const ratio = Math.min(1, this.chargeTime / 0.45);
+    (this.chargeRing.material as THREE.MeshBasicMaterial).opacity = ratio * 0.85;
+    this.chargeRing.scale.setScalar(0.8 + ratio * 0.5);
+  } else {
+    (this.chargeRing.material as THREE.MeshBasicMaterial).opacity = 0;
+  }
+
+  // Movement (Keyboard + Gamepad)
+  let mx = 0;
+  let mz = 0;
+  if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) mz -= 1;
+  if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) mz += 1;
+  if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) mx -= 1;
+  if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) mx += 1;
+  mx += gx;
+  mz += gz;
+
+  const stats = this.getStats();
+  let speed = stats.spd * hasteMult;
+  if (this.blockActive) speed *= 0.42;
+  if (hasStatus(this.playerStatuses, 'chill')) speed *= 0.7;
+  if (hasStatus(this.playerStatuses, 'frozen')) speed = 0;
+  const acting = this.rig.busy;
+  if (acting && acting !== 'dash') speed *= acting === 'heavy' || acting === 'martillo' || acting === 'clavar' || acting === 'arte' ? 0.12 : 0.42;
+
+  if (this.dodgeTimer > 0) {
+    this.dodgeTimer -= dt;
+    mx = this.dodgeDir.x;
+    mz = this.dodgeDir.y;
+    speed = 18.8; // Longer, punchier dash speed!
+    this.dashTrailAccum += dt;
+    if (this.dashTrailAccum >= 0.055) {
+      this.dashTrailAccum = 0;
+      this.spawnDashAfterimage();
+      this.vfxParticles.burst(
+        this.playerGroup.position.x,
+        0.75,
+        this.playerGroup.position.z,
+        0x9ef4ff,
+        4,
+        { speed: 2.2, upward: 0.6, gravity: 1.0, life: 0.24, spread: 0.25 }
+      );
+    }
+  }
+
+  const len = Math.hypot(mx, mz);
+  let nx = this.playerGroup.position.x;
+  let nz = this.playerGroup.position.z;
+
+  if (len > 0.05 && speed > 0) {
+    mx /= len;
+    mz /= len;
+    this.playerFacing.set(mx, mz);
+    this.updateDirectionRow(mx, mz);
+    if (!acting) this.rig.face(mx, mz);
+    if (this.dodgeTimer > 0) this.velSela.set(mx * speed, mz * speed);
+    else {
+      // frenazo al invertir la marcha: polvo y derrape
+      if (this.velSela.x * mx + this.velSela.y * mz < -2.5) this.impactVfx.dust(nx, nz, Math.sign(this.velSela.x) || 1, 3);
+      this.velSela.lerp(this.tmpVel.set(mx * speed, mz * speed), 1 - Math.exp(-15 * dt));
+    }
+  } else this.velSela.multiplyScalar(Math.exp(-20 * dt));
+  if (this.velSela.lengthSq() < 0.02) this.velSela.set(0, 0);
+  nx += this.velSela.x * dt;
+  nz += this.velSela.y * dt;
+  this.playerMoved = len > 0.05 || this.velSela.lengthSq() > 1.2 ? this.velSela.length() * dt : 0;
+  {
+    // cuerpo hacia donde va: se ladea en lateral y gira el plano en diagonal
+    const vx = this.velSela.x / 6, vz = this.velSela.y / 6, diag = Math.min(1, Math.abs(vx * vz) * 3), k = 1 - Math.exp(-11 * dt), act = acting ? 0.35 : 1;
+    this.ladeo.x += ((-vx * 0.085 - Math.sign(vx) * diag * 0.05) * act - this.ladeo.x) * k;
+    this.ladeo.y += (Math.sign(vx) * Math.sign(vz) * diag * 0.42 * act - this.ladeo.y) * k;
+  }
+  if (this.rig.update(dt, this.playerMoved, speed < 3) && this.dodgeTimer <= 0) {
+    this.audio.sfx('step', { volume: 0.28 });
+    if (speed >= 3) this.impactVfx.dust(this.playerGroup.position.x, this.playerGroup.position.z, -this.rig.side * 0.4, 1);
+  }
+
+  // Apply player knockback impulse with smooth exponential damping
+  if (Math.abs(this.playerKbVx) > 0.05 || Math.abs(this.playerKbVz) > 0.05) {
+    nx += this.playerKbVx * dt;
+    nz += this.playerKbVz * dt;
+    const damp = Math.exp(-9.5 * dt);
+    this.playerKbVx *= damp;
+    this.playerKbVz *= damp;
+  } else {
+    this.playerKbVx = 0;
+    this.playerKbVz = 0;
+  }
+
+  if (this.currentZone) {
+    const b = this.currentZone.bounds;
+    nx = Math.max(b.minX, Math.min(b.maxX, nx));
+    nz = Math.max(b.minZ, Math.min(b.maxZ, nz));
+    for (const c of this.currentZone.colliders) {
+      const dx = nx - c.x;
+      const dz = nz - c.z;
+      const d = Math.hypot(dx, dz);
+      const minD = c.r + 0.45;
+      if (d < minD && d > 0.001) {
+        nx = c.x + (dx / d) * minD;
+        nz = c.z + (dz / d) * minD;
+      }
+    }
+  }
+  this.playerGroup.position.x = nx;
+  this.playerGroup.position.z = nz;
+
+  // Tick player status effects + sync Sela's billboarded status particles
+  for (let i = this.playerStatuses.length - 1; i >= 0; i--) {
+    const st = this.playerStatuses[i];
+    const decayMult = st.type === 'burn' && this.weather === 'lluvia' ? 2.5 : 1.0;
+    st.remaining -= dt * decayMult;
+    if (st.type === 'burn') {
+      st.tickTimer = (st.tickTimer ?? 1) - dt;
+      if (st.tickTimer <= 0) {
+        st.tickTimer = 1.0;
+        this.progress.hp = Math.max(1, this.progress.hp - 5);
+        this.playerFlashTimer = 0.16;
+        this.playerFlashColor = 0xff7a28;
+        this.playerStatusParticles.triggerTickBurst('burn', 6);
+        this.hud.pulsePlayerStatus('burn');
+      }
+    }
+    if (st.remaining <= 0) this.playerStatuses.splice(i, 1);
+  }
+  this.playerStatusParticles.syncStatuses(this.playerStatuses);
+  this.playerStatusParticles.update(dt);
+
+  // Update Internal Day/Night Clock & Weather System
+  this.updateQuartzStorm(dt);
+
+  // Update VFX & Hit detection
+  this.updateVfx(dt);
+
+  // Update Enemies & Bosses
+  this.updateEnemies(dt);
+  this.updateBossRigs(dt);
+
+  // Check Portals & Interactables
+  this.updateProximityPrompts();
+
+  // Strict 45-degree diorama camera scaled by user's cameraDistance setting!
+  const px = this.playerGroup.position.x;
+  const pz = this.playerGroup.position.z;
+  let sx = 0;
+  let sz = 0;
+  if (this.shakeTimer > 0) {
+    this.shakeTimer -= rawDt;
+    sx = (Math.random() - 0.5) * 0.36;
+    sz = (Math.random() - 0.5) * 0.36;
+  }
+  const liveBoss = this.getActiveBoss() ?? this.enemies.find((e) => e.agonia !== undefined && e.agonia < 4.9) ?? null;
+
+  // Dynamic boss battle camera: smoothly frame both Sela and the active Custodian/boss
+  // (zooming in when close for intense action, zooming out when far) while preserving fixed 45° angle!
+  let targetFocusX = px;
+  let targetFocusZ = pz;
+  let targetCamDist = camDist;
+  let targetAlza = 0;
+  if (liveBoss) {
+    const bossSep = Math.hypot(liveBoss.x - px, liveBoss.z - pz);
+    const phaseScale = 1 + (liveBoss.talla - BOSS_TALLA[0]) * 0.42;
+    targetFocusX = px + (liveBoss.x - px) * 0.42;
+    targetFocusZ = pz + (liveBoss.z - pz) * 0.42;
+    const closeDist = camDist * 0.84;
+    const farDist = camDist * 1.44;
+    // Scale smoothly from close-up (<=3.0m) to wide framing (>=15.5m) with phase headroom
+    const tSep = Math.max(0, Math.min(1, (bossSep - 3.0) / 12.5));
+    const aspectBoost = this.camera.aspect < 1.1 ? 1.16 : 1.0;
+    targetCamDist = Math.min(
+      farDist * aspectBoost,
+      (closeDist + (farDist - closeDist) * tSep) * aspectBoost
+    ) + (phaseScale - 1.0) * (liveBoss.arch.kind === 'maren' ? 3.3 : 2.9); // las alas piden mas aire
+    targetFocusZ -= (phaseScale - 1.0) * 1.15;
+    targetAlza = Math.max(0, liveBoss.talla - BOSS_TALLA[0]) * 0.5 + liveBoss.aire * 0.3; // sube la mirada con el gigante
+  }
+
+  const camLerp = Math.min(1, rawDt * (liveBoss ? 5.2 : 7.5));
+  this.camFocusX += (targetFocusX - this.camFocusX) * camLerp;
+  this.camFocusZ += (targetFocusZ - this.camFocusZ) * camLerp;
+  this.smoothCamDist += (targetCamDist - this.smoothCamDist) * Math.min(1, rawDt * 4.5);
+
+  this.camAlza += (targetAlza - this.camAlza) * Math.min(1, rawDt * 3);
+  const desiredCamX = this.camFocusX + sx;
+  const cerca3 = this.smoothCamDist * (1 - 0.13 * Math.sin(Math.min(1, this.zoomGolpe) * 1.5708));
+  const desiredCamY = 0.85 + this.camAlza + cerca3;
+  const desiredCamZ = this.camFocusZ + cerca3 + sz;
+  this.camera.position.set(desiredCamX, desiredCamY, desiredCamZ);
+  this.camera.lookAt(this.camFocusX, 0.85 + this.camAlza, this.camFocusZ);
+  for (const o of this.currentZone?.group.children ?? []) if (o.userData.tapa) o.visible = !(this.camFocusZ < o.position.z && desiredCamZ > o.position.z - 1.5);
+
+  this.dirLight.position.set(px + 8, 17, pz + 9);
+  this.dirLight.target.position.set(px, 0, pz);
+
+  // Keep Sela, NPCs, and dash afterimages grounded at y = 0 with fixed HD-2D standee angle
+  this.selaMesh.quaternion.copy(GROUNDED_BILLBOARD_Q);
+  this.selaMesh.rotateY(this.ladeo.y);
+  this.selaMesh.rotateZ(this.ladeo.x);
+  this.selaSilhouetteMesh.quaternion.copy(this.selaMesh.quaternion);
+  this.selaMesh.position.y = 0.04 + this.rig.altura;
+  this.selaSilhouetteMesh.position.y = this.selaMesh.position.y;
+  for (const sp of this.npcSprites) sp.quaternion.copy(GROUNDED_BILLBOARD_Q);
+  for (const ghost of this.dashAfterimages) ghost.mesh.quaternion.copy(GROUNDED_BILLBOARD_Q);
+  const bossHud: BossHudInfo | null = liveBoss && !liveBoss.dead
+    ? {
+        name: liveBoss.arch.name,
+        custodianTitle: liveBoss.arch.custodianTitle ?? 'Custodio',
+        phase: liveBoss.phase,
+        phaseName:
+          liveBoss.phaseTransitionState === 'kneeling_voice'
+            ? 'Arrodillado · Invulnerable'
+            : liveBoss.phaseTransitionState === 'kneeling_wait'
+            ? `Recuperando fuerzas · Fase ${'I'.repeat(liveBoss.despierta ?? 2)}`
+            : liveBoss.arch.phaseNames?.[liveBoss.phase - 1] ?? `Fase ${liveBoss.phase}`,
+        weaknessLabel: liveBoss.arch.weaknessLabel,
+        hp: Math.max(0, liveBoss.hp),
+        maxHp: liveBoss.maxHp,
+        staggerPct: liveBoss.staggerGauge,
+        staggered: hasStatus(liveBoss.statuses, 'stagger'),
+        statuses: liveBoss.statuses,
+        overloadTimer: Math.max(0, liveBoss.overloadTimer),
+        maxOverloadTime: liveBoss.maxOverloadTime,
+        recarga: (liveBoss.phaseTransitionState ?? 'none') !== 'none' ? COLOR_DESPERTAR[liveBoss.arch.kind]?.[(liveBoss.despierta ?? 2) - 2] : undefined,
+      }
+    : null;
+
+  const envHud: EnvHudInfo = {
+    timeText: this.formatClockText(),
+    phaseLabel: this.getTimePhaseLabel(),
+    weatherLabel: this.getWeatherLabel(),
+    isNight: this.isNightTime(),
+    weather: this.weather,
+  };
+
+  const inBattle = this.enemies.some((e) => !e.dead);
+  const activeModifier: 'none' | 'skills' | 'items' =
+    this.gamepadModifier !== 'none'
+      ? this.gamepadModifier
+      : this.keys.has('KeyR')
+      ? 'items'
+      : this.keys.has('KeyQ')
+      ? 'skills'
+      : 'none';
+  this.hud.updateHud(
+    this.progress,
+    this.playerStatuses,
+    this.stormActive,
+    this.frostDiscountTimer,
+    this.nearestInteractLabel,
+    inBattle,
+    bossHud,
+    envHud,
+    activeModifier
+  );
+}
+
+export function updateQuartzStorm(this: JuramentoGame, dt: number): void {
+  const zm = ZONE_META[this.progress.zone];
+
+  // 1. Advance internal 24h clock: 1 full day = 5 real minutes (300s) at 1x -> 24/300 = 0.08 h/s
+  this.progress.worldTimeHours = (this.progress.worldTimeHours + dt * 0.08 * this.timeScale) % 24;
+  const h = this.progress.worldTimeHours;
+
+  // 2. Smooth Day/Night lighting, fog & lantern cycle (exterior zones follow clock; cavern/sanctuary stay moody)
+  if (this.currentZone) {
+    // Compute smooth daylight factor in [0..1] (0 = deep night, 1 = midday)
+    let dayFactor = 1.0;
+    let duskFactor = 0.0;
+    if (h >= 5.0 && h < 7.5) {
+      dayFactor = (h - 5.0) / 2.5; // Dawn
+      duskFactor = Math.sin(dayFactor * Math.PI);
+    } else if (h >= 7.5 && h < 17.5) {
+      dayFactor = 1.0; // Day
+    } else if (h >= 17.5 && h < 20.0) {
+      dayFactor = 1.0 - (h - 17.5) / 2.5; // Dusk
+      duskFactor = Math.sin(dayFactor * Math.PI);
+    } else {
+      dayFactor = 0.0; // Night
+    }
+
+    if (!zm.isNight) {
+      const baseSky = new THREE.Color(this.currentZone.ambientSky);
+      const nightSky = new THREE.Color(0x22304c);
+      const duskSky = new THREE.Color(0xa86448);
+      const curSky = nightSky.clone().lerp(baseSky, dayFactor).lerp(duskSky, duskFactor * 0.55);
+      this.hemiLight.color.copy(curSky);
+      this.hemiLight.intensity = THREE.MathUtils.lerp(0.88, this.currentZone.ambientIntensity, dayFactor);
+
+      const baseSun = new THREE.Color(this.currentZone.sunColor);
+      const nightMoon = new THREE.Color(0x6e8ec8);
+      const duskSun = new THREE.Color(0xff8e4c);
+      const curSun = nightMoon.clone().lerp(baseSun, dayFactor).lerp(duskSun, duskFactor * 0.65);
+      this.dirLight.color.copy(curSun);
+      this.dirLight.intensity = THREE.MathUtils.lerp(0.95, this.currentZone.sunIntensity, dayFactor);
+
+      const baseFog = new THREE.Color(this.currentZone.fogColor);
+      const nightFog = new THREE.Color(0x0b101b);
+      const duskFog = new THREE.Color(0x281b1a);
+      const curFog = nightFog.clone().lerp(baseFog, dayFactor).lerp(duskFog, duskFactor * 0.45);
+      this.fog.color.copy(curFog);
+      (this.scene.background as THREE.Color).copy(curFog);
+
+      // Lanterns & torches burn brighter at dusk and night
+      this.lanternNightMult = THREE.MathUtils.lerp(1.48, 0.72, dayFactor);
+    } else {
+      this.lanternNightMult = 1.15;
+    }
+  }
+
+  // 3. Weather progression (despejado -> ceniza -> lluvia -> tormenta in storm zones; despejado -> lluvia -> ceniza in settlements)
+  this.stormClock += dt * this.timeScale;
+  let nextWeather: WeatherType = 'despejado';
+  if (zm.hasQuartzStorm) {
+    const cycle = this.stormClock % 64;
+    if (cycle >= 46) nextWeather = 'tormenta';
+    else if (cycle >= 30) nextWeather = 'lluvia';
+    else if (cycle >= 16) nextWeather = 'ceniza';
+    else nextWeather = 'despejado';
+  } else {
+    const cycle = this.stormClock % 60;
+    if (cycle >= 40) nextWeather = 'ceniza';
+    else if (cycle >= 22) nextWeather = 'lluvia';
+    else nextWeather = 'despejado';
+  }
+
+  const prevWeather = this.weather;
+  const wasStorm = this.stormActive;
+  this.weather = nextWeather;
+  this.stormActive = nextWeather === 'tormenta';
+  const isRain = nextWeather === 'lluvia';
+
+  if (isRain !== (prevWeather === 'lluvia')) {
+    this.audio.setRainAmbience(isRain);
+    if (isRain) {
+      this.hud.toast('Lluvia · Las quemaduras se extinguen más rápido', 2.5);
+    }
+  }
+
+  if (this.stormActive && !wasStorm) {
+    this.hud.toast('Tormenta de cuarzo · Visibilidad reducida', 2.4);
+    if (this.enemies.filter((e) => !e.dead).length < 4) {
+      const ang = Math.random() * Math.PI * 2;
+      const ex = Math.max(-19, Math.min(19, this.playerGroup.position.x + Math.cos(ang) * 8.5));
+      const ez = Math.max(-19, Math.min(19, this.playerGroup.position.z + Math.sin(ang) * 8.5));
+      this.spawnEnemy(`storm_${Date.now()}`, 'errante', ex, ez);
+    }
+  }
+
+  // Animate airborne particles for clear dust / drifting ash / quartz storm
+  const pos = this.stormPoints.geometry.getAttribute('position') as THREE.BufferAttribute;
+  const windSpeed = this.weather === 'tormenta' ? 6.8 : this.weather === 'ceniza' ? 2.2 : 0.9;
+  const fallSpeed = this.weather === 'ceniza' ? 0.65 : 0.4;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i) + windSpeed * dt;
+    let y = pos.getY(i) - fallSpeed * dt;
+    if (x > 22) x = -22;
+    if (y < 0.2) y = 6.2;
+    pos.setXY(i, x, y);
+  }
+  pos.needsUpdate = true;
+
+  const pMat = this.stormPoints.material as THREE.PointsMaterial;
+  // cuarzo en la tormenta, ceniza que cae, gotas con lluvia y polen en calma
+  this.formaClima.value = this.weather === 'tormenta' ? FORMA.esquirla : this.weather === 'ceniza' ? FORMA.ceniza : this.weather === 'lluvia' ? FORMA.gota : FORMA.mota;
+  if (this.weather === 'tormenta') {
+    pMat.color.setHex(0x9ceeff);
+    pMat.opacity = 0.86;
+  } else if (this.weather === 'ceniza') {
+    pMat.color.setHex(0xd8cfc4);
+    pMat.opacity = 0.44;
+  } else if (this.weather === 'lluvia') {
+    pMat.color.setHex(0x9ec8e8);
+    pMat.opacity = 0.14;
+  } else {
+    pMat.color.setHex(0x9ceeff);
+    pMat.opacity = 0.16;
+  }
+
+  // Animate falling rain streaks when Rain (Lluvia) is active
+  const rMat = this.rainLines.material as THREE.LineBasicMaterial;
+  const targetRainOpacity = isRain ? 0.52 : 0.0;
+  rMat.opacity += (targetRainOpacity - rMat.opacity) * Math.min(1, dt * 3.0);
+  this.rainLines.visible = rMat.opacity > 0.01;
+  if (this.rainLines.visible) {
+    const rPos = this.rainLines.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const rainVx = -2.4 * dt;
+    const rainVy = -13.8 * dt;
+    for (let i = 0; i < rPos.count; i += 2) {
+      let rx = rPos.getX(i) + rainVx;
+      let ry = rPos.getY(i) + rainVy;
+      const rz = rPos.getZ(i);
+      if (rx < -21) rx += 42;
+      if (ry < 0.15) {
+        ry = 8.4 + Math.random() * 1.4;
+        rx = (Math.random() - 0.5) * 42;
+      }
+      rPos.setXYZ(i, rx, ry, rz);
+      rPos.setXYZ(i + 1, rx - 0.14, ry - 0.56, rz);
+    }
+    rPos.needsUpdate = true;
+  }
+
+  const baseFogDens = this.currentZone?.fogDensity ?? 0.015;
+  const targetFog =
+    this.weather === 'tormenta'
+      ? 0.042
+      : this.weather === 'lluvia'
+      ? baseFogDens + 0.009
+      : this.weather === 'ceniza'
+      ? baseFogDens + 0.006
+      : baseFogDens;
+  this.fog.density += (targetFog - this.fog.density) * Math.min(1, dt * 2.5);
+  const targetTint =
+    this.weather === 'tormenta' ? 1.0 : this.weather === 'lluvia' ? 0.36 : this.weather === 'ceniza' ? 0.22 : 0.0;
+  this.postfx.dofPass.uniforms.uStormTint.value +=
+    (targetTint - this.postfx.dofPass.uniforms.uStormTint.value) * Math.min(1, dt * 2.5);
+}

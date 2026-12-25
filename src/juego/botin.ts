@@ -1,0 +1,448 @@
+import * as THREE from 'three';
+import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
+import { playerEconomy } from '../systems/economy';
+import { saveProgress } from '../systems/storage';
+import type { ArmorId, AccessoryId, PendingBossDrop, WeaponId, ZoneId } from '../types';
+import { warningTexture } from '../world/scenery';
+import { GROUNDED_BILLBOARD_Q } from './comun';
+import type { JuramentoGame } from '../main';
+
+/** Monedas, objetos sueltos y trofeos de los custodios */
+
+export function rebuildBossDropsForZone(this: JuramentoGame, zoneId: ZoneId): void {
+  while (this.bossDropsGroup.children.length > 0) {
+    this.bossDropsGroup.remove(this.bossDropsGroup.children[0]);
+  }
+  this.liveBossDrops = [];
+  this.clearCoinPickups();
+  for (const drop of this.progress.pendingBossDrops ?? []) {
+    if (drop.zone === zoneId) {
+      this.spawnBossDropMesh(drop);
+    }
+  }
+}
+
+export function clearCoinPickups(this: JuramentoGame): void {
+  while (this.coinPickupsGroup.children.length > 0) {
+    this.coinPickupsGroup.remove(this.coinPickupsGroup.children[0]);
+  }
+  this.liveCoinPickups = [];
+}
+
+export function spawnCoinDropCluster(this: JuramentoGame, x: number, z: number, totalValue: number): void {
+  const safeTotal = Math.max(0, Math.floor(totalValue));
+  if (safeTotal <= 0) return;
+  const coinCount = safeTotal <= 3 ? safeTotal : safeTotal <= 8 ? 3 : 4;
+  const baseEach = Math.floor(safeTotal / coinCount);
+  let remainder = safeTotal - baseEach * coinCount;
+
+  for (let i = 0; i < coinCount; i++) {
+    const value = baseEach + (remainder > 0 ? 1 : 0);
+    if (remainder > 0) remainder--;
+    const angle = (i / coinCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.7;
+    const dist = 0.75 + Math.random() * 1.15;
+    const targetX = Math.max(-16.5, Math.min(16.5, x + Math.cos(angle) * dist));
+    const targetZ = Math.max(-16.5, Math.min(16.5, z + Math.sin(angle) * dist));
+    this.spawnCoinPickup(x, z, targetX, targetZ, value);
+  }
+}
+
+export function spawnCoinPickup(this: JuramentoGame,
+  startX: number,
+  startZ: number,
+  targetX: number,
+  targetZ: number,
+  value: number
+): void {
+  const g = new THREE.Group();
+  g.position.set(startX, 0, startZ);
+
+  // Gleaming bronze-and-gold physical coin disc
+  const coinGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.065, 16);
+  coinGeo.rotateX(Math.PI / 2);
+  const coinMat = new THREE.MeshStandardMaterial({
+    color: 0xe6b554,
+    emissive: 0x6b430e,
+    emissiveIntensity: 0.55,
+    metalness: 0.75,
+    roughness: 0.28,
+  });
+  const coinMesh = new THREE.Mesh(coinGeo, coinMat);
+  coinMesh.position.y = 0.34;
+  coinMesh.renderOrder = 13;
+  g.add(coinMesh);
+
+  // Warm golden ground ring so coins stand out cleanly on dark stone/ash floors
+  const ringGeo = new THREE.RingGeometry(0.18, 0.36, 18);
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: 0xffd56e,
+    transparent: true,
+    opacity: 0.65,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const glowRing = new THREE.Mesh(ringGeo, ringMat);
+  glowRing.rotation.x = -Math.PI / 2;
+  glowRing.position.y = 0.055;
+  glowRing.renderOrder = 5;
+  g.add(glowRing);
+
+  this.coinPickupsGroup.add(g);
+  this.liveCoinPickups.push({
+    group: g,
+    coinMesh,
+    glowRing,
+    value,
+    startX,
+    startZ,
+    targetX,
+    targetZ,
+    x: startX,
+    z: startZ,
+    spawnElapsed: 0,
+    spawnDuration: 0.34 + Math.random() * 0.1,
+    peakY: 1.05 + Math.random() * 0.45,
+    phase: Math.random() * Math.PI * 2,
+    collected: false,
+    collectElapsed: 0,
+  });
+}
+
+export function updateCoinPickups(this: JuramentoGame, dt: number): void {
+  if (this.liveCoinPickups.length === 0) return;
+  const px = this.playerGroup.position.x;
+  const pz = this.playerGroup.position.z;
+
+  for (let i = this.liveCoinPickups.length - 1; i >= 0; i--) {
+    const c = this.liveCoinPickups[i];
+    c.phase += dt * 4.2;
+
+    if (c.collected) {
+      c.collectElapsed += dt;
+      const t = Math.min(1, c.collectElapsed / 0.15);
+      const s = Math.max(0.001, 1 - t);
+      c.group.scale.setScalar(s);
+      c.group.position.x = THREE.MathUtils.lerp(c.x, px, t);
+      c.group.position.z = THREE.MathUtils.lerp(c.z, pz, t);
+      c.coinMesh.position.y = 0.34 + t * 0.65;
+      if (t >= 1) {
+        this.coinPickupsGroup.remove(c.group);
+        this.liveCoinPickups.splice(i, 1);
+      }
+      continue;
+    }
+
+    if (c.spawnElapsed < c.spawnDuration) {
+      c.spawnElapsed = Math.min(c.spawnDuration, c.spawnElapsed + dt);
+      const t = c.spawnElapsed / c.spawnDuration;
+      // Ease-out quad horizontal scatter + parabolic hop arc
+      const ease = 1 - (1 - t) * (1 - t);
+      c.x = THREE.MathUtils.lerp(c.startX, c.targetX, ease);
+      c.z = THREE.MathUtils.lerp(c.startZ, c.targetZ, ease);
+      c.group.position.set(c.x, 0, c.z);
+      c.coinMesh.position.y = 0.34 + 4 * t * (1 - t) * c.peakY;
+      c.coinMesh.rotation.y += dt * 11.0;
+    } else {
+      c.coinMesh.position.y = 0.34 + Math.sin(c.phase) * 0.08;
+      c.coinMesh.rotation.y += dt * 3.4;
+    }
+
+    const pulse = 0.85 + Math.sin(c.phase * 1.3) * 0.2;
+    c.glowRing.scale.setScalar(pulse);
+    (c.glowRing.material as THREE.MeshBasicMaterial).opacity = 0.45 + Math.sin(c.phase) * 0.2;
+
+    // Walk-over physical collection (after brief initial scatter arc)
+    if (this.screen === 'playing' && c.spawnElapsed >= 0.16) {
+      const dist = Math.hypot(px - c.x, pz - c.z);
+      if (dist <= 1.85) {
+        c.collected = true;
+        c.collectElapsed = 0;
+        playerEconomy.addCoins(c.value);
+        this.audio.playDropChime();
+        this.vfxParticles.burst(c.x, 0.45, c.z, 0xffd86b, 10, {
+          speed: 2.6,
+          upward: 2.8,
+          life: 0.42,
+          spread: 0.3,
+        });
+        this.spawnWorldFloatingText(c.x, 1.2, c.z, `+${c.value} m.`, 'crit');
+        void saveProgress(this.snapshotProgress());
+      }
+    }
+  }
+}
+
+export function getOrLoadIconTexture(this: JuramentoGame, path: string): THREE.Texture {
+  let tex = this.spriteTexCache.get(path);
+  if (!tex) {
+    tex = this.texLoader.load(path);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.magFilter = THREE.LinearFilter;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    this.spriteTexCache.set(path, tex);
+  }
+  return tex;
+}
+
+export function resolveDropIconPath(this: JuramentoGame, drop: PendingBossDrop): string {
+  if (drop.iconPath) return drop.iconPath;
+  if (drop.weaponId && WEAPONS[drop.weaponId]?.icon) return WEAPONS[drop.weaponId].icon;
+  if (drop.itemIds && drop.itemIds.length > 0 && ITEMS[drop.itemIds[0]]?.icon) {
+    return ITEMS[drop.itemIds[0]].icon;
+  }
+  if (drop.armorId && EQUIPMENT[drop.armorId]?.icon) return EQUIPMENT[drop.armorId].icon;
+  if (drop.accessoryId && EQUIPMENT[drop.accessoryId]?.icon) return EQUIPMENT[drop.accessoryId].icon;
+  return 'assets/icons/item_crystal_splinter.png';
+}
+
+export function spawnWorldLootDrop(this: JuramentoGame, opts: {
+  x: number;
+  z: number;
+  itemId?: string;
+  quantity?: number;
+  weaponId?: WeaponId;
+  armorId?: ArmorId;
+  accessoryId?: AccessoryId;
+  colorHex?: number;
+}): void {
+  const zone = this.currentZone?.id ?? this.progress.zone;
+  const clampedX = Math.max(-16.5, Math.min(16.5, opts.x));
+  const clampedZ = Math.max(-16.5, Math.min(16.5, opts.z));
+  let name = 'Botín';
+  let iconPath = 'assets/icons/item_quartz_dust.png';
+  if (opts.weaponId && WEAPONS[opts.weaponId]) {
+    name = WEAPONS[opts.weaponId].name;
+    iconPath = WEAPONS[opts.weaponId].icon;
+  } else if (opts.armorId && EQUIPMENT[opts.armorId]) {
+    name = EQUIPMENT[opts.armorId].name;
+    iconPath = EQUIPMENT[opts.armorId].icon;
+  } else if (opts.accessoryId && EQUIPMENT[opts.accessoryId]) {
+    name = EQUIPMENT[opts.accessoryId].name;
+    iconPath = EQUIPMENT[opts.accessoryId].icon;
+  } else if (opts.itemId && ITEMS[opts.itemId]) {
+    const qty = opts.quantity ?? 1;
+    name = qty > 1 ? `${ITEMS[opts.itemId].name} ×${qty}` : ITEMS[opts.itemId].name;
+    iconPath = ITEMS[opts.itemId].icon;
+  }
+  const drop: PendingBossDrop = {
+    id: `world_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    custodian: 'world',
+    zone,
+    x: clampedX,
+    z: clampedZ,
+    label: `Recoger · ${name}`,
+    colorHex: opts.colorHex ?? 0xffd264,
+    iconPath,
+    itemIds: opts.itemId ? [opts.itemId] : undefined,
+    quantity: opts.quantity ?? 1,
+    weaponId: opts.weaponId,
+    armorId: opts.armorId,
+    accessoryId: opts.accessoryId,
+  };
+  this.progress.pendingBossDrops.push(drop);
+  this.spawnBossDropMesh(drop);
+}
+
+export function spawnBossDropMesh(this: JuramentoGame, drop: PendingBossDrop): void {
+  if (this.liveBossDrops.some((d) => d.drop.id === drop.id)) return;
+  const g = new THREE.Group();
+  g.position.set(drop.x, 0, drop.z);
+
+  // Real PNG item / weapon / relic sprite grounded on the floor (no giant crystal meshes!)
+  const iconPath = this.resolveDropIconPath(drop);
+  const iconTex = this.getOrLoadIconTexture(iconPath);
+  const isMajorRelic = drop.custodian !== 'world' || Boolean(drop.weaponId || drop.armorId);
+  const spriteSize = isMajorRelic ? 1.18 : 0.92;
+  const spriteMat = new THREE.MeshBasicMaterial({
+    map: iconTex,
+    transparent: true,
+    alphaTest: 0.1,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  const sprite = new THREE.Mesh(new THREE.PlaneGeometry(spriteSize, spriteSize), spriteMat);
+  sprite.position.y = 0.68;
+  sprite.quaternion.copy(GROUNDED_BILLBOARD_Q);
+  sprite.renderOrder = 14;
+  g.add(sprite);
+
+  // Soft radial expanding ground light disc (~2.8 m diameter luminous aura on the ground)
+  const glowMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uColor: { value: new THREE.Color(drop.colorHex || 0xffd264) },
+      uPulse: { value: 1.0 },
+    },
+    vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+    fragmentShader: `
+        uniform vec3 uColor;
+        uniform float uPulse;
+        varying vec2 vUv;
+        void main() {
+          float d = length(vUv - 0.5) * 2.0;
+          float glow = pow(max(0.0, 1.0 - d), 2.15) * 0.56 * uPulse;
+          gl_FragColor = vec4(uColor * 1.15, glow);
+        }
+      `,
+  });
+  const glowDisc = new THREE.Mesh(new THREE.PlaneGeometry(isMajorRelic ? 5.2 : 3.8, isMajorRelic ? 5.2 : 3.8), glowMat);
+  glowDisc.rotation.x = -Math.PI / 2;
+  glowDisc.position.y = 0.055;
+  glowDisc.renderOrder = 4;
+  g.add(glowDisc);
+
+  // Expanding golden-crystalline floor ring (expands outward a few meters and resets smoothly)
+  const ringGeo = new THREE.CircleGeometry(0.66, 32);
+  const ringMat = new THREE.MeshBasicMaterial({
+    map: warningTexture(),
+    color: 0xffd86b,
+    transparent: true,
+    opacity: 0.78,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const ring = new THREE.Mesh(ringGeo, ringMat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.062;
+  ring.renderOrder = 5;
+  g.add(ring);
+
+  this.bossDropsGroup.add(g);
+  this.liveBossDrops.push({
+    drop,
+    group: g,
+    sprite,
+    ring,
+    glowDisc,
+    sparkleTimer: 0.12,
+    chimeCooldown: 0,
+    phase: Math.random() * Math.PI * 2,
+  });
+}
+
+export function updateBossDrops(this: JuramentoGame, dt: number): void {
+  const px = this.playerGroup.position.x;
+  const pz = this.playerGroup.position.z;
+  for (const entry of this.liveBossDrops) {
+    entry.phase += dt * 2.6;
+    entry.sprite.position.y = 0.66 + Math.sin(entry.phase) * 0.11;
+
+    // Expanding ground light ring wave (up to ~2.8m radius)
+    const waveT = (entry.phase * 0.42) % 1;
+    const ringScale = 0.65 + waveT * 3.1;
+    entry.ring.scale.setScalar(ringScale);
+    (entry.ring.material as THREE.MeshBasicMaterial).opacity = (1 - waveT) * 0.72;
+
+    const glowMat = entry.glowDisc.material as THREE.ShaderMaterial;
+    glowMat.uniforms.uPulse.value = 0.85 + Math.sin(entry.phase * 1.4) * 0.2;
+
+    // Golden fire / spark stars rising around the item sprite
+    entry.sparkleTimer -= dt;
+    if (entry.sparkleTimer <= 0) {
+      entry.sparkleTimer = 0.26;
+      this.vfxParticles.burst(entry.drop.x, 0.45, entry.drop.z, 0xffd858, 4, {
+        speed: 0.95,
+        upward: 2.2,
+        gravity: -0.65,
+        life: 0.62,
+        spread: 0.55,
+      });
+      this.vfxParticles.burst(entry.drop.x, 0.35, entry.drop.z, 0xff922e, 2, {
+        speed: 0.7,
+        upward: 1.65,
+        gravity: -0.4,
+        life: 0.48,
+        spread: 0.45,
+      });
+    }
+
+    // Crystalline proximity chime as Sela approaches within ~4.8m
+    if (entry.chimeCooldown > 0) {
+      entry.chimeCooldown = Math.max(0, entry.chimeCooldown - dt);
+    } else if (this.screen === 'playing' && Math.hypot(px - entry.drop.x, pz - entry.drop.z) <= 4.8) {
+      entry.chimeCooldown = 4.5;
+      this.audio.playDropChime();
+    }
+  }
+}
+
+export function collectBossDrop(this: JuramentoGame, drop: PendingBossDrop): void {
+  const idx = this.progress.pendingBossDrops.findIndex((d) => d.id === drop.id);
+  if (idx >= 0) {
+    this.progress.pendingBossDrops.splice(idx, 1);
+  }
+  const liveIdx = this.liveBossDrops.findIndex((d) => d.drop.id === drop.id);
+  if (liveIdx >= 0) {
+    this.bossDropsGroup.remove(this.liveBossDrops[liveIdx].group);
+    this.liveBossDrops.splice(liveIdx, 1);
+  }
+
+  this.audio.playDropChime();
+  if (drop.custodian !== 'world') {
+    this.audio.sfx('atb_full', { volume: 0.78 });
+  }
+  this.vfxParticles.ringBurst(drop.x, 0.55, drop.z, 3.2, 0xffd86b, 26);
+  this.vfxParticles.burst(drop.x, 0.95, drop.z, drop.colorHex || 0xffd86b, 22, { speed: 3.2, upward: 3.0, life: 0.6 });
+
+  const grantedNames: string[] = [];
+  const qty = Math.max(1, drop.quantity ?? 1);
+  if (drop.itemIds) {
+    for (const itemId of drop.itemIds) {
+      const itemDef = ITEMS[itemId];
+      const isKey = itemDef?.category === 'key';
+      const had = (this.progress.inventory[itemId] ?? 0) > 0;
+      if (isKey) {
+        this.progress.inventory[itemId] = Math.max(1, (this.progress.inventory[itemId] ?? 0) + (had ? 0 : 1));
+        if (!had) {
+          if (itemDef) grantedNames.push(itemDef.name);
+          this.hud.enqueueAcquisitionPopup(buildItemAcquisitionPayload(itemId));
+        }
+      } else {
+        this.progress.inventory[itemId] = (this.progress.inventory[itemId] ?? 0) + qty;
+        if (itemDef) grantedNames.push(qty > 1 ? `${itemDef.name} ×${qty}` : itemDef.name);
+      }
+    }
+  }
+  if (drop.weaponId && !this.progress.unlockedWeapons.includes(drop.weaponId)) {
+    this.progress.unlockedWeapons.push(drop.weaponId);
+    const w = WEAPONS[drop.weaponId];
+    if (w) grantedNames.push(w.name);
+    this.hud.enqueueAcquisitionPopup(buildWeaponAcquisitionPayload(drop.weaponId));
+  }
+  if (drop.armorId && !this.progress.ownedEquipment.includes(drop.armorId)) {
+    this.progress.ownedEquipment.push(drop.armorId);
+    const eq = EQUIPMENT[drop.armorId];
+    if (eq) grantedNames.push(eq.name);
+    this.hud.enqueueAcquisitionPopup(buildEquipmentAcquisitionPayload(drop.armorId));
+  }
+  if (drop.accessoryId && !this.progress.ownedEquipment.includes(drop.accessoryId)) {
+    this.progress.ownedEquipment.push(drop.accessoryId);
+    const eq = EQUIPMENT[drop.accessoryId];
+    if (eq) grantedNames.push(eq.name);
+    this.hud.enqueueAcquisitionPopup(buildEquipmentAcquisitionPayload(drop.accessoryId));
+  }
+
+  if (drop.custodian === 'rey_ciego' && this.currentZone?.id === 'alto_sello') {
+    const altar = this.currentZone.interactables.find((i) => i.id === 'mother_altar');
+    if (altar) {
+      altar.label = 'Tocar el Altar del Cristal Madre (Decidir Final)';
+      altar.dialogueId = 'altar_ready';
+    }
+  }
+
+  if (grantedNames.length > 0) {
+    this.hud.toast(`Recogido: ${grantedNames.join(', ')}`, 3.0);
+  }
+  this.refreshQuestMarkers();
+  void saveProgress(this.snapshotProgress());
+}
