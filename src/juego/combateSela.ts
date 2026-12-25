@@ -124,7 +124,7 @@ export function encarar(this: JuramentoGame, max: number): LiveEnemy | null {
   let mejor: LiveEnemy | null = null, best = max;
   for (const e of this.enemies) {
     const d = Math.hypot(e.x - p.x, e.z - p.z) - (e.arch.isBoss ? BOSS_CUERPO[e.phase - 1] : 0.4);
-    if (!e.dead && d < best) {
+    if (!e.dead && d < best && this.lineaLibre(p.x, p.z, e.x, e.z)) {
       best = d;
       mejor = e;
     }
@@ -529,7 +529,7 @@ export function castSpellSlot(this: JuramentoGame, slotIndex: number): void {
     // Storm Lash: chains to up to 2 nearest enemies within range!
     const maxTargets = sp.chainTargets ?? 2;
     const targets = this.enemies
-      .filter((e) => !e.dead && Math.hypot(e.x - px, e.z - pz) <= sp.range + 1.5)
+      .filter((e) => !e.dead && Math.hypot(e.x - px, e.z - pz) <= sp.range + 1.5 && this.lineaLibre(px, pz, e.x, e.z))
       .sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz))
       .slice(0, maxTargets);
     if (targets.length > 0) {

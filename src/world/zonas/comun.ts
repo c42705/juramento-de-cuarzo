@@ -1,3 +1,4 @@
+import type { Mazmorra } from './plano';
 import * as THREE from 'three';
 import { warningTexture, type Deco, type Scenery } from '../scenery';
 import type { GateId, PersistentProgress, ZoneId } from '../../types';
@@ -73,6 +74,7 @@ export interface BuiltZone {
   }>;
   animatedObjects: Array<{ mesh: THREE.Object3D; baseY: number; phase: number; spin?: number }>;
   quartzDust?: ZoneQuartzDust;
+  mazmorra?: Mazmorra;
   fogColor: number;
   fogDensity: number;
   ambientSky: number;
@@ -165,6 +167,7 @@ export function createPortalBeacon(x: number, z: number, color = 0x72e0ee): THRE
 
 /** Lo que recibe cada zona para levantarse: anade piezas a las listas y ajusta luz, niebla y limites */
 export interface Obra {
+  mazmorra?: Mazmorra;
   zoneId: ZoneId;
   textures: SharedTextures;
   progress: PersistentProgress;

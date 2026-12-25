@@ -1,0 +1,125 @@
+import type { EnemyKind } from '../systems/combat';
+import type { AccessoryId, StatusType, ZoneId } from '../types';
+
+/**
+ * Planos de las mazmorras. Rejilla de 22x22 casillas de 2 m; arriba es el norte (fondo de la pantalla).
+ *   #  muro          .  suelo            p  pilar con farol
+ *   x  muro agrietado (se rompe a golpes) b  barril o caja (se rompe, a veces da monedas)
+ *   k  llave         D  puerta de llave   c  cofre
+ *   i  cristal que se enciende al golpearlo; S  reja que se abre con todos encendidos
+ *   W  reja que se abre al vencer a los guardianes marcados con guarda
+ *   t  cristal alterno: cambia que barreras estan alzadas; A alzadas al entrar, B bajadas
+ *   ^  trampa que brota a ratos            1-9  enemigos
+ * Tras tocar un plano: node tools/pruebas/mazmorras.mjs comprueba que se puede terminar y que nadie queda encerrado.
+ */
+export const LADO = 22;
+export const CASILLA = 2;
+export type Tema = 'brasa' | 'escarcha' | 'cuarzo';
+export interface Premio { item?: string; cantidad?: number; accesorio?: AccessoryId; monedas?: number }
+export interface Plano {
+  tema: Tema;
+  mapa: string[];
+  enemigos: Record<string, { kind: EnemyKind; guarda?: boolean }>;
+  /** en orden de lectura del plano: de arriba abajo y de izquierda a derecha */
+  cofres: Premio[];
+  trampa: { estado: StatusType; ciclo: number };
+}
+
+export const PLANOS: Partial<Record<ZoneId, Plano>> = {
+  // Llave al norte tras un muro agrietado; guardianes al sur; santuario cerrado al oeste
+  cripta_ceniza: {
+    tema: 'brasa',
+    mapa: [
+      '######################',
+      '######################',
+      '########......########',
+      '########p.k..p##bc.b##',
+      '########.1..2.##....##',
+      '########......##.bb.##',
+      '##########xx######x###',
+      '##....##......##....##',
+      '##p..p##.p..p.##b...##',
+      '##....##..^^..##....##',
+      '##.c..DD.^..^........#',
+      '##....DD.^..^........#',
+      '##.3.3##..^^..##....##',
+      '##p..p##.p..p.##.b..##',
+      '##....##......##....##',
+      '##########..##########',
+      '##bb..##......########',
+      '##.c..WW.4..5.########',
+      '##....WW......########',
+      '##b..b##b.^^.b########',
+      '######################',
+      '######################',
+    ],
+    enemigos: {
+      1: { kind: 'errante_ceniza' }, 2: { kind: 'acolito' }, 3: { kind: 'errante_ceniza' },
+      4: { kind: 'sabueso', guarda: true }, 5: { kind: 'errante_ceniza', guarda: true },
+    },
+    cofres: [{ item: 'potion_major', cantidad: 1 }, { accesorio: 'acc.ember_ring' }, { item: 'elemental_catalyst', cantidad: 1, monedas: 60 }],
+    trampa: { estado: 'burn', ciclo: 3.4 },
+  },
+  // Dos cristales por encender, uno en cada ala, abren la nave del sur
+  capilla_escarcha: {
+    tema: 'escarcha',
+    mapa: [
+      '######################',
+      '#########....#########',
+      '#########....#########',
+      '#########....#########',
+      '##########..##########',
+      '######..........######',
+      '######.p..b..p..######',
+      '##...#..........#...##',
+      '##.i.#....11....#.i.##',
+      '##...#..........#...##',
+      '##...^...p..p...x...##',
+      '##.b.^..........x.b.##',
+      '##...#..........#.2.##',
+      '##..##..........##..##',
+      '##xx######SS##########',
+      '##..######SS##########',
+      '##..#............#####',
+      '##c.#.p...33...p.#####',
+      '##bb#......c.....#####',
+      '#####.b..^^....b.#####',
+      '######################',
+      '######################',
+    ],
+    enemigos: { 1: { kind: 'vigia_escarcha' }, 2: { kind: 'sabueso_tormenta' }, 3: { kind: 'vigia_escarcha' } },
+    cofres: [{ item: 'resurrection_ember', cantidad: 1 }, { accesorio: 'acc.swift_boots' }],
+    trampa: { estado: 'chill', ciclo: 3.2 },
+  },
+  // Claustro en anillo: el cristal alterno abre el patio y cierra el paso del sur
+  claustro_juicio: {
+    tema: 'cuarzo',
+    mapa: [
+      '######################',
+      '######################',
+      '####......A.......####',
+      '####.p....A......p####',
+      '####b.....A....b..####',
+      '####...########...####',
+      '####...#......#...####',
+      '####.t.#.1..1.#...####',
+      '####...#......#.2.#..#',
+      '####...#.p..p.#...#..#',
+      '#......#..k...A...D.c#',
+      '#......#..t...A...D..#',
+      '####...#.p..p.#...#33#',
+      '####...#......#...#..#',
+      '####...#......#.t.####',
+      '####...#......#...#b.#',
+      '####BBB########^^^#.c#',
+      '####.......^......x..#',
+      '####.p..2..^....bp#..#',
+      '####b......^......####',
+      '######################',
+      '######################',
+    ],
+    enemigos: { 1: { kind: 'acolito_inquisidor' }, 2: { kind: 'sabueso_tormenta' }, 3: { kind: 'errante_ceniza' } },
+    cofres: [{ item: 'vein_core', cantidad: 1, monedas: 80 }, { item: 'potion_major', cantidad: 2 }],
+    trampa: { estado: 'marked', ciclo: 3.0 },
+  },
+};

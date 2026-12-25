@@ -32,6 +32,7 @@ import * as efectos from './juego/efectos';
 import * as menus from './juego/menus';
 import * as simulacion from './juego/simulacion';
 import * as consola from './juego/consola';
+import * as mazmorra from './juego/mazmorra';
 
 export class JuramentoGame {
   canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
@@ -525,6 +526,9 @@ export class JuramentoGame {
   }
 
   estilo: EstiloMundo = ESTILO_INICIAL;
+  mazSesion = mazmorra.sesionMaz();
+  /** ya se vio vivo a algun guardian en esta visita */
+  mazGuardas = false;
   readonly escenarios = new Map<EstiloMundo, Promise<Scenery>>();
 
   async startGame(reset: boolean): Promise<void> {
@@ -656,8 +660,9 @@ type T_efectos = typeof efectos;
 type T_menus = typeof menus;
 type T_simulacion = typeof simulacion;
 type T_consola = typeof consola;
-export interface JuramentoGame extends T_escena, T_misiones, T_botin, T_entrada, T_combateSela, T_dano, T_enemigos, T_custodios, T_efectos, T_menus, T_simulacion, T_consola {}
-Object.assign(JuramentoGame.prototype, escena, misiones, botin, entrada, combateSela, dano, enemigos, custodios, efectos, menus, simulacion, consola);
+type T_mazmorra = typeof mazmorra;
+export interface JuramentoGame extends T_escena, T_misiones, T_botin, T_entrada, T_combateSela, T_dano, T_enemigos, T_custodios, T_efectos, T_menus, T_simulacion, T_consola, T_mazmorra {}
+Object.assign(JuramentoGame.prototype, escena, misiones, botin, entrada, combateSela, dano, enemigos, custodios, efectos, menus, simulacion, consola, mazmorra);
 
 const app = new JuramentoGame();
 void app.boot();

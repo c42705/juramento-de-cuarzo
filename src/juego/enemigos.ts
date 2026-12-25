@@ -480,9 +480,11 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
       continue;
     }
 
-    const dx = px - e.x;
-    const dz = pz - e.z;
-    const dist = Math.hypot(dx, dz);
+    // tras un muro no se ataca: se busca el camino
+    const rumbo = this.rumboMazmorra(e);
+    const dx = rumbo ? rumbo.dx : px - e.x;
+    const dz = rumbo ? rumbo.dz : pz - e.z;
+    const dist = rumbo ? rumbo.dist : Math.hypot(dx, dz);
 
     // Enemy self-Haste buff (e.g., Sabueso de Tormenta, Inquisidor del Sello)
     if (e.arch.selfHaste && dist <= e.arch.aggroRange) {

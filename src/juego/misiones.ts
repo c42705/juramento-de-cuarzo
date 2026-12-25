@@ -271,6 +271,8 @@ export function updateProximityPrompts(this: JuramentoGame): void {
     }
   }
 
+  if (this.interactuaMazmorra(px, pz)) return;
+
   // Check portals (enforcing gate.* and key-item progression gates)
   for (const portal of this.currentZone.portals) {
     if (Math.hypot(px - portal.x, pz - portal.z) <= portal.radius) {

@@ -1,0 +1,363 @@
+import * as THREE from 'three';
+import { LADO, type Premio } from '../data/mazmorras';
+import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload } from '../data/items';
+import { playerEconomy } from '../systems/economy';
+import type { LiveEnemy } from '../systems/combat';
+import { saveProgress } from '../systems/storage';
+import { APAGADO, casilla, centro, COLOR_BARRERA, type Mazmorra, type PiezaMaz } from '../world/zonas/plano';
+import type { ActiveVfx } from './comun';
+import type { JuramentoGame } from '../main';
+
+/** Reglas de las mazmorras: choques, puertas, llaves, cristales, bloques que se rompen y trampas */
+
+/** Lo que solo dura mientras se esta en la zona; llaves, puertas y cofres van en progress.mazmorras */
+export interface SesionMaz {
+  rotos: Set<string>;
+  alterna: boolean;
+  reloj: number;
+  ult: Map<string, [number, number]>;
+  /** pasos hasta Sela por casilla, para que los enemigos rodeen los muros */
+  pasos: Int16Array;
+  desde: number;
+}
+export const sesionMaz = (): SesionMaz => ({ rotos: new Set(), alterna: false, reloj: 0, ult: new Map(), pasos: new Int16Array(LADO * LADO), desde: -1 });
+
+const COLOR_POLVO = 0xb7a78f;
+const LADOS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const medio = (s: number): number => (s === 1 ? 1 : 0.5);
+const hacia = (p: PiezaMaz, x: number, z: number): number => Math.min(...p.celdas.map(([c, r]) => Math.hypot(Math.max(0, Math.abs(x - centro(c)) - 1), Math.max(0, Math.abs(z - centro(r)) - 1))));
+
+/** Saca un circulo de las casillas ocupadas */
+function empuja(m: Mazmorra, x: number, z: number, radio: number): [number, number] {
+  for (let v = 0; v < 2; v++) for (let r = casilla(z) - 1; r <= casilla(z) + 1; r++) for (let c = casilla(x) - 1; c <= casilla(x) + 1; c++) {
+    const s = r < 0 || c < 0 || r >= LADO || c >= LADO ? 1 : m.solido[r * LADO + c];
+    if (!s) continue;
+    const h = medio(s), dx = x - centro(c), dz = z - centro(r), qx = dx - Math.max(-h, Math.min(h, dx)), qz = dz - Math.max(-h, Math.min(h, dz)), d = Math.hypot(qx, qz);
+    if (d > 0.0001) {
+      if (d < radio) { x += (qx / d) * (radio - d); z += (qz / d) * (radio - d); }
+      continue;
+    }
+    // el centro quedo dentro (una barrera que se alza): sale por la cara libre mas cercana
+    let mejor = 99, sx = 0, sz = 0;
+    for (const [a, b] of LADOS) {
+      const lejos = h - (a ? dx * a : dz * b), libre = s === 2 || m.solido[(r + b) * LADO + c + a] === 0;
+      if (libre && lejos < mejor) { mejor = lejos; sx = a; sz = b; }
+    }
+    if (mejor < 99) { x += sx * (mejor + radio); z += sz * (mejor + radio); }
+  }
+  return [x, z];
+}
+/** Va de un punto a otro a pasos cortos, resbalando por los muros: ni la esquiva ni un salto los atraviesan */
+function marcha(m: Mazmorra, x: number, z: number, x1: number, z1: number, radio: number): [number, number] {
+  const dx = x1 - x, dz = z1 - z, n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.3));
+  for (let i = 0; i < n; i++) [x, z] = empuja(m, x + dx / n, z + dz / n, radio);
+  return [x, z];
+}
+
+/** Hay linea despejada entre dos puntos; con todo = true tambien cuentan pilares y barriles */
+export function lineaLibre(this: JuramentoGame, x0: number, z0: number, x1: number, z1: number, todo = false, menos?: PiezaMaz): boolean {
+  const m = this.currentZone?.mazmorra;
+  if (!m) return true;
+  const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.25);
+  for (let i = 0; i <= n; i++) {
+    const c = casilla(x0 + ((x1 - x0) * i) / Math.max(1, n)), r = casilla(z0 + ((z1 - z0) * i) / Math.max(1, n)), s = m.solido[r * LADO + c];
+    if ((s === 1 || (todo && s)) && !menos?.celdas.some((k) => k[0] === c && k[1] === r)) return false;
+  }
+  return true;
+}
+
+/** Rumbo de un enemigo que no ve a Sela: hacia la casilla vecina mas cercana a ella. La distancia es la del camino */
+export function rumboMazmorra(this: JuramentoGame, e: LiveEnemy): { dx: number; dz: number; dist: number } | null {
+  const m = this.currentZone?.mazmorra;
+  if (!m) return null;
+  const p = this.playerGroup.position, S = this.mazSesion;
+  if (this.lineaLibre(e.x, e.z, p.x, p.z, true)) return null;
+  const ini = casilla(p.z) * LADO + casilla(p.x);
+  if (S.desde !== ini) {
+    S.desde = ini;
+    S.pasos.fill(-1);
+    S.pasos[ini] = 0;
+    const q = [ini];
+    for (let i = 0; i < q.length; i++) for (const [a, b] of LADOS) {
+      const k = q[i] + a + b * LADO;
+      if (S.pasos[k] < 0 && !m.solido[k]) { S.pasos[k] = S.pasos[q[i]] + 1; q.push(k); }
+    }
+  }
+  const c = casilla(e.x), r = casilla(e.z);
+  let mejor = S.pasos[r * LADO + c] < 0 ? 999 : S.pasos[r * LADO + c], tx = e.x, tz = e.z;
+  for (const [a, b] of LADOS) {
+    const v = S.pasos[(r + b) * LADO + c + a];
+    if (v >= 0 && v < mejor) { mejor = v; tx = centro(c + a); tz = centro(r + b); }
+  }
+  const dx = tx - e.x, dz = tz - e.z, d = Math.hypot(dx, dz), dist = mejor === 999 || d < 0.01 ? 99 : mejor * 2 + d;
+  return { dx: (dx / Math.max(0.01, d)) * dist, dz: (dz / Math.max(0.01, d)) * dist, dist };
+}
+
+const clave = (m: Mazmorra, p: PiezaMaz): string => `${m.zona}:${p.id}`;
+function ocupa(m: Mazmorra, p: PiezaMaz): void {
+  const s = p.tipo === '^' || p.tipo === 'k' ? 0 : p.tipo === 'c' || p.tipo === 'i' || p.tipo === 't' ? 2 : p.hecha ? 0 : p.tipo === 'b' ? 2 : 1;
+  for (const [c, r] of p.celdas) m.solido[r * LADO + c] = s;
+}
+const llaves = (g: JuramentoGame, m: Mazmorra): number => m.piezas.reduce((n, p) => n + (p.hecha ? (p.tipo === 'k' ? 1 : p.tipo === 'D' ? -1 : 0) : 0), 0);
+
+function marca(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
+  p.hecha = true;
+  ocupa(m, p);
+  g.mazSesion.desde = -1;
+  if (p.tipo === 'x' || p.tipo === 'b') g.mazSesion.rotos.add(p.id);
+  else if (!g.progress.mazmorras.includes(clave(m, p))) {
+    g.progress.mazmorras.push(clave(m, p));
+    void saveProgress(g.snapshotProgress());
+  }
+}
+function pintaAlterno(g: JuramentoGame, m: Mazmorra): void {
+  for (const p of m.piezas) {
+    if (p.tipo === 'A' || p.tipo === 'B') { p.hecha = (p.tipo === 'B') !== g.mazSesion.alterna; ocupa(m, p); }
+    if (p.tipo === 't') (p.parte as THREE.Mesh).material = g.textures.scenery.crystalMaterial(g.mazSesion.alterna ? COLOR_BARRERA.B : COLOR_BARRERA.A);
+  }
+  g.mazSesion.desde = -1;
+}
+
+/** Tras montar el decorado: deja cada pieza como la habia dejado Sela */
+export function empiezaMazmorra(this: JuramentoGame): void {
+  const m = this.currentZone?.mazmorra;
+  if (!m) return;
+  for (const p of m.piezas) {
+    if (p.tipo !== 'A' && p.tipo !== 'B') p.hecha = this.progress.mazmorras.includes(clave(m, p)) || this.mazSesion.rotos.has(p.id);
+    ocupa(m, p);
+  }
+  pintaAlterno(this, m);
+  for (const p of m.piezas) {
+    p.anim = p.hecha ? 1 : 0;
+    if (p.hecha && 'xbk'.includes(p.tipo)) p.g.visible = false;
+    if (p.hecha && p.tipo === 'i') (p.parte as THREE.Mesh).material = this.textures.scenery.crystalMaterial(m.color);
+  }
+}
+/** Coloca a Sela al llegar; una partida guardada antes de estos muros podria caer dentro de uno */
+export function entraMazmorra(this: JuramentoGame, x: number, z: number): [number, number] {
+  const m = this.currentZone?.mazmorra;
+  if (m && m.solido[casilla(z) * LADO + casilla(x)]) [x, z] = m.entrada;
+  this.mazSesion.ult.set('sela', [x, z]);
+  return [x, z];
+}
+/** Punto de suelo libre mas cercano (para lo que aparece al azar) */
+export function sueloLibre(this: JuramentoGame, x: number, z: number): [number, number] {
+  const m = this.currentZone?.mazmorra;
+  if (!m || !m.solido[casilla(z) * LADO + casilla(x)]) return [x, z];
+  const p = this.playerGroup.position;
+  return marcha(m, p.x, p.z, x, z, 0.45);
+}
+
+function abreCofre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
+  marca(g, m, p);
+  const q: Premio = m.plano.cofres[p.premio ?? 0] ?? {};
+  let monedas = q.monedas ?? 0;
+  if (q.accesorio) {
+    if (g.progress.ownedEquipment.includes(q.accesorio)) monedas += 120;
+    else {
+      g.progress.ownedEquipment.push(q.accesorio);
+      g.hud.enqueueAcquisitionPopup(buildEquipmentAcquisitionPayload(q.accesorio));
+    }
+  }
+  if (q.item) {
+    g.progress.inventory[q.item] = (g.progress.inventory[q.item] ?? 0) + (q.cantidad ?? 1);
+    g.hud.enqueueAcquisitionPopup(buildItemAcquisitionPayload(q.item));
+  }
+  if (monedas) {
+    playerEconomy.addCoins(monedas);
+    g.hud.toast(`Cofre: ${monedas} monedas`, 2);
+  }
+  g.progress.score += 120;
+  g.audio.sfx('heal');
+  g.impactVfx.ring(p.x, p.z, 2.6, 0xffd46a);
+  g.vfxParticles.burst(p.x, 0.8, p.z, 0xffd46a, 22, { speed: 2.4, upward: 3.2, gravity: 5, life: 0.8, spread: 0.4 });
+  void saveProgress(g.snapshotProgress());
+}
+function enciende(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
+  if (p.espera > 0) return;
+  p.espera = 1.1;
+  g.impactVfx.ring(p.x, p.z, 3, m.color);
+  g.vfxParticles.ringBurst(p.x, 1.2, p.z, 1.4, m.color, 16);
+  g.audio.playSwordSfx('crystal', { volume: 0.8, rate: 1.2 });
+  if (p.tipo === 't') {
+    g.mazSesion.alterna = !g.mazSesion.alterna;
+    pintaAlterno(g, m);
+    g.shakeTimer = Math.max(g.shakeTimer, 0.12);
+    return;
+  }
+  marca(g, m, p);
+  (p.parte as THREE.Mesh).material = g.textures.scenery.crystalMaterial(m.color);
+  const faltan = m.piezas.filter((q) => q.tipo === 'i' && !q.hecha).length;
+  if (faltan) g.hud.toast(faltan === 1 ? 'Falta un cristal por encender' : `Faltan ${faltan} cristales por encender`, 2.2);
+}
+function abre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz, aviso: string): void {
+  marca(g, m, p);
+  g.audio.sfx('block');
+  g.shakeTimer = Math.max(g.shakeTimer, 0.3);
+  for (const [c, r] of p.celdas) g.impactVfx.dust(centro(c), centro(r), c % 2 ? 1 : -1, 5);
+  g.hud.toast(aviso, 2.4);
+}
+
+/** Un golpe o proyectil de Sela contra bloques y cristales */
+export function golpeaMazmorra(this: JuramentoGame, v: ActiveVfx): void {
+  const m = this.currentZone?.mazmorra;
+  if (!m) return;
+  const x = v.mesh.position.x, z = v.mesh.position.z, s = this.playerGroup.position;
+  for (const p of m.piezas) {
+    if (!'xbit'.includes(p.tipo) || (p.hecha && p.tipo !== 't') || v.hitIds.has(p.id)) continue;
+    const h = p.tipo === 'x' ? 1 : 0.5, d = Math.hypot(Math.max(0, Math.abs(x - p.x) - h), Math.max(0, Math.abs(z - p.z) - h));
+    if (d > v.radius * 0.8) continue;
+    // el tajo puede nacer ya dentro del bloque: entonces manda la vista desde Sela
+    if (!this.lineaLibre(...(v.vx || v.vz ? ([x, z] as const) : ([s.x, s.z] as const)), p.x, p.z, false, p)) continue;
+    v.hitIds.add(p.id);
+    if (p.tipo === 'i' || p.tipo === 't') { enciende(this, m, p); continue; }
+    const lado = p.x >= s.x ? 1 : -1;
+    p.golpes += v.remate || (v.carga ?? 0) >= 20 ? 2 : 1;
+    if (p.tipo === 'x' && p.golpes < 2) {
+      p.espera = 0.25;
+      this.impactVfx.shatter(p.x, 0.8, p.z, lado, 0, 7, m.color);
+      this.impactVfx.dust(p.x, p.z + 0.8, lado, 3);
+      this.audio.sfx('block', { volume: 0.7 });
+      continue;
+    }
+    marca(this, m, p);
+    p.g.visible = false;
+    this.impactVfx.dust(p.x, p.z, lado, 7);
+    this.impactVfx.dust(p.x, p.z, -lado, 4);
+    this.audio.sfx('crit', { volume: p.tipo === 'x' ? 0.9 : 0.6 });
+    if (p.tipo === 'x') {
+      this.impactVfx.shatter(p.x, 0.7, p.z, lado, 0, 16, COLOR_POLVO);
+      this.impactVfx.shatter(p.x, 0.9, p.z, lado, 0, 10, m.color);
+      this.shakeTimer = Math.max(this.shakeTimer, 0.22);
+    } else {
+      this.impactVfx.shatter(p.x, 0.5, p.z, lado, 0, 12, 0x9a6a3c);
+      if (Math.random() < 0.45) this.spawnCoinDropCluster(p.x, p.z, 2 + Math.floor(Math.random() * 4));
+    }
+  }
+}
+/** Los proyectiles mueren al tocar un muro */
+export function paraMazmorra(this: JuramentoGame, v: ActiveVfx): boolean {
+  const m = this.currentZone?.mazmorra;
+  if (!m || v.expand || (!v.vx && !v.vz) || m.solido[casilla(v.mesh.position.z) * LADO + casilla(v.mesh.position.x)] !== 1) return false;
+  this.vfxParticles.burst(v.mesh.position.x, 0.9, v.mesh.position.z, v.colorHex ?? m.color, 10, { speed: 2.6, upward: 1.4, gravity: 4, life: 0.35, spread: 0.2 });
+  return true;
+}
+
+/** Cofres, puertas y cristales al alcance de la tecla de interactuar */
+export function interactuaMazmorra(this: JuramentoGame, x: number, z: number): boolean {
+  const m = this.currentZone?.mazmorra;
+  if (!m) return false;
+  let p: PiezaMaz | undefined, best = 1.5;
+  for (const q of m.piezas) {
+    if (!'cDSWit'.includes(q.tipo) || (q.hecha && q.tipo !== 't')) continue;
+    const d = hacia(q, x, z);
+    if (d < best) { best = d; p = q; }
+  }
+  if (!p) return false;
+  const q = p, di = (rotulo: string, f: () => void): boolean => { this.nearestInteractLabel = rotulo; this.nearestInteractAction = f; return true; };
+  const no = (t: string) => (): void => { this.audio.uiSfx('cancel'); this.hud.toast(t, 2.4); };
+  switch (q.tipo) {
+    case 'c': return di('Abrir el cofre', () => abreCofre(this, m, q));
+    case 'i': return di('Encender el cristal', () => enciende(this, m, q));
+    case 't': return di('Golpear el cristal: cambia las barreras', () => enciende(this, m, q));
+    case 'D': return llaves(this, m) > 0 ? di('Abrir con la llave', () => abre(this, m, q, 'La puerta se hunde en la piedra')) : di('Puerta cerrada · falta la llave', no('Hace falta una llave. Tiene que estar en esta mazmorra.'));
+    case 'S': return di('Reja sellada · enciende los cristales', no('La reja responde a los cristales de las alas. Golpéalos para encenderlos.'));
+    default: return di('Reja de los guardianes', no('Se abrirá cuando caigan los guardianes de esta sala.'));
+  }
+}
+
+/** Un cuadro de mazmorra: choques, puertas que se mueven, trampas y luces */
+export function updateMazmorra(this: JuramentoGame, dt: number): void {
+  const m = this.currentZone?.mazmorra, S = this.mazSesion, pos = this.playerGroup.position;
+  if (!m) return;
+  S.reloj += dt;
+  const u = S.ult.get('sela') ?? [pos.x, pos.z], [sx, sz] = marcha(m, u[0], u[1], pos.x, pos.z, 0.42);
+  pos.x = sx;
+  pos.z = sz;
+  S.ult.set('sela', [sx, sz]);
+  for (const e of this.enemies) {
+    if (e.dead) continue;
+    const a = S.ult.get(e.id) ?? [e.x, e.z];
+    const [x, z] = marcha(m, a[0], a[1], e.x, e.z, 0.42);
+    if (x !== e.x || z !== e.z) {
+      e.x = x;
+      e.z = z;
+      e.group.position.set(x, e.group.position.y, z);
+    }
+    S.ult.set(e.id, [x, z]);
+  }
+
+  let cristales = 0, encendidos = 0;
+  for (const p of m.piezas) if (p.tipo === 'i') { cristales++; if (p.hecha) encendidos++; }
+  for (const p of m.piezas) {
+    p.espera = Math.max(0, p.espera - dt);
+    const cerca = Math.abs(p.x - sx) < 15 && Math.abs(p.z - sz) < 13;
+    switch (p.tipo) {
+      case 'x':
+        p.g.position.x = p.x + (p.espera > 0 ? Math.sin(p.espera * 90) * 0.05 : 0);
+        break;
+      case 'D': case 'S': case 'W': case 'A': case 'B': {
+        const f = p.hecha ? 1 : 0, alterna = p.tipo === 'A' || p.tipo === 'B', vel = alterna ? 5 : 1.1;
+        p.anim += Math.max(-dt * vel, Math.min(dt * vel, f - p.anim));
+        const k = p.anim * p.anim * (3 - 2 * p.anim);
+        p.g.position.y = -k * (alterna ? 1.08 : 2.7); // las barreras bajadas dejan asomar la punta
+        p.g.visible = alterna || p.anim < 0.999;
+        if (p.anim > 0 && p.anim < 1 && vel < 2) p.g.position.x = p.x + Math.sin(S.reloj * 60) * 0.02;
+        if (p.tipo === 'S' && !p.hecha && cristales && encendidos === cristales) abre(this, m, p, 'Los cristales responden: la reja se abre');
+        if (p.tipo === 'W' && !p.hecha && this.mazGuardas && !this.enemies.some((e) => !e.dead && m.guardas.has(e.id))) abre(this, m, p, 'Los guardianes han caído: la reja se abre');
+        break;
+      }
+      case 'k':
+        if (p.hecha) break;
+        p.parte!.position.y = 1 + Math.sin(S.reloj * 2.4) * 0.12;
+        p.parte!.rotation.y = S.reloj * 1.8;
+        if (Math.hypot(p.x - sx, p.z - sz) < 1.1) {
+          marca(this, m, p);
+          p.g.visible = false;
+          this.audio.sfx('atb_full');
+          this.impactVfx.ring(p.x, p.z, 3, 0xffd46a);
+          this.vfxParticles.burst(p.x, 1, p.z, 0xffd46a, 20, { speed: 2.6, upward: 2.4, gravity: 4, life: 0.7, spread: 0.3 });
+          this.hud.toast('Llave de la mazmorra: abre la puerta cerrada', 2.8);
+        }
+        break;
+      case 'c':
+        p.anim += Math.max(0, Math.min(dt * 2.6, (p.hecha ? 1 : 0) - p.anim));
+        p.parte!.rotation.x = -1.9 * (1 - (1 - p.anim) ** 3);
+        break;
+      case 'i': case 't':
+        p.parte!.position.y = 1.45 + Math.sin(S.reloj * 2 + p.x) * 0.07;
+        p.parte!.rotation.y = S.reloj * (p.tipo === 't' || p.hecha ? 1.4 : 0.25) + (p.espera > 0 ? p.espera * 9 : 0);
+        break;
+      case '^': {
+        // aviso, brote y descanso; las casillas vecinas van a destiempo y siempre queda un hueco
+        const C = m.plano.trampa.ciclo, [c, r] = p.celdas[0], t = (S.reloj + (((c + r * 2) % 3) * C) / 3) % C, aviso = C - 1.15, brota = C - 0.5;
+        p.brillo!.opacity = t > brota ? 0.95 : t > aviso ? 0.25 + ((t - aviso) / 0.65) * 0.5 * (0.7 + 0.3 * Math.sin(S.reloj * 26)) : 0.08;
+        if (t < brota) { p.golpes = 0; break; }
+        if (!p.golpes) {
+          p.golpes = 1;
+          if (cerca) {
+            if (m.plano.tema === 'brasa') this.magia.columna(p.x, p.z, 2.3, 0, false);
+            else for (const [a, b] of [[-0.45, 0.25], [0.45, 0.3], [0, -0.35]]) this.magia.pico(p.x + a, p.z + b, 1.15, a, m.plano.tema === 'escarcha' ? 'escarcha' : 'noche', 0, 0.55);
+          }
+          for (const e of this.enemies) if (!e.dead && Math.abs(e.x - p.x) < 1 && Math.abs(e.z - p.z) < 1) this.damageEnemy(e, 16, m.plano.tema === 'brasa' ? 'fire' : m.plano.tema === 'escarcha' ? 'frost' : 'night');
+        }
+        if (p.golpes === 1 && t < brota + 0.35 && Math.abs(sx - p.x) < 0.95 && Math.abs(sz - p.z) < 0.95) {
+          p.golpes = 2;
+          this.damagePlayer(Math.max(9, Math.round(this.progress.maxHp * 0.09)), m.plano.trampa.estado, p.x, p.z);
+        }
+        break;
+      }
+    }
+  }
+  this.mazGuardas ||= this.enemies.some((e) => !e.dead && m.guardas.has(e.id));
+
+  // las tres luces siguen a los faroles mas cercanos: se apagan, se mudan y vuelven a encender
+  const F = [...m.faroles].sort((a, b) => Math.hypot(a.x - sx, a.z - sz) - Math.hypot(b.x - sx, b.z - sz)).slice(0, this.pooledLights.length);
+  this.pooledLights.forEach((l, i) => {
+    const mia = F.some((f) => f.x === l.position.x && f.z === l.position.z), b = this.baseLightIntensities;
+    b[i] = mia ? Math.min(m.luz, (b[i] ?? 0) + dt * 40) : Math.max(0, (b[i] ?? 0) - dt * 40);
+    if (mia || b[i] > 0) return;
+    const f = F.find((q) => !this.pooledLights.some((o) => o.position.x === q.x && o.position.z === q.z));
+    if (f) l.position.set(f.x, 2.6, f.z);
+  });
+}

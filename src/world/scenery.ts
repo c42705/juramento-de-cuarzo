@@ -569,6 +569,23 @@ export class Deco {
     return new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(UP, ry), new THREE.Vector3(1, 1, 1));
   }
 
+  /** Bloque suelto con la textura del decorado, centrado en (x, y, z) */
+  bloque(mat: SolidMat, w: number, h: number, d: number, x: number, y: number, z: number, rz = 0, ry = 0): void {
+    this.box(mat, new THREE.Matrix4(), w, h, d, x, y, z, rz, ry);
+  }
+  sombra(x: number, z: number, r: number): void {
+    this.stand(x, z, r);
+  }
+  /** Pieza que se mueve o se rompe: lo que construya f, alrededor del origen, va en un grupo propio */
+  pieza(x: number, z: number, f: (d: Deco) => void): THREE.Group {
+    const g = new THREE.Group(), d = new Deco(this.s, g);
+    f(d);
+    d.finish();
+    g.position.set(x, 0, z);
+    this.group.add(g);
+    return g;
+  }
+
   /** Muro bajo de piedra con remates irregulares y pilares en los extremos */
   wall(x: number, z: number, len: number, ry = 0): void {
     const M = this.at(x, z, ry);

@@ -271,6 +271,8 @@ export interface PersistentProgress {
   discoveredRooms: ZoneId[];
   unlockedFastTravelPois: string[];
   endingReached: EndingId | null;
+  /** llaves, puertas, cofres y cristales ya resueltos: 'zona:pieza' */
+  mazmorras: string[];
 }
 
 export interface GameHandle {

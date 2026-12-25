@@ -24,6 +24,32 @@ try {
   console.log('estado', await ev('game.state.screen'));
   if (modo == 'zonas') for (const q of (arg || 'vado_ceniza:-9:-3,prados_ceniza:0:6,sendero_molino:-4:2,vega_cuarzo:0:8,sima_cuarzo:6:4,alto_sello:0:4,cripta_ceniza:4:3,capilla_escarcha:0:4,claustro_juicio:0:4').split(',')) {
     const [z, x, zz] = q.split(':'); await ev('game.restoreHealth()'); await ev(`game.teleport('${z}',${x},${zz})`); await w(900); fs.writeFileSync(`${O}/${z}.png`, Buffer.from((await c('Page.captureScreenshot')).result.data, 'base64')); console.log(z, await fps());
+  } else if (modo == 'mazmorras') { // un robot recorre cada mazmorra entera con las reglas reales: golpea bloques, junta llaves, abre todo y vuelve a la salida
+    const foto = async (n) => fs.writeFileSync(`${O}/maz_${n}.jpg`, Buffer.from((await c('Page.captureScreenshot', { format: 'jpeg', quality: 88 })).result.data, 'base64'));
+    const E = { cripta_ceniza: [16.5, 0], capilla_escarcha: [0, -16.2], claustro_juicio: [-16.5, 0] };
+    for (const z of (arg || Object.keys(E).join()).split(',')) {
+      await ev(`(()=>{const g=game.interno;g.progress.mazmorras=[];game.teleport('${z}',${E[z]});})()`); await w(1300); await foto(z + '_0'); console.log(z, 'fps', await fps());
+      await ev(`window.ROBOT=(max)=>{const g=game.interno,m=g.currentZone.mazmorra,S=m.solido,P=g.playerGroup.position,cs=(v)=>Math.floor(v/2+11),ce=(i)=>(i-10.5)*2;
+        const vec=[[1,0],[-1,0],[0,1],[0,-1]],camino=(ok)=>{const a=cs(P.z)*22+cs(P.x),d=new Map([[a,-1]]),q=[a];for(const k of q){if(ok(k)){const r=[];let x=k;while(x!==-1){r.unshift(x);x=d.get(x)}return r}for(const[u,v]of vec){const n=k+u+v*22;if(!S[n]&&!d.has(n)){d.set(n,k);q.push(n)}}}return null};
+        const junto=(p)=>(k)=>p.celdas.some(([c,r])=>vec.some(([u,v])=>(r+v)*22+c+u===k)),en=(p)=>(k)=>p.celdas.some(([c,r])=>r*22+c===k);const R=ROBOT.log??=[];ROBOT.fin=false;
+        for(let i=0;i<max;i++){ if(R.length>3&&R.slice(-3).every(x=>x===R.at(-1))){ROBOT.fin='atascado en '+R.at(-1);break} g.progress.hp=g.progress.maxHp;g.playerStatuses.length=0;
+          const falta=m.piezas.filter(p=>!p.hecha&&!'^tAB'.includes(p.tipo)||(p.tipo==='B'||p.tipo==='A')&&0);let obj=null,ruta=null;
+          for(const t of ['k','x','i','c','b','D']){for(const p of falta.filter(p=>p.tipo===t)){if(t==='D'&&!m.piezas.some(q=>q.tipo==='k'&&q.hecha))continue;const r=camino(t==='k'?en(p):junto(p));if(r&&(!ruta||r.length<ruta.length)){obj=p;ruta=r}}if(obj)break}
+          const vivo=g.enemies.filter(e=>!e.dead&&m.guardas.has(e.id))[0];
+          if(!obj&&vivo){const k=cs(vivo.z)*22+cs(vivo.x);ruta=camino(q=>q===k);if(ruta)obj={tipo:'e',e:vivo,x:vivo.x,z:vivo.z,id:vivo.id}}
+          if(!obj&&falta.length){const t=m.piezas.filter(p=>p.tipo==='t').map(p=>[p,camino(junto(p))]).filter(q=>q[1])[0];if(t){obj=t[0];ruta=t[1]}}
+          if(!obj){ROBOT.fin=falta.length?'faltan '+falta.map(p=>p.id):'completa';break}
+          const meta=ruta[1]??ruta[0],ult=ruta.length<=1,dx=ce(meta%22)-P.x,dz=ce(Math.floor(meta/22))-P.z,d=Math.hypot(dx,dz);
+          if(!ult||d>.25&&!(ROBOT.q>90&&(ROBOT.q=0,1))){const q=Math.min(d,.1);P.x+=dx/(d||1)*q;P.z+=dz/(d||1)*q;ROBOT.q=ult?(ROBOT.q||0)+1:0;game.sim(1/60);}
+          else{const h=Math.hypot(obj.x-P.x,obj.z-P.z)||1;for(const e of g.enemies)if(obj.tipo!=='e'&&!e.dead&&Math.hypot(e.x-P.x,e.z-P.z)<4)g.damageEnemy(e,40,'physical');
+            if('cD'.includes(obj.tipo)){g.updateProximityPrompts();R.push(obj.id+' «'+g.nearestInteractLabel+'»');g.nearestInteractAction?.();for(let j=0;j<70;j++)game.sim(1/60);g.hud.dismissAcquisitionPopup?.();}
+            else{g.playerFacing.set((obj.x-P.x)/h,(obj.z-P.z)/h);g.performMeleeCombo();for(let j=0;j<34;j++)game.sim(1/60);if(obj.tipo==='e'&&!obj.e.dead)g.damageEnemy(obj.e,30,'physical');if(obj.hecha||obj.tipo==='t'||obj.e?.dead)R.push(obj.id)}}
+        }
+        return JSON.stringify({fin:ROBOT.fin,log:R.splice(0),x:P.x.toFixed(1),z:P.z.toFixed(1),maz:g.progress.mazmorras.length})}`);
+      for (let k = 1; k < 30; k++) { const r = JSON.parse(await ev('ROBOT(260)')); await w(120); await foto(`${z}_${k}`); if (r.log.length || r.fin) console.log(' ', k, r.log.join(' '), r.fin || '', `(${r.x}, ${r.z})`); if (r.fin) break; }
+    }
+  } else if (modo == 'vistas') { // arg = zona:x:z,... fotos sin enemigos; con :t se cambia antes el cristal alterno, con :k se dan llaves
+    for (const [i, q] of arg.split(',').entries()) { const [z, x, zz, extra] = q.split(':'); await ev(`(()=>{const g=game.interno;g.progress.mazmorras=[];g.loadZone('${z}',${x},${zz});for(const e of g.enemies){e.arch={...e.arch,aggroRange:0}}if('${extra}'==='t'){const p=g.currentZone.mazmorra.piezas.find(p=>p.tipo==='t');g.golpeaMazmorra({mesh:{position:{x:p.x+.8,z:p.z}},radius:1,hitIds:new Set(),vx:1,vz:0,damage:1})}})()`); await w(1500); fs.writeFileSync(`${O}/vista_${i}.jpg`, Buffer.from((await c('Page.captureScreenshot', { format: 'jpeg', quality: 88 })).result.data, 'base64')); console.log(q, await fps(), await ev('game.interno.nearestInteractLabel')); }
   } else if (modo == 'jefes') {
     const foto = async (n) => fs.writeFileSync(`${O}/${n}.jpg`, Buffer.from((await c('Page.captureScreenshot', { format: 'jpeg', quality: 85 })).result.data, 'base64'));
     for (const z of (arg || 'vega_cuarzo,sima_cuarzo,alto_sello').split(',')) for (const f of [1, 2, 3]) {

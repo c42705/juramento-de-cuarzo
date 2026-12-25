@@ -369,6 +369,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   // Update Enemies & Bosses
   this.updateEnemies(dt);
   this.updateBossRigs(dt);
+  this.updateMazmorra(dt);
 
   // Check Portals & Interactables
   this.updateProximityPrompts();
@@ -557,6 +558,9 @@ export function updateQuartzStorm(this: JuramentoGame, dt: number): void {
     else nextWeather = 'despejado';
   }
 
+  // bajo techo no llueve ni hay tormenta
+  if (this.currentZone?.mazmorra) nextWeather = 'despejado';
+
   const prevWeather = this.weather;
   const wasStorm = this.stormActive;
   this.weather = nextWeather;
@@ -576,7 +580,7 @@ export function updateQuartzStorm(this: JuramentoGame, dt: number): void {
       const ang = Math.random() * Math.PI * 2;
       const ex = Math.max(-19, Math.min(19, this.playerGroup.position.x + Math.cos(ang) * 8.5));
       const ez = Math.max(-19, Math.min(19, this.playerGroup.position.z + Math.sin(ang) * 8.5));
-      this.spawnEnemy(`storm_${Date.now()}`, 'errante', ex, ez);
+      this.spawnEnemy(`storm_${Date.now()}`, 'errante', ...this.sueloLibre(ex, ez));
     }
   }
 

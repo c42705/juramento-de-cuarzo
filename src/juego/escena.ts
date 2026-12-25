@@ -12,6 +12,7 @@ import { createProceduralPropTextures } from '../world/proceduralTextures';
 import { buildZone, type BuiltZone } from '../world/zones';
 import { Scenery, disposeZoneGroup, addRimLight } from '../world/scenery';
 import { SPRITE_BOTTOM_PAD, GROUNDED_BILLBOARD_Q, createGroundedSpriteGeometry, createContactShadow, createOcclusionSilhouetteMaterial } from './comun';
+import { sesionMaz } from './mazmorra';
 import type { JuramentoGame } from '../main';
 
 /** Escena: luces, carga de texturas, estilo del mundo, zonas y Sela */
@@ -309,6 +310,7 @@ export function montaDecorado(this: JuramentoGame, zoneId: ZoneId): BuiltZone {
       this.baseLightIntensities[i] = 0;
     }
   }
+  this.empiezaMazmorra();
   return built;
 }
 
@@ -349,7 +351,10 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
       }
     }
   }
+  this.mazSesion = sesionMaz();
+  this.mazGuardas = false;
   const built = this.montaDecorado(zoneId);
+  [spawnX, spawnZ] = this.entraMazmorra(spawnX, spawnZ);
 
   // Spawn NPCs
   for (const inter of built.interactables) {

@@ -1,7 +1,8 @@
-import { createLanternPillar, createPortalBeacon, type Obra } from './comun';
+import { createPortalBeacon, type Obra } from './comun';
+import { levantaPlano } from './plano';
 
 export function criptaCeniza(o: Obra): void {
-  const { group, portals, enemySpawns, colliders, lanternPositions, deco } = o;
+  const { group, portals, deco } = o;
   // New Room 1: Cripta de la Ceniza (Burn, Stagger, Marked enemies)
   o.fogColor = 0x1e1310;
   o.fogDensity = 0.018;
@@ -14,34 +15,12 @@ export function criptaCeniza(o: Obra): void {
   deco.ground({
     base: 'losa', mid: 'tierra', path: 'adoquin', scale: [0.2, 0.26, 0.24], tint: 0xffe6d8, rough: 0.88,
     paint: (m) => {
-      m.road([[-26, 0], [26, 0]], 3.6, 0.9);
-      m.disc(0, 0, 5.4, 1.2);
-      for (const [x, z, r] of [[-11, -8, 3.4], [10, 10, 3], [7, -11, 2.8], [-9, 10, 2.8], [14, -5, 2.4]]) m.dirt(x, z, r);
+      m.road([[-18, 0], [20, 0]], 2.6, 0.9);
+      m.road([[0, 0], [0, 15]], 2.6, 0.8);
+      for (const [x, z, r] of [[-15, 0, 3], [1, -15, 3.4], [2, 14, 3.4], [15, -13, 2.4], [-15, 14, 2.4]]) m.dirt(x, z, r);
     },
   });
-
-  for (const [bx, bz] of [
-    [-9.5, -8.5], [9.5, -8.5], [-9.5, 8.5], [9.5, 8.5], [0, -12.5], [0, 12.5],
-  ]) {
-    group.add(createLanternPillar(bx, bz, deco, 0xff6e2b));
-    colliders.push({ x: bx, z: bz, r: 0.68 });
-  }
-  for (const [cx, cz] of [[-12.5, 0], [-6.5, -13.0], [-6.5, 13.0]]) {
-    deco.boulder(cx, cz, 1.25);
-    colliders.push({ x: cx, z: cz, r: 1.1 });
-  }
-  lanternPositions.push(
-    { x: -9.5, y: 2.6, z: -8.5, color: 0xff6828, intensity: 17 },
-    { x: 9.5, y: 2.6, z: -8.5, color: 0xff6828, intensity: 17 },
-    { x: -9.5, y: 2.6, z: 8.5, color: 0xff8432, intensity: 16 },
-    { x: 9.5, y: 2.6, z: 8.5, color: 0xff8432, intensity: 16 }
-  );
-
-  enemySpawns.push(
-    { id: 'cripta_brasa_1', kind: 'errante_ceniza', x: -5.5, z: -3.5 },
-    { id: 'cripta_sab_1', kind: 'sabueso', x: -1.0, z: 6.2 },
-    { id: 'cripta_aco_1', kind: 'acolito', x: -8.5, z: 4.5 }
-  );
+  levantaPlano(o, [16.5, 0]);
 
   portals.push({
     x: 19.5,

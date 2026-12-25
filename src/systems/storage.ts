@@ -61,6 +61,7 @@ export function createDefaultProgress(): PersistentProgress {
     discoveredRooms: ['vado_ceniza'],
     unlockedFastTravelPois: ['poi_vado_plaza'],
     endingReached: null,
+    mazmorras: [],
   };
 }
 
@@ -152,6 +153,7 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
         Number.isFinite(raw.worldTimeHours)
           ? ((raw.worldTimeHours! % 24) + 24) % 24
           : def.worldTimeHours,
+      mazmorras: Array.isArray(raw.mazmorras) ? raw.mazmorras.filter((p): p is string => typeof p === 'string') : [],
       discoveredRooms: Array.from(discoveredSet),
       unlockedFastTravelPois: Array.from(unlockedPoisSet),
     };

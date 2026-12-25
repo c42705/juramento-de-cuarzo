@@ -304,12 +304,15 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
       }
     }
 
+    if (!v.fromEnemy && v.damage > 0) this.golpeaMazmorra(v);
+    if (this.paraMazmorra(v)) v.life = 0;
+
     if (v.damage > 0) {
       if (v.fromEnemy) {
         if (!v.hitIds.has('player')) {
           const d = Math.hypot(px - v.mesh.position.x, pz - v.mesh.position.z);
           const effR = v.expand ? v.radius * (0.45 + (1 - v.life / v.maxLife) * 0.65) : v.radius + 0.55;
-          if (d <= effR) {
+          if (d <= effR && this.lineaLibre(v.mesh.position.x, v.mesh.position.z, px, pz)) {
             v.hitIds.add('player');
             this.damagePlayer(
               v.damage,
@@ -326,7 +329,7 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
           if (e.dead || v.hitIds.has(e.id)) continue;
           const d = Math.hypot(e.x - v.mesh.position.x, e.z - v.mesh.position.z);
           const bossBonus = e.arch.isBoss ? BOSS_CUERPO[e.phase - 1] : 0.55;
-          if (d <= v.radius + bossBonus) {
+          if (d <= v.radius + bossBonus && this.lineaLibre(v.vx || v.vz ? v.mesh.position.x : px, v.vx || v.vz ? v.mesh.position.z : pz, e.x, e.z)) {
             v.hitIds.add(e.id);
             this.damageEnemy(e, v.damage, v.element, v.appliesStatus, false, {
               sourceComboStep: v.sourceComboStep,

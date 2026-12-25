@@ -113,3 +113,9 @@ Terminar primero una zona entera fija la calidad y el coste real antes de amplia
 - CSS de `index.html` (5.443 → 429) en `estilos/*.css`; el orden de los `<link>` importa.
 - Método nuevo de la clase: `export function nombre(this: JuramentoGame, …)` en su módulo; se suma solo (Object.assign al final de main.ts). No repetir nombres entre módulos.
 - Para comprobar que mover código no altera las zonas: `demo.mjs huella archivo.json` antes y después, y comparar.
+
+## Mazmorras (25-dic-2026)
+- Cripta (llave y guardianes), Capilla (dos cristales) y Claustro (cristal alterno con barreras rosas y azules). Los planos son letras en `src/data/mazmorras.ts` (leyenda arriba del archivo): se rediseñan editando el dibujo.
+- `src/world/zonas/plano.ts` levanta muros y piezas; `src/juego/mazmorra.ts` pone las reglas (choques, llaves, puertas, trampas, rumbo de enemigos).
+- Lo resuelto se guarda en `progress.mazmorras`; bloques, barriles y enemigos vuelven al entrar de nuevo. Bajo techo no hay lluvia ni tormenta.
+- Pruebas: `node tools/pruebas/mazmorras.mjs` (el plano se puede terminar y nadie queda encerrado), `juego.mjs mazmorras [zona]` (un robot la juega entera), `juego.mjs vistas zona:x:z,…` (fotos), `demo.mjs mazmorras`.

@@ -88,6 +88,7 @@ export function buildZone(
     lanternPositions,
     animatedObjects,
     quartzDust: o.quartzDust,
+    mazmorra: o.mazmorra,
     fogColor: o.fogColor,
     fogDensity: o.fogDensity,
     ambientSky: o.ambientSky,
