@@ -180,8 +180,11 @@ export function buildZone(
   let grassCount = 0;
   let grassLook: { dry?: number; tint?: number; range?: number } = {};
 
+  const esc = textures.scenery, piel = esc.piel;
+  /** en los estilos de pixel la textura va a escala real: metros que ocupa un lado */
+  const lado = (n: string): number => (piel ? piel.tam[n] * piel.px : 1);
   const wallMat = new THREE.MeshStandardMaterial({
-    map: makeTiledTex(textures.stoneWall, 2, 2),
+    map: piel ? makeTiledTex(esc.map.muro, 1, 1) : makeTiledTex(textures.stoneWall, 2, 2),
     roughness: 0.88,
   });
 
@@ -224,7 +227,7 @@ export function buildZone(
     water.position.y = 0.86;
     wellGroup.add(water);
 
-    const woodMat = new THREE.MeshStandardMaterial({ map: textures.props.wood, roughness: 0.9 });
+    const woodMat = new THREE.MeshStandardMaterial({ map: piel ? makeTiledTex(esc.map.madera, 1, 1) : textures.props.wood, roughness: 0.9 });
     const crystal = createCrystalSpire(0, 0, progress.wellOpened ? 0x62d9f2 : 0x8ef3ff, textures.scenery, 0.95, false);
     crystal.position.set(0, 2.05, 0);
     wellGroup.add(crystal);
@@ -318,7 +321,7 @@ export function buildZone(
     // Altar de Vado Ceniza (North-center ceremonial dais for the First Custodian boss encounter)
     const altarDais = new THREE.Mesh(
       new THREE.CylinderGeometry(3.8, 4.15, 0.22, 40),
-      stoneTop({ map: makeTiledTex(textures.scenery.map.losa, 2, 2), normalMap: makeTiledTex(textures.scenery.nor.losa, 2, 2, false), roughness: 0.82 })
+      stoneTop({ map: piel ? makeTiledTex(esc.map.losa, 7.6 / lado('losa'), 7.6 / lado('losa')) : makeTiledTex(esc.map.losa, 2, 2), normalMap: piel ? null : makeTiledTex(esc.nor.losa, 2, 2, false), roughness: 0.82 })
     );
     altarDais.position.set(0, 0.11, -10.2);
     altarDais.receiveShadow = true;
@@ -797,7 +800,7 @@ export function buildZone(
     // Grand circular runic altar platform
     const dais = new THREE.Mesh(
       new THREE.CylinderGeometry(10.5, 11.1, 0.25, 64),
-      stoneTop({ map: makeTiledTex(textures.scenery.map.losa, 4.5, 4.5), normalMap: makeTiledTex(textures.scenery.nor.losa, 4.5, 4.5, false), roughness: 0.82 })
+      stoneTop({ map: piel ? makeTiledTex(esc.map.losa, 21 / lado('losa'), 21 / lado('losa')) : makeTiledTex(esc.map.losa, 4.5, 4.5), normalMap: piel ? null : makeTiledTex(esc.nor.losa, 4.5, 4.5, false), roughness: 0.82 })
     );
     dais.position.set(0, 0.1, -4.5);
     dais.receiveShadow = true;
@@ -1200,6 +1203,14 @@ export function buildZone(
   }
 
   deco.finish(grassCount, grassLook);
+  if (piel) group.traverse((o) => {
+    if (!(o instanceof THREE.Mesh) || !(o.geometry instanceof THREE.BoxGeometry)) return;
+    const m = o.material as THREE.MeshStandardMaterial, n = m === wallMat ? lado('muro') : m.map?.source === esc.map.madera.source ? lado('madera') : 0;
+    if (!n) return;
+    // caras en orden x, x, y, y, z, z: cuatro vertices cada una
+    const { width: w, height: h, depth: d } = o.geometry.parameters, uv = o.geometry.attributes.uv;
+    for (let i = 0; i < uv.count; i++) { const c = i >> 3; uv.setXY(i, (uv.getX(i) * (c === 0 ? d : w)) / n, (uv.getY(i) * (c === 1 ? d : h)) / n); }
+  });
 
   return {
     id: zoneId,

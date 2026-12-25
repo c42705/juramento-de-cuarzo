@@ -1654,6 +1654,14 @@
       color: var(--bronze);
     }
 
+    .estilos-mundo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    .estilos-mundo button { padding: 0; border: 2px solid rgba(214, 178, 106, 0.28); background: #14110f; color: inherit; font: inherit; cursor: pointer; overflow: hidden; text-align: left; }
+    .estilos-mundo button:hover, .estilos-mundo button:focus-visible { border-color: rgba(240, 206, 130, 0.75); }
+    .estilos-mundo button.active { border-color: #f0ce82; }
+    .estilos-mundo img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+    .estilos-mundo span { display: block; padding: 4px 8px; font-weight: 700; }
+    .estilos-mundo button.active span { background: #f0ce82; color: #1a1408; }
+
     .insp-lore {
       position: relative;
       z-index: 1;

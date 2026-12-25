@@ -1,3 +1,4 @@
+import { ESTILO_INICIAL, estiloValido, type EstiloMundo } from '../data/estilos';
 import { deleteState, loadState, registerAutoSave, saveState } from '@pillowfort/web-kit/platform';
 import type { AccessoryId, ArmorId, PersistentProgress, UserSettings, ZoneId } from '../types';
 
@@ -238,6 +239,7 @@ export async function loadSettings(): Promise<UserSettings> {
       fontScale: clampFontScale(raw?.fontScale ?? 100),
       cameraDistance: clampCameraDistance(raw?.cameraDistance ?? 100),
       dofIntensity: clampDofIntensity(raw?.dofIntensity ?? 120),
+      worldStyle: estiloValido(raw?.worldStyle),
       timeScale: clampTimeScale(raw?.timeScale ?? 1),
       musicVolume: clampMusicVolume(raw?.musicVolume ?? 75),
       voiceVolume: clampVoiceVolume(raw?.voiceVolume ?? 90),
@@ -252,6 +254,7 @@ export async function loadSettings(): Promise<UserSettings> {
       fontScale: 100,
       cameraDistance: 100,
       dofIntensity: 120,
+      worldStyle: ESTILO_INICIAL,
       timeScale: 1,
       musicVolume: 75,
       voiceVolume: 90,
@@ -268,6 +271,7 @@ export async function saveSettings(settings: UserSettings): Promise<void> {
       fontScale: clampFontScale(settings.fontScale),
       cameraDistance: clampCameraDistance(settings.cameraDistance),
       dofIntensity: clampDofIntensity(settings.dofIntensity),
+      worldStyle: estiloValido(settings.worldStyle),
       timeScale: clampTimeScale(settings.timeScale),
       musicVolume: clampMusicVolume(settings.musicVolume),
       voiceVolume: clampVoiceVolume(settings.voiceVolume),

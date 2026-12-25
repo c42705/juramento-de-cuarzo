@@ -1,3 +1,4 @@
+import { ESTILO_INICIAL, ESTILOS, type EstiloMundo } from '../data/estilos';
 import { EQUIPMENT, getArmorSpriteSheet, ITEMS, SHOPS, WEAPONS } from '../data/items';
 import { DIALOGUES, ENDINGS, ZONE_META } from '../data/narrative';
 import {
@@ -111,6 +112,7 @@ export interface HudCallbacks {
   onFontScaleChange: (percent: number) => void;
   onCameraDistanceChange: (percent: number) => void;
   onDofIntensityChange: (percent: number) => void;
+  onWorldStyleChange: (estilo: EstiloMundo) => void;
   onTimeScaleChange: (scale: number) => void;
   onInputBindingsSaved: () => void;
   onDialogueChoice: (choiceIndex: number) => void;
@@ -534,6 +536,11 @@ export class GameHUD {
     return this.cameraDistancePercent;
   }
 
+  private estilo: EstiloMundo = ESTILO_INICIAL;
+  applyWorldStyle(estilo: EstiloMundo): void {
+    this.estilo = estilo;
+  }
+
   applyDofIntensity(percent: number): void {
     this.dofIntensityPercent = clampDofIntensity(percent);
     const readout = document.getElementById('dof-readout');
@@ -543,6 +550,12 @@ export class GameHUD {
     this.menuInspector.querySelectorAll<HTMLButtonElement>('[data-dof-preset]').forEach((b) => {
       b.classList.toggle('active', Number(b.dataset.dofPreset) === this.dofIntensityPercent);
     });
+  }
+
+  private saltaEstilo(d: number): void {
+    const i = ESTILOS.findIndex((e) => e.id === this.estilo);
+    this.cb.onWorldStyleChange(ESTILOS[(i + d + ESTILOS.length) % ESTILOS.length].id);
+    this.refreshMenuView();
   }
 
   getDofIntensity(): number {
@@ -2952,6 +2965,30 @@ export class GameHUD {
           `),
       },
       {
+        id: 'sys_estilo',
+        name: 'Estilo del mundo',
+        sub: 'Cómo se dibujan suelos, casas, árboles y rocas',
+        badge: ESTILOS.find((e) => e.id === this.estilo)!.nombre,
+        primaryLabel: 'Siguiente estilo',
+        onPrimary: () => this.saltaEstilo(1),
+        onLeft: () => this.saltaEstilo(-1),
+        onRight: () => this.saltaEstilo(1),
+        renderInspector: () =>
+          this.wrapInspector(`
+            <div class="insp-header">
+              <div class="insp-icon-box">${uiIcon('eye', '36px')}</div>
+              <div class="insp-title-block">
+                <h3 class="insp-name">Estilo del mundo</h3>
+                <div class="insp-type">Se aplica al momento, sin perder la partida</div>
+              </div>
+            </div>
+            <div class="estilos-mundo">
+              ${ESTILOS.map((e) => `<button type="button" data-estilo="${e.id}" class="${e.id === this.estilo ? 'active' : ''}" aria-pressed="${e.id === this.estilo}"><img src="assets/ui/estilos/${e.id}.webp" alt=""><span>${e.nombre}</span></button>`).join('')}
+            </div>
+            <p class="insp-lore">${ESTILOS.find((e) => e.id === this.estilo)!.nota}</p>
+          `),
+      },
+      {
         id: 'sys_dof',
         name: 'Profundidad de campo (DOF)',
         sub: 'Intensidad del desenfoque cinematográfico HD-2D (0% – 200%)',
@@ -3551,6 +3588,13 @@ export class GameHUD {
           this.cb.onTimeScaleChange(sc);
           this.refreshMenuView();
         }
+      });
+    });
+
+    this.menuInspector.querySelectorAll<HTMLButtonElement>('[data-estilo]').forEach((b) => {
+      b.addEventListener('click', () => {
+        this.cb.onWorldStyleChange(b.dataset.estilo as EstiloMundo);
+        this.refreshMenuView();
       });
     });
 

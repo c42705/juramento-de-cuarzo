@@ -72,6 +72,7 @@ import {
   type StatusParticleTextures,
 } from './systems/statusParticles';
 import { FORMA, daForma } from './systems/formas';
+import { ESTILO_INICIAL, type EstiloMundo } from './data/estilos';
 import { ParticleVfxSystem } from './systems/vfx';
 import type { BossClip } from './data/jefesLibreto';
 import { atlasJefe, atlasesJefe, brilloCristal, cenizaDe, creaRig } from './systems/jefeRig';
@@ -505,6 +506,7 @@ class JuramentoGame {
       fontScale: this.hud.getFontScale(),
       cameraDistance: this.cameraDistancePercent,
       dofIntensity: this.dofIntensityPercent,
+      worldStyle: this.estilo,
       timeScale: this.timeScale,
       musicVolume: this.musicVolumePercent,
       voiceVolume: this.voiceVolumePercent,
@@ -627,6 +629,7 @@ class JuramentoGame {
         this.hud.applyDofIntensity(clamped);
         this.persistSettings();
       },
+      onWorldStyleChange: (estilo) => void this.cambiaEstilo(estilo),
       onTimeScaleChange: (scale) => {
         const clamped = clampTimeScale(scale);
         this.timeScale = clamped;
@@ -688,6 +691,8 @@ class JuramentoGame {
     inputProfile.loadBindings(settings.inputBindings);
     this.cameraDistancePercent = settings.cameraDistance;
     this.dofIntensityPercent = settings.dofIntensity;
+    this.estilo = settings.worldStyle;
+    this.hud.applyWorldStyle(this.estilo);
     this.timeScale = settings.timeScale;
     this.musicVolumePercent = settings.musicVolume;
     this.voiceVolumePercent = settings.voiceVolume;
@@ -902,6 +907,37 @@ class JuramentoGame {
     });
   }
 
+  private estilo: EstiloMundo = ESTILO_INICIAL;
+  private readonly escenarios = new Map<EstiloMundo, Promise<Scenery>>();
+  /** Cada estilo del mundo se carga la primera vez que se pide */
+  private cargaEscenario(id: EstiloMundo, sima = this.textures.sima, bark = this.textures.pineBark): Promise<Scenery> {
+    let p = this.escenarios.get(id);
+    if (!p) {
+      p = Scenery.load(sima, bark, Math.min(8, this.renderer.capabilities.getMaxAnisotropy()), id === 'hoy' ? undefined : id);
+      p.catch(() => this.escenarios.delete(id));
+      this.escenarios.set(id, p);
+    }
+    return p;
+  }
+  /** Cambia el decorado sin tocar nada mas: posicion, enemigos y combate siguen como estaban */
+  private async cambiaEstilo(id: EstiloMundo): Promise<void> {
+    if (id === this.estilo) return;
+    const antes = this.estilo;
+    this.estilo = id;
+    this.hud.applyWorldStyle(id);
+    try {
+      const esc = await this.cargaEscenario(id);
+      if (this.estilo !== id) return; // ya se pidio otro
+      this.textures.scenery = esc;
+      if (this.currentZone) this.montaDecorado(this.currentZone.id);
+      this.persistSettings();
+    } catch {
+      this.estilo = antes;
+      this.hud.applyWorldStyle(antes);
+      this.hud.toast('No se pudo cargar ese estilo del mundo', 2.6);
+    }
+  }
+
   private async loadCoreAssets(): Promise<void> {
     const [cobble, grass, sima, stoneWall, pineFoliage, pineBark, bushFoliage, moss] = await Promise.all([
       this.loadTexture('assets/textures/tex_cobble.png'),
@@ -914,7 +950,7 @@ class JuramentoGame {
       this.loadTexture('assets/textures/tex_moss.png'),
     ]);
     const props = createProceduralPropTextures();
-    const scenery = await Scenery.load(sima, pineBark, Math.min(8, this.renderer.capabilities.getMaxAnisotropy()));
+    const scenery = await this.cargaEscenario(this.estilo, sima, pineBark);
     this.textures = { cobble, grass, sima, stoneWall, pineFoliage, pineBark, bushFoliage, moss, props, scenery };
     await this.rig.equip(this.progress.equippedArmor, this.progress.equippedWeapon);
 
@@ -1190,11 +1226,43 @@ class JuramentoGame {
     }
   }
 
-  private loadZone(zoneId: ZoneId, spawnX: number, spawnZ: number): void {
+  /** Construye el decorado de la zona (suelo, casas, luces, niebla) y retira el anterior */
+  private montaDecorado(zoneId: ZoneId): BuiltZone {
     if (this.currentZone) {
       this.scene.remove(this.currentZone.group);
       disposeZoneGroup(this.currentZone.group);
     }
+    const built = buildZone(zoneId, this.textures, this.progress);
+    this.currentZone = built;
+    this.scene.add(built.group);
+
+    // Apply zone lighting & fog
+    this.fog.color.setHex(built.fogColor);
+    this.fog.density = built.fogDensity;
+    (this.scene.background as THREE.Color).setHex(built.fogColor);
+    this.hemiLight.color.setHex(built.ambientSky);
+    this.hemiLight.groundColor.setHex(built.ambientGround);
+    this.hemiLight.intensity = built.ambientIntensity;
+    this.dirLight.color.setHex(built.sunColor);
+    this.dirLight.intensity = built.sunIntensity;
+
+    this.baseLightIntensities = [];
+    for (let i = 0; i < this.pooledLights.length; i++) {
+      const lp = built.lanternPositions[i];
+      if (lp) {
+        this.pooledLights[i].position.set(lp.x, lp.y, lp.z);
+        this.pooledLights[i].color.setHex(lp.color);
+        this.pooledLights[i].intensity = lp.intensity;
+        this.baseLightIntensities[i] = lp.intensity;
+      } else {
+        this.pooledLights[i].intensity = 0;
+        this.baseLightIntensities[i] = 0;
+      }
+    }
+    return built;
+  }
+
+  private loadZone(zoneId: ZoneId, spawnX: number, spawnZ: number): void {
     for (const npc of this.npcMeshes) this.scene.remove(npc);
     this.npcMeshes = [];
     this.arenaNpcMeshes = [];
@@ -1231,33 +1299,7 @@ class JuramentoGame {
         }
       }
     }
-    const built = buildZone(zoneId, this.textures, this.progress);
-    this.currentZone = built;
-    this.scene.add(built.group);
-
-    // Apply zone lighting & fog
-    this.fog.color.setHex(built.fogColor);
-    this.fog.density = built.fogDensity;
-    (this.scene.background as THREE.Color).setHex(built.fogColor);
-    this.hemiLight.color.setHex(built.ambientSky);
-    this.hemiLight.groundColor.setHex(built.ambientGround);
-    this.hemiLight.intensity = built.ambientIntensity;
-    this.dirLight.color.setHex(built.sunColor);
-    this.dirLight.intensity = built.sunIntensity;
-
-    this.baseLightIntensities = [];
-    for (let i = 0; i < this.pooledLights.length; i++) {
-      const lp = built.lanternPositions[i];
-      if (lp) {
-        this.pooledLights[i].position.set(lp.x, lp.y, lp.z);
-        this.pooledLights[i].color.setHex(lp.color);
-        this.pooledLights[i].intensity = lp.intensity;
-        this.baseLightIntensities[i] = lp.intensity;
-      } else {
-        this.pooledLights[i].intensity = 0;
-        this.baseLightIntensities[i] = 0;
-      }
-    }
+    const built = this.montaDecorado(zoneId);
 
     // Spawn NPCs
     for (const inter of built.interactables) {
@@ -6171,6 +6213,9 @@ class JuramentoGame {
       },
       resume() {
         self.paused = false;
+      },
+      estiloMundo(id?: EstiloMundo) {
+        return id ? self.cambiaEstilo(id) : self.estilo;
       },
       debugBoss(fase: number, accion?: string) {
         const b = self.enemies.find((e) => e.rig && !e.dead);

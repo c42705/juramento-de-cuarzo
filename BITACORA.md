@@ -99,3 +99,9 @@ Terminar primero una zona entera fija la calidad y el coste real antes de amplia
 - 24-12-2026 · Batalla: custodios con huesos y crecimiento, escudo, parry y diagonal. Pruebas: `tools/pruebas/juego.mjs jefes|ritmo|crecer|fps|sela|zonas`, sin errores.
 - 24-12-2026 · Combos largos, legendarias con estado y prueba de batalla en `prueba/index.html`. Comprobado: 26 cadenas con teclas reales, ciclo I-II-III-derrota de Centinela y Rey Ciego (Maren hasta la fase II), sin errores de JS; 40-60 fps en combate a 1600x900 según la carga del equipo.
 - 25-12-2026: los tres custodios rehechos desde las hojas de referencia, con vistas de frente, perfil y espalda y poses clave por fase.
+
+## Estilo del mundo elegible (25-dic-2026)
+- Menú > Sistema > Estilo del mundo: Pintado (`hoy`), Píxel fino (`a`), 16 bits (`b`, el inicial), Retro (`c`). Lista y valor inicial en `src/data/estilos.ts`; se guarda en ajustes (`worldStyle`).
+- `main.ts`: `cambiaEstilo` carga el estilo la primera vez y llama a `montaDecorado`, que rehace solo el decorado; enemigos, vida y posición no cambian.
+- Pinos, árboles y arbustos de B y C: `node --experimental-websocket tools/pruebas/estilos.mjs hornea` retrata los árboles 3D en `tools/mundo/arboles/`; `python3 -I tools/mundo/pieles.py b c` los pasa a píxeles.
+- Pruebas: `tools/pruebas/demo.mjs ajustes` (menú y recarga) y `demo.mjs estilos hoy,b` (cambio en combate y zonas).

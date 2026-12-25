@@ -70,6 +70,7 @@ export type EndingId = 'ending_shatter' | 'ending_seal' | 'ending_ash';
 export type WeatherType = 'despejado' | 'ceniza' | 'lluvia' | 'tormenta';
 
 export interface UserSettings {
+  worldStyle: import('./data/estilos').EstiloMundo;
   fontScale: number; // Percentage 50..400
   cameraDistance: number; // Percentage 65..150 (100 = default 45° diorama distance)
   dofIntensity: number; // Percentage 0..200 (120 = cinematic HD-2D tilt-shift DOF)
@@ -273,6 +274,8 @@ export interface PersistentProgress {
 }
 
 export interface GameHandle {
+  /** sin argumento dice el estilo del mundo; con argumento lo cambia */
+  estiloMundo(id?: import('./data/estilos').EstiloMundo): import('./data/estilos').EstiloMundo | Promise<void>;
   state: {
     screen: ScreenMode;
     score: number;

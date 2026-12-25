@@ -134,7 +134,7 @@ def suelos(e, px):
         for _ in range(int(r.integers(6, 15))): f[y % N, x % N] = .1; f[y % N, (x + 1) % N] = .82; x += r.integers(-1, 2); y += 1
     sal('yeso', tonos(f, gama(MEDIA['yeso'], T, .2), d))
     # sima: losas negras con vetas de cuarzo
-    i, j = piedras(M, 9 if C else 11, r, 1.05 if C else 1.); t = r.uniform(.3, .75, i.max() + 1)[i]; f = bisel(t, j, .2, .2); a = tonos(f, gama((22, 40, 62), T, .5, .3), d); v = ruido(M, 8, r); a[j] = (8, 22, 38); k = j & (v > .5); a[k] = (44, 150, 190); a[j & (v > .68)] = (150, 236, 255); sal('sima', a)
+    i, j = piedras(M, 9 if C else 11, r, 1.05 if C else 1.); t = r.uniform(.3, .75, i.max() + 1)[i]; f = bisel(t, j, .2, .2); a = tonos(f, gama((22, 40, 62), T, .5, .3), d); v = ruido(M, 8, r); a[j] = (8, 22, 38); k = j & (v > .55); a[k] = (26, 92, 120); a[j & (v > .72)] = (78, 172, 204); sal('sima', a)
     # corteza
     K = 20 if C else 30; f = np.repeat(r.uniform(.3, .75, K)[None], K, 0)
     for q in range(0, K, 3 if not C else 4): f[:, q] = .06; f[r.integers(0, K, 3), q] = .5
