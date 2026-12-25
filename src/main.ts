@@ -28,6 +28,7 @@ import * as combateSela from './juego/combateSela';
 import * as dano from './juego/dano';
 import * as enemigos from './juego/enemigos';
 import * as custodios from './juego/custodios';
+import * as bichos from './juego/bichos';
 import * as efectos from './juego/efectos';
 import * as menus from './juego/menus';
 import * as simulacion from './juego/simulacion';
@@ -436,7 +437,15 @@ export class JuramentoGame {
         ocultos.push(o);
       }
     });
+    // y un enemigo de cada clase, para que el primero que aparezca no congele la imagen
+    const { x: jx, z: jz } = this.playerGroup.position, hay = this.enemies.length;
+    for (const k of ['sabueso', 'errante', 'acolito'] as const) this.spawnEnemy('calienta', k, jx, jz);
     this.postfx.composer.render();
+    for (const e of this.enemies.splice(hay)) {
+      e.statusParticles?.dispose();
+      e.bicho?.rig.dispose();
+      this.scene.remove(e.group);
+    }
     for (const o of ocultos) o.visible = false;
     this.hud.setReady(loaded.hasSave);
 
@@ -599,6 +608,8 @@ export class JuramentoGame {
 
   /** Enemigo que acaba de encadenar otro golpe este cuadro (para lanzar la animacion siguiente) */
   enCadena: LiveEnemy | null = null;
+  /** pausa comun entre ataques especiales de los enemigos corrientes */
+  turnoBicho = 0;
   /** Enemigo cuyo turno se esta resolviendo */
   atacante: LiveEnemy | undefined;
 
@@ -656,13 +667,14 @@ type T_combateSela = typeof combateSela;
 type T_dano = typeof dano;
 type T_enemigos = typeof enemigos;
 type T_custodios = typeof custodios;
+type T_bichos = typeof bichos;
 type T_efectos = typeof efectos;
 type T_menus = typeof menus;
 type T_simulacion = typeof simulacion;
 type T_consola = typeof consola;
 type T_mazmorra = typeof mazmorra;
-export interface JuramentoGame extends T_escena, T_misiones, T_botin, T_entrada, T_combateSela, T_dano, T_enemigos, T_custodios, T_efectos, T_menus, T_simulacion, T_consola, T_mazmorra {}
-Object.assign(JuramentoGame.prototype, escena, misiones, botin, entrada, combateSela, dano, enemigos, custodios, efectos, menus, simulacion, consola, mazmorra);
+export interface JuramentoGame extends T_escena, T_misiones, T_botin, T_entrada, T_combateSela, T_dano, T_enemigos, T_custodios, T_bichos, T_efectos, T_menus, T_simulacion, T_consola, T_mazmorra {}
+Object.assign(JuramentoGame.prototype, escena, misiones, botin, entrada, combateSela, dano, enemigos, custodios, bichos, efectos, menus, simulacion, consola, mazmorra);
 
 const app = new JuramentoGame();
 void app.boot();

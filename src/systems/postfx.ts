@@ -78,7 +78,7 @@ const TiltShiftDOFShader = {
 
       // Subtle quartz storm crystalline haze tint
       if (uStormTint > 0.001) {
-        col = mix(col, vec3(0.46, 0.62, 0.70), uStormTint * 0.24);
+        col = mix(col, col * vec3(0.74, 0.98, 1.14) + vec3(0.012, 0.028, 0.04), uStormTint * 0.85); // enfria sin velar: los negros siguen negros
       }
 
       // Soft warm-dark cinematic vignette

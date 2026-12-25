@@ -1,5 +1,6 @@
 import type { BossClip } from '../data/jefesLibreto';
 import type { JefeRig } from './jefeRig';
+import type { BichoRig } from './bichoRig';
 import * as THREE from 'three';
 import type { ElementType, StatusInstance, StatusType } from '../types';
 import type { StatusParticleRig } from './statusParticles';
@@ -366,6 +367,11 @@ export function computeBossMaxHp(
 export interface LiveEnemy {
   /** Solo custodios: esqueleto, altura actual en metros y salto en curso */
   rig?: JefeRig;
+  /** Solo enemigos corrientes: esqueleto y halo del farol; ataque que avisa, cristales que corren y aullido en curso */
+  bicho?: { rig: BichoRig; luz?: THREE.Mesh };
+  ataque?: { id: string; dur: number; x0: number; z0: number; tx: number; tz: number; soltado: boolean };
+  brote?: { x0: number; z0: number; tx: number; tz: number; t: number; n: number; dado: boolean };
+  aulla?: number;
   /** chispas pendientes de soltar en la fase III */
   brasas?: number;
   rigAviso?: number;

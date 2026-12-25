@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { isCustodianKind } from '../systems/audio';
 import { applyStatus, computeBossMaxHp, computeScoreDifficultyScaling, ENEMY_ARCHETYPES, hasStatus, type LiveEnemy } from '../systems/combat';
 import { StatusParticleRig } from '../systems/statusParticles';
+import { ATLAS_BICHO, figuraBicho } from '../systems/bichoRig';
+import { creaBicho, LUZ_BICHO } from './bichos';
 import { atlasJefe, brilloCristal, creaRig } from '../systems/jefeRig';
 import type { ElementType, StatusType } from '../types';
 import { warningTexture, addRimLight } from '../world/scenery';
@@ -13,9 +15,10 @@ import type { JuramentoGame } from '../main';
 export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof ENEMY_ARCHETYPES, x: number, z: number): void {
   const arch = ENEMY_ARCHETYPES[kind];
   const rig = arch.isBoss ? creaRig(arch.kind) : undefined;
-  const tex = this.spriteTexCache.get(rig ? atlasJefe(arch.kind, 1) : arch.spritePath);
-  const pad = SPRITE_BOTTOM_PAD[arch.spritePath] ?? 0.06;
   const g = new THREE.Group();
+  const bicho = rig ? null : creaBicho(arch.kind, arch.scale, g);
+  const tex = this.spriteTexCache.get(rig ? atlasJefe(arch.kind, 1) : bicho ? ATLAS_BICHO : arch.spritePath);
+  const pad = SPRITE_BOTTOM_PAD[arch.spritePath] ?? 0.06;
   const mat = new THREE.MeshStandardMaterial({
     map: tex ?? null,
     color: arch.tintHex ?? 0xffffff,
@@ -25,9 +28,10 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
     roughness: 0.8,
     emissive: new THREE.Color(0x000000),
   });
-  if (!rig) addRimLight(mat, 0.005, 0xffe2b4, 0.6);
-  const spriteGeo = rig ? rig.geometry : createGroundedSpriteGeometry(arch.scale, arch.scale, pad);
-  if (rig) {
+  if (!rig && !bicho) addRimLight(mat, 0.005, 0xffe2b4, 0.6);
+  const huesos = rig ?? bicho?.rig;
+  const spriteGeo = huesos ? huesos.geometry : createGroundedSpriteGeometry(arch.scale, arch.scale, pad);
+  if (huesos) {
     mat.alphaTest = 0.3;
     mat.emissiveMap = tex ?? null;
     brilloCristal(mat, this.relojJefe);
@@ -134,7 +138,8 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
     phaseTransitionWaitTimer: 0,
     phaseTransitionAnim: 0,
     rig,
-    talla: BOSS_TALLA[0],
+    bicho: bicho ? { rig: bicho.rig, luz: bicho.luz } : undefined,
+    talla: bicho ? bicho.talla : BOSS_TALLA[0],
     aire: 0,
     cadena: 0,
     saltoCd: 3,
@@ -146,7 +151,7 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
     cadenceMult: diff.cadenceMult,
     phase: 1,
     cooldown: (1.0 + Math.random() * 0.6) * diff.cadenceMult,
-    specialCooldown: arch.isBoss ? 3.8 : 99,
+    specialCooldown: arch.isBoss ? 3.8 : bicho ? 1.5 + Math.random() * 4 : 99,
     selfHasteCooldown: arch.selfHaste ? 2.8 + Math.random() * 2.0 : 999,
     telegraph: 0,
     telegraphType: 'melee',
@@ -367,7 +372,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
     }
 
     // Bright Hit-Flashing + Punch Squash & Progressive Boss Phase Size (1.0 -> 1.22 -> 1.44)
-    const baseScale = e.rig ? e.talla : 1.0;
+    const baseScale = e.rig || e.bicho ? e.talla : 1.0;
     if (e.statusParticles) {
       e.statusParticles.setScaleMultiplier(e.rig ? e.talla / 3.4 : 1);
       e.statusParticles.syncStatuses(e.statuses);
@@ -412,9 +417,8 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
         mat.emissive.setHex(BRILLO[e.arch.kind]?.[0] ?? 0x9c5418);
         mat.emissiveIntensity = 0.3;
         } else {
-        mat.emissive.setHex(e.rig ? 0xffffff : 0x000000);
-        mat.emissiveIntensity = e.rig ? 0.16 : 0;
-        mat.emissiveIntensity = 0;
+        mat.emissive.setHex(e.bicho ? e.arch.tintHex ?? 0xffffff : 0x000000);
+        mat.emissiveIntensity = e.bicho ? LUZ_BICHO[figuraBicho(e.arch.kind)!] : 0;
       }
     }
 
@@ -524,6 +528,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
     if (e.telegraph > 0) {
       e.telegraph -= dt;
       ringMat.opacity = 0.76;
+      if (e.ataque) this.avisaBicho(e, dt);
       if (e.rig) e.telegraphRing.scale.setScalar(e.telegraphType === 'salto' ? (1.05 * BOSS_CUERPO[e.phase - 1] * 1.6) / e.arch.attackRange : phaseReachMult);
       if (e.telegraphType === 'salto' && e.salto) {
         const s = e.salto, q = Math.max(0, Math.min(1, (1 - e.telegraph / s.dur - 0.38) / 0.62));
@@ -553,7 +558,8 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
         const vfxSt = st && st !== 'haste' ? st : undefined;
 
         e.rig?.soltar();
-        if (e.rig && e.telegraphType === 'salto') {
+        if (e.ataque) this.golpeaBicho(e, dist, vfxSt);
+        else if (e.rig && e.telegraphType === 'salto') {
           // Salto aplastante: cae donde estaba Sela al empezar el aviso
           const radio = 1.05 * BOSS_CUERPO[e.phase - 1] * 1.6, col = colorJefe(e) ?? 0xff9b38;
           e.aire = 0;
@@ -843,7 +849,9 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
           ringMat.color.setHex(0xff9b38);
         }
         e.telegraph = e.phase === 3 ? 0.56 : e.phase === 2 ? 0.58 : 0.76;
-      } else if (dist <= effAttackRange && e.cooldown <= 0) {
+      } else if (e.bicho && this.eligeAtaqueBicho(e, dist, Boolean(rumbo))) {
+        // ya esta avisando
+      } else if (dist <= effAttackRange && e.cooldown <= 0 && !e.bicho) {
         if (e.arch.isBoss) {
           e.telegraphType = e.phase >= 2 && Math.random() < (e.phase === 3 ? 0.36 : 0.28) ? 'giro' : 'weapon_slash';
           e.cadena = 0;

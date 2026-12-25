@@ -173,6 +173,8 @@ export function damageEnemy(this: JuramentoGame,
   const kbDirZ = kdz / kd;
   if (!isDot) {
     enemy.rig?.herir(kbDirX, isCrit ? 1.2 : 0.65);
+    enemy.bicho?.rig.herir(kbDirX, isCrit ? 1.3 : 0.8);
+    this.cortaAullido(enemy);
     const kbForce = (enemy.rig ? [4.4, 1.8, 0.8][enemy.phase - 1] : 9.6) * (isCrit ? 1.35 : 1.0);
     enemy.kbVx += kbDirX * kbForce;
     enemy.kbVz += kbDirZ * kbForce;
@@ -310,6 +312,8 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
     for (const m of [enemy.telegraphRing, enemy.parryTellRing, enemy.repulsionRing]) if (m) m.visible = false;
     this.perfectDodgeSlowMo = 0.68;
     this.zoomGolpe = 1;
+  } else if (enemy.bicho) {
+    this.mataBicho(enemy, enemy.x - this.playerGroup.position.x);
   } else this.scene.remove(enemy.group);
   if (enemy.arch.isBoss) {
     this.audio.stopCustodianPhaseVoice();
@@ -471,6 +475,7 @@ export function damagePlayer(this: JuramentoGame,
     this.impactVfx.shatter(px + (pdx / pd) * 0.7, 1.0, pz + (pdz / pd) * 0.7, pdx / pd, pdz / pd, 14, 0xffe9b0);
     this.vfxParticles.burst(px, 1.2, pz, 0xffe9b0, 14, { speed: 6.5, upward: 3.0, life: 0.4 });
     attacker?.rig?.herir(ladoP, 1.4);
+    attacker?.bicho?.rig.herir(ladoP, 1.4);
     this.spawnWorldFloatingText(px, 1.9, pz, '¡PARRY PERFECTO!', 'parry');
     if (attacker && !attacker.dead) {
       applyStatus(attacker.statuses, 'stagger', 3.0);

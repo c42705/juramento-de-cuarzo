@@ -195,7 +195,7 @@ export class BichoRig {
     const P = (h: string): number => (this.cur[h] ?? 0) + (vivo[h] ?? 0);
 
     // 3. huesos
-    const n = this.nombres.length, gx = -this.golpe * 0.055, golpeA = -this.golpe * 0.2;
+    const n = this.nombres.length, gx = this.golpe * 0.055, golpeA = this.golpe * 0.2;
     for (let i = 0; i < n; i++) {
       const h = this.nombres[i], p = this.padre[i];
       if (p < 0) {

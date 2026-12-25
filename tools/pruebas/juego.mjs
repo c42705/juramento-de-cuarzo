@@ -2,13 +2,16 @@
 //   node --experimental-websocket tools/pruebas/juego.mjs zonas [zona:x:z,...]   capturas y fps (HORA=1 delante: a esa hora)
 //   node --experimental-websocket tools/pruebas/juego.mjs jefes [zona,...]       cada custodio x fase x ataque, en anticipacion y golpe
 //   node --experimental-websocket tools/pruebas/juego.mjs ritmo [zona,...]       ataques y danio por jefe y fase
+//   node --experimental-websocket tools/pruebas/juego.mjs comunes [clase,...]   cada enemigo corriente x ataque: pega, se esquiva, se para; muerte y ceniza
+//   node --experimental-websocket tools/pruebas/juego.mjs grupo                fluidez con 0 y con 6 enemigos corrientes peleando a la vez
+//   node --experimental-websocket tools/pruebas/juego.mjs negros [seg]          busca cuadros negros durante la pelea con los enemigos corrientes
 //   node --experimental-websocket tools/pruebas/juego.mjs sela                  diagonales, guardia, bloqueo y parry
 //   node --experimental-websocket tools/pruebas/juego.mjs pelea [zona:x:z:tecla] graba un combate en .pruebas/<zona>/ con golpes, fuerte y esquiva
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas', [modo = 'zonas', arg] = process.argv.slice(2), w = (ms) => new Promise((r) => setTimeout(r, ms));
 const PW = 8700 + process.pid % 200, PD = PW + 300, perfil = `${O}/perfil${process.pid}`; fs.mkdirSync(perfil, { recursive: true });
 const srv = spawn('python3', ['-I', '-m', 'http.server', PW, '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });
-const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, '--window-size=1600,987', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', 'about:blank'], { stdio: 'ignore' });
+const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, '--window-size=1600,987', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', ...(process.env.LIBRE ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : []), '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', 'about:blank'], { stdio: 'ignore' });
 let id = 0, onFrame; const pend = {}, logs = [];
 try {
   let t; for (let i = 0; i < 50 && !t; i++) { await w(200); try { t = (await (await globalThis.fetch(`http://127.0.0.1:${PD}/json`)).json()).find((x) => x.type == 'page'); } catch {} }
@@ -74,6 +77,37 @@ try {
   } else if (modo == 'fps') {
     const z = arg || 'vega_cuarzo'; await ev(`game.teleport('${z}',${{ vega_cuarzo: '-2,3', sima_cuarzo: '-7,4', alto_sello: '-2.4,3' }[z]})`); await ev('window.__f=0;(function k(){window.__f++;requestAnimationFrame(k)})()');
     for (const f of [1, 3, 1, 3]) { await ev(`game.debugBoss(${f})`); await ev(`game.teleport('${z}',${{ vega_cuarzo: '-2,3', sima_cuarzo: '-7,4', alto_sello: '-2.4,3' }[z]})`); await ev(`game.debugBoss(${f})`); await new Promise((r) => setTimeout(r, 1200)); const a = await ev('window.__f'), t = Date.now(); for (let i = 0; i < 10; i++) { await new Promise((r) => setTimeout(r, 500)); await ev('game.restoreHealth()'); } console.log('fase', f, 'fps', (((await ev('window.__f')) - a) / (Date.now() - t) * 1000).toFixed(1)); }
+  } else if (modo == 'comunes') {
+    const T = { errante: ['picazo', 'barrido', 'brote'], sabueso: ['mordisco', 'salto', 'aullido'], acolito: ['mazazo', 'reves', 'conjuro'], errante_ceniza: ['picazo', 'brote'], vigia_escarcha: ['mazazo', 'conjuro'], sabueso_tormenta: ['mordisco', 'salto'], acolito_inquisidor: ['reves', 'conjuro'] }, C = arg ? arg.split(',') : Object.keys(T); let mal = 0;
+    const foto = async (n) => fs.writeFileSync(`${O}/comunes/${n}.jpg`, Buffer.from((await c('Page.captureScreenshot', { format: 'jpeg', quality: 85 })).result.data, 'base64')); fs.mkdirSync(`${O}/comunes`, { recursive: true });
+    await ev("game.teleport('prados_ceniza',0,6)"); await w(500);
+    await ev(`(()=>{const g=game.interno,A=Math.random;window.CO={g,
+      limpia(){for(const e of g.enemies){e.statusParticles?.dispose();g.scene.remove(e.group)}g.enemies=[];g.playerGroup.position.set(0,0,6);g.progress.hp=g.progress.maxHp;g.invulnTimer=0;g.parryWindowTimer=0;g.turnoBicho=0;g.playerStatuses=[];g.weather='${process.env.CLIMA || 'despejado'}'},
+      pon(k,id){const f=/sabueso/.test(k)?'sabueso':/errante/.test(k)?'errante':'acolito',lejos={salto:3.4,aullido:4,brote:4.4,conjuro:4.6}[id];this.limpia();g.spawnEnemy('t1',k,-(lejos??1.5),6);const e=g.enemies[0];e.cooldown=0;e.specialCooldown=0;e.parryCooldown=99;e.selfHasteCooldown=99;if(id=='aullido')g.spawnEnemy('t2','errante',-7,6);if(g.enemies[1]){g.enemies[1].cooldown=99;g.enemies[1].specialCooldown=99;g.enemies[1].parryCooldown=99}
+        const alto=['barrido','reves','aullido'].includes(id);for(let i=0;i<60&&!e.ataque;i++){Math.random=()=>alto?.93:.3;try{game.sim(1/60)}finally{Math.random=A}}this.e=e;return e.ataque?.id??'nada'},
+      corre(que){const e=this.e,h0=g.progress.hp,dur=e.telegraph;let t=0,golpe=null,movido=false;for(;t<dur+.9;t+=1/60){if(que=='esquiva'&&!movido&&t>dur*.45){g.playerGroup.position.z+=4.2;movido=true}if(que=='para'&&g.progress.hp==h0)g.parryWindowTimer=.2;game.sim(1/60);if(golpe===null&&g.progress.hp<h0)golpe=t}
+        return {dur:+dur.toFixed(2),golpe:golpe===null?null:+golpe.toFixed(2),dano:Math.round(h0-g.progress.hp),aturdido:e.statuses.some(s=>s.type=='stagger'),prisa:g.enemies.slice(1).some(o=>o.statuses.some(s=>s.type=='haste'))}}};return 1})()`);
+    for (const k of C) for (const id of T[k]) {
+      const r = {}; for (const q of ['pega', 'esquiva', 'para']) { const o = await ev(`CO.pon('${k}','${id}')`); if (o !== id) { r[q] = { fallo: o }; continue; } r[q] = await ev(`CO.corre('${q}')`); }
+      const bien = id === 'aullido' ? r.pega.prisa && !r.pega.dano : r.pega.dano > 0 && r.pega.golpe >= r.pega.dur - .05 && r.esquiva.dano === 0 && r.para.dano === 0 && r.para.aturdido; if (!bien) mal++;
+      console.log(bien ? '  ok ' : ' MAL ', k, id, 'aviso', r.pega.dur, 'golpe', r.pega.golpe, 'dano', r.pega.dano, bien ? '' : JSON.stringify(r));
+      await ev(`CO.pon('${k}','${id}')`); const d = await ev('CO.e.telegraph'); let n = 0; for (const s of [d * .5, d * .42, d * .12, .1, .25]) { await ev(`game.sim(${s})`); await foto(`${k}_${id}_${n++}`); }
+    }
+    if (C.includes('sabueso')) { const q = await ev(`(()=>{CO.pon('sabueso','aullido');const e=CO.e;game.sim(.3);CO.g.damageEnemy(e,5,'physical');game.sim(1);return JSON.stringify([e.ataque??null,CO.g.enemies.some(o=>o.statuses.some(s=>s.type=='haste'))])})()`); if (q !== '[null,false]') mal++; console.log('aullido cortado', q); }
+    for (const k of C) { const id = T[k][0]; await ev(`CO.pon('${k}','${id}');CO.g.damageEnemy(CO.e,9999,'physical')`); for (const [n, s] of [[0, .35], [1, .5], [2, .7], [3, .4]]) { await ev(`game.sim(${s})`); await foto(`${k}_muere_${n}`); } await ev('game.sim(1.2)'); const q = await ev('JSON.stringify([CO.e.dead,CO.e.group.parent===null,CO.e.agonia??null])'); if (q !== '[true,true,null]') mal++; console.log('muerte', k, q); }
+    console.log('fallos', mal);
+  } else if (modo == 'grupo') {
+    await ev("game.teleport('prados_ceniza',0,6)"); await ev(`(()=>{const g=game.interno;setInterval(()=>{g.progress.hp=g.progress.maxHp;g.weather='despejado'},50);window.LIM=()=>{for(const e of g.enemies)g.scene.remove(e.group);g.enemies=[]};
+      const u=g.updateBichos??(()=>{});if(${+!!process.env.LIBRE})g.ajustaCalidad=()=>{};window.MS=[0,0];g.updateBichos=function(d){const a=performance.now();u.call(this,d);MS[0]+=performance.now()-a;MS[1]++};LIM()})()`); await w(6000);
+    for (const n of [0, 6, 0, 6, 0, 6]) { await ev(`LIM();MS[0]=MS[1]=0;for(let i=0;i<${n};i++)game.interno.spawnEnemy('q'+i,['sabueso','errante','acolito'][i%3],-4+i*1.6,3.4+i%2*4)`); if (process.env.QUITA) await ev(process.env.QUITA); await w(1200); console.log(n, 'enemigos', await fps(), 'fps; huesos', await ev('(MS[0]/MS[1]).toFixed(3)'), 'ms; calidad', await ev('game.interno.calidad.toFixed(2)')); }
+  } else if (modo == 'negros') {
+    await ev("game.teleport('prados_ceniza',0,6)"); await w(600);
+    console.log(await ev(`new Promise(fin=>{const g=game.interno,gl=g.renderer.getContext(),r=g.postfx.composer.render.bind(g.postfx.composer),K=['sabueso_tormenta','sabueso','errante','acolito','acolito_inquisidor','vigia_escarcha'],px=new Uint8Array(4);let n=0,neg=[],perd=0,t=performance.now(),q=-1;
+      g.renderer.domElement.addEventListener('webglcontextlost',()=>perd++);
+      g.postfx.composer.render=(...a)=>{r(...a);n++;const W=gl.drawingBufferWidth,H=gl.drawingBufferHeight;let s=0;for(const[x,y]of[[.3,.4],[.5,.35],[.7,.45],[.4,.6],[.6,.55]]){gl.readPixels(W*x|0,H*y|0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);s+=px[0]+px[1]+px[2]}
+        if(s<30&&neg.length<12)neg.push([n,g.weather,g.enemies.map(e=>e.arch.kind+':'+(e.ataque?.id??'')+':'+(e.dead?'muerto':e.telegraph.toFixed(2))).join(','),g.calidad.toFixed(2),g.hitstopTimer.toFixed(2)]);
+        const k=Math.floor((performance.now()-t)/900);g.progress.hp=g.progress.maxHp;if(k!==q){q=k;g.weather=k%2?'tormenta':'despejado';for(const e of g.enemies){if(!e.dead)g.damageEnemy(e,9999,'physical')}if(g.enemies.length>8)g.enemies=g.enemies.filter(e=>!e.dead||e.agonia!==undefined);g.spawnEnemy('n'+k,K[k%6],g.playerGroup.position.x-(k%3?1.5:3.6),g.playerGroup.position.z);const e=g.enemies.at(-1);e.cooldown=0;e.specialCooldown=0}
+        if(performance.now()-t>${(+arg || 40) * 1000})fin(JSON.stringify({cuadros:n,negros:neg.length,contextoPerdido:perd,neg}))}})`));
   } else if (modo == 'sela') {
     const foto = async (n) => fs.writeFileSync(`${O}/sela_${n}.jpg`, Buffer.from((await c('Page.captureScreenshot', { format: 'jpeg', quality: 88 })).result.data, 'base64'));
     const pon = (k, t) => c('Input.dispatchKeyEvent', { type: t ? 'keyDown' : 'keyUp', code: 'Key' + k, key: k.toLowerCase(), windowsVirtualKeyCode: k.charCodeAt(0) });

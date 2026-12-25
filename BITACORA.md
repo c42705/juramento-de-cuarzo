@@ -52,7 +52,7 @@ Al terminar una tarea: marcarla, anotar cómo se comprobó y añadir una línea 
 
 ## 3. Monstruos
 Cada uno: reposo, avance, aviso, ataque, daño y muerte.
-- [ ] Sabueso · [ ] Errante · [ ] Acólito
+- [x] Sabueso · [x] Errante · [x] Acólito (25-12-2026: huesos, tres ataques cada uno y derrota en ceniza; las cuatro variantes heredan todo)
 - [ ] Efectos de impacto propios por enemigo
 
 ## 4. Custodios
@@ -96,7 +96,7 @@ Sistema en `src/world/scenery.ts`; recursos en `assets/world/`, generados con `t
 
 ## Orden acordado (25-12-2026)
 El usuario pidió estas cuatro cosas mientras revisa los guiones de los finales. Van en este orden:
-1. [~] Partida completa y enemigos: recorrer el juego de principio a fin y corregir lo que falle; después, borrador de Sabueso, Errante y Acólito con huesos, avisos y ataques nuevos (enseñarlo antes de integrarlo).
+1. [x] Partida completa y enemigos: recorrer el juego de principio a fin y corregir lo que falle; después, borrador de Sabueso, Errante y Acólito con huesos, avisos y ataques nuevos (enseñarlo antes de integrarlo).
 2. [ ] Interiores de mazmorras: paredes, columnas y objetos propios para Cripta, Capilla, Claustro y Alto Sello; bordillos, escalones y losas sin repetición.
 3. [ ] Pulir a Sela en combate: ataques de frente y de espaldas, vista de tres cuartos en diagonal, arte del arma en mando y pantalla táctil.
 4. [ ] Biomas nuevos: borrador visual de bosque petrificado, marisma de sal, minas de cuarzo y cumbres heladas, para que elija antes de construir.
@@ -137,3 +137,11 @@ Del usuario: guiones, claves de ElevenLabs, jugar para opinar de dificultad y da
 - `src/world/zonas/plano.ts` levanta muros y piezas; `src/juego/mazmorra.ts` pone las reglas (choques, llaves, puertas, trampas, rumbo de enemigos).
 - Lo resuelto se guarda en `progress.mazmorras`; bloques, barriles y enemigos vuelven al entrar de nuevo. Bajo techo no hay lluvia ni tormenta.
 - Pruebas: `node tools/pruebas/mazmorras.mjs` (el plano se puede terminar y nadie queda encerrado), `juego.mjs mazmorras [zona]` (un robot la juega entera), `juego.mjs vistas zona:x:z,…` (fotos), `demo.mjs mazmorras`.
+
+## Enemigos corrientes con huesos (25-dic-2026)
+- Salen de sus dibujos originales: `python3 tools/jefes/bichos.py` los corta (atlas `assets/jefes/bichos.webp` y `src/data/bichosVistas.ts`). Motor: `src/systems/bichoRig.ts`. Poses y golpes: `src/data/bichosLibreto.ts`.
+- `src/juego/bichos.ts`: qué ataque eligen, distancias, avisos, daño y espera. De cerca: mordisco; picazo y barrido; mazazo y revés. De lejos (nuevos): salto, aullido, brote de cuarzo y llamarada. El aviso se cierra justo en el impacto.
+- El aullido da prisa a los que lo oyen (9 m, 5 s) y se corta golpeando al Sabueso. Los especiales nunca salen dos a la vez (1,1 s entre uno y otro). Vigía de Escarcha e Inquisidor lanzan hielo y noche en vez de fuego.
+- La tormenta ya no vela la imagen: enfría el color y su niebla baja de 0,042 a la de la zona + 0,012.
+- Pruebas: `juego.mjs comunes [clase,…]` (pega, se esquiva, se para, muere), `juego.mjs grupo` (fluidez; `LIBRE=1` sin tope), `juego.mjs negros`. Borrador para mirar: `prueba/enemigos.html` (`node tools/enemigos.mjs`).
+- Medido: seis enemigos cuestan 1,4 ms más por cuadro que antes; más de 90 fps sin tope. Las tres rutas completas, 0 fallos.

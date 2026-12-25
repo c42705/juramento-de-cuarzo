@@ -74,6 +74,7 @@ export class GameAudio {
       new_game_start: 'assets/audio/sfx_new_game_start.wav',
       dialogue_tick: 'assets/audio/sfx_dialogue_tick.wav',
       boss_phase: 'assets/audio/sfx_boss_phase.wav',
+      aullido: 'assets/audio/sfx_aullido.wav',
       atb_full: 'assets/audio/sfx_atb_full.wav',
       block: 'assets/audio/sfx_block.wav',
       sela_hurt_1: 'assets/audio/sfx_sela_hurt_1.wav',
@@ -453,6 +454,7 @@ export class GameAudio {
       | 'step'
       | 'ui'
       | 'boss_phase'
+      | 'aullido'
       | 'atb_full'
       | 'block',
     opts?: { volume?: number; rate?: number; jitter?: number }

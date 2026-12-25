@@ -6,6 +6,7 @@ import { loadStatusParticleTextures, StatusParticleRig } from '../systems/status
 import { daForma } from '../systems/formas';
 import type { EstiloMundo } from '../data/estilos';
 import { atlasesJefe } from '../systems/jefeRig';
+import { ATLAS_BICHO } from '../systems/bichoRig';
 import type { ZoneId } from '../types';
 import { MAP_ROOMS } from '../world/mapData';
 import { createProceduralPropTextures } from '../world/proceduralTextures';
@@ -151,9 +152,7 @@ export async function loadCoreAssets(this: JuramentoGame): Promise<void> {
     'assets/sprites/boss_rey_ciego.png',
     'assets/sprites/boss_rey_ciego_awakened.png',
     ...['centinela', 'maren', 'rey_ciego'].flatMap(atlasesJefe),
-    'assets/sprites/enemy_errante.png',
-    'assets/sprites/enemy_sabueso.png',
-    'assets/sprites/enemy_acolito.png',
+    ATLAS_BICHO,
     'assets/sprites/npc_mercader.png',
     'assets/sprites/npc_recaudador.png',
     'assets/sprites/npc_clerigo.png',
@@ -323,6 +322,7 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
   for (const e of this.enemies) {
     e.statusParticles?.dispose();
     this.scene.remove(e.group);
+    e.bicho?.rig.dispose();
   }
   this.enemies = [];
   for (const v of this.vfxList) this.vfxGroup.remove(v.mesh);

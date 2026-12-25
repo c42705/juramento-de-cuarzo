@@ -369,6 +369,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   // Update Enemies & Bosses
   this.updateEnemies(dt);
   this.updateBossRigs(dt);
+  this.updateBichos(dt);
   this.updateMazmorra(dt);
 
   // Check Portals & Interactables
@@ -641,7 +642,7 @@ export function updateQuartzStorm(this: JuramentoGame, dt: number): void {
   const baseFogDens = this.currentZone?.fogDensity ?? 0.015;
   const targetFog =
     this.weather === 'tormenta'
-      ? 0.042
+      ? baseFogDens + 0.012 // la pelea se tiene que ver
       : this.weather === 'lluvia'
       ? baseFogDens + 0.009
       : this.weather === 'ceniza'
