@@ -140,57 +140,31 @@ def suelos(e, px):
     for q in range(0, K, 3 if not C else 4): f[:, q] = .06; f[r.integers(0, K, 3), q] = .5
     sal('corteza', tonos(f, gama(MEDIA['corteza'], 5, .5), 0)); return tam
 
-HOJAS = dict(b=[[' 11 ', '1111', ' 11 '], ['11  ', '1111', '  11'], ['  11', '1111', '11  '], [' 1 ', '111', '1 1']], c=[['11', '11'], ['11 ', '111'], [' 11', '111']])
-def follaje(a, e, bolas, m, r, densidad=1.):
-    """cada bola de hojas: silueta oscura y encima manchas cada vez mas claras hacia el sol (arriba a la derecha)"""
-    g = gama(m, 6 if e == 'b' else 4, .54); n = len(g); H = HOJAS[e]
-    y0 = min(b[1] - b[2] for b in bolas); y1 = max(b[1] + b[2] for b in bolas)
-    todas = [(x, y + q * .1, q * .84, 0, 0, 1) for x, y, q in bolas]  # masa oscura de fondo y, encima, racimos de atras (arriba) a delante
-    ram = [(x + math.cos(w) * q * d, y + math.sin(w) * q * d, q * r.uniform(.34, .5), math.cos(w) * d, math.sin(w) * d, 0) for x, y, q in bolas for w, d in [(r.uniform(0, 6.283), math.sqrt(r.random()) * .86) for _ in range(9 if e == 'b' else 6)]]
-    for x, y, q, gx, gy, fondo in todas + sorted(ram, key=lambda b: b[1] + b[2] * .4 + r.normal(0, 3)):
-        for t in range(1 + (e == 'c') if fondo else n):
-            k = t / (n - 1); cuantas = int(q * q * (1.5 if fondo else .7 if t == 0 else 1.15 - .6 * k) * densidad) + 2
-            for _ in range(cuantas):
-                w, s = r.uniform(0, 6.283), math.sqrt(r.random()) * 1.03; nx, ny = math.cos(w) * s, math.sin(w) * s; X, Y = x + nx * q, y + ny * q
-                if t == 0 and not fondo and ny < .25: continue  # la sombra solo por debajo de cada racimo
-                luz = .34 * nx - .5 * ny + .34 * gx - .42 * gy + .3 * (1 - 2 * (Y - y0) / (y1 - y0)) + r.normal(0, .1)
-                if t and luz < -.62 + k * 1.3: continue
-                estampa(a, H[r.integers(0, len(H))], round(X), round(Y) + 1, [g[t]] * 2)
-def contorno(a, col):
-    s = a[..., 3] > 0; v = np.zeros_like(s); v[1:] |= s[:-1]; v[:-1] |= s[1:]; v[:, 1:] |= s[:, :-1]; v[:, :-1] |= s[:, 1:]; b = v & ~s; a[b, :3] = col; a[b, 3] = 255; return a
-def tronco(a, x, y0, y1, r0, r1, r, n=5):
-    g = gama(MEDIA['corteza'], n, .55)
-    for y in range(int(y0), int(y1)):
-        u = (y - y0) / (y1 - y0); q = r1 + (r0 - r1) * u + (r0 * .9 * max(0, (u - .86) / .14) ** 2); c = x + math.sin(u * 3) * r0 * .25
-        for X in range(round(c - q), round(c + q) + 1):
-            k = (X - c) / max(q, .6); f = .5 + .34 * k - (.28 if (X * 7 + y // 5 * 3) % 5 == 0 else 0) - .35 * (1 - min(1, u * 3)); a[y, X, :3] = g[int(np.clip(f * n, 0, n - 1))]; a[y, X, 3] = 255
+def vecinos(q): return [np.roll(q, d, x) for d, x in ((1, 0), (-1, 0), (1, 1), (-1, 1))]
+def pixela(n, e, px):
+    """lamina de arbol: el arbol con volumen (tools/mundo/arboles, horneado desde la camara) pasado a pixeles de pocos tonos"""
+    PPM, ALTO, BASE = 230, 7.4, 1.6; im = Image.open(f'{R}/tools/mundo/arboles/{n}.png').convert('RGBA'); C = e == 'c'
+    w, h = round(im.width / PPM / px), round(im.height / PPM / px); w += 1 - w % 2; q = encoge(np.asarray(im), w, h); a = q[..., 3] > 118; l = q[..., :3] @ (.3, .59, .11)
+    v = sum(x.astype(int) for x in vecinos(a)); a = (a & (v > 1)) | (v > 3)  # sin pelos ni agujeros sueltos
+    tr = a & (q[..., 0] > q[..., 1] * 1.03) & (np.arange(h)[:, None] > h * .5)  # tronco: pardo
+    if n.startswith('pino'): tr &= abs(np.arange(w) - w // 2) < .3 / px
+    y, x = np.where(a); o = np.zeros((h, w, 4))
+    for zona, base, N, k in ((a & ~tr, media_de('pino' if n.startswith('pino') else 'hoja'), 4 if C else 6, .5), (tr, np.array(MEDIA['corteza'], float), 3 if C else 5, .5)):
+        if zona.sum() < 4: continue
+        m = np.where(zona, l, 0); c = np.where(zona, 1., 0)  # realza los racimos frente a su entorno y olvida el grano fino
+        def suave(z, r):
+            k = np.exp(-.5 * (np.arange(-int(3 * r + 1), int(3 * r + 1) + 1) / r) ** 2); k /= k.sum(); return np.apply_along_axis(np.convolve, 1, np.apply_along_axis(np.convolve, 0, z.astype(float), k, 'same'), k, 'same')
+        lo = suave(m, 7 if not C else 5) / np.maximum(suave(c, 7 if not C else 5), .05); me = suave(m, .8 if C else .5) / np.maximum(suave(c, .8 if C else .5), .05); f = lo * .75 + (me - lo) * 1.35
+        s = f[zona]; r = np.interp(f, np.percentile(s, [1, 12, 35, 62, 86, 99]), [0, .16, .36, .58, .8, .999]); t = np.clip((r * N).astype(int), 0, N - 1)
+        for _ in range(2 if C else 1):  # un pixel suelto toma el tono de sus vecinos
+            ve = np.stack(vecinos(np.where(zona, t, -9))); solo = (ve != t).all(0); med = np.sort(ve, 0)[2]; t = np.where(solo & (med >= 0), med, t)
+        g = gama(base * 1.06, N, k, .8); o[zona, :3] = g[t][zona]
+    o[a, 3] = 255; b = a & ~np.roll(a, -1, 0); d = a & (~np.roll(a, 1, 1) | ~np.roll(a, 1, 0) | ~np.roll(a, -1, 1))  # borde por dentro: mas oscuro abajo, leve en lo demas
+    o[b, :3] *= .55; o[d & ~b, :3] *= .8 if C else .72
+    x0 = min(x.min(), w - 1 - x.max()); y1 = y.max(); o = o[y.min():y1 + 1, x0:w - x0]; guarda(o, e, n)
+    return [round(o.shape[1] * px, 3), round(o.shape[0] * px, 3), round(max(0, (y1 + 1) * px - (ALTO - BASE)), 3)]
 def arboles(e, px):
-    r = np.random.default_rng(12); P = lambda m: m / px; tam = {}; hoja, pino = np.clip(media_de('hoja') * 1.02, 0, 255), np.clip(media_de('pino') * 1.05, 0, 255)
-    def lienzo(w, h): return np.zeros((math.ceil(P(h)), math.ceil(P(w)) // 2 * 2 + 1, 4))
-    def sal(n, a, osc): a = contorno(a, osc); guarda(a, e, n); tam[n] = [round(a.shape[1] * px, 3), round(a.shape[0] * px, 3)]
-    for v, bol in enumerate(([(0, 4.35, 1.3), (-1.25, 3.75, 1.), (1.25, 3.7, 1.), (-.55, 3.15, .95), (.65, 3.05, .95), (.1, 3.75, 1.05)], [(.3, 4.3, 1.25), (-1.05, 3.65, 1.1), (1.35, 3.4, .9), (-.35, 2.95, .9), (.75, 2.95, .85), (.1, 3.6, 1.1)])):
-        a = lienzo(4.9, 5.95); h, w = a.shape[:2]; c = w // 2; tronco(a, c, h - P(3.4), h - 1, P(.26), P(.13), r)
-        for s in (-1, 1):
-            for i in range(int(P(1.1))): u = i / P(1.1); y, x = int(h - P(1.9) - u * P(.9)), int(c + s * u * P(.85)); a[y:y + max(2, int(P(.1))), x:x + max(2, int(P(.1)))] = (*gama(MEDIA['corteza'], 5, .5)[1 + (s > 0)], 255)
-        follaje(a, e, [(c + P(x), h - P(y), P(q)) for x, y, q in bol], hoja, r); sal(f'arbol{v}', a, gama(hoja, 5, .8)[0])
-    for v, bol in enumerate(([(0, .72, .62), (-.6, .5, .48), (.62, .5, .48), (.05, .45, .45)], [(-.15, .78, .68), (.55, .5, .5), (-.6, .42, .4)])):
-        a = lienzo(2.5, 1.55); h, w = a.shape[:2]; follaje(a, e, [(w // 2 + P(x), h - P(y), P(q)) for x, y, q in bol], hoja, r, 1.2)
-        if v: s = np.argwhere(a[..., 3] > 0); s = s[r.integers(0, len(s), 9 if e == 'b' else 5)]; a[s[:, 0], s[:, 1], :3] = (196, 74, 58)
-        sal(f'arbusto{v}', a, gama(hoja, 5, .8)[0])
-    for v in range(3):  # pino: faldones de ramas caidas, el de arriba tapa al de abajo
-        a = lienzo(3.9, 5.95); h, w = a.shape[:2]; c = w // 2; tronco(a, c, h - P(1.6), h - 1, P(.2), P(.14), r); g = gama(pino, 6 if e == 'b' else 4, .62); n = len(g); pisos = 7 if e == 'b' else 6
-        for i in range(pisos):
-            u = i / (pisos - 1); base = h - P(.75 + u * 4.25); an = P((1.78 - .1 * v) * (1 - u) ** .82 + .24); al = P(1.35 - .55 * u); ladeo = r.uniform(-.06, .06) * an
-            for t in range(n):
-                k = t / (n - 1)
-                for _ in range(int(an * (3.4 if t == 0 else 2.4 - 1.2 * k))):
-                    s = r.uniform(-1, 1); lx, ly = s * an * (1 - .12 * k) + ladeo, al * (1 - .30 * s * s)  # punta de la rama
-                    if t and .55 * s + r.normal(0, .3) < -.75 + k * 1.15: continue
-                    d0, d1 = (0, 1.) if t == 0 else (r.uniform(.05, .6), 0); d1 = d1 or min(1, d0 + r.uniform(.14, .34))
-                    for q in np.arange(d0, d1, .7 / max(an, al)):
-                        X, Y = round(c + lx * q), round(base - al + ly * (q ** 1.35) + (1 if abs(s) > .8 else 0))
-                        if 0 <= X < w and 0 <= Y < h: a[Y, X] = (*g[t], 255); a[min(h - 1, Y + 1), X] = (*g[max(0, t - 1)], 255) if t == 0 or a[min(h - 1, Y + 1), X, 3] == 0 else a[min(h - 1, Y + 1), X]
-        sal(f'pino{v}', a, gama(pino, 5, .8)[0])
+    r = np.random.default_rng(12); tam = {n: pixela(n, e, px) for n in ('pino0', 'pino1', 'pino2', 'arbol0', 'arbol1', 'arbusto0', 'arbusto1')}
     # matas: 4x2 celdas; 5 = seca, 6 y 7 con flor
     s = 16 if e == 'c' else 24; a = np.zeros((s * 2, s * 4, 4)); verde = media_de('mata', (0, 0, .25, .5)); seca = media_de('mata', (.25, .5, .5, 1))
     for c in range(8):

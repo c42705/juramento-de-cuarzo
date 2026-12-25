@@ -217,8 +217,8 @@ export class MaskPainter {
   }
 }
 
-/** Estilo de pixel art del mundo (tools/mundo/pieles.py). px = metros por pixel; tam = lado de cada textura; sprites = arboles de una pieza, en metros */
-export interface Piel { id: string; px: number; tam: Record<string, number>; sprites: Record<string, [number, number]> | null }
+/** Estilo de pixel art del mundo (tools/mundo/pieles.py). px = metros por pixel; tam = lado de cada textura; sprites = arboles de una pieza: ancho, alto y cuanto baja del pie, en metros */
+export interface Piel { id: string; px: number; tam: Record<string, number>; sprites: Record<string, [number, number, number]> | null }
 
 export class Scenery {
   piel?: Piel;
@@ -294,10 +294,11 @@ export class Scenery {
     this.mats.corteza = new THREE.MeshStandardMaterial({ map: this.map.corteza, roughness: 0.95 });
     if (this.piel?.sprites) {
       // arboles de una pieza: lamina de cara a la camara, un poco echada hacia atras, con luz pareja
-      for (const [n, [w, h]] of Object.entries(this.piel.sprites)) {
-        const g = new THREE.PlaneGeometry(w, h * 1.12, 1, 6);
-        g.translate(0, h * 0.56, 0);
+      for (const [n, [w, h, pie]] of Object.entries(this.piel.sprites)) {
+        const g = new THREE.PlaneGeometry(w, h * 1.098, 1, 6); // 1,098: lo que encoge al verse a 45 grados
+        g.translate(0, h * 0.549, 0);
         g.rotateX(-0.36);
+        g.translate(0, 0, pie / 0.7071);
         const q = g.attributes.normal as THREE.BufferAttribute;
         for (let i = 0; i < q.count; i++) q.setXYZ(i, 0.25, 0.75, 0.6);
         this.geos[n] = g;
