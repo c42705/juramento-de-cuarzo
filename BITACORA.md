@@ -38,11 +38,17 @@ Al terminar una tarea: marcarla, anotar cómo se comprobó y añadir una línea 
 - [x] Primeros borradores 2.5D (`cine/`): DESCARTADOS, calidad insuficiente
 - [x] Muestra con el motor de VIGILIA (Godot): Final III, `./rodar.sh video 1920x1080`
 - [x] Visto bueno a la muestra (24-12-2026): estilo y montaje aprobados
-- [~] Escenarios de los finales montados en 3D (`scripts/decorado.gd`: arena, risco, sima, aldea) y director de fotos (`scripts/finales.gd`): `./finales.sh [plano,plano]`; hoja en `salida/borradores_finales.jpg` (`tools/hojafinales.py`). Falta visto bueno antes de rodar
-- [~] Efectos: rayos por el suelo, estallido, esquirlas, runas, cadenas, corona, nieve, ceniza. Falta animarlos; la onda de choque está escrita y sin usar
-- [ ] Pelo blanco de Sela en el Sello, más niebla en el valle
-- [~] Sela realista según el retrato: cabeza de MakeHuman (CC0) con `tools/cabeza.py`; `./rodar.sh video 1920x1080 --figura=sela`. Falta visto bueno
-- [ ] Final I y Final II; subtítulos; sustituir las diapositivas en el juego
+- [x] Escenarios de los finales en 3D (`scripts/decorado.gd`: arena, risco, sima, aldea): visto bueno 25-12-2026
+- [x] Sela retocada (`./sela.sh`; ficha con `./ficha.sh`): cara más afilada, ojos que miran y parpadean, dedos, 11 expresiones, boca con dientes
+- [x] Sela con cabello blanco: encanece en plano (`Pilgrim.canas(k, palidez)`), con corona de escarcha
+- [x] Director de escena (`scripts/director.gd`, tabla `GUION`): recorrido de cámara, cambio de foco, actuación, voz, luz y efectos por plano
+  - `./director.sh hoja N [planos]` hoja de contacto · `toma N plano 1920x1080 1.5,4` segundos sueltos · `rueda N planos 1920x1080` fotogramas · `nave 3 0,1,2,3,4 1920x1080` los planos de la nave
+  - `python3 -I tools/montaje.py N` une planos, mezcla el sonido y pone subtítulos → `salida/final_N.mp4`
+- [x] Efectos animados: grietas que laten, estallido con 170 fragmentos, onda de choque, cristales que brotan en el valle, cadenas y runas, escarcha, vaho, niebla que se come la calle, grano y viñeta
+- [x] Voz de Sela sin conexión: Piper, `es_ES-sharvard-medium` (`tools/voz.py`). El corpus Sharvard es CC-BY 3.0: hay que citarlo en los créditos
+- [x] Final I, Final II y Final III montados en 1080p con voz, música, pasos, ambiente y subtítulos
+- [ ] Visto bueno a los tres vídeos; sustituir las diapositivas en el juego
+- [ ] Pendiente menor: la vaina roza la capa y el reposabrazos del trono
 
 ## 3. Monstruos
 Cada uno: reposo, avance, aviso, ataque, daño y muerte.
