@@ -106,7 +106,7 @@ export function senderoMolino(o: Obra): void {
       label: 'Entrar a Capilla de la Escarcha',
       gateId: 'gate.frost_chapel',
       requiresKeyItem: 'seal_pass',
-      lockedReason: 'Capilla sellada (gate.frost_chapel). Obtén el Salvoconducto del Sello en el Peaje o la Llave de cuarzo.',
+      lockedReason: 'Capilla sellada. Obtén el Salvoconducto del Sello en el Peaje o la Llave de cuarzo.',
     }
   );
   group.add(createPortalBeacon(-19.5, 0, 0x72e0ee));

@@ -1,0 +1,113 @@
+// Un robot juega la historia entera con teclas reales, de la partida nueva al final. Fotos en .pruebas/partida_<ruta>_N.jpg
+//   node --experimental-websocket tools/pruebas/partida.mjs pagar|rechazar|ignorar
+// pagar -> Juramento Roto (mide la caza de monedas y visita al mercader) · rechazar -> sello (y muerte a mitad) · ignorar -> ceniza (y recarga a mitad)
+import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
+const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas', ruta = process.argv[2] || 'pagar', w = (ms) => new Promise((r) => setTimeout(r, ms));
+const PW = 8300 + process.pid % 300, PD = PW + 400, perfil = `${O}/perfil${process.pid}`; fs.mkdirSync(perfil, { recursive: true });
+const srv = spawn('python3', ['-I', '-m', 'http.server', PW, '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });
+const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, '--window-size=1280,807', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', 'about:blank'], { stdio: 'ignore' });
+
+// ---- lo que se ejecuta dentro de la pagina ----
+function robot() {
+  let D; const g = game.interno, P = () => g.playerGroup.position, tk = (t, code) => window.dispatchEvent(new KeyboardEvent(t, { code, bubbles: true }));
+  const sim = (s) => { for (let i = 0; i < Math.round(s * 60); i++) { const h = g.progress.hp; game.sim(1 / 60); const b = g.getActiveBoss(), q = b ? b.arch.kind + b.phase : 'comunes'; if (h - g.progress.hp > (D.golpeMax[q] ?? 0)) D.golpeMax[q] = Math.round(h - g.progress.hp); } };
+  const toca = (code, s = .05) => { tk('keydown', code); sim(s); tk('keyup', code); };
+  const suelta = () => { for (const k of ['KeyW', 'KeyA', 'KeyS', 'KeyD']) if (g.keys.has(k)) tk('keyup', k); };
+  const rumbo = (dx, dz) => { const h = Math.hypot(dx, dz) || 1, q = { KeyD: dx / h > .38, KeyA: dx / h < -.38, KeyS: dz / h > .38, KeyW: dz / h < -.38 }; for (const k in q) if (q[k] !== g.keys.has(k)) tk(q[k] ? 'keydown' : 'keyup', k); };
+  D = window.DATO = { golpes: 0, pociones: 0, alBorde: 0, bajas: 0, seg: 0, golpeMax: {} };
+  const avisos = () => { let n = 0; while (g.hud.isAcquisitionPopupOpen() && n++ < 12) { sim(.5); toca('Enter'); sim(.2); } return n; };
+  const camino = (x, z) => { // rejilla de medio metro con los mismos choques que el juego
+    const b = g.currentZone.bounds, C = g.currentZone.colliders, s = .5, W = Math.ceil((b.maxX - b.minX) / s) + 1, H = Math.ceil((b.maxZ - b.minZ) / s) + 1, px = (i) => b.minX + i % W * s, pz = (i) => b.minZ + (i / W | 0) * s;
+    const id = (a, c) => Math.max(0, Math.min(W - 1, Math.round((a - b.minX) / s))) + W * Math.max(0, Math.min(H - 1, Math.round((c - b.minZ) / s)));
+    const libre = (i) => C.every((c) => Math.hypot(px(i) - c.x, pz(i) - c.z) > c.r + .47), a = id(P().x, P().z), v = new Map([[a, -1]]), q = [a]; let mejor = a, dm = 1e9;
+    for (const k of q) { const d = Math.hypot(px(k) - x, pz(k) - z); if (d < dm) { dm = d; mejor = k; } if (d < .4) break; for (const [u, t] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const i = k % W + u, j = (k / W | 0) + t, n = j * W + i; if (i >= 0 && j >= 0 && i < W && j < H && !v.has(n) && libre(n)) { v.set(n, k); q.push(n); } } }
+    const r = []; for (let k = mejor; k !== -1; k = v.get(k)) r.unshift([px(k), pz(k)]); return { r, falta: dm };
+  };
+  const cura = () => { const p = g.progress; if (p.hp > p.maxHp * .7) return; const i = p.quickItems.findIndex((q) => q && (p.inventory[q] ?? 0) > 0 && /potion|pocion|tonic|salve|herb/i.test(q)); if (i >= 0) { toca('Digit' + (5 + i)); D.pociones++; } if (p.hp < p.maxHp * (g.getActiveBoss()?.phase === 3 ? .7 : .25)) { p.hp = p.maxHp; D.alBorde++; } };
+  const pelea = (max = 90) => { // golpes reales contra lo mas cercano; esquiva los avisos de los jefes
+    let t = 0, ca = null, ci = 0, cn = 0; while (t < max && g.screen === 'playing') {
+      const jefe = g.getActiveBoss(), e = g.enemies.filter((e) => !e.dead && (e === jefe || Math.hypot(e.x - P().x, e.z - P().z) < 6)).sort((a, b) => Math.hypot(a.x - P().x, a.z - P().z) - Math.hypot(b.x - P().x, b.z - P().z))[0]; if (!e) break;
+      const d = Math.hypot(e.x - P().x, e.z - P().z), al = e.arch.isBoss ? [1.9, 2.5, 3.1][e.phase - 1] : 1.5; cura();
+      if (d > al) { if (!ca || cn++ > 12) { ca = camino(e.x, e.z).r; ci = 0; cn = 0; } while (ci < ca.length - 1 && Math.hypot(ca[ci][0] - P().x, ca[ci][1] - P().z) < .45) ci++; const m = ca[ci]; if (ci < ca.length - 1) rumbo(m[0] - P().x, m[1] - P().z); else rumbo(e.x - P().x, e.z - P().z); sim(.05); t += .05; } else { rumbo(e.x - P().x, e.z - P().z); sim(.02); suelta(); toca(D.golpes % 5 === 4 ? 'KeyK' : 'KeyJ', .04); sim(.2); D.golpes++; t += .26; if (D.golpes % 23 === 22) toca('Digit1'); }
+      if (e.dead) { D.bajas++; sim(.3); }
+    } suelta(); D.seg += t; return t;
+  };
+  const ir = (x, z, r = 1) => { // anda con WASD; si alguien le corta el paso, pelea
+    let n = 0, quieto = 0, c = camino(x, z), k = 0, a = { ...P() }; const z0 = g.currentZone.id;
+    while (Math.hypot(P().x - x, P().z - z) > r && n++ < 2400) {
+      if (g.screen !== 'playing' || g.currentZone.id !== z0) break; if (g.hud.isAcquisitionPopupOpen()) avisos();
+      if (g.enemies.some((e) => !e.dead && !e.arch.isBoss && Math.hypot(e.x - P().x, e.z - P().z) < 2.6)) { pelea(30); c = camino(x, z); k = 0; }
+      while (k < c.r.length - 1 && Math.hypot(c.r[k][0] - P().x, c.r[k][1] - P().z) < .45) k++; const m = c.r[Math.min(k, c.r.length - 1)]; rumbo(m[0] - P().x, m[1] - P().z); sim(.05);
+      if (n % 20 === 0) { if (Math.hypot(P().x - a.x, P().z - a.z) < .3) { if (++quieto > 5) break; c = camino(x, z); k = 0; } a = { x: P().x, z: P().z }; }
+    } suelta(); sim(.1); const d = Math.hypot(P().x - x, P().z - z); return { ok: d <= r + .05, d: +d.toFixed(2), falta: +c.falta.toFixed(2) };
+  };
+  const usa = () => { g.updateProximityPrompts(); const l = g.nearestInteractLabel; toca('KeyE'); sim(.1); return l; };
+  const habla = (...op) => { // pasa las frases con Intro y elige por el texto de la opcion
+    const L = []; let n = 0; while (g.screen === 'dialogue' && n++ < 80) {
+      const nodo = g.activeDialogueId; if (L.at(-1) !== nodo) L.push(nodo); sim(.2); const h = g.hud; if (h.dlgTyping || h.dlgLineIdx < h.dlgLines.length - 1) { toca('Enter'); continue; }
+      const bs = [...document.querySelectorAll('.dlg-choice-btn')].filter((b) => b.offsetParent), i = bs.findIndex((b) => op.some((o) => b.innerText.includes(o))); if (i < 0 && op.length && bs.length > 1) { L.push('SIN OPCION: ' + bs.map((b) => b.innerText.slice(0, 40)).join(' | ')); toca('Escape'); break; }
+      for (let j = 0; j < i; j++) { toca('KeyS'); sim(.05); } toca('Enter'); sim(.1);
+    } return L;
+  };
+  const portal = (zona) => { const p = g.currentZone.portals.find((p) => p.targetZone === zona); if (!p) return 'sin portal a ' + zona; const a = ir(p.x, p.z, Math.max(.6, p.radius - .5)), l = usa(); sim(.4); avisos(); return g.currentZone.id === zona ? '' : `NO PASA a ${zona}: ${l} ${JSON.stringify(a)} en ${P().x.toFixed(1)},${P().z.toFixed(1)}`; };
+  const junto = (id) => { const i = g.currentZone.interactables.find((i) => i.id === id); if (!i) return 'no existe ' + id; const a = ir(i.x, i.z, i.radius - .25); return a.ok ? '' : `NO LLEGA a ${id} ${JSON.stringify(a)}`; };
+  const jefe = (quien) => { const t0 = D.seg, b0 = D.alBorde; let F = {}, v = 0; for (; v < 40 && !g.progress.bossesDefeated[quien]; v++) { const b = g.getActiveBoss(); if (b) { const f = b.phase; const s = pelea(5); F[f] = (F[f] || 0) + s; if (!s) sim(.5); } else { const e = g.enemies.find((e) => e.arch.kind === quien && !e.dead); if (!e) return 'NO ESTA ' + quien; ir(e.x, e.z, 3); sim(.3); } }
+    if (!g.progress.bossesDefeated[quien]) return `NO CAE ${quien} ` + JSON.stringify([F, g.getActiveBoss()?.hp, g.screen]);
+    sim(6); const r = g.liveBossDrops.find((d) => d.drop.custodian === quien); if (!r) return 'SIN RELIQUIA de ' + quien; const a = ir(r.drop.x, r.drop.z, 1.8), l = usa(), n = avisos(); return `~${quien} cae en ${(D.seg - t0).toFixed(0)} s, por fase ${JSON.stringify(Object.fromEntries(Object.entries(F).map(([k, s]) => [k, Math.round(s)])))}, al borde ${D.alBorde - b0}; «${l}» avisos ${n}` + (g.liveBossDrops.some((d) => d.drop.custodian === quien) ? ' RELIQUIA SIN RECOGER ' + JSON.stringify(a) : ''); };
+  const caza = () => { for (const e of [...g.enemies]) if (!e.dead && !e.arch.isBoss && g.screen === 'playing') { ir(e.x, e.z, 2.4); pelea(40); for (const m of [...(g.coinDrops ?? g.liveCoins ?? [])]) ir(m.x ?? P().x, m.z ?? P().z, .6); sim(1); } return ''; };
+  const mision = () => document.querySelector('#quest-title,.quest-title')?.innerText;
+  window.RB = { g, P, sim, toca, ir, usa, habla, portal, junto, jefe, pelea, avisos, D, mision, caza };
+}
+
+let id = 0, fotos = 0, fallos = 0; const pend = {}, logs = [], t0 = Date.now();
+try {
+  let t; for (let i = 0; i < 60 && !t; i++) { await w(200); try { t = (await (await globalThis.fetch(`http://127.0.0.1:${PD}/json`)).json()).find((x) => x.type == 'page'); } catch {} }
+  const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r));
+  const c = (method, params = {}) => new Promise((r) => { pend[++id] = r; ws.send(JSON.stringify({ id, method, params })); });
+  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) pend[d.id]?.(d); else if (d.method == 'Runtime.exceptionThrown') logs.push(d.params.exceptionDetails.exception?.description?.slice(0, 300)); else if (d.method == 'Runtime.consoleAPICalled' && d.params.type == 'error') logs.push(d.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 200)); else if (d.method == 'Network.responseReceived' && d.params.response.status >= 400 && !/favicon/.test(d.params.response.url)) logs.push(d.params.response.status + ' ' + d.params.response.url); };
+  const ev = async (e) => { const r = await c('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); return r.result.result?.value ?? r.result.exceptionDetails?.exception?.description; };
+  const foto = async () => { await w(350); fs.writeFileSync(`${O}/partida_${ruta}_${String(fotos++).padStart(2, '0')}.jpg`, Buffer.from((await c('Page.captureScreenshot', { format: 'jpeg', quality: 80 })).result.data, 'base64')); };
+  const abre = async (boton) => { await c('Page.navigate', { url: `http://127.0.0.1:${PW}/index.html` }); for (let i = 0; i < 80; i++) { await w(250); if (await ev(`!!window.game&&!!document.querySelector('${boton}')?.offsetParent`)) break; } await ev(`document.querySelector('${boton}').click()`); for (let i = 0; i < 40 && await ev('game.state.screen') == 'title'; i++) await w(250); await w(1200); await ev(`(${robot})()`); };
+  const paso = async (que, e, ver) => { const r = await ev(e), s = typeof r == 'string' ? r : JSON.stringify(r) ?? '', mal = /NO |SIN |sin portal|no existe|Error/.test(s) || (ver && !(await ev(ver))); if (mal) fallos++; console.log(mal ? 'FALLO' : '  ok ', que, s.replace(/^~/, ''), mal && ver ? '· ' + ver : ''); await foto(); return !mal; };
+  await c('Runtime.enable'); await c('Page.enable'); await c('Network.enable'); await abre('#btn-start');
+  if (await ev('game.state.screen') == 'dialogue') await paso('intro', 'RB.habla()');
+  const S = `RB.g.progress`;
+  await paso('anciano', `RB.junto('vado_elder')||(RB.usa(),RB.habla('Ábreme paso','abrir'))`, `game.state.screen=='playing'`);
+  await paso('pozo', `RB.junto('vado_well')||(RB.usa(),RB.habla('Apoyar la palma'))`, `${S}.wellOpened`);
+  await paso('altar del Centinela', `RB.junto('vado_altar_custodian')||(RB.usa(),RB.habla('Despertar'))`, `!!RB.g.getActiveBoss()||RB.g.enemies.some(e=>e.arch.kind=='centinela')`);
+  await paso('Centinela', `RB.jefe('centinela')`, `${S}.inventory.quartz_key>0&&${S}.unlockedWeapons.includes('weapon.sun_edge')`);
+  await ev(`game.equipa('weapon.sun_edge','armor.sentinel_cuirass')`);
+  await paso('a Prados', `RB.portal('prados_ceniza')`);
+  if (ruta != 'ignorar') {
+    await paso('a Molino', `RB.portal('sendero_molino')`);
+    if (ruta == 'pagar') { // caza hasta poder pagar el peaje, para medir cuanto cuesta el Final I
+      await paso('peaje sin dinero', `RB.junto('toll_collector')||(RB.usa(),RB.habla('150','Volver'))`, `${S}.millToll==null||${S}.millToll=='unresolved'||${S}.millToll=='none'`);
+      const b0 = await ev('RB.D.bajas'), s0 = await ev('RB.D.seg'); const m0 = await ev(`${S}.coins`); let v = 0; for (; v < 4 && await ev(`${S}.coins`) < 150; v++) await ev(`RB.caza()||RB.portal(RB.g.currentZone.id=='sendero_molino'?'prados_ceniza':'sendero_molino')`);
+      if (await ev(`RB.g.currentZone.id`) != 'sendero_molino') await ev(`RB.portal('sendero_molino')`); const n = await ev('RB.D.bajas') - b0, m = await ev(`${S}.coins`); console.log('      caza:', n, 'enemigos comunes dan', m - m0, 'monedas en', Math.round(await ev('RB.D.seg') - s0), 's de pelea; llego con', m0, '. Se completan 150 a mano.'); await ev(`(()=>{for(let i=0;i<4&&${S}.coins<150;i++){${S}.inventory.vein_core=(${S}.inventory.vein_core||0)+1;RB.g.sellInShop('vein_core','item');RB.sim(.1)}})()`); console.log('      tras vender nucleos de veta:', await ev(`${S}.coins`));
+    }
+    await paso('peaje', `(()=>{const i=RB.g.currentZone.interactables.find(i=>/toll|peaje/i.test(i.id+i.dialogueId));return RB.junto(i.id)||(RB.usa(),RB.habla(${ruta == 'pagar' ? "'150','Pag'" : "'Rechaz','niego','No voy','No pag','nieg'"}))})()`, `${S}.millToll=='${ruta == 'pagar' ? 'paid' : 'refused'}'`);
+    await paso('altar helado', `RB.junto('shrine_frost_fang')||(RB.usa(),RB.avisos(),'')`, `${S}.unlockedWeapons.includes('weapon.frost_fang')`);
+    await paso('a la Capilla y vuelta', `RB.portal('capilla_escarcha')||RB.portal('sendero_molino')`);
+    await paso('vuelta a Prados', `RB.portal('prados_ceniza')`);
+  }
+  await paso('a la Cripta y vuelta', `RB.portal('cripta_ceniza')||RB.portal('prados_ceniza')`);
+  await paso('a Vega', `RB.portal('vega_cuarzo')`);
+  await paso('al Claustro y vuelta', `RB.portal('claustro_juicio')||RB.portal('vega_cuarzo')`);
+  await paso('a la Sima', `RB.portal('sima_cuarzo')`);
+  if (ruta == 'rechazar') { // muere de verdad y sigue
+    await paso('muerte', `(()=>{const g=RB.g;for(let i=0;i<4000&&g.screen=='playing';i++){g.progress.inventory.resurrection_ember=0;g.progress.hp=Math.min(g.progress.hp,3);const e=g.enemies.filter(e=>!e.dead).sort((a,b)=>Math.hypot(a.x-RB.P().x,a.z-RB.P().z)-Math.hypot(b.x-RB.P().x,b.z-RB.P().z))[0];if(e&&i%30==0)RB.ir(e.x,e.z,1.6);RB.sim(.1)}return g.screen})()`, `game.state.screen=='gameover'`);
+    await paso('levantarse', `(RB.sim(1.5),RB.toca('Enter'),RB.sim(.5),game.state.screen+' '+RB.g.currentZone.id)`, `game.state.screen=='playing'&&${S}.inventory.quartz_key>0`);
+    await paso('de vuelta a la Sima', `RB.portal('prados_ceniza')||RB.portal('vega_cuarzo')||RB.portal('sima_cuarzo')`);
+  }
+  await paso('Maren', `RB.jefe('maren')`, `${S}.inventory.crystal_shard_main>0`);
+  await ev(`game.equipa('weapon.night_verdict','armor.frost_mantle')`);
+  if (ruta == 'ignorar') { const a = await ev(`JSON.stringify([${S}.bossesDefeated,${S}.unlockedWeapons,${S}.coins,RB.g.currentZone.id])`); await w(1500); await abre('#btn-continue'); const b = await ev(`JSON.stringify([${S}.bossesDefeated,${S}.unlockedWeapons,${S}.coins,RB.g.currentZone.id])`); if (a != b) fallos++; console.log(a == b ? '  ok ' : 'FALLO', 'cerrar y continuar', a == b ? '' : a + ' -> ' + b); await foto(); await ev(`game.equipa('weapon.night_verdict','armor.frost_mantle')`); }
+  await paso('a Vega', `RB.portal('vega_cuarzo')`);
+  await paso('a Alto Sello', `RB.portal('alto_sello')`);
+  await paso('altar aun cerrado', `RB.g.currentZone.interactables.find(i=>i.id=='mother_altar').dialogueId`, `RB.g.currentZone.interactables.find(i=>i.id=='mother_altar').dialogueId=='altar_locked'`);
+  await paso('Rey Ciego', `RB.jefe('rey_ciego')`, `RB.g.currentZone.interactables.find(i=>i.id=='mother_altar').dialogueId=='altar_ready'`);
+  if (ruta == 'pagar') await paso('mercader', `RB.portal('vega_cuarzo')||RB.portal('prados_ceniza')||RB.portal('vado_ceniza')||RB.junto('vado_merchant')||(RB.usa(),RB.habla('Muéstrame'),RB.sim(.3),RB.toca('Enter'),RB.sim(.3),RB.toca('Escape'),RB.avisos(),'')||RB.portal('prados_ceniza')||RB.portal('vega_cuarzo')||RB.portal('alto_sello')`, `game.state.screen=='playing'`);
+  await paso('altar del Cristal Madre', `RB.junto('mother_altar')||(RB.usa(),RB.habla('Apoyar la palma'))`, `game.state.screen=='ending'&&${S}.endingReached=='${{ pagar: 'ending_shatter', rechazar: 'ending_seal', ignorar: 'ending_ash' }[ruta]}'`);
+  for (let i = 0; i < 3; i++) { await ev('RB.sim(9)'); await foto(); }
+  console.log('RESUMEN', ruta, 'fallos', fallos, 'en', ((Date.now() - t0) / 1000).toFixed(0), 's', await ev('JSON.stringify(RB.D)'), 'misiones', await ev(`JSON.stringify([${S}.coins,${S}.score,${S}.unlockedWeapons.length,${S}.ownedEquipment.length])`));
+} catch (e) { console.log('ERROR', e.message); } finally { console.log('errores del juego:', JSON.stringify([...new Set(logs)].slice(0, 6))); ch.kill(); srv.kill(); await w(400); fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5 }); process.exit(); }

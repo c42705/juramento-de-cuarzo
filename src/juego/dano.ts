@@ -195,7 +195,7 @@ export function damageEnemy(this: JuramentoGame,
     }
   }
   if (!isDot && opts?.carga) this.cargaEstado(enemy, opts.carga, opts.remate);
-  const temple = duro && performance.now() < (enemy.templeHasta ?? 0); // recien salido de un tambaleo no se le puede tumbar otra vez
+  const temple = duro && (enemy.temple ?? 0) > 0; // recien salido de un tambaleo no se le puede tumbar otra vez
   if (temple) enemy.statuses = enemy.statuses.filter((s) => s.type !== 'stagger' && s.type !== 'frozen');
   if (!temple && !status && !isDot && !hasStatus(enemy.statuses, 'stagger')) {
     const basePosture = (isWeak ? 18 : isCrit ? 14 : 9) * (opts?.carga && opts.carga < 12 ? 0.5 : 1) + (opts?.breaksParry ? 9 : 0) + (opts?.remate ? 8 + opts.remate * 6 : 0);
@@ -212,7 +212,7 @@ export function damageEnemy(this: JuramentoGame,
 
   if (duro && !temple) {
     const cae = enemy.statuses.find((s) => s.type === 'stagger' || s.type === 'frozen');
-    if (cae) enemy.templeHasta = performance.now() + (cae.remaining + 6) * 1000;
+    if (cae) enemy.temple = cae.remaining + 6;
   }
 
   if (!isDot) {
@@ -260,6 +260,7 @@ export function damageEnemy(this: JuramentoGame,
       enemy.hp = 0;
       this.empiezaRecarga(enemy, 2);
       enemy.phaseTransitionState = 'kneeling_voice';
+      enemy.vozT = 0;
       this.hud.toast(`${enemy.arch.name} cae de rodillas... ¡Aléjate del pulso de repulsión!`, 3.2);
 
       const beginWait = () => {

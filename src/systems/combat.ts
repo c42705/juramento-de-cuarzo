@@ -425,8 +425,10 @@ export interface LiveEnemy {
   despierta?: 2 | 3;
   recargaDur?: number;
   recargaDesde?: number;
-  /** fase III: hasta cuando (ms) resiste otro tambaleo o congelacion */
-  templeHasta?: number;
+  /** fase III: segundos de juego que aun resiste otro tambaleo o congelacion */
+  temple?: number;
+  /** segundos que lleva hablando de rodillas; pone tope por si la voz no avisa de que acabo */
+  vozT?: number;
   phaseTransitionWaitTimer?: number;
   phaseTransitionAnim?: number;
   repulsionRing?: THREE.Mesh;

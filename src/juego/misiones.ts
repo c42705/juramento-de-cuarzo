@@ -281,7 +281,7 @@ export function updateProximityPrompts(this: JuramentoGame): void {
         : !portal.requiresKeyItem || (this.progress.inventory[portal.requiresKeyItem] ?? 0) > 0;
       if (!gateUnlocked) {
         const reqKey = portal.requiresKeyItem;
-        const keyName = reqKey ? ITEMS[reqKey]?.name ?? 'Objeto Clave' : portal.gateId ?? 'Sello';
+        const keyName = reqKey ? ITEMS[reqKey]?.name ?? 'Objeto Clave' : 'romper antes su sello';
         this.nearestInteractLabel = `Sellado · ${portal.gateId ? `Requiere ${keyName}` : keyName}`;
         this.nearestInteractAction = () => {
           this.audio.uiSfx('cancel');

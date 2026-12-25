@@ -515,21 +515,21 @@ export function updateQuartzStorm(this: JuramentoGame, dt: number): void {
 
     if (!zm.isNight) {
       const baseSky = new THREE.Color(this.currentZone.ambientSky);
-      const nightSky = new THREE.Color(0x22304c);
+      const nightSky = new THREE.Color(0x6f8fd0);
       const duskSky = new THREE.Color(0xa86448);
       const curSky = nightSky.clone().lerp(baseSky, dayFactor).lerp(duskSky, duskFactor * 0.55);
       this.hemiLight.color.copy(curSky);
-      this.hemiLight.intensity = THREE.MathUtils.lerp(0.88, this.currentZone.ambientIntensity, dayFactor);
+      this.hemiLight.intensity = THREE.MathUtils.lerp(1.25, this.currentZone.ambientIntensity, dayFactor); // luna clara: de noche se tiene que ver a Sela
 
       const baseSun = new THREE.Color(this.currentZone.sunColor);
-      const nightMoon = new THREE.Color(0x6e8ec8);
+      const nightMoon = new THREE.Color(0x9dbcf5);
       const duskSun = new THREE.Color(0xff8e4c);
       const curSun = nightMoon.clone().lerp(baseSun, dayFactor).lerp(duskSun, duskFactor * 0.65);
       this.dirLight.color.copy(curSun);
-      this.dirLight.intensity = THREE.MathUtils.lerp(0.95, this.currentZone.sunIntensity, dayFactor);
+      this.dirLight.intensity = THREE.MathUtils.lerp(1.45, this.currentZone.sunIntensity, dayFactor);
 
       const baseFog = new THREE.Color(this.currentZone.fogColor);
-      const nightFog = new THREE.Color(0x0b101b);
+      const nightFog = new THREE.Color(0x141e33);
       const duskFog = new THREE.Color(0x281b1a);
       const curFog = nightFog.clone().lerp(baseFog, dayFactor).lerp(duskFog, duskFactor * 0.45);
       this.fog.color.copy(curFog);

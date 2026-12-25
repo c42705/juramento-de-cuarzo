@@ -75,8 +75,8 @@ Sistema en `src/world/scenery.ts`; recursos en `assets/world/`, generados con `t
 - [x] Pinos, árboles, arbustos, helechos, rocas y hierba que Sela aparta; la copa se abre si la tapa
 - [x] Vado Ceniza: casas de entramado, pozo, muros, barriles, cajas, faroles
 - [x] Cristales, pilares, altares y portales; contraluz en personajes; suelo mojado con lluvia
-- [?] Estilo del mundo en pixel art: elegir A, B o C en `prueba/estilos.html` (`tools/mundo/pieles.py`, `node tools/estilos.mjs`). El motor ya admite `Scenery.load(..., 'b')`
-- [ ] Mazmorras con trazados interesantes: obstáculos, puertas y bloques destruibles (después de dividir archivos)
+- [x] Estilo del mundo en pixel art: los cuatro se eligen en Ajustes; muestra en `prueba/estilos.html` (`tools/mundo/pieles.py`, `node tools/estilos.mjs`). El motor ya admite `Scenery.load(..., 'b')`
+- [x] Mazmorras con trazados interesantes: obstáculos, puertas y bloques destruibles (25-12-2026, ver más abajo)
 - [ ] Interiores (Cripta, Capilla, Claustro, Alto Sello): les faltan paredes, columnas y objetos propios
 - [ ] Bordillos y escalones como en `referencias/plaza.png`
 - [ ] Repetición visible en las losas grandes
@@ -89,13 +89,20 @@ Sistema en `src/world/scenery.ts`; recursos en `assets/world/`, generados con `t
 ## 7. Base técnica
 - [x] Código recuperado y compilable sin internet (`npm run build`, `npm run dev`, `npm run check`)
 - [x] Control de versiones: git local desde el 25-12-2026 (sin copia fuera de este disco)
-- [ ] Dividir los archivos gigantes, con un commit por extracción: `src/main.ts` (6.370 líneas), `index.html` (5.430, casi todo estilos), `src/ui/hud.ts` (4.330), `src/world/zones.ts` (1.220)
-- [ ] Comprobar partida completa de principio a fin tras la recompilación
-- [ ] Disco: quedan unos 18 GB libres (25-12-2026)
+- [x] Archivos gigantes divididos (25-12-2026, ver más abajo)
+- [x] Partida completa de principio a fin (25-12-2026): un robot juega con teclas reales hasta los tres finales, `tools/pruebas/partida.mjs pagar|rechazar|ignorar` (≈1 min cada una)
+- [ ] Disco: quedan unos 15 GB libres (25-12-2026, por la tarde)
+- [ ] Copia del juego fuera de este disco: el historial de git solo existe aquí (decide el usuario dónde)
 
-## Orden propuesto
-Interiores → un bioma completo de muestra (Prados de Ceniza: suelo, vegetación y sabueso animado) → Centinela → resto.
-Terminar primero una zona entera fija la calidad y el coste real antes de ampliar el mapa.
+## Orden acordado (25-12-2026)
+El usuario pidió estas cuatro cosas mientras revisa los guiones de los finales. Van en este orden:
+1. [~] Partida completa y enemigos: recorrer el juego de principio a fin y corregir lo que falle; después, borrador de Sabueso, Errante y Acólito con huesos, avisos y ataques nuevos (enseñarlo antes de integrarlo).
+2. [ ] Interiores de mazmorras: paredes, columnas y objetos propios para Cripta, Capilla, Claustro y Alto Sello; bordillos, escalones y losas sin repetición.
+3. [ ] Pulir a Sela en combate: ataques de frente y de espaldas, vista de tres cuartos en diagonal, arte del arma en mando y pantalla táctil.
+4. [ ] Biomas nuevos: borrador visual de bosque petrificado, marisma de sal, minas de cuarzo y cumbres heladas, para que elija antes de construir.
+
+Aparte: cabeza de Sela en 3D (desde el 26-12-2026 a las 14:00) y, cuando cierre los guiones, finales más largos con voces de ElevenLabs.
+Del usuario: guiones, claves de ElevenLabs, jugar para opinar de dificultad y daño, y dónde guardar una copia.
 
 ## Registro
 - 24-12-2026 · Combate de prueba, seis armas, seis armaduras, correr y caminar rehechos.
@@ -107,6 +114,9 @@ Terminar primero una zona entera fija la calidad y el coste real antes de amplia
 - 24-12-2026 · Batalla: custodios con huesos y crecimiento, escudo, parry y diagonal. Pruebas: `tools/pruebas/juego.mjs jefes|ritmo|crecer|fps|sela|zonas`, sin errores.
 - 24-12-2026 · Combos largos, legendarias con estado y prueba de batalla en `prueba/index.html`. Comprobado: 26 cadenas con teclas reales, ciclo I-II-III-derrota de Centinela y Rey Ciego (Maren hasta la fase II), sin errores de JS; 40-60 fps en combate a 1600x900 según la carga del equipo.
 - 25-12-2026: los tres custodios rehechos desde las hojas de referencia, con vistas de frente, perfil y espalda y poses clave por fase.
+
+- 25-12-2026 (tarde): partida completa probada. Corregido: noche casi negra (ahora luna azul: negro puro del 51-65 % al 8-10 % de la imagen), códigos internos `(gate.x)` en los avisos de puerta, y dos relojes de los custodios que seguían corriendo con el menú abierto (voz entre fases y 6 s sin tambaleo).
+- Dato para equilibrar: el Final I pide 150 monedas y un enemigo común da unas 2,3 (unos 65 enemigos). Los cofres de Cripta y Claustro dan 140 entre los dos. Golpe más fuerte recibido, sobre 120 de vida: Centinela 28-33, Maren 38, Rey Ciego 55.
 
 ## Estilo del mundo elegible (25-dic-2026)
 - Menú > Sistema > Estilo del mundo: Pintado (`hoy`), Píxel fino (`a`), 16 bits (`b`, el inicial), Retro (`c`). Lista y valor inicial en `src/data/estilos.ts`; se guarda en ajustes (`worldStyle`).

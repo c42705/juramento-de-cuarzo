@@ -1,5 +1,5 @@
 // Prueba el juego en Chrome sin ventana. Salida en .pruebas/ (se puede borrar)
-//   node --experimental-websocket tools/pruebas/juego.mjs zonas [zona:x:z,...]   capturas y fps
+//   node --experimental-websocket tools/pruebas/juego.mjs zonas [zona:x:z,...]   capturas y fps (HORA=1 delante: a esa hora)
 //   node --experimental-websocket tools/pruebas/juego.mjs jefes [zona,...]       cada custodio x fase x ataque, en anticipacion y golpe
 //   node --experimental-websocket tools/pruebas/juego.mjs ritmo [zona,...]       ataques y danio por jefe y fase
 //   node --experimental-websocket tools/pruebas/juego.mjs sela                  diagonales, guardia, bloqueo y parry
@@ -23,7 +23,7 @@ try {
   await ev(`[...document.querySelectorAll('button')].filter(b=>b.offsetParent).find(b=>/nuev|comenz|empez|inici|jugar/i.test(b.innerText))?.click()`); await w(3000); await tecla('Enter', 'Enter', 13); await w(400);
   console.log('estado', await ev('game.state.screen'));
   if (modo == 'zonas') for (const q of (arg || 'vado_ceniza:-9:-3,prados_ceniza:0:6,sendero_molino:-4:2,vega_cuarzo:0:8,sima_cuarzo:6:4,alto_sello:0:4,cripta_ceniza:4:3,capilla_escarcha:0:4,claustro_juicio:0:4').split(',')) {
-    const [z, x, zz] = q.split(':'); await ev('game.restoreHealth()'); await ev(`game.teleport('${z}',${x},${zz})`); await w(900); fs.writeFileSync(`${O}/${z}.png`, Buffer.from((await c('Page.captureScreenshot')).result.data, 'base64')); console.log(z, await fps());
+    const [z, x, zz] = q.split(':'); await ev('game.restoreHealth()'); await ev(`game.teleport('${z}',${x},${zz})`); if (process.env.HORA) await ev(`game.setWorldTime(${process.env.HORA})`); await w(900); fs.writeFileSync(`${O}/${z}.png`, Buffer.from((await c('Page.captureScreenshot')).result.data, 'base64')); console.log(z, await fps());
   } else if (modo == 'mazmorras') { // un robot recorre cada mazmorra entera con las reglas reales: golpea bloques, junta llaves, abre todo y vuelve a la salida
     const foto = async (n) => fs.writeFileSync(`${O}/maz_${n}.jpg`, Buffer.from((await c('Page.captureScreenshot', { format: 'jpeg', quality: 88 })).result.data, 'base64'));
     const E = { cripta_ceniza: [16.5, 0], capilla_escarcha: [0, -16.2], claustro_juicio: [-16.5, 0] };

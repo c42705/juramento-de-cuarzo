@@ -242,6 +242,8 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
       e.kbVz = 0;
     }
 
+    if (e.temple) e.temple = Math.max(0, e.temple - dt);
+
     // Status ticks + billboarded status particles sync
     for (let i = e.statuses.length - 1; i >= 0; i--) {
       const st = e.statuses[i];
@@ -324,6 +326,11 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
         );
       }
 
+      if (e.phaseTransitionState === 'kneeling_voice' && (e.vozT = (e.vozT ?? 0) + dt) > 9.5) {
+        e.phaseTransitionState = 'kneeling_wait'; // la frase mas larga dura 8,5 s
+        e.phaseTransitionWaitTimer = 5.0;
+        e.recargaDesde = e.hp;
+      }
       if (e.phaseTransitionState === 'kneeling_wait') {
         e.phaseTransitionWaitTimer = Math.max(0, (e.phaseTransitionWaitTimer ?? 0) - dt);
         if (e.phaseTransitionWaitTimer <= 0) {
