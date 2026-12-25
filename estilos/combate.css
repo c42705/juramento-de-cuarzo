@@ -1,0 +1,1559 @@
+/* =========================================================================
+   REDESIGNED COMBAT HUD (BossHUD Top-Center, PlayerHUD Bottom-Left, FFXIII ATB Bottom-Right)
+   ========================================================================= */
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+  display: none;
+}
+
+#hud.visible {
+  display: block;
+}
+
+/* Top-Left Environment Pill (clear of top-left host menu) */
+#hud-env-pill {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(68px, calc(env(safe-area-inset-left) + 64px));
+  pointer-events: none;
+  margin: 0;
+  z-index: 13;
+}
+
+/* 1. BOSS HUD (Top-Center: Ornate PNG Bronze Frame + Eye Emblem + Dynamic HP/Stagger Bars + PNG Statuses & x1.5 DAÑO) */
+#boss-hud {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(640px, 72vw);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  pointer-events: none;
+  z-index: 14;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.78));
+}
+
+#boss-hud.visible {
+  display: flex;
+}
+
+#boss-hud.staggered {
+  filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.82)) drop-shadow(0 0 18px rgba(255, 206, 72, 0.32));
+}
+
+.boss-bar-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1149 / 199;
+  user-select: none;
+}
+
+/* Centered Title + PNG Bronze Flourishes sitting cleanly in the upper space above the HP rail */
+.boss-title-wrap {
+  position: absolute;
+  top: -4%;
+  left: 15.5%;
+  right: 5%;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.boss-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.boss-flourish {
+  height: 15px;
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.9));
+  opacity: 0.96;
+}
+
+.boss-hud-name {
+  font-family: var(--font-display, 'Spectral', Georgia, serif);
+  font-size: calc(17px * var(--ui-font-scale));
+  font-weight: 700;
+  color: #f3e1be;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  white-space: nowrap;
+  text-shadow:
+    0 1px 0 #26160a,
+    0 2px 6px rgba(0, 0, 0, 0.95),
+    0 0 12px rgba(181, 147, 83, 0.25);
+}
+
+/* Stagger Subtitle ("Aturdido") flanked by golden PNG flares — visible ONLY when staggered */
+.boss-stagger-subtitle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: -1px;
+  animation: staggerTextBlink 0.78s ease-in-out infinite;
+}
+
+#boss-hud.staggered .boss-stagger-subtitle {
+  display: flex;
+}
+
+.boss-stagger-flare {
+  height: 12px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.8));
+}
+
+.boss-stagger-label {
+  font-family: var(--font-display, 'Spectral', Georgia, serif);
+  font-size: calc(12.5px * var(--ui-font-scale));
+  font-weight: 700;
+  color: #ffe27a;
+  letter-spacing: 0.09em;
+  text-shadow:
+    0 1px 2px rgba(25, 12, 0, 0.95),
+    0 0 10px rgba(255, 200, 40, 0.9);
+}
+
+/* Dynamic HP Track — exact % cutout aligned to assets/ui/boss/bar_frame.png */
+.boss-hp-track {
+  position: absolute;
+  left: 15.666%;
+  top: 43.216%;
+  width: 79.199%;
+  height: 12.060%;
+  z-index: 2;
+  background: linear-gradient(180deg, #161316 0%, #241c1a 55%, #120e10 100%);
+  border: none;
+  border-radius: 0;
+  overflow: hidden;
+  clip-path: polygon(0 0, 98.4% 0, 100% 50%, 98.4% 100%, 0 100%);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.88);
+}
+
+.boss-hp-lag {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: linear-gradient(180deg, #f7d894 0%, #c8643a 65%, #7c2d1c 100%);
+  opacity: 0.82;
+  transition: width 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+}
+
+.boss-hp-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: linear-gradient(
+    180deg,
+    #f27b4b 0%,
+    #cf3d24 28%,
+    #9e1f19 62%,
+    #ea5f28 92%,
+    #ff9c54 100%
+  );
+  box-shadow:
+    inset 0 1px 1px rgba(255, 224, 180, 0.55),
+    0 0 10px rgba(245, 112, 46, 0.65);
+  transition: width 0.14s ease-out;
+  z-index: 2;
+}
+
+.boss-hp-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 226, 165, 0.92) 100%);
+}
+
+/* entre fases: la barra se llena con la energia del custodio */
+.recargando .boss-hp-track { animation: late-recarga 0.8s ease-in-out infinite; }
+.recargando .boss-hp-lag { opacity: 0; transition: none; }
+.recargando .boss-hp-fill {
+  transition: none;
+  background:
+    repeating-linear-gradient(115deg, transparent 0 14px, rgba(255, 255, 255, 0.3) 14px 20px) 0 0 / 200% 100%,
+    linear-gradient(180deg, #ffffff 0%, var(--recarga) 30%, color-mix(in srgb, var(--recarga) 55%, #000) 75%, var(--recarga) 100%);
+  animation: corre-recarga 0.9s linear infinite;
+  box-shadow: 0 0 16px var(--recarga);
+}
+.recargando .boss-hp-fill::after { width: 26px; background: linear-gradient(90deg, transparent, #fff); }
+@keyframes corre-recarga { to { background-position: 66px 0, 0 0; } }
+@keyframes late-recarga { 50% { filter: brightness(1.35); } }
+
+.boss-hp-text {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 16px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #fff6e6;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.98);
+}
+
+/* Dynamic Stagger / Posture Track — exact % cutout aligned to bar_frame.png lower rail */
+.boss-stagger-track {
+  position: absolute;
+  left: 14.970%;
+  top: 65.327%;
+  width: 60.487%;
+  height: 7.538%;
+  z-index: 2;
+  background: linear-gradient(180deg, #121012 0%, #1d1815 100%);
+  border: none;
+  border-radius: 0;
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 98.2% 100%, 0 100%);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.boss-stagger-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: linear-gradient(90deg, #a67428 0%, #e5b84b 58%, #fff0a8 100%);
+  transition: width 0.16s ease-out;
+  z-index: 1;
+}
+
+#boss-hud.staggered .boss-stagger-fill {
+  background: linear-gradient(90deg, #e8a428 0%, #ffe678 48%, #fff9c4 78%, #ffd24a 100%);
+  box-shadow: 0 0 14px rgba(255, 215, 0, 0.92);
+  animation: staggerBarFlash 0.45s ease-in-out infinite alternate;
+}
+
+/* Golden fractured quartz cracks PNG overlay — lights up & pulses when Staggered */
+.boss-stagger-cracks {
+  position: absolute;
+  inset: -38% 0;
+  width: 100%;
+  height: 176%;
+  object-fit: fill;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+#boss-hud.staggered .boss-stagger-cracks {
+  opacity: 1;
+  animation: staggerCrackPulse 0.6s ease-in-out infinite alternate;
+}
+
+/* Foreground Ornate Bronze Frame + Eye & Quartz Emblem PNG */
+.boss-frame-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: 4;
+  pointer-events: none;
+}
+
+#boss-hud.staggered .boss-frame-img {
+  filter: drop-shadow(0 0 10px rgba(255, 206, 68, 0.45));
+}
+
+/* Compact Phase / Weakness / Overload whisper tucked beneath the left of the stagger rail */
+.boss-meta-subrow {
+  position: absolute;
+  left: 16.5%;
+  top: 76.5%;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+  max-width: 56%;
+}
+
+.boss-phase-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: rgba(24, 15, 16, 0.84);
+  border: 1px solid rgba(181, 147, 83, 0.55);
+  color: #f0d7a8;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.boss-weak-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: rgba(14, 24, 30, 0.84);
+  border: 1px solid rgba(114, 224, 238, 0.48);
+  color: #a6f2ff;
+  white-space: nowrap;
+}
+
+.boss-overload-sec {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: rgba(16, 14, 18, 0.78);
+  border: 1px solid rgba(181, 147, 83, 0.28);
+  color: #d4c6ab;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+/* Bottom-Right Tray: PNG Status Slots (Fire/Ice/Fracture) + Golden x1.5 DAÑO Plaque */
+.boss-bottom-tray {
+  position: absolute;
+  top: 63.5%;
+  right: 4.5%;
+  z-index: 7;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.boss-statuses-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  background: linear-gradient(180deg, rgba(24, 19, 17, 0.92) 0%, rgba(12, 10, 11, 0.94) 100%);
+  border: 1.5px solid #8a6c44;
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.78);
+}
+
+.boss-statuses-row:empty {
+  display: none;
+}
+
+.boss-status-slot {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.boss-status-icon-img {
+  position: absolute;
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.boss-status-icon-svg {
+  position: absolute;
+  inset: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(18, 14, 16, 0.92);
+}
+
+.boss-status-frame-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.boss-status-timer {
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  padding: 0 3px;
+  border-radius: 2px;
+  background: rgba(10, 8, 8, 0.88);
+  color: #f8e9c8;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px #000;
+}
+
+/* Ornate Golden x1.5 DAÑO Plaque PNG — visible ONLY when Staggered */
+.boss-stagger-mult {
+  position: relative;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 106px;
+  height: 35px;
+  flex-shrink: 0;
+  animation: staggerPlaqueGlow 0.85s ease-in-out infinite alternate;
+}
+
+#boss-hud.staggered .boss-stagger-mult {
+  display: inline-flex;
+}
+
+.boss-mult-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.boss-mult-text {
+  position: relative;
+  z-index: 2;
+  margin-top: -2px;
+  font-family: var(--font-display, 'Spectral', Georgia, serif);
+  font-size: calc(12px * var(--ui-font-scale));
+  font-weight: 700;
+  color: #ffe8a6;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  text-shadow:
+    0 1px 2px rgba(18, 9, 0, 0.98),
+    0 0 8px rgba(255, 195, 50, 0.78);
+}
+
+@keyframes staggerBarFlash {
+  from { filter: brightness(0.96); }
+  to { filter: brightness(1.38) drop-shadow(0 0 8px rgba(255, 215, 0, 0.9)); }
+}
+
+@keyframes staggerCrackPulse {
+  from { opacity: 0.78; filter: brightness(0.95); }
+  to { opacity: 1; filter: brightness(1.35) drop-shadow(0 0 6px rgba(255, 210, 60, 0.9)); }
+}
+
+@keyframes staggerPlaqueGlow {
+  from { filter: drop-shadow(0 2px 8px rgba(255, 175, 40, 0.55)); }
+  to { filter: drop-shadow(0 2px 14px rgba(255, 215, 70, 0.95)); }
+}
+
+@keyframes staggerTextBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+
+/* 2. PLAYER HUD (Bottom-Left: Ornate PNG Bronze Frame + Crystal Mark Emblem + Sela Mini-Portrait + Dynamic HP & Critical ECG + PNG Status Slots) */
+#player-hud {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  pointer-events: none;
+  z-index: 14;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.78));
+  transition: filter 0.25s ease;
+}
+
+.player-bar-stage {
+  position: relative;
+  width: clamp(296px, 28vw, 396px);
+  aspect-ratio: 812 / 230;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+/* Sela pixel-art mini-portrait seated behind the bronze square cutout */
+.player-mini-portrait-wrap {
+  position: absolute;
+  left: 18.4%;
+  top: 60.5%;
+  width: 6.5%;
+  height: 21.2%;
+  z-index: 2;
+  overflow: hidden;
+  background: #101922;
+  border-radius: 2px;
+}
+
+.player-mini-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  display: block;
+}
+
+/* Dynamic HP Track — aligned behind the bar_frame PNG cutout */
+#player-hud .hp-bar-frame {
+  position: absolute;
+  left: 25.0%;
+  top: 38.0%;
+  width: 67.5%;
+  height: 22.8%;
+  z-index: 2;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #0b1817 0%, #122624 52%, #081212 100%);
+  border: none;
+  overflow: hidden;
+  padding: 0;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9);
+  transition: background 0.25s ease;
+}
+
+#player-hud.critical .hp-bar-frame {
+  background: linear-gradient(180deg, #1d0607 0%, #320a0c 52%, #140405 100%);
+}
+
+.player-hp-lag {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: linear-gradient(180deg, #f5dca0 0%, #c8964c 100%);
+  opacity: 0.78;
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+}
+
+#player-hud .hp-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: linear-gradient(
+    180deg,
+    #8ff7cb 0%,
+    #3ad48f 22%,
+    #22a871 58%,
+    #1a8460 85%,
+    #66e5c0 100%
+  );
+  box-shadow:
+    inset 0 1px 2px rgba(220, 255, 240, 0.65),
+    0 0 12px rgba(56, 214, 152, 0.48);
+  transition: width 0.14s ease-out, background 0.25s ease;
+  z-index: 2;
+}
+
+#player-hud .hp-bar-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  background: linear-gradient(90deg, transparent 0%, rgba(215, 255, 244, 0.85) 100%);
+}
+
+/* Animated Critical ECG / Heartbeat Waveform (visible when HP <= 25%) */
+.player-ecg-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+#player-hud.critical .player-ecg-wrap {
+  opacity: 1;
+}
+
+.player-ecg-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 0 4px rgba(255, 62, 62, 0.95));
+}
+
+.player-ecg-base {
+  fill: none;
+  stroke: rgba(255, 72, 72, 0.34);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.player-ecg-pulse {
+  fill: none;
+  stroke: #ff5656;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 72 220;
+  stroke-dashoffset: 292;
+  animation: ecgSweep 1.35s linear infinite;
+}
+
+@keyframes ecgSweep {
+  0% { stroke-dashoffset: 292; opacity: 0.7; }
+  50% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0.7; }
+}
+
+/* HP Text Row overlaid cleanly inside the dynamic HP bar */
+.player-hp-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 11px 0 16px;
+  pointer-events: none;
+}
+
+.player-hp-tag {
+  font-family: var(--font-display, 'Spectral', Georgia, serif);
+  font-size: calc(12.5px * var(--ui-font-scale));
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #eefcf7;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.98),
+    0 0 6px rgba(24, 90, 72, 0.85);
+}
+
+.player-hp-val {
+  font-family: var(--font-display, 'Spectral', Georgia, serif);
+  font-size: calc(13px * var(--ui-font-scale));
+  font-weight: 700;
+  color: #f6fffb;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.98),
+    0 0 6px rgba(10, 48, 38, 0.8);
+}
+
+/* Foreground Ornate Bronze Frame PNGs (Normal + Critical cross-fade) */
+.player-frame-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: 4;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.player-frame-critical {
+  opacity: 0;
+}
+
+#player-hud.critical .player-frame-critical {
+  opacity: 1;
+  animation: criticalFramePulse 0.92s ease-in-out infinite;
+}
+
+/* Crystal Mark Resonance Additive Glow over the Emblem Crystal */
+.player-crystal-glow {
+  position: absolute;
+  left: 9.8%;
+  top: 17%;
+  width: 11.4%;
+  height: 64%;
+  z-index: 5;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(148, 245, 255, 0.72) 0%,
+    rgba(64, 214, 238, 0.34) 44%,
+    rgba(64, 214, 238, 0) 76%
+  );
+  mix-blend-mode: screen;
+  opacity: 0.22;
+  transition: opacity 0.3s ease;
+}
+
+#player-hud.resonant .player-crystal-glow {
+  opacity: 0.85;
+  animation: crystalResonancePulse 2.1s ease-in-out infinite;
+}
+
+#player-hud.critical .player-crystal-glow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 118, 92, 0.85) 0%,
+    rgba(235, 38, 38, 0.45) 48%,
+    rgba(235, 38, 38, 0) 78%
+  );
+  opacity: 0.95;
+  animation: criticalEmblemBeat 0.92s ease-in-out infinite;
+}
+
+@keyframes crystalResonancePulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.55; }
+  50% { transform: scale(1.12); opacity: 0.95; }
+}
+
+@keyframes criticalEmblemBeat {
+  0%, 100% { transform: scale(0.94); opacity: 0.55; }
+  28% { transform: scale(1.15); opacity: 1; }
+  48% { transform: scale(0.98); opacity: 0.7; }
+  68% { transform: scale(1.1); opacity: 0.95; }
+}
+
+/* Critical HP (<= 25%) crimson glow, pulsing HP text & bar */
+#player-hud.critical {
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 14px rgba(235, 42, 42, 0.55));
+}
+
+#player-hud.critical .player-hp-tag,
+#player-hud.critical .player-hp-val {
+  color: #ff9c9c;
+  text-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.98),
+    0 0 8px rgba(255, 58, 58, 0.85);
+  animation: criticalTextBeat 0.92s ease-in-out infinite;
+}
+
+#player-hud.critical .hp-bar-fill {
+  background: linear-gradient(
+    180deg,
+    #ff8484 0%,
+    #d92626 28%,
+    #8c1212 68%,
+    #e03535 100%
+  );
+  box-shadow:
+    inset 0 1px 2px rgba(255, 210, 210, 0.6),
+    0 0 12px rgba(255, 52, 52, 0.85);
+}
+
+#player-hud.critical .hp-bar-fill::after {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 218, 218, 0.95) 100%);
+}
+
+@keyframes criticalFramePulse {
+  0%, 100% { filter: brightness(0.96); }
+  35% { filter: brightness(1.22) drop-shadow(0 0 8px rgba(255, 68, 52, 0.75)); }
+  65% { filter: brightness(1.04); }
+}
+
+@keyframes criticalTextBeat {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.68; }
+}
+
+/* Circular Progress Rings (Poise outer gold + Shield inner cyan) integrated directly on Sela's Crystal Emblem */
+.player-crystal-rings {
+  position: absolute;
+  left: 14.5%;
+  top: 5%;
+  height: 90%;
+  aspect-ratio: 1 / 1;
+  transform: translateX(-50%);
+  z-index: 6;
+  pointer-events: none;
+  overflow: visible;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.85));
+}
+
+.crystal-ring-track {
+  fill: none;
+  stroke: rgba(8, 12, 18, 0.56);
+}
+
+.crystal-ring-poise {
+  fill: none;
+  stroke: #f5c84c;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.08s linear;
+  filter: drop-shadow(0 0 3px rgba(245, 200, 76, 0.65));
+}
+
+.crystal-ring-shield {
+  fill: none;
+  stroke: #6ae8ff;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.07s linear, stroke 0.18s ease;
+  filter: drop-shadow(0 0 3.5px rgba(106, 232, 255, 0.72));
+}
+
+.player-crystal-rings.shield-active .crystal-ring-shield {
+  stroke: #b8fbff;
+  filter: drop-shadow(0 0 6px rgba(130, 245, 255, 0.95));
+}
+
+.player-crystal-rings.shield-cooldown .crystal-ring-shield {
+  stroke: #ff9b54;
+  filter: drop-shadow(0 0 4px rgba(255, 155, 84, 0.65));
+}
+
+/* Right-side PNG Status Icon Slots */
+#player-hud .hud-status-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  margin: 0;
+  transform: translateY(-2%);
+}
+
+.player-status-slot {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.75));
+}
+
+.player-status-slot.negative {
+  animation: criticalStatusPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes criticalStatusPulse {
+  0%, 100% { filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.78)); }
+  50% { filter: drop-shadow(0 3px 10px rgba(245, 52, 52, 0.72)); }
+}
+
+.player-status-icon-img {
+  position: absolute;
+  inset: 5px;
+  width: calc(100% - 10px);
+  height: calc(100% - 10px);
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.player-status-icon-svg {
+  position: absolute;
+  inset: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(26, 38, 46, 0.95), rgba(10, 14, 18, 0.96));
+  border-radius: 2px;
+}
+
+.player-status-frame-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.player-status-timer {
+  position: absolute;
+  right: 2px;
+  bottom: 1px;
+  padding: 0 3px;
+  border-radius: 2px;
+  background: rgba(8, 10, 14, 0.9);
+  color: #f6ebd4;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px #000;
+}
+
+/* 3. COMPACT FFXIII-STYLE ATB & SKILLS HUD (Bottom-Right, 40% smaller & anchored low) */
+#atb-skills-hud {
+  position: fixed;
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(6px, env(safe-area-inset-bottom));
+  display: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  pointer-events: none;
+  z-index: 14;
+  filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.78));
+}
+
+#atb-skills-hud.in-battle {
+  display: flex;
+}
+
+.atb-main-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 0;
+  pointer-events: none;
+}
+
+/* Slanted (~15deg) Ornate Bronze PNG ATB Gauge (60% scale) */
+.atb-gauge-wrap {
+  position: relative;
+  width: clamp(32px, 2.7vw, 39px);
+  aspect-ratio: 148 / 640;
+  flex-shrink: 0;
+  transform: skewX(-15deg);
+  transform-origin: top right;
+  margin-right: 4px;
+  z-index: 3;
+  pointer-events: none;
+  user-select: none;
+}
+
+.atb-gauge-header {
+  position: absolute;
+  left: 34%;
+  top: 9.8%;
+  width: 44%;
+  height: 6.4%;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: skewX(15deg);
+  font-family: var(--font-display, 'Spectral', Georgia, serif);
+  font-size: calc(6.5px * var(--ui-font-scale));
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #f4e6c8;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.98),
+    0 0 6px rgba(208, 232, 245, 0.55);
+  pointer-events: none;
+}
+
+/* 3 Dynamic Segment Slots aligned behind assets/ui/atb/atb_gauge_frame.png cutouts */
+.atb-seg-slot {
+  position: absolute;
+  left: 36.2%;
+  width: 39.2%;
+  z-index: 2;
+  background: linear-gradient(90deg, #090e16 0%, #101926 52%, #080c12 100%);
+  overflow: hidden;
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.92);
+}
+
+.atb-seg-slot.seg-0 { top: 17.5%; height: 23.3%; }
+.atb-seg-slot.seg-1 { top: 41.7%; height: 23.0%; }
+.atb-seg-slot.seg-2 { top: 65.6%; height: 24.5%; }
+
+.atb-seg-slot .atb-seg-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0%;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    #58a8cc 0%,
+    #a8dcf2 30%,
+    #D0E8F5 55%,
+    #eef9ff 72%,
+    #74bede 100%
+  );
+  box-shadow:
+    inset 0 0 6px rgba(255, 255, 255, 0.65),
+    0 0 9px rgba(208, 232, 245, 0.85);
+  transition: height 0.08s linear;
+}
+
+/* Subtle luminous leading edge while charging */
+.atb-seg-slot.charging .atb-seg-fill::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #ffffff 100%);
+  box-shadow: 0 0 8px #ffffff;
+}
+
+.atb-seg-slot.full .atb-seg-fill {
+  background: linear-gradient(
+    90deg,
+    #6bc0e2 0%,
+    #c4eafb 32%,
+    #e8f8ff 54%,
+    #D0E8F5 76%,
+    #85cce8 100%
+  );
+  box-shadow:
+    inset 0 0 8px rgba(255, 255, 255, 0.85),
+    0 0 12px rgba(208, 232, 245, 0.95);
+}
+
+/* Crystalline starburst pulse glint inside full / newly charged ATB segment */
+.atb-seg-glint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 90% 18% at 50% 50%, rgba(255, 255, 255, 0.95) 0%, rgba(208, 232, 245, 0) 75%),
+    radial-gradient(ellipse 26% 78% at 50% 50%, rgba(255, 255, 255, 0.92) 0%, rgba(208, 232, 245, 0) 78%);
+  mix-blend-mode: screen;
+  transition: opacity 0.2s ease;
+}
+
+.atb-seg-slot.full .atb-seg-glint {
+  opacity: 0.45;
+  animation: atbStarIdle 2.2s ease-in-out infinite;
+}
+
+.atb-seg-slot.pulse .atb-seg-glint {
+  opacity: 1;
+  animation: atbStarBurst 0.52s ease-out;
+}
+
+.atb-seg-slot.pulse {
+  animation: atbCrystalFlash 0.48s ease-out;
+}
+
+@keyframes atbStarIdle {
+  0%, 100% { opacity: 0.28; transform: scale(0.88); }
+  50% { opacity: 0.68; transform: scale(1.06); }
+}
+
+@keyframes atbStarBurst {
+  0% { opacity: 1; transform: scale(1.45); filter: brightness(2); }
+  100% { opacity: 0.45; transform: scale(1); filter: brightness(1); }
+}
+
+@keyframes atbCrystalFlash {
+  0% { filter: brightness(2.15); box-shadow: 0 0 16px #ffffff; }
+  100% { filter: brightness(1.0); }
+}
+
+.atb-gauge-frame-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* Right-side Staggered Ornate Skill/Item Stack (60% scale) */
+.atb-skill-stack {
+  display: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2.5px;
+  width: clamp(168px, 15.3vw, 206px);
+  padding-bottom: 4px;
+  pointer-events: none;
+}
+
+#atb-skills-hud.in-battle .atb-skill-stack,
+#atb-skills-hud.palette-open .atb-skill-stack {
+  display: flex;
+}
+
+.atb-palette-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding-left: 2px;
+  margin-bottom: 1px;
+  pointer-events: auto;
+}
+
+.atb-palette-tab {
+  position: relative;
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 2px 5px;
+  min-height: 19px;
+  border-radius: 2px;
+  border: 1px solid rgba(181, 147, 83, 0.48);
+  background: linear-gradient(180deg, rgba(22, 24, 30, 0.92) 0%, rgba(11, 13, 18, 0.95) 100%);
+  color: #b7ae9c;
+  font-family: var(--font-display, 'Spectral', Georgia, serif);
+  font-size: calc(8.5px * var(--ui-font-scale));
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.atb-palette-tab.active {
+  border-color: #D0E8F5;
+  background: linear-gradient(180deg, rgba(26, 48, 62, 0.95) 0%, rgba(12, 22, 32, 0.96) 100%);
+  color: #f0fbff;
+  box-shadow: 0 0 8px rgba(208, 232, 245, 0.34);
+}
+
+.atb-palette-tab.active.items-tab {
+  border-color: #e6b85c;
+  background: linear-gradient(180deg, rgba(54, 38, 18, 0.95) 0%, rgba(22, 16, 9, 0.96) 100%);
+  color: #fff3d2;
+  box-shadow: 0 0 8px rgba(230, 184, 92, 0.36);
+}
+
+.combo-plus {
+  font-size: 8px;
+  font-weight: 700;
+  color: #d0c7b4;
+  margin: 0 -2px;
+  opacity: 0.88;
+}
+
+/* Staggered Row: Connector Line from ATB Gauge + Ornate PNG Skill Card */
+.atb-card-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  pointer-events: none;
+}
+
+/* Diagonal stagger matching the ~15deg slant of the ATB gauge (60% scale) */
+.atb-card-row.slot-0 { transform: translateX(0px); }
+.atb-card-row.slot-1 { transform: translateX(-7px); }
+.atb-card-row.slot-2 { transform: translateX(-14px); }
+.atb-card-row.slot-3 { transform: translateX(-21px); }
+
+.atb-connector {
+  width: 18px;
+  height: 3px;
+  margin-left: -15px;
+  margin-right: -2px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #4b5059 0%, #262930 60%, #17191e 100%);
+  border-top: 1px solid rgba(170, 180, 195, 0.25);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.85);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.atb-card-row.is-ready .atb-connector {
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    var(--card-accent, #D0E8F5) 55%,
+    rgba(20, 26, 36, 0.9) 100%
+  );
+  box-shadow: 0 0 7px var(--card-accent, #D0E8F5);
+}
+
+.atb-skill-card {
+  position: relative;
+  flex: 1 1 auto;
+  height: clamp(30px, 3.1vw, 36px);
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  display: block;
+  text-align: left;
+  font-family: var(--font-display, 'Spectral', Georgia, serif);
+  transition: transform 0.12s ease, filter 0.16s ease, opacity 0.16s ease;
+}
+
+.atb-card-frame-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.atb-skill-card.spell-ready {
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 5px var(--card-glow, rgba(208, 232, 245, 0.35)));
+  animation: atbCardReadyPulse 2.6s ease-in-out infinite;
+}
+
+.atb-skill-card.spell-ready:hover {
+  transform: translateX(-3px) scale(1.015);
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 10px var(--card-accent, #D0E8F5));
+}
+
+.atb-skill-card.spell-locked {
+  opacity: 0.78;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));
+}
+
+.atb-skill-card.active-flash {
+  transform: scale(1.045);
+  filter: brightness(1.45) drop-shadow(0 0 12px #ffffff);
+}
+
+@keyframes atbCardReadyPulse {
+  0%, 100% { filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 4px var(--card-glow, rgba(208, 232, 245, 0.28))); }
+  50% { filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 8px var(--card-glow, rgba(208, 232, 245, 0.52))); }
+}
+
+/* Left Square Icon Socket seated cleanly inside the PNG card's ornate socket */
+.atb-card-icon-wrap {
+  position: absolute;
+  left: 3.6%;
+  top: 15%;
+  width: 14.8%;
+  height: 70%;
+  z-index: 2;
+  border-radius: 2px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(16, 20, 28, 0.65) 0%, rgba(6, 8, 12, 0.88) 100%);
+}
+
+.atb-card-icon-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: filter 0.16s ease, opacity 0.16s ease;
+}
+
+.atb-skill-card.spell-locked .atb-card-icon-img {
+  filter: grayscale(0.88) brightness(0.55) contrast(1.05);
+  opacity: 0.82;
+}
+
+.atb-card-lock-img {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 14px;
+  object-fit: contain;
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.95));
+}
+
+/* Right Plate Content: Skill Name + Control Glyph + ATB Cost */
+.atb-card-body {
+  position: absolute;
+  left: 21.5%;
+  right: 4.6%;
+  top: 10%;
+  bottom: 10%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.atb-card-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.atb-skill-name {
+  font-size: calc(9.5px * var(--ui-font-scale));
+  font-weight: 700;
+  color: #f8f2e4;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.96);
+}
+
+.atb-skill-card.spell-locked .atb-skill-name {
+  color: #9da4ae;
+}
+
+.atb-card-glyph-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  line-height: 1;
+}
+
+.atb-card-glyph-badge .ps-glyph svg {
+  width: 13px;
+  height: 13px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.95));
+}
+
+.atb-card-glyph-badge .battle-key {
+  min-width: 14px;
+  height: 14px;
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 0 3px;
+}
+
+.atb-skill-card.spell-locked .atb-card-glyph-badge {
+  opacity: 0.55;
+}
+
+.atb-skill-cost {
+  flex-shrink: 0;
+  font-family: var(--font-display, 'Spectral', Georgia, serif);
+  font-size: calc(8.5px * var(--ui-font-scale));
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--card-cost-col, #D0E8F5);
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.98),
+    0 0 6px rgba(0, 0, 0, 0.7);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.atb-skill-card.spell-locked .atb-skill-cost {
+  color: #8b929d;
+}
+
+/* Mobile / Narrow Responsive Overrides for Combat HUD */
+@media (max-width: 860px), (pointer: coarse) {
+  #hud-env-pill {
+    left: max(60px, env(safe-area-inset-left));
+    font-size: 9px;
+  }
+  #boss-hud {
+    top: max(42px, calc(env(safe-area-inset-top) + 36px));
+    width: min(460px, 94vw);
+    padding: 0;
+  }
+  .boss-hud-name { font-size: calc(13.5px * var(--ui-font-scale)); }
+  .boss-flourish { height: 11px; }
+  .boss-stagger-label { font-size: calc(10.5px * var(--ui-font-scale)); }
+  .boss-stagger-flare { height: 9px; }
+  .boss-hp-text { font-size: 9px; padding-right: 10px; }
+  .boss-meta-subrow { gap: 4px; }
+  .boss-phase-pill,
+  .boss-weak-pill,
+  .boss-overload-sec { font-size: 9px; padding: 0 4px; }
+  .boss-status-slot { width: 24px; height: 24px; }
+  .boss-stagger-mult { width: 84px; height: 28px; }
+  .boss-mult-text { font-size: calc(10px * var(--ui-font-scale)); }
+  #player-hud {
+    bottom: max(122px, calc(env(safe-area-inset-bottom) + 108px));
+    left: max(10px, env(safe-area-inset-left));
+    padding: 0;
+    gap: 4px;
+  }
+  .player-bar-stage { width: clamp(210px, 50vw, 270px); }
+  .player-hp-overlay { padding: 0 7px 0 11px; }
+  .player-hp-tag { font-size: calc(10px * var(--ui-font-scale)); }
+  .player-hp-val { font-size: calc(10.5px * var(--ui-font-scale)); }
+  .player-status-slot { width: 28px; height: 28px; }
+  .player-status-icon-img,
+  .player-status-icon-svg { inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); }
+  .player-status-timer { font-size: 8px; }
+  #atb-skills-hud {
+    bottom: max(96px, calc(env(safe-area-inset-bottom) + 86px));
+    right: max(8px, env(safe-area-inset-right));
+  }
+  .atb-gauge-wrap {
+    width: 24px;
+    margin-right: 3px;
+  }
+  .atb-gauge-header { font-size: 6px; }
+  .atb-skill-stack {
+    width: clamp(136px, 34vw, 168px);
+    gap: 2px;
+    padding-bottom: 2px;
+  }
+  .atb-card-row.slot-0 { transform: translateX(0px); }
+  .atb-card-row.slot-1 { transform: translateX(-4px); }
+  .atb-card-row.slot-2 { transform: translateX(-8px); }
+  .atb-card-row.slot-3 { transform: translateX(-12px); }
+  .atb-connector { width: 10px; margin-left: -8px; height: 2.5px; }
+  .atb-skill-card { height: 25px; }
+  .atb-skill-name { font-size: 8.5px; }
+  .atb-card-glyph-badge .ps-glyph svg { width: 11px; height: 11px; }
+  .atb-card-glyph-badge .battle-key { display: none; }
+  .atb-skill-cost { font-size: 8px; }
+  .atb-card-lock-img { width: 9px; height: 11px; }
+  .atb-palette-tabs { padding-left: 2px; }
+  .atb-palette-tab { font-size: 8px; padding: 1px 4px; min-height: 17px; }
+}
+/* Floating Damage Numbers & Combat Callouts */
+#floating-damage-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 28;
+}
+.dmg-float {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display, 'Spectral', Georgia, serif);
+  font-weight: 700;
+  font-size: calc(20px * var(--ui-font-scale, 1));
+  color: #f6f0e2;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.92), 0 0 2px #000;
+  white-space: nowrap;
+  will-change: transform, opacity;
+  animation: dmgFloatRise 0.88s cubic-bezier(0.22, 0.78, 0.36, 1) forwards;
+}
+.dmg-float.crit {
+  font-size: calc(28px * var(--ui-font-scale, 1));
+  color: #ffd866;
+  text-shadow: 0 2px 10px rgba(255, 162, 32, 0.88), 0 0 3px #000;
+  animation: dmgFloatCrit 1.02s cubic-bezier(0.18, 0.86, 0.32, 1) forwards;
+}
+.dmg-float.weak {
+  color: #84f2ff;
+  text-shadow: 0 2px 8px rgba(72, 218, 255, 0.85), 0 0 3px #000;
+}
+.dmg-float.player-hit {
+  font-size: calc(22px * var(--ui-font-scale, 1));
+  color: #ff6268;
+  text-shadow: 0 2px 8px rgba(175, 16, 26, 0.92), 0 0 3px #000;
+}
+.dmg-float.parry {
+  font-size: calc(21px * var(--ui-font-scale, 1));
+  color: #ffe888;
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 10px rgba(255, 200, 72, 0.92), 0 0 3px #000;
+}
+.dmg-float.guard-break {
+  font-size: calc(23px * var(--ui-font-scale, 1));
+  color: #ff9c42;
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 10px rgba(255, 110, 32, 0.92), 0 0 3px #000;
+}
+.dmg-float.block {
+  font-size: calc(18px * var(--ui-font-scale, 1));
+  color: #8ce8ff;
+  text-shadow: 0 2px 8px rgba(40, 180, 220, 0.9), 0 0 2px #000;
+}
+@keyframes dmgFloatRise {
+  0% { opacity: 0; transform: translate(-50%, -25%) scale(0.82); }
+  16% { opacity: 1; transform: translate(-50%, -55%) scale(1.06); }
+  75% { opacity: 1; transform: translate(-50%, -115%) scale(1.0); }
+  100% { opacity: 0; transform: translate(-50%, -150%) scale(0.92); }
+}
+@keyframes dmgFloatCrit {
+  0% { opacity: 0; transform: translate(-50%, -20%) scale(0.65); }
+  18% { opacity: 1; transform: translate(-50%, -62%) scale(1.24); }
+  38% { opacity: 1; transform: translate(-50%, -88%) scale(1.08); }
+  78% { opacity: 1; transform: translate(-50%, -132%) scale(1.04); }
+  100% { opacity: 0; transform: translate(-50%, -170%) scale(0.92); }
+}
+
+/* Left-Edge Combo Counter with Active Damage Bonus */
+#combo-hud {
+  position: fixed;
+  left: max(18px, env(safe-area-inset-left, 18px));
+  top: 43%;
+  transform: translateY(-50%) translateX(-16px);
+  min-width: 158px;
+  padding: 10px 14px 10px 12px;
+  border-left: 3px solid #f0c258;
+  border-radius: 0 10px 10px 0;
+  background: linear-gradient(90deg, rgba(16, 18, 26, 0.88), rgba(16, 18, 26, 0.56));
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 24;
+}
+#combo-hud.visible {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+.combo-count-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  line-height: 1;
+}
+.combo-num {
+  font-family: var(--font-display, 'Spectral', Georgia, serif);
+  font-size: calc(30px * var(--ui-font-scale, 1));
+  font-weight: 700;
+  color: #ffd86b;
+  text-shadow: 0 0 12px rgba(255, 190, 64, 0.65), 0 2px 4px #000;
+}
+.combo-label {
+  font-size: calc(11px * var(--ui-font-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e6dac2;
+}
+.combo-bonus-pill {
+  margin-top: 4px;
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(242, 168, 68, 0.22);
+  border: 1px solid rgba(242, 188, 92, 0.52);
+  color: #ffe29a;
+  font-size: calc(11px * var(--ui-font-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.combo-bar-track {
+  margin-top: 6px;
+  height: 4px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.combo-bar-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ff9638, #ffe078);
+  transition: width 0.06s linear;
+}
+  
+/* Rendimiento: las sombras drop-shadow sobre paneles con animacion se recalculaban en cada fotograma (50 -> 60 fps).
+   Se sustituyen por una sombra estatica dibujada una sola vez. */
+.boss-hud, .player-hud, .atb-skills-hud, .atb-skill-card, .atb-skill-card.spell-ready, .player-status-slot, .boss-flourish { filter: none !important; }
+.atb-skill-card.spell-ready { animation: none !important; }
+.player-hud::after, .atb-skills-hud::after, .boss-hud::after {
+  content: ''; position: absolute; inset: -14px -26px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0));
+}
+
+/* El aviso de zona no debe tapar la barra del jefe */
+body:has(#boss-hud.visible) #toast-banner { top: max(150px, calc(env(safe-area-inset-top) + 136px)); }

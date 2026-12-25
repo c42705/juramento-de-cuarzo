@@ -10,7 +10,7 @@ const lista = todo ? anda('assets').filter((f) => !/ending_|\/fonts\//.test(f)) 
 const out = fs.createWriteStream(P + '/recursos.js'); out.write('window.RECURSOS={};\n');
 for (const f of lista) if (fs.existsSync(`${R}/${f}`)) out.write(`RECURSOS[${JSON.stringify(f)}]="${fs.readFileSync(`${R}/${f}`).toString('base64')}";\n`);
 await new Promise((r) => out.end(r));
-let h = fs.readFileSync(R + '/index.html', 'utf8');
+let h = fs.readFileSync(R + '/index.html', 'utf8').replace(/<link rel="stylesheet" href="(estilos\/\w+\.css)">/g, (_, f) => `<style>\n${fs.readFileSync(`${R}/${f}`, 'utf8').replaceAll('../assets/', 'assets/')}</style>`);
 h = h.replace(/ crossorigin(="[^"]*")?(?=[^<]*>)/g, '').replace(/<script src="https:[^>]*><\/script>/, '').replace(/ *(-webkit-)?mask-image: url\('assets\/ui\/logo_sin_fondo\.png'\);\n/g, '').replace('<head>', '<head>\n  <base href="../">').replace(/<title>.*?<\/title>/, '<title>Prueba de batalla · Juramento de Cuarzo</title>')
   .replace('<script type="module" src="dist/bundle.js"></script>', '<link rel="stylesheet" href="prueba/panel.css">\n  <script src="prueba/recursos.js"></script>\n  <script src="prueba/archivo.js"></script>\n  <script src="prueba/juego.js"></script>\n  <script src="prueba/panel.js"></script>');
 fs.writeFileSync(P + '/index.html', h);

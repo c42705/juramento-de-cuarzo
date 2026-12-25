@@ -1,0 +1,117 @@
+@font-face {
+  font-family: 'Spectral';
+  src: url('../assets/fonts/Spectral-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Spectral';
+  src: url('../assets/fonts/Spectral-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ui-font-scale: 1;
+  --bg-charcoal: #1C1C20;
+  --bg-panel: rgba(14, 16, 22, 0.88);
+  --bg-panel-solid: #12151c;
+  --bronze: #B59353;
+  --bronze-dim: rgba(181, 147, 83, 0.42);
+  --bronze-bright: rgba(218, 186, 122, 0.85);
+  --quartz-ice: #D0E8F5;
+  --accent-cyan: #72e0ee;
+  --accent-crimson: #d94a4a;
+  --accent-amber: #e8a44a;
+  --accent-gold: #d6b67c;
+  --text-main: #ede6d6;
+  --text-muted: #9f9888;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: #000000;
+  color: var(--text-main);
+  font-family: 'Spectral', Georgia, serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Strict 16:9 Horizontal Fit-to-Bounds Stage (letterbox / pillarbox, never stretch or crop).
+   transform: translateZ(0) establishes the containing block for all position:fixed HUD/UI layers. */
+#viewport-16x9 {
+  position: relative;
+  width: min(100vw, calc(100dvh * 16 / 9));
+  height: min(100dvh, calc(100vw * 9 / 16));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #0d1017;
+  transform: translateZ(0);
+  contain: layout style paint;
+  flex-shrink: 0;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* PlayStation Glyphs */
+.ps-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.ps-glyph svg {
+  display: block;
+  width: 1.25em;
+  height: 1.25em;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85));
+}
+
+.ps-shoulder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.08em 0.48em;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #2b303c 0%, #171a22 100%);
+  border: 1px solid rgba(208, 232, 245, 0.35);
+  color: #e6eff5;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.65);
+  flex-shrink: 0;
+}
+
+.ps-options {
+  font-size: 0.7em;
+  padding: 0.1em 0.42em;
+}
+
+.ui-svg {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}

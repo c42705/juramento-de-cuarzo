@@ -1,0 +1,367 @@
+/* =========================================================================
+   TITLE / START SCREEN (Landscape-First Centered Layout:
+   4-Layer Horizontal Parallax Scene with Heroic Back-View Sela looking out
+   toward Vado Ceniza & Growing Quartz Crystals, Large Centered Logo with
+   Metallic Glint, Minimalist Simple-Text Menu with Quartz Indicator)
+   ========================================================================= */
+#title-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(18px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left));
+  background: #090b10;
+  transition: opacity 0.42s ease;
+  overflow: hidden;
+}
+
+#title-screen.hidden {
+  opacity: 0;
+  visibility: hidden;
+  display: none;
+  pointer-events: none;
+}
+
+/* Multi-layer horizontal parallax stage */
+.title-parallax-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.title-parallax-layer {
+  position: absolute;
+  inset: -3% -6%;
+  width: 112%;
+  height: 106%;
+  background-position: center bottom;
+  background-size: cover;
+  background-repeat: no-repeat;
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Layer 0: Far twilight storm sky & distant peaks */
+.title-layer-sky {
+  z-index: 0;
+  background-image: url('../assets/ui/title_parallax_sky.png');
+  background-position: center 42%;
+  filter: brightness(0.92) contrast(1.04);
+}
+
+/* Layer 1: Vado Ceniza valley town & erupting glowing quartz crystals */
+.title-layer-vado {
+  z-index: 1;
+  background-image: url('../assets/ui/title_parallax_vado.png');
+  background-position: center bottom;
+  animation: titleCrystalHorizonPulse 6.5s ease-in-out infinite;
+}
+
+@keyframes titleCrystalHorizonPulse {
+  0%, 100% { filter: brightness(0.96) drop-shadow(0 0 10px rgba(170, 224, 248, 0.14)); }
+  50% { filter: brightness(1.07) drop-shadow(0 0 22px rgba(170, 224, 248, 0.32)); }
+}
+
+/* Layer 2: Midground jagged cliff ruins & valley mist */
+.title-layer-mid {
+  z-index: 2;
+  background-image: url('../assets/ui/title_parallax_mid.png');
+  background-position: center bottom;
+}
+
+/* Layer 3: Foreground Sela heroic back-view on rocky cliff looking toward Vado Ceniza */
+.title-layer-sela {
+  z-index: 3;
+  background-image: url('../assets/ui/title_parallax_sela.png');
+  background-position: 18% bottom;
+  filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.65));
+}
+
+/* Atmospheric framing vignette that keeps center logo & minimalist text razor-legible */
+.title-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background:
+    radial-gradient(ellipse 68% 64% at 52% 46%, rgba(10, 14, 22, 0.12) 0%, rgba(8, 10, 16, 0.42) 64%, rgba(6, 7, 11, 0.78) 100%),
+    linear-gradient(180deg, rgba(8, 9, 14, 0.44) 0%, transparent 24%, transparent 66%, rgba(6, 8, 13, 0.82) 100%);
+  pointer-events: none;
+}
+
+/* Subtle drifting embers & pale quartz motes */
+.title-embers {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.title-ember {
+  position: absolute;
+  bottom: -14px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe5b4 0%, #d4964c 55%, transparent 100%);
+  box-shadow: 0 0 8px rgba(240, 174, 88, 0.8);
+  opacity: 0;
+  animation: emberRise var(--dur, 9s) linear var(--del, 0s) infinite;
+}
+
+.title-ember.quartz {
+  width: 5px;
+  height: 5px;
+  background: radial-gradient(circle, #ffffff 0%, #D0E8F5 55%, transparent 100%);
+  box-shadow: 0 0 10px rgba(208, 232, 245, 0.85);
+}
+
+@keyframes emberRise {
+  0% { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0; }
+  14% { opacity: 0.85; }
+  72% { opacity: 0.55; }
+  100% { transform: translate3d(var(--drift, 28px), -96dvh, 0) scale(0.35); opacity: 0; }
+}
+
+/* Centered landscape stage: Prominent Large Logo over Minimalist Simple-Text Menu */
+.title-stage {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2dvh, 22px);
+}
+
+/* Large centered emblem/logo with periodic alpha-masked metallic glint sweep */
+.title-logo-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: clamp(220px, 60dvh, 520px);
+  aspect-ratio: 3 / 4;
+  width: auto;
+  max-width: 72vw;
+  margin-bottom: -6px;
+  animation: logoFloat 5.4s ease-in-out infinite;
+}
+
+.title-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter:
+    drop-shadow(0 16px 38px rgba(0, 0, 0, 0.92))
+    drop-shadow(0 0 28px rgba(208, 232, 245, 0.28));
+}
+
+/* Periodic metallic sheen/glint masked strictly to the logo silhouette */
+.title-logo-glint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-image: url('../assets/ui/logo_sin_fondo.png');
+  mask-image: url('../assets/ui/logo_sin_fondo.png');
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  overflow: hidden;
+}
+
+.title-logo-glint::before {
+  content: '';
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -65%;
+  width: 48%;
+  background: linear-gradient(
+    108deg,
+    transparent 0%,
+    rgba(181, 147, 83, 0.18) 28%,
+    rgba(255, 246, 224, 0.88) 47%,
+    rgba(208, 232, 245, 0.94) 53%,
+    rgba(181, 147, 83, 0.16) 70%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+  animation: logoMetallicGlint 4.8s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+}
+
+@keyframes logoMetallicGlint {
+  0%, 64% { transform: translateX(0) skewX(-16deg); opacity: 0; }
+  68% { opacity: 0.95; }
+  92% { transform: translateX(420%) skewX(-16deg); opacity: 0.9; }
+  100% { transform: translateX(460%) skewX(-16deg); opacity: 0; }
+}
+
+@keyframes logoFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+/* Centered minimalist simple-text menu */
+.title-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, 0.8dvh, 8px);
+  padding: 8px 48px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(7, 10, 16, 0.56) 0%,
+    rgba(7, 10, 16, 0.26) 56%,
+    transparent 80%
+  );
+}
+
+.title-btn {
+  position: relative;
+  width: auto;
+  min-width: 210px;
+  min-height: 44px;
+  padding: 6px 32px;
+  font-family: 'Spectral', Georgia, serif;
+  font-size: calc(clamp(16px, 2.6dvh, 23px) * var(--ui-font-scale));
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  pointer-events: auto;
+  color: rgba(232, 225, 212, 0.78);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  text-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.96),
+    0 0 3px rgba(0, 0, 0, 0.92);
+  transition:
+    color 0.18s ease,
+    text-shadow 0.2s ease,
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    letter-spacing 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  outline: none;
+}
+
+.title-btn:hover,
+.title-btn.focused,
+.title-btn:focus-visible {
+  color: #ffffff;
+  letter-spacing: 0.21em;
+  text-shadow:
+    0 0 18px rgba(208, 232, 245, 0.9),
+    0 0 6px rgba(255, 255, 255, 0.7),
+    0 2px 12px rgba(0, 0, 0, 0.98);
+  transform: scale(1.04);
+  outline: none;
+}
+
+/* Subtle glowing faceted quartz diamond indicators flanking the focused item */
+.title-btn::before,
+.title-btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  background: linear-gradient(135deg, #ffffff 0%, #D0E8F5 55%, #72c8e8 100%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 10px #D0E8F5, 0 0 18px rgba(208, 232, 245, 0.75);
+  transform: translateY(-50%) rotate(45deg) scale(0);
+  opacity: 0;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+  pointer-events: none;
+}
+
+.title-btn::before {
+  left: 6px;
+}
+
+.title-btn::after {
+  right: 6px;
+}
+
+.title-btn.focused::before,
+.title-btn.focused::after {
+  transform: translateY(-50%) rotate(45deg) scale(1);
+  opacity: 1;
+  animation: titleCrystalPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes titleCrystalPulse {
+  0%, 100% { box-shadow: 0 0 9px #D0E8F5, 0 0 16px rgba(208, 232, 245, 0.65); }
+  50% { box-shadow: 0 0 15px #ffffff, 0 0 26px rgba(208, 232, 245, 0.95); }
+}
+
+.title-footer-prompts {
+  position: fixed;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  right: max(24px, env(safe-area-inset-right));
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: calc(13px * var(--ui-font-scale));
+  color: var(--quartz-ice);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.94);
+  pointer-events: none;
+}
+
+.prompt-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* Compact landscape phones (e.g. 844x390) */
+@media (max-height: 460px) {
+  #title-screen {
+    padding: 10px 24px 12px;
+  }
+  .title-layer-sela {
+    background-size: contain;
+    background-position: 6% bottom;
+  }
+  .title-stage {
+    gap: 4px;
+  }
+  .title-logo-wrap {
+    height: 54dvh;
+    min-height: 185px;
+    margin-bottom: -4px;
+  }
+  .title-menu {
+    gap: 0px;
+    padding: 4px 36px;
+  }
+  .title-btn {
+    min-height: 44px;
+    padding: 4px 26px;
+    font-size: calc(15px * var(--ui-font-scale));
+    letter-spacing: 0.15em;
+  }
+  .title-footer-prompts {
+    display: none;
+  }
+}
