@@ -16,6 +16,7 @@ import { GameHUD } from './ui/hud';
 import type { Pulso } from './data/combos';
 import { LegendVfx } from './systems/legendVfx';
 import { ComboGuia } from './ui/comboGuia';
+import { BotonArte } from './ui/botonArte';
 import { inputProfile } from './systems/inputProfile';
 import type { BuiltZone, SharedTextures } from './world/zones';
 import { Scenery } from './world/scenery';
@@ -112,6 +113,7 @@ export class JuramentoGame {
   readonly impactVfx = new ImpactVfx(GROUNDED_BILLBOARD_Q);
   readonly magia = new LegendVfx(GROUNDED_BILLBOARD_Q);
   readonly guia = new ComboGuia();
+  readonly botonArte = new BotonArte(() => { if (this.screen === 'playing') this.arteLegendario(); });
   /** cadena de golpes en curso ('ddf'), segundos que queda abierto el contragolpe, acercamiento de camara y golpes diferidos */
   cadena = '';
   pulso: Pulso = 'd';
@@ -576,7 +578,9 @@ export class JuramentoGame {
   }
 
   updateTouchControls(): void {
-    if (this.screen === 'playing' && !this.hud?.isAcquisitionPopupOpen()) {
+    const enJuego = this.screen === 'playing' && !this.hud?.isAcquisitionPopupOpen();
+    this.botonArte.ver(enJuego);
+    if (enJuego) {
       setTouchControls({
         dpad: 'wasd',
         a: { label: 'Atacar', key: 'KeyJ' },

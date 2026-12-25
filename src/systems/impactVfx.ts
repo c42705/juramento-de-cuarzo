@@ -20,6 +20,7 @@ const FRAG = `
     float r = length(p), a = atan(p.y, p.x), fade = 1.0 - uT, core = 0.0, body = 0.0;
     if (uKind < 0.5) { // medialuna: barre de uA0 a uA1
       float head = clamp(uT * 2.6, 0.0, 1.0), tail = clamp((uT - 0.16) * 1.35, 0.0, 1.0);
+      float medio = (uA0 + uA1) * 0.5; a = medio + mod(a - medio + 3.14159, 6.28318) - 3.14159; // admite arcos por debajo
       float u = (a - uA0) / (uA1 - uA0);
       if (u < tail || u > head || head - tail < 0.01) discard;
       float v = (u - tail) / (head - tail), w = pow(sin(3.14159 * min(1.0, v * 0.86)), 1.1), d = (0.96 - r);
@@ -164,8 +165,10 @@ export class ImpactVfx {
     f.mesh.material.uniforms.uA1.value = a1;
   }
 
-  lance(x: number, y: number, z: number, side: number, length: number, color: number): void {
-    this.spawn(1, x + (side * length) / 2, y, z, length * side, 0.8, 0.26, color, 0.12);
+  /** Desde (x, z) hacia donde apunta (dx, dz), unitario; el fondo encoge al verse desde arriba */
+  lance(x: number, y: number, z: number, dx: number, dz: number, length: number, color: number): void {
+    const f = this.spawn(1, x + (dx * length) / 2, y, z + (dz * length) / 2, length * Math.hypot(dx, dz * 0.75), 0.8, 0.26, color, 0.12);
+    f.mesh.rotateZ(Math.atan2(-dz * 0.75, dx));
   }
 
   burst(x: number, y: number, z: number, size: number, color: number): void {

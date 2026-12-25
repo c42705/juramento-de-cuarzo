@@ -134,6 +134,7 @@ export function encarar(this: JuramentoGame, max: number): LiveEnemy | null {
     this.playerFacing.set(dx / d, dz / d);
     if (Math.abs(dx) > 0.15) this.rig.side = dx > 0 ? 1 : -1;
   } else if (Math.abs(this.playerFacing.x) > 0.12) this.rig.side = this.playerFacing.x > 0 ? 1 : -1;
+  this.rig.apunta(this.playerFacing.x, this.playerFacing.y);
   return mejor;
 }
 
@@ -144,6 +145,10 @@ export function golpeVfx(this: JuramentoGame, fx: Efecto, g: Golpe): void {
   const wid = this.progress.equippedWeapon, el = elementoDe(wid), c = (WEAPON_VFX_PROFILES[wid] ?? WEAPON_VFX_PROFILES['weapon.cracked_sword']).outerHex;
   const suelta = (n: number, dx: number, dy: number, f: number, lejos = 1.3) => this.magia.soltar(el, x + s * lejos, y, z + 0.1, n, dx * s, dy, f, 0.55);
   v.elem = NUM_ELEM[el]; // solo lo que dibuja Sela lleva la materia de su arma
+  if (this.rig.vista && fx !== 'giro') {
+    this.golpeFrontal(fx, g, el, c);
+    return;
+  }
   switch (fx) {
     case 'tajoBaja': v.crescent(x, y, z, s, 1.6, 2.75, -0.62, c); suelta(9, 1.8, -0.4, 1.3); break;
     case 'tajoSube': v.crescent(x, y, z, s, 1.65, -1.25, 1.75, c); suelta(9, 1.2, 1.8, 1.3); break;
@@ -151,8 +156,8 @@ export function golpeVfx(this: JuramentoGame, fx: Efecto, g: Golpe): void {
     case 'cruz2': v.crescent(x, y, z, s, 1.95, -1.5, 1.9, c); v.burst(x + s * 1.3, y, z + 0.2, 1.8, c); suelta(14, 1.4, 1.2, 1.9); break;
     case 'reves': v.crescent(x, y, z, s, 2.15, 2.9, -0.7, c, 0.62); suelta(16, 2.4, 0.5, 1.7); v.dust(x, z, s, 2); break;
     case 'alza': v.crescent(x, y + 0.35, z, s, 2.0, -1.5, 2.2, c); v.ring(x + s * 0.6, z, 2.4, c); suelta(16, 0.6, 3.4, 1.5, 1.1); break;
-    case 'estocada': v.lance(x + s * 0.1, y - 0.03, z, s, 2.9, c); suelta(14, 3.6, 0.1, 1.2, 1.7); break;
-    case 'aguijon': v.lance(x + s * 0.1, y + (Math.random() - 0.5) * 0.7, z, s, 2.3 + Math.random() * 0.4, c); suelta(5, 3, 0, 1, 1.6); break;
+    case 'estocada': v.lance(x + s * 0.1, y - 0.03, z, ...this.rumbo(), 2.9, c); suelta(14, 3.6, 0.1, 1.2, 1.7); break;
+    case 'aguijon': v.lance(x + s * 0.1, y + (Math.random() - 0.5) * 0.7, z, ...this.rumbo(), 2.3 + Math.random() * 0.4, c); suelta(5, 3, 0, 1, 1.6); break;
     case 'giro':
       v.crescent(x - s * 0.25, y - 0.1, z, s, 2.35, 3.1, -3.1, c, 0.46);
       v.dust(x, z, s, 2);
@@ -187,6 +192,56 @@ export function golpeVfx(this: JuramentoGame, fx: Efecto, g: Golpe): void {
   v.dust(this.playerGroup.position.x - s * 0.3, z, -s, 1);
 }
 
+/** Direccion del golpe como par [x, z] */
+export function rumbo(this: JuramentoGame): [number, number] {
+  return [this.playerFacing.x, this.playerFacing.y];
+}
+
+/** Los mismos golpes hacia la camara (S) o hacia el fondo (N): el barrido cruza por delante de Sela en vez de ir a un lado */
+export function golpeFrontal(this: JuramentoGame, fx: Efecto, g: Golpe, el: ReturnType<typeof elementoDe>, c: number): void {
+  const v = this.impactVfx, p = this.playerGroup.position, S = this.rig.vista === 'S', s = S ? 1 : -1, alto = this.rig.altura, f = this.playerFacing;
+  const x = p.x + f.x * 0.7, z = p.z + (S ? 0.75 : -0.45), y = (S ? 0.72 : 1.3) + alto, lejos = p.z + f.y * 1.35;
+  // de la mano derecha a la izquierda: de frente recorre la pantalla de izquierda a derecha por abajo; de espaldas, de derecha a izquierda por arriba
+  const [ini, fin] = S ? [3.3, 6.1] : [-0.2, 3.3];
+  const arco = (r: number, reves: boolean, chafa = 0.8, dy = 0) => v.crescent(x, y + dy, z, 1, r, reves ? fin : ini, reves ? ini : fin, c, chafa);
+  const suelta = (n: number, dy: number, fuerza: number, ancho = 0.8) => { for (let k = 0; k < 3; k++) this.magia.soltar(el, x + (k - 1) * ancho, S ? 0.55 : 1.1, p.z + s * (k === 1 ? 1.5 : 1.1), Math.ceil(n / 3), (k - 1) * 0.9, dy, fuerza, 0.4); };
+  switch (fx) {
+    case 'tajoBaja': case 'cruz1': arco(1.7, false); suelta(9, 0.5, 1.3); break;
+    case 'tajoSube': arco(1.7, true); suelta(9, 1.8, 1.3); break;
+    case 'cruz2': arco(1.95, true); v.burst(x, 0.8, lejos, 1.8, c); suelta(14, 1.4, 1.8); break;
+    case 'reves': arco(2.15, true, 0.62); suelta(16, 0.6, 1.7, 1.1); v.dust(x, lejos, 0, 2); break;
+    case 'alza': arco(2, true, 1, 0.3); v.ring(x, lejos, 2.4, c); suelta(16, 3.4, 1.5); break;
+    case 'estocada': v.lance(p.x + f.x * 0.4, 0.8, p.z + f.y * 0.4, f.x, f.y, 2.6, c); suelta(14, 0.4, 1.4, 0.25); break;
+    case 'aguijon': v.lance(p.x + f.x * 0.4 + (Math.random() - 0.5) * 0.7, 0.8, p.z + f.y * 0.4, f.x, f.y, 2.1 + Math.random() * 0.4, c); suelta(5, 0.2, 1, 0.3); break;
+    case 'mazazo':
+    case 'onda': {
+      const k = fx === 'onda' ? 1.35 : 1;
+      arco(1.9 * k, false, 1, alto * -0.4);
+      v.burst(x, 0.25, lejos, 1.8 * k, c);
+      v.ring(x, lejos, 4.2 * k, c);
+      v.shatter(x, 0.2, lejos, 1, 0, 10, c);
+      for (const d of [-1, 1]) v.dust(x, lejos, d, 2);
+      this.magia.soltar(el, x, 0.3, lejos, fx === 'onda' ? 30 : 16, 0, 2.2, 2, 0.6);
+      this.magia.marca(x, lejos, 2.6 * k, el);
+      this.shakeTimer = Math.max(this.shakeTimer, fx === 'onda' ? 0.3 : 0.16);
+      break;
+    }
+    case 'clavar': {
+      const zc = p.z + f.y * 0.8;
+      v.burst(x, 0.4, zc + 0.2, 2.2, c);
+      v.ring(x, zc, 5.6, c);
+      v.shatter(x, 0.2, zc, 1, 0, 16, c);
+      for (const d of [-1, 1]) v.dust(x, zc, d, 3);
+      this.magia.runas(x, zc, 4.4, el);
+      this.shakeTimer = Math.max(this.shakeTimer, 0.36);
+      break;
+    }
+  }
+  v.elem = 0;
+  if (g.remate && fx !== 'clavar' && fx !== 'onda') this.shakeTimer = Math.max(this.shakeTimer, 0.18);
+  v.dust(p.x, p.z - s * 0.2, Math.random() < 0.5 ? 1 : -1, 1);
+}
+
 export function ejecutar(this: JuramentoGame, g: Golpe, p: Pulso, avisa = true): void {
   const stats = this.getStats(), wid = this.progress.equippedWeapon, leg = LEGENDARIAS[wid];
   const prof = WEAPON_VFX_PROFILES[wid] ?? WEAPON_VFX_PROFILES['weapon.cracked_sword'];
@@ -219,7 +274,7 @@ export function ejecutar(this: JuramentoGame, g: Golpe, p: Pulso, avisa = true):
       this.audio.playSwordSfx('bloom', { volume: 0.7, rate: 0.92 });
     }
     // ola del Filo del Alba con el tajo pesado suelto
-    if (wid === 'weapon.sun_edge' && g === COMBOS.f) this.spawnProjectileVfx(pos.x, pos.z, f.x * 11, f.y * 11, 0.75, 1.7, Math.round(stats.atk * 0.9 + stats.mag), 'fire', undefined, 0xff6820);
+    if (wid === 'weapon.sun_edge' && g === COMBOS.f) this.spawnProjectileVfx(pos.x, pos.z, f.x * 11, f.y * 11, 0.75, 1.7, Math.round(stats.atk * 0.9 + stats.mag), 'fire', undefined, 0xff6820, false, false, false, 'ola');
   });
 }
 
@@ -319,7 +374,7 @@ export function arteLegendario(this: JuramentoGame): void {
         zona(x, z, 1.8, i === 5 ? 2 : 0.7, i === 5 ? 'marked' : undefined);
       } });
     } else {
-      this.spawnProjectileVfx(x0, z0, f.x * 12, f.y * 12, 0.8, 1.6, Math.round(st.atk * 1.7 + st.mag), WEAPONS[wid].element, undefined, prof.outerHex);
+      this.spawnProjectileVfx(x0, z0, f.x * 12, f.y * 12, 0.8, 1.6, Math.round(st.atk * 1.7 + st.mag), WEAPONS[wid].element, undefined, prof.outerHex, false, false, false, 'ola');
       for (let i = 0; i < 7; i++) this.magia.pico(x0 + f.x * (1 + i * 0.9), z0 + f.y * (1 + i * 0.9), 0.8 + Math.random() * 0.7, f.x, el === 'acero' ? 'cuarzo' : el, i * 0.06, 0.7);
     }
   });
@@ -379,6 +434,7 @@ export function updateArma(this: JuramentoGame, dt: number, rawDt: number): void
   this.magia.filo(el, dt, (u) => this.rig.weaponPoint(u), p.x, p.z, Boolean(act && act !== 'dash' && act !== 'hurt' && act !== 'encaja'));
   this.magia.update(dt);
   this.guia.update(rawDt);
+  this.botonArte.carga(this.progress.atb >= (leg ? 2 : 1));
   const jefe = this.getActiveBoss();
   this.guia.medidor(leg ? { fuego: 'ASCUA', escarcha: 'ESCARCHA', noche: 'DEUDA', cuarzo: '', acero: '' }[leg.elemento] : '', leg && jefe ? (hasStatus(jefe.statuses, leg.estado) || (leg.estado === 'chill' && hasStatus(jefe.statuses, 'frozen')) ? 100 : jefe.cargaArma ?? 0) : -1);
 }

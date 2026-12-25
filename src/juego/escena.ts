@@ -12,7 +12,7 @@ import { MAP_ROOMS } from '../world/mapData';
 import { createProceduralPropTextures } from '../world/proceduralTextures';
 import { buildZone, type BuiltZone } from '../world/zones';
 import { Scenery, disposeZoneGroup, addRimLight } from '../world/scenery';
-import { SPRITE_BOTTOM_PAD, GROUNDED_BILLBOARD_Q, createGroundedSpriteGeometry, createContactShadow, createOcclusionSilhouetteMaterial } from './comun';
+import { SPRITE_BOTTOM_PAD, GROUNDED_BILLBOARD_Q, createGroundedSpriteGeometry, createContactShadow, createOcclusionSilhouetteMaterial, acercaProfundidad } from './comun';
 import { sesionMaz } from './mazmorra';
 import type { JuramentoGame } from '../main';
 
@@ -202,6 +202,7 @@ export function buildPlayerRig(this: JuramentoGame): void {
     emissiveIntensity: 0,
   });
   addRimLight(mat, 1.2 / RIG_W);
+  acercaProfundidad(mat);
   const planeGeo = createGroundedSpriteGeometry(RIG_W * RIG_M_POR_PX, RIG_H * RIG_M_POR_PX, RIG_PAD);
   const plane = new THREE.Mesh(planeGeo, mat);
   plane.position.y = 0.04;
@@ -223,7 +224,7 @@ export function buildPlayerRig(this: JuramentoGame): void {
   this.playerGroup.add(this.playerStatusParticles.group);
 
   // Occlusion silhouette mesh: pivoted at feet, offset slightly toward camera (+z) so it never self-occludes
-  this.selaSilMat = createOcclusionSilhouetteMaterial(this.selaTex, 0x72e8ff, 0.68);
+  this.selaSilMat = createOcclusionSilhouetteMaterial(this.selaTex, 0x72e8ff, 0.68, 1, 1, true);
   this.selaSilhouetteMesh = new THREE.Mesh(planeGeo, this.selaSilMat);
   this.selaSilhouetteMesh.position.set(0, 0.04, 0.05);
   this.selaSilhouetteMesh.renderOrder = 25;

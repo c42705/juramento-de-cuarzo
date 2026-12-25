@@ -54,8 +54,8 @@ A['arte']=[mix(K[6],b0,.6),b0,D(b0,w=.6),D(b0,w=.75,hd=-4),b1,D(b1,w=.9),D(b1,w=
 ARM=dict(mellada=('cracked_sword',-45,57,.14,.84),vado=('vado_blade',-45,60,.12,.95),daga=('quartz_dagger',-45,45,.15,.72),alba=('sun_edge',45,62,.13,.72),escarcha=('frost_fang',-45,60,.12,.86),nocturno=('night_verdict',-45,64,.13,1.))
 def carga(n):
     f,a,l,gr,th=ARM[n]; i=Image.open(IC+f+'.png').convert('RGBA').rotate(a,expand=True,resample=Image.BICUBIC); i=i.crop(i.getbbox()); q=np.asarray(i).astype(float); return q,l/(q.shape[1]*(1-gr)),q.shape[1]*gr,th
-def arma(q,sc,gx,th,h,ang):
-    C=np.zeros((H,W,4),np.uint8); k=4; yy,xx=np.mgrid[0:H*k,0:W*k]; dx,dy=((xx+.5)/k-h[0])/sc,((yy+.5)/k-h[1])/sc; a=np.radians(-ang); c,s=np.cos(a),np.sin(a); u=c*dx+s*dy+gx; w=(-s*dx+c*dy)/th+cy(q); i,j=np.floor(w).astype(int),np.floor(u).astype(int); ok=(i>=0)&(j>=0)&(i<q.shape[0])&(j<q.shape[1]); z=np.zeros((H*k,W*k,4)); z[ok]=q[i[ok],j[ok]]; m=z[...,3:]/255; f=lambda e:e.reshape(H,k,W,k,-1).mean((1,3)); cov=f(m)[...,0]; col=f(z[...,:3]*m)/np.maximum(cov,1e-6)[...,None]; g=cov>=.42; C[g]=np.dstack([np.clip((col-70)*1.2+88,0,255),np.full((H,W),255)]).astype(np.uint8)[g]
+def arma(q,sc,gx,th,h,ang,f=1.): # f: largo aparente, por perspectiva
+    C=np.zeros((H,W,4),np.uint8); k=4; yy,xx=np.mgrid[0:H*k,0:W*k]; dx,dy=((xx+.5)/k-h[0])/sc,((yy+.5)/k-h[1])/sc; a=np.radians(-ang); c,s=np.cos(a),np.sin(a); u=(c*dx+s*dy)/f+gx; w=(-s*dx+c*dy)/th+cy(q); i,j=np.floor(w).astype(int),np.floor(u).astype(int); ok=(i>=0)&(j>=0)&(i<q.shape[0])&(j<q.shape[1]); z=np.zeros((H*k,W*k,4)); z[ok]=q[i[ok],j[ok]]; m=z[...,3:]/255; f=lambda e:e.reshape(H,k,W,k,-1).mean((1,3)); cov=f(m)[...,0]; col=f(z[...,:3]*m)/np.maximum(cov,1e-6)[...,None]; g=cov>=.42; C[g]=np.dstack([np.clip((col-70)*1.2+88,0,255),np.full((H,W),255)]).astype(np.uint8)[g]
     a=C[...,3]>0
     for y,x in((0,1),(0,-1),(1,0),(-1,0)): s=np.roll(np.roll(a,y,0),x,1)&~(C[...,3]>0); C[s]=[*INK,255]
     return C
@@ -65,7 +65,7 @@ from armaduras import ARMADURAS,vestir
 FR=[(n,i,p) for n,l in A.items() for i,p in enumerate(l)]; Q={n:carga(n) for n in ARM}
 def cuerpo(x): k,j=x; vestir(k); n,i,p=FR[j]; b,_,d=frame(p,i*.785,1); return b,d
 def mano(j): vestir('abrigo'); n,i,p=FR[j]; _,(h,a),_=frame(p,i*.785,1); return h,a
-def filo(x): k,h,a=x; return arma(*Q[k],h,a)
+def filo(x): k,h,a,*f=x; return arma(*Q[k],h,a,*f)
 def hoja(L,n):
     c=8; Z=np.zeros((-(-len(L)//c)*H,c*W,4),np.uint8)
     for i,f in enumerate(L): Z[i//c*H:i//c*H+H,i%c*W:i%c*W+W]=f

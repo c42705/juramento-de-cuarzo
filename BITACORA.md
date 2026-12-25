@@ -28,10 +28,10 @@ Al terminar una tarea: marcarla, anotar cómo se comprobó y añadir una línea 
 - [x] Entre fases el custodio recupera fuerzas: energía que acude, latidos de runas y barra que se llena; también antes de la fase III
 - [x] Fase III más dura: vida completa, legendarias al 60 % y 6 s sin poder tumbarlo tras un tambaleo. De 6 s a unos 37 golpeando sin parar (`demo.mjs dura jefe:arma`)
 - [x] `prueba/index.html` abre con doble clic; se rehace con `node tools/prueba.mjs`. Pruebas: `tools/pruebas/demo.mjs` (exhibe, combos, arbol, derrota, perfil). La prueba 2D antigua está en `prueba/anterior/`
-- [ ] Arte del arma en mando y pantalla táctil (hoy solo tecla L)
+- [x] Arte del arma en mando (R2, reasignable) y pantalla táctil (botón «Arte»), además de la tecla L
 - [ ] Equilibrio de daño de combos y estados, jugando a mano
-- [ ] Vista de tres cuartos dibujada para la diagonal (hoy se usa perfil o espalda inclinados)
-- [ ] Ataques mirando de frente y de espaldas (hoy el ataque es siempre de perfil)
+- [x] Vista de tres cuartos en diagonal: hacia la cámara y hacia el fondo
+- [x] Ataques de frente y de espaldas
 - [ ] Retirar las hojas antiguas `sela_*.png`
 
 ## 2. Cinemáticas (miniproyecto aparte: `../juramento-cinematicas`)
@@ -98,7 +98,7 @@ Sistema en `src/world/scenery.ts`; recursos en `assets/world/`, generados con `t
 El usuario pidió estas cuatro cosas mientras revisa los guiones de los finales. Van en este orden:
 1. [x] Partida completa y enemigos: recorrer el juego de principio a fin y corregir lo que falle; después, borrador de Sabueso, Errante y Acólito con huesos, avisos y ataques nuevos (enseñarlo antes de integrarlo).
 2. [x] Interiores de mazmorras: paredes, columnas y objetos propios para Cripta, Capilla, Claustro y Alto Sello; bordillos, escalones y losas sin repetición.
-3. [ ] Pulir a Sela en combate: ataques de frente y de espaldas, vista de tres cuartos en diagonal, arte del arma en mando y pantalla táctil.
+3. [x] Pulir a Sela en combate: ataques de frente y de espaldas, vista de tres cuartos en diagonal, arte del arma en mando y pantalla táctil.
 4. [ ] Biomas nuevos: borrador visual de bosque petrificado, marisma de sal, minas de cuarzo y cumbres heladas, para que elija antes de construir.
 
 Aparte: cabeza de Sela en 3D (desde el 26-12-2026 a las 14:00) y, cuando cierre los guiones, finales más largos con voces de ElevenLabs.
@@ -156,3 +156,13 @@ Del usuario: guiones, claves de ElevenLabs, jugar para opinar de dificultad y da
 - **Fallo antiguo corregido:** si la quemadura acababa una fase de un custodio que tenía otro estado encima, el juego se rompía (`updateEnemies`). Prueba: `juego.mjs quema`.
 - Comprobado: planos terminables, el robot completa las 3 mazmorras, las 3 partidas completas sin fallos, los 4 estilos, y la misma fluidez que antes (sin límite: 54-60 / 72-81 / 96-106 / 106-117 fps; antes 42-56 / 77-80 / 100-105 / 109-114).
 - Las pruebas piden `NODE_OPTIONS=--experimental-websocket` con Node 20.
+
+## Sela en combate: frente, espaldas y tres cuartos (25-dic-2026)
+- `tools/sela/golpes.py` saca los cuadros de frente (S) y de espaldas (N) de cada golpe a partir de las poses de perfil, con el mismo número de cuadros: el juego solo cambia de dónde los toma. También las diagonales `D` (hacia la cámara) y `U` (hacia el fondo). Hoja de revisión: `python3 golpes.py salida.png atk1S,runU [arma] [ropa]`.
+- `python3 tools/sela/juego.py` rehace todas las hojas (513 cuadros × 6 armaduras y 6 armas; unos 10 minutos). `assets/sela` pasó de 6 a 15 MB; el juego solo carga la armadura y el arma puestas.
+- `selaRig.ts`: `apunta()` decide la vista del golpe según hacia dónde está el rival; el molinete sigue mezclando vistas. `hundido` acerca la profundidad de Sela a la cámara para que el suelo no tape la hoja cuando apunta hacia fuera.
+- Efectos (`golpeFrontal` en `combateSela.ts`): el arco cruza por delante o por detrás del rival y la estocada apunta a donde está, también en diagonal.
+- Proyectiles con forma (`src/systems/proyectiles.ts`): ola, llama, carámbano, rayo, luna de noche y esquirla. Antes eran rombos que se veían cuadrados.
+- Pruebas: `juego.mjs golpes [cadenas]` (`ROSA=S,N,SE…`, `ARMA=`), `rosa` (clip en las ocho direcciones; `SOLO=1` solo mide), `mando` (R2 y botón táctil), `proyectiles`, `GOLPES=1 … negros`.
+- Comprobado: las 3 partidas completas sin fallos; misma fluidez que antes (sin límite: antes 98-101 fps, ahora 94-96).
+- Por vigilar: una foto de prueba salió negra una vez; no se repitió en 2.160 cuadros de combate.

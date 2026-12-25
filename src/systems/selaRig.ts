@@ -71,9 +71,14 @@ export class SelaRig {
   private readonly sheets = new Map<string, HTMLImageElement>();
   private armor = 'worn_coat';
   private weapon = 'cracked_sword';
-  private view: '' | 'S' | 'N' = 'S';
-  /** en diagonal hacia arriba se ve la espalda, con la espada atras */
-  private diagonal = false;
+  /** '' perfil, S de frente, N de espalda; en diagonal, tres cuartos: D hacia la camara y U hacia el fondo */
+  private view: '' | 'S' | 'N' | 'D' | 'U' = 'S';
+  /** hacia donde apunta el proximo golpe */
+  private mira: '' | 'S' | 'N' = '';
+  /** vista del golpe en curso */
+  private vistaGolpe: '' | 'S' | 'N' = '';
+  /** el cuadro actual es de los dibujados de frente o de espalda: no se refleja */
+  private frontal = false;
   private action: SelaAction | null = null;
   private step = 0;
   private stepTime = 0;
@@ -133,13 +138,26 @@ export class SelaRig {
   /** Orienta el sprite segun el movimiento: perfil para laterales y diagonales, frente/espalda en vertical. */
   face(dx: number, dz: number): void {
     if (Math.abs(dx) > 0.12) this.side = dx > 0 ? 1 : -1;
-    const ax = Math.abs(dx), az = Math.abs(dz), h = this.view === '' ? 0.34 : 0.46; // histeresis: no parpadea entre vistas
-    this.diagonal = dz < 0 && ax > 0.12 && ax < az * 2.2;
-    this.view = this.diagonal ? 'N' : ax > az * h ? '' : dz > 0 ? 'S' : 'N';
+    const ax = Math.abs(dx), az = Math.abs(dz), recto = this.view === 'S' || this.view === 'N';
+    const h = recto ? 0.46 : 0.34, k = this.view === '' ? 2 : 2.5; // histeresis: no parpadea entre vistas
+    this.view = ax < az * h ? (dz > 0 ? 'S' : 'N') : ax < az * k ? (dz > 0 ? 'D' : 'U') : '';
+    this.apunta(dx, dz);
+  }
+
+  /** Direccion del golpe: de espaldas basta con que el rival quede algo mas al fondo; de frente ha de estar bastante delante */
+  apunta(dx: number, dz: number): void {
+    const ax = Math.abs(dx);
+    this.mira = dz > ax * 1.15 ? 'S' : -dz > ax * 0.8 ? 'N' : '';
+  }
+  /** Vista con la que se dibuja el golpe en curso */
+  get vista(): '' | 'S' | 'N' {
+    return this.action ? this.vistaGolpe : '';
   }
 
   play(name: SelaAction, onHit?: (k: number) => void): void {
     this.action = name;
+    this.vistaGolpe = this.mira;
+    this.view = this.mira || (this.view === 'D' ? 'D' : '');
     this.step = 0;
     this.stepTime = 0;
     this.onHit = onHit ?? null;
@@ -172,7 +190,9 @@ export class SelaRig {
     if (!this.action) return;
     const a = ACTIONS[this.action];
     this.extra = a.steps[this.step][2] ?? {};
-    this.frame = SELA_ANIMS[this.extra.de ?? a.de ?? this.action][0] + a.steps[this.step][0];
+    const n = this.extra.de ?? a.de ?? this.action, v = SELA_ANIMS[n + this.vistaGolpe];
+    this.frontal = this.vistaGolpe !== '' && Boolean(v);
+    this.frame = (v ?? SELA_ANIMS[n])[0] + a.steps[this.step][0];
   }
 
   /** meters: distancia recorrida este cuadro; walking: paso en vez de carrera. Devuelve true si apoya un pie. */
@@ -208,12 +228,12 @@ export class SelaRig {
         this.frame = start + Math.floor(this.phase * n);
         this.idleTime = 0;
       } else if (this.guardia) {
-        this.view = '';
+        this.view = this.mira;
         this.idleTime += dt;
         this.phase = 0;
-        this.frame = SELA_ANIMS.atk2[0] + (Math.floor(this.idleTime * 2.2) % 2 ? 5 : 4);
+        this.frame = SELA_ANIMS['atk2' + this.mira][0] + (Math.floor(this.idleTime * 2.2) % 2 ? 5 : 4);
       } else {
-        const [start, n] = SELA_ANIMS['idle' + this.view];
+        const [start, n] = SELA_ANIMS['idle' + (this.view === 'D' ? '' : this.view)]; // la guardia de perfil ya esta dibujada en tres cuartos
         this.idleTime += dt;
         this.phase = 0;
         this.frame = start + (Math.floor(this.idleTime * 7) % n);
@@ -234,8 +254,14 @@ export class SelaRig {
   }
 
   private flip(): 1 | -1 {
-    if (this.extra.esp) return this.side === 1 ? -1 : 1;
-    return this.action || this.view === '' ? this.side : this.diagonal ? (this.side === 1 ? -1 : 1) : 1;
+    if (this.extra.esp && !this.frontal) return this.side === 1 ? -1 : 1;
+    if (this.action) return this.frontal ? 1 : this.side;
+    return this.view === 'S' || this.view === 'N' ? 1 : this.side;
+  }
+  /** Metros que la hoja baja por debajo de los pies cuando apunta a la camara: lo que hay que acercar el dibujo para que el suelo no la tape */
+  get hundido(): number {
+    const i = this.frame * 4, y = SELA_PUNTOS[i + 1] + SELA_PUNTOS[i + 3] * (SELA_LARGO[this.weapon] ?? 56);
+    return Math.max(0, Math.min(0.85, (y + 5) * RIG_M_POR_PX));
   }
 
   private redraw(): void {

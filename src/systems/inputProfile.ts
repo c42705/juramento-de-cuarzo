@@ -20,6 +20,7 @@ export type RemappableActionId =
   | 'dodge'
   | 'interact'
   | 'charged_attack'
+  | 'weapon_art'
   | 'block_parry'
   | 'skills_modifier'
   | 'items_modifier'
@@ -56,6 +57,13 @@ export const ACTION_META: Record<RemappableActionId, ActionMeta> = {
     shortLabel: 'Cargado',
     keyHint: 'K',
     description: 'Golpe pesado elemental capaz de quebrar la postura enemiga.',
+  },
+  weapon_art: {
+    id: 'weapon_art',
+    label: 'Arte del Arma',
+    shortLabel: 'Arte',
+    keyHint: 'L',
+    description: 'Habilidad propia del arma equipada. Gasta 2 tramos de ATB con las legendarias y 1 con las demás.',
   },
   dodge: {
     id: 'dodge',
@@ -112,6 +120,7 @@ export const ACTION_META: Record<RemappableActionId, ActionMeta> = {
 export const REMAPPABLE_ACTIONS: RemappableActionId[] = [
   'attack',
   'charged_attack',
+  'weapon_art',
   'dodge',
   'interact',
   'block_parry',
@@ -159,6 +168,7 @@ export const DEFAULT_INPUT_BINDINGS: Record<RemappableActionId, PsButtonId> = {
   dodge: 'ps_circle',
   interact: 'ps_square',
   charged_attack: 'ps_triangle',
+  weapon_art: 'ps_r2',
   block_parry: 'ps_l2',
   skills_modifier: 'ps_l1',
   items_modifier: 'ps_r1',

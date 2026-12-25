@@ -50,7 +50,7 @@ def cape(C,top,w,ph,wd=22,ln=50):
             if 0<=X<W and 0<=Y<H: C[Y,X]=c
 def ik(a,b,l1,l2,s):
     a,b=np.array(a,float),np.array(b,float); d=b-a; L=np.hypot(*d); u=d/max(L,1e-6); L=np.clip(L,abs(l1-l2)+.5,l1+l2-.3); b=a+u*L; c=(l1*l1+L*L-l2*l2)/(2*L); return a+u*c+s*np.array([-u[1],u[0]])*np.sqrt(max(l1*l1-c*c,0)),b
-W,H,OX,OY=250,176,68,60
+W,H,OX,OY=250,216,68,60 # los pies en y=168; debajo hay sitio para la hoja cuando apunta a la camara
 R=lambda x,y:np.array([x+OX,y+OY],float)
 def rot(p,o,a): c,s=np.cos(np.radians(a)),np.sin(np.radians(a)); d=np.array(p)-o; return o+np.array([c*d[0]-s*d[1],s*d[0]+c*d[1]])
 VEST=dict(capa=True)

@@ -438,6 +438,7 @@ export function pollGamepad(this: JuramentoGame, dt: number): { gx: number; gz: 
     const dodgeIdx = inputProfile.getGamepadIndexForAction('dodge');
     const interactIdx = inputProfile.getGamepadIndexForAction('interact');
     const chargedIdx = inputProfile.getGamepadIndexForAction('charged_attack');
+    const artIdx = inputProfile.getGamepadIndexForAction('weapon_art');
     const blockIdx = inputProfile.getGamepadIndexForAction('block_parry');
     const mapIdx = inputProfile.getGamepadIndexForAction('open_map');
     const menuIdx = inputProfile.getGamepadIndexForAction('open_menu');
@@ -467,6 +468,7 @@ export function pollGamepad(this: JuramentoGame, dt: number): { gx: number; gz: 
       if (justPressed(dodgeIdx)) this.performDodge();
     }
 
+    if (justPressed(artIdx)) this.arteLegendario();
     if (justPressed(blockIdx)) {
       this.triggerBlockParry();
     }

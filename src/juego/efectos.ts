@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { creaProyectil, type Forma } from '../systems/proyectiles';
 import { RIG_W, RIG_H, RIG_M_POR_PX, RIG_PAD } from '../systems/selaRig';
 import type { ElementType } from '../types';
 import { elementoDe } from '../data/combos';
@@ -197,17 +198,10 @@ export function spawnProjectileVfx(this: JuramentoGame,
   color: number,
   fromEnemy = false,
   breaksParry = false,
-  unblockable = false
+  unblockable = false,
+  forma?: Forma
 ): void {
-  const mesh = new THREE.Mesh(
-    new THREE.OctahedronGeometry(fromEnemy ? 0.36 : 0.44, 0),
-    new THREE.MeshStandardMaterial({
-      color,
-      emissive: color,
-      emissiveIntensity: 2.5,
-      roughness: 0.18,
-    })
-  );
+  const mesh = creaProyectil(element, color, vx, vz, forma === 'ola' ? 2.3 : fromEnemy ? 1.25 : 1.6, this.camera.quaternion, forma);
   mesh.position.set(x, 0.95, z);
   this.vfxGroup.add(mesh);
 
@@ -290,9 +284,9 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
       const progress = 1 - v.life / v.maxLife;
       v.mesh.scale.setScalar(0.35 + progress * 0.9);
     } else if (v.vx !== 0 || v.vz !== 0) {
-      if (!v.fromEnemy || !(v.mesh instanceof THREE.Group)) {
-        v.mesh.rotation.y += dt * 8;
-      }
+      const u = ((v.mesh as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms;
+      if (u?.uForma) u.uT.value += dt;
+      else if (!v.fromEnemy || !(v.mesh instanceof THREE.Group)) v.mesh.rotation.y += dt * 8;
       if (Math.random() < 0.45 && v.colorHex) {
         this.vfxParticles.burst(v.mesh.position.x, 0.9, v.mesh.position.z, v.colorHex, 1, {
           speed: 0.9,
@@ -346,6 +340,8 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
 
     if (v.life <= 0) {
       this.vfxGroup.remove(v.mesh);
+      const mat = (v.mesh as THREE.Mesh).material as THREE.ShaderMaterial | undefined;
+      if (mat?.uniforms?.uForma) mat.dispose();
       this.vfxList.splice(i, 1);
     }
   }

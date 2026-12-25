@@ -72,7 +72,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
     rarity: 'legendary',
     description:
       'Hoja forjada para la primera vigilia. Su metal conserva el calor de las antorchas que nunca se apagan.',
-    passive: 'Los golpes acumulan Quemadura y los remates la hacen estallar (Ignición). Tajo pesado: ola de fuego. Arte (L): Amanecer.',
+    passive: 'Los golpes acumulan Quemadura y los remates la hacen estallar (Ignición). Tajo pesado: ola de fuego. Arte (L o R2): Amanecer.',
     nextAction:
       'Equipa [[gold:Filo del Alba]] en [[gold:Equipo y Filos]]; su fuego es devastador contra [[gold:Maren, Nodriza de la Sima]] en [[gold:La Sima de Cuarzo]].',
     nextActionQuestType: 'main',
@@ -91,7 +91,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
     rarity: 'legendary',
     description:
       'Espada tallada en cuarzo helado de la Sima. Enfría la sangre de quien la empuña y de quien la sufre.',
-    passive: 'Los golpes acumulan Escarcha y los remates la quiebran (Fractura). Esquiva perfecta: congela al atacante. Arte (L): Invierno de la Sima.',
+    passive: 'Los golpes acumulan Escarcha y los remates la quiebran (Fractura). Esquiva perfecta: congela al atacante. Arte (L o R2): Invierno de la Sima.',
     nextAction:
       'Has recuperado [[blue:Colmillo de Escarcha]] en el [[blue:Altar Helado]]. Equípala para aprovechar su escarcha contra el [[gold:Centinela de Cuarzo]].',
     nextActionQuestType: 'side',
@@ -110,7 +110,7 @@ export const WEAPONS: Record<WeaponId, WeaponDef> = {
     rarity: 'legendary',
     description:
       'Acero ennegrecido usado por los alguaciles del Sello para cobrar deudas impagadas al caer la noche.',
-    passive: 'Los golpes acumulan Marcado (+50 % monedas) y los remates lo cobran en daño y vida (Veredicto). +20 % ATK de noche. Arte (L): Juicio Nocturno.',
+    passive: 'Los golpes acumulan Marcado (+50 % monedas) y los remates lo cobran en daño y vida (Veredicto). +20 % ATK de noche. Arte (L o R2): Juicio Nocturno.',
     nextAction:
       'Equipa [[gold:Veredicto Nocturno]] antes de ascender a [[gold:Alto Sello]]; su filo gana poder en la penumbra frente a [[gold:El Rey Ciego]].',
     nextActionQuestType: 'main',

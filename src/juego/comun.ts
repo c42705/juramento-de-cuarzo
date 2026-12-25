@@ -173,12 +173,27 @@ export function createContactShadow(radius = 0.72): THREE.Mesh {
  * Renders a crisp glowing silhouette ONLY when the character sprite is occluded behind
  * closer 3D world geometry (trees, pillars, boulders, wells, walls) via GreaterDepth test.
  */
+/** Metros que se acerca a la camara la profundidad de Sela, sin moverla en pantalla (la hoja que apunta hacia fuera no se hunde en el suelo) */
+export const uAcerca = { value: 0 };
+const ACERCA = `
+  { vec3 pv = mvPosition.xyz; vec4 pz = projectionMatrix * vec4(pv - normalize(pv) * uAcerca, 1.0); gl_Position.z = pz.z / pz.w * gl_Position.w; }`;
+export function acercaProfundidad(mat: THREE.Material): void {
+  const antes = mat.onBeforeCompile.bind(mat), clave = mat.customProgramCacheKey.bind(mat);
+  mat.onBeforeCompile = (sh, r) => {
+    antes(sh, r);
+    sh.uniforms.uAcerca = uAcerca;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uAcerca;').replace('#include <project_vertex>', `#include <project_vertex>${ACERCA}`);
+  };
+  mat.customProgramCacheKey = () => `${clave()}acerca`;
+}
+
 export function createOcclusionSilhouetteMaterial(
   tex: THREE.Texture | null,
   colorHex: number,
   opacity = 0.62,
   repeatX = 1,
-  repeatY = 1
+  repeatY = 1,
+  acerca = false
 ): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     transparent: true,
@@ -192,12 +207,15 @@ export function createOcclusionSilhouetteMaterial(
       uOpacity: { value: opacity },
       uOffset: { value: new THREE.Vector2(0, 0) },
       uRepeat: { value: new THREE.Vector2(repeatX, repeatY) },
+      uAcerca: acerca ? uAcerca : { value: 0 },
     },
     vertexShader: `
       varying vec2 vUv;
+      uniform float uAcerca;
       void main() {
         vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mvPosition;${ACERCA}
       }
     `,
     fragmentShader: `

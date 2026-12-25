@@ -5,7 +5,7 @@ import { FORMA } from '../systems/formas';
 import type { WeatherType } from '../types';
 import type { BossHudInfo, EnvHudInfo } from '../ui/hud';
 import { sceneryUniforms } from '../world/scenery';
-import { BOSS_TALLA, GROUNDED_BILLBOARD_Q, COLOR_DESPERTAR } from './comun';
+import { BOSS_TALLA, GROUNDED_BILLBOARD_Q, COLOR_DESPERTAR, uAcerca } from './comun';
 import type { JuramentoGame } from '../main';
 
 /** Un paso de simulacion y la tormenta de cuarzo */
@@ -302,7 +302,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
     // cuerpo hacia donde va: se ladea en lateral y gira el plano en diagonal
     const vx = this.velSela.x / 6, vz = this.velSela.y / 6, diag = Math.min(1, Math.abs(vx * vz) * 3), k = 1 - Math.exp(-11 * dt), act = acting ? 0.35 : 1;
     this.ladeo.x += ((-vx * 0.085 - Math.sign(vx) * diag * 0.05) * act - this.ladeo.x) * k;
-    this.ladeo.y += (Math.sign(vx) * Math.sign(vz) * diag * 0.42 * act - this.ladeo.y) * k;
+    this.ladeo.y += (Math.sign(vx) * Math.sign(vz) * diag * 0.12 * act - this.ladeo.y) * k;
   }
   if (this.rig.update(dt, this.playerMoved, speed < 3) && this.dodgeTimer <= 0) {
     this.audio.sfx('step', { volume: 0.28 });
@@ -433,6 +433,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   this.selaMesh.rotateY(this.ladeo.y);
   this.selaMesh.rotateZ(this.ladeo.x);
   this.selaSilhouetteMesh.quaternion.copy(this.selaMesh.quaternion);
+  uAcerca.value = this.rig.hundido;
   this.selaMesh.position.y = 0.04 + this.rig.altura;
   this.selaSilhouetteMesh.position.y = this.selaMesh.position.y;
   for (const sp of this.npcSprites) sp.quaternion.copy(GROUNDED_BILLBOARD_Q);
