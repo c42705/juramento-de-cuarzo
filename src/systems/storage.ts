@@ -1,0 +1,282 @@
+import { deleteState, loadState, registerAutoSave, saveState } from '@pillowfort/web-kit/platform';
+import type { AccessoryId, ArmorId, PersistentProgress, UserSettings, ZoneId } from '../types';
+
+const SAVE_KEY = 'juramento_cuarzo_save_v1';
+const SETTINGS_KEY = 'juramento_cuarzo_settings_v1';
+
+const VALID_ZONES: ZoneId[] = [
+  'vado_ceniza',
+  'prados_ceniza',
+  'vega_cuarzo',
+  'sendero_molino',
+  'sima_cuarzo',
+  'alto_sello',
+  'cripta_ceniza',
+  'capilla_escarcha',
+  'claustro_juicio',
+];
+
+export function createDefaultProgress(): PersistentProgress {
+  return {
+    schemaVersion: 1,
+    zone: 'vado_ceniza',
+    playerX: 0,
+    playerZ: 5.5,
+    hp: 120,
+    maxHp: 120,
+    atb: 1.5,
+    coins: 0,
+    score: 0,
+    equippedWeapon: 'weapon.cracked_sword',
+    unlockedWeapons: ['weapon.cracked_sword', 'weapon.vado_blade'],
+    equippedArmor: 'armor.marked_rags',
+    equippedAccessory: 'acc.none',
+    ownedEquipment: ['armor.marked_rags', 'acc.none'],
+    equippedSpells: ['ember', 'frost_ring', 'mend', 'storm_lash'],
+    quickItems: ['potion_minor', 'antidote', 'crystal_splinter', 'resurrection_ember'],
+    inventory: {
+      potion_minor: 3,
+      antidote: 2,
+      crystal_splinter: 1,
+      resurrection_ember: 1,
+      quartz_dust: 4,
+      cracked_bolt: 2,
+    },
+    wellOpened: false,
+    millToll: 'unresolved',
+    bossesDefeated: {
+      centinela: false,
+      maren: false,
+      rey_ciego: false,
+    },
+    pendingBossDrops: [],
+    journalNotes: [
+      'Llegada a Vado Ceniza: El pueblo sobrevive a la sombra de las deudas de la Iglesia del Sello. El pozo de la plaza sigue sellado con cuarzo.',
+    ],
+    prioritizedQuestId: 'mq_well',
+    activeMainQuestId: 'mq_well',
+    activeSideQuestId: 'sq_mill_toll',
+    worldTimeHours: 10.5,
+    discoveredRooms: ['vado_ceniza'],
+    unlockedFastTravelPois: ['poi_vado_plaza'],
+    endingReached: null,
+  };
+}
+
+export async function loadProgress(): Promise<{ hasSave: boolean; data: PersistentProgress }> {
+  const def = createDefaultProgress();
+  try {
+    const raw = await loadState<Partial<PersistentProgress> | null>(SAVE_KEY, null);
+    if (!raw || typeof raw !== 'object') {
+      return { hasSave: false, data: def };
+    }
+    const zone = VALID_ZONES.includes(raw.zone as ZoneId) ? (raw.zone as ZoneId) : def.zone;
+    const ownedEq: Array<ArmorId | AccessoryId> =
+      Array.isArray(raw.ownedEquipment) && raw.ownedEquipment.length > 0
+        ? [...raw.ownedEquipment]
+        : [...def.ownedEquipment];
+    if (!ownedEq.includes('armor.marked_rags')) ownedEq.unshift('armor.marked_rags');
+    const pendingDrops = Array.isArray(raw.pendingBossDrops) ? [...raw.pendingBossDrops] : [];
+    const hasPending = (c: 'centinela' | 'maren' | 'rey_ciego') => pendingDrops.some((d) => d.custodian === c);
+    if (raw.bossesDefeated?.centinela && !hasPending('centinela') && !ownedEq.includes('armor.sentinel_cuirass')) {
+      ownedEq.push('armor.sentinel_cuirass');
+    }
+    if (raw.bossesDefeated?.maren && !hasPending('maren') && !ownedEq.includes('armor.frost_mantle')) {
+      ownedEq.push('armor.frost_mantle');
+    }
+    if (raw.bossesDefeated?.rey_ciego && !hasPending('rey_ciego') && !ownedEq.includes('armor.eternal_regalia')) {
+      ownedEq.push('armor.eternal_regalia');
+    }
+    const discoveredSet = new Set<ZoneId>(
+      Array.isArray(raw.discoveredRooms)
+        ? raw.discoveredRooms.filter((z): z is ZoneId => VALID_ZONES.includes(z as ZoneId))
+        : ['vado_ceniza']
+    );
+    discoveredSet.add('vado_ceniza');
+    discoveredSet.add(zone);
+    const unlockedPoisSet = new Set<string>(
+      Array.isArray(raw.unlockedFastTravelPois)
+        ? raw.unlockedFastTravelPois.filter((p): p is string => typeof p === 'string')
+        : ['poi_vado_plaza']
+    );
+    unlockedPoisSet.add('poi_vado_plaza');
+    const merged: PersistentProgress = {
+      ...def,
+      ...raw,
+      zone,
+      playerX: Number.isFinite(raw.playerX) ? raw.playerX! : def.playerX,
+      playerZ: Number.isFinite(raw.playerZ) ? raw.playerZ! : def.playerZ,
+      hp: Number.isFinite(raw.hp) && raw.hp! > 0 ? raw.hp! : def.hp,
+      maxHp: Number.isFinite(raw.maxHp) && raw.maxHp! >= 80 ? raw.maxHp! : def.maxHp,
+      atb: Number.isFinite(raw.atb) ? Math.max(0, Math.min(4, raw.atb!)) : def.atb,
+      coins: Number.isFinite(raw.coins) ? Math.max(0, Math.floor(raw.coins!)) : def.coins,
+      score: Number.isFinite(raw.score) ? Math.max(0, Math.floor(raw.score!)) : def.score,
+      unlockedWeapons:
+        Array.isArray(raw.unlockedWeapons) && raw.unlockedWeapons.length > 0
+          ? raw.unlockedWeapons
+          : [...def.unlockedWeapons],
+      ownedEquipment: ownedEq,
+      equippedSpells:
+        Array.isArray(raw.equippedSpells) && raw.equippedSpells.length === 4
+          ? raw.equippedSpells
+          : [...def.equippedSpells],
+      quickItems:
+        Array.isArray(raw.quickItems) && raw.quickItems.length === 4
+          ? raw.quickItems
+          : [...def.quickItems],
+      inventory: raw.inventory && typeof raw.inventory === 'object' ? { ...raw.inventory } : { ...def.inventory },
+      bossesDefeated: {
+        centinela: Boolean(raw.bossesDefeated?.centinela),
+        maren: Boolean(raw.bossesDefeated?.maren),
+        rey_ciego: Boolean(raw.bossesDefeated?.rey_ciego),
+      },
+      pendingBossDrops: pendingDrops,
+      journalNotes:
+        Array.isArray(raw.journalNotes) && raw.journalNotes.length > 0
+          ? raw.journalNotes
+          : [...def.journalNotes],
+      prioritizedQuestId:
+        typeof raw.prioritizedQuestId === 'string' || raw.prioritizedQuestId === null
+          ? raw.prioritizedQuestId
+          : def.prioritizedQuestId,
+      activeMainQuestId:
+        typeof raw.activeMainQuestId === 'string' || raw.activeMainQuestId === null
+          ? raw.activeMainQuestId
+          : def.activeMainQuestId,
+      activeSideQuestId:
+        typeof raw.activeSideQuestId === 'string' || raw.activeSideQuestId === null
+          ? raw.activeSideQuestId
+          : def.activeSideQuestId,
+      worldTimeHours:
+        Number.isFinite(raw.worldTimeHours)
+          ? ((raw.worldTimeHours! % 24) + 24) % 24
+          : def.worldTimeHours,
+      discoveredRooms: Array.from(discoveredSet),
+      unlockedFastTravelPois: Array.from(unlockedPoisSet),
+    };
+    return { hasSave: true, data: merged };
+  } catch {
+    return { hasSave: false, data: def };
+  }
+}
+
+export async function saveProgress(data: PersistentProgress): Promise<void> {
+  try {
+    await saveState(SAVE_KEY, data);
+  } catch {
+    // Fallback handled internally by web-kit
+  }
+}
+
+export async function clearProgress(): Promise<void> {
+  try {
+    await deleteState(SAVE_KEY);
+  } catch {
+    // Ignore
+  }
+}
+
+export function bindAutoSave(getSnapshot: () => PersistentProgress): () => void {
+  return registerAutoSave(() => getSnapshot(), { key: SAVE_KEY, intervalMs: 12000 });
+}
+
+export function clampFontScale(percent: number): number {
+  if (!Number.isFinite(percent)) return 100;
+  return Math.max(50, Math.min(400, Math.round(percent)));
+}
+
+export function clampCameraDistance(percent: number): number {
+  if (!Number.isFinite(percent)) return 100;
+  return Math.max(65, Math.min(150, Math.round(percent)));
+}
+
+export function clampDofIntensity(percent: number): number {
+  if (!Number.isFinite(percent)) return 120;
+  return Math.max(0, Math.min(200, Math.round(percent)));
+}
+
+export function clampTimeScale(scale: number): number {
+  const valid = [0.5, 1, 2, 4];
+  if (!Number.isFinite(scale)) return 1;
+  let best = 1;
+  let bestDist = Infinity;
+  for (const v of valid) {
+    const d = Math.abs(v - scale);
+    if (d < bestDist) {
+      bestDist = d;
+      best = v;
+    }
+  }
+  return best;
+}
+
+export function clampAudioVolume(percent: number, fallback: number): number {
+  if (!Number.isFinite(percent)) return fallback;
+  return Math.max(0, Math.min(100, Math.round(percent)));
+}
+
+export function clampMusicVolume(percent: number): number {
+  return clampAudioVolume(percent, 75);
+}
+
+export function clampVoiceVolume(percent: number): number {
+  return clampAudioVolume(percent, 90);
+}
+
+export function clampUiSfxVolume(percent: number): number {
+  return clampAudioVolume(percent, 85);
+}
+
+export function clampSfxVolume(percent: number): number {
+  return clampAudioVolume(percent, 80);
+}
+
+export async function loadSettings(): Promise<UserSettings> {
+  try {
+    const raw = await loadState<Partial<UserSettings> | null>(SETTINGS_KEY, null);
+    return {
+      fontScale: clampFontScale(raw?.fontScale ?? 100),
+      cameraDistance: clampCameraDistance(raw?.cameraDistance ?? 100),
+      dofIntensity: clampDofIntensity(raw?.dofIntensity ?? 120),
+      timeScale: clampTimeScale(raw?.timeScale ?? 1),
+      musicVolume: clampMusicVolume(raw?.musicVolume ?? 75),
+      voiceVolume: clampVoiceVolume(raw?.voiceVolume ?? 90),
+      uiSfxEnabled: typeof raw?.uiSfxEnabled === 'boolean' ? raw.uiSfxEnabled : true,
+      uiSfxVolume: clampUiSfxVolume(raw?.uiSfxVolume ?? 85),
+      sfxVolume: clampSfxVolume(raw?.sfxVolume ?? 80),
+      inputBindings:
+        raw?.inputBindings && typeof raw.inputBindings === 'object' ? { ...raw.inputBindings } : undefined,
+    };
+  } catch {
+    return {
+      fontScale: 100,
+      cameraDistance: 100,
+      dofIntensity: 120,
+      timeScale: 1,
+      musicVolume: 75,
+      voiceVolume: 90,
+      uiSfxEnabled: true,
+      uiSfxVolume: 85,
+      sfxVolume: 80,
+    };
+  }
+}
+
+export async function saveSettings(settings: UserSettings): Promise<void> {
+  try {
+    await saveState(SETTINGS_KEY, {
+      fontScale: clampFontScale(settings.fontScale),
+      cameraDistance: clampCameraDistance(settings.cameraDistance),
+      dofIntensity: clampDofIntensity(settings.dofIntensity),
+      timeScale: clampTimeScale(settings.timeScale),
+      musicVolume: clampMusicVolume(settings.musicVolume),
+      voiceVolume: clampVoiceVolume(settings.voiceVolume),
+      uiSfxEnabled: Boolean(settings.uiSfxEnabled),
+      uiSfxVolume: clampUiSfxVolume(settings.uiSfxVolume),
+      sfxVolume: clampSfxVolume(settings.sfxVolume),
+      inputBindings: settings.inputBindings ? { ...settings.inputBindings } : undefined,
+    });
+  } catch {
+    // Ignore
+  }
+}

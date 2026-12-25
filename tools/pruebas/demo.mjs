@@ -1,0 +1,58 @@
+// Abre prueba/index.html como archivo (file://) en Chrome sin ventana. Salida en .pruebas/demo/
+//   node --experimental-websocket tools/pruebas/demo.mjs lista            recorre los 3 custodios y guarda los recursos usados en tools/prueba/lista.json
+//   node --experimental-websocket tools/pruebas/demo.mjs exhibe [seg]     deja correr la exhibicion y graba fotogramas, estado y fps
+//   node --experimental-websocket tools/pruebas/demo.mjs combos [jefe:fase:arma:combo,...]  fotos de cada combo
+import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
+const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas/' + (process.env.SALIDA || 'demo'), [modo = 'exhibe', arg] = process.argv.slice(2), w = (ms) => new Promise((r) => setTimeout(r, ms)), PD = 9100 + process.pid % 300, perfil = `${R}/.pruebas/perfil${process.pid}`;
+fs.rmSync(O + '/' + modo, { recursive: true, force: true }); fs.mkdirSync(O + '/' + modo, { recursive: true }); fs.mkdirSync(perfil, { recursive: true });
+const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, '--window-size=1600,987', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', 'about:blank'], { stdio: 'ignore' });
+let id = 0, onF; const pend = {}, logs = [];
+try {
+  let t; for (let i = 0; i < 50 && !t; i++) { await w(200); try { t = (await (await globalThis.fetch(`http://127.0.0.1:${PD}/json`)).json()).find((x) => x.type == 'page'); } catch {} }
+  const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r));
+  const c = (method, params = {}) => new Promise((r) => { pend[++id] = r; ws.send(JSON.stringify({ id, method, params })); });
+  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) pend[d.id]?.(d); else if (d.method == 'Page.screencastFrame') { onF?.(d.params); c('Page.screencastFrameAck', { sessionId: d.params.sessionId }); } else if (d.method == 'Runtime.exceptionThrown') logs.push(d.params.exceptionDetails.exception?.description?.slice(0, 300) ?? d.params.exceptionDetails.text); else if (d.method == 'Log.entryAdded' && d.params.entry.level == 'error') logs.push((d.params.entry.text + ' ' + (d.params.entry.url ?? '')).slice(0, 220)); else if (d.method == 'Runtime.consoleAPICalled' && d.params.type == 'error') logs.push(d.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 300)); };
+  const ev = async (e) => { const r = await c('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); return r.result.result?.value ?? r.result.exceptionDetails?.exception?.description; };
+  const foto = async (n) => fs.writeFileSync(`${O}/${modo}/${n}.jpg`, Buffer.from((await c('Page.captureScreenshot', { format: 'jpeg', quality: 86 })).result.data, 'base64'));
+  await c('Runtime.enable'); await c('Page.enable'); await c('Log.enable'); await c('Page.navigate', { url: 'file://' + R + '/prueba/index.html' });
+  let ok; for (let i = 0; i < 160 && !ok; i++) { await w(250); ok = await ev(`!!document.querySelector('#pb-exh:not([disabled])')`); } console.log('portada', ok); await foto('portada');
+  await ev(`document.querySelector('${modo == 'exhibe' ? '#pb-exh' : '#pb-jug'}').click()`); await w(2500); console.log('pantalla', await ev('game.state.screen'), await ev('JSON.stringify(game.debugBoss(0))'));
+  if (modo == 'lista') {
+    for (let j = 0; j < 3; j++) { await ev(`PRUEBA.entra(${j})`); await w(1500); for (let a = 0; a < 6; a++) { await ev(`PRUEBA.E.arma=${a};PRUEBA.E.ropa=${a};PRUEBA.equipa()`); await w(350); } for (const f of [2, 3]) { await ev(`PRUEBA.fase(${f})`); await w(500); } await ev("game.debugBoss(3,'muerte')"); await w(1200); }
+    const u = JSON.parse(await ev('JSON.stringify([...RECURSOS_USADOS])')).sort(); fs.writeFileSync(R + '/tools/prueba/lista.json', JSON.stringify(u, null, 0)); console.log('usados', u.length);
+  } else if (modo == 'combos') {
+    for (const q of (arg || '0:1:0:ddddd,0:2:0:ddddf,1:2:1:ddff,1:3:1:fff,2:1:2:ddfdf,2:3:2:dddff,0:1:3:dfdf,0:1:0:L,1:2:1:L,2:2:2:L').split(',')) {
+      const [j, f, a, s] = q.split(':'); await ev(`PRUEBA.E.arma=${a};PRUEBA.E.ropa=${j}`); await ev(`PRUEBA.entra(${j})`); await ev(`PRUEBA.E.arma=${a};PRUEBA.fase(${f})`); await w(1300); await ev(`(()=>{const b=game.debugBoss(0);game.teleport})()`);
+      let n = 0; onF = (p) => fs.writeFileSync(`${O}/${modo}/${q.replaceAll(':', '_')}_${String(n++).padStart(3, '0')}.jpg`, Buffer.from(p.data, 'base64'));
+      await ev(s == 'L' ? 'game.cargaAtb()' : `document.querySelector('[data-combo=${s}]').click()`); if (s == 'L') { await ev(`document.querySelector('[data-a=arte]').click()`); }
+      await c('Page.startScreencast', { format: 'jpeg', quality: 86, maxWidth: 1600, maxHeight: 900, everyNthFrame: 3 }); await w(s == 'L' ? 1900 : 4200); await c('Page.stopScreencast'); onF = null; console.log(q, n, await ev('JSON.stringify([game.state.cadena,game.debugBoss(0)])'));
+    }
+  } else if (modo == 'arbol') { // cada cadena, tecla a tecla: el nombre que sale en pantalla debe ser el del arbol
+    const src = fs.readFileSync(R + '/src/data/combos.ts', 'utf8'), A = [...src.matchAll(/^  ([df]+): g\('([^']+)'/gm)].map((m) => [m[1], m[2]]); let mal = 0;
+    await ev(`setInterval(()=>game.interno.enemies.forEach(b=>{b.hp=b.maxHp;b.cooldown=9;b.telegraph=0}),50);0`);
+    const parte = A.filter((x) => x[0].length > 2 || x[0].length == 1); for (const [s, n] of parte) { await ev(`(async()=>{game.interno.cadena='';await PRUEBA.combo('${s}')})()`); const v = await ev("document.querySelector('#cadena b')?.textContent"); if (v !== n) { mal++; console.log('FALLA', s, n, '->', v); } await ev(`new Promise(r=>{const i=setInterval(()=>{if(!game.interno.rig.busy){clearInterval(i);r()}},30)})`); } console.log('cadenas', parte.length, 'fallos', mal);
+  } else if (modo == 'ataques') { // arg = custodio[:fase:ataque,...]; una tira por ataque
+    const [j, ...l] = (arg || '0').split(':'), T = l.length ? l.join(':').split(',') : ['1:weapon_slash', '2:weapon_slash', '2:salto', '3:giro', '3:nova', '3:conjuro'];
+    for (const q of T) { const [f, a] = q.split(':'); await ev(`PRUEBA.entra(${j})`); await ev(`PRUEBA.fase(${f})`); await w(f == 1 ? 900 : 2600); await ev(`(()=>{const g=game.interno,b=g.enemies.find(e=>e.rig&&!e.dead),p=g.playerGroup.position;b.x=p.x+2.6;b.z=p.z;b.antesX=b.x;b.antesZ=b.z})()`); await w(250);
+      let n = 0; onF = (p) => fs.writeFileSync(`${O}/${modo}/${f}_${a}_${String(n++).padStart(3, '0')}.jpg`, Buffer.from(p.data, 'base64')); await ev(`game.debugBoss(0,'${a}')`); await c('Page.startScreencast', { format: 'jpeg', quality: 86, maxWidth: 1600, maxHeight: 900, everyNthFrame: 3 }); await w(1700); await c('Page.stopScreencast'); onF = null; console.log(q, n); }
+  } else if (modo == 'derrota') {
+    for (const j of (arg || '0,1,2').split(',')) { await ev(`PRUEBA.entra(${j})`); await ev('PRUEBA.fase(3)'); await w(2600); await ev("game.debugBoss(3,'muerte')"); let n = 0; onF = (p) => fs.writeFileSync(`${O}/${modo}/${j}_${String(n++).padStart(3, '0')}.jpg`, Buffer.from(p.data, 'base64')); await c('Page.startScreencast', { format: 'jpeg', quality: 86, maxWidth: 1600, maxHeight: 900, everyNthFrame: 4 }); await w(6400); await c('Page.stopScreencast'); onF = null; }
+  } else if (modo == 'despierta') { // recuperacion entre fases (arg jefe:2 o jefe:3): foto y vida cada medio segundo
+    for (const a of (arg || '0:2,2:3').split(',')) { const [j, f] = a.split(':').map(Number); await ev(`PRUEBA.entra(${j})`); if (f == 3) await ev('PRUEBA.fase(2)'); await w(1500); await ev("(()=>{const g=game.interno,b=g.enemies.find(e=>e.rig&&!e.dead);g.damageEnemy(b,99999,'physical')})()");
+      for (let i = 0; i < 34; i++) { await w(400); const q = JSON.parse(await ev('JSON.stringify(game.debugBoss(0))')); console.log(j, f, i, q?.transicion, 'fase', q?.fase, 'vida', q?.vida); await foto(`${j}${f}_${String(i).padStart(3, '0')}`); if (q?.transicion == 'none') break; } }
+  } else if (modo == 'dura') { // cuanto aguanta la fase III golpeando sin parar: jefe:arma:ropa,...
+    await ev("setInterval(()=>{const p=game.interno.progress;p.hp=p.maxHp},100);0");
+    for (const a of (arg || '0:0').split(',')) { const [j, k] = a.split(':'); await ev(`PRUEBA.entra(${j});PRUEBA.E.arma=${k};PRUEBA.equipa();PRUEBA.fase(3)`); await w(2500);
+      const s = await ev(`(async()=>{const g=game.interno,v=()=>g.enemies.find(e=>e.rig&&!e.dead),t0=performance.now();let i=0;while(v()&&performance.now()-t0<40000){const b=v(),p=g.playerGroup.position;p.x=b.x-1.4;p.z=b.z+0.3;await PRUEBA.combo(['ddddf','ddfdf','dddff','ddff'][i++%4],()=>!!v())}const b=v();return JSON.stringify({seg:+((performance.now()-t0)/1000).toFixed(1),vida:b?+(b.hp/b.maxHp).toFixed(2):0})})()`); console.log('jefe', j, 'arma', k, s); }
+  } else if (modo == 'perfil') { // fps con cada parte apagada y donde se va la CPU, con Sela encadenando remates
+    await c('Profiler.enable'); await ev(`PRUEBA.entra(0)`); await ev('PRUEBA.fase(2)'); await ev(`window.__f=0;(function k(){window.__f++;requestAnimationFrame(k)})();(async()=>{for(;;){game.interno.enemies.forEach(b=>b.hp=b.maxHp);await PRUEBA.combo('ddddf');await PRUEBA.combo('ddfdf');}})();0`); await w(1500);
+    const mide = async (n) => { const a = await ev('window.__f'), t = Date.now(); await w(5000); console.log(n, (((await ev('window.__f')) - a) / (Date.now() - t) * 1000).toFixed(1), 'fps, calidad', await ev('game.state.calidad')); };
+    await c('Profiler.start'); await mide('todo'); const pr = (await c('Profiler.stop')).result.profile, S = {}, dt = pr.timeDeltas, N = Object.fromEntries(pr.nodes.map((x) => [x.id, x])); pr.samples.forEach((s, i) => { const f = N[s].callFrame, k = f.functionName + ':' + f.lineNumber + ':' + f.columnNumber; S[k] = (S[k] || 0) + dt[i]; }); const tot = dt.reduce((a, b) => a + b, 0);
+    console.log(Object.entries(S).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => (v / tot * 100).toFixed(1) + '% ' + k).join('\n')); for (const [n, e] of (arg || '').split(';').filter(Boolean).map((x) => x.split('='))) { await ev(e.replace(':', '=')); await mide(n); }
+  } else {
+    let n = 0; const T = []; onF = (p) => { T.push(p.metadata.timestamp); fs.writeFileSync(`${O}/${modo}/${String(n++).padStart(5, '0')}.jpg`, Buffer.from(p.data, 'base64')); };
+    await ev('window.__f=0;(function k(){window.__f++;requestAnimationFrame(k)})()'); if (process.argv[5]) await ev(`PRUEBA.para();PRUEBA.E.jefe=${process.argv[5]};document.querySelector('[data-a=exhibe]').click()`); const t0 = Date.now(); if (process.argv[4] != 'mudo') await c('Page.startScreencast', { format: 'jpeg', quality: 80, maxWidth: 1280, maxHeight: 720, everyNthFrame: 6 }); let a = 0;
+    while (Date.now() - t0 < 1000 * (arg || 100)) { await w(3000); const f = await ev('window.__f'); const e = JSON.parse(await ev('JSON.stringify({fu:game.debugBoss(0)?.furia,b:game.debugBoss(0),j:PRUEBA.E.jefe,p:game.state.player,c:game.state.cadena,h:game.state.comboHits})')); console.log(((Date.now() - t0) / 1000).toFixed(0) + 's', 'cuadro', n, 'fps', ((f - a) / 3).toFixed(0), 'jefe', e.j, e.b ? `f${e.b.fase}${e.fu ? ' FURIA' : ''} vida ${e.b.vida.toFixed(2)} ${e.b.transicion} ${e.b.estados} carga ${e.b.carga}` : 'derrotado', 'golpes', e.h); a = f; }
+    await c('Page.stopScreencast');
+  }
+} catch (e) { console.log('ERROR', e.message); } finally { console.log('errores:', JSON.stringify([...new Set(logs)].slice(0, 6), null, 1)); ch.kill(); await w(500); fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5 }); process.exit(); }

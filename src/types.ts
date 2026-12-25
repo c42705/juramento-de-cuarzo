@@ -1,0 +1,365 @@
+export type ScreenMode = 'title' | 'playing' | 'dialogue' | 'menu' | 'shop' | 'ending' | 'gameover';
+
+export type MenuTabId =
+  | 'map'
+  | 'journal'
+  | 'inventory'
+  | 'attributes'
+  | 'equipment'
+  | 'skills'
+  | 'craft'
+  | 'system';
+
+export type ZoneId =
+  | 'vado_ceniza'
+  | 'prados_ceniza'
+  | 'vega_cuarzo'
+  | 'sendero_molino'
+  | 'sima_cuarzo'
+  | 'alto_sello'
+  | 'cripta_ceniza'
+  | 'capilla_escarcha'
+  | 'claustro_juicio';
+
+export type GateId =
+  | 'gate.ash_crypt'
+  | 'gate.frost_chapel'
+  | 'gate.judgment_cloister'
+  | 'gate.sima_descent'
+  | 'gate.alto_sello_ascent';
+
+export type StatusType = 'burn' | 'chill' | 'frozen' | 'haste' | 'marked' | 'stagger';
+
+export type ElementType = 'physical' | 'fire' | 'frost' | 'lightning' | 'night' | 'crystal';
+
+export type WeaponId =
+  | 'weapon.cracked_sword'
+  | 'weapon.vado_blade'
+  | 'weapon.quartz_dagger'
+  | 'weapon.sun_edge'
+  | 'weapon.frost_fang'
+  | 'weapon.night_verdict';
+
+export type ArmorId =
+  | 'armor.marked_rags'
+  | 'armor.worn_coat'
+  | 'armor.ash_vest'
+  | 'armor.sentinel_cuirass'
+  | 'armor.frost_mantle'
+  | 'armor.eternal_regalia';
+export type AccessoryId = 'acc.none' | 'acc.ember_ring' | 'acc.swift_boots';
+
+export type SpellId =
+  | 'ember'
+  | 'frost_ring'
+  | 'mend'
+  | 'storm_lash'
+  | 'night_veil'
+  | 'inferno_wave'
+  | 'ice_wall'
+  | 'shock_burst'
+  | 'crystal_judgment'
+  | 'abyssal_eclipse'
+  | 'guard_break'
+  | 'whirl';
+
+export type MillTollChoice = 'unresolved' | 'paid' | 'refused';
+
+export type EndingId = 'ending_shatter' | 'ending_seal' | 'ending_ash';
+
+export type WeatherType = 'despejado' | 'ceniza' | 'lluvia' | 'tormenta';
+
+export interface UserSettings {
+  fontScale: number; // Percentage 50..400
+  cameraDistance: number; // Percentage 65..150 (100 = default 45° diorama distance)
+  dofIntensity: number; // Percentage 0..200 (120 = cinematic HD-2D tilt-shift DOF)
+  timeScale: number; // 0.5 | 1 | 2 | 4 (1x = 5 real minutes per full 24h in-game day)
+  musicVolume: number; // Percentage 0..100 for BGM / music channel
+  voiceVolume: number; // Percentage 0..100 for voices & dialogue channel
+  uiSfxEnabled: boolean; // Toggle for menu/UI navigation, confirm, cancel sounds
+  uiSfxVolume: number; // Percentage 0..100 for UI sounds channel
+  sfxVolume: number; // Percentage 0..100 for combat, weather & world SFX channel
+  inputBindings?: Record<string, string>; // Persisted PlayStation button remapping
+}
+
+export type AcquisitionKind = 'key' | 'legendary_weapon' | 'weapon' | 'relic';
+
+export interface AcquisitionPopupPayload {
+  id: string;
+  name: string;
+  categoryLabel: string;
+  kind: AcquisitionKind;
+  icon: string;
+  description: string;
+  statsText?: string;
+  passiveText?: string;
+  nextAction?: string;
+  nextActionQuestType?: 'main' | 'side';
+}
+
+export interface StatusInstance {
+  type: StatusType;
+  remaining: number;
+  tickTimer?: number;
+}
+
+export interface WeaponDef {
+  id: WeaponId;
+  name: string;
+  tier: 1 | 2 | 3 | 4 | 5;
+  atk: number;
+  mag: number;
+  spd: number;
+  price?: number;
+  icon: string;
+  description: string;
+  passive: string;
+  element: ElementType;
+  color: string;
+  rarity?: 'weapon' | 'legendary';
+  nextAction?: string;
+  nextActionQuestType?: 'main' | 'side';
+}
+
+export interface EquipmentDef {
+  id: ArmorId | AccessoryId;
+  slot: 'armor' | 'accessory';
+  name: string;
+  tier: 1 | 2 | 3 | 4 | 5;
+  def: number;
+  hpBonus: number;
+  mag: number;
+  spd: number;
+  price: number;
+  sellValue?: number;
+  icon: string;
+  spriteSheet?: string;
+  description: string;
+  popupCategory?: string;
+  nextAction?: string;
+  nextActionQuestType?: 'main' | 'side';
+}
+
+export interface ItemDef {
+  id: string;
+  name: string;
+  category: 'consumable' | 'material' | 'key';
+  tier?: 1 | 2 | 3 | 4 | 5;
+  lootRarity?: 'COMMON' | 'UNCOMMON' | 'RARE' | 'EPIC' | 'LEGENDARY';
+  icon: string;
+  description: string;
+  price: number;
+  baseValue?: number;
+  sellPrice: number;
+  battleOnly?: boolean;
+  unsellable?: boolean;
+  popupCategory?: string;
+  nextAction?: string;
+  nextActionQuestType?: 'main' | 'side';
+}
+
+export interface SpellDef {
+  id: SpellId;
+  name: string;
+  internalName: string;
+  tier: 1 | 2 | 3 | 4 | 5;
+  baseAtbCost: number;
+  atbCost: number;
+  element: ElementType;
+  power: number;
+  weightMag: number;
+  weightAtk: number;
+  minMagReq: number;
+  minAtkReq: number;
+  range: number;
+  radius: number;
+  deliveryType: 'projectile' | 'ring' | 'cone' | 'line' | 'chain' | 'room' | 'self';
+  chainTargets?: number;
+  ignoresDefRatio?: number;
+  grantsDefBonus?: number;
+  appliesStatus?: StatusType;
+  secondaryStatus?: StatusType;
+  description: string;
+  color: string;
+}
+
+export interface DialogueChoice {
+  label: string;
+  nextNode?: string;
+  action?: string;
+  condition?: (state: PersistentProgress) => boolean;
+}
+
+export type DialogueExpression =
+  | 'solemne'
+  | 'serio'
+  | 'cauteloso'
+  | 'inquieto'
+  | 'severo'
+  | 'reverente';
+
+export type DialogueSide = 'left' | 'right';
+
+export interface DialogueLine {
+  speaker: string;
+  side: DialogueSide;
+  portrait?: string;
+  expression?: DialogueExpression;
+  text: string;
+}
+
+export interface DialogueNode {
+  id: string;
+  speaker: string;
+  side?: DialogueSide;
+  portrait?: string;
+  npcPortrait?: string;
+  expression?: DialogueExpression;
+  text: string;
+  lines?: DialogueLine[];
+  choices: DialogueChoice[];
+}
+
+export interface PendingBossDrop {
+  id: string;
+  custodian: 'centinela' | 'maren' | 'rey_ciego' | 'world';
+  zone: ZoneId;
+  x: number;
+  z: number;
+  label: string;
+  colorHex: number;
+  iconPath?: string;
+  itemIds?: string[];
+  quantity?: number;
+  weaponId?: WeaponId;
+  armorId?: ArmorId;
+  accessoryId?: AccessoryId;
+}
+
+export interface PersistentProgress {
+  schemaVersion: number;
+  zone: ZoneId;
+  playerX: number;
+  playerZ: number;
+  hp: number;
+  maxHp: number;
+  atb: number;
+  coins: number;
+  score: number;
+  equippedWeapon: WeaponId;
+  unlockedWeapons: WeaponId[];
+  equippedArmor: ArmorId;
+  equippedAccessory: AccessoryId;
+  ownedEquipment: Array<ArmorId | AccessoryId>;
+  equippedSpells: SpellId[];
+  quickItems: string[];
+  inventory: Record<string, number>;
+  wellOpened: boolean;
+  millToll: MillTollChoice;
+  bossesDefeated: {
+    centinela: boolean;
+    maren: boolean;
+    rey_ciego: boolean;
+  };
+  pendingBossDrops: PendingBossDrop[];
+  journalNotes: string[];
+  prioritizedQuestId: string | null;
+  activeMainQuestId: string | null;
+  activeSideQuestId: string | null;
+  worldTimeHours: number; // 0..24 internal clock
+  discoveredRooms: ZoneId[];
+  unlockedFastTravelPois: string[];
+  endingReached: EndingId | null;
+}
+
+export interface GameHandle {
+  state: {
+    screen: ScreenMode;
+    score: number;
+    lives: number;
+    zone: ZoneId;
+    hp: number;
+    maxHp: number;
+    atb: number;
+    coins: number;
+    millToll: MillTollChoice;
+    bossesDefeated: number;
+    prioritizedQuestId: string | null;
+    activeMainQuestId: string | null;
+    activeSideQuestId: string | null;
+    activeBoss: { name: string; hp: number; maxHp: number; phase: number; weakness: string } | null;
+    player: { x: number; y: number; z: number };
+    stormActive: boolean;
+    weather: WeatherType;
+    worldTimeHours: number;
+    timePhase: string;
+    timeScale: number;
+    fontScale: number;
+    cameraDistance: number;
+    dofIntensity: number;
+    audioMuted: boolean;
+    musicVolume: number;
+    voiceVolume: number;
+    uiSfxEnabled: boolean;
+    uiSfxVolume: number;
+    sfxVolume: number;
+    acquisitionPopupOpen: boolean;
+    elementalAdvantageTimer: number;
+    perfectDodgeSlowMo: number;
+    discoveredRooms: ZoneId[];
+    unlockedFastTravelPois: string[];
+    inputBindings: Record<string, string>;
+    menuRepeatDelayMs: number;
+    calidad: number;
+    attackReady: boolean;
+    cadena: string;
+    shieldActiveTimer: number;
+    shieldCooldownTimer: number;
+    shieldPoise: number;
+    comboHits: number;
+    comboBonusPct: number;
+    difficultyScale: number;
+    equipmentIP: number;
+    maxAtb: number;
+  };
+  sim(seconds: number): void;
+  pause(): void;
+  resume(): void;
+  restoreHealth(): void;
+  debugBoss(fase: number, accion?: string): unknown;
+  equipa(weapon: WeaponId, armor?: ArmorId): void;
+  combate(zone: ZoneId, x: number, z: number): void;
+  danoJefe(frac: number): void;
+  cargaAtb(): void;
+  readonly interno: unknown;
+  teleport(zone: ZoneId, x?: number, z?: number): void;
+  setFontScale(percent: number): void;
+  setCameraDistance(percent: number): void;
+  setDofIntensity(percent: number): void;
+  setTimeScale(scale: number): void;
+  setWorldTime(hours: number): void;
+  setMusicVolume(percent: number): void;
+  setVoiceVolume(percent: number): void;
+  setUiSfxEnabled(enabled: boolean): void;
+  setUiSfxVolume(percent: number): void;
+  setSfxVolume(percent: number): void;
+  getAudioMix(): { muted: boolean; music: number; voices: number; ui: number; uiEnabled: boolean; sfx: number };
+  previewAcquisitionPopup(id: string): void;
+  openMenuTab(tab: MenuTabId): void;
+  openMap(): void;
+  openShop(shopId: 'shop_vado' | 'shop_alto_sello'): void;
+  craftRecipe(recipeId: string): boolean;
+  prioritizeQuest(questId: string): void;
+  previewEnding(endingId: EndingId): void;
+  previewStatus(target: 'player' | 'boss' | 'enemy', status: StatusType, duration?: number): void;
+  previewPerfectDodge(): void;
+  previewDialogue(nodeId: string): void;
+  getGlyphForAction(actionName: string): string;
+  getActionForButton(buttonId: string): string | null;
+}
+
+declare global {
+  interface Window {
+    game?: GameHandle;
+  }
+}
