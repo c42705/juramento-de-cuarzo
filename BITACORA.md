@@ -38,7 +38,9 @@ Al terminar una tarea: marcarla, anotar cómo se comprobó y añadir una línea 
 - [x] Primeros borradores 2.5D (`cine/`): DESCARTADOS, calidad insuficiente
 - [x] Muestra con el motor de VIGILIA (Godot): Final III, `./rodar.sh video 1920x1080`
 - [x] Visto bueno a la muestra (24-12-2026): estilo y montaje aprobados
-- [~] Recrear los escenarios de cada final: descargados texturas y modelos CC0, escritos los shaders (masa, gema, hielo, cielo, niebla, fx), las runas y la caverna (`tools/cueva.cpp`); falta montarlos y enseñar el borrador
+- [~] Escenarios de los finales montados en 3D (`scripts/decorado.gd`: arena, risco, sima, aldea) y director de fotos (`scripts/finales.gd`): `./finales.sh [plano,plano]`; hoja en `salida/borradores_finales.jpg` (`tools/hojafinales.py`). Falta visto bueno antes de rodar
+- [~] Efectos: rayos por el suelo, estallido, esquirlas, runas, cadenas, corona, nieve, ceniza. Falta animarlos; la onda de choque está escrita y sin usar
+- [ ] Pelo blanco de Sela en el Sello, más niebla en el valle
 - [~] Sela realista según el retrato: cabeza de MakeHuman (CC0) con `tools/cabeza.py`; `./rodar.sh video 1920x1080 --figura=sela`. Falta visto bueno
 - [ ] Final I y Final II; subtítulos; sustituir las diapositivas en el juego
 
