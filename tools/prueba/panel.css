@@ -1,0 +1,16 @@
+#pb{position:fixed;right:14px;top:14px;width:292px;max-height:calc(100vh - 28px);overflow:auto;z-index:400;background:rgba(14,16,22,.93);border:1px solid rgba(181,147,83,.55);color:#ede6d6;font:15px/1.35 'Spectral',Georgia,serif;padding:12px 14px;scrollbar-width:thin;scrollbar-color:#b59353 transparent}
+#pb.cerrado{width:auto;padding:0;border:0;background:none}#pb.cerrado>*:not(.asa){display:none}
+#pb .asa{float:right;margin:-2px -4px 0 0}
+#pb h3{margin:13px 0 5px;font-size:15px;color:#d6b67c;font-weight:700}#pb h3:first-of-type{margin-top:0}
+#pb button{font:inherit;font-size:14px;color:#ede6d6;background:#1b1f29;border:1px solid rgba(181,147,83,.42);padding:4px 9px;cursor:pointer;text-align:left}
+#pb button:hover{border-color:#dabA7a;background:#262b38}#pb button:focus-visible{outline:2px solid #72e0ee;outline-offset:1px}#pb button.on{background:#b59353;color:#14161d;border-color:#dabA7a}
+#pb .fila{display:flex;flex-wrap:wrap;gap:5px}#pb .fila button{flex:1 1 auto;text-align:center}
+#pb .armas button{flex:0 0 40px;height:40px;padding:2px;position:relative}#pb .armas img{width:100%;height:100%;object-fit:contain;pointer-events:none}#pb .armas .leg{border-color:var(--c);box-shadow:inset 0 0 9px var(--c)}
+#pb .combos button{display:flex;width:100%;gap:8px;align-items:center;border-width:0 0 1px;background:none;padding:4px 2px}#pb .combos button:hover{background:#262b38}
+#pb .combos .p{display:flex;gap:6px;width:92px;flex:none}#pb .combos i{width:9px;height:9px;transform:rotate(45deg);border:1.5px solid #e8a44a;box-sizing:border-box}#pb .combos i.f{background:#e8a44a}#pb .combos .r{color:#ffd86b}
+#pb p{margin:5px 0;font-size:13.5px;color:#b9b09b}#pb kbd{font:700 12px 'Spectral',Georgia,serif;border:1px solid rgba(218,186,122,.6);padding:0 5px;color:#ffe29a}
+#pb-ini{position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(7,9,14,.86);color:#ede6d6;font:18px/1.45 'Spectral',Georgia,serif;text-align:center}
+#pb-ini h1{margin:0;font-size:46px;color:#f3e4bd;font-weight:700}#pb-ini p{margin:0;max-width:600px;color:#cfc3a8}#pb-ini div{display:flex;gap:12px}
+#pb-ini button{font:700 19px 'Spectral',Georgia,serif;padding:12px 24px;background:#b59353;color:#14161d;border:1px solid #dabA7a;cursor:pointer}#pb-ini button+button{background:#1b1f29;color:#ede6d6}#pb-ini button:hover{filter:brightness(1.15)}#pb-ini button:focus-visible{outline:3px solid #72e0ee}
+#pb-lema{position:fixed;left:50%;bottom:calc(20px + 21vh);transform:translateX(-50%);z-index:390;color:#fff3d2;font:700 21px 'Spectral',Georgia,serif;text-shadow:0 0 12px #000,0 2px 4px #000;pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}#pb-lema.ver{opacity:1}
+#quest-tracker,#toast-banner,.prologue,#acquisition-popup.nunca{display:none!important}

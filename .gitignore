@@ -1,7 +1,7 @@
 node_modules/
 # se rehace con: npm run build · node tools/prueba.mjs · node tools/estilos.mjs
-dist/
-prueba/
+/dist/
+/prueba/
 # capturas de pruebas y borradores descartados
 .pruebas/
 cine/borradores/

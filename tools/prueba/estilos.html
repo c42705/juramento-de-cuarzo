@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><base href="../"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Elegir el estilo del mundo</title>
+<style>
+@font-face { font-family: Spectral; src: url(assets/fonts/Spectral-Regular.ttf); } @font-face { font-family: Spectral; font-weight: 700; src: url(assets/fonts/Spectral-Bold.ttf); }
+:root { --fondo: #12161c; --panel: #1b2129; --linea: #333c47; --texto: #e9e4d8; --suave: #a9a999; --oro: #e3b75f; color-scheme: dark; }
+* { box-sizing: border-box; } body { margin: 0; background: var(--fondo); color: var(--texto); font: 17px/1.5 Spectral, Georgia, serif; }
+main { max-width: 1500px; margin: 0 auto; padding: 28px 28px 80px; } h1 { font-size: 34px; line-height: 1.15; margin: 0 0 6px; text-wrap: balance; } h2 { font-size: 25px; margin: 56px 0 4px; } p { max-width: 68ch; margin: 0 0 16px; color: var(--suave); }
+button { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--linea); border-radius: 4px; padding: 7px 15px; cursor: pointer; } button:hover { border-color: var(--oro); } button:focus-visible, input:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; } button[aria-pressed=true] { background: var(--oro); color: #1a1408; border-color: var(--oro); font-weight: 700; }
+.mandos { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; } .mandos label { display: flex; align-items: center; gap: 8px; margin-left: auto; color: var(--suave); } input[type=range] { accent-color: var(--oro); width: 150px; }
+.marco { position: relative; height: min(72vh, 760px); background: #0b0e13; border: 1px solid var(--linea); } #escena { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; } #escena:active { cursor: grabbing; }
+#rotulos { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(3, 1fr); pointer-events: none; } #rotulos span { display: none; padding: 10px 14px; font-weight: 700; font-size: 20px; text-shadow: 0 1px 3px #000, 0 0 10px #000; } #rotulos.juntas span:not(.hoy), #rotulos.hoy .hoy, #rotulos.a .a, #rotulos.b .b, #rotulos.c .c { display: block; }
+#carga { position: absolute; inset: 0; display: grid; place-items: center; background: #0b0e13; color: var(--suave); } .lista #carga { display: none; }
+.ops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 32px; margin-top: 26px; } .ops > div { border-top: 3px solid var(--linea); padding-top: 12px; } .ops .reco { border-color: var(--oro); } .ops h3 { margin: 0 0 4px; font-size: 21px; } .ops p { margin: 0 0 8px; } .ops em { color: var(--oro); font-style: normal; }
+.cab, .fila { display: grid; grid-template-columns: 150px repeat(4, minmax(0, 1fr)); gap: 10px; align-items: center; } .cab { position: sticky; top: 0; z-index: 2; background: var(--fondo); padding: 10px 0; font-weight: 700; } .fila { margin-bottom: 10px; } .que b { display: block; line-height: 1.2; } .que span { color: var(--suave); font-size: 15px; line-height: 1.25; display: block; }
+.celda { padding: 0; border-radius: 0; overflow: hidden; line-height: 0; } .celda canvas { width: 100%; height: auto; image-rendering: pixelated; }
+dialog { width: min(1500px, 96vw); max-width: none; max-height: 94vh; background: var(--panel); color: var(--texto); border: 1px solid var(--linea); padding: 20px; } dialog::backdrop { background: #000a; } dialog h3 { margin: 0 0 12px; font-size: 23px; } .vistas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; } .vistas figure { margin: 0; } .vistas canvas { width: 100%; image-rendering: pixelated; } .cierra { float: right; }
+@media (max-width: 800px) { main { padding: 18px 14px 60px; } .ops { grid-template-columns: 1fr; gap: 20px; } .cab span:first-child { display: none; } .cab { grid-template-columns: repeat(4, 1fr); } .fila { grid-template-columns: repeat(4, 1fr); gap: 4px; } .que { grid-column: 1 / -1; } .mandos label { margin-left: 0; } .vistas { grid-template-columns: 1fr; } }
+</style></head><body><main>
+<h1>Los estilos del mundo de Sela</h1>
+<p>El mismo rincón de Vado Ceniza en tres estilos de pixel art, con el motor y las luces del juego. Fíjate en si Sela y el Centinela parecen dibujados por la misma mano que lo que los rodea. En el juego se elige en Menú, Ajustes, Estilo del mundo.</p>
+<div class="mandos"><button data-modo="juntas" aria-pressed="true">A, B y C juntas</button><button data-modo="hoy" aria-pressed="false">Hoy</button><button data-modo="a" aria-pressed="false">A</button><button data-modo="b" aria-pressed="false">B</button><button data-modo="c" aria-pressed="false">C</button><button id="noche" aria-pressed="false">Noche</button><label>Acercar <input id="zoom" type="range" min="6" max="20" step="0.5" value="12.5"></label></div>
+<div class="marco"><canvas id="escena" aria-label="Escena de aldea; arrastra para moverte"></canvas><div id="rotulos" class="juntas"><span class="hoy">Hoy</span><span class="a">A</span><span class="b">B</span><span class="c">C</span></div><div id="carga" role="status">Cargando…</div></div>
+<div class="ops">
+<div><h3>A · Píxel fino</h3><p>Lo que hay ahora, reducido al mismo píxel que Sela y a pocos colores. Es el cambio más discreto: conserva la riqueza de las texturas.</p><p>A cambio, sigue teniendo mucho grano y compite con los personajes.</p></div>
+<div class="reco"><h3>B · 16 bits</h3><p>Todo redibujado: piedras con contorno y bisel, tablas, tejas, y árboles con los racimos de hojas marcados. El píxel es el doble que el de Sela, así que ella destaca.</p><p><em>Es la que viene puesta en el juego</em>: se lee como pixel art sin perder detalle.</p></div>
+<div><h3>C · Retro</h3><p>Píxel triple, cuatro tonos y superficies lisas. Es la más limpia y retro, y la que más resalta a los personajes en combate.</p><p>A cambio, la diferencia de tamaño de píxel con Sela se nota más.</p></div>
+</div>
+<h2>Pieza a pieza</h2><p>Sela sirve de medida en todas. Pulsa cualquiera para verla en grande.</p>
+<div class="cab"><span></span><span>Hoy</span><span>A</span><span>B</span><span>C</span></div><div id="piezas"></div>
+<h2>Materiales</h2><p>Todos los recuadros muestran 2,4 metros de ancho.</p>
+<div class="cab"><span></span><span>Hoy</span><span>A</span><span>B</span><span>C</span></div><div id="materiales"></div>
+<dialog id="grande"><button class="cierra">Cerrar</button><h3></h3><div class="vistas"></div></dialog>
+</main><script src="prueba/estilos-recursos.js"></script><script src="prueba/archivo.js"></script><script src="prueba/estilos.js"></script></body></html>
