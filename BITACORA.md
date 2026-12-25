@@ -105,3 +105,11 @@ Terminar primero una zona entera fija la calidad y el coste real antes de amplia
 - `main.ts`: `cambiaEstilo` carga el estilo la primera vez y llama a `montaDecorado`, que rehace solo el decorado; enemigos, vida y posición no cambian.
 - Pinos, árboles y arbustos de B y C: `node --experimental-websocket tools/pruebas/estilos.mjs hornea` retrata los árboles 3D en `tools/mundo/arboles/`; `python3 -I tools/mundo/pieles.py b c` los pasa a píxeles.
 - Pruebas: `tools/pruebas/demo.mjs ajustes` (menú y recarga) y `demo.mjs estilos hoy,b` (cambio en combate y zonas).
+
+## Archivos divididos (25-dic-2026)
+- `src/main.ts` (6.416 → ~660): arranque, bucle y campos. Lo demás en `src/juego/`: escena, misiones, botin, entrada, combateSela, dano, enemigos, custodios, efectos, menus, simulacion, consola, comun.
+- `src/ui/hud.ts` (4.371 → ~370) y `src/ui/hud/`: ajustes, avisos, combate, dialogos, menu, pestanas, sistema, tienda, finales, comun.
+- `src/world/zones.ts` (1.234 → 99) y `src/world/zonas/`: un archivo por zona, más comun (`Obra` es lo que recibe cada zona).
+- CSS de `index.html` (5.443 → 429) en `estilos/*.css`; el orden de los `<link>` importa.
+- Método nuevo de la clase: `export function nombre(this: JuramentoGame, …)` en su módulo; se suma solo (Object.assign al final de main.ts). No repetir nombres entre módulos.
+- Para comprobar que mover código no altera las zonas: `demo.mjs huella archivo.json` antes y después, y comparar.
