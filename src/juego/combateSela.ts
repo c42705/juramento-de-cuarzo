@@ -1,4 +1,5 @@
 import { playerEconomy } from '../systems/economy';
+import { abiertosDe } from '../data/hechizosArma';
 import { cambiaEquipo, colorArma } from '../systems/equipos';
 import * as THREE from 'three';
 import { EQUIPMENT, WEAPONS } from '../data/items';
@@ -594,10 +595,14 @@ export function cambiaDeEquipo(this: JuramentoGame, paso: number): void {
 
 export function castSpellSlot(this: JuramentoGame, slotIndex: number): void {
   if (this.screen !== 'playing') return;
-  const spellId = this.progress.equippedSpells[slotIndex];
-  if (!spellId) return;
+  const spellId = this.progress.equippedSpells[slotIndex] ?? null;
+  const wid = this.progress.equippedWeapon;
+  if (!spellId || !SPELLS[spellId] || !abiertosDe(wid, this.progress.level).includes(spellId)) {
+    this.hud.aro.falta(slotIndex, 0, 0);
+    this.audio.uiSfx('cancel');
+    return;
+  }
   const sp = SPELLS[spellId];
-  if (!sp) return;
   const discount = this.frostDiscountTimer > 0 ? 1.0 : 0;
   const effCost = Math.max(0.5, sp.atbCost - discount);
 

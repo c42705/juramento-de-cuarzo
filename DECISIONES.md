@@ -59,3 +59,6 @@ Cenizas y borde ya van por variante y por fase (24 comprobadas). Incoherencias d
 
 ### NPC
 Patrulla activada con lo que hay. Dibujar perfil y espalda de los tres (Clérigo/Anciano, Mercader, Recaudador) en el mismo estilo; se sustituyen cuando el usuario los apruebe.
+
+### Duración de los custodios
+«Una buena batalla debería durar unos 4 minutos. Más o menos hay que tener esa medida.» → cada custodio, a su nivel recomendado, unos 4 minutos de pelea. La vida se calcula para esa duración (sustituye a los 2.200 del Centinela).

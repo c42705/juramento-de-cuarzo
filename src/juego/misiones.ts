@@ -4,6 +4,9 @@ import { DIALOGUES } from '../data/narrative';
 import { activateQuestInSlot, getCompletedQuests, getTrackedQuests } from '../data/quests';
 import { playerEconomy } from '../systems/economy';
 import { crecimiento, ganaExp, NIVEL_CUSTODIO } from '../systems/nivel';
+import { abiertosDe } from '../data/hechizosArma';
+import { SPELLS } from '../data/spells';
+import { ordenArma, refrescaHechizos } from '../systems/equipos';
 import { vidaMaxima } from '../systems/progression';
 import { saveProgress } from '../systems/storage';
 import type { EndingId, PersistentProgress } from '../types';
@@ -28,6 +31,8 @@ export function premiaMisionesSecundarias(g: JuramentoGame, antes: string[]): vo
 /** Unico metodo que reparte experiencia: sube nivel, vida maxima y actual, avisa y guarda */
 export function ganaExperiencia(this: JuramentoGame, cantidad: number): number {
   const nivelAntes = this.progress.level;
+  const arma = this.progress.equippedWeapon;
+  const abiertosAntes = abiertosDe(arma, nivelAntes);
   const subidos = ganaExp(this.progress, cantidad);
   if (subidos > 0) {
     this.progress.maxHp = vidaMaxima(
@@ -37,8 +42,11 @@ export function ganaExperiencia(this: JuramentoGame, cantidad: number): number {
     );
     const subeVida = crecimiento(this.progress.level).hp - crecimiento(nivelAntes).hp;
     this.progress.hp = Math.max(0, Math.min(this.progress.maxHp, this.progress.hp + subeVida));
+    refrescaHechizos(this.progress);
+    const nuevos = abiertosDe(this.progress.equippedWeapon, this.progress.level).filter((sid) => !abiertosAntes.includes(sid));
+    const nombres = nuevos.map((sid) => SPELLS[sid]?.name).filter(Boolean);
     this.audio.sfx('heal');
-    this.hud.toast(`Nivel ${this.progress.level}`, 2.4);
+    this.hud.toast(`Nivel ${this.progress.level}${nombres.length ? ` · ${nombres.join(' · ')}` : ''}`, 2.4);
     // la muerte, el cofre y la mision ya guardan por su cuenta
     void saveProgress(this.snapshotProgress());
   }
@@ -327,6 +335,7 @@ export function updateProximityPrompts(this: JuramentoGame): void {
       this.nearestInteractAction = () => {
         if (inter.chestWeapon) {
           if (!this.progress.unlockedWeapons.includes(inter.chestWeapon)) {
+            ordenArma(this.progress, inter.chestWeapon);
             const misionesAntes = misionesSecundariasHechas(this.progress);
             this.progress.unlockedWeapons.push(inter.chestWeapon);
             this.progress.score += 300;

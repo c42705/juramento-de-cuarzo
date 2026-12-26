@@ -61,7 +61,7 @@ try {
     })()`);
     ok('subida multiple de 3 niveles', r.subidos === 3 && r.level === 4 && r.xp === 10, JSON.stringify({ subidos: r.subidos, level: r.level, xp: r.xp }));
     ok('subir nivel sube vida maxima y actual igual', r.maxHp === 141 && r.hp === 141 && r.hp - r.antes.hp === r.maxHp - r.antes.maxHp, JSON.stringify({ antes: r.antes, maxHp: r.maxHp, hp: r.hp }));
-    ok('aviso exacto Nivel N y sonido heal', r.toast === 'Nivel 4' && r.toastVisible && r.sfx.includes('heal'), JSON.stringify({ toast: r.toast, sfx: r.sfx }));
+    ok('aviso exacto Nivel N · hechizo y sonido heal', r.toast === 'Nivel 4 · Chispa' && r.toastVisible && r.sfx.includes('heal'), JSON.stringify({ toast: r.toast, sfx: r.sfx }));
   }
 
   // 4. Vida maxima, ATK, MAG y DEF exactos a nivel 1, 11 y 26 con y sin armadura

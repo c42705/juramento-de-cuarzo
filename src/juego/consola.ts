@@ -3,6 +3,7 @@ import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload, buildWea
 import { getActiveMainQuest, getActiveSideQuest, getPrioritizedQuest } from '../data/quests';
 import { applyStatus, hasStatus } from '../systems/combat';
 import { escalaNivel, NIVEL_MAX } from '../systems/nivel';
+import { ponArma, refrescaHechizos } from '../systems/equipos';
 import { calculateEquipmentIP, vidaMaxima } from '../systems/progression';
 import { clampCameraDistance, clampDofIntensity, clampFontScale, clampMusicVolume, clampPostFxLevel, clampSfxVolume, clampTimeScale, clampUiSfxVolume, clampVoiceVolume } from '../systems/storage';
 import type { EstiloMundo } from '../data/estilos';
@@ -175,9 +176,10 @@ export function registerWindowGame(this: JuramentoGame): void {
         0,
         Math.min(self.progress.maxHp, self.progress.hp + (self.progress.maxHp - maxAntes))
       );
+      refrescaHechizos(self.progress);
     },
     equipa(weapon: WeaponId, armor?: ArmorId) {
-      self.progress.equippedWeapon = weapon;
+      ponArma(self.progress, weapon);
       if (armor) self.progress.equippedArmor = armor;
       self.progress.maxHp = vidaMaxima(
         self.progress.level,

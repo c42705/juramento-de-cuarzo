@@ -1,4 +1,5 @@
 import { ITEMS } from '../../data/items';
+import { huecosDe } from '../../data/hechizosArma';
 import { getTrackedQuests } from '../../data/quests';
 import { SPELLS } from '../../data/spells';
 import { statusDisplayName } from '../../systems/combat';
@@ -294,9 +295,16 @@ export function updateHud(this: GameHUD,
   }
   const objetos = activeModifier === 'items' || (activeModifier === 'none' && this.aro.bolsa);
   const rebaja = frostDiscountRemaining > 0 ? 1 : 0;
+  const cerrados = huecosDe(p.equippedWeapon, p.level).filter((h) => !h.abierto);
+  let ci = 0;
   const caras: Cara[] = objetos
     ? p.quickItems.map((id) => ({ icono: ITEMS[id]?.icon || 'assets/icons/item_potion_minor.png', nombre: ITEMS[id]?.name ?? 'Ranura vacía', quedan: p.inventory[id] ?? 0, borde: ITEMS[id] ? colorRareza(ITEMS[id].rarity) : '' }))
-    : p.equippedSpells.map((sid) => ({ icono: this.getSpellCardTheme(sid).icon, nombre: SPELLS[sid].name, coste: Math.max(0.5, SPELLS[sid].atbCost - rebaja) }));
+    : Array.from({ length: 4 }, (_, i) => {
+        const sid = p.equippedSpells[i];
+        if (sid && SPELLS[sid]) return { icono: this.getSpellCardTheme(sid).icon, nombre: SPELLS[sid].name, coste: Math.max(0.5, SPELLS[sid].atbCost - rebaja) };
+        const h = cerrados[ci++];
+        return h ? { icono: '', nombre: SPELLS[h.hechizo].name, nivel: h.nivel, bloqueado: true } : { icono: '', nombre: 'Ranura vacía', nivel: 0, bloqueado: true };
+      });
   this.aro.pinta(p, caras, inBattle, activeBoss?.staggered ?? false, this.conMando);
 
   // Build PlayerHUD PNG Status Icon Slots (Crystal Mark, Shield, Timed Buffs & Debuffs / Critical Alert)

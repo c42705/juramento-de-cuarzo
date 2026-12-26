@@ -6,7 +6,7 @@ import { psGlyph } from './glyphs';
 /** El aro de combate: el arma en el centro, su carga alrededor (y dentro, las de reserva) y cuatro iconos en la posicion de los botones. Sin letra. */
 
 /** una cara del rombo, ya resuelta por la interfaz: habilidad con su coste u objeto con lo que queda */
-export interface Cara { icono: string; nombre: string; coste?: number; quedan?: number; /** estilo con --rareza, para el borde de los objetos */ borde?: string }
+export interface Cara { icono: string; nombre: string; coste?: number; quedan?: number; /** estilo con --rareza, para el borde de los objetos */ borde?: string; /** hueco aun cerrado: nivel en que se abre */ nivel?: number; bloqueado?: boolean }
 
 const BOTON = ['circle', 'triangle', 'square', 'cross'] as const;
 const RADIO = [46, 37.8, 32.6], GRUESO = [7.5, 3.2, 3.2];
@@ -37,7 +37,7 @@ const CSS = `
 #aro .coste{position:absolute;left:0;right:0;top:calc(77*var(--u));display:flex;justify-content:center;gap:calc(6*var(--u))}#aro .b1 .coste{top:calc(-17*var(--u))}
 #aro .coste i{width:calc(10*var(--u));height:calc(10*var(--u));transform:rotate(45deg);background:var(--c);box-shadow:0 0 0 1px #000b,0 0 calc(6*var(--u)) var(--c)}#aro .coste i.medio{clip-path:polygon(0 0,100% 0,0 100%)}
 #aro .quedan{position:absolute;right:calc(-9*var(--u));top:calc(-8*var(--u));min-width:calc(27*var(--u));padding:0 calc(5*var(--u));text-align:center;font-weight:700;font-size:calc(18*var(--u));line-height:calc(24*var(--u));background:#0d0f16;border:1px solid #c39a5e;border-radius:calc(13*var(--u))}#aro .b2 .quedan{right:auto;left:calc(-9*var(--u))}
-#aro .b.no{opacity:.5;filter:saturate(.15)}
+#aro .b.no{opacity:.5;filter:saturate(.15)}#aro .nv{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(15*var(--u));font-weight:700;color:#cfc7b4;text-shadow:0 1px 2px #000;pointer-events:none}
 #aro.rota .b:not(.no) .cara{animation:aro-late .7s ease-in-out infinite alternate}@keyframes aro-late{to{filter:brightness(1.35);box-shadow:0 0 0 calc(1.6*var(--u)) #ffd98a,0 0 calc(16*var(--u)) #ffce73}}
 #aro .b.usa{opacity:1;filter:none;animation:aro-usa .32s ease-out}@keyframes aro-usa{0%{filter:brightness(2.6);transform:scale(1.28)}}
 #aro .b.pide{animation:aro-no .3s}#aro svg.nega{animation:aro-no .3s}@keyframes aro-no{25%{translate:calc(-6*var(--u))}60%{translate:calc(5*var(--u))}}
@@ -127,16 +127,22 @@ export class Aro {
       }
     });
     caras.forEach((x, i) => {
-      const b = this.botones[i], k = `${x.icono}|${x.coste}|${x.quedan}|${mando}`;
+      const b = this.botones[i], k = `${x.icono}|${x.nombre}|${x.coste}|${x.quedan}|${x.nivel}|${x.bloqueado}|${mando}`;
       if (k !== this.claves[i]) {
         this.claves[i] = k;
-        const pie = x.coste !== undefined ? `<span class="coste">${Array.from({ length: Math.ceil(x.coste) }, (_, j) => `<i${j + 1 > x.coste! ? ' class="medio"' : ''}></i>`).join('')}</span>` : `<span class="quedan">${x.quedan}</span>`;
-        b.innerHTML = `<span class="cara"><img src="${x.icono}" alt=""></span>${pie}<span class="bt">${mando ? psGlyph(BOTON[i]) : `<kbd>${i + (x.coste !== undefined ? 1 : 5)}</kbd>`}</span>`;
+        const pie = x.bloqueado
+          ? `<span class="nv">Nv. ${x.nivel}</span>`
+          : x.coste !== undefined
+          ? `<span class="coste">${Array.from({ length: Math.ceil(x.coste) }, (_, j) => `<i${j + 1 > x.coste! ? ' class="medio"' : ''}></i>`).join('')}</span>`
+          : `<span class="quedan">${x.quedan}</span>`;
+        b.innerHTML = x.bloqueado
+          ? `<span class="cara"></span>${pie}<span class="bt">${mando ? psGlyph(BOTON[i]) : `<kbd>${i + 1}</kbd>`}</span>`
+          : `<span class="cara"><img src="${x.icono}" alt=""></span>${pie}<span class="bt">${mando ? psGlyph(BOTON[i]) : `<kbd>${i + (x.coste !== undefined ? 1 : 5)}</kbd>`}</span>`;
         b.style.cssText = x.borde ?? '';
-        b.classList.toggle('objeto', x.quedan !== undefined);
-        b.setAttribute('aria-label', x.coste !== undefined ? `${x.nombre}, ${x.coste} de carga` : `${x.nombre}, quedan ${x.quedan}`);
+        b.classList.toggle('objeto', !x.bloqueado && x.quedan !== undefined);
+        b.setAttribute('aria-label', x.bloqueado ? `${x.nombre}, Nv. ${x.nivel}` : x.coste !== undefined ? `${x.nombre}, ${x.coste} de carga` : `${x.nombre}, quedan ${x.quedan}`);
       }
-      b.classList.toggle('no', x.coste !== undefined ? p.atb < x.coste : !x.quedan);
+      b.classList.toggle('no', x.bloqueado ? true : x.coste !== undefined ? p.atb < x.coste : !x.quedan);
     });
   }
 

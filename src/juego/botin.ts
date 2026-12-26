@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
 import { playerEconomy } from '../systems/economy';
 import { RAREZAS } from '../systems/lootTable';
+import { ordenArma } from '../systems/equipos';
 import { saveProgress } from '../systems/storage';
 import type { ArmorId, AccessoryId, PendingBossDrop, WeaponId, ZoneId } from '../types';
 import { nombreConRareza, precio, rarezaBotin } from '../ui/objetos';
@@ -442,6 +443,7 @@ export function collectBossDrop(this: JuramentoGame, drop: PendingBossDrop): voi
   }
   if (drop.weaponId && !this.progress.unlockedWeapons.includes(drop.weaponId)) {
     this.progress.unlockedWeapons.push(drop.weaponId);
+    ordenArma(this.progress, drop.weaponId);
     const w = WEAPONS[drop.weaponId];
     if (w) grantedNames.push(nombreConRareza(w));
     this.hud.enqueueAcquisitionPopup(buildWeaponAcquisitionPayload(drop.weaponId));

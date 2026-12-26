@@ -1,6 +1,6 @@
 import { elementoDe, type Elemento } from '../data/combos';
 import { WEAPONS } from '../data/items';
-import { SPELLS } from '../data/spells';
+import { ordenValido } from '../data/hechizosArma';
 import type { PersistentProgress, SpellId, WeaponId } from '../types';
 import { nivelArma } from './progression';
 
@@ -14,12 +14,48 @@ export const RECARGA_RESERVA = 0.36;
 export const COLOR_ARMA: Record<Elemento, string> = { acero: '#d5dbe3', cuarzo: '#43dcb4', fuego: '#ff8a2e', escarcha: '#58c1ff', noche: '#a968ff' };
 export const colorArma = (w: WeaponId): string => COLOR_ARMA[elementoDe(w)];
 
-/** habilidades con las que nace cada equipo: circulo, triangulo, cuadrado, equis */
-const DE_SERIE: SpellId[][] = [
-  ['ember', 'frost_ring', 'mend', 'storm_lash'],
-  ['whirl', 'inferno_wave', 'mend', 'guard_break'],
-  ['shock_burst', 'crystal_judgment', 'night_veil', 'ice_wall'],
-];
+type Orden = (SpellId | null)[];
+
+/** Orden de botones de un arma, siempre saneado con la tabla de su arma y el nivel actual. */
+export function ordenArma(p: PersistentProgress, arma: WeaponId, orden?: Orden): Orden {
+  p.ordenHechizos ??= {};
+  const base = orden ?? p.ordenHechizos[arma] ?? (arma === p.equippedWeapon ? p.equippedSpells : []);
+  const limpio = ordenValido(arma, p.level, base ?? []);
+  p.ordenHechizos[arma] = limpio;
+  return limpio;
+}
+
+/** Deja el orden guardado, el campo activo y los equipos de esa arma con los hechizos al dia. */
+export function aplicaOrden(p: PersistentProgress, arma: WeaponId = p.equippedWeapon, orden?: Orden): Orden {
+  const limpio = ordenArma(p, arma, orden);
+  if (p.equippedWeapon === arma) p.equippedSpells = limpio;
+  for (const e of p.equipos) if (e.arma === arma) e.habilidades = limpio;
+  return limpio;
+}
+
+/** Sanea todos los ordenes guardados y los equipos con el nivel actual. */
+export function refrescaHechizos(p: PersistentProgress): void {
+  p.ordenHechizos ??= {};
+  if (WEAPONS[p.equippedWeapon] && !p.ordenHechizos[p.equippedWeapon]) {
+    p.ordenHechizos[p.equippedWeapon] = ordenValido(p.equippedWeapon, p.level, p.equippedSpells ?? []);
+  }
+  for (const w of Object.keys(p.ordenHechizos) as WeaponId[]) {
+    if (!WEAPONS[w]) { delete p.ordenHechizos[w]; continue; }
+    p.ordenHechizos[w] = ordenValido(w, p.level, p.ordenHechizos[w] ?? []);
+  }
+  for (const e of p.equipos) {
+    if (!WEAPONS[e.arma]) continue;
+    p.ordenHechizos[e.arma] ??= ordenValido(e.arma, p.level, e.habilidades ?? []);
+    p.ordenHechizos[e.arma] = ordenValido(e.arma, p.level, p.ordenHechizos[e.arma]!);
+    e.habilidades = p.ordenHechizos[e.arma]!;
+  }
+  const activo = p.equipos[p.equipoActivo];
+  if (WEAPONS[p.equippedWeapon]) {
+    p.ordenHechizos[p.equippedWeapon] = ordenValido(p.equippedWeapon, p.level, p.ordenHechizos[p.equippedWeapon] ?? p.equippedSpells ?? []);
+    p.equippedSpells = p.ordenHechizos[p.equippedWeapon]!;
+  }
+  if (activo && activo.arma === p.equippedWeapon) activo.habilidades = p.equippedSpells;
+}
 
 /** el segundo llega al vencer al Centinela y el tercero al vencer a Maren (sin repetir armas) */
 export const equiposAbiertos = (p: PersistentProgress): number => {
@@ -29,12 +65,16 @@ export const equiposAbiertos = (p: PersistentProgress): number => {
 
 /** Crea los equipos que falten segun la historia. Devuelve cuantos hay si acaba de abrirse alguno, y 0 si no. */
 export function preparaEquipos(p: PersistentProgress): number {
-  if (p.equipos.length === 0) p.equipos.push({ arma: p.equippedWeapon, habilidades: p.equippedSpells, atb: p.atb });
+  if (p.equipos.length === 0) {
+    const habilidades = aplicaOrden(p, p.equippedWeapon);
+    p.equipos.push({ arma: p.equippedWeapon, habilidades, atb: p.atb });
+  }
   const total = equiposAbiertos(p);
   if (p.equipos.length >= total) return 0;
   while (p.equipos.length < total) {
     const libres = p.unlockedWeapons.filter((w) => WEAPONS[w] && !p.equipos.some((e) => e.arma === w)).sort((a, b) => nivelArma(WEAPONS[b]) - nivelArma(WEAPONS[a]));
-    p.equipos.push({ arma: libres[0] ?? p.equippedWeapon, habilidades: [...DE_SERIE[p.equipos.length]], atb: CARGA_MAX });
+    const arma = libres[0] ?? p.equippedWeapon;
+    p.equipos.push({ arma, habilidades: ordenArma(p, arma), atb: CARGA_MAX });
   }
   return total;
 }
@@ -44,6 +84,8 @@ export function anotaEquipo(p: PersistentProgress): void {
   const e = p.equipos[p.equipoActivo];
   if (!e) return;
   e.arma = p.equippedWeapon;
+  p.ordenHechizos ??= {};
+  p.ordenHechizos[e.arma] = p.equippedSpells;
   e.habilidades = p.equippedSpells;
   e.atb = p.atb;
 }
@@ -55,17 +97,31 @@ export function cambiaEquipo(p: PersistentProgress, destino: number): boolean {
   p.equipoActivo = i;
   const e = p.equipos[i];
   p.equippedWeapon = e.arma;
-  p.equippedSpells = e.habilidades;
+  p.ordenHechizos ??= {};
+  p.equippedSpells = aplicaOrden(p, e.arma, p.ordenHechizos[e.arma] ?? e.habilidades ?? []);
+  e.habilidades = p.equippedSpells;
   p.atb = e.atb;
   return true;
 }
 
 /** Un arma solo puede ir en un equipo: si la lleva otro, se intercambian */
 export function ponArma(p: PersistentProgress, arma: WeaponId): void {
-  const otro = p.equipos.find((e, i) => i !== p.equipoActivo && e.arma === arma);
-  if (otro) otro.arma = p.equippedWeapon;
-  p.equippedWeapon = arma;
+  const anterior = p.equippedWeapon;
+  p.ordenHechizos ??= {};
   anotaEquipo(p);
+  const otro = p.equipos.find((e, i) => i !== p.equipoActivo && e.arma === arma);
+  if (otro) {
+    p.ordenHechizos[arma] ??= ordenValido(arma, p.level, otro.habilidades ?? []);
+    otro.arma = anterior;
+    otro.habilidades = aplicaOrden(p, anterior, p.ordenHechizos[anterior] ?? p.equippedSpells ?? []);
+  }
+  p.equippedWeapon = arma;
+  const activo = p.equipos[p.equipoActivo];
+  p.equippedSpells = aplicaOrden(p, arma);
+  if (activo) {
+    activo.arma = arma;
+    activo.habilidades = p.equippedSpells;
+  }
 }
 
 /** Recarga las barras en reserva; la activa la lleva el combate */
@@ -77,19 +133,21 @@ export function recargaReserva(p: PersistentProgress, dt: number, ritmo: number)
 }
 
 /** Lee los equipos de una partida guardada; si es anterior a ellos, sale vacio y se crean al empezar */
-export function leeEquipos(raw: unknown, armas: WeaponId[]): PersistentProgress['equipos'] {
+export function leeEquipos(raw: unknown, armas: WeaponId[], nivel = 1, ordenes: Partial<Record<WeaponId, Orden>> = {}): PersistentProgress['equipos'] {
   if (!Array.isArray(raw)) return [];
   const vistas = new Set<WeaponId>();
   const out: PersistentProgress['equipos'] = [];
   for (const e of raw) {
     if (!e || typeof e !== 'object') continue;
-    const arma = e.arma as WeaponId;
+    const arma = (e as { arma?: unknown }).arma as WeaponId;
     if (!WEAPONS[arma] || !armas.includes(arma) || vistas.has(arma)) continue;
-    if (!Array.isArray(e.habilidades) || e.habilidades.length !== 4) continue;
-    const def = DE_SERIE[out.length] ?? DE_SERIE[0];
-    const habilidades = (e.habilidades as SpellId[]).map((sid, i) => (SPELLS[sid] ? sid : def[i]));
+    const crudo = (e as { habilidades?: unknown }).habilidades;
+    if (!Array.isArray(crudo) && !Array.isArray(ordenes[arma])) continue;
+    const habilidades = ordenValido(arma, nivel, (ordenes[arma] ?? crudo ?? []) as (SpellId | null)[]);
+    ordenes[arma] = habilidades;
     vistas.add(arma);
-    out.push({ arma, habilidades, atb: Number.isFinite(e.atb) ? Math.max(0, Math.min(CARGA_MAX, e.atb)) : 0 });
+    const atb = (e as { atb?: unknown }).atb;
+    out.push({ arma, habilidades, atb: Number.isFinite(atb) ? Math.max(0, Math.min(CARGA_MAX, Number(atb))) : 0 });
     if (out.length >= 3) break;
   }
   return out;

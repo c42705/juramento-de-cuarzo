@@ -365,6 +365,8 @@
   border-color: var(--bronze-dim);
   background: rgba(181, 147, 83, 0.14);
 }
+.rpg-card-badge.nv { color: var(--text-muted); border-color: rgba(181, 147, 83, 0.4); background: rgba(12, 14, 20, 0.5); }
+.rpg-item-card.apagada { opacity: 0.45; cursor: default; }
 
 /* Center Column: Bronze & Crystal Inspector Card */
 .rpg-inspector-wrap {

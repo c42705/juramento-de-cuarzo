@@ -3,7 +3,8 @@ import { EQUIPMENT, getArmorSpriteSheet, ITEMS, WEAPONS } from '../../data/items
 import { ZONE_META } from '../../data/narrative';
 import { formatRichText, getActiveMainQuest, getActiveQuests, getActiveSideQuest, getCompletedQuests } from '../../data/quests';
 import { canCraftRecipe, CRAFT_RECIPES, type CraftRecipeDef } from '../../data/recipes';
-import { ALL_SPELL_IDS, SPELLS } from '../../data/spells';
+import { huecosDe } from '../../data/hechizosArma';
+import { SPELLS } from '../../data/spells';
 import { getItemSellPrice } from '../../systems/economy';
 import { calculateAbilityEffect, ELEMENT_LABELS_ES, getTierMultiplier, nivelArma, nivelConjunto, nivelEquipo, poderArma, poderEquipo, ProgressionTier, VETA_LABELS } from '../../systems/progression';
 import { expParaSubir, NIVEL_MAX } from '../../systems/nivel';
@@ -247,7 +248,8 @@ export function buildSkillsTab(this: GameHUD, p: PersistentProgress): void {
     `;
   escuchaSelector(this);
 
-  const entries: ListEntry[] = ALL_SPELL_IDS.map((sid) => {
+  const entries: ListEntry[] = huecosDe(p.equippedWeapon, p.level).map((h) => {
+    const sid = h.hechizo;
     const sp = SPELLS[sid];
     const theme = this.getSpellCardTheme(sid);
     const elemName = ELEMENT_LABELS_ES[sp.element] ?? sp.element;
@@ -271,6 +273,34 @@ export function buildSkillsTab(this: GameHUD, p: PersistentProgress): void {
         : sp.minAtkReq > 0
         ? `Req. ATK ${sp.minAtkReq} (${meetsAtk ? 'Cumplido' : `Actual ${stats.atk}`})`
         : 'Sin requisito';
+    const cabecera = `
+            <div class="insp-header">
+              <div class="insp-icon-box"><img src="${theme.icon}" alt="${sp.name}"></div>
+              <div class="insp-title-block">
+                <h3 class="insp-name">${sp.name}</h3>
+                <div class="insp-type">${sp.element === 'physical' ? 'Técnica' : 'Conjuro'} de ${veta} · Coste ${sp.atbCost} ${sp.atbCost === 1 ? 'carga' : 'cargas'} · Potencia ×${tierMult.toFixed(2)}</div>
+              </div>
+            </div>
+            <div class="insp-stats-row">
+              <span class="insp-stat">${uiIcon('sword', '18px')} ${estEffect > 0 ? `Efecto ~${estEffect}` : 'Utilidad'}</span>
+              <span class="insp-stat">${uiIcon('resonance', '18px')} ${elemName}</span>
+              <span class="insp-stat" style="color:${meetsMag && meetsAtk ? '#88e8a8' : '#f0b868'};">${reqText}</span>
+            </div>
+            <p class="insp-lore">${sp.description}</p>`;
+    if (!h.abierto) {
+      return {
+        id: sid,
+        name: sp.name,
+        sub: `${veta} · ${elemName}`,
+        badge: `Nv. ${h.nivel}`,
+        badgeClass: 'nv',
+        cardClass: 'apagada',
+        icon: theme.icon,
+        sortValue: sp.tier * 10,
+        primaryDisabled: true,
+        renderInspector: () => this.wrapInspector(`${cabecera}<div class="insp-passive">Nv. ${h.nivel}</div>`),
+      };
+    }
     return {
       id: sid,
       name: sp.name,
@@ -290,20 +320,7 @@ export function buildSkillsTab(this: GameHUD, p: PersistentProgress): void {
         this.refreshMenuView();
       },
       renderInspector: () =>
-        this.wrapInspector(`
-            <div class="insp-header">
-              <div class="insp-icon-box"><img src="${theme.icon}" alt="${sp.name}"></div>
-              <div class="insp-title-block">
-                <h3 class="insp-name">${sp.name}</h3>
-                <div class="insp-type">${sp.element === 'physical' ? 'Técnica' : 'Conjuro'} de ${veta} · Coste ${sp.atbCost} ${sp.atbCost === 1 ? 'carga' : 'cargas'} · Potencia ×${tierMult.toFixed(2)}</div>
-              </div>
-            </div>
-            <div class="insp-stats-row">
-              <span class="insp-stat">${uiIcon('sword', '18px')} ${estEffect > 0 ? `Efecto ~${estEffect}` : 'Utilidad'}</span>
-              <span class="insp-stat">${uiIcon('resonance', '18px')} ${elemName}</span>
-              <span class="insp-stat" style="color:${meetsMag && meetsAtk ? '#88e8a8' : '#f0b868'};">${reqText}</span>
-            </div>
-            <p class="insp-lore">${sp.description}</p>
+        this.wrapInspector(`${cabecera}
             <div class="insp-actions">
               ${[0, 1, 2, 3]
               .map(

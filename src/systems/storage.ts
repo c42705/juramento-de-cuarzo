@@ -1,6 +1,6 @@
 import { ESTILO_INICIAL, estiloValido, type EstiloMundo } from '../data/estilos';
 import { EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
-import { SPELLS } from '../data/spells';
+import { ordenValido } from '../data/hechizosArma';
 import { deleteState, loadState, saveState } from '@pillowfort/web-kit/platform';
 import type { AccessoryId, ArmorId, PersistentProgress, PostFxLevel, SpellId, UserSettings, WeaponId, ZoneId } from '../types';
 import { leeEquipos } from './equipos';
@@ -27,6 +27,7 @@ const VALID_ZONES: ZoneId[] = [
 ];
 
 export function createDefaultProgress(): PersistentProgress {
+  const inicial = ordenValido('weapon.cracked_sword', 1, []);
   return {
     schemaVersion: 1,
     zone: 'vado_ceniza',
@@ -44,8 +45,9 @@ export function createDefaultProgress(): PersistentProgress {
     equippedArmor: 'armor.marked_rags',
     equippedAccessory: 'acc.none',
     ownedEquipment: ['armor.marked_rags', 'acc.none'],
-    equippedSpells: ['ember', 'frost_ring', 'mend', 'storm_lash'],
+    equippedSpells: inicial,
     equipos: [],
+    ordenHechizos: { 'weapon.cracked_sword': [...inicial] },
     equipoActivo: 0,
     quickItems: ['potion_minor', 'antidote', 'crystal_splinter', 'resurrection_ember'],
     inventory: {
@@ -156,10 +158,12 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
     );
     const hp = Number.isFinite(raw.hp) && raw.hp! > 0 ? Math.min(maxHp, raw.hp!) : maxHp;
 
-    const equippedSpells: SpellId[] =
-      Array.isArray(raw.equippedSpells) && raw.equippedSpells.length === 4
-        ? (raw.equippedSpells as SpellId[]).map((sid, i) => (SPELLS[sid] ? sid : def.equippedSpells[i]))
-        : [...def.equippedSpells];
+    const ordenHechizos: Partial<Record<WeaponId, (SpellId | null)[]>> = {};
+    const rawOrden = raw.ordenHechizos && typeof raw.ordenHechizos === 'object' ? (raw.ordenHechizos as Record<string, unknown>) : {};
+    for (const [k, v] of Object.entries(rawOrden)) {
+      const w = k as WeaponId;
+      if (WEAPONS[w]) ordenHechizos[w] = ordenValido(w, level, (Array.isArray(v) ? v : []) as (SpellId | null)[]);
+    }
     const quickItems: string[] =
       Array.isArray(raw.quickItems) && raw.quickItems.length === 4
         ? raw.quickItems.map((iid, i) => (typeof iid === 'string' && ITEMS[iid] ? iid : def.quickItems[i]))
@@ -204,7 +208,6 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
       equippedArmor,
       equippedAccessory,
       ownedEquipment: ownedEq,
-      equippedSpells,
       quickItems,
       inventory,
       bossesDefeated,
@@ -233,14 +236,24 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
       discoveredRooms: Array.from(discoveredSet),
       unlockedFastTravelPois: Array.from(unlockedPoisSet),
     };
-    merged.equipos = leeEquipos(raw.equipos, merged.unlockedWeapons);
+    merged.equipos = leeEquipos(raw.equipos, merged.unlockedWeapons, level, ordenHechizos);
     merged.equipoActivo = merged.equipos[raw.equipoActivo ?? 0] ? raw.equipoActivo ?? 0 : 0;
     const activo = merged.equipos[merged.equipoActivo];
     if (activo) {
       merged.equippedWeapon = activo.arma;
-      merged.equippedSpells = [...activo.habilidades];
+      merged.equippedSpells = ordenValido(activo.arma, level, ordenHechizos[activo.arma] ?? activo.habilidades);
+      ordenHechizos[activo.arma] = merged.equippedSpells;
+      activo.habilidades = merged.equippedSpells;
       merged.atb = activo.atb;
+    } else {
+      if (!ordenHechizos[equippedWeapon]) {
+        const base = Array.isArray(raw.equippedSpells) ? (raw.equippedSpells as (SpellId | null)[]) : [];
+        ordenHechizos[equippedWeapon] = ordenValido(equippedWeapon, level, base);
+      }
+      merged.equippedWeapon = equippedWeapon;
+      merged.equippedSpells = ordenHechizos[equippedWeapon]!;
     }
+    merged.ordenHechizos = ordenHechizos;
     return { hasSave: true, data: merged };
   } catch {
     return { hasSave: false, data: def };

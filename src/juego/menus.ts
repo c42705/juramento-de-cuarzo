@@ -1,4 +1,5 @@
-import { cambiaEquipo, ponArma } from '../systems/equipos';
+import { abiertosDe } from '../data/hechizosArma';
+import { aplicaOrden, cambiaEquipo, ordenArma, ponArma } from '../systems/equipos';
 import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
 import { canCraftRecipe, CRAFT_RECIPES } from '../data/recipes';
 import { getBuyPrice, getEquipmentSellPrice, getItemSellPrice, playerEconomy } from '../systems/economy';
@@ -187,11 +188,14 @@ export function equipGear(this: JuramentoGame, gid: ArmorId | AccessoryId): void
 }
 
 export function assignSpell(this: JuramentoGame, sid: SpellId, slotIndex: number): void {
-  const existingIdx = this.progress.equippedSpells.indexOf(sid);
-  if (existingIdx >= 0) {
-    this.progress.equippedSpells[existingIdx] = this.progress.equippedSpells[slotIndex];
-  }
-  this.progress.equippedSpells[slotIndex] = sid;
+  if (slotIndex < 0 || slotIndex > 3) return;
+  const p = this.progress, wid = p.equippedWeapon;
+  if (!abiertosDe(wid, p.level).includes(sid)) return;
+  const actual: (SpellId | null)[] = Array.isArray(p.equippedSpells) && p.equippedSpells.length === 4 ? [...p.equippedSpells] : [null, null, null, null];
+  const existingIdx = actual.indexOf(sid);
+  if (existingIdx >= 0) actual[existingIdx] = actual[slotIndex];
+  actual[slotIndex] = sid;
+  aplicaOrden(p, wid, actual);
   this.audio.sfx('ui');
   void saveProgress(this.snapshotProgress());
   this.openMenu();
@@ -215,6 +219,7 @@ export function buyFromShop(this: JuramentoGame,
     const price = getBuyPrice(w?.price ?? 90, discount);
     if (!w || this.progress.unlockedWeapons.includes(w.id) || !playerEconomy.removeCoins(price)) return;
     this.progress.unlockedWeapons.push(w.id);
+    ordenArma(this.progress, w.id);
     this.hud.toast(`Filo adquirido: ${w.name}`, 2.0);
     popupToShow = buildWeaponAcquisitionPayload(w.id);
   } else if (kind === 'equip') {
@@ -305,6 +310,7 @@ export function craftRecipe(this: JuramentoGame, recipeId: string): boolean {
     const wid = rec.resultId as WeaponId;
     if (!this.progress.unlockedWeapons.includes(wid)) {
       this.progress.unlockedWeapons.push(wid);
+      ordenArma(this.progress, wid);
       popupToShow = buildWeaponAcquisitionPayload(wid);
     }
   } else if (rec.resultKind === 'equip') {
