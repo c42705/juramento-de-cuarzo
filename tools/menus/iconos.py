@@ -60,6 +60,9 @@ HOJAS = {
     'b_arreglos': ('b_emblema', 2, 1, ['sombra', 'tormenta']),
     'd_pestanas': ('d_union', 4, 2, PESTANAS),
     'd_elementos': ('d_union', 3, 2, ELEMENTOS),
+    'd_atributos': ('d_union', 4, 2, ATRIBUTOS + EQUIPO),
+    'd_marcas': ('d_union', 4, 2, MARCAS),
+    'd_sistema': ('d_union', 3, 2, SISTEMA + ['viaje_brujula']),
 }
 
 
@@ -204,11 +207,17 @@ def icono(estilo, nombre, px):
     return Image.open(r).convert('RGBA') if r.exists() else None
 
 
+NEGRO = (12, 15, 22)                                          # #0c0f16, el fondo de los menús
+SUELO = RAIZ / '.pruebas' / 'equipos' / '0460.jpg'
+
+
 def prueba(estilo):
+    """Control: 24 px reales, ampliado x4, 32 y 48 sobre negro; debajo, todos sobre el suelo del juego."""
     todos = [n for g in GRUPOS.values() for n in g if icono(estilo, n, 24)]
     cols = 9
     filas = -(-len(todos) // cols)
-    hoja = Image.new('RGB', (cols * 150, filas * 170), (15, 18, 26))
+    banda = 76 + 80 * -(-len(todos) // 18) if SUELO.exists() else 0
+    hoja = Image.new('RGB', (cols * 150, filas * 170 + banda), NEGRO)
     d = ImageDraw.Draw(hoja)
     for i, n in enumerate(todos):
         x, y = i % cols * 150, i // cols * 170
@@ -216,12 +225,25 @@ def prueba(estilo):
         hoja.paste(chico, (x + 6, y + 8), chico)
         m = icono(estilo, n, 32)
         hoja.paste(m, (x + 4, y + 50), m)
-        fondo = Image.new('RGB', (24, 24), (15, 18, 26))
+        fondo = Image.new('RGB', (24, 24), NEGRO)
         fondo.paste(chico, (0, 0), chico)
         hoja.paste(fondo.resize((96, 96), Image.NEAREST), (x + 44, y + 4))
         d.text((x + 8, y + 112), n, font=letra(13), fill=(214, 200, 166))
         g = icono(estilo, n, 48)
         hoja.paste(g, (x + 95, y + 108), g)
+    if banda:
+        suelo = Image.open(SUELO).convert('RGB').crop((150, 600, 1500, 850))
+        base = suelo.crop((0, 0, hoja.width, min(banda, suelo.height)))
+        y0 = filas * 170
+        hoja.paste(base.resize((hoja.width, banda)) if base.height < banda else base, (0, y0))
+        for i, n in enumerate(todos):
+            chico = icono(estilo, n, 24)
+            hoja.paste(chico, (8 + i * 38, y0 + 8), chico)
+            m = icono(estilo, n, 32)
+            hoja.paste(m, (4 + i * 38, y0 + 38), m)
+            x, y = 6 + i % 18 * 75, y0 + 76 + i // 18 * 80
+            trozo = hoja.crop((8 + i * 38, y0 + 8, 32 + i * 38, y0 + 32))
+            hoja.paste(trozo.resize((72, 72), Image.NEAREST), (x, y))
     sal = ARTE / f'control_{estilo}.png'
     hoja.save(sal)
     print(sal)

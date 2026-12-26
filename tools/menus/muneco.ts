@@ -17,7 +17,7 @@ const LUZ: Record<string, string> = { ember_ring: '255,138,38', miner_lamp: '255
 interface Mota { x: number; y: number; vx: number; vy: number; t: number; d: number; c: string }
 export class Muneco {
   readonly lienzo = document.createElement('canvas'); private g = this.lienzo.getContext('2d')!; readonly rig = new SelaRig();
-  private esc = img('sela_escena'); private aro = img('sela_aro'); private ac: Record<string, HTMLImageElement> = {}; private motas: Mota[] = []; private t = 0; private rumbo = 0; private brillo = 0; private cb = '255,227,154'; acc = 'none'; aura = '';
+  private ac: Record<string, HTMLImageElement> = {}; private motas: Mota[] = []; private t = 0; private rumbo = 0; private brillo = 0; private cb = '255,227,154'; acc = 'none'; aura = '';
   constructor() { this.lienzo.width = W; this.lienzo.height = H; for (const k of Object.keys(LUZ)) this.ac[k] = img('a_' + k); this.rig.face(0, 1); }
   viste(armor: string, arma: string, acc: string) { this.aura = ''; this.acc = acc.slice(4); void this.rig.equip(armor as ArmorId, arma as WeaponId); }
   gira(d: number) { this.rumbo = (this.rumbo + d + 8) % 8; const [x, z] = V[this.rumbo]; this.rig.face(x, z); this.rig.face(x, z); }
@@ -28,10 +28,10 @@ export class Muneco {
   tic(dt: number) {
     this.t += dt; const g = this.g, t = this.t, r = this.rig as unknown as { frame: number; view: string; side: number; armor: string }; if (!this.rig.update(dt, 0, false)) { /* mismo cuadro */ }
     if (!this.rig.busy && this.brillo > 0 && this.brillo < .5) { const [x, z] = V[this.rumbo]; this.rig.face(x, z); this.rig.face(x, z); }
-    this.brillo = Math.max(0, this.brillo - dt * .8); g.clearRect(0, 0, W, H); g.drawImage(this.esc, 0, 0);
-    g.globalCompositeOperation = 'lighter'; const f = Math.sin(t * 9) * .5 + Math.sin(t * 13.7) * .5; this.halo(10, 148, 26, '255,150,60', .3 + f * .06); this.halo(130, 148, 26, '255,150,60', .3 - f * .06); this.halo(70, 66, 52, '90,190,230', .1 + Math.sin(t * 1.3) * .05);
+    this.brillo = Math.max(0, this.brillo - dt * .8); g.clearRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter'; const f = Math.sin(t * 9) * .5 + Math.sin(t * 13.7) * .5;
     if (this.aura) { this.halo(70, 154, 46, this.aura, .5 + Math.sin(t * 3) * .12); this.halo(70, 96, 58, this.aura, .3); if (Math.random() < dt * 12) this.motas.push({ x: 44 + Math.random() * 52, y: 157, vx: 0, vy: -16 - Math.random() * 22, t: 0, d: 1.6, c: this.aura }); }
-    if (this.brillo) this.halo(70, 120, 66, this.cb, this.brillo * .6); g.globalAlpha = .3 + Math.sin(t * 2) * .14 + this.brillo * .5; g.drawImage(this.aro, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    if (this.brillo) this.halo(70, 120, 66, this.cb, this.brillo * .6);  g.globalCompositeOperation = 'source-over';
     const quieto = !this.rig.busy, v = ANCLAS[quieto ? r.view : ''] ?? ANCLAS.S, esp = r.side < 0 && r.view !== 'S' && r.view !== 'N', q = (p: Pt, dy = 0): Pt => [(esp ? 304 - p[0] : p[0]) - DX, p[1] + dy - DY];
     const top = SELA_RECT[`cuerpo_${r.armor}_a`]?.[r.frame * 6 + 5] ?? v.cab, res = quieto ? Math.max(-3, Math.min(3, top - v.cab)) : 0, detras = r.view === 'N' || r.view === 'U'; void SELA_PUNTOS;
     const a = this.acc, c = LUZ[a];
