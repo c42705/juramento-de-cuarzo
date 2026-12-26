@@ -175,6 +175,7 @@ export function golpeaBicho(this: JuramentoGame, e: LiveEnemy, dist: number, est
   recoge(e);
   if (q.id === 'embate') {
     e.x = q.tx; e.z = q.tz;
+    e.antesX = e.x; e.antesZ = e.z;
     e.group.position.set(e.x, 0, e.z);
     V.ring(e.x + lado * 0.6, e.z, 2.2, 0xbfeaff);
     V.crescent(e.x + lado * 0.5, 1, z, lado, 1.1, -0.9, 0.9, 0xd8f4ff);
@@ -185,6 +186,7 @@ export function golpeaBicho(this: JuramentoGame, e: LiveEnemy, dist: number, est
     if (Math.hypot(pp.x - e.x, pp.z - e.z) < a.radio! + 0.25) { pega(); empuja(7); }
   } else if (q.id === 'salto') {
     e.x = q.tx; e.z = q.tz;
+    e.antesX = e.x; e.antesZ = e.z;
     e.group.position.set(e.x, 0, e.z);
     V.ring(e.x, e.z, a.radio! * 2.1, PUA[f] ?? 0x9ff0e6);
     for (const s of [-1, 1]) V.dust(e.x, e.z, s, 6);

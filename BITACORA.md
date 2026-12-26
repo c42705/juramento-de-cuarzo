@@ -265,3 +265,8 @@ Sonda: `tools/pruebas/fluidez.mjs` (27 escenas; 1600×900 y 1920×1080; con y si
 - Todo lo que cae al suelo pasa por `puntoLibreDeBotin()`; posiciones, por `empujarDeColisionadores()`. Al cambiar de zona o morir, `resetCombatState()`.
 - La vida máxima es 120 + armadura + accesorio; cambiar de armadura ya no cura.
 - Por decidir: en táctil, el aro fuera de combate y un botón de menú; orden del Pozo; Filo de Vado repetido en tienda; Altar tras el final; vallas bajas sin choque.
+
+## Esqueletos (26-dic-2026)
+- 23 correcciones: brazos que no se separan, armas que no cruzan el cuerpo ni el suelo, golpe a tiempo con el daño (`pega` en `jefesLibreto.ts`), congelado y cambio de fase sin poses atascadas, giros sin espejo. Lámina de Sela: `tools/pruebas/sela.mjs`.
+- Pendiente: capa del Rey Ciego bajo el suelo al caer; Rey Ciego a 55–58 fps en 1920×1080.
+- Por aprobar: poses del Talador; caída de Sela; desplome de custodios; ala de la Garza Vieja; báculo de Maren; color de cenizas del Inquisidor.

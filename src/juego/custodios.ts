@@ -21,10 +21,14 @@ export function empiezaRecarga(this: JuramentoGame, e: LiveEnemy, fase: 2 | 3): 
   e.cadena = 0;
   e.rigEspera = undefined;
   e.salto = undefined;
+  e.lungeTimer = 0;
+  e.unblockableTelegraph = false;
   e.parryStanceTimer = 0;
   e.statuses = [];
   e.cargaArma = 0;
   e.staggerGauge = 0;
+  e.rig?.cancelar();
+  e.telegraphRing.position.set(0, 0.27, 0);
   (e.telegraphRing.material as THREE.MeshBasicMaterial).opacity = 0;
   if (e.parryTellRing) (e.parryTellRing.material as THREE.MeshBasicMaterial).opacity = 0;
   const col = COLOR_DESPERTAR[e.arch.kind]?.[fase - 2] ?? 0xff9b38;
@@ -108,6 +112,7 @@ export function agoniza(this: JuramentoGame, e: LiveEnemy, dt: number): void {
   if (e.shadowMesh) e.shadowMesh.scale.setScalar((e.talla / 3.6) * Math.max(0, 1 - c * 1.05));
   if (t > RINDE + DURA + 0.3) {
     this.scene.remove(e.group);
+    e.rig.dispose();
     disposeObject(e.group);
     e.agonia = undefined;
   }
@@ -151,8 +156,8 @@ export function updateBossRigs(this: JuramentoGame, dt: number): void {
     if (e.dead) this.agoniza(e, dt);
     if (!e.rig || e.dead) continue;
     const aviso = e.telegraph > 0;
-    if (aviso && (e.rigAviso ?? 0) < e.telegraph) {
-      // aviso nuevo (o golpe encadenado): elige la animacion
+    if (aviso && ((e.rigAviso ?? 0) < e.telegraph || (!e.rig.atacando && !e.rigEspera))) {
+      // aviso nuevo (o golpe encadenado / contragolpe tras parry): elige la animacion
       const t = e.telegraphType;
       const clip: BossClip = t === 'weapon_slash' ? (e.cadena === 2 && e.arch.kind === 'rey_ciego' ? 'estocada' : e.cadena % 2 === 1 ? 'reves' : e.cadena === 0 && Math.random() < 0.4 ? 'estocada' : 'tajo') : t === 'giro' || t === 'salto' || t === 'nova' || t === 'verdugo' ? t : 'conjuro';
       const rig = e.rig, dur = e.telegraph;
@@ -166,8 +171,9 @@ export function updateBossRigs(this: JuramentoGame, dt: number): void {
     }
     e.rigAviso = aviso ? e.telegraph : 0;
     const roto = hasStatus(e.statuses, 'stagger'), helado = hasStatus(e.statuses, 'frozen'), rodillas = e.phaseTransitionState === 'kneeling_voice' || e.phaseTransitionState === 'kneeling_wait';
-    if (roto || rodillas) {
+    if (roto || helado || rodillas) {
       e.cadena = 0;
+      e.rigEspera = undefined;
       e.rig.cancelar();
     }
     if ((roto || helado || rodillas) && e.salto) {

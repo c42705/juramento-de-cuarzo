@@ -32,10 +32,16 @@ function malla(v: Vista, atlas: number[], libre: boolean): Malla {
       rest.push(x + (w * i) / g, y + (alto * j) / g);
       uv.push((ax + (aw * i) / g) / atlas[0], 1 - (ay + (ah * j) / g) / atlas[1]);
     }
+    const inv = w < 0;
     for (let j = 0; j < g; j++) for (let i = 0; i < g; i++) {
       const q = v0 + j * (g + 1) + i, d = q + g + 1;
-      a.push(q, d, q + 1, d, d + 1, q + 1);
-      b.push(q, q + 1, d, d, q + 1, d + 1);
+      if (inv) {
+        a.push(q, q + 1, d, d, q + 1, d + 1);
+        b.push(q, d, q + 1, d, d + 1, q + 1);
+      } else {
+        a.push(q, d, q + 1, d, d + 1, q + 1);
+        b.push(q, q + 1, d, d, q + 1, d + 1);
+      }
     }
     piezas.push({ hueso: nombres.indexOf(h), blanda, v0, n: (g + 1) * (g + 1) });
   }
@@ -90,6 +96,7 @@ export class HojaRig {
   private ancho = 1;
   private aleteo = 0;
   private dtUlt = 0;
+  private flotaK = 1;
   /** rumbo del cuerpo: 0 izquierda, PI/2 hacia la camara, PI derecha, -PI/2 de espaldas */
   private rumbo = 0;
   private meta = 0;
@@ -128,7 +135,7 @@ export class HojaRig {
     this.clip = c;
     this.fase = 'w';
     this.reloj = 0;
-    this.previo = Math.max(0.12, segundos);
+    this.previo = Math.max(0.12, segundos - (this.lib.clips[c].pega ?? 0));
   }
   soltar(): void {
     if (!this.clip) return;
@@ -139,6 +146,13 @@ export class HojaRig {
   }
   cancelar(): void {
     this.clip = null;
+    if (this.cur.arma !== undefined) this.cur.arma = corto(this.cur.arma);
+  }
+  get preparando(): boolean {
+    return this.clip !== null && this.fase === 'w';
+  }
+  get pega(): number {
+    return this.clip ? (this.lib.clips[this.clip].pega ?? 0) : 0;
   }
   herir(dir: number, fuerza = 1): void {
     this.golpe = Math.min(1.4, fuerza) * (dir >= 0 ? 1 : -1) * this.mira;
@@ -181,10 +195,16 @@ export class HojaRig {
   get vistaActual(): string {
     return this.vista;
   }
+  private dirM(): number {
+    return this.vista === 'frente' || this.vista === 'espalda' || this.vista === 'canaliza' || this.vista === 'furia' ? 1 : this.mira;
+  }
   /** Posicion de un hueso (o 'filo') en alturas de la figura, relativa a sus pies; ya volteada. */
   punto(h: string): { x: number; y: number } {
     const p = this.sitio[h] ?? [0, 0.6];
-    return { x: p[0] * this.ancho * this.mira, y: p[1] };
+    return { x: p[0] * this.ancho * this.dirM(), y: p[1] };
+  }
+  dispose(): void {
+    this.geometry.dispose();
   }
 
   private salta(p: Pose): void {
@@ -218,9 +238,9 @@ export class HojaRig {
     this.paso += (o.metros / Math.max(1.2, o.talla * 0.62)) * TAU;
     this.golpe *= Math.exp(-7.5 * dt);
     const roto = o.estado === 'arrodillado' || o.estado === 'aturdido';
-    if (this.clip && (roto || o.estado === 'guardia')) this.clip = null;
+    if (this.clip && (roto || o.estado === 'guardia')) this.cancelar();
     const c = this.clip ? lib.clips[this.clip] : null;
-    if (c && this.fase === 's' && this.reloj > c.dura) this.clip = null;
+    if (c && this.fase === 's' && this.reloj > c.dura) this.cancelar();
 
     // rumbo: gira hacia Sela por el camino corto; en el giro da vueltas completas
     const dx = o.dirX, dz = o.dirZ ?? 0, ax = Math.abs(dx), az = Math.abs(dz);
@@ -245,7 +265,8 @@ export class HojaRig {
     // vista
     const tramo = this.clip ? lib.clips[this.clip][this.fase] : null;
     const ver = (q: Tramo): string => (this.furia && q.furia) || q.vista!;
-    const lento = this.inercia < (this.vista === 'perfil' ? 0.12 : 0.3);
+    const girando = Math.abs(corto(this.meta - this.rumbo)) > 0.15;
+    const lento = this.inercia < (this.vista === 'perfil' ? 0.12 : 0.3) && !girando;
     let vista = Math.abs(cr) > 0.7 ? (lib.parado && lento && !this.clip && o.estado !== 'guardia' ? lib.parado : 'perfil') : sr > 0 ? 'frente' : 'espalda', libre = true;
     if (this.caida > 0 || roto) { vista = lib.cae; libre = false; }
     else if (this.rugir > 0) { vista = ver(lib.rugido); libre = false; }
@@ -277,7 +298,8 @@ export class HojaRig {
     const sub = Math.max(1, Math.ceil(dt / 0.012)), h = dt / sub;
     for (let s = 0; s < sub; s++) for (const k of claves) {
       const v = this.vel[k] ?? 0, q = this.cur[k] ?? 0, r = k === 'arma' && this.m.libre ? 0.86 : 1;
-      this.vel[k] = v + (w * r * w * r * ((pose[k] ?? 0) - q) - 2 * z * w * r * v) * h;
+      const diff = k === 'arma' && this.m.libre && !this.clip ? corto((pose[k] ?? 0) - q) : (pose[k] ?? 0) - q;
+      this.vel[k] = v + (w * r * w * r * diff - 2 * z * w * r * v) * h;
       this.cur[k] = q + this.vel[k] * h;
     }
     this.colocar(o.estado, o.fase);
@@ -311,7 +333,9 @@ export class HojaRig {
     for (const k in this.m.ala) e[k] = alaAng * this.m.ala[k];
     e.pelo = Math.sin(t * 1.9) * 0.05 + 0.12 * and - lat * 0.03; e.venda = Math.sin(t * 2.3) * 0.09 + 0.1 * and - lat * 0.05 + g * 0.3;
     e.capa = e.faldaT ?? 0; e.capaB = -(e.faldaT ?? 0);
-    const sube = flota * bate * (libre || !['ataque', 'rodilla'].includes(this.vista) ? 1 : 0) * (1 + 0.45 * Math.sin(t * 1.6));
+    const flotaMeta = bate && (libre || !['ataque', 'rodilla'].includes(this.vista)) ? 1 : 0;
+    this.flotaK += (flotaMeta - this.flotaK) * Math.min(1, Math.max(0.016, this.dtUlt) * 10);
+    const sube = flota * this.flotaK * (1 + 0.45 * Math.sin(t * 1.6));
     const P = v.huesos, X: number[] = [], Y: number[] = [], A: number[] = [], [, rx, ry] = P.raiz;
     const de = (i: number, a: number): void => {
       const p = padre[i], [, hx, hy] = P[H[i]], [, px, py] = P[H[p]], dx = (hx - px) * esc, dy = (py - hy) * esc, C = Math.cos(A[p]), S = Math.sin(A[p]);
@@ -344,20 +368,34 @@ export class HojaRig {
       if (k.startsWith('muslo')) Y[i] += alza(k) * 0.02;
       if (k.startsWith('pierna')) Y[i] += alza(k) * 0.05;
     }
+    // en vistas pintadas donde las manos cuelgan del arma, el brazo superior gira hacia su mano para no abrir hueco en el codo
+    if (!libre) for (const [bN, mN] of [['brazoA', 'manoA'], ['brazoB', 'manoB']] as const) {
+      const iB = H.indexOf(bN), iM = H.indexOf(mN);
+      if (iB >= 0 && iM >= 0 && P[mN][0] === 'arma') {
+        const rdx = (P[mN][1] - P[bN][1]) * esc, rdy = (P[bN][2] - P[mN][2]) * esc;
+        const tdx = X[iM] - X[iB], tdy = Y[iM] - Y[iB];
+        if (Math.hypot(rdx, rdy) > 1e-4 && Math.hypot(tdx, tdy) > 1e-4) {
+          A[iB] = corto(Math.atan2(tdy, tdx) - Math.atan2(rdy, rdx));
+        }
+      }
+    }
     // la mano libre sujeta el asta
     const ik = c.ik ?? 0, iA = H.indexOf('arma'), iS = H.indexOf('brazoB'), iE = H.indexOf('manoB'), iP = H.indexOf('punoB');
     if (libre && ik > 0.02 && iE >= 0 && iP >= 0) {
       const u = c.agarre ?? 0.2, tx = X[iA] - Math.sin(A[iA]) * u, ty = Y[iA] + Math.cos(A[iA]) * u;
       const v1x = (P.manoB[1] - P.brazoB[1]) * esc, v1y = (P.brazoB[2] - P.manoB[2]) * esc, v2x = (P.punoB[1] - P.manoB[1]) * esc, v2y = (P.manoB[2] - P.punoB[2] - 11) * esc;
-      const L1 = Math.hypot(v1x, v1y), L2 = Math.hypot(v2x, v2y), dx = tx - X[iS], dy = ty - Y[iS], D = Math.min(L1 + L2 - 1e-3, Math.max(Math.abs(L1 - L2) + 1e-3, Math.hypot(dx, dy)));
-      const base = Math.atan2(dy, dx), al = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + D * D - L2 * L2) / (2 * L1 * D)))), h1 = base + al; // codo hacia atras y abajo
-      const ex = Math.cos(h1) * L1, ey = Math.sin(h1) * L1, h2 = Math.atan2(Math.sin(base) * D - ey, Math.cos(base) * D - ex), peso = Math.min(1, ik);
-      A[iS] += corto(h1 - Math.atan2(v1y, v1x) - A[iS]) * peso;
-      const antes = A[iE];
-      de(iE, antes + corto(h2 - Math.atan2(v2y, v2x) - antes) * peso);
-      de(iP, A[iE]);
-      const iH = H.indexOf('homB');
-      if (iH >= 0) A[iH] = A[padre[iH]] + (A[iS] - A[padre[iS]]) * 0.4;
+      const L1 = Math.hypot(v1x, v1y), L2 = Math.hypot(v2x, v2y);
+      if (L1 > 1e-4 && L2 > 1e-4) {
+        const dx = tx - X[iS], dy = ty - Y[iS], D = Math.max(1e-4, Math.min(L1 + L2 - 1e-3, Math.max(Math.abs(L1 - L2) + 1e-3, Math.hypot(dx, dy))));
+        const base = Math.atan2(dy, dx), al = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + D * D - L2 * L2) / (2 * L1 * D)))), h1 = base + al; // codo hacia atras y abajo
+        const ex = Math.cos(h1) * L1, ey = Math.sin(h1) * L1, h2 = Math.atan2(Math.sin(base) * D - ey, Math.cos(base) * D - ex), peso = Math.min(1, ik);
+        A[iS] += corto(h1 - Math.atan2(v1y, v1x) - A[iS]) * peso;
+        const antes = A[iE];
+        de(iE, antes + corto(h2 - Math.atan2(v2y, v2x) - antes) * peso);
+        de(iP, A[iE]);
+        const iH = H.indexOf('homB');
+        if (iH >= 0) A[iH] = A[padre[iH]] + (A[iS] - A[padre[iS]]) * 0.4;
+      }
     }
     // el pie mas bajo pisa siempre el suelo
     if (libre && P.pieA) {
@@ -372,14 +410,15 @@ export class HojaRig {
     const [ux, uy] = libre ? [0, this.lib.filo] : this.m.punta, cA = Math.cos(A[iA]), sA = Math.sin(A[iA]);
     this.sitio.filo = [X[iA] + ux * cA - uy * sA, Y[iA] + ux * sA + uy * cA];
 
-    const pos = this.m.pos.array as Float32Array, r = this.m.rest, mx = this.ancho * this.mira, sopla = caido ? Math.min(1, Math.max(0, (this.caida - 1.7) / 1.2)) : 0, vl = this.viento * (mx >= 0 ? 1 : -1);
+    const pos = this.m.pos.array as Float32Array, r = this.m.rest, mx = this.ancho * this.dirM(), sopla = caido ? Math.min(1, Math.max(0, (this.caida - 1.7) / 1.2)) : 0, vl = this.viento * (mx >= 0 ? 1 : -1);
     this.m.piezas.forEach((q, k) => {
       const i = q.hueso, orb = H[i].startsWith('sat') ? this.orbita + 'ABCD'.indexOf(H[i][3]) * (TAU / 4) : 0, sat = orb ? (Math.sin(orb) >= 0 ? 1 : -1) : 0;
       const [, hx, hy] = P[H[i]], C = Math.cos(A[i]), S = Math.sin(A[i]);
       const arranca = this.ceniza > 0 ? Math.max(0, this.frente - this.dureza(X[i] * mx, Y[i]) + 0.12) : 0;
-      const brota = H[i] === 'roca' && !caido ? Math.min(1, 0.05 + this.reloj * 9) : 1; // los cristales brotan del suelo
+      const brota = H[i] === 'roca' && !caido ? Math.min(1, 0.55 + this.reloj * 6) : 1; // los cristales brotan del suelo sin flotar sueltos
+      const brotaX = H[i] === 'roca' && !caido ? 0.75 + 0.25 * brota : 1;
       for (let j = q.v0; j < q.v0 + q.n; j++) {
-        const dx = (r[j * 2] - hx) * esc * brota, dy = (hy - r[j * 2 + 1]) * esc * brota;
+        const dx = (r[j * 2] - hx) * esc * brotaX, dy = (hy - r[j * 2 + 1]) * esc * brota;
         let co = C, si = S;
         if (q.blanda === 2) { // ala: la punta va con retraso
           const d = Math.hypot(dx, dy), b = A[i] + this.m.ala[H[i]] * d * d * (Math.sin(this.aleteo - 1.1) * 0.22 * bate - (this.vel.alas ?? 0) * 0.05) * 1.6;

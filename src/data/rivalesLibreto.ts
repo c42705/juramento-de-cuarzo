@@ -52,19 +52,19 @@ function minero(vista: string, ancho: number, punta: [number, number], mano: [nu
       },
       gancho: {
         w: P({ x: -0.05, torso: 0.22, cabeza: -0.16 }, { brazoA: 246, manoA: 262, brazoB: 110, manoB: 80, ...agacha(0.35) }),
-        s: [[0.08, P({ x: 0.06, torso: 0.2 }, { brazoA: 190, manoA: 176, brazoB: 170, manoB: 150, ...zancada(0.4) })], [0.26, P({ x: ancho * 0.8, torso: -0.12, cabeza: 0.1 }, { brazoA: 96, manoA: 62, brazoB: 220, manoB: 200, ...zancada(0.8) })],
-          [0.44, P({ x: ancho * 0.7, torso: -0.2, cabeza: 0.14 }, { brazoA: 74, manoA: 34, brazoB: 215, manoB: 195, ...zancada(0.6) })]],
+        s: [[0.1, P({ x: 0.06, torso: 0.18 }, { brazoA: 196, manoA: 204, brazoB: 166, manoB: 146, ...zancada(0.4) })], [0.26, P({ x: ancho * 0.8, torso: -0.1, cabeza: 0.08 }, { brazoA: 108, manoA: 82, brazoB: 215, manoB: 195, ...zancada(0.8) })],
+          [0.42, P({ x: ancho * 0.7, torso: -0.16, cabeza: 0.12 }, { brazoA: 86, manoA: 56, brazoB: 210, manoB: 190, ...zancada(0.6) })], [0.58, P({ x: ancho * 0.35, torso: 0.02, cabeza: 0 }, { brazoA: 142, manoA: 132, brazoB: 170, manoB: 150, ...zancada(0.25) })]],
         pega: 0.13,
       },
       brote: {
         w: P({ x: -0.05, y: 0, torso: -0.4, cabeza: 0.1 }, { brazoA: 338, manoA: 366, brazoB: 26, manoB: 6, ...zancada(-0.25) }),
-        s: [[0.12, P({ x: 0.04, y: 0.07, torso: 0.2, cabeza: -0.1 }, { brazoA: 418, manoA: 436, brazoB: 70, manoB: 66, ...agacha(0.4) })], [0.9, P({ x: ancho * 0.8, torso: 0.8, cabeza: -0.46 }, { brazoA: 500, manoA: 512, brazoB: 146, manoB: 150, ...agacha(0.95) })],
-          [1.2, P({ x: ancho * 0.4, torso: 0.4, cabeza: -0.16 }, { brazoA: 522, manoA: 536, brazoB: 160, manoB: 150, ...agacha(0.4) })]],
+        s: [[0.12, P({ x: 0.04, y: 0.07, torso: 0.2, cabeza: -0.1 }, { brazoA: 418, manoA: 436, brazoB: 70, manoB: 66, ...agacha(0.4) })], [0.9, P({ x: ancho * 0.8, torso: 0.56, cabeza: -0.34 }, { brazoA: 484, manoA: 492, brazoB: 146, manoB: 150, ...agacha(0.65) })],
+          [1.2, P({ x: ancho * 0.4, torso: 0.32, cabeza: -0.14 }, { brazoA: 510, manoA: 522, brazoB: 160, manoB: 150, ...agacha(0.35) })]],
         pega: 0.17,
       },
     },
-    cae: [[0.25, P({ x: -0.06, torso: -0.36, cabeza: -0.5 }, { brazoA: 262, manoA: 290, brazoB: 110, manoB: 80 })], [0.75, P({ torso: 0.4, cabeza: 0.5 }, { brazoA: 192, manoA: 186, brazoB: 176, manoB: 170, musloA: 128, piernaA: 236, musloB: 168, piernaB: 262 })],
-      [99, P({ x: 0.12, raiz: 1.18, torso: 0.3, cabeza: 0.2, tumba: 1 }, { brazoA: 96, manoA: 70, brazoB: 60, manoB: 40, musloA: 172, piernaA: 200, musloB: 190, piernaB: 206 })]],
+    cae: [[0.25, P({ x: -0.06, torso: -0.36, cabeza: -0.5 }, { brazoA: 262, manoA: 290, brazoB: 110, manoB: 80 })], [0.75, P({ torso: 0.4, cabeza: 0.5 }, { brazoA: 172, manoA: 164, brazoB: 166, manoB: 160, musloA: 128, piernaA: 236, musloB: 168, piernaB: 262 })],
+      [99, P({ x: 0.12, raiz: 1.18, torso: 0.3, cabeza: 0.2, tumba: 1 }, { brazoA: 16, manoA: 10, brazoB: 18, manoB: 10, musloA: 172, piernaA: 200, musloB: 190, piernaB: 206 })]],
   };
 }
 
@@ -85,59 +85,82 @@ const GUARDIAN: LibroBicho = {
   clips: {
     estocada: {
       w: PG({ x: -0.1, torso: -0.1, cabeza: 0.06, escudo: -0.08 }, { brazoA: 250, manoA: 150, arma: 88, brazoB: 158, manoB: 78, ...agacha(0.35) }),
-      s: [[0.09, PG({ x: 0.1, torso: 0.18, escudo: 0.1 }, { brazoA: 160, manoA: 112, arma: 90, brazoB: 176, manoB: 140, ...zancada(0.7) })], [0.32, PG({ x: 0.3, torso: 0.42, cabeza: -0.26, escudo: 0.24 }, { brazoA: 100, manoA: 92, arma: 94, brazoB: 214, manoB: 190, ...zancada(1.25) })],
-        [0.5, PG({ x: 0.28, torso: 0.36, cabeza: -0.2, escudo: 0.2 }, { brazoA: 108, manoA: 96, arma: 98, brazoB: 208, manoB: 184, ...zancada(1.15) })]],
+      s: [[0.09, PG({ x: 0.1, torso: 0.18, escudo: 0.04 }, { brazoA: 160, manoA: 112, arma: 90, brazoB: 164, manoB: 102, ...zancada(0.7) })], [0.32, PG({ x: 0.3, torso: 0.42, cabeza: -0.26, escudo: 0.08 }, { brazoA: 100, manoA: 92, arma: 94, brazoB: 166, manoB: 116, ...zancada(1.25) })],
+        [0.5, PG({ x: 0.28, torso: 0.36, cabeza: -0.2, escudo: 0.06 }, { brazoA: 108, manoA: 96, arma: 98, brazoB: 164, manoB: 112, ...zancada(1.15) })]],
       pega: 0.14,
     },
     tajo: {
       w: PG({ x: -0.06, torso: -0.28, cabeza: 0.2, escudo: -0.12 }, { brazoA: 312, manoA: 340, arma: -46, brazoB: 152, manoB: 80, ...zancada(-0.1) }),
-      s: [[0.1, PG({ x: 0.08, torso: 0.08, escudo: 0.1 }, { brazoA: 396, manoA: 410, arma: 40, brazoB: 170, manoB: 130, ...zancada(0.5) })], [0.32, PG({ x: 0.2, torso: 0.52, cabeza: -0.3, escudo: 0.3 }, { brazoA: 474, manoA: 478, arma: 122, brazoB: 212, manoB: 188, ...zancada(1) })],
-        [0.6, PG({ x: 0.2, torso: 0.56, cabeza: -0.3, escudo: 0.3 }, { brazoA: 478, manoA: 482, arma: 126, brazoB: 208, manoB: 186, ...zancada(1.05) })]],
+      s: [[0.1, PG({ x: 0.08, torso: 0.08, escudo: 0.06 }, { brazoA: 396, manoA: 410, arma: 40, brazoB: 160, manoB: 98, ...zancada(0.5) })], [0.32, PG({ x: 0.2, torso: 0.52, cabeza: -0.3, escudo: 0.12 }, { brazoA: 474, manoA: 478, arma: 122, brazoB: 164, manoB: 114, ...zancada(1) })],
+        [0.6, PG({ x: 0.2, torso: 0.56, cabeza: -0.3, escudo: 0.12 }, { brazoA: 478, manoA: 482, arma: 126, brazoB: 162, manoB: 112, ...zancada(1.05) })]],
       pega: 0.15,
     },
     embate: { // carga con el escudo por delante; el recorrido lo pone juego/bichos.ts
       w: PG({ x: -0.08, torso: 0.2, cabeza: -0.1, escudo: -0.06 }, { brazoA: 244, manoA: 226, arma: 70, brazoB: 160, manoB: 74, ...agacha(0.7) }),
-      s: [[0.4, PG({ torso: 0.44, cabeza: -0.24, escudo: 0.06 }, { brazoA: 250, manoA: 236, arma: 74, brazoB: 104, manoB: 78, ...zancada(1.2) })], [0.6, PG({ torso: 0.3, cabeza: -0.2, escudo: -0.22 }, { brazoA: 246, manoA: 230, arma: 74, brazoB: 88, manoB: 66, ...zancada(0.9) })],
+      s: [[0.3, PG({ torso: 0.44, cabeza: -0.24, escudo: 0.06 }, { brazoA: 250, manoA: 236, arma: 74, brazoB: 104, manoB: 78, ...zancada(1.2) })], [0.56, PG({ torso: 0.3, cabeza: -0.2, escudo: -0.22 }, { brazoA: 246, manoA: 230, arma: 74, brazoB: 88, manoB: 66, ...zancada(0.9) })],
         [0.95, PG({ torso: 0.24, cabeza: 0.1, escudo: 0.16 }, { brazoA: 214, manoA: 200, arma: 110, brazoB: 160, manoB: 130, ...zancada(0.4) })]],
       pega: 0.38,
     },
   },
-  cae: [[0.25, PG({ x: -0.06, torso: -0.3, cabeza: -0.4, escudo: 0.4 }, { brazoA: 262, manoA: 250, arma: 60, brazoB: 190, manoB: 170 })], [0.8, PG({ torso: 0.3, cabeza: 0.5, escudo: 0.9 }, { brazoA: 190, manoA: 180, arma: 100, brazoB: 186, manoB: 180, musloA: 126, piernaA: 238, musloB: 170, piernaB: 264 })],
-    [99, PG({ x: 0.1, raiz: 1.2, torso: 0.26, cabeza: 0.2, escudo: 1.5, tumba: 1 }, { brazoA: 80, manoA: 60, arma: 92, brazoB: 70, manoB: 60, musloA: 172, piernaA: 198, musloB: 192, piernaB: 206 })]],
+  cae: [[0.25, PG({ x: -0.06, torso: -0.3, cabeza: -0.4, escudo: 0.4 }, { brazoA: 262, manoA: 250, arma: 60, brazoB: 170, manoB: 130 })], [0.8, PG({ torso: 0.3, cabeza: 0.5, escudo: 0.75 }, { brazoA: 190, manoA: 180, arma: 100, brazoB: 164, manoB: 120, musloA: 126, piernaA: 238, musloB: 170, piernaB: 264 })],
+    [99, PG({ x: 0.1, raiz: 1.2, torso: 0.26, cabeza: 0.2, escudo: 1.48, tumba: 1 }, { brazoA: 185, manoA: 180, arma: 92, brazoB: 20, manoB: 15, musloA: 172, piernaA: 198, musloB: 192, piernaB: 206 })]],
 };
 
 // --- Lenador de Piedra: hacha a dos tiempos y raices que obedecen al golpe
 function lenador(vista: string, filo: [number, number], garra: [number, number], pieA: [number, number], pieB: [number, number], reposo: Pose, base: Pose): LibroBicho {
   const P = rumbos([vista, { brazoA: 'manoA', manoA: 'arma', arma: filo, brazoB: 'manoB', manoB: garra, musloA: 'piernaA', piernaA: pieA, musloB: 'piernaB', piernaB: pieB }, ['arma']]);
+  const del = vista === 'talador'; // el talador lleva el hacha en el brazo delantero y la garra en el trasero
   return {
     veloz: 1.9, zancada: 1.6, lomo: 0.1, absolutos: ['arma'],
     cuelga: { barba: { k: 60, c: 6, peso: 0.7, viento: 0.2, tiron: 0.25, vaiven: 0.05, ritmo: 1.8 } },
     quieto: P(base, reposo),
-    aturdido: P({ torso: 0.4, cabeza: 0.34 }, { brazoA: 196, manoA: 190, arma: 150, brazoB: 186, manoB: 180, ...agacha(0.4) }),
+    aturdido: P({ torso: 0.36, cabeza: 0.34 }, del ? { brazoA: 170, manoA: 162, arma: 118, brazoB: 206, manoB: 196, ...agacha(0.4) } : { brazoA: 196, manoA: 190, arma: 150, brazoB: 186, manoB: 180, ...agacha(0.4) }),
     respira: (t, k) => ({ torso: S(t * 1.2) * 0.026 * k, cabeza: S(t * 1.2 - 0.8) * 0.04 * k, brazoA: S(t * 1.2 - 0.4) * 0.035 * k, arma: S(t * 1.2 - 0.9) * 0.04 * k, brazoB: S(t * 1.2 + 0.4) * 0.03 * k, manoB: S(t * 2.1) * 0.05 * k }),
     anda: (f, k) => por({ ...piernas(P, f, 24, 34, 3), torso: 0.1 + C(f * 2) * 0.035, cabeza: -0.06, raiz: S(f) * 0.04, brazoA: -S(f) * 0.12, arma: -S(f - 0.4) * 0.08, brazoB: S(f) * 0.3, manoB: -0.1 + S(f - 0.6) * 0.14 }, k),
-    clips: {
+    clips: del ? {
+      hachazo: {
+        w: P({ x: -0.07, torso: -0.24, cabeza: 0.16 }, { brazoA: 26, manoA: 12, arma: -20, brazoB: 245, manoB: 220, ...zancada(-0.15) }),
+        s: [[0.1, P({ x: 0.08, torso: 0.12, cabeza: 0 }, { brazoA: 72, manoA: 88, arma: 64, brazoB: 215, manoB: 195, ...zancada(0.5) })], [0.32, P({ x: 0.2, torso: 0.36, cabeza: -0.2 }, { brazoA: 122, manoA: 132, arma: 108, brazoB: 235, manoB: 225, ...zancada(0.95) })],
+          [0.62, P({ x: 0.2, torso: 0.4, cabeza: -0.22 }, { brazoA: 126, manoA: 136, arma: 112, brazoB: 238, manoB: 228, ...zancada(1) })], [0.86, P({ x: 0.1, torso: 0.2, cabeza: -0.08 }, { brazoA: 150, manoA: 152, arma: 118, brazoB: 216, manoB: 200, ...zancada(0.4) })]],
+        pega: 0.15,
+      },
+      siega: {
+        w: P({ x: -0.05, torso: 0.16, cabeza: -0.1 }, { brazoA: 168, manoA: 156, arma: 148, brazoB: 245, manoB: 230, ...zancada(0) }),
+        s: [[0.08, P({ x: 0.08, torso: 0.06 }, { brazoA: 112, manoA: 98, arma: 96, brazoB: 235, manoB: 220, ...zancada(0.5) })], [0.24, P({ x: 0.2, torso: -0.06, cabeza: 0.08 }, { brazoA: 64, manoA: 56, arma: 48, brazoB: 255, manoB: 240, ...zancada(0.95) })],
+          [0.44, P({ x: 0.16, torso: 0.04, cabeza: 0.02 }, { brazoA: 78, manoA: 72, arma: 62, brazoB: 248, manoB: 234, ...zancada(0.8) })]],
+        pega: 0.13,
+      },
+      brote: {
+        w: P({ x: -0.04, y: 0, torso: -0.28, cabeza: 0.08 }, { brazoA: 16, manoA: 8, arma: -10, brazoB: 280, manoB: 268, ...zancada(-0.2) }),
+        s: [[0.12, P({ y: 0.06, torso: 0.14, cabeza: -0.08 }, { brazoA: 84, manoA: 96, arma: 78, brazoB: 230, manoB: 215, ...agacha(0.35) })], [0.95, P({ x: 0.14, torso: 0.42, cabeza: -0.26 }, { brazoA: 132, manoA: 138, arma: 112, brazoB: 245, manoB: 235, ...agacha(0.65) })],
+          [1.25, P({ x: 0.06, torso: 0.24, cabeza: -0.1 }, { brazoA: 152, manoA: 152, arma: 118, brazoB: 222, manoB: 205, ...agacha(0.35) })]],
+        pega: 0.17,
+      },
+    } : {
       hachazo: {
         w: P({ x: -0.07, torso: -0.32, cabeza: 0.24 }, { brazoA: 318, manoA: 342, arma: -52, brazoB: 60, manoB: 20, ...zancada(-0.15) }),
-        s: [[0.1, P({ x: 0.08, torso: 0.06, cabeza: 0 }, { brazoA: 392, manoA: 410, arma: 34, brazoB: 110, manoB: 90, ...zancada(0.5) })], [0.32, P({ x: 0.2, torso: 0.56, cabeza: -0.3 }, { brazoA: 474, manoA: 480, arma: 122, brazoB: 200, manoB: 206, ...zancada(1) })],
-          [0.62, P({ x: 0.2, torso: 0.6, cabeza: -0.32 }, { brazoA: 478, manoA: 484, arma: 126, brazoB: 204, manoB: 210, ...zancada(1.05) })], [0.86, P({ x: 0.1, torso: 0.3, cabeza: -0.1 }, { brazoA: 500, manoA: 508, arma: 118, brazoB: 184, manoB: 180, ...zancada(0.4) })]],
+        s: [[0.1, P({ x: 0.08, torso: 0.06, cabeza: 0 }, { brazoA: 392, manoA: 410, arma: 34, brazoB: 110, manoB: 90, ...zancada(0.5) })], [0.32, P({ x: 0.2, torso: 0.5, cabeza: -0.28 }, { brazoA: 470, manoA: 476, arma: 114, brazoB: 200, manoB: 206, ...zancada(1) })],
+          [0.62, P({ x: 0.2, torso: 0.54, cabeza: -0.3 }, { brazoA: 474, manoA: 480, arma: 118, brazoB: 204, manoB: 210, ...zancada(1.05) })], [0.86, P({ x: 0.1, torso: 0.28, cabeza: -0.1 }, { brazoA: 496, manoA: 504, arma: 114, brazoB: 184, manoB: 180, ...zancada(0.4) })]],
         pega: 0.15,
       },
       siega: {
         w: P({ x: -0.05, torso: -0.2, cabeza: 0.16 }, { brazoA: 248, manoA: 236, arma: -96, brazoB: 110, manoB: 80, ...zancada(0) }),
         s: [[0.08, P({ x: 0.08, torso: 0.06 }, { brazoA: 206, manoA: 196, arma: -8, brazoB: 170, manoB: 150, ...zancada(0.5) })], [0.24, P({ x: 0.2, torso: 0.3, cabeza: -0.14 }, { brazoA: 118, manoA: 98, arma: 92, brazoB: 226, manoB: 214, ...zancada(0.95) })],
-          [0.44, P({ x: 0.16, torso: 0.36, cabeza: -0.16 }, { brazoA: 104, manoA: 92, arma: 132, brazoB: 222, manoB: 210, ...zancada(0.85) })]],
+          [0.44, P({ x: 0.16, torso: 0.36, cabeza: -0.16 }, { brazoA: 104, manoA: 92, arma: 126, brazoB: 222, manoB: 210, ...zancada(0.85) })]],
         pega: 0.13,
       },
       brote: {
         w: P({ x: -0.04, y: 0, torso: -0.4, cabeza: 0.06 }, { brazoA: 336, manoA: 356, arma: -30, brazoB: 24, manoB: 4, ...zancada(-0.25) }),
-        s: [[0.12, P({ y: 0.06, torso: 0.16, cabeza: -0.1 }, { brazoA: 412, manoA: 426, arma: 50, brazoB: 80, manoB: 70, ...agacha(0.4) })], [0.95, P({ x: 0.14, torso: 0.74, cabeza: -0.44 }, { brazoA: 488, manoA: 496, arma: 142, brazoB: 150, manoB: 158, ...agacha(0.95) })],
-          [1.25, P({ x: 0.06, torso: 0.4, cabeza: -0.14 }, { brazoA: 508, manoA: 516, arma: 130, brazoB: 170, manoB: 170, ...agacha(0.4) })]],
+        s: [[0.12, P({ y: 0.06, torso: 0.16, cabeza: -0.1 }, { brazoA: 412, manoA: 426, arma: 50, brazoB: 80, manoB: 70, ...agacha(0.4) })], [0.95, P({ x: 0.14, torso: 0.54, cabeza: -0.34 }, { brazoA: 478, manoA: 486, arma: 114, brazoB: 150, manoB: 158, ...agacha(0.65) })],
+          [1.25, P({ x: 0.06, torso: 0.34, cabeza: -0.14 }, { brazoA: 500, manoA: 508, arma: 112, brazoB: 170, manoB: 170, ...agacha(0.35) })]],
         pega: 0.17,
       },
     },
-    cae: [[0.25, P({ x: -0.06, torso: -0.34, cabeza: -0.4 }, { brazoA: 262, manoA: 280, arma: -20, brazoB: 120, manoB: 90 })], [0.8, P({ torso: 0.34, cabeza: 0.46 }, { brazoA: 200, manoA: 190, arma: 120, brazoB: 180, manoB: 176, musloA: 126, piernaA: 238, musloB: 170, piernaB: 264 })],
-      [99, P({ x: 0.12, raiz: 1.2, torso: 0.28, cabeza: 0.2, tumba: 1 }, { brazoA: 90, manoA: 70, arma: 88, brazoB: 60, manoB: 44, musloA: 172, piernaA: 200, musloB: 192, piernaB: 206 })]],
+    cae: del
+      ? [[0.25, P({ x: -0.06, torso: -0.26, cabeza: -0.35 }, { brazoA: 146, manoA: 136, arma: 100, brazoB: 230, manoB: 215 })], [0.8, P({ torso: 0.28, cabeza: 0.42 }, { brazoA: 140, manoA: 130, arma: 102, brazoB: 205, manoB: 195, musloA: 126, piernaA: 238, musloB: 170, piernaB: 264 })],
+        [99, P({ x: 0.12, raiz: 1.18, torso: 0.24, cabeza: 0.2, tumba: 1 }, { brazoA: 18, manoA: 12, arma: 90, brazoB: 195, manoB: 190, musloA: 172, piernaA: 200, musloB: 192, piernaB: 206 })]]
+      : [[0.25, P({ x: -0.06, torso: -0.34, cabeza: -0.4 }, { brazoA: 262, manoA: 280, arma: -20, brazoB: 120, manoB: 90 })], [0.8, P({ torso: 0.34, cabeza: 0.46 }, { brazoA: 180, manoA: 174, arma: 105, brazoB: 168, manoB: 164, musloA: 126, piernaA: 238, musloB: 170, piernaB: 264 })],
+        [99, P({ x: 0.12, raiz: 1.2, torso: 0.28, cabeza: 0.2, tumba: 1 }, { brazoA: 18, manoA: 12, arma: 90, brazoB: 16, manoB: 10, musloA: 172, piernaA: 200, musloB: 192, piernaB: 206 })]],
   };
 }
 
@@ -150,7 +173,7 @@ function garza(vista: string, pico: [number, number], pieA: [number, number], pi
     veloz: 2.9, zancada: 1.5, lomo: 0.12, absolutos: ['pieA', 'pieB'],
     cuelga: {
       alaA: { k: 80, c: 7, peso: 0, viento: 0.1, tiron: 0.2, vaiven: 0.035, ritmo: 2.2 },
-      alaB: { k: 80, c: 7, peso: 0, viento: 0.1, tiron: 0.2, vaiven: 0.035, ritmo: 2.4 },
+      ...(alaB ? { alaB: { k: 80, c: 7, peso: 0, viento: 0.1, tiron: 0.2, vaiven: 0.035, ritmo: 2.4 } } : {}),
       cola: { k: 70, c: 7, peso: 0, viento: -0.1, tiron: 0.2, vaiven: 0.03, ritmo: 1.9 },
     },
     quieto: P({}, { ...cuello, ...alas.quieta }),
@@ -177,7 +200,7 @@ function garza(vista: string, pico: [number, number], pieA: [number, number], pi
       salto: {
         w: P({ x: -0.1, torso: -0.06, boca: cierra + 0.1 }, { cuelloA: 60, cuelloB: -10, cabeza: 108, ...patas(1), ...alas.alza }),
         s: [[0.13, P({ x: 0.2, y: 0.4, torso: -0.3, boca: cierra + 0.3 }, { cuelloA: 60, cuelloB: 20, cabeza: 100, ...vuelo, ...alas.baja })], [0.27, P({ x: 0.55, y: 0.62, torso: -0.05, boca: cierra + 0.2 }, { cuelloA: 76, cuelloB: 60, cabeza: 116, ...vuelo, ...alas.alza })],
-          [0.44, P({ x: 0.95, y: 0.16, torso: 0.4, boca: cierra }, { cuelloA: 98, cuelloB: 104, cabeza: 128, musloA: 170, piernaA: 170, musloB: 214, piernaB: 210, ...alas.atras })], [0.66, P({ x: 0.95, torso: 0.24, boca: cierra + 0.1 }, { cuelloA: 92, cuelloB: 86, cabeza: 132, ...patas(0.9), ...alas.quieta })]],
+          [0.44, P({ x: 0.95, torso: 0.4, boca: cierra }, { cuelloA: 98, cuelloB: 104, cabeza: 128, musloA: 170, piernaA: 170, musloB: 214, piernaB: 210, ...alas.atras })], [0.66, P({ x: 0.95, torso: 0.24, boca: cierra + 0.1 }, { cuelloA: 92, cuelloB: 86, cabeza: 132, ...patas(0.9), ...alas.quieta })]],
         pega: 0.44, queda: true,
       },
     },
@@ -190,8 +213,8 @@ export const LIBRO_RIVALES: Record<string, LibroBicho> = {
   minero: minero('minero', 0.2, [16, 56], [240, 146], [178, 232], [78, 236]),
   capataz: minero('capataz', 0.16, [50, 196], [214, 162], [178, 232], [86, 236]),
   guardian: GUARDIAN,
-  lenador: lenador('lenador', [110, 45], [198, 190], [164, 232], [84, 236], { brazoA: 244, manoA: 352, arma: 20 }, {}),
+  lenador: lenador('lenador', [110, 45], [198, 190], [164, 232], [84, 236], { brazoA: 244, manoA: -8, arma: 20 }, {}),
   talador: lenador('talador', [212, 180], [46, 165], [142, 232], [60, 238], {}, {}),
-  garza: garza('garza', [236, 148], [166, 226], [84, 236], [62, 62], [200, 60], { quieta: { alaA: 300, alaB: 62 }, alza: { alaA: 338, alaB: 24 }, baja: { alaA: 262, alaB: 104 }, atras: { alaA: 286, alaB: 40 } }, -0.34, { cuelloA: 82, cuelloB: 4, cabeza: 108 }),
+  garza: garza('garza', [236, 148], [166, 226], [84, 236], [62, 62], [200, 60], { quieta: { alaA: 300, alaB: 62 }, alza: { alaA: 338, alaB: 24 }, baja: { alaA: 262, alaB: 78 }, atras: { alaA: 286, alaB: 40 } }, -0.34, { cuelloA: 82, cuelloB: 4, cabeza: 108 }),
   garza_vieja: garza('garza_vieja', [229, 74], [160, 229], [104, 234], [28, 148], null, { quieta: { alaA: 236 }, alza: { alaA: 268 }, baja: { alaA: 222 }, atras: { alaA: 252 } }, 0, {}),
 };

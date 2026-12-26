@@ -448,6 +448,10 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
         e.cadenceMult *= 0.72;
         e.telegraph = 0;
         e.salto = undefined;
+        e.lungeTimer = 0;
+        e.unblockableTelegraph = false;
+        e.rigEspera = undefined;
+        e.telegraphRing.position.set(0, 0.27, 0);
         e.cadena = 0;
         e.cooldown = 1.2;
         this.vesteJefe(e);
@@ -541,6 +545,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
       e.telegraph -= dt;
       ringMat.opacity = 0.76;
       if (e.ataque) this.avisaBicho(e, dt);
+      if (e.rig?.preparando && e.telegraph <= e.rig.pega) e.rig.soltar();
       if (e.rig) e.telegraphRing.scale.setScalar(e.telegraphType === 'salto' ? (1.05 * BOSS_CUERPO[e.phase - 1] * 1.6) / e.arch.attackRange : phaseReachMult);
       if (e.telegraphType === 'salto' && e.salto) {
         const s = e.salto, q = Math.max(0, Math.min(1, (1 - e.telegraph / s.dur - 0.38) / 0.62));
@@ -569,7 +574,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
             : undefined);
         const vfxSt = st && st !== 'haste' ? st : undefined;
 
-        e.rig?.soltar();
+        if (e.rig?.preparando) e.rig.soltar();
         if (e.ataque) this.golpeaBicho(e, dist, vfxSt);
         else if (e.rig && e.telegraphType === 'salto') {
           // Salto aplastante: cae donde estaba Sela al empezar el aviso

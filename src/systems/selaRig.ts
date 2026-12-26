@@ -191,7 +191,7 @@ export class SelaRig {
     const a = ACTIONS[this.action];
     this.extra = a.steps[this.step][2] ?? {};
     const n = this.extra.de ?? a.de ?? this.action, v = SELA_ANIMS[n + this.vistaGolpe];
-    this.frontal = this.vistaGolpe !== '' && Boolean(v);
+    this.frontal = (this.vistaGolpe !== '' && Boolean(v)) || n === 'idleN' || n === 'idleS';
     this.frame = (v ?? SELA_ANIMS[n])[0] + a.steps[this.step][0];
   }
 
@@ -199,9 +199,9 @@ export class SelaRig {
   update(dt: number, meters: number, walking: boolean): boolean {
     let footfall = false;
     if (this.action) {
-      const a = ACTIONS[this.action];
+      const act = this.action, a = ACTIONS[act];
       this.stepTime += dt * a.speed;
-      while (this.action && this.stepTime >= a.steps[this.step][1]) {
+      while (this.action === act && this.stepTime >= a.steps[this.step][1]) {
         this.stepTime -= a.steps[this.step][1];
         this.step += 1;
         if (this.step >= a.steps.length || (this.step >= a.cut && meters > 0.001 && this.action !== 'dash')) {

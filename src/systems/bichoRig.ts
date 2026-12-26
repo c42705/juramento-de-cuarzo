@@ -28,6 +28,8 @@ export class BichoRig {
   private readonly piezas: Pieza[] = [];
   private readonly largo: number[] = [];
   private readonly pos: THREE.BufferAttribute;
+  private readonly idx: [THREE.BufferAttribute, THREE.BufferAttribute];
+  private lado = -2;
   private readonly sentido: number;
   private cur: Pose = {};
   private vel: Pose = {};
@@ -70,24 +72,31 @@ export class BichoRig {
     const n = this.nombres.length;
     this.mx = new Array(n).fill(0); this.my = new Array(n).fill(0); this.ma = new Array(n).fill(0);
     this.pies = v.pies.map(([h, x, y]) => ({ h: this.nombres.indexOf(h), x: X(x), y: Y(y) }));
-    const rest: number[] = [], uv: number[] = [], idx: number[] = [];
+    const rest: number[] = [], uv: number[] = [], idxA: number[] = [], idxB: number[] = [];
     for (const [h, blanda, x, y, w, al, ax, ay, aw, ah] of v.piezas) {
       const eje = v.espejo?.[h], g = blanda ? G : 1, v0 = rest.length / 2, b = this.nombres.indexOf(h);
       let lejos = 0.01;
       for (let j = 0; j <= g; j++) for (let i = 0; i <= g; i++) {
         let ox = x + (w * i) / g, oy = y + (al * j) / g;
         if (eje) { // el dibujo empuna el hacha del reves: se refleja sobre su mango
-          const [ax0, ay0, bx, by] = eje, ex = bx - ax0, ey = by - ay0, t = ((ox - ax0) * ex + (oy - ay0) * ey) / (ex * ex + ey * ey);
-          ox = 2 * (ax0 + ex * t) - ox; oy = 2 * (ay0 + ey * t) - oy;
+          const [ax0, ay0, bx, by] = eje, ex = bx - ax0, ey = by - ay0, d2 = ex * ex + ey * ey;
+          if (d2 > 1e-4) { const t = ((ox - ax0) * ex + (oy - ay0) * ey) / d2; ox = 2 * (ax0 + ex * t) - ox; oy = 2 * (ay0 + ey * t) - oy; }
         }
         const px = X(ox), py = Y(oy);
         rest.push(px, py);
         lejos = Math.max(lejos, Math.hypot(px - this.hx[b], py - this.hy[b]));
         uv.push((ax + (aw * i) / g) / ATLAS_BICHOS[0], 1 - (ay + (ah * j) / g) / ATLAS_BICHOS[1]);
       }
+      const inv = (v.mira < 0) !== Boolean(eje);
       for (let j = 0; j < g; j++) for (let i = 0; i < g; i++) {
         const q = v0 + j * (g + 1) + i, d = q + g + 1;
-        idx.push(q, d, q + 1, d, d + 1, q + 1);
+        if (inv) {
+          idxA.push(q, q + 1, d, d, q + 1, d + 1);
+          idxB.push(q, d, q + 1, d, d + 1, q + 1);
+        } else {
+          idxA.push(q, d, q + 1, d, d + 1, q + 1);
+          idxB.push(q, q + 1, d, d, q + 1, d + 1);
+        }
       }
       this.piezas.push({ hueso: b, blanda: !!blanda, v0, n: (g + 1) * (g + 1) });
       this.largo.push(lejos);
@@ -96,10 +105,11 @@ export class BichoRig {
     const m = rest.length / 2, nor = new Float32Array(m * 3);
     for (let i = 2; i < nor.length; i += 3) nor[i] = 1;
     this.pos = new THREE.BufferAttribute(new Float32Array(m * 3), 3).setUsage(THREE.DynamicDrawUsage);
+    this.idx = [new THREE.BufferAttribute(new Uint16Array(idxA), 1), new THREE.BufferAttribute(new Uint16Array(idxB), 1)];
     this.geometry.setAttribute('position', this.pos);
     this.geometry.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     this.geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2));
-    this.geometry.setIndex(idx);
+    this.geometry.setIndex(this.idx[0]);
     this.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.5, 0), 1.8);
     for (const h of Object.keys(this.lib.cuelga)) this.muelle[h] = { a: 0, v: 0 };
     this.update(1 / 60, { metros: 0, dirX: v.mira });
@@ -113,15 +123,21 @@ export class BichoRig {
     this.reloj = 0;
     this.previo = Math.max(0.12, segundos);
   }
+  private normaliza(): void {
+    this.tramo = 1;
+    for (const k in this.cur) if (k !== 'x' && k !== 'y' && k !== 'cadena') this.cur[k] = corto(this.cur[k]);
+  }
   /** alcance: alturas que debe avanzar un ataque que se queda donde cae (el salto llega hasta su presa) */
   soltar(alcance?: number): void {
     if (!this.clip) return;
-    this.tramo = alcance !== undefined && this.clip.queda ? alcance / Math.max(...this.clip.s.map((q) => q[1].x ?? 0)) : 1;
+    const maxX = Math.max(...this.clip.s.map((q) => q[1].x ?? 0));
+    this.tramo = alcance !== undefined && this.clip.queda && maxX > 1e-4 ? alcance / maxX : 1;
     this.soltado = true;
     this.reloj = 0;
   }
   cancelar(): void {
     this.clip = null;
+    this.normaliza();
   }
   get atacando(): boolean {
     return this.clip !== null;
@@ -133,6 +149,7 @@ export class BichoRig {
   caer(): void {
     this.caida = 0.0001;
     this.clip = null;
+    this.normaliza();
   }
   get caido(): number {
     return this.caida;
@@ -141,9 +158,16 @@ export class BichoRig {
   punto(h: string): { x: number; y: number } {
     let i = this.nombres.indexOf(h), x = 0, y = 0;
     if (h === 'punta' && this.v.punta) {
-      i = this.nombres.indexOf(this.v.punta[2] ?? (this.nombres.includes('farol') ? 'farol' : 'arma'));
-      x = ((this.v.punta[0] - this.v.huesos.raiz[1]) * this.v.mira) / this.v.alto - this.hx[i];
-      y = (this.v.suelo - this.v.punta[1]) / this.v.alto - this.hy[i];
+      const bn = this.v.punta[2] ?? (this.nombres.includes('farol') ? 'farol' : 'arma');
+      i = this.nombres.indexOf(bn);
+      let px = this.v.punta[0], py = this.v.punta[1];
+      const eje = this.v.espejo?.[bn];
+      if (eje) {
+        const [ax0, ay0, bx, by] = eje, ex = bx - ax0, ey = by - ay0, d2 = ex * ex + ey * ey;
+        if (d2 > 1e-4) { const t = ((px - ax0) * ex + (py - ay0) * ey) / d2; px = 2 * (ax0 + ex * t) - px; py = 2 * (ay0 + ey * t) - py; }
+      }
+      x = ((px - this.v.huesos.raiz[1]) * this.v.mira) / this.v.alto - this.hx[i];
+      y = (this.v.suelo - py) / this.v.alto - this.hy[i];
     }
     if (i < 0) return { x: 0, y: 0.5 };
     const c = Math.cos(-this.ma[i]), s = Math.sin(-this.ma[i]);
@@ -156,7 +180,7 @@ export class BichoRig {
     this.reloj += dt;
     if (Math.abs(o.dirX) > 0.12 && this.caida === 0 && !(this.clip && this.soltado)) this.mira = o.dirX > 0 ? 1 : -1;
     const v = dt > 0 ? o.metros / dt : 0, vx = v;
-    this.acel += ((vx - this.velX) / Math.max(dt, 1e-3) - this.acel) * Math.min(1, dt * 18);
+    this.acel = Math.max(-18, Math.min(18, this.acel + ((vx - this.velX) / Math.max(dt, 1e-3) - this.acel) * Math.min(1, dt * 18)));
     this.velX = vx;
     this.marcha += (Math.min(1, v / L.veloz) - this.marcha) * Math.min(1, dt * 9);
     this.paso += (o.metros / L.zancada) * Math.PI * 2;
@@ -180,7 +204,7 @@ export class BichoRig {
         if (!q) {
           if (c.queda) { this.avance = (this.cur.x ?? 0) * this.mira; this.cur.x = 0; this.vel.x = 0; }
           this.clip = null; meta = L.quieto;
-          for (const k in this.cur) if (k !== 'x' && k !== 'y' && k !== 'cadena') this.cur[k] = corto(this.cur[k]); // un brazo que dio la vuelta vuelve por el camino corto
+          this.normaliza(); // un brazo que dio la vuelta vuelve por el camino corto
         } else { meta = this.tramo === 1 ? q[1] : { ...q[1], x: (q[1].x ?? 0) * this.tramo }; rig = 620; fre = 38; }
       }
     } else meta = o.aturdido ? L.aturdido : o.guardia && L.guardia ? L.guardia : L.quieto;
@@ -213,13 +237,17 @@ export class BichoRig {
       this.mx[i] = this.mx[p] + dx * c - dy * s;
       this.my[i] = this.my[p] + dx * s + dy * c;
       let a = L.absolutos.includes(h) ? P(h) : this.ma[p] + P(h);
+      if (h === 'homA' && this.nombres.includes('brazoA')) a += Math.max(-0.55, Math.min(0.75, corto(P('brazoA')) * 0.35));
       if (h === 'torso' || h === 'pecho' || h === 'cabeza') a += golpeA * (h === 'cabeza' ? 1.1 : 0.6);
       const m = this.muelle[h];
       if (m) { // cuelga: el peso tira hacia abajo, la marcha lo echa atras y los tirones lo sacuden
         const q = L.cuelga[h], meta2 = -q.peso * (1 - 0.8 * (this.cur.tumba ?? 0)) * a + q.viento * Math.min(1.4, this.velX / L.veloz) + Math.sin(this.t * q.ritmo + i) * q.vaiven;
         const k = Math.max(1, Math.ceil(dt / 0.006)), e = dt / k;
-        for (let j = 0; j < k; j++) { m.v += ((meta2 - m.a) * q.k - m.v * q.c + this.acel * q.tiron) * e; m.a += m.v * e; }
-        m.a = Math.max(-2.6, Math.min(2.6, m.a));
+        for (let j = 0; j < k; j++) {
+          m.v = Math.max(-20, Math.min(20, m.v + ((meta2 - m.a) * q.k - m.v * q.c + this.acel * q.tiron) * e));
+          m.a += m.v * e;
+        }
+        if (m.a > 2.6 || m.a < -2.6) { m.a = Math.max(-2.6, Math.min(2.6, m.a)); m.v = 0; }
         const tira = q.rigido && h === 'cadena' ? Math.max(0, Math.min(1, this.cur.tira ?? 0)) : 0;
         if (q.rigido) a += m.a;
         if (tira > 0) { // latigazo: la cadena sigue el angulo de la pose, medido desde la vertical
@@ -264,6 +292,11 @@ export class BichoRig {
       }
     }
     this.pos.needsUpdate = true;
+    const lado = mira >= 0 ? 0 : 1;
+    if (lado !== this.lado) {
+      this.lado = lado;
+      this.geometry.setIndex(this.idx[lado]);
+    }
   }
 
   /** dos huesos (brazoB, manoB) hasta un punto del arma */
@@ -272,7 +305,8 @@ export class BichoRig {
     const X = ((gx - v.huesos.raiz[1]) * v.mira) / v.alto, Y = (v.suelo - gy) / v.alto, c = Math.cos(-this.ma[w]), s = Math.sin(-this.ma[w]);
     const tx = this.mx[w] + (X - this.hx[w]) * c - (Y - this.hy[w]) * s, ty = this.my[w] + (X - this.hx[w]) * s + (Y - this.hy[w]) * c;
     const l1 = Math.hypot(this.hx[b] - this.hx[a], this.hy[b] - this.hy[a]), l2 = Math.hypot(X - this.hx[b], Y - this.hy[b]);
-    const dx = tx - this.mx[a], dy = ty - this.my[a], d = Math.min(l1 + l2 - 1e-3, Math.max(Math.abs(l1 - l2) + 1e-3, Math.hypot(dx, dy)));
+    if (l1 <= 1e-4 || l2 <= 1e-4) return;
+    const dx = tx - this.mx[a], dy = ty - this.my[a], d = Math.max(1e-4, Math.min(l1 + l2 - 1e-3, Math.max(Math.abs(l1 - l2) + 1e-3, Math.hypot(dx, dy))));
     const base = Math.atan2(dy, dx), al = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))), codo = base - al;
     this.ma[a] = -(codo - Math.atan2(this.hy[b] - this.hy[a], this.hx[b] - this.hx[a]));
     this.mx[b] = this.mx[a] + Math.cos(codo) * l1; this.my[b] = this.my[a] + Math.sin(codo) * l1;
