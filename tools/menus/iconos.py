@@ -232,10 +232,12 @@ def prueba(estilo):
         g = icono(estilo, n, 48)
         hoja.paste(g, (x + 95, y + 108), g)
     if banda:
-        suelo = Image.open(SUELO).convert('RGB').crop((150, 600, 1500, 850))
-        base = suelo.crop((0, 0, hoja.width, min(banda, suelo.height)))
+        suelo = Image.open(SUELO).convert('RGB').crop((420, 555, 1220, 775))    # baldosas sin interfaz encima
         y0 = filas * 170
-        hoja.paste(base.resize((hoja.width, banda)) if base.height < banda else base, (0, y0))
+        for y in range(0, banda, suelo.height):                                  # en espejo, para llenar el ancho
+            for x in range(0, hoja.width, suelo.width):
+                t = suelo.transpose(Image.FLIP_LEFT_RIGHT) if x else suelo
+                hoja.paste(t.crop((0, 0, suelo.width, min(suelo.height, banda - y))), (x, y0 + y))
         for i, n in enumerate(todos):
             chico = icono(estilo, n, 24)
             hoja.paste(chico, (8 + i * 38, y0 + 8), chico)

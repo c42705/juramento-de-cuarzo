@@ -1,0 +1,51 @@
+/* Tercera propuesta: el menu de hoy con Sela en el centro, tres columnas y seleccion dorada. Texto primero; iconos, solo los que dicen algo */
+.capa .rpg-middle{grid-template-columns:minmax(260px,1fr) minmax(220px,.86fr) minmax(300px,1fr);gap:clamp(18px,2.8vw,54px);padding:clamp(18px,3vh,34px) clamp(24px,4vw,76px)}
+.capa .rpg-stage-col{order:2;padding-bottom:0}.capa .rpg-inspector-wrap{order:3;justify-content:flex-start;padding-top:62px}
+.capa .rpg-middle.map-mode,.capa .rpg-middle.controls-mode{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr)}.capa .rpg-middle.controls-mode{grid-template-columns:minmax(260px,1fr) minmax(0,1.6fr)}
+/* seleccion dorada */
+.capa .rpg-item-card{border-color:rgba(181,147,83,.2);background:linear-gradient(90deg,rgba(18,21,29,.72),rgba(15,17,24,.5));padding:11px 16px}
+.capa .rpg-item-card:hover{border-color:rgba(214,182,124,.55)}
+.capa .rpg-item-card.selected{border-color:#e6c27a;background:linear-gradient(90deg,rgba(158,112,42,.72),rgba(96,68,30,.58) 52%,rgba(44,34,22,.62));box-shadow:0 0 22px rgba(236,188,96,.2),inset 0 0 18px rgba(255,226,160,.08)}
+.capa .rpg-item-card.selected::before{background:linear-gradient(135deg,#fffaf0,#f0cf86 60%,#b98a3e);border-color:#ffe9b8;box-shadow:0 0 10px rgba(240,196,106,.9)}
+.capa .rpg-item-card.selected .rpg-card-name{color:#fff8e6}.capa .rpg-item-card.selected .rpg-card-sub{color:#e6d6b4}
+.capa .rpg-card-list{gap:8px;padding-left:12px}.capa .rpg-card-badge,.capa .rpg-card-badge.gold,.capa .rpg-card-badge.nivel{border:0;background:none;padding:0 2px;font-size:calc(13.5px*var(--ui-font-scale))}
+.capa .rpg-card-badge.gold{color:#e9c67f}.capa .insp-seal-watermark{display:none}
+.capa .rpg-subbar-label{display:none}.capa .rpg-subbar:empty{display:none}
+.capa .rpg-action-btn[data-insp-primary]{align-self:flex-start;border-color:#d6b06a;color:#fff3d6;background:linear-gradient(180deg,rgba(150,108,44,.75),rgba(92,65,28,.8))}
+/* subpestanas de texto */
+.capa .rpg-slot-icons{border-bottom:0;padding:0 2px;justify-content:flex-start;gap:14px}.capa .rpg-slot-btn{font:400 calc(15px*var(--ui-font-scale)) Spectral,Georgia,serif;padding:3px 2px 5px;flex:0 0 auto;min-height:0;letter-spacing:.02em}.capa .rpg-slot-btn.active{color:#fff3d6;font-weight:700;border-bottom-color:#e6c27a;filter:none}
+/* tres equipos: numeros, no dibujos */
+.capa .sel-equipos{margin:0 2px;gap:16px}.capa .sel-equipo{width:auto;height:auto;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;box-shadow:none;transform:none;padding:1px 6px 3px;font:400 calc(16px*var(--ui-font-scale)) Spectral,Georgia,serif;letter-spacing:.06em;color:#a9a18f;opacity:1}
+.capa .sel-equipo.active{color:#fff3d6;font-weight:700;border-bottom-color:var(--c)}.capa .sel-equipos small{font-size:calc(14px*var(--ui-font-scale));color:#c9c0ac}.capa .sel-equipos .ps-shoulder{opacity:.75}
+/* botones de las habilidades, en su sitio del mando */
+.botones{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;margin:4px 0 6px}.botones button{display:flex;align-items:center;gap:10px;padding:7px 4px;background:none;border:0;border-bottom:1px solid rgba(181,147,83,.2);color:#cfc7b4;font:400 calc(15px*var(--ui-font-scale)) Spectral,Georgia,serif;text-align:left;cursor:pointer}
+.botones button b{flex:1;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.botones button.on{color:#fff3d6;border-bottom-color:#e6c27a;background:linear-gradient(0deg,rgba(214,176,106,.16),transparent)}.botones button.on b{font-weight:700}
+.cargas{display:inline-flex;gap:7px;align-items:center;padding:0 3px}.cargas i{width:7px;height:7px;rotate:45deg;background:#d9b46c}.selected .cargas i{background:#ffe6ae}
+.donde{margin-right:12px;opacity:.9}.aun .rpg-card-name{color:#8d8778!important}.aun .rpg-card-icon{opacity:.35;filter:grayscale(1)}
+/* atributos */
+.nivel{display:flex;align-items:baseline;gap:14px;padding:0 2px 6px;color:#a9a18f;font-size:calc(14px*var(--ui-font-scale))}.nivel b{font-size:calc(19px*var(--ui-font-scale));font-weight:400;color:#f3ecdc}.nivel span{margin-left:auto}.nivel+.hilo{height:1px;background:rgba(181,147,83,.25);margin:-4px 2px 4px}.hilo i{display:block;height:1px;background:#e6c27a;box-shadow:0 0 6px #e6c27a}
+.cifra{font-size:calc(24px*var(--ui-font-scale));font-weight:400;color:#f3ecdc;letter-spacing:.02em}.selected .cifra{color:#fff8e6}
+.cuenta{display:grid;gap:0;margin:2px 0}.cuenta div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid rgba(181,147,83,.16);font-size:calc(15px*var(--ui-font-scale));color:#cfc7b4}.cuenta div b{font-weight:400;color:#f3ecdc}.cuenta .nada{opacity:.42}.cuenta .total{border:0;padding-top:12px;color:#f3ecdc;font-size:calc(17px*var(--ui-font-scale))}.cuenta .total b{font-size:calc(24px*var(--ui-font-scale));color:#ffe6ae}
+.crece{color:#a9a18f;font-size:calc(14px*var(--ui-font-scale));margin:0}
+.fino{width:1.05em;height:1.05em;vertical-align:-.16em;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;color:#b9a67c}.insp-type .fino{margin-right:.35em}
+.capa .insp-type{color:#a9a18f}.capa .insp-icon-box.nada{display:none}
+/* pie: sin rombos, linea fina */
+.capa .rpg-stat-diamond{border:0;background:none;box-shadow:none;transform:none;width:auto;height:auto}.capa .rpg-stat-diamond>*{transform:none}.capa .rpg-stat-diamond .fino{width:15px;height:15px}
+/* Sela viva */
+.sela-viva{image-rendering:pixelated;position:relative;z-index:2;filter:drop-shadow(0 10px 20px rgba(0,0,0,.7))}.capa .sela-stage-figure{height:auto}.capa .sela-stage-img,.capa .sela-hand-glow{display:none}.capa .sela-contact-shadow{bottom:4%;width:44%}
+body:not(.capa) .sela-viva{display:none}
+.vista-zona{display:block;width:100%;aspect-ratio:16/6.4;object-fit:cover;border:1px solid rgba(181,147,83,.35);border-radius:2px;margin-bottom:2px}
+.m1,.m2{display:inline-block;width:8px;height:8px;rotate:45deg;margin:0 .75em .1em .15em;border:1px solid #e6c27a}.m1{background:#e6c27a}.m2{border-color:#9fb4c9}
+#tapa{position:fixed;inset:0;z-index:999999;background:#0c0f15;color:#d6b67c;display:grid;place-items:center;font:400 24px Spectral,Georgia,serif}
+#cual{position:fixed;left:50%;bottom:6px;translate:-50% 0;z-index:99999;font:400 13px Spectral,Georgia,serif;color:#8d8778;background:none;border:0;cursor:pointer}
+
+.capa .rpg-stage-col{padding-bottom:4.5vh}.capa .rpg-card-name{font-size:calc(17.5px*var(--ui-font-scale))}.capa .rpg-card-sub{font-size:calc(13.5px*var(--ui-font-scale))}.capa .insp-name{font-size:calc(23px*var(--ui-font-scale))}.capa .insp-type{font-size:calc(14px*var(--ui-font-scale))}.capa .insp-lore{font-size:calc(15.5px*var(--ui-font-scale))}
+.capa .insp-header>:last-child:not(.insp-title-block){display:none}.capa .rpg-inspector{padding:24px 28px;gap:16px}
+.cuenta .sube{color:#8fd3a0}.cuenta .baja{color:#d98f86}.cuenta b small{font-size:.86em;margin-left:.7em}
+.aparte{margin-top:16px}
+.capa .map25d-stage{border-color:rgba(181,147,83,.3)}
+/* Bitacora: oro y azul apagados en vez de amarillo y azul vivos */
+.capa .hl-main{color:#ecca86;text-shadow:none}.capa .hl-side{color:#a9c0d6;text-shadow:none}
+.cuenta .nada{opacity:1;color:#77715f}.cuenta .nada span,.cuenta .nada b{color:#77715f!important}
+.capa .quest-main{color:#ecca86}.capa .quest-side{color:#a9c0d6}.capa .rpg-item-card.quest-main-card,.capa .rpg-item-card.quest-side-card{border-left-width:1px;border-left-color:rgba(181,147,83,.2)}.capa .rpg-item-card.selected{border-left-color:#e6c27a!important}
+.capa .insp-name[style*="FFD700" i],.capa .insp-name.hl-main,.capa .insp-name[style*="4DA6FF" i],.capa .insp-name.hl-side{color:#f3ecdc!important;text-shadow:none!important}

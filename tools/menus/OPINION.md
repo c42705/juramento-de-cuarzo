@@ -24,6 +24,14 @@
 
 Barra del jefe: partir de la de hoy, que tenía demasiada información (fase, nombre de fase, debilidades, sobrecarga). La debilidad se reduce a iconos en un extremo y los estados van en el otro, para no confundirlos. La barra de Sela, casi sin cambios.
 
+## Sobre el segundo borrador (26-12-2026): no convence
+Sus palabras: «Me gusta más cómo estaba el menú, el que tenemos en el juego: muy refinado, muy minimalista, con texto y buen espacio. En cuanto le pusiste los iconos se convirtió en otra cosa: se ve muy infantil, muy recargado de imágenes, los iconos están muy grandes».
+- **Partir siempre del menú de hoy** y no alejarse: texto, aire, pocas imágenes. Las pestañas, solo con texto.
+- **Iconos solo cuando tengan intención.** Otra familia más minimalista, monocromática o con menos énfasis, que no le quite protagonismo al texto. La familia «E» (`d_union`) no sirve para los menús.
+- **Se rescata:** el personaje en el centro, las tres columnas, las secuencias de listas y la selección dorada, «porque resalta muy bien a la vista».
+- **Mapa:** las vistas de las zonas, solo a la derecha, nunca dentro del mapa. Tiene otra idea para el mapa: preguntársela antes de tocarlo.
+- Solo como prueba: no va al juego hasta probarlo bien.
+
 ## Reglas nuevas del juego que pide
 1. **Nivel de Sela**: sus atributos crecen al subir de nivel.
 2. **Habilidades por ganar**: no todas desde el inicio. Se obtienen como recompensa, por nivel o porque ciertas armas las permiten. Las más fuertes cuestan más ATB, para que no se abuse de ellas.
