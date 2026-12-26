@@ -1,0 +1,4 @@
+// Hoja para elegir los iconos: los ocho titulos, los elementos y los estados en cada variante
+import { ELE, elemento, ESTADO, estado, ESTILOS, NOMBRE, titulo } from './iconos';
+const T: [string, string][] = [['mapa', 'Mapa de Vado'], ['bitacora', 'Bitácora'], ['objetos', 'Objetos'], ['atributos', 'Atributos'], ['equipo', 'Equipo y Filos'], ['habilidades', 'Habilidades'], ['forja', 'Forja de Cuarzo'], ['sistema', 'Sistema']];
+document.body.innerHTML = `<main>${ESTILOS.map((e, i) => `<section><h1><b>${i + 1}</b> ${NOMBRE[e]}</h1>${T.map(([n, t]) => `<div class="rpg-section-head"><span>${titulo(n, e)}</span><h2 class="rpg-section-title">${t}</h2></div>`).join('')}<div class="eles">${Object.keys(ELE).map((k) => `<span>${elemento(k, e)}${ELE[k][0]}</span>`).join('')}</div></section>`).join('')}</main><footer>Estados, iguales en las cuatro: ${Object.keys(ESTADO).map((k) => estado(k)).join('')}</footer>`; document.body.dataset.lista = '1';
