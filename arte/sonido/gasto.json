@@ -1,7 +1,7 @@
 {
  "nota": "Créditos de ElevenLabs. quien: tanda (generado por el asistente), prueba (comprobaciones) o tablero (botón del usuario)",
  "total": {
-  "pago": 4736,
+  "pago": 9698,
   "gratis": 1470
  },
  "apuntes": [
@@ -1820,6 +1820,1518 @@
    "quien": "prueba",
    "id": "menu_cancelar",
    "que": "3 efectos con nota, sobre la copia de prueba"
+  },
+  {
+   "fecha": "2026-12-26T18:49:17.531Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "escudo_alzar",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T18:49:17.546Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "escudo_alzar",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T18:49:18.017Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "escudo_alzar",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T18:50:09.419Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "escudo_alzar",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T18:50:09.442Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "escudo_alzar",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T18:50:09.456Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "escudo_alzar",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T18:50:55.201Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "bloqueo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T18:50:55.250Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "bloqueo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T18:50:55.271Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "bloqueo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T18:51:26.504Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "bloqueo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T18:51:26.519Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "bloqueo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T18:51:26.632Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "bloqueo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T18:51:45.689Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "bloqueo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T18:51:45.730Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "bloqueo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T18:51:45.738Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "bloqueo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T18:52:54.077Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "desvio",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T18:52:54.090Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "desvio",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T18:52:54.102Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "desvio",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T18:53:13.264Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "desvio",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T18:53:13.355Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "desvio",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T18:53:13.371Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "desvio",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T18:55:10.965Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "sela_esfuerzo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T18:55:10.978Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "sela_esfuerzo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T18:55:10.989Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "sela_esfuerzo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T18:56:06.597Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "paso_hierba",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T18:56:06.611Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "paso_hierba",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T18:56:06.625Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "paso_hierba",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T18:56:21.567Z",
+   "cuenta": "pago",
+   "creditos": 14,
+   "quien": "tablero",
+   "id": "esquiva_perfecta",
+   "que": "efecto, 1.4 s"
+  },
+  {
+   "fecha": "2026-12-26T18:56:21.598Z",
+   "cuenta": "pago",
+   "creditos": 14,
+   "quien": "tablero",
+   "id": "esquiva_perfecta",
+   "que": "efecto, 1.4 s"
+  },
+  {
+   "fecha": "2026-12-26T18:56:21.612Z",
+   "cuenta": "pago",
+   "creditos": 14,
+   "quien": "tablero",
+   "id": "esquiva_perfecta",
+   "que": "efecto, 1.4 s"
+  },
+  {
+   "fecha": "2026-12-26T18:56:44.556Z",
+   "cuenta": "pago",
+   "creditos": 18,
+   "quien": "tablero",
+   "id": "resurreccion",
+   "que": "efecto, 1.8 s"
+  },
+  {
+   "fecha": "2026-12-26T18:56:44.636Z",
+   "cuenta": "pago",
+   "creditos": 18,
+   "quien": "tablero",
+   "id": "resurreccion",
+   "que": "efecto, 1.8 s"
+  },
+  {
+   "fecha": "2026-12-26T18:56:44.955Z",
+   "cuenta": "pago",
+   "creditos": 18,
+   "quien": "tablero",
+   "id": "resurreccion",
+   "que": "efecto, 1.8 s"
+  },
+  {
+   "fecha": "2026-12-26T18:57:20.519Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "barra_llena",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T18:57:20.533Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "barra_llena",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T18:57:20.613Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "barra_llena",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T18:59:13.212Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "espada_silbido_1",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T18:59:13.316Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "espada_silbido_1",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T18:59:13.372Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "espada_silbido_1",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T18:59:36.478Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "espada_silbido_2",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T18:59:36.505Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "espada_silbido_2",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T18:59:36.513Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "espada_silbido_2",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:00:12.775Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "espada_silbido_2",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:00:12.785Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "espada_silbido_2",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:00:12.806Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "espada_silbido_2",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:00:51.522Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "espada_barrido_1",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T19:00:51.562Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "espada_barrido_1",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T19:00:51.646Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "espada_barrido_1",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T19:01:35.384Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "espada_barrido_1",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:01:35.439Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "espada_barrido_1",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:01:35.475Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "espada_barrido_1",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:01:56.143Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "espada_barrido_2",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T19:01:56.157Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "espada_barrido_2",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T19:01:56.164Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "espada_barrido_2",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T19:02:07.867Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "espada_flor",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:02:07.898Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "espada_flor",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:02:07.921Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "espada_flor",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:02:28.493Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "tajo_hielo",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:02:28.529Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "tajo_hielo",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:02:28.633Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "tajo_hielo",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:02:41.456Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "tajo_noche",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:02:41.496Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "tajo_noche",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:02:41.544Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "tajo_noche",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:03:03.757Z",
+   "cuenta": "pago",
+   "creditos": 18,
+   "quien": "tablero",
+   "id": "remate_legendario",
+   "que": "efecto, 1.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:03:03.778Z",
+   "cuenta": "pago",
+   "creditos": 18,
+   "quien": "tablero",
+   "id": "remate_legendario",
+   "que": "efecto, 1.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:03:03.829Z",
+   "cuenta": "pago",
+   "creditos": 18,
+   "quien": "tablero",
+   "id": "remate_legendario",
+   "que": "efecto, 1.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:03:30.248Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tablero",
+   "id": "parada_enemiga",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T19:03:30.278Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tablero",
+   "id": "parada_enemiga",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T19:03:30.336Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tablero",
+   "id": "parada_enemiga",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T19:03:44.448Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "hielo_roto",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:03:44.489Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "hielo_roto",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:03:44.581Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "hielo_roto",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:03:54.229Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "quemadura",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:03:54.362Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "quemadura",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:03:54.577Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "quemadura",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:04:17.700Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "quemadura",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:04:17.714Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "quemadura",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:04:17.721Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "quemadura",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:05:59.185Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tablero",
+   "id": "bestia_caida",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T19:05:59.236Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tablero",
+   "id": "bestia_caida",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T19:05:59.249Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tablero",
+   "id": "bestia_caida",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T19:06:20.085Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "raices_suelo",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:06:20.100Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "raices_suelo",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:06:20.477Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "raices_suelo",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:06:29.405Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "errante_golpe",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:06:29.420Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "errante_golpe",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:06:29.478Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "errante_golpe",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:06:39.221Z",
+   "cuenta": "pago",
+   "creditos": 9,
+   "quien": "tablero",
+   "id": "acolito_farol",
+   "que": "efecto, 0.9 s"
+  },
+  {
+   "fecha": "2026-12-26T19:06:39.281Z",
+   "cuenta": "pago",
+   "creditos": 9,
+   "quien": "tablero",
+   "id": "acolito_farol",
+   "que": "efecto, 0.9 s"
+  },
+  {
+   "fecha": "2026-12-26T19:06:39.289Z",
+   "cuenta": "pago",
+   "creditos": 9,
+   "quien": "tablero",
+   "id": "acolito_farol",
+   "que": "efecto, 0.9 s"
+  },
+  {
+   "fecha": "2026-12-26T19:06:51.382Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tablero",
+   "id": "acolito_conjuro",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T19:06:51.395Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tablero",
+   "id": "acolito_conjuro",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T19:06:51.440Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tablero",
+   "id": "acolito_conjuro",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T19:07:00.224Z",
+   "cuenta": "pago",
+   "creditos": 9,
+   "quien": "tablero",
+   "id": "minero_mazo",
+   "que": "efecto, 0.9 s"
+  },
+  {
+   "fecha": "2026-12-26T19:07:00.242Z",
+   "cuenta": "pago",
+   "creditos": 9,
+   "quien": "tablero",
+   "id": "minero_mazo",
+   "que": "efecto, 0.9 s"
+  },
+  {
+   "fecha": "2026-12-26T19:07:00.270Z",
+   "cuenta": "pago",
+   "creditos": 9,
+   "quien": "tablero",
+   "id": "minero_mazo",
+   "que": "efecto, 0.9 s"
+  },
+  {
+   "fecha": "2026-12-26T19:07:08.674Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tablero",
+   "id": "guardian_lanza",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T19:07:08.688Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tablero",
+   "id": "guardian_lanza",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T19:07:08.696Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tablero",
+   "id": "guardian_lanza",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T19:07:17.595Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "guardian_guardia_rota",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:07:17.624Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "guardian_guardia_rota",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:07:17.829Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "guardian_guardia_rota",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:07:30.774Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tablero",
+   "id": "garza_pico",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T19:07:30.789Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tablero",
+   "id": "garza_pico",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T19:07:30.932Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tablero",
+   "id": "garza_pico",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T19:07:39.022Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "rival_dolor",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T19:07:39.036Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "rival_dolor",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T19:07:39.045Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "rival_dolor",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T19:08:51.842Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "maren_dolor",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:08:51.855Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "maren_dolor",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:08:51.902Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "maren_dolor",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:08:59.367Z",
+   "cuenta": "pago",
+   "creditos": 11,
+   "quien": "tablero",
+   "id": "jefe_tajo",
+   "que": "efecto, 1.1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:08:59.375Z",
+   "cuenta": "pago",
+   "creditos": 11,
+   "quien": "tablero",
+   "id": "jefe_tajo",
+   "que": "efecto, 1.1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:08:59.384Z",
+   "cuenta": "pago",
+   "creditos": 11,
+   "quien": "tablero",
+   "id": "jefe_tajo",
+   "que": "efecto, 1.1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:09:09.620Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "tablero",
+   "id": "verdugo",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:09:09.643Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "tablero",
+   "id": "verdugo",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:09:09.653Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "tablero",
+   "id": "verdugo",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:09:20.526Z",
+   "cuenta": "pago",
+   "creditos": 13,
+   "quien": "tablero",
+   "id": "maren_espiral",
+   "que": "efecto, 1.3 s"
+  },
+  {
+   "fecha": "2026-12-26T19:09:20.633Z",
+   "cuenta": "pago",
+   "creditos": 13,
+   "quien": "tablero",
+   "id": "maren_espiral",
+   "que": "efecto, 1.3 s"
+  },
+  {
+   "fecha": "2026-12-26T19:09:20.642Z",
+   "cuenta": "pago",
+   "creditos": 13,
+   "quien": "tablero",
+   "id": "maren_espiral",
+   "que": "efecto, 1.3 s"
+  },
+  {
+   "fecha": "2026-12-26T19:09:29.704Z",
+   "cuenta": "pago",
+   "creditos": 13,
+   "quien": "tablero",
+   "id": "rey_cruz",
+   "que": "efecto, 1.3 s"
+  },
+  {
+   "fecha": "2026-12-26T19:09:29.730Z",
+   "cuenta": "pago",
+   "creditos": 13,
+   "quien": "tablero",
+   "id": "rey_cruz",
+   "que": "efecto, 1.3 s"
+  },
+  {
+   "fecha": "2026-12-26T19:09:29.775Z",
+   "cuenta": "pago",
+   "creditos": 13,
+   "quien": "tablero",
+   "id": "rey_cruz",
+   "que": "efecto, 1.3 s"
+  },
+  {
+   "fecha": "2026-12-26T19:09:56.142Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tablero",
+   "id": "centinela_esquirlas",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T19:09:56.155Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tablero",
+   "id": "centinela_esquirlas",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T19:09:56.169Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tablero",
+   "id": "centinela_esquirlas",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T19:10:11.989Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "tablero",
+   "id": "jefe_nova",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:10:12.239Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "tablero",
+   "id": "jefe_nova",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:10:12.252Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "tablero",
+   "id": "jefe_nova",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:10:22.159Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "jefe_latido",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:10:22.173Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "jefe_latido",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:10:22.182Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "jefe_latido",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:11:40.031Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "tablero",
+   "id": "hielo_funde",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:11:40.109Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "tablero",
+   "id": "hielo_funde",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:11:40.161Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "tablero",
+   "id": "hielo_funde",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:11:49.632Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tablero",
+   "id": "reliquia",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T19:11:49.654Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tablero",
+   "id": "reliquia",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T19:11:49.664Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tablero",
+   "id": "reliquia",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T19:11:59.171Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "llave",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:11:59.191Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "llave",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:11:59.212Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "llave",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:12:11.439Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "puerta_cerrada",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:12:11.477Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "puerta_cerrada",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:12:11.505Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tablero",
+   "id": "puerta_cerrada",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T19:12:19.067Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "bloque_roto",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:12:19.176Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "bloque_roto",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:12:19.257Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "bloque_roto",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:12:28.439Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "raices_bosque",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:12:28.523Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "raices_bosque",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:12:28.533Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "raices_bosque",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:12:39.949Z",
+   "cuenta": "pago",
+   "creditos": 9,
+   "quien": "tablero",
+   "id": "sal_cruje",
+   "que": "efecto, 0.9 s"
+  },
+  {
+   "fecha": "2026-12-26T19:12:39.985Z",
+   "cuenta": "pago",
+   "creditos": 9,
+   "quien": "tablero",
+   "id": "sal_cruje",
+   "que": "efecto, 0.9 s"
+  },
+  {
+   "fecha": "2026-12-26T19:12:40.020Z",
+   "cuenta": "pago",
+   "creditos": 9,
+   "quien": "tablero",
+   "id": "sal_cruje",
+   "que": "efecto, 0.9 s"
+  },
+  {
+   "fecha": "2026-12-26T19:12:49.428Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "cofre_hielo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T19:12:49.445Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "cofre_hielo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T19:12:49.473Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "cofre_hielo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T19:12:57.504Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tablero",
+   "id": "tapon_roca",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T19:12:57.538Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tablero",
+   "id": "tapon_roca",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T19:12:57.565Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tablero",
+   "id": "tapon_roca",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T19:13:08.628Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tablero",
+   "id": "farol_apaga",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T19:13:08.659Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tablero",
+   "id": "farol_apaga",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T19:13:08.676Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tablero",
+   "id": "farol_apaga",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T19:14:36.968Z",
+   "cuenta": "pago",
+   "creditos": 35,
+   "quien": "tablero",
+   "id": "partida_nueva",
+   "que": "efecto, 3.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:14:36.990Z",
+   "cuenta": "pago",
+   "creditos": 35,
+   "quien": "tablero",
+   "id": "partida_nueva",
+   "que": "efecto, 3.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:14:37.079Z",
+   "cuenta": "pago",
+   "creditos": 35,
+   "quien": "tablero",
+   "id": "partida_nueva",
+   "que": "efecto, 3.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:15:14.709Z",
+   "cuenta": "pago",
+   "creditos": 35,
+   "quien": "tablero",
+   "id": "partida_nueva",
+   "que": "efecto, 3.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:15:14.761Z",
+   "cuenta": "pago",
+   "creditos": 35,
+   "quien": "tablero",
+   "id": "partida_nueva",
+   "que": "efecto, 3.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:15:14.769Z",
+   "cuenta": "pago",
+   "creditos": 35,
+   "quien": "tablero",
+   "id": "partida_nueva",
+   "que": "efecto, 3.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:15:32.698Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "objeto_nuevo",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:15:32.907Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "objeto_nuevo",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:15:33.086Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tablero",
+   "id": "objeto_nuevo",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T19:15:44.035Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "ui_antiguo",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:15:44.060Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "ui_antiguo",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:15:44.083Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tablero",
+   "id": "ui_antiguo",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T19:17:13.842Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tablero",
+   "id": "tormenta",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T19:17:13.857Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tablero",
+   "id": "tormenta",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T19:17:13.944Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tablero",
+   "id": "tormenta",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T19:17:36.974Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tablero",
+   "id": "amb_prados",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T19:17:36.992Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tablero",
+   "id": "amb_prados",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T19:17:37.006Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tablero",
+   "id": "amb_prados",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T19:18:15.898Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tablero",
+   "id": "amb_vega",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T19:18:16.082Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tablero",
+   "id": "amb_vega",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T19:18:16.131Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tablero",
+   "id": "amb_vega",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T19:19:31.056Z",
+   "cuenta": "pago",
+   "creditos": 750,
+   "quien": "tablero",
+   "id": "mus_mundo",
+   "que": "musica, 20 s"
+  },
+  {
+   "fecha": "2026-12-26T19:19:31.976Z",
+   "cuenta": "pago",
+   "creditos": 750,
+   "quien": "tablero",
+   "id": "mus_mundo",
+   "que": "musica, 20 s"
+  },
+  {
+   "fecha": "2026-12-26T19:19:34.494Z",
+   "cuenta": "pago",
+   "creditos": 750,
+   "quien": "tablero",
+   "id": "mus_mundo",
+   "que": "musica, 20 s"
+  },
+  {
+   "fecha": "2026-12-26T19:23:25.932Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tablero",
+   "id": "cine_roto_2",
+   "que": "voz de Blue"
+  },
+  {
+   "fecha": "2026-12-26T19:23:25.947Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tablero",
+   "id": "cine_roto_2",
+   "que": "voz de Blue"
+  },
+  {
+   "fecha": "2026-12-26T19:23:26.131Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tablero",
+   "id": "cine_roto_2",
+   "que": "voz de Blue"
   }
  ]
 }

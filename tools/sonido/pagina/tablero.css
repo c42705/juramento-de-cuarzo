@@ -74,6 +74,9 @@ select { display: block; width: 100%; margin-top: 2px; padding: 6px 8px; font-si
 .version.suena .oir { border-color: var(--cuarzo); }
 .version.suena .oir svg { fill: var(--cuarzo); }
 .boton { padding: 7px 14px; border: 1px solid var(--surco); border-radius: 4px; background: var(--losa); cursor: pointer; white-space: nowrap; }
+.botones { display: grid; gap: 4px; } .botones .boton { padding: 4px 8px; font-size: 14px; }
+.mezcla { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 10px 0 4px; padding: 10px 12px; border: 1px solid var(--bronce); border-radius: 6px; }
+.mezcla label { cursor: pointer; } .mezcla small { color: var(--hueso-bajo); font-size: 14px; } .mezcla .boton { margin-left: auto; }
 .boton:hover:not(:disabled) { border-color: var(--bronce); }
 .boton.puesto { background: var(--bronce); border-color: var(--bronce); color: #15120b; font-weight: 700; }
 .esperando { display: grid; gap: 4px; }

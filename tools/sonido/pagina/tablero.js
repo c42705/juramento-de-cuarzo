@@ -51,8 +51,10 @@ function estado(s) {
   const d = s.vivo.decision?.decision;
   if (ocupado(s.vivo)) return 'generando';
   if (s.vivo.trabajo?.error) return 'error';
+  if (mezcla(s)) return 'cambia';
   return { 'se-queda': 'queda', 'se-va': 'va', usar: 'cambia' }[d] ?? (s.vivo.opciones.length ? 'nuevas' : 'pendiente');
 }
+const mezcla = (s) => (s.vivo.decision?.mezcla?.v.length > 1 ? s.vivo.decision.mezcla : null), corta = (v) => (v === 'hoy' ? 'hoy' : letra(Number(v)));
 const decidido = (s) => ['queda', 'va', 'cambia'].includes(estado(s)), falta = (s) => ['prestado', 'mudo', 'porvenir'].includes(s.estado);
 const pasa = { todo: () => true, pendiente: (s) => !decidido(s), nuevas: (s) => estado(s) === 'nuevas', faltan: falta, queda: (s) => estado(s) === 'queda', va: (s) => estado(s) === 'va', cambia: (s) => estado(s) === 'cambia' };
 /** Primero lo que ya tiene algo nuevo que oir, luego lo mas urgente */
@@ -109,7 +111,7 @@ function ganancia(s, v) {
   const comun = Math.min(-15, ...versiones(s).map((q) => q.volumen - q.pico - 1));
   return 10 ** ((comun - v.volumen) / 20);
 }
-function calla() { if (!sonando) return; const q = sonando; sonando = null; q.sigue?.(false); try { q.nodo.onended = null; q.nodo.stop(); } catch {} pintaSuena(); }
+function calla() { paraMezcla(); if (!sonando) return; const q = sonando; sonando = null; q.sigue?.(false); try { q.nodo.onended = null; q.nodo.stop(); } catch {} pintaSuena(); }
 async function toca(v, desde = 0, tope = 0) {
   const s = porId.get(sel); calla(); audio();
   const pase = (toca.pase = (toca.pase ?? 0) + 1); let q;
@@ -156,7 +158,7 @@ function pintaLista(centra) {
   for (const s of l) {
     if (s.categoria !== c0) { c0 = s.categoria; h += `<h2>${E(datos.categorias.find((c) => c.id === c0).nombre)}</h2>`; }
     const e = estado(s), o = s.vivo.opciones.length;
-    const txt = { generando: 'generando…', error: 'falló', nuevas: o === 1 ? '1 opción' : `${o} opciones`, queda: 'se queda', va: 'se va', cambia: 'opción ' + letra(s.vivo.decision?.opcion ?? 1) }[e] ?? '';
+    const txt = { generando: 'generando…', error: 'falló', nuevas: o === 1 ? '1 opción' : `${o} opciones`, queda: 'se queda', va: 'se va', cambia: mezcla(s) ? mezcla(s).v.map(corta).join(' + ') : 'opción ' + letra(s.vivo.decision?.opcion ?? 1) }[e] ?? '';
     h += `<button class="fila" type="button" data-id="${s.id}" aria-current="${s.id === sel}"><i class="marca ${e}"></i><span><b>${E(s.nombre)}</b><small>${E(resumen(s))}</small></span><em>${txt}</em></button>`;
   }
   caja.innerHTML = h || `<p class="vacio">Aquí no queda nada. Cambia «Ver» a «Todos» para repasar lo decidido.</p>`;
@@ -183,12 +185,14 @@ function pintaFicha() {
   const filas = l.map((v) => {
     const puesta = v.v === 'hoy' ? d?.decision === 'se-queda' : d?.decision === 'usar' && String(d.opcion) === v.v;
     const boton = v.v === 'hoy' || v.v === 'otra' ? '' : `<button class="boton ${puesta ? 'puesto' : ''}" type="button" data-usar="${v.v}" aria-pressed="${puesta}">${puesta ? 'Elegida' : 'Usar esta'}</button>`;
-    return `<div class="version ${v.v === version ? 'sel' : ''} ${puesta ? 'puesta' : ''}" data-v="${v.v}"><button class="oir" type="button" aria-label="Oír ${E(v.nombre)}">${OIR}</button><div class="quien"><b>${E(v.nombre)}</b><small>${seg(v.duracion / v.velocidad)}${v.sugerida ? ', <span title="La mejor al oído de Gemini">sugerida</span>' : ''}${v.cuenta === 'gratis' ? ', de prueba' : ''}</small>${v.nota ? `<small>${E(v.nota[0].toUpperCase() + v.nota.slice(1))}</small>` : ''}</div><canvas aria-hidden="true"></canvas>${boton || '<span></span>'}</div>`;
+    const m = mezcla(s)?.v.includes(v.v) ?? false, une = l.length < 2 || v.v === 'otra' || ['musica', 'voz'].includes(s.tipo) ? '' : `<button class="boton une ${m ? 'puesto' : ''}" type="button" data-une="${v.v}" aria-pressed="${m}">${m ? 'En la mezcla' : '+ Combinar'}</button>`;
+    return `<div class="version ${v.v === version ? 'sel' : ''} ${puesta ? 'puesta' : ''}" data-v="${v.v}"><button class="oir" type="button" aria-label="Oír ${E(v.nombre)}">${OIR}</button><div class="quien"><b>${E(v.nombre)}</b><small>${seg(v.duracion / v.velocidad)}${v.sugerida ? ', <span title="La mejor al oído de Gemini">sugerida</span>' : ''}${v.cuenta === 'gratis' ? ', de prueba' : ''}</small>${v.nota ? `<small>${E(v.nota[0].toUpperCase() + v.nota.slice(1))}</small>` : ''}</div><canvas aria-hidden="true"></canvas><div class="botones">${boton}${une}</div></div>`;
   }).join('');
   const nueva = l.some((v) => v.n) , queda = s.estado === 'prestado' ? ['Se queda prestado', 'Sigue sonando el de otro suceso'] : mudo ? ['Se queda en silencio', 'No hace falta un sonido aquí'] : s.tipo === 'voz' ? ['Se queda', 'La voz de hoy está bien'] : ['Se queda', 'El de hoy está bien'];
   f.innerHTML = `<div class="cabeza"><h2>${E(s.nombre)}</h2>${textoCuando(s)}</div>
   <div class="versiones"><div class="sobre"><span class="suave">${mudo && !nueva && !gen ? (s.estado === 'porvenir' ? 'Aún no hay sonido.' : 'Hoy no suena nada en este momento del juego.') : l.length > 1 ? 'Todas suenan igual de fuertes, para que compares el sonido y no el volumen.' : ''}</span>${l.length > 1 ? '<button class="boton" type="button" id="comparar">Oír todas seguidas</button>' : ''}</div>
   ${filas}
+  ${pintaMezcla(s)}
   ${gen ? `<p class="suave" role="status">${t.estado === 'espera' ? 'En cola. Empieza en cuanto acabe la anterior.' : `Generando ${t.de} versiones nuevas: ${t.hechas} listas. Puedes seguir con otros sonidos.`}</p><div class="esperando">${'<div></div>'.repeat(Math.max(1, t.de - t.hechas))}</div>` : ''}
   ${t?.error ? `<p class="fallo" role="alert">${t.llegaron ? 'Alguna versión no llegó' : 'No se pudieron generar opciones'}. ${E(t.error)}. Pulsa «Quiero más opciones» para intentarlo otra vez.</p>` : ''}</div>
   <div class="decide"><div class="notas"><label>Nota, si quieres afinar<input type="text" id="nota" maxlength="300" autocomplete="off" placeholder="${s.tipo === 'voz' ? 'más grave, susurrada, más lenta, enfadada…' : 'más grave, menos metálico, más corto…'}"></label>${s.tipo === 'voz' ? `<label class="voces">Voces nuevas de<select id="fuente" ${s.vivo.voz ? 'disabled' : ''}><option value="libres">ElevenLabs, cuenta gratuita</option><option value="hispanas">Actores hispanos, cuenta de pago</option></select></label>` : ''}</div>
@@ -245,6 +249,40 @@ let reloj; function avisa(t, mal = false, boton) {
   if (boton) { const b = document.createElement('button'); b.className = 'boton'; b.type = 'button'; b.textContent = boton[0]; b.onclick = () => { a.classList.remove('sale'); boton[1](); }; a.append(b); }
 }
 
+// ---------- combinar varias versiones ----------
+let ensayando = null;
+function pintaMezcla(s) {
+  const m = mezcla(s); if (!m) return '';
+  const b = s.pedido.bucle, op = [['azar', b ? 'Encadenadas' : 'Al azar', b ? 'pasa de una a otra fundiéndose' : 'una distinta cada vez, sin repetir la última'], ['capas', 'A la vez', 'todas juntas, como un muro de sonido']];
+  return `<div class="mezcla"><b>Mezcla: ${m.v.map(corta).join(' + ')}</b>${op.map(([k, t, n]) => `<label><input type="radio" name="modo" value="${k}" ${m.modo === k ? 'checked' : ''}> ${t} <small>${n}</small></label>`).join('')}<button class="boton" type="button" id="oirmezcla">Oír la mezcla</button></div>`;
+}
+async function ponMezcla(m) { const s = porId.get(sel); if (!s || ocupado(s.vivo)) return; if (await manda('/api/decision', { id: s.id, mezcla: m })) { pintaLista(); if (s.id === sel) pintaFicha(); } }
+async function une(v) {
+  const s = porId.get(sel), d = s.vivo.decision, m = mezcla(s); calla();
+  const base = m ? m.v : d?.decision === 'usar' ? [String(d.opcion)] : d?.decision === 'se-queda' && s.hoy ? ['hoy'] : [];
+  const n = base.includes(v) && m ? base.filter((x) => x !== v) : [...new Set([...base, v])];
+  if (n.length < 2 && !m) return avisa('Primero elige una versión y luego combina las otras');
+  await ponMezcla(n.length > 1 ? { v: n, modo: m?.modo ?? 'azar' } : null);
+}
+function paraMezcla() { if (!ensayando) return; const e = ensayando; ensayando = null; clearTimeout(e.reloj); for (const n of e.nodos) try { n.stop(); } catch {} const b = $('#oirmezcla'); if (b) b.textContent = 'Oír la mezcla'; }
+/** Ensayo de como sonara en el juego: seis golpes seguidos, o los ambientes fundiendose cada seis segundos */
+async function oyeMezcla() {
+  const s = porId.get(sel), m = mezcla(s); if (!m) return; calla(); audio();
+  const l = versiones(s).filter((v) => m.v.includes(v.v)), e = (ensayando = { nodos: [], reloj: 0 }); $('#oirmezcla').textContent = 'Parar';
+  let q; try { q = await Promise.all(l.map((v) => trae(s, v))); } catch { paraMezcla(); return avisa('No encuentro el archivo de ese sonido', true); }
+  if (ensayando !== e) return;
+  const b = Boolean(s.pedido.bucle), F = 2; let ultima = -1, veces = 0;
+  const lanza = (i, f, dura) => { const n = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime, a = ganancia(s, l[i]) * f; n.buffer = q[i].b; n.playbackRate.value = l[i].velocidad; n.loop = b; n.connect(g).connect(salida); n.start(); if (dura) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + F); g.gain.setValueAtTime(a, t + dura - F); g.gain.linearRampToValueAtTime(0, t + dura); n.stop(t + dura); } else g.gain.value = a; e.nodos.push(n); return q[i].b.duration / l[i].velocidad; };
+  const pasoM = () => {
+    if (ensayando !== e) return;
+    if (m.modo === 'capas') { const d = Math.max(...l.map((_, i) => lanza(i, 1 / Math.sqrt(l.length)))); if (!b && ++veces < 3) e.reloj = setTimeout(pasoM, d * 1000 + 300); else e.reloj = setTimeout(paraMezcla, b ? 15000 : d * 1000); return; }
+    let i; do i = Math.floor(Math.random() * l.length); while (i === ultima); ultima = i; veces++;
+    if (b) { lanza(i, 1, 8); e.reloj = veces < 5 ? setTimeout(pasoM, 6000) : setTimeout(paraMezcla, 8000); }
+    else { const d = lanza(i, 1); e.reloj = setTimeout(veces < 6 ? pasoM : paraMezcla, Math.min(d, 1.6) * 1000 + 120); }
+  };
+  pasoM();
+}
+
 // ---------- acciones ----------
 function elige(id, suena = false) {
   if (!id) return; calla(); guardaNota(); sel = id; guarda('sel', id); version = versionInicial(porId.get(id));
@@ -281,14 +319,16 @@ $('#ficha').addEventListener('click', (e) => {
   const v = e.target.closest('.version'), d = e.target.closest('[data-d]'), u = e.target.closest('[data-usar]');
   if (d) return d.dataset.d === 'mas' ? mas() : decide(d.dataset.d);
   if (u) { version = u.dataset.usar; marcaVersion(); return usaVersion(version); }
+  if (e.target.closest('#oirmezcla')) return ensayando ? paraMezcla() : oyeMezcla();
   if (e.target.closest('#comparar')) return sonando ? calla() : compara();
   if (!v) return;
+  if (e.target.closest('[data-une]')) return une(e.target.closest('[data-une]').dataset.une);
   const era = sonando?.v === v.dataset.v; version = v.dataset.v; marcaVersion();
   if (e.target.tagName === 'CANVAS') { const r = e.target.getBoundingClientRect(), q = actual(), p = (e.clientX - r.left) / r.width / e.target.parte; return p < 1 && q.duracion > 1.5 ? oye(p * q.duracion) : oye(); }
   if (e.target.closest('.oir')) era ? calla() : oye();
 });
 $('#ficha').addEventListener('input', (e) => { if (e.target.id === 'nota') { clearTimeout(relojNota); relojNota = setTimeout(() => { guardaNota(); pidePrecio(); }, 600); } });
-$('#ficha').addEventListener('change', (e) => { if (e.target.id === 'fuente') { fuente = e.target.value; guarda('fuente', fuente); pidePrecio(); } if (e.target.id === 'nota') guardaNota(); });
+$('#ficha').addEventListener('change', (e) => { if (e.target.name === 'modo') { paraMezcla(); return void ponMezcla({ ...mezcla(porId.get(sel)), modo: e.target.value }); } if (e.target.id === 'fuente') { fuente = e.target.value; guarda('fuente', fuente); pidePrecio(); } if (e.target.id === 'nota') guardaNota(); });
 $('#categoria').onchange = (e) => { cat = e.target.value; guarda('cat', cat); refiltra(); };
 $('#ver').onchange = (e) => { ver = e.target.value; guarda('ver', ver); refiltra(); };
 function refiltra() { calla(); guardaNota(); sel = null; sel = lista()[0]?.id ?? null; if (sel) version = versionInicial(porId.get(sel)); guarda('sel', sel); pintaLista(); $('#lista').scrollTop = 0; pintaFicha(); pidePrecio(); document.activeElement?.blur(); }

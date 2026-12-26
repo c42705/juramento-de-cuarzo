@@ -31,12 +31,20 @@ const cuentas = () => ({ saldo: saldos, topes: TOPES, gastadoHoy: gastadoHoy('ta
 function avisa(id) { const m = `data: ${JSON.stringify({ id, vivo: vivo(id), cuentas: cuentas() })}\n\n`; for (const r of oyentes) r.write(m); }
 async function miraSaldo() { saldos = await saldo(); for (const r of oyentes) r.write(`data: ${JSON.stringify({ cuentas: cuentas() })}\n\n`); }
 
-function decide({ id, decision, opcion = null, nota }) {
+/** Varias tomas para el mismo suceso: se turnan al azar sin repetir la ultima, o suenan todas a la vez */
+function mezclaValida(s, m) {
+  if (m === null) return null;
+  const v = [...new Set((Array.isArray(m?.v) ? m.v : []).map(String))];
+  if (!['azar', 'capas'].includes(m?.modo) || v.length < 2) throw new Error('Para combinar hacen falta al menos dos versiones');
+  if (v.some((x) => (x === 'hoy' ? !s.hoy : !opciones(s.id).some((o) => String(o.n) === x)))) throw new Error('Esa versión no existe');
+  return { v, modo: m.modo };
+}
+function decide({ id, decision, opcion = null, nota, mezcla }) {
   const s = sonido(id);
   if (!s) throw new Error('Ese sonido no existe');
   if (decision !== undefined && ![null, 'se-queda', 'se-va', 'usar'].includes(decision)) throw new Error('Decisión desconocida');
   if (decision === 'usar' && !opciones(id).some((o) => o.n === opcion)) throw new Error('Esa opción no existe');
-  guarda(id, { ...(decision === undefined ? {} : { decision, opcion: decision === 'usar' ? opcion : null }), ...(nota === undefined ? {} : { nota: String(nota).slice(0, 300) }) });
+  guarda(id, { ...(decision === undefined ? {} : { decision, opcion: decision === 'usar' ? opcion : null, mezcla: null }), ...(nota === undefined ? {} : { nota: String(nota).slice(0, 300) }), ...(mezcla === undefined ? {} : { mezcla: mezclaValida(s, mezcla) }) });
 }
 function guarda(id, cambio) {
   const a = D.sonidos[id] ?? { decision: null, opcion: null, nota: '', historial: [] }, n = { ...a, ...cambio, fecha: 'decision' in cambio ? new Date().toISOString() : a.fecha };

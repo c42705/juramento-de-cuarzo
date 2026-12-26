@@ -1,0 +1,2400 @@
+{
+ "nota": "Lo que decide el usuario en el tablero de sonidos (tools/sonido/tablero.mjs)",
+ "sonidos": {
+  "sela_dolor_1": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:47:20.651Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:47:20.651Z"
+  },
+  "sela_dolor_2": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:47:35.830Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:47:35.830Z"
+  },
+  "paso": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:48:01.284Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:48:01.284Z"
+  },
+  "paso_ceniza": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:48:14.940Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:48:14.940Z"
+  },
+  "paso_nieve": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:48:23.180Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:48:23.180Z"
+  },
+  "paso_agua": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:48:39.676Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:48:39.676Z"
+  },
+  "escudo_alzar": {
+   "decision": "usar",
+   "opcion": 8,
+   "nota": "mas cristalino, pero firme, muro de sonido, cristal fino que resuena  y termina agudo",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:49:16.807Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": "mas cristalino, pero firme"
+    },
+    {
+     "fecha": "2026-12-26T18:50:08.755Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": "mas cristalino, pero firme, muro de sonido, cristal fino que resuena  y termina agudo"
+    },
+    {
+     "fecha": "2026-12-26T18:50:26.405Z",
+     "decision": "usar",
+     "opcion": 8,
+     "nota": "mas cristalino, pero firme, muro de sonido, cristal fino que resuena  y termina agudo"
+    }
+   ],
+   "fecha": "2026-12-26T18:50:26.405Z"
+  },
+  "bloqueo": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "muro de sonido metalico",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:50:54.585Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": "gole bult en una lamina de metal que hace eco"
+    },
+    {
+     "fecha": "2026-12-26T18:51:25.873Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": "gole bult en una lamina de metal que hace eco, METALICO"
+    },
+    {
+     "fecha": "2026-12-26T18:51:45.067Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": "muro de sonido metalico"
+    },
+    {
+     "fecha": "2026-12-26T18:52:25.183Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": "muro de sonido metalico"
+    }
+   ],
+   "fecha": "2026-12-26T18:52:25.183Z"
+  },
+  "desvio": {
+   "decision": "usar",
+   "opcion": 7,
+   "nota": "espada mas pesada  dos claymore chocando, armas pesadas y melodicas resuenan",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:52:53.362Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": "espada mas pesada  dos claymore chocando"
+    },
+    {
+     "fecha": "2026-12-26T18:53:12.620Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": "espada mas pesada  dos claymore chocando, armas pesadas y melodicas resuenan"
+    },
+    {
+     "fecha": "2026-12-26T18:53:44.115Z",
+     "decision": "usar",
+     "opcion": 7,
+     "nota": "espada mas pesada  dos claymore chocando, armas pesadas y melodicas resuenan"
+    }
+   ],
+   "fecha": "2026-12-26T18:53:44.115Z"
+  },
+  "escudo_roto": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:54:14.911Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:54:14.911Z"
+  },
+  "curacion": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:54:25.110Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:54:25.110Z"
+  },
+  "derrota": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:54:35.968Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:54:35.968Z"
+  },
+  "cambio_equipo": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:54:43.632Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:54:43.632Z"
+  },
+  "esquiva": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:54:51.932Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:54:51.932Z"
+  },
+  "sela_esfuerzo": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "grito Fueaaa",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:55:10.292Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": "grito Fueaaa"
+    },
+    {
+     "fecha": "2026-12-26T18:55:50.518Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": "grito Fueaaa"
+    }
+   ],
+   "fecha": "2026-12-26T18:55:50.518Z"
+  },
+  "paso_hierba": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "hojas secas pisadas",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:56:05.985Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": "hojas secas pisadas"
+    },
+    {
+     "fecha": "2026-12-26T18:56:11.984Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": "hojas secas pisadas"
+    }
+   ],
+   "fecha": "2026-12-26T18:56:11.984Z"
+  },
+  "esquiva_perfecta": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:56:20.611Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T18:56:30.633Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:56:30.633Z"
+  },
+  "resurreccion": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "cristal cae sobre campanas",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:56:43.825Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": "cristal cae sobre campanas"
+    },
+    {
+     "fecha": "2026-12-26T18:56:50.035Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": "cristal cae sobre campanas"
+    }
+   ],
+   "fecha": "2026-12-26T18:56:50.035Z"
+  },
+  "barra_llena": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "ding de capana 144hz",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:57:19.791Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": "ding de capana 144hz"
+    },
+    {
+     "fecha": "2026-12-26T18:57:35.754Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": "ding de capana 144hz"
+    }
+   ],
+   "fecha": "2026-12-26T18:57:35.754Z"
+  },
+  "astilla": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:57:42.931Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:57:42.931Z"
+  },
+  "espada_mazazo": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:57:50.218Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:57:50.218Z"
+  },
+  "tajo_fuego": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:58:00.062Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:58:00.062Z"
+  },
+  "impacto": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:58:09.287Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:58:09.287Z"
+  },
+  "critico": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:58:18.918Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:58:18.918Z"
+  },
+  "tambaleo": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:58:27.567Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:58:27.567Z"
+  },
+  "hechizo": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:58:34.058Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:58:34.058Z"
+  },
+  "hechizo_fuego": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:58:41.587Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:58:41.587Z"
+  },
+  "hechizo_hielo": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:58:48.251Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:58:48.251Z"
+  },
+  "hechizo_rayo": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:58:53.723Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:58:53.723Z"
+  },
+  "hechizo_noche": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:58:58.691Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T18:58:58.691Z"
+  },
+  "espada_silbido_1": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "filo cortando 200hz",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:59:12.555Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": "filo cortando 200hz"
+    },
+    {
+     "fecha": "2026-12-26T18:59:19.295Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": "filo cortando 200hz"
+    }
+   ],
+   "fecha": "2026-12-26T18:59:19.295Z"
+  },
+  "espada_silbido_2": {
+   "decision": "usar",
+   "opcion": 6,
+   "nota": "viento cortando 150hz",
+   "historial": [
+    {
+     "fecha": "2026-12-26T18:59:35.840Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": "viento cortando 100hz"
+    },
+    {
+     "fecha": "2026-12-26T19:00:12.176Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": "viento cortando 150hz"
+    },
+    {
+     "fecha": "2026-12-26T19:00:19.680Z",
+     "decision": "usar",
+     "opcion": 6,
+     "nota": "viento cortando 150hz"
+    }
+   ],
+   "fecha": "2026-12-26T19:00:19.680Z"
+  },
+  "espada_barrido_1": {
+   "decision": "usar",
+   "opcion": 6,
+   "nota": "tajo amplioo de pspada al aire 160hz, sin impacto, corta el aire",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:00:50.895Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": "tajo amplioo de pspada al aire 160hz"
+    },
+    {
+     "fecha": "2026-12-26T19:01:34.650Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": "tajo amplioo de pspada al aire 160hz, sin impacto, corta el aire"
+    },
+    {
+     "fecha": "2026-12-26T19:01:44.476Z",
+     "decision": "usar",
+     "opcion": 6,
+     "nota": "tajo amplioo de pspada al aire 160hz, sin impacto, corta el aire"
+    }
+   ],
+   "fecha": "2026-12-26T19:01:44.476Z"
+  },
+  "espada_barrido_2": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:01:55.393Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:02:04.601Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:02:04.601Z"
+  },
+  "espada_flor": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:02:06.966Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:02:25.590Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:02:25.590Z"
+  },
+  "tajo_hielo": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:02:27.717Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:02:38.593Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:02:38.593Z"
+  },
+  "tajo_noche": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:02:40.731Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:02:47.499Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:02:47.499Z"
+  },
+  "remate_legendario": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:03:02.821Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:03:23.296Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:03:23.296Z"
+  },
+  "parada_enemiga": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:03:29.463Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:03:35.844Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:03:35.844Z"
+  },
+  "hielo_roto": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:03:43.139Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:03:50.524Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:03:50.524Z"
+  },
+  "quemadura": {
+   "decision": "usar",
+   "opcion": 6,
+   "nota": " fuego ardiente",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:03:53.116Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:04:16.490Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": " fuego ardiente"
+    },
+    {
+     "fecha": "2026-12-26T19:04:22.051Z",
+     "decision": "usar",
+     "opcion": 6,
+     "nota": " fuego ardiente"
+    }
+   ],
+   "fecha": "2026-12-26T19:04:22.051Z"
+  },
+  "aviso_ataque": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:04:29.327Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:04:29.327Z"
+  },
+  "aviso_rojo": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:04:36.675Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:04:36.675Z"
+  },
+  "aullido": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:04:47.065Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:04:47.065Z"
+  },
+  "sabueso_mordisco": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:04:58.751Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:04:58.751Z"
+  },
+  "cristales_suelo": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:05:07.097Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:05:07.097Z"
+  },
+  "acolito_runas": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:05:16.171Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:05:16.171Z"
+  },
+  "guardian_embate": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:05:22.148Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:05:22.148Z"
+  },
+  "guardian_escudo": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:05:32.935Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:05:32.935Z"
+  },
+  "lenador_hacha": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:05:39.784Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:05:39.784Z"
+  },
+  "garza_alas": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:05:45.627Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:05:45.627Z"
+  },
+  "rival_muerte": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:05:51.584Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:05:51.584Z"
+  },
+  "bestia_caida": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:05:58.500Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:06:03.300Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:06:03.300Z"
+  },
+  "raices_suelo": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:06:19.425Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:06:26.836Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:06:26.836Z"
+  },
+  "errante_golpe": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:06:28.716Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:06:36.071Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:06:36.071Z"
+  },
+  "acolito_farol": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:06:38.540Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:06:48.404Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:06:48.404Z"
+  },
+  "acolito_conjuro": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:06:50.704Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:06:57.400Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:06:57.400Z"
+  },
+  "minero_mazo": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:06:59.569Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:07:06.172Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:07:06.172Z"
+  },
+  "guardian_lanza": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:07:07.985Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:07:15.040Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:07:15.040Z"
+  },
+  "guardian_guardia_rota": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:07:16.837Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:07:27.476Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:07:27.476Z"
+  },
+  "garza_pico": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:07:30.165Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:07:35.572Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:07:35.572Z"
+  },
+  "rival_dolor": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:07:38.334Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:07:43.797Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:07:43.797Z"
+  },
+  "jefe_fase": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:07:52.697Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:07:52.697Z"
+  },
+  "centinela_ataque": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:08:01.469Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:08:01.469Z"
+  },
+  "centinela_dolor": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:08:07.588Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:08:07.588Z"
+  },
+  "maren_ataque": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:08:17.767Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:08:17.767Z"
+  },
+  "rey_ataque": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:08:22.892Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:08:22.892Z"
+  },
+  "rey_dolor": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:08:27.528Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:08:27.528Z"
+  },
+  "jefe_pisoton": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:08:37.804Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:08:37.804Z"
+  },
+  "jefe_ceniza": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:08:49.145Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:08:49.145Z"
+  },
+  "maren_dolor": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:08:51.177Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:08:56.970Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:08:56.970Z"
+  },
+  "jefe_tajo": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:08:58.658Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:09:06.465Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:09:06.465Z"
+  },
+  "verdugo": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:09:08.946Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:09:17.653Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:09:17.653Z"
+  },
+  "maren_espiral": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:09:19.741Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:09:26.268Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:09:26.268Z"
+  },
+  "rey_cruz": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:09:28.949Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:09:53.461Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:09:53.461Z"
+  },
+  "centinela_esquirlas": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:09:55.473Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:10:07.833Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:10:07.833Z"
+  },
+  "jefe_nova": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:10:11.254Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:10:19.065Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:10:19.065Z"
+  },
+  "jefe_latido": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:10:21.410Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:10:27.605Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:10:27.605Z"
+  },
+  "cofre": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:10:38.985Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:10:38.985Z"
+  },
+  "botin": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:10:45.414Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:10:45.414Z"
+  },
+  "monedas": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:10:53.580Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:10:53.580Z"
+  },
+  "puerta_piedra": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:11:06.522Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:11:06.522Z"
+  },
+  "cristal_enciende": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:11:16.741Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:11:16.741Z"
+  },
+  "trampa": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:11:23.946Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:11:23.946Z"
+  },
+  "vagoneta": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:11:31.085Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:11:31.085Z"
+  },
+  "viaje": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:11:37.329Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:11:37.329Z"
+  },
+  "hielo_funde": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:11:39.210Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:11:47.480Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:11:47.480Z"
+  },
+  "reliquia": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:11:48.904Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:11:56.863Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:11:56.863Z"
+  },
+  "llave": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:11:58.516Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:12:09.468Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:12:09.468Z"
+  },
+  "puerta_cerrada": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:12:10.804Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:12:16.804Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:12:16.804Z"
+  },
+  "bloque_roto": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:12:18.379Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:12:26.409Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:12:26.409Z"
+  },
+  "raices_bosque": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:12:27.821Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:12:37.019Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:12:37.019Z"
+  },
+  "sal_cruje": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:12:39.179Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:12:47.718Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:12:47.718Z"
+  },
+  "cofre_hielo": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:12:48.720Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:12:55.004Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:12:55.004Z"
+  },
+  "tapon_roca": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:12:56.831Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:13:06.639Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:13:06.639Z"
+  },
+  "farol_apaga": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:13:07.931Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:13:13.488Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:13:13.488Z"
+  },
+  "menu_mover": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:13:25.738Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:13:25.738Z"
+  },
+  "menu_aceptar": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:13:34.310Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:13:34.310Z"
+  },
+  "menu_cancelar": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:13:44.246Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:13:44.246Z"
+  },
+  "menu_abrir": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:14:01.138Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:14:01.138Z"
+  },
+  "dialogo": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:14:14.333Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:14:14.333Z"
+  },
+  "comprar": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:14:21.311Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:14:21.311Z"
+  },
+  "equipar": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:14:26.824Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:14:26.824Z"
+  },
+  "forjar": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:14:32.643Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:14:32.643Z"
+  },
+  "partida_nueva": {
+   "decision": "usar",
+   "opcion": 4,
+   "nota": "tonos de piano mezzo forte epico, de 3.5 seg 100hz - 250hz",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:14:36.069Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:15:13.868Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": "tonos de piano mezzo forte epico, de 3.5 seg 100hz - 250hz"
+    },
+    {
+     "fecha": "2026-12-26T19:15:27.472Z",
+     "decision": "usar",
+     "opcion": 4,
+     "nota": "tonos de piano mezzo forte epico, de 3.5 seg 100hz - 250hz"
+    }
+   ],
+   "fecha": "2026-12-26T19:15:27.472Z"
+  },
+  "objeto_nuevo": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:15:31.598Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:15:40.202Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:15:40.202Z"
+  },
+  "ui_antiguo": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:15:43.263Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:15:55.269Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:15:55.269Z"
+  },
+  "tajo_antiguo": {
+   "decision": "se-va",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:16:03.250Z",
+     "decision": "se-va",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:16:03.250Z"
+  },
+  "lluvia": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:16:09.449Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:16:09.449Z"
+  },
+  "viento_racha": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:16:20.380Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:16:20.380Z"
+  },
+  "amb_vado": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:16:28.577Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:16:28.577Z"
+  },
+  "amb_cripta": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:16:35.664Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:16:35.664Z"
+  },
+  "amb_bosque": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:16:45.564Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:16:45.564Z"
+  },
+  "amb_marisma": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:16:56.628Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:16:56.628Z"
+  },
+  "amb_cumbres": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:17:02.817Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:17:02.817Z"
+  },
+  "amb_minas": {
+   "decision": "usar",
+   "opcion": 2,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:17:08.265Z",
+     "decision": "usar",
+     "opcion": 2,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:17:08.265Z"
+  },
+  "tormenta": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:17:12.115Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:17:32.524Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:17:32.524Z"
+  },
+  "amb_prados": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:17:35.318Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:18:10.588Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:18:10.588Z"
+  },
+  "amb_vega": {
+   "decision": "usar",
+   "opcion": 3,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:18:14.129Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": ""
+    },
+    {
+     "fecha": "2026-12-26T19:18:30.520Z",
+     "decision": "usar",
+     "opcion": 3,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:18:30.520Z"
+  },
+  "mus_mundo": {
+   "decision": "usar",
+   "opcion": 4,
+   "nota": "Dark fantasy exploration theme, melancholic acoustic guitar and viola over soft low strings, orchestral HD-2D RPG, slow walking tempo, instrumental, loopable. 30seg",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:19:27.890Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": "Dark fantasy exploration theme, melancholic acoustic guitar and viola over soft low strings, orchestral HD-2D RPG, slow walking tempo, instrumental, loopable. 30seg"
+    },
+    {
+     "fecha": "2026-12-26T19:19:56.429Z",
+     "decision": "usar",
+     "opcion": 4,
+     "nota": "Dark fantasy exploration theme, melancholic acoustic guitar and viola over soft low strings, orchestral HD-2D RPG, slow walking tempo, instrumental, loopable. 30seg"
+    }
+   ],
+   "fecha": "2026-12-26T19:19:56.429Z"
+  },
+  "mus_titulo": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:20:01.572Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:20:01.572Z"
+  },
+  "mus_jefe_1": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:20:08.128Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:20:08.128Z"
+  },
+  "mus_jefe_2": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:20:11.064Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:20:11.064Z"
+  },
+  "mus_jefe_3": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:20:13.616Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:20:13.616Z"
+  },
+  "reparto_sela": {
+   "decision": "usar",
+   "opcion": 4,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:20:29.210Z",
+     "decision": "usar",
+     "opcion": 4,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:20:29.210Z"
+  },
+  "reparto_narracion": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:20:57.824Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:20:57.824Z"
+  },
+  "reparto_centinela": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:21:09.430Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:21:09.430Z"
+  },
+  "reparto_maren": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:21:24.921Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:21:24.921Z"
+  },
+  "reparto_rey_ciego": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:21:29.437Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:21:29.437Z"
+  },
+  "vo_centinela_2": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:21:36.874Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:21:36.874Z"
+  },
+  "vo_centinela_3": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:21:45.757Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:21:45.757Z"
+  },
+  "vo_centinela_fin": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:21:57.485Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:21:57.485Z"
+  },
+  "vo_maren_2": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:22:01.929Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:22:01.929Z"
+  },
+  "vo_maren_3": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:22:03.777Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:22:03.777Z"
+  },
+  "vo_maren_fin": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:22:05.341Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:22:05.341Z"
+  },
+  "vo_rey_2": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:22:06.754Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:22:06.754Z"
+  },
+  "vo_rey_3": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:22:07.745Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:22:07.745Z"
+  },
+  "vo_rey_fin": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:22:08.721Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:22:08.721Z"
+  },
+  "vo_final_sello": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:22:09.694Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:22:09.694Z"
+  },
+  "vo_final_ceniza": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:22:12.961Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:22:12.961Z"
+  },
+  "cine_roto_2": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "emocional  desesperado y comandando en voz femenina \"Por mi nombre, cede ante mi y Rómpete!\"",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:23:25.060Z",
+     "decision": "mas-opciones",
+     "opcion": null,
+     "nota": "emocional  desesperado y comandando en voz femenina \"Por mi nombre, cede ante mi y Rómpete!\""
+    },
+    {
+     "fecha": "2026-12-26T19:23:39.044Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": "emocional  desesperado y comandando en voz femenina \"Por mi nombre, cede ante mi y Rómpete!\""
+    }
+   ],
+   "fecha": "2026-12-26T19:23:39.044Z"
+  },
+  "cine_ceniza_1": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:24:17.691Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:24:17.691Z"
+  },
+  "cine_sello_2": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:24:19.411Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:24:19.411Z"
+  },
+  "cine_sello_1": {
+   "decision": "se-queda",
+   "opcion": null,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T19:24:20.823Z",
+     "decision": "se-queda",
+     "opcion": null,
+     "nota": ""
+    }
+   ],
+   "fecha": "2026-12-26T19:24:20.823Z"
+  }
+ },
+ "actualizado": "2026-12-26T19:24:20.823Z"
+}
