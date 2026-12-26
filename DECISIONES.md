@@ -84,3 +84,5 @@ Garza Blanca del Salar: dibujo aprobado (`arte/subjefes/1_garza_blanca.jpg`).
 Aprobado (0,6 s, de perfil a rodilla), corrigiendo el trozo suelto bajo Maren y las armas que atraviesan el suelo.
 ### Dibujos de los seis subjefes (26-12)
 Aprobados los seis (el Juez, tal como salió, con calavera y corona). Falta enseñarlos en movimiento antes de meterlos en el juego.
+### Garza Vieja y báculo de Maren (26-12)
+Aprobados los dos: alas abiertas («Prueba B») y báculo siempre en la misma mano.
