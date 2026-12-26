@@ -1,0 +1,1825 @@
+{
+ "nota": "Créditos de ElevenLabs. quien: tanda (generado por el asistente), prueba (comprobaciones) o tablero (botón del usuario)",
+ "total": {
+  "pago": 4736,
+  "gratis": 1470
+ },
+ "apuntes": [
+  {
+   "fecha": "2026-12-26T04:08:21.036Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "prueba",
+   "id": "paso",
+   "que": "prueba de coste, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:08:21.924Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "paso",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:08:21.952Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "paso",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:08:21.965Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "paso",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:08:22.022Z",
+   "cuenta": "pago",
+   "creditos": 14,
+   "quien": "tanda",
+   "id": "cofre",
+   "que": "efecto, 1.4 s"
+  },
+  {
+   "fecha": "2026-12-26T04:08:25.097Z",
+   "cuenta": "pago",
+   "creditos": 14,
+   "quien": "tanda",
+   "id": "cofre",
+   "que": "efecto, 1.4 s"
+  },
+  {
+   "fecha": "2026-12-26T04:08:25.126Z",
+   "cuenta": "pago",
+   "creditos": 14,
+   "quien": "tanda",
+   "id": "cofre",
+   "que": "efecto, 1.4 s"
+  },
+  {
+   "fecha": "2026-12-26T04:08:27.936Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tanda",
+   "id": "amb_cripta",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T04:08:27.968Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tanda",
+   "id": "amb_cripta",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T04:08:32.269Z",
+   "cuenta": "gratis",
+   "creditos": 89,
+   "quien": "tanda",
+   "id": "reparto_centinela",
+   "que": "voz de Adam"
+  },
+  {
+   "fecha": "2026-12-26T04:08:32.407Z",
+   "cuenta": "gratis",
+   "creditos": 89,
+   "quien": "tanda",
+   "id": "reparto_centinela",
+   "que": "voz de Brian"
+  },
+  {
+   "fecha": "2026-12-26T04:08:35.738Z",
+   "cuenta": "gratis",
+   "creditos": 89,
+   "quien": "tanda",
+   "id": "reparto_centinela",
+   "que": "voz de Harry"
+  },
+  {
+   "fecha": "2026-12-26T04:11:30.345Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "paso_ceniza",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:30.374Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "impacto",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:30.400Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "paso_ceniza",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:30.445Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "paso_ceniza",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:32.782Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "critico",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:32.833Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "critico",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:33.043Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "critico",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:33.406Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "impacto",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:33.807Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "impacto",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:34.828Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tanda",
+   "id": "hechizo",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:34.916Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tanda",
+   "id": "hechizo",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:34.978Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tanda",
+   "id": "hechizo",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:35.615Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "curacion",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:35.663Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "curacion",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:35.728Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "curacion",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:37.395Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "menu_aceptar",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:37.440Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "menu_aceptar",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:37.505Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "menu_aceptar",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:38.076Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "menu_mover",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:38.093Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "menu_mover",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:38.106Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "menu_mover",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:39.105Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "menu_cancelar",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:39.186Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "menu_cancelar",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:39.288Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "menu_cancelar",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:39.856Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "dialogo",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:39.873Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "dialogo",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:40.035Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "dialogo",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:40.962Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tanda",
+   "id": "sela_dolor_1",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:41.026Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tanda",
+   "id": "sela_dolor_1",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:41.044Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tanda",
+   "id": "sela_dolor_1",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:41.890Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tanda",
+   "id": "sela_dolor_2",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:41.905Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tanda",
+   "id": "sela_dolor_2",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:41.927Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tanda",
+   "id": "sela_dolor_2",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:42.968Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tanda",
+   "id": "aullido",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:42.991Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tanda",
+   "id": "aullido",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:43.006Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tanda",
+   "id": "aullido",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:43.569Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "paso_nieve",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:43.593Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "paso_nieve",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:43.621Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "paso_nieve",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:45.086Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tanda",
+   "id": "paso_agua",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:45.170Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tanda",
+   "id": "paso_agua",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:45.241Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tanda",
+   "id": "paso_agua",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:45.885Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "escudo_alzar",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:45.908Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "escudo_alzar",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:46.561Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "escudo_alzar",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:47.518Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tanda",
+   "id": "bloqueo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:47.534Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tanda",
+   "id": "bloqueo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:47.566Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tanda",
+   "id": "bloqueo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:48.149Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tanda",
+   "id": "desvio",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:48.203Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tanda",
+   "id": "desvio",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:48.330Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tanda",
+   "id": "desvio",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:49.470Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "escudo_roto",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:49.510Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "escudo_roto",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:49.614Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "escudo_roto",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:50.632Z",
+   "cuenta": "pago",
+   "creditos": 40,
+   "quien": "tanda",
+   "id": "derrota",
+   "que": "efecto, 4 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:50.663Z",
+   "cuenta": "pago",
+   "creditos": 40,
+   "quien": "tanda",
+   "id": "derrota",
+   "que": "efecto, 4 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:50.732Z",
+   "cuenta": "pago",
+   "creditos": 40,
+   "quien": "tanda",
+   "id": "derrota",
+   "que": "efecto, 4 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:51.747Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "cambio_equipo",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:51.778Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "cambio_equipo",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:51.870Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "cambio_equipo",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:53.150Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "espada_mazazo",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:53.254Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "espada_mazazo",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:53.271Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "espada_mazazo",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:53.864Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "tajo_fuego",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:53.899Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "tajo_fuego",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:53.937Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "tajo_fuego",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:55.445Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "tambaleo",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:55.469Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "tambaleo",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:55.505Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "tambaleo",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:56.212Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "hechizo_fuego",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:56.266Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "hechizo_fuego",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:56.300Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "hechizo_fuego",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:57.759Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "hechizo_hielo",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:57.778Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "hechizo_hielo",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:57.817Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "hechizo_hielo",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:58.504Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "hechizo_rayo",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:58.563Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "hechizo_rayo",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:11:58.582Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "hechizo_rayo",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:00.233Z",
+   "cuenta": "pago",
+   "creditos": 14,
+   "quien": "tanda",
+   "id": "hechizo_noche",
+   "que": "efecto, 1.4 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:00.261Z",
+   "cuenta": "pago",
+   "creditos": 14,
+   "quien": "tanda",
+   "id": "hechizo_noche",
+   "que": "efecto, 1.4 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:00.276Z",
+   "cuenta": "pago",
+   "creditos": 14,
+   "quien": "tanda",
+   "id": "hechizo_noche",
+   "que": "efecto, 1.4 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:00.886Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tanda",
+   "id": "aviso_ataque",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:00.951Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tanda",
+   "id": "aviso_ataque",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:01.022Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tanda",
+   "id": "aviso_ataque",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:02.614Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "aviso_rojo",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:02.641Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "aviso_rojo",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:02.651Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "aviso_rojo",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:03.201Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tanda",
+   "id": "sabueso_mordisco",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:03.295Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tanda",
+   "id": "sabueso_mordisco",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:03.422Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tanda",
+   "id": "sabueso_mordisco",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:05.296Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tanda",
+   "id": "cristales_suelo",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:05.365Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tanda",
+   "id": "cristales_suelo",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:05.418Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tanda",
+   "id": "cristales_suelo",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:05.834Z",
+   "cuenta": "pago",
+   "creditos": 11,
+   "quien": "tanda",
+   "id": "acolito_runas",
+   "que": "efecto, 1.1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:05.936Z",
+   "cuenta": "pago",
+   "creditos": 11,
+   "quien": "tanda",
+   "id": "acolito_runas",
+   "que": "efecto, 1.1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:07.634Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tanda",
+   "id": "guardian_embate",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:07.646Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tanda",
+   "id": "guardian_embate",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:07.862Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tanda",
+   "id": "guardian_embate",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:09.059Z",
+   "cuenta": "pago",
+   "creditos": 11,
+   "quien": "tanda",
+   "id": "acolito_runas",
+   "que": "efecto, 1.1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:09.640Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tanda",
+   "id": "guardian_escudo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:09.665Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tanda",
+   "id": "guardian_escudo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:09.683Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tanda",
+   "id": "guardian_escudo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:10.917Z",
+   "cuenta": "pago",
+   "creditos": 9,
+   "quien": "tanda",
+   "id": "lenador_hacha",
+   "que": "efecto, 0.9 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:10.942Z",
+   "cuenta": "pago",
+   "creditos": 9,
+   "quien": "tanda",
+   "id": "lenador_hacha",
+   "que": "efecto, 0.9 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:10.960Z",
+   "cuenta": "pago",
+   "creditos": 9,
+   "quien": "tanda",
+   "id": "lenador_hacha",
+   "que": "efecto, 0.9 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:11.480Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "garza_alas",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:12.225Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "garza_alas",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:12.305Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "garza_alas",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:12.724Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "tanda",
+   "id": "rival_muerte",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:12.753Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "tanda",
+   "id": "rival_muerte",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:12.779Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "tanda",
+   "id": "rival_muerte",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:14.289Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tanda",
+   "id": "jefe_fase",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:14.310Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tanda",
+   "id": "jefe_fase",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:14.337Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tanda",
+   "id": "jefe_fase",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:14.916Z",
+   "cuenta": "pago",
+   "creditos": 9,
+   "quien": "tanda",
+   "id": "centinela_ataque",
+   "que": "efecto, 0.9 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:14.941Z",
+   "cuenta": "pago",
+   "creditos": 9,
+   "quien": "tanda",
+   "id": "centinela_ataque",
+   "que": "efecto, 0.9 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:14.963Z",
+   "cuenta": "pago",
+   "creditos": 9,
+   "quien": "tanda",
+   "id": "centinela_ataque",
+   "que": "efecto, 0.9 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:17.217Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "centinela_dolor",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:17.233Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "centinela_dolor",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:17.243Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "centinela_dolor",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:17.929Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tanda",
+   "id": "maren_ataque",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:18.925Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tanda",
+   "id": "rey_ataque",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:18.961Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tanda",
+   "id": "rey_ataque",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:19.193Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tanda",
+   "id": "rey_ataque",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:20.698Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "rey_dolor",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:20.715Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "rey_dolor",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:20.724Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "rey_dolor",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:20.777Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tanda",
+   "id": "maren_ataque",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:22.277Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "tanda",
+   "id": "jefe_pisoton",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:22.301Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "tanda",
+   "id": "jefe_pisoton",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:22.331Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "tanda",
+   "id": "jefe_pisoton",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:23.885Z",
+   "cuenta": "pago",
+   "creditos": 40,
+   "quien": "tanda",
+   "id": "jefe_ceniza",
+   "que": "efecto, 4 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:23.933Z",
+   "cuenta": "pago",
+   "creditos": 40,
+   "quien": "tanda",
+   "id": "jefe_ceniza",
+   "que": "efecto, 4 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:23.991Z",
+   "cuenta": "pago",
+   "creditos": 40,
+   "quien": "tanda",
+   "id": "jefe_ceniza",
+   "que": "efecto, 4 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:26.125Z",
+   "cuenta": "pago",
+   "creditos": 9,
+   "quien": "tanda",
+   "id": "botin",
+   "que": "efecto, 0.9 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:26.152Z",
+   "cuenta": "pago",
+   "creditos": 9,
+   "quien": "tanda",
+   "id": "botin",
+   "que": "efecto, 0.9 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:26.176Z",
+   "cuenta": "pago",
+   "creditos": 9,
+   "quien": "tanda",
+   "id": "botin",
+   "que": "efecto, 0.9 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:26.798Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "tanda",
+   "id": "maren_ataque",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:28.010Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tanda",
+   "id": "monedas",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:28.040Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tanda",
+   "id": "monedas",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:28.116Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tanda",
+   "id": "monedas",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:28.682Z",
+   "cuenta": "pago",
+   "creditos": 22,
+   "quien": "tanda",
+   "id": "puerta_piedra",
+   "que": "efecto, 2.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:28.727Z",
+   "cuenta": "pago",
+   "creditos": 22,
+   "quien": "tanda",
+   "id": "puerta_piedra",
+   "que": "efecto, 2.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:28.772Z",
+   "cuenta": "pago",
+   "creditos": 22,
+   "quien": "tanda",
+   "id": "puerta_piedra",
+   "que": "efecto, 2.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:30.089Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "cristal_enciende",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:30.129Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "cristal_enciende",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:30.191Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "cristal_enciende",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:30.719Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "trampa",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:30.799Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "trampa",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:30.844Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "trampa",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:32.242Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tanda",
+   "id": "vagoneta",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:32.296Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tanda",
+   "id": "vagoneta",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:32.330Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tanda",
+   "id": "vagoneta",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:32.599Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tanda",
+   "id": "viaje",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:33.734Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "menu_abrir",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:33.987Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "menu_abrir",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:34.057Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "menu_abrir",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:35.371Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "comprar",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:35.403Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "comprar",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:35.414Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "comprar",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:35.647Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tanda",
+   "id": "viaje",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:36.871Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "equipar",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:37.026Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "equipar",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:37.039Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "equipar",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:38.348Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tanda",
+   "id": "forjar",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:38.374Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tanda",
+   "id": "forjar",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:38.381Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tanda",
+   "id": "forjar",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:39.836Z",
+   "cuenta": "pago",
+   "creditos": 30,
+   "quien": "tanda",
+   "id": "viento_racha",
+   "que": "efecto, 3 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:39.854Z",
+   "cuenta": "pago",
+   "creditos": 30,
+   "quien": "tanda",
+   "id": "viento_racha",
+   "que": "efecto, 3 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:39.893Z",
+   "cuenta": "pago",
+   "creditos": 30,
+   "quien": "tanda",
+   "id": "viento_racha",
+   "que": "efecto, 3 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:41.962Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tanda",
+   "id": "viaje",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:44.525Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tanda",
+   "id": "amb_vado",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:44.548Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tanda",
+   "id": "lluvia",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:44.563Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tanda",
+   "id": "lluvia",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:44.578Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tanda",
+   "id": "amb_vado",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:47.343Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tanda",
+   "id": "amb_bosque",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:47.470Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tanda",
+   "id": "amb_marisma",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:47.496Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tanda",
+   "id": "amb_marisma",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:47.649Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tanda",
+   "id": "amb_bosque",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:50.300Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tanda",
+   "id": "amb_cumbres",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:50.403Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tanda",
+   "id": "amb_cumbres",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:50.495Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tanda",
+   "id": "amb_minas",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:50.573Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tanda",
+   "id": "amb_minas",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T04:12:54.406Z",
+   "cuenta": "gratis",
+   "creditos": 111,
+   "quien": "tanda",
+   "id": "reparto_sela",
+   "que": "voz de Sarah"
+  },
+  {
+   "fecha": "2026-12-26T04:12:54.607Z",
+   "cuenta": "gratis",
+   "creditos": 111,
+   "quien": "tanda",
+   "id": "reparto_sela",
+   "que": "voz de Jessica"
+  },
+  {
+   "fecha": "2026-12-26T04:12:57.570Z",
+   "cuenta": "gratis",
+   "creditos": 112,
+   "quien": "tanda",
+   "id": "reparto_narracion",
+   "que": "voz de Alice"
+  },
+  {
+   "fecha": "2026-12-26T04:12:57.947Z",
+   "cuenta": "gratis",
+   "creditos": 112,
+   "quien": "tanda",
+   "id": "reparto_narracion",
+   "que": "voz de George"
+  },
+  {
+   "fecha": "2026-12-26T04:13:03.541Z",
+   "cuenta": "gratis",
+   "creditos": 111,
+   "quien": "tanda",
+   "id": "reparto_sela",
+   "que": "voz de Bella"
+  },
+  {
+   "fecha": "2026-12-26T04:13:03.919Z",
+   "cuenta": "gratis",
+   "creditos": 112,
+   "quien": "tanda",
+   "id": "reparto_narracion",
+   "que": "voz de Lily"
+  },
+  {
+   "fecha": "2026-12-26T04:13:05.831Z",
+   "cuenta": "gratis",
+   "creditos": 85,
+   "quien": "tanda",
+   "id": "reparto_maren",
+   "que": "voz de Bella"
+  },
+  {
+   "fecha": "2026-12-26T04:13:06.176Z",
+   "cuenta": "gratis",
+   "creditos": 85,
+   "quien": "tanda",
+   "id": "reparto_maren",
+   "que": "voz de Lily"
+  },
+  {
+   "fecha": "2026-12-26T04:13:09.090Z",
+   "cuenta": "gratis",
+   "creditos": 85,
+   "quien": "tanda",
+   "id": "reparto_maren",
+   "que": "voz de Matilda"
+  },
+  {
+   "fecha": "2026-12-26T04:13:09.647Z",
+   "cuenta": "gratis",
+   "creditos": 93,
+   "quien": "tanda",
+   "id": "reparto_rey_ciego",
+   "que": "voz de Bill"
+  },
+  {
+   "fecha": "2026-12-26T04:13:15.790Z",
+   "cuenta": "gratis",
+   "creditos": 93,
+   "quien": "tanda",
+   "id": "reparto_rey_ciego",
+   "que": "voz de Daniel"
+  },
+  {
+   "fecha": "2026-12-26T04:13:16.075Z",
+   "cuenta": "gratis",
+   "creditos": 93,
+   "quien": "tanda",
+   "id": "reparto_rey_ciego",
+   "que": "voz de Callum"
+  },
+  {
+   "fecha": "2026-12-26T04:18:19.864Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tanda",
+   "id": "amb_cripta",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T04:18:22.280Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tanda",
+   "id": "amb_marisma",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T04:18:24.675Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tanda",
+   "id": "amb_vado",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T04:18:26.055Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tanda",
+   "id": "aviso_ataque",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:18:27.162Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "tanda",
+   "id": "aviso_rojo",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T04:18:28.230Z",
+   "cuenta": "pago",
+   "creditos": 9,
+   "quien": "tanda",
+   "id": "botin",
+   "que": "efecto, 0.9 s"
+  },
+  {
+   "fecha": "2026-12-26T04:18:29.392Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tanda",
+   "id": "cofre",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:18:29.505Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tanda",
+   "id": "cofre",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:18:29.522Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tanda",
+   "id": "cofre",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:18:30.837Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "cristal_enciende",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:18:30.889Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "tanda",
+   "id": "cristal_enciende",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:18:32.126Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "tanda",
+   "id": "menu_cancelar",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T04:18:33.242Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "tanda",
+   "id": "sabueso_mordisco",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T04:18:34.380Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "tanda",
+   "id": "viaje",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T04:21:14.728Z",
+   "cuenta": "pago",
+   "creditos": 111,
+   "quien": "prueba",
+   "id": "reparto_sela",
+   "que": "voz de Blue"
+  },
+  {
+   "fecha": "2026-12-26T04:21:17.926Z",
+   "cuenta": "pago",
+   "creditos": 750,
+   "quien": "prueba",
+   "id": "mus_mundo",
+   "que": "musica, 20 s"
+  },
+  {
+   "fecha": "2026-12-26T04:21:41.283Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "esquiva",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:21:41.303Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "esquiva",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:21:41.315Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "esquiva",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T04:22:06.108Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "prueba",
+   "id": "menu_cancelar",
+   "que": "3 efectos con nota, sobre la copia de prueba"
+  }
+ ]
+}

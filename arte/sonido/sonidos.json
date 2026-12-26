@@ -1,0 +1,5609 @@
+{
+ "hecho": "2026-12-26T04:22:48.718Z",
+ "total": {
+  "fichas": 149,
+  "archivos": 56,
+  "enElJuego": 50,
+  "sintetizados": 1,
+  "sinUso": 2,
+  "prestados": 61,
+  "mudos": 25,
+  "porVenir": 1,
+  "cinematicas": 4,
+  "reparto": 5
+ },
+ "categorias": [
+  {
+   "id": "sela",
+   "nombre": "Sela"
+  },
+  {
+   "id": "golpes",
+   "nombre": "Golpes"
+  },
+  {
+   "id": "enemigos",
+   "nombre": "Enemigos"
+  },
+  {
+   "id": "custodios",
+   "nombre": "Custodios"
+  },
+  {
+   "id": "mundo",
+   "nombre": "Mundo y objetos"
+  },
+  {
+   "id": "interfaz",
+   "nombre": "Interfaz"
+  },
+  {
+   "id": "ambiente",
+   "nombre": "Ambiente"
+  },
+  {
+   "id": "musica",
+   "nombre": "Música"
+  },
+  {
+   "id": "voces",
+   "nombre": "Voces"
+  }
+ ],
+ "personajes": {
+  "sela": {
+   "nombre": "Sela",
+   "tono": "[low, restrained, determined young woman]",
+   "reparto": "reparto_sela",
+   "libres": [
+    [
+     "EXAVITQu4vr4xnSDxMaL",
+     "Sarah",
+     "joven, serena y firme"
+    ],
+    [
+     "cgSgspJ2msm6clMCkdW9",
+     "Jessica",
+     "joven, más clara"
+    ],
+    [
+     "hpp4J3VqNfWAUOO0d1Us",
+     "Bella",
+     "adulta, cálida"
+    ],
+    [
+     "FGY2WhTYpPnrIDTdsKH5",
+     "Laura",
+     "joven, con carácter"
+    ],
+    [
+     "XrExE9yKIg1WjnnlVkGX",
+     "Matilda",
+     "adulta, segura"
+    ],
+    [
+     "pFZP5JQG7iQjIQuC4Bku",
+     "Lily",
+     "adulta, aterciopelada"
+    ]
+   ],
+   "hispanas": [
+    [
+     "xYrwTY3IRh6VBodoZUNN",
+     "Blue",
+     "joven latina, melancólica"
+    ],
+    [
+     "tbfu7H6JPPlpF9clW89V",
+     "Emma",
+     "adulta latina, intensa"
+    ],
+    [
+     "85v3c2lsEmlYKzWwwgeU",
+     "Damarte",
+     "joven mexicana, narradora"
+    ],
+    [
+     "9EU0h6CVtEDS6vriwwq5",
+     "Veronica",
+     "joven latina, susurrada"
+    ],
+    [
+     "zJtOCbdQjTZt7YZtkRDP",
+     "Natalia",
+     "joven latina, versátil"
+    ],
+    [
+     "Ugu6b5thG2v8TpHWKQhs",
+     "Mary",
+     "adulta española, elegante"
+    ]
+   ]
+  },
+  "narracion": {
+   "nombre": "Narración",
+   "tono": "[solemn, slow storyteller]",
+   "reparto": "reparto_narracion",
+   "libres": [
+    [
+     "Xb7hH8MSUJpSbSDYk0k2",
+     "Alice",
+     "adulta, clara"
+    ],
+    [
+     "pFZP5JQG7iQjIQuC4Bku",
+     "Lily",
+     "adulta, aterciopelada"
+    ],
+    [
+     "JBFqnCBsd6RMkjVDRZzb",
+     "George",
+     "hombre, cuentacuentos"
+    ],
+    [
+     "XrExE9yKIg1WjnnlVkGX",
+     "Matilda",
+     "adulta, segura"
+    ],
+    [
+     "onwK4e9ZLuTAKqWW03F9",
+     "Daniel",
+     "hombre, formal"
+    ],
+    [
+     "pqHfZKP75CvOlQylNhV4",
+     "Bill",
+     "hombre mayor"
+    ]
+   ],
+   "hispanas": [
+    [
+     "2rigMbVWLdqtBSCahJFX",
+     "Tatiana Martin",
+     "adulta latina, sabia"
+    ],
+    [
+     "RgXx32WYOGrd7gFNifSf",
+     "Eva Dorado",
+     "adulta española, cálida"
+    ],
+    [
+     "eBthAb30UYbt2nojGXeA",
+     "Regina",
+     "mayor latina, honda"
+    ],
+    [
+     "efcRUax7uSa9kpBwtDPe",
+     "Luisa",
+     "mayor latina, grave"
+    ],
+    [
+     "oqO5cdAzjE5Ik5xWIZRL",
+     "Ivan",
+     "hombre mayor latino, con aire"
+    ],
+    [
+     "o0SveC0zgHFuCsEO3vHR",
+     "Gabo",
+     "hombre español, evocador"
+    ]
+   ]
+  },
+  "centinela": {
+   "nombre": "Centinela de Cuarzo",
+   "tono": "[very deep, slow, gravelly stone voice]",
+   "reparto": "reparto_centinela",
+   "libres": [
+    [
+     "nPczCjzI2devNBz1zQrb",
+     "Brian",
+     "hombre, muy hondo"
+    ],
+    [
+     "pNInz6obpgDQGcFmaJgB",
+     "Adam",
+     "hombre, dominante"
+    ],
+    [
+     "SOYHLrjzK2X1ezoPC6cr",
+     "Harry",
+     "guerrero fiero"
+    ],
+    [
+     "N2lVS1w4EtoT3dr4eOWO",
+     "Callum",
+     "hombre, ronco"
+    ],
+    [
+     "IKne3meq5aSn9XLyUdCD",
+     "Charlie",
+     "hombre, enérgico"
+    ],
+    [
+     "pqHfZKP75CvOlQylNhV4",
+     "Bill",
+     "hombre mayor"
+    ]
+   ],
+   "hispanas": [
+    [
+     "PRfCKe8kdrG3nuXOAnoH",
+     "Gork",
+     "criatura oscura, rugosa"
+    ],
+    [
+     "OLmSqlYzB06EIKJRy5b0",
+     "Murdock",
+     "mayor latino, muy grave"
+    ],
+    [
+     "CE9m1PQE2E76CKUkNL7C",
+     "Jack",
+     "latino, lento y espeso"
+    ],
+    [
+     "YKrm0N1EAM9Bw27j8kuD",
+     "Leónidas",
+     "español, guerrero"
+    ],
+    [
+     "VXZKNah1ssrzM8c81OiY",
+     "Santiago",
+     "mayor latino, áspero"
+    ],
+    [
+     "HNSF1CTQmub252yhXROX",
+     "God",
+     "mayor latino, poderoso"
+    ]
+   ]
+  },
+  "maren": {
+   "nombre": "Maren, Nodriza de la Sima",
+   "tono": "[cold, motherly, breathy half-whisper]",
+   "reparto": "reparto_maren",
+   "libres": [
+    [
+     "pFZP5JQG7iQjIQuC4Bku",
+     "Lily",
+     "adulta, aterciopelada"
+    ],
+    [
+     "hpp4J3VqNfWAUOO0d1Us",
+     "Bella",
+     "adulta, cálida"
+    ],
+    [
+     "XrExE9yKIg1WjnnlVkGX",
+     "Matilda",
+     "adulta, segura"
+    ],
+    [
+     "Xb7hH8MSUJpSbSDYk0k2",
+     "Alice",
+     "adulta, clara"
+    ],
+    [
+     "EXAVITQu4vr4xnSDxMaL",
+     "Sarah",
+     "joven, serena"
+    ],
+    [
+     "SAz9YHcvj6GT2YYXdXww",
+     "River",
+     "neutra, tranquila"
+    ]
+   ],
+   "hispanas": [
+    [
+     "efcRUax7uSa9kpBwtDPe",
+     "Luisa",
+     "mayor latina, grave"
+    ],
+    [
+     "D3ws14YxTqcjPaXEOehR",
+     "Azu",
+     "mayor mexicana, rugosa"
+    ],
+    [
+     "Ir1QNHvhaJXbAGhT50w3",
+     "Sara Martin",
+     "adulta española, íntima"
+    ],
+    [
+     "aYQAm4rWuigkeuRA5i92",
+     "Aurora",
+     "abuela latina, honda"
+    ],
+    [
+     "eBthAb30UYbt2nojGXeA",
+     "Regina",
+     "mayor latina, honda"
+    ],
+    [
+     "9oWKy782oltLmeuOUdq7",
+     "Alegria Sana",
+     "mayor española, segura"
+    ]
+   ]
+  },
+  "rey_ciego": {
+   "nombre": "El Rey Ciego",
+   "tono": "[old, severe judge, solemn and hoarse]",
+   "reparto": "reparto_rey_ciego",
+   "libres": [
+    [
+     "pqHfZKP75CvOlQylNhV4",
+     "Bill",
+     "hombre mayor, sabio"
+    ],
+    [
+     "onwK4e9ZLuTAKqWW03F9",
+     "Daniel",
+     "hombre, formal"
+    ],
+    [
+     "N2lVS1w4EtoT3dr4eOWO",
+     "Callum",
+     "hombre, ronco"
+    ],
+    [
+     "JBFqnCBsd6RMkjVDRZzb",
+     "George",
+     "hombre, cuentacuentos"
+    ],
+    [
+     "nPczCjzI2devNBz1zQrb",
+     "Brian",
+     "hombre, muy hondo"
+    ],
+    [
+     "CwhRBWXzGAHq8TQ4Fs17",
+     "Roger",
+     "hombre, resonante"
+    ]
+   ],
+   "hispanas": [
+    [
+     "orF2qy9215xjwqqxqsWW",
+     "Rafael",
+     "mayor español, teatral"
+    ],
+    [
+     "BsKnJiNFINLoFHTDzR0f",
+     "Alejandro",
+     "anciano español, hondo"
+    ],
+    [
+     "t3eeeqhBjrUqcrPvDqUn",
+     "Salvatore",
+     "mayor latino, épico"
+    ],
+    [
+     "VXZKNah1ssrzM8c81OiY",
+     "Santiago",
+     "mayor latino, áspero"
+    ],
+    [
+     "QtPMrakdgePQIUwOX7Ut",
+     "Arconte",
+     "español, elegante"
+    ],
+    [
+     "z3kTTwYbQrmL7ckdGcJi",
+     "Martin Osborne",
+     "español, intenso"
+    ]
+   ]
+  }
+ },
+ "sonidos": [
+  {
+   "id": "sela_dolor_1",
+   "nombre": "Quejido de Sela, primero",
+   "categoria": "sela",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_sela_hurt_1.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.236,
+    "volumen": -15.7,
+    "pico": -1
+   },
+   "cuando": [
+    {
+     "cuando": "Un golpe alcanza a Sela (se turna con el segundo)",
+     "donde": "src/juego/dano.ts:555"
+    }
+   ],
+   "critica": {
+    "nota": 4,
+    "texto": "quejido recortado y seco"
+   },
+   "pedido": {
+    "descripcion": "Young adult woman warrior, one short restrained grunt of pain through clenched teeth, being hit in the stomach, breathy, natural, no words. Close microphone, dry, no music.",
+    "segundos": 0.6,
+    "bucle": false
+   },
+   "coste": 18,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "sela_dolor_2",
+   "nombre": "Quejido de Sela, segundo",
+   "categoria": "sela",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_sela_hurt_2.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.242,
+    "volumen": -12.7,
+    "pico": -1
+   },
+   "cuando": [
+    {
+     "cuando": "Un golpe alcanza a Sela (se turna con el primero)",
+     "donde": "src/juego/dano.ts:555"
+    }
+   ],
+   "critica": {
+    "nota": 4,
+    "texto": "corto y artificial, cortado al final"
+   },
+   "pedido": {
+    "descripcion": "Young adult woman warrior, sharp short gasp of pain with an exhale, hit on the shoulder, tough and controlled, natural, no words. Close microphone, dry, no music.",
+    "segundos": 0.6,
+    "bucle": false
+   },
+   "coste": 18,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "sela_esfuerzo",
+   "nombre": "Esfuerzo de Sela al atacar fuerte",
+   "categoria": "sela",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "El golpe cargado o el último del combo. Hoy solo suena la espada",
+     "donde": "src/juego/combateSela.ts:265"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Young adult woman warrior, one short effort grunt while swinging a heavy sword, controlled exhale, natural, no words. Close microphone, dry, no music.",
+    "segundos": 0.6,
+    "bucle": false
+   },
+   "coste": 18,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "paso",
+   "nombre": "Paso sobre piedra",
+   "categoria": "sela",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_step.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.08,
+    "volumen": -24.1,
+    "pico": -1.5
+   },
+   "cuando": [
+    {
+     "cuando": "Cada pisada de Sela, en cualquier suelo",
+     "donde": "src/juego/simulacion.ts:310"
+    }
+   ],
+   "critica": {
+    "nota": 3,
+    "texto": "un clic de interfaz, no una pisada"
+   },
+   "pedido": {
+    "descripcion": "One single footstep of a leather boot on a stone slab with fine ash and grit, medium weight, natural. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.5,
+    "bucle": false
+   },
+   "coste": 15,
+   "comparte": [
+    "Paso sobre tierra y ceniza",
+    "Paso sobre nieve",
+    "Paso en agua poco honda",
+    "Paso sobre hojas y hierba seca"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "paso_ceniza",
+   "nombre": "Paso sobre tierra y ceniza",
+   "categoria": "sela",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_step.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.08,
+    "volumen": -24.1,
+    "pico": -1.5
+   },
+   "cuando": [
+    {
+     "cuando": "Caminar por los Prados y el Vado. Hoy todos los suelos suenan igual",
+     "donde": "src/juego/simulacion.ts:310"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "One single soft footstep of a leather boot on dry earth covered in ash, muffled, slight grit. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.5,
+    "bucle": false
+   },
+   "coste": 15,
+   "comparte": [
+    "Paso sobre piedra",
+    "Paso sobre nieve",
+    "Paso en agua poco honda",
+    "Paso sobre hojas y hierba seca"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "paso_nieve",
+   "nombre": "Paso sobre nieve",
+   "categoria": "sela",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_step.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.08,
+    "volumen": -24.1,
+    "pico": -1.5
+   },
+   "cuando": [
+    {
+     "cuando": "Caminar por las Cumbres Heladas",
+     "donde": "src/juego/simulacion.ts:310"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "One single footstep of a leather boot crunching into fresh packed snow, crisp and cold. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.5,
+    "bucle": false
+   },
+   "coste": 15,
+   "comparte": [
+    "Paso sobre piedra",
+    "Paso sobre tierra y ceniza",
+    "Paso en agua poco honda",
+    "Paso sobre hojas y hierba seca"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "paso_agua",
+   "nombre": "Paso en agua poco honda",
+   "categoria": "sela",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_step.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.08,
+    "volumen": -24.1,
+    "pico": -1.5
+   },
+   "cuando": [
+    {
+     "cuando": "Vadear en la Marisma de Sal. Hoy se ven salpicaduras, pero no se oyen",
+     "donde": "src/juego/tierras.ts:100"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "One single footstep of a boot splashing into ankle-deep shallow water, small splash and drip. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.6,
+    "bucle": false
+   },
+   "coste": 18,
+   "comparte": [
+    "Paso sobre piedra",
+    "Paso sobre tierra y ceniza",
+    "Paso sobre nieve",
+    "Paso sobre hojas y hierba seca"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "paso_hierba",
+   "nombre": "Paso sobre hojas y hierba seca",
+   "categoria": "sela",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_step.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.08,
+    "volumen": -24.1,
+    "pico": -1.5
+   },
+   "cuando": [
+    {
+     "cuando": "Caminar por el Bosque Petrificado y los Prados",
+     "donde": "src/juego/simulacion.ts:310"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "One single footstep of a leather boot on dry brittle grass and dead leaves, light crunch. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.5,
+    "bucle": false
+   },
+   "coste": 15,
+   "comparte": [
+    "Paso sobre piedra",
+    "Paso sobre tierra y ceniza",
+    "Paso sobre nieve",
+    "Paso en agua poco honda"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "esquiva",
+   "nombre": "Esquiva",
+   "categoria": "sela",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_dodge.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.28,
+    "volumen": -13.1,
+    "pico": 0
+   },
+   "cuando": [
+    {
+     "cuando": "Sela esquiva",
+     "donde": "src/juego/combateSela.ts:490"
+    }
+   ],
+   "critica": {
+    "nota": 5,
+    "texto": "soplido de ruido, sin tela"
+   },
+   "pedido": {
+    "descripcion": "Fast body dodge: heavy cloak whipping through the air and a boot scraping stone, quick whoosh of cloth. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.6,
+    "bucle": false
+   },
+   "coste": 18,
+   "comparte": [
+    "Vagoneta que rueda",
+    "Racha de viento en las Cumbres"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "esquiva_perfecta",
+   "nombre": "Esquiva perfecta (el tiempo se frena)",
+   "categoria": "sela",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_crit.wav",
+    "velocidad": 1.38,
+    "prestado": true,
+    "duracion": 0.48,
+    "volumen": -12.3,
+    "pico": 0.9
+   },
+   "cuando": [
+    {
+     "cuando": "Esquivar justo a tiempo. Hoy: golpe crítico agudo más la barra llena",
+     "donde": "src/juego/combateSela.ts:454"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Time slows down: airy reverse whoosh into a deep soft heartbeat-like thump and a faint shimmering quartz resonance fading out. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 1.4,
+    "bucle": false
+   },
+   "coste": 42,
+   "comparte": [
+    "Usar una Astilla de cristal",
+    "Golpe crítico",
+    "Enemigo aturdido (postura rota)",
+    "Remate de arma legendaria",
+    "Romper un barril o un muro agrietado",
+    "La costra de sal se parte",
+    "Estalla el tapón de roca"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "escudo_alzar",
+   "nombre": "Levantar el escudo de cristal",
+   "categoria": "sela",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_block.wav",
+    "velocidad": 1.15,
+    "prestado": true,
+    "duracion": 0.34,
+    "volumen": -16.9,
+    "pico": 1.1
+   },
+   "cuando": [
+    {
+     "cuando": "Sela alza el escudo",
+     "donde": "src/juego/combateSela.ts:63"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A translucent quartz shield forms in front of a warrior: quick crystalline growth, icy crackle and a short low hum. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [
+    "Bloqueo con el escudo",
+    "Desvío perfecto de Sela",
+    "Guardián: embestida con el escudo",
+    "Guardián: su escudo para el golpe",
+    "El acero resbala en el hielo",
+    "Puerta o reja que se abre",
+    "Raíces del Bosque Petrificado",
+    "Apagar un farol"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "bloqueo",
+   "nombre": "Bloqueo con el escudo",
+   "categoria": "sela",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_block.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.34,
+    "volumen": -16.9,
+    "pico": 1.1
+   },
+   "cuando": [
+    {
+     "cuando": "Sela para un golpe con el escudo",
+     "donde": "src/juego/dano.ts:507"
+    },
+    {
+     "cuando": "Golpear a un enemigo invulnerable",
+     "donde": "src/juego/dano.ts:36"
+    }
+   ],
+   "critica": {
+    "nota": 5,
+    "texto": "golpe seco sin piedra ni metal"
+   },
+   "pedido": {
+    "descripcion": "Heavy blow blocked by a thick bronze and quartz shield: solid dull metal impact with a short stone rumble. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.6,
+    "bucle": false
+   },
+   "coste": 18,
+   "comparte": [
+    "Levantar el escudo de cristal",
+    "Desvío perfecto de Sela",
+    "Guardián: embestida con el escudo",
+    "Guardián: su escudo para el golpe",
+    "El acero resbala en el hielo",
+    "Puerta o reja que se abre",
+    "Raíces del Bosque Petrificado",
+    "Apagar un farol"
+   ],
+   "sucesos": 2
+  },
+  {
+   "id": "desvio",
+   "nombre": "Desvío perfecto de Sela",
+   "categoria": "sela",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_block.wav",
+    "velocidad": 1.25,
+    "prestado": true,
+    "duracion": 0.34,
+    "volumen": -16.9,
+    "pico": 1.1
+   },
+   "cuando": [
+    {
+     "cuando": "Alzar el escudo justo cuando llega el golpe. Hoy: bloqueo más crítico",
+     "donde": "src/juego/dano.ts:461"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Perfect sword parry: bright hard clang of steel on steel, sparks, and a short ringing quartz resonance, very satisfying. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1,
+    "bucle": false
+   },
+   "coste": 30,
+   "comparte": [
+    "Levantar el escudo de cristal",
+    "Bloqueo con el escudo",
+    "Guardián: embestida con el escudo",
+    "Guardián: su escudo para el golpe",
+    "El acero resbala en el hielo",
+    "Puerta o reja que se abre",
+    "Raíces del Bosque Petrificado",
+    "Apagar un farol"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "escudo_roto",
+   "nombre": "Se rompe el escudo de Sela",
+   "categoria": "sela",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_sword_blam.wav",
+    "velocidad": 0.78,
+    "prestado": true,
+    "duracion": 0.32,
+    "volumen": -14.7,
+    "pico": 0.1
+   },
+   "cuando": [
+    {
+     "cuando": "El escudo se queda sin aguante",
+     "donde": "src/juego/dano.ts:528"
+    },
+    {
+     "cuando": "Un ataque rojo imparable lo atraviesa (hoy mudo)",
+     "donde": "src/juego/dano.ts:540"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A thick crystal shield shatters under a crushing blow: deep crack then heavy glassy quartz shards falling on stone. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.2,
+    "bucle": false
+   },
+   "coste": 36,
+   "comparte": [
+    "Golpe pesado o rompeguardias"
+   ],
+   "sucesos": 2
+  },
+  {
+   "id": "curacion",
+   "nombre": "Curación",
+   "categoria": "sela",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_heal.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.42,
+    "volumen": -15.7,
+    "pico": -5.9
+   },
+   "cuando": [
+    {
+     "cuando": "Beber un bálsamo",
+     "donde": "src/juego/menus.ts:58"
+    },
+    {
+     "cuando": "Conjuro Costura de Luz",
+     "donde": "src/juego/combateSela.ts:560"
+    },
+    {
+     "cuando": "Ascua de resurrección",
+     "donde": "src/juego/dano.ts:585"
+    }
+   ],
+   "critica": {
+    "nota": 3,
+    "texto": "arpegio alegre de recreativa"
+   },
+   "pedido": {
+    "descripcion": "Healing with crystal light: a warm soft breath of air, gentle embers and a low glowing glass resonance swelling and fading, comforting but solemn. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 1.2,
+    "bucle": false
+   },
+   "coste": 36,
+   "comparte": [
+    "Ascua de resurrección",
+    "Abrir un cofre"
+   ],
+   "sucesos": 3
+  },
+  {
+   "id": "resurreccion",
+   "nombre": "Ascua de resurrección",
+   "categoria": "sela",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_heal.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.42,
+    "volumen": -15.7,
+    "pico": -5.9
+   },
+   "cuando": [
+    {
+     "cuando": "Sela iba a morir y el ascua la levanta",
+     "donde": "src/juego/dano.ts:586"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A dying ember flares back to life: one deep heartbeat, a sudden rush of fire and a long warm exhale of air. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 1.8,
+    "bucle": false
+   },
+   "coste": 54,
+   "comparte": [
+    "Curación",
+    "Abrir un cofre"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "derrota",
+   "nombre": "Caída de Sela (derrota)",
+   "categoria": "sela",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Sela se queda sin vida y sale la pantalla de derrota. Hoy: silencio",
+     "donde": "src/juego/dano.ts:588"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Defeat: a sword drops on stone, a body falls, then a single very low bronze bell toll with a long dark decay into silence. Solemn, dark fantasy. No melody, no voice.",
+    "segundos": 4,
+    "bucle": false
+   },
+   "coste": 120,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "barra_llena",
+   "nombre": "Un tramo de energía lleno",
+   "categoria": "sela",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_atb_full.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.42,
+    "volumen": -15.1,
+    "pico": -2.9
+   },
+   "cuando": [
+    {
+     "cuando": "Se llena un tramo de la barra de acción",
+     "donde": "src/juego/simulacion.ts:196"
+    }
+   ],
+   "critica": {
+    "nota": 6,
+    "texto": "campanita digital, demasiado dulce"
+   },
+   "pedido": {
+    "descripcion": "A single short muted bronze bell touched by a crystal, warm and discreet, signalling readiness. Very short, quiet, tactile game menu sound made with real materials. Not electronic, no beep, no music.",
+    "segundos": 0.6,
+    "bucle": false
+   },
+   "coste": 18,
+   "comparte": [
+    "Custodio arrodillado: latido",
+    "Recoger la reliquia de un custodio",
+    "Recoger una llave"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "cambio_equipo",
+   "nombre": "Cambio de equipo en pleno combate",
+   "categoria": "sela",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Cambiar de arma y conjuros durante la pelea. Es una mejora que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Swift weapon swap in combat: a blade sheathed and another drawn in one fast motion, leather strap, short steel ring. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "astilla",
+   "nombre": "Usar una Astilla de cristal",
+   "categoria": "sela",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/sfx_crit.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.48,
+    "volumen": -12.3,
+    "pico": 0.9
+   },
+   "cuando": [
+    {
+     "cuando": "Objeto que recarga la barra de acción",
+     "donde": "src/juego/menus.ts:71"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A small quartz splinter crushed in a gloved fist, crisp crunch releasing a short tingling hum of energy. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [
+    "Esquiva perfecta (el tiempo se frena)",
+    "Golpe crítico",
+    "Enemigo aturdido (postura rota)",
+    "Remate de arma legendaria",
+    "Romper un barril o un muro agrietado",
+    "La costra de sal se parte",
+    "Estalla el tapón de roca"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "espada_silbido_1",
+   "nombre": "Tajo ligero, primero",
+   "categoria": "golpes",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_sword_swish_1.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.16,
+    "volumen": -21.6,
+    "pico": -6.3
+   },
+   "cuando": [
+    {
+     "cuando": "Golpes normales del combo (se turna con el segundo)",
+     "donde": "src/juego/combateSela.ts:264"
+    },
+    {
+     "cuando": "Arte del Veredicto Nocturno: varios cortes seguidos",
+     "donde": "src/juego/combateSela.ts:373"
+    }
+   ],
+   "critica": {
+    "nota": 5,
+    "texto": "silbido delgado de ruido"
+   },
+   "pedido": {
+    "descripcion": "Single fast light sword swing cutting the air, thin steel blade, slight metallic edge. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.5,
+    "bucle": false
+   },
+   "coste": 15,
+   "comparte": [],
+   "sucesos": 2
+  },
+  {
+   "id": "espada_silbido_2",
+   "nombre": "Tajo ligero, segundo",
+   "categoria": "golpes",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_sword_swish_2.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.15,
+    "volumen": -21.5,
+    "pico": -5
+   },
+   "cuando": [
+    {
+     "cuando": "Golpes normales del combo",
+     "donde": "src/juego/combateSela.ts:264"
+    }
+   ],
+   "critica": {
+    "nota": 5,
+    "texto": "casi igual que el primero"
+   },
+   "pedido": {
+    "descripcion": "Single quick backhand sword swing through the air, slender steel blade, airy and sharp, different from a forehand swing. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.5,
+    "bucle": false
+   },
+   "coste": 15,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "espada_barrido_1",
+   "nombre": "Tajo amplio, primero",
+   "categoria": "golpes",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_sword_swoosh_1.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.24,
+    "volumen": -18.5,
+    "pico": -5.2
+   },
+   "cuando": [
+    {
+     "cuando": "Golpes alternos del combo",
+     "donde": "src/juego/combateSela.ts:264"
+    },
+    {
+     "cuando": "Casi todos los ataques de los rivales comunes",
+     "donde": "src/juego/bichos.ts:115"
+    },
+    {
+     "cuando": "Tajos y giros de los custodios",
+     "donde": "src/juego/enemigos.ts:623"
+    }
+   ],
+   "critica": {
+    "nota": 5,
+    "texto": "ruido puro, sin hoja"
+   },
+   "pedido": {
+    "descripcion": "Single wide heavy sword sweep through the air, long steel blade, low whoosh with weight. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.6,
+    "bucle": false
+   },
+   "coste": 18,
+   "comparte": [
+    "Sabueso: dentellada",
+    "Errante: picazo",
+    "Acólito: golpe con el farol",
+    "Minero: mazo contra el suelo",
+    "Guardián: estocada de lanza",
+    "Leñador: hachazo",
+    "Garza: picotazo",
+    "Garza: aletazo",
+    "Custodio: tajo de su arma"
+   ],
+   "sucesos": 3
+  },
+  {
+   "id": "espada_barrido_2",
+   "nombre": "Tajo amplio, segundo",
+   "categoria": "golpes",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_sword_swoosh_2.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.26,
+    "volumen": -18.3,
+    "pico": -6.2
+   },
+   "cuando": [
+    {
+     "cuando": "Lo mismo que el primero: se turnan",
+     "donde": "src/juego/combateSela.ts:264"
+    }
+   ],
+   "critica": {
+    "nota": 5,
+    "texto": "muy parecido al primero"
+   },
+   "pedido": {
+    "descripcion": "Single broad sword slash through heavy air, large blade, deeper whoosh with a faint steel hum at the end. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.6,
+    "bucle": false
+   },
+   "coste": 18,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "espada_mazazo",
+   "nombre": "Golpe pesado o rompeguardias",
+   "categoria": "golpes",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_sword_blam.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.32,
+    "volumen": -14.7,
+    "pico": 0.1
+   },
+   "cuando": [
+    {
+     "cuando": "Mazazo, onda y espada clavada de Sela",
+     "donde": "src/juego/combateSela.ts:264"
+    },
+    {
+     "cuando": "Romper la postura de parada de un enemigo",
+     "donde": "src/juego/dano.ts:57"
+    }
+   ],
+   "critica": {
+    "nota": 5,
+    "texto": "hueco y plástico para ser tan pesado"
+   },
+   "pedido": {
+    "descripcion": "Massive sword slam: thick steel smashing on stone with a deep ground thud and short debris. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [
+    "Se rompe el escudo de Sela"
+   ],
+   "sucesos": 2
+  },
+  {
+   "id": "espada_flor",
+   "nombre": "Destello de cristal de la espada",
+   "categoria": "golpes",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_sword_bloom.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.42,
+    "volumen": -16.3,
+    "pico": -4.4
+   },
+   "cuando": [
+    {
+     "cuando": "Los remates del combo",
+     "donde": "src/juego/combateSela.ts:274"
+    },
+    {
+     "cuando": "Al soltar el arte del arma",
+     "donde": "src/juego/combateSela.ts:331"
+    }
+   ],
+   "critica": {
+    "nota": 5,
+    "texto": "arpegio de JRPG clásico"
+   },
+   "pedido": {
+    "descripcion": "Blade rubbed against quartz: a short mineral ringing bloom, bronze and crystal resonance, sober and dark. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [
+    "El hielo del cofre se funde",
+    "Encender un cristal o brasero"
+   ],
+   "sucesos": 2
+  },
+  {
+   "id": "tajo_fuego",
+   "nombre": "Tajo de fuego (Filo del Alba)",
+   "categoria": "golpes",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_slash_fire.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.26,
+    "volumen": -17.5,
+    "pico": 0.6
+   },
+   "cuando": [
+    {
+     "cuando": "Último golpe del combo con el Filo del Alba",
+     "donde": "src/juego/combateSela.ts:265"
+    },
+    {
+     "cuando": "Su arte: columnas de fuego",
+     "donde": "src/juego/combateSela.ts:344"
+    }
+   ],
+   "critica": {
+    "nota": 5,
+    "texto": "sopla, pero no arde"
+   },
+   "pedido": {
+    "descripcion": "Flaming sword slash: fast blade whoosh igniting a short roar of flame with crackling embers. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [],
+   "sucesos": 2
+  },
+  {
+   "id": "tajo_hielo",
+   "nombre": "Tajo de escarcha (Colmillo de Escarcha)",
+   "categoria": "golpes",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_slash_frost.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.28,
+    "volumen": -16.6,
+    "pico": -5.9
+   },
+   "cuando": [
+    {
+     "cuando": "Último golpe del combo con el Colmillo de Escarcha",
+     "donde": "src/juego/combateSela.ts:265"
+    },
+    {
+     "cuando": "Su arte: picos de hielo",
+     "donde": "src/juego/combateSela.ts:354"
+    }
+   ],
+   "critica": {
+    "nota": 6,
+    "texto": "evoca frío, pero el tintineo es artificial"
+   },
+   "pedido": {
+    "descripcion": "Icy sword slash: thin blade whoosh followed by cracking ice and small frozen shards. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [],
+   "sucesos": 2
+  },
+  {
+   "id": "tajo_noche",
+   "nombre": "Tajo de noche (Veredicto Nocturno)",
+   "categoria": "golpes",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_slash_night.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.28,
+    "volumen": -14.4,
+    "pico": -2
+   },
+   "cuando": [
+    {
+     "cuando": "Último golpe del combo con el Veredicto Nocturno",
+     "donde": "src/juego/combateSela.ts:265"
+    },
+    {
+     "cuando": "Cuando el enemigo queda marcado",
+     "donde": "src/juego/combateSela.ts:416"
+    }
+   ],
+   "critica": {
+    "nota": 6,
+    "texto": "buen carácter sombrío, algo plano"
+   },
+   "pedido": {
+    "descripcion": "Shadow sword slash: low dark whoosh sucking the air inward, a ghostly breath and a deep muffled thump. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [],
+   "sucesos": 2
+  },
+  {
+   "id": "impacto",
+   "nombre": "Golpe que acierta",
+   "categoria": "golpes",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_hit.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.24,
+    "volumen": -16.7,
+    "pico": 1.7
+   },
+   "cuando": [
+    {
+     "cuando": "Sela acierta un golpe normal",
+     "donde": "src/juego/dano.ts:249"
+    },
+    {
+     "cuando": "Sela recibe un golpe (más grave)",
+     "donde": "src/juego/dano.ts:554"
+    }
+   ],
+   "critica": {
+    "nota": 5,
+    "texto": "apagado y sin fuerza"
+   },
+   "pedido": {
+    "descripcion": "Sword blade striking an armored body: short meaty impact with leather, cloth and a hint of cracked stone, punchy low end. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.5,
+    "bucle": false
+   },
+   "coste": 15,
+   "comparte": [
+    "Salto de sabueso o garza: caída",
+    "Cristales que corren por el suelo",
+    "Raíces que corren por el suelo"
+   ],
+   "sucesos": 2
+  },
+  {
+   "id": "critico",
+   "nombre": "Golpe crítico",
+   "categoria": "golpes",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_crit.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.48,
+    "volumen": -12.3,
+    "pico": 0.9
+   },
+   "cuando": [
+    {
+     "cuando": "Golpe crítico o a un punto débil",
+     "donde": "src/juego/dano.ts:239"
+    }
+   ],
+   "critica": {
+    "nota": 6,
+    "texto": "impacta, pero el tintineo es digital"
+   },
+   "pedido": {
+    "descripcion": "Devastating critical sword hit: heavy steel impact, bone-deep thud and a sharp quartz fracture with a short tail. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [
+    "Esquiva perfecta (el tiempo se frena)",
+    "Usar una Astilla de cristal",
+    "Enemigo aturdido (postura rota)",
+    "Remate de arma legendaria",
+    "Romper un barril o un muro agrietado",
+    "La costra de sal se parte",
+    "Estalla el tapón de roca"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "tambaleo",
+   "nombre": "Enemigo aturdido (postura rota)",
+   "categoria": "golpes",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_crit.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.48,
+    "volumen": -12.3,
+    "pico": 0.9
+   },
+   "cuando": [
+    {
+     "cuando": "Se llena la barra de tambaleo de un enemigo",
+     "donde": "src/juego/dano.ts:209"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Enemy guard broken: a deep resonant gong-like crack, heavy armor staggering and a low rumbling release. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.2,
+    "bucle": false
+   },
+   "coste": 36,
+   "comparte": [
+    "Esquiva perfecta (el tiempo se frena)",
+    "Usar una Astilla de cristal",
+    "Golpe crítico",
+    "Remate de arma legendaria",
+    "Romper un barril o un muro agrietado",
+    "La costra de sal se parte",
+    "Estalla el tapón de roca"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "remate_legendario",
+   "nombre": "Remate de arma legendaria",
+   "categoria": "golpes",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_crit.wav",
+    "velocidad": 0.8,
+    "prestado": true,
+    "duracion": 0.48,
+    "volumen": -12.3,
+    "pico": 0.9
+   },
+   "cuando": [
+    {
+     "cuando": "El remate que estalla la quemadura, el hielo o la marca",
+     "donde": "src/juego/combateSela.ts:395"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Legendary finishing blow: a split second of silence, then an enormous elemental explosion with crystal debris raining down. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 1.8,
+    "bucle": false
+   },
+   "coste": 54,
+   "comparte": [
+    "Esquiva perfecta (el tiempo se frena)",
+    "Usar una Astilla de cristal",
+    "Golpe crítico",
+    "Enemigo aturdido (postura rota)",
+    "Romper un barril o un muro agrietado",
+    "La costra de sal se parte",
+    "Estalla el tapón de roca"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "parada_enemiga",
+   "nombre": "El enemigo desvía el golpe",
+   "categoria": "golpes",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_enemy_parry.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.3,
+    "volumen": -14.6,
+    "pico": 0
+   },
+   "cuando": [
+    {
+     "cuando": "Un enemigo para el tajo de Sela",
+     "donde": "src/juego/dano.ts:77"
+    },
+    {
+     "cuando": "Aviso agudo: el enemigo se pone en guardia",
+     "donde": "src/juego/enemigos.ts:811"
+    }
+   ],
+   "critica": {
+    "nota": 6,
+    "texto": "se entiende, pero le falta cuerpo"
+   },
+   "pedido": {
+    "descripcion": "Enemy deflects a sword with a bronze weapon: thick clang of steel on bronze and dry sparks. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.7,
+    "bucle": false
+   },
+   "coste": 21,
+   "comparte": [],
+   "sucesos": 2
+  },
+  {
+   "id": "hielo_roto",
+   "nombre": "Romper a un enemigo congelado",
+   "categoria": "golpes",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Golpe físico sobre un enemigo congelado. Hoy solo suena el golpe",
+     "donde": "src/juego/dano.ts:126"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A frozen body bursts under a blow: loud ice crack and chunks of ice scattering on stone. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1,
+    "bucle": false
+   },
+   "coste": 30,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "quemadura",
+   "nombre": "Quemadura que muerde",
+   "categoria": "golpes",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 3,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Cada segundo que Sela está ardiendo",
+     "donde": "src/juego/simulacion.ts:349"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Very short sizzle of burning flesh and cloth, small flare of embers. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.5,
+    "bucle": false
+   },
+   "coste": 15,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "hechizo",
+   "nombre": "Hechizo (todos)",
+   "categoria": "golpes",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_spell.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.45,
+    "volumen": -19,
+    "pico": -8
+   },
+   "cuando": [
+    {
+     "cuando": "Cualquier conjuro de Sela, sea de fuego, hielo, rayo o noche",
+     "donde": "src/juego/combateSela.ts:574"
+    },
+    {
+     "cuando": "Conjuro del acólito",
+     "donde": "src/juego/bichos.ts:190"
+    }
+   ],
+   "critica": {
+    "nota": 3,
+    "texto": "láser de sintetizador espacial"
+   },
+   "pedido": {
+    "descripcion": "Casting a crystal spell: vibrating quartz harmonics gathering, a gust of dark wind and an organic spark released forward. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 1,
+    "bucle": false
+   },
+   "coste": 30,
+   "comparte": [
+    "Hechizo de fuego",
+    "Hechizo de escarcha",
+    "Hechizo de tormenta",
+    "Hechizo de noche",
+    "Acólito: estalla el conjuro",
+    "Maren: espiral de escarcha",
+    "Centinela: lluvia de esquirlas"
+   ],
+   "sucesos": 2
+  },
+  {
+   "id": "hechizo_fuego",
+   "nombre": "Hechizo de fuego",
+   "categoria": "golpes",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_spell.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.45,
+    "volumen": -19,
+    "pico": -8
+   },
+   "cuando": [
+    {
+     "cuando": "Chispa y Oleada de Ascuas",
+     "donde": "src/juego/combateSela.ts:574"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Casting a fire spell: quick inhale of air, then a burst of roaring flame thrown forward with crackling embers. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 1.2,
+    "bucle": false
+   },
+   "coste": 36,
+   "comparte": [
+    "Hechizo (todos)",
+    "Hechizo de escarcha",
+    "Hechizo de tormenta",
+    "Hechizo de noche",
+    "Acólito: estalla el conjuro",
+    "Maren: espiral de escarcha",
+    "Centinela: lluvia de esquirlas"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "hechizo_hielo",
+   "nombre": "Hechizo de escarcha",
+   "categoria": "golpes",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_spell.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.45,
+    "volumen": -19,
+    "pico": -8
+   },
+   "cuando": [
+    {
+     "cuando": "Anillo de Escarcha y Muro de Glaciar",
+     "donde": "src/juego/combateSela.ts:574"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Casting a frost spell: freezing breath, ice crystals growing rapidly outward in a ring, brittle crackle. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 1.2,
+    "bucle": false
+   },
+   "coste": 36,
+   "comparte": [
+    "Hechizo (todos)",
+    "Hechizo de fuego",
+    "Hechizo de tormenta",
+    "Hechizo de noche",
+    "Acólito: estalla el conjuro",
+    "Maren: espiral de escarcha",
+    "Centinela: lluvia de esquirlas"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "hechizo_rayo",
+   "nombre": "Hechizo de tormenta",
+   "categoria": "golpes",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_spell.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.45,
+    "volumen": -19,
+    "pico": -8
+   },
+   "cuando": [
+    {
+     "cuando": "Látigo de Tormenta y Descarga de Veta",
+     "donde": "src/juego/combateSela.ts:574"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Casting a lightning spell: crackling electric whip and a close dry thunder snap, natural storm lightning. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 1.2,
+    "bucle": false
+   },
+   "coste": 36,
+   "comparte": [
+    "Hechizo (todos)",
+    "Hechizo de fuego",
+    "Hechizo de escarcha",
+    "Hechizo de noche",
+    "Acólito: estalla el conjuro",
+    "Maren: espiral de escarcha",
+    "Centinela: lluvia de esquirlas"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "hechizo_noche",
+   "nombre": "Hechizo de noche",
+   "categoria": "golpes",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_spell.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.45,
+    "volumen": -19,
+    "pico": -8
+   },
+   "cuando": [
+    {
+     "cuando": "Velo Nocturno y Eclipse Abisal",
+     "donde": "src/juego/combateSela.ts:568"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Casting a night spell: a dark veil unfolding, low ghostly whispering wind without words and a deep hollow pulse. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 1.4,
+    "bucle": false
+   },
+   "coste": 42,
+   "comparte": [
+    "Hechizo (todos)",
+    "Hechizo de fuego",
+    "Hechizo de escarcha",
+    "Hechizo de tormenta",
+    "Acólito: estalla el conjuro",
+    "Maren: espiral de escarcha",
+    "Centinela: lluvia de esquirlas"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "aviso_ataque",
+   "nombre": "Aviso: un rival va a atacar",
+   "categoria": "enemigos",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Sale el círculo rojo en el suelo",
+     "donde": "src/juego/bichos.ts:94"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Subtle warning of an incoming enemy attack: a short tense inhale with a low scraping stone tick, readable but quiet. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.6,
+    "bucle": false
+   },
+   "coste": 18,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "aviso_rojo",
+   "nombre": "Aviso de golpe rojo imparable",
+   "categoria": "enemigos",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Un rival de élite carga el golpe que no se puede parar",
+     "donde": "src/juego/bichos.ts:93"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Ominous warning of an unstoppable attack: fast rising dark metallic scrape ending in a sharp bronze sting, urgent. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "aullido",
+   "nombre": "Aullido del sabueso",
+   "categoria": "enemigos",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_aullido.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 1.5,
+    "volumen": -9.9,
+    "pico": -3.2
+   },
+   "cuando": [
+    {
+     "cuando": "El sabueso llama a los suyos",
+     "donde": "src/juego/bichos.ts:117"
+    }
+   ],
+   "critica": {
+    "nota": 4,
+    "texto": "bocina de sintetizador"
+   },
+   "pedido": {
+    "descripcion": "A lean spectral hound howls in a stone cave, real wolf howl with a hoarse crystalline edge, eerie, medium distance. No music.",
+    "segundos": 2,
+    "bucle": false
+   },
+   "coste": 60,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "sabueso_mordisco",
+   "nombre": "Sabueso: dentellada",
+   "categoria": "enemigos",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_sword_swoosh_1.wav",
+    "velocidad": 1.35,
+    "prestado": true,
+    "duracion": 0.24,
+    "volumen": -18.5,
+    "pico": -5.2
+   },
+   "cuando": [
+    {
+     "cuando": "Muerde de cerca. Hoy usa el silbido de una espada",
+     "donde": "src/juego/bichos.ts:193"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Vicious dog bite: a quick snarl and jaws snapping shut with a hard clack of teeth. Close dry recording, dark fantasy game. No music.",
+    "segundos": 0.7,
+    "bucle": false
+   },
+   "coste": 21,
+   "comparte": [
+    "Tajo amplio, primero",
+    "Errante: picazo",
+    "Acólito: golpe con el farol",
+    "Minero: mazo contra el suelo",
+    "Guardián: estocada de lanza",
+    "Leñador: hachazo",
+    "Garza: picotazo",
+    "Garza: aletazo",
+    "Custodio: tajo de su arma"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "bestia_caida",
+   "nombre": "Salto de sabueso o garza: caída",
+   "categoria": "enemigos",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_hit.wav",
+    "velocidad": 0.7,
+    "prestado": true,
+    "duracion": 0.24,
+    "volumen": -16.7,
+    "pico": 1.7
+   },
+   "cuando": [
+    {
+     "cuando": "Cae sobre Sela tras saltar",
+     "donde": "src/juego/bichos.ts:174"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A heavy animal lands from a leap: claws and body slam the ground, dust and small crystals scatter. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.7,
+    "bucle": false
+   },
+   "coste": 21,
+   "comparte": [
+    "Golpe que acierta",
+    "Cristales que corren por el suelo",
+    "Raíces que corren por el suelo"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "cristales_suelo",
+   "nombre": "Cristales que corren por el suelo",
+   "categoria": "enemigos",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_hit.wav",
+    "velocidad": 0.6,
+    "prestado": true,
+    "duracion": 0.24,
+    "volumen": -16.7,
+    "pico": 1.7
+   },
+   "cuando": [
+    {
+     "cuando": "Ataque a distancia del errante y del minero. Hoy solo suena el primer golpe",
+     "donde": "src/juego/bichos.ts:183"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A line of quartz spikes erupts from the ground one after another moving forward, fast cracking stone and crystal. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1,
+    "bucle": false
+   },
+   "coste": 30,
+   "comparte": [
+    "Golpe que acierta",
+    "Salto de sabueso o garza: caída",
+    "Raíces que corren por el suelo"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "raices_suelo",
+   "nombre": "Raíces que corren por el suelo",
+   "categoria": "enemigos",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_hit.wav",
+    "velocidad": 0.6,
+    "prestado": true,
+    "duracion": 0.24,
+    "volumen": -16.7,
+    "pico": 1.7
+   },
+   "cuando": [
+    {
+     "cuando": "Ataque a distancia del leñador",
+     "donde": "src/juego/bichos.ts:223"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Petrified roots burst from the soil one after another moving forward, wood creaking, splintering and tearing earth. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1,
+    "bucle": false
+   },
+   "coste": 30,
+   "comparte": [
+    "Golpe que acierta",
+    "Salto de sabueso o garza: caída",
+    "Cristales que corren por el suelo"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "errante_golpe",
+   "nombre": "Errante: picazo",
+   "categoria": "enemigos",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_sword_swoosh_1.wav",
+    "velocidad": 0.78,
+    "prestado": true,
+    "duracion": 0.24,
+    "volumen": -18.5,
+    "pico": -5.2
+   },
+   "cuando": [
+    {
+     "cuando": "Golpe de cerca del errante",
+     "donde": "src/juego/bichos.ts:194"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A rusty pickaxe swung and driven hard into stony ground, dull iron clink and chips of rock. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [
+    "Tajo amplio, primero",
+    "Sabueso: dentellada",
+    "Acólito: golpe con el farol",
+    "Minero: mazo contra el suelo",
+    "Guardián: estocada de lanza",
+    "Leñador: hachazo",
+    "Garza: picotazo",
+    "Garza: aletazo",
+    "Custodio: tajo de su arma"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "acolito_farol",
+   "nombre": "Acólito: golpe con el farol",
+   "categoria": "enemigos",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_sword_swoosh_1.wav",
+    "velocidad": 0.95,
+    "prestado": true,
+    "duracion": 0.24,
+    "volumen": -18.5,
+    "pico": -5.2
+   },
+   "cuando": [
+    {
+     "cuando": "Golpe de cerca del acólito",
+     "donde": "src/juego/bichos.ts:196"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A heavy iron lantern on a staff slams down: rattling metal, glass and a burst of fire on impact. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.9,
+    "bucle": false
+   },
+   "coste": 27,
+   "comparte": [
+    "Tajo amplio, primero",
+    "Sabueso: dentellada",
+    "Errante: picazo",
+    "Minero: mazo contra el suelo",
+    "Guardián: estocada de lanza",
+    "Leñador: hachazo",
+    "Garza: picotazo",
+    "Garza: aletazo",
+    "Custodio: tajo de su arma"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "acolito_runas",
+   "nombre": "Acólito: runas en el suelo (aviso)",
+   "categoria": "enemigos",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Aparece el círculo del conjuro bajo Sela",
+     "donde": "src/juego/bichos.ts:101"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Ritual runes being drawn on stone by an unseen force: burning scratches and a low growing hum, tense build-up. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 1.1,
+    "bucle": false
+   },
+   "coste": 33,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "acolito_conjuro",
+   "nombre": "Acólito: estalla el conjuro",
+   "categoria": "enemigos",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_spell.wav",
+    "velocidad": 0.8,
+    "prestado": true,
+    "duracion": 0.45,
+    "volumen": -19,
+    "pico": -8
+   },
+   "cuando": [
+    {
+     "cuando": "El conjuro cae sobre el círculo",
+     "donde": "src/juego/bichos.ts:190"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A pillar of ritual fire erupts from the stone floor, deep whoosh, roar and crackle. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 1.2,
+    "bucle": false
+   },
+   "coste": 36,
+   "comparte": [
+    "Hechizo (todos)",
+    "Hechizo de fuego",
+    "Hechizo de escarcha",
+    "Hechizo de tormenta",
+    "Hechizo de noche",
+    "Maren: espiral de escarcha",
+    "Centinela: lluvia de esquirlas"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "minero_mazo",
+   "nombre": "Minero: mazo contra el suelo",
+   "categoria": "enemigos",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_sword_swoosh_1.wav",
+    "velocidad": 0.78,
+    "prestado": true,
+    "duracion": 0.24,
+    "volumen": -18.5,
+    "pico": -5.2
+   },
+   "cuando": [
+    {
+     "cuando": "Golpe de cerca del minero y del capataz",
+     "donde": "src/juego/bichos.ts:197"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A huge miner sledgehammer smashes stone floor, heavy iron thud, rock cracks and quartz splinters pop up. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.9,
+    "bucle": false
+   },
+   "coste": 27,
+   "comparte": [
+    "Tajo amplio, primero",
+    "Sabueso: dentellada",
+    "Errante: picazo",
+    "Acólito: golpe con el farol",
+    "Guardián: estocada de lanza",
+    "Leñador: hachazo",
+    "Garza: picotazo",
+    "Garza: aletazo",
+    "Custodio: tajo de su arma"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "guardian_lanza",
+   "nombre": "Guardián: estocada de lanza",
+   "categoria": "enemigos",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_sword_swoosh_1.wav",
+    "velocidad": 0.78,
+    "prestado": true,
+    "duracion": 0.24,
+    "volumen": -18.5,
+    "pico": -5.2
+   },
+   "cuando": [
+    {
+     "cuando": "Golpe de cerca del Guardián",
+     "donde": "src/juego/bichos.ts:203"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Armored guard thrusts a long spear: plate armor creak, fast stab through air and a cold metallic tip ring. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.7,
+    "bucle": false
+   },
+   "coste": 21,
+   "comparte": [
+    "Tajo amplio, primero",
+    "Sabueso: dentellada",
+    "Errante: picazo",
+    "Acólito: golpe con el farol",
+    "Minero: mazo contra el suelo",
+    "Leñador: hachazo",
+    "Garza: picotazo",
+    "Garza: aletazo",
+    "Custodio: tajo de su arma"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "guardian_embate",
+   "nombre": "Guardián: embestida con el escudo",
+   "categoria": "enemigos",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_block.wav",
+    "velocidad": 0.6,
+    "prestado": true,
+    "duracion": 0.34,
+    "volumen": -16.9,
+    "pico": 1.1
+   },
+   "cuando": [
+    {
+     "cuando": "Corre y choca con el escudo por delante",
+     "donde": "src/juego/bichos.ts:165"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A heavily armored knight charges and crashes with a tower shield: rushing steps, massive metal slam. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1,
+    "bucle": false
+   },
+   "coste": 30,
+   "comparte": [
+    "Levantar el escudo de cristal",
+    "Bloqueo con el escudo",
+    "Desvío perfecto de Sela",
+    "Guardián: su escudo para el golpe",
+    "El acero resbala en el hielo",
+    "Puerta o reja que se abre",
+    "Raíces del Bosque Petrificado",
+    "Apagar un farol"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "guardian_escudo",
+   "nombre": "Guardián: su escudo para el golpe",
+   "categoria": "enemigos",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_block.wav",
+    "velocidad": 0.95,
+    "prestado": true,
+    "duracion": 0.34,
+    "volumen": -16.9,
+    "pico": 1.1
+   },
+   "cuando": [
+    {
+     "cuando": "Golpearle de frente cuando va tapado. Hoy suena igual que el escudo de Sela",
+     "donde": "src/juego/bichos.ts:253"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Sword glances off a thick frozen iron tower shield: dull thick clank with a little ice chipping, clearly ineffective. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.6,
+    "bucle": false
+   },
+   "coste": 18,
+   "comparte": [
+    "Levantar el escudo de cristal",
+    "Bloqueo con el escudo",
+    "Desvío perfecto de Sela",
+    "Guardián: embestida con el escudo",
+    "El acero resbala en el hielo",
+    "Puerta o reja que se abre",
+    "Raíces del Bosque Petrificado",
+    "Apagar un farol"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "guardian_guardia_rota",
+   "nombre": "Guardián: se le abre la guardia",
+   "categoria": "enemigos",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Un golpe rompedor atraviesa su escudo",
+     "donde": "src/juego/bichos.ts:250"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A tower shield is battered aside: huge metal crash, straps snapping and armor stumbling back. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1,
+    "bucle": false
+   },
+   "coste": 30,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "lenador_hacha",
+   "nombre": "Leñador: hachazo",
+   "categoria": "enemigos",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_sword_swoosh_1.wav",
+    "velocidad": 0.78,
+    "prestado": true,
+    "duracion": 0.24,
+    "volumen": -18.5,
+    "pico": -5.2
+   },
+   "cuando": [
+    {
+     "cuando": "Golpe de cerca del leñador y del talador",
+     "donde": "src/juego/bichos.ts:205"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A massive axe chops into petrified wood and earth: heavy whoosh, deep chop, splinters flying. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.9,
+    "bucle": false
+   },
+   "coste": 27,
+   "comparte": [
+    "Tajo amplio, primero",
+    "Sabueso: dentellada",
+    "Errante: picazo",
+    "Acólito: golpe con el farol",
+    "Minero: mazo contra el suelo",
+    "Guardián: estocada de lanza",
+    "Garza: picotazo",
+    "Garza: aletazo",
+    "Custodio: tajo de su arma"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "garza_pico",
+   "nombre": "Garza: picotazo",
+   "categoria": "enemigos",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_sword_swoosh_1.wav",
+    "velocidad": 1.35,
+    "prestado": true,
+    "duracion": 0.24,
+    "volumen": -18.5,
+    "pico": -5.2
+   },
+   "cuando": [
+    {
+     "cuando": "Golpe de cerca de la garza",
+     "donde": "src/juego/bichos.ts:207"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A giant heron stabs with its long beak: quick feathered lunge, hard beak clack and a short harsh croak. Close dry recording, dark fantasy game. No music.",
+    "segundos": 0.7,
+    "bucle": false
+   },
+   "coste": 21,
+   "comparte": [
+    "Tajo amplio, primero",
+    "Sabueso: dentellada",
+    "Errante: picazo",
+    "Acólito: golpe con el farol",
+    "Minero: mazo contra el suelo",
+    "Guardián: estocada de lanza",
+    "Leñador: hachazo",
+    "Garza: aletazo",
+    "Custodio: tajo de su arma"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "garza_alas",
+   "nombre": "Garza: aletazo",
+   "categoria": "enemigos",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_sword_swoosh_1.wav",
+    "velocidad": 1.35,
+    "prestado": true,
+    "duracion": 0.24,
+    "volumen": -18.5,
+    "pico": -5.2
+   },
+   "cuando": [
+    {
+     "cuando": "Empuja a Sela con las alas",
+     "donde": "src/juego/bichos.ts:208"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "One powerful flap of enormous bird wings, thick feathers beating the air, strong gust. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [
+    "Tajo amplio, primero",
+    "Sabueso: dentellada",
+    "Errante: picazo",
+    "Acólito: golpe con el farol",
+    "Minero: mazo contra el suelo",
+    "Guardián: estocada de lanza",
+    "Leñador: hachazo",
+    "Garza: picotazo",
+    "Custodio: tajo de su arma"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "rival_dolor",
+   "nombre": "Queja de un rival herido",
+   "categoria": "enemigos",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Sela hiere a un rival común. Los custodios sí se quejan",
+     "donde": "src/juego/dano.ts:249"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A hollow undead creature of ash and quartz grunts in pain, short dry rasp, no words. Dark fantasy game. No music.",
+    "segundos": 0.6,
+    "bucle": false
+   },
+   "coste": 18,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "rival_muerte",
+   "nombre": "Muerte de un rival: se hace ceniza",
+   "categoria": "enemigos",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Un rival común cae y se deshace. Hoy: silencio",
+     "donde": "src/juego/bichos.ts:260"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A creature collapses and crumbles into ash and small crystals, last dry exhale, soft falling dust. Dark fantasy game. No music.",
+    "segundos": 1.5,
+    "bucle": false
+   },
+   "coste": 45,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "jefe_fase",
+   "nombre": "Rugido de la tierra: el custodio cambia",
+   "categoria": "custodios",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_boss_phase.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.75,
+    "volumen": -9.9,
+    "pico": -1.2
+   },
+   "cuando": [
+    {
+     "cuando": "El custodio cambia de fase",
+     "donde": "src/juego/enemigos.ts:359"
+    },
+    {
+     "cuando": "Aparece el Centinela en el altar",
+     "donde": "src/juego/misiones.ts:214"
+    },
+    {
+     "cuando": "Empieza un final de la historia",
+     "donde": "src/juego/misiones.ts:192"
+    }
+   ],
+   "critica": {
+    "nota": 6,
+    "texto": "solemne, pero de sintetizador básico"
+   },
+   "pedido": {
+    "descripcion": "An ancient stone guardian awakens: colossal bronze gong, low earth rumble and cracking quartz, long ruin reverb. Dark fantasy. No music, no voice.",
+    "segundos": 2,
+    "bucle": false
+   },
+   "coste": 60,
+   "comparte": [
+    "Custodio: salto aplastante",
+    "Rey Ciego: golpe de verdugo",
+    "Rey Ciego: cruz del juicio",
+    "Custodio: estallido alrededor",
+    "Custodio vencido: se vuelve ceniza"
+   ],
+   "sucesos": 3
+  },
+  {
+   "id": "centinela_ataque",
+   "nombre": "Centinela: gruñido de ataque",
+   "categoria": "custodios",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_centinela_attack.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.72,
+    "volumen": -13.2,
+    "pico": -2.7
+   },
+   "cuando": [
+    {
+     "cuando": "Cada ataque del Centinela",
+     "donde": "src/juego/enemigos.ts:458"
+    }
+   ],
+   "critica": {
+    "nota": 4,
+    "texto": "zumbido grave, sin piedra"
+   },
+   "pedido": {
+    "descripcion": "Huge living stone golem grunts while attacking: very deep guttural growl mixed with grinding rock, no words. No music.",
+    "segundos": 0.9,
+    "bucle": false
+   },
+   "coste": 27,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "centinela_dolor",
+   "nombre": "Centinela: queja",
+   "categoria": "custodios",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_centinela_hurt.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.58,
+    "volumen": -16.4,
+    "pico": -1.5
+   },
+   "cuando": [
+    {
+     "cuando": "Herir al Centinela",
+     "donde": "src/juego/dano.ts:292"
+    }
+   ],
+   "critica": {
+    "nota": 4,
+    "texto": "ruido eléctrico cortado de golpe"
+   },
+   "pedido": {
+    "descripcion": "Huge living stone golem hurt: deep short groan with cracking rock, no words. No music.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "maren_ataque",
+   "nombre": "Maren: grito de ataque",
+   "categoria": "custodios",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_maren_attack.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.797,
+    "volumen": -12.4,
+    "pico": -2
+   },
+   "cuando": [
+    {
+     "cuando": "Cada ataque de Maren",
+     "donde": "src/juego/enemigos.ts:458"
+    }
+   ],
+   "critica": {
+    "nota": 4,
+    "texto": "chirriante y artificial"
+   },
+   "pedido": {
+    "descripcion": "Undead ice nursemaid shrieks while attacking: hoarse breathy female hiss turning into a cold cry, eerie, no words. No music.",
+    "segundos": 1,
+    "bucle": false
+   },
+   "coste": 30,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "maren_dolor",
+   "nombre": "Maren: queja",
+   "categoria": "custodios",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_maren_hurt.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.62,
+    "volumen": -16.8,
+    "pico": -1.2
+   },
+   "cuando": [
+    {
+     "cuando": "Herir a Maren",
+     "donde": "src/juego/dano.ts:292"
+    }
+   ],
+   "critica": {
+    "nota": 5,
+    "texto": "enlatado, cola cortada"
+   },
+   "pedido": {
+    "descripcion": "Undead ice woman gasps in pain, short hollow breathy moan with frost crackle, no words. No music.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "rey_ataque",
+   "nombre": "Rey Ciego: gruñido de ataque",
+   "categoria": "custodios",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_rey_ciego_attack.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.95,
+    "volumen": -13.5,
+    "pico": -1.7
+   },
+   "cuando": [
+    {
+     "cuando": "Cada ataque del Rey Ciego",
+     "donde": "src/juego/enemigos.ts:458"
+    }
+   ],
+   "critica": {
+    "nota": 5,
+    "texto": "demasiado grave y con grano sintético"
+   },
+   "pedido": {
+    "descripcion": "Ancient blind king grunts with effort while swinging a giant sword: hoarse old man roar, regal and cruel, no words. No music.",
+    "segundos": 1,
+    "bucle": false
+   },
+   "coste": 30,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "rey_dolor",
+   "nombre": "Rey Ciego: queja",
+   "categoria": "custodios",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_rey_ciego_hurt.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.66,
+    "volumen": -14.3,
+    "pico": -2.5
+   },
+   "cuando": [
+    {
+     "cuando": "Herir al Rey Ciego",
+     "donde": "src/juego/dano.ts:292"
+    }
+   ],
+   "critica": {
+    "nota": 4,
+    "texto": "apagado, sin expresión de dolor"
+   },
+   "pedido": {
+    "descripcion": "Ancient old king groans in pain, short hoarse and proud, no words. No music.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "jefe_pisoton",
+   "nombre": "Custodio: salto aplastante",
+   "categoria": "custodios",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_boss_phase.wav",
+    "velocidad": 0.8,
+    "prestado": true,
+    "duracion": 0.75,
+    "volumen": -9.9,
+    "pico": -1.2
+   },
+   "cuando": [
+    {
+     "cuando": "Cae donde estaba Sela",
+     "donde": "src/juego/enemigos.ts:568"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A colossal stone giant lands from a jump: ground-shaking impact, deep boom, rubble and dust falling. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.5,
+    "bucle": false
+   },
+   "coste": 45,
+   "comparte": [
+    "Rugido de la tierra: el custodio cambia",
+    "Rey Ciego: golpe de verdugo",
+    "Rey Ciego: cruz del juicio",
+    "Custodio: estallido alrededor",
+    "Custodio vencido: se vuelve ceniza"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "jefe_tajo",
+   "nombre": "Custodio: tajo de su arma",
+   "categoria": "custodios",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_sword_swoosh_1.wav",
+    "velocidad": 0.82,
+    "prestado": true,
+    "duracion": 0.24,
+    "volumen": -18.5,
+    "pico": -5.2
+   },
+   "cuando": [
+    {
+     "cuando": "Golpe normal de los custodios",
+     "donde": "src/juego/enemigos.ts:623"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A gigantic stone and bronze blade swings slowly through the air and scrapes the floor, massive weight. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.1,
+    "bucle": false
+   },
+   "coste": 33,
+   "comparte": [
+    "Tajo amplio, primero",
+    "Sabueso: dentellada",
+    "Errante: picazo",
+    "Acólito: golpe con el farol",
+    "Minero: mazo contra el suelo",
+    "Guardián: estocada de lanza",
+    "Leñador: hachazo",
+    "Garza: picotazo",
+    "Garza: aletazo"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "verdugo",
+   "nombre": "Rey Ciego: golpe de verdugo",
+   "categoria": "custodios",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_boss_phase.wav",
+    "velocidad": 0.75,
+    "prestado": true,
+    "duracion": 0.75,
+    "volumen": -9.9,
+    "pico": -1.2
+   },
+   "cuando": [
+    {
+     "cuando": "Mandoble a dos manos que abre una grieta en cruz",
+     "donde": "src/juego/enemigos.ts:594"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "An executioner greatsword slams the ground splitting it in a cross: brutal impact, stone tearing open, low tail. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.5,
+    "bucle": false
+   },
+   "coste": 45,
+   "comparte": [
+    "Rugido de la tierra: el custodio cambia",
+    "Custodio: salto aplastante",
+    "Rey Ciego: cruz del juicio",
+    "Custodio: estallido alrededor",
+    "Custodio vencido: se vuelve ceniza"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "maren_espiral",
+   "nombre": "Maren: espiral de escarcha",
+   "categoria": "custodios",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_spell.wav",
+    "velocidad": 1.05,
+    "prestado": true,
+    "duracion": 0.45,
+    "volumen": -19,
+    "pico": -8
+   },
+   "cuando": [
+    {
+     "cuando": "Lanza dardos de hielo en espiral",
+     "donde": "src/juego/enemigos.ts:672"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A spiral of ice lances whirls outward: swirling freezing wind and many ice shards whistling past. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 1.3,
+    "bucle": false
+   },
+   "coste": 39,
+   "comparte": [
+    "Hechizo (todos)",
+    "Hechizo de fuego",
+    "Hechizo de escarcha",
+    "Hechizo de tormenta",
+    "Hechizo de noche",
+    "Acólito: estalla el conjuro",
+    "Centinela: lluvia de esquirlas"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "rey_cruz",
+   "nombre": "Rey Ciego: cruz del juicio",
+   "categoria": "custodios",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_boss_phase.wav",
+    "velocidad": 1.15,
+    "prestado": true,
+    "duracion": 0.75,
+    "volumen": -9.9,
+    "pico": -1.2
+   },
+   "cuando": [
+    {
+     "cuando": "Rayos en cruz que marcan a Sela",
+     "donde": "src/juego/enemigos.ts:698"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A judge condemns: a hard gavel-like bronze strike releasing dark crimson energy bolts in a cross, ominous. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 1.3,
+    "bucle": false
+   },
+   "coste": 39,
+   "comparte": [
+    "Rugido de la tierra: el custodio cambia",
+    "Custodio: salto aplastante",
+    "Rey Ciego: golpe de verdugo",
+    "Custodio: estallido alrededor",
+    "Custodio vencido: se vuelve ceniza"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "centinela_esquirlas",
+   "nombre": "Centinela: lluvia de esquirlas",
+   "categoria": "custodios",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_spell.wav",
+    "velocidad": 0.85,
+    "prestado": true,
+    "duracion": 0.45,
+    "volumen": -19,
+    "pico": -8
+   },
+   "cuando": [
+    {
+     "cuando": "Dispara esquirlas alrededor",
+     "donde": "src/juego/enemigos.ts:724"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A stone golem bursts amber quartz shards in all directions: crystal explosion and heavy splinters flying. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 1.2,
+    "bucle": false
+   },
+   "coste": 36,
+   "comparte": [
+    "Hechizo (todos)",
+    "Hechizo de fuego",
+    "Hechizo de escarcha",
+    "Hechizo de tormenta",
+    "Hechizo de noche",
+    "Acólito: estalla el conjuro",
+    "Maren: espiral de escarcha"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "jefe_nova",
+   "nombre": "Custodio: estallido alrededor",
+   "categoria": "custodios",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_boss_phase.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.75,
+    "volumen": -9.9,
+    "pico": -1.2
+   },
+   "cuando": [
+    {
+     "cuando": "Onda que hay que esquivar saliendo del círculo",
+     "donde": "src/juego/enemigos.ts:754"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A charged crystal shockwave explodes outward from a giant: short implosion then a wide deep blast. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 1.5,
+    "bucle": false
+   },
+   "coste": 45,
+   "comparte": [
+    "Rugido de la tierra: el custodio cambia",
+    "Custodio: salto aplastante",
+    "Rey Ciego: golpe de verdugo",
+    "Rey Ciego: cruz del juicio",
+    "Custodio vencido: se vuelve ceniza"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "jefe_latido",
+   "nombre": "Custodio arrodillado: latido",
+   "categoria": "custodios",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_atb_full.wav",
+    "velocidad": 0.6,
+    "prestado": true,
+    "duracion": 0.42,
+    "volumen": -15.1,
+    "pico": -2.9
+   },
+   "cuando": [
+    {
+     "cuando": "Entre fases, cada pulso mientras recupera fuerza",
+     "donde": "src/juego/custodios.ts:57"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "One enormous slow heartbeat of living crystal, deep muffled pulse with a faint glassy resonance. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 1,
+    "bucle": false
+   },
+   "coste": 30,
+   "comparte": [
+    "Un tramo de energía lleno",
+    "Recoger la reliquia de un custodio",
+    "Recoger una llave"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "jefe_ceniza",
+   "nombre": "Custodio vencido: se vuelve ceniza",
+   "categoria": "custodios",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_boss_phase.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.75,
+    "volumen": -9.9,
+    "pico": -1.2
+   },
+   "cuando": [
+    {
+     "cuando": "La muerte de un custodio",
+     "donde": "src/juego/custodios.ts:91"
+    },
+    {
+     "cuando": "Las rachas de viento de después",
+     "donde": "src/juego/custodios.ts:95"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A colossal stone guardian breaks apart and dissolves into ash carried away by a long mournful wind, crystals falling. Dark fantasy game, epic but quiet. No music, no voice.",
+    "segundos": 4,
+    "bucle": false
+   },
+   "coste": 120,
+   "comparte": [
+    "Rugido de la tierra: el custodio cambia",
+    "Custodio: salto aplastante",
+    "Rey Ciego: golpe de verdugo",
+    "Rey Ciego: cruz del juicio",
+    "Custodio: estallido alrededor"
+   ],
+   "sucesos": 2
+  },
+  {
+   "id": "cofre",
+   "nombre": "Abrir un cofre",
+   "categoria": "mundo",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_heal.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.42,
+    "volumen": -15.7,
+    "pico": -5.9
+   },
+   "cuando": [
+    {
+     "cuando": "Cofres de las mazmorras. Hoy suena la curación",
+     "donde": "src/juego/mazmorra.ts:187"
+    },
+    {
+     "cuando": "El Colmillo de Escarcha en su altar",
+     "donde": "src/juego/misiones.ts:257"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Treasure chest opening in one continuous take: iron latch clacks, the heavy old wooden lid creaks open slowly for a full second, then gold coins softly clink and settle inside. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 2,
+    "bucle": false
+   },
+   "coste": 60,
+   "comparte": [
+    "Curación",
+    "Ascua de resurrección"
+   ],
+   "sucesos": 2
+  },
+  {
+   "id": "cofre_hielo",
+   "nombre": "El acero resbala en el hielo",
+   "categoria": "mundo",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/sfx_block.wav",
+    "velocidad": 1.4,
+    "prestado": true,
+    "duracion": 0.34,
+    "volumen": -16.9,
+    "pico": 1.1
+   },
+   "cuando": [
+    {
+     "cuando": "Golpear un cofre helado sin fuego",
+     "donde": "src/juego/clima.ts:85"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Steel blade skids on thick solid ice, dull scrape and tiny ice chips. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.6,
+    "bucle": false
+   },
+   "coste": 18,
+   "comparte": [
+    "Levantar el escudo de cristal",
+    "Bloqueo con el escudo",
+    "Desvío perfecto de Sela",
+    "Guardián: embestida con el escudo",
+    "Guardián: su escudo para el golpe",
+    "Puerta o reja que se abre",
+    "Raíces del Bosque Petrificado",
+    "Apagar un farol"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "hielo_funde",
+   "nombre": "El hielo del cofre se funde",
+   "categoria": "mundo",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_sword_bloom.wav",
+    "velocidad": 0.7,
+    "prestado": true,
+    "duracion": 0.42,
+    "volumen": -16.3,
+    "pico": -4.4
+   },
+   "cuando": [
+    {
+     "cuando": "Usar fuego sobre un cofre helado",
+     "donde": "src/juego/clima.ts:92"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Thick ice melts quickly under fire: hiss of steam, dripping water, ice cracking and collapsing. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.5,
+    "bucle": false
+   },
+   "coste": 45,
+   "comparte": [
+    "Destello de cristal de la espada",
+    "Encender un cristal o brasero"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "botin",
+   "nombre": "Botín cerca o recogido",
+   "categoria": "mundo",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_drop_chime.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.55,
+    "volumen": -14.2,
+    "pico": -6.2
+   },
+   "cuando": [
+    {
+     "cuando": "Sela se acerca a una reliquia",
+     "donde": "src/juego/botin.ts:373"
+    },
+    {
+     "cuando": "Recogerla",
+     "donde": "src/juego/botin.ts:389"
+    }
+   ],
+   "critica": {
+    "nota": 5,
+    "texto": "arpegio alegre, demasiado luminoso"
+   },
+   "pedido": {
+    "descripcion": "A valuable relic glints: two soft dark tones of struck quartz and old bronze, minor mood, mysterious and discreet. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 0.9,
+    "bucle": false
+   },
+   "coste": 27,
+   "comparte": [
+    "Recoger monedas"
+   ],
+   "sucesos": 2
+  },
+  {
+   "id": "monedas",
+   "nombre": "Recoger monedas",
+   "categoria": "mundo",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_drop_chime.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.55,
+    "volumen": -14.2,
+    "pico": -6.2
+   },
+   "cuando": [
+    {
+     "cuando": "Pasar por encima de las monedas",
+     "donde": "src/juego/botin.ts:164"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A few old heavy coins picked up from stone and dropped into a leather pouch, short clink. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.7,
+    "bucle": false
+   },
+   "coste": 21,
+   "comparte": [
+    "Botín cerca o recogido"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "reliquia",
+   "nombre": "Recoger la reliquia de un custodio",
+   "categoria": "mundo",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_atb_full.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.42,
+    "volumen": -15.1,
+    "pico": -2.9
+   },
+   "cuando": [
+    {
+     "cuando": "La recompensa de un custodio",
+     "donde": "src/juego/botin.ts:391"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Taking a sacred relic from a fallen guardian: deep quartz resonance rising with a low bronze bell and a breath of wind. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 2,
+    "bucle": false
+   },
+   "coste": 60,
+   "comparte": [
+    "Un tramo de energía lleno",
+    "Custodio arrodillado: latido",
+    "Recoger una llave"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "llave",
+   "nombre": "Recoger una llave",
+   "categoria": "mundo",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_atb_full.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.42,
+    "volumen": -15.1,
+    "pico": -2.9
+   },
+   "cuando": [
+    {
+     "cuando": "Llave de mazmorra",
+     "donde": "src/juego/mazmorra.ts:342"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A heavy old iron key lifted from a stone pedestal, chain rattle and a soft metallic ring. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [
+    "Un tramo de energía lleno",
+    "Custodio arrodillado: latido",
+    "Recoger la reliquia de un custodio"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "puerta_piedra",
+   "nombre": "Puerta o reja que se abre",
+   "categoria": "mundo",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_block.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.34,
+    "volumen": -16.9,
+    "pico": 1.1
+   },
+   "cuando": [
+    {
+     "cuando": "Abrir con llave, o al encender los cristales. Hoy: un golpe de escudo y el resto mudo",
+     "donde": "src/juego/mazmorra.ts:212"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A massive stone door grinds slowly down into the floor, deep rumble, grit and a final heavy thud. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 2.2,
+    "bucle": false
+   },
+   "coste": 66,
+   "comparte": [
+    "Levantar el escudo de cristal",
+    "Bloqueo con el escudo",
+    "Desvío perfecto de Sela",
+    "Guardián: embestida con el escudo",
+    "Guardián: su escudo para el golpe",
+    "El acero resbala en el hielo",
+    "Raíces del Bosque Petrificado",
+    "Apagar un farol"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "puerta_cerrada",
+   "nombre": "Puerta cerrada",
+   "categoria": "mundo",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_ui_cancel.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.2,
+    "volumen": -22.7,
+    "pico": -6.9
+   },
+   "cuando": [
+    {
+     "cuando": "Falta la llave",
+     "donde": "src/juego/mazmorra.ts:281"
+    },
+    {
+     "cuando": "Paso sellado entre zonas",
+     "donde": "src/juego/misiones.ts:287"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Trying a locked heavy door: iron bar rattles and stays shut, short dull thump. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [
+    "Cancelar o volver"
+   ],
+   "sucesos": 2
+  },
+  {
+   "id": "cristal_enciende",
+   "nombre": "Encender un cristal o brasero",
+   "categoria": "mundo",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_sword_bloom.wav",
+    "velocidad": 1.2,
+    "prestado": true,
+    "duracion": 0.42,
+    "volumen": -16.3,
+    "pico": -4.4
+   },
+   "cuando": [
+    {
+     "cuando": "Cristales, braseros y compuertas de las mazmorras",
+     "donde": "src/juego/mazmorra.ts:197"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A dormant quartz crystal lights up when struck: clean mineral ping and a warm steady glow hum fading. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 1.2,
+    "bucle": false
+   },
+   "coste": 36,
+   "comparte": [
+    "Destello de cristal de la espada",
+    "El hielo del cofre se funde"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "trampa",
+   "nombre": "Trampa de pinchos del suelo",
+   "categoria": "mundo",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Trampas de las mazmorras. Hoy solo suenan si te dan",
+     "donde": "src/juego/mazmorra.ts:358"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Floor trap: quick stone click, then iron spikes shoot up from the floor with a harsh metal scrape. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "bloque_roto",
+   "nombre": "Romper un barril o un muro agrietado",
+   "categoria": "mundo",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_crit.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.48,
+    "volumen": -12.3,
+    "pico": 0.9
+   },
+   "cuando": [
+    {
+     "cuando": "Golpear barriles y muros con grietas",
+     "donde": "src/juego/mazmorra.ts:247"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A cracked wall of old bricks and wood collapses after a blow, chunks and dust falling. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1,
+    "bucle": false
+   },
+   "coste": 30,
+   "comparte": [
+    "Esquiva perfecta (el tiempo se frena)",
+    "Usar una Astilla de cristal",
+    "Golpe crítico",
+    "Enemigo aturdido (postura rota)",
+    "Remate de arma legendaria",
+    "La costra de sal se parte",
+    "Estalla el tapón de roca"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "raices_bosque",
+   "nombre": "Raíces del Bosque Petrificado",
+   "categoria": "mundo",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_block.wav",
+    "velocidad": 0.55,
+    "prestado": true,
+    "duracion": 0.34,
+    "volumen": -16.9,
+    "pico": 1.1
+   },
+   "cuando": [
+    {
+     "cuando": "Brotan bajo los pies de Sela",
+     "donde": "src/juego/tierras.ts:45"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Thick petrified roots burst upward from the ground, cracking stone and creaking wood, sudden. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1,
+    "bucle": false
+   },
+   "coste": 30,
+   "comparte": [
+    "Levantar el escudo de cristal",
+    "Bloqueo con el escudo",
+    "Desvío perfecto de Sela",
+    "Guardián: embestida con el escudo",
+    "Guardián: su escudo para el golpe",
+    "El acero resbala en el hielo",
+    "Puerta o reja que se abre",
+    "Apagar un farol"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "sal_cruje",
+   "nombre": "La costra de sal se parte",
+   "categoria": "mundo",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_crit.wav",
+    "velocidad": 0.8,
+    "prestado": true,
+    "duracion": 0.48,
+    "volumen": -12.3,
+    "pico": 0.9
+   },
+   "cuando": [
+    {
+     "cuando": "Pisar la sal de la Marisma",
+     "donde": "src/juego/tierras.ts:89"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Thin salt crust cracks underfoot and breaks through into shallow brine, brittle snap and splash. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.9,
+    "bucle": false
+   },
+   "coste": 27,
+   "comparte": [
+    "Esquiva perfecta (el tiempo se frena)",
+    "Usar una Astilla de cristal",
+    "Golpe crítico",
+    "Enemigo aturdido (postura rota)",
+    "Remate de arma legendaria",
+    "Romper un barril o un muro agrietado",
+    "Estalla el tapón de roca"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "vagoneta",
+   "nombre": "Vagoneta que rueda",
+   "categoria": "mundo",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_dodge.wav",
+    "velocidad": 0.55,
+    "prestado": true,
+    "duracion": 0.28,
+    "volumen": -13.1,
+    "pico": 0
+   },
+   "cuando": [
+    {
+     "cuando": "Las que cruzan la vía en las Minas de Cuarzo. Hoy ruedan mudas",
+     "donde": "src/juego/biomas.ts:102"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "An old iron mine cart rushes past on rusty rails, rattling wheels, squeal and sparks. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 2,
+    "bucle": false
+   },
+   "coste": 60,
+   "comparte": [
+    "Esquiva",
+    "Racha de viento en las Cumbres"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "tapon_roca",
+   "nombre": "Estalla el tapón de roca",
+   "categoria": "mundo",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/sfx_crit.wav",
+    "velocidad": 0.7,
+    "prestado": true,
+    "duracion": 0.48,
+    "volumen": -12.3,
+    "pico": 0.9
+   },
+   "cuando": [
+    {
+     "cuando": "La vagoneta abre el paso",
+     "donde": "src/juego/biomas.ts:129"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A mine cart smashes through a rock plug: huge crash, boulders tumbling and crystals bursting. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 2,
+    "bucle": false
+   },
+   "coste": 60,
+   "comparte": [
+    "Esquiva perfecta (el tiempo se frena)",
+    "Usar una Astilla de cristal",
+    "Golpe crítico",
+    "Enemigo aturdido (postura rota)",
+    "Remate de arma legendaria",
+    "Romper un barril o un muro agrietado",
+    "La costra de sal se parte"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "farol_apaga",
+   "nombre": "Apagar un farol",
+   "categoria": "mundo",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/sfx_block.wav",
+    "velocidad": 1.5,
+    "prestado": true,
+    "duracion": 0.34,
+    "volumen": -16.9,
+    "pico": 1.1
+   },
+   "cuando": [
+    {
+     "cuando": "Los faroles de las Minas",
+     "donde": "src/juego/biomas.ts:38"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A lantern flame is snuffed out: small metal lid clink, soft puff and a wisp of smoke. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.7,
+    "bucle": false
+   },
+   "coste": 21,
+   "comparte": [
+    "Levantar el escudo de cristal",
+    "Bloqueo con el escudo",
+    "Desvío perfecto de Sela",
+    "Guardián: embestida con el escudo",
+    "Guardián: su escudo para el golpe",
+    "El acero resbala en el hielo",
+    "Puerta o reja que se abre",
+    "Raíces del Bosque Petrificado"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "viaje",
+   "nombre": "Viaje rápido",
+   "categoria": "mundo",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_ui_confirm.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.28,
+    "volumen": -19.8,
+    "pico": -4.6
+   },
+   "cuando": [
+    {
+     "cuando": "Elegir un destino en el mapa",
+     "donde": "src/main.ts:356"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Magical travel: the traveler dissolves into drifting ash and quartz dust, airy rising swirl, then a soft deep arrival thump. Dark fantasy game magic, organic and mineral, not sci-fi, not synth. No music, no voice.",
+    "segundos": 2,
+    "bucle": false
+   },
+   "coste": 60,
+   "comparte": [
+    "Aceptar",
+    "Abrir el menú o el mapa",
+    "Ficha de objeto conseguido",
+    "Comprar o vender",
+    "Equipar arma o armadura",
+    "Forjar"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "menu_mover",
+   "nombre": "Mover el cursor",
+   "categoria": "interfaz",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_ui_move.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.085,
+    "volumen": -30.3,
+    "pico": -8.9
+   },
+   "cuando": [
+    {
+     "cuando": "Moverse por los menús",
+     "donde": "src/juego/entrada.ts:57"
+    }
+   ],
+   "critica": {
+    "nota": 4,
+    "texto": "tic digital"
+   },
+   "pedido": {
+    "descripcion": "Tiny dry tick of a fingernail on polished stone. Very short, quiet, tactile game menu sound made with real materials. Not electronic, no beep, no music.",
+    "segundos": 0.5,
+    "bucle": false,
+    "tope": 0.12
+   },
+   "coste": 15,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "menu_aceptar",
+   "nombre": "Aceptar",
+   "categoria": "interfaz",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_ui_confirm.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.28,
+    "volumen": -19.8,
+    "pico": -4.6
+   },
+   "cuando": [
+    {
+     "cuando": "Elegir una opción",
+     "donde": "src/juego/entrada.ts:202"
+    },
+    {
+     "cuando": "Hablar o interactuar",
+     "donde": "src/juego/misiones.ts:96"
+    }
+   ],
+   "critica": {
+    "nota": 3,
+    "texto": "notas alegres de recreativa"
+   },
+   "pedido": {
+    "descripcion": "Small quartz stone set firmly on bronze, one short muted low clink. Very short, quiet, tactile game menu sound made with real materials. Not electronic, no beep, no music.",
+    "segundos": 0.5,
+    "bucle": false
+   },
+   "coste": 15,
+   "comparte": [
+    "Viaje rápido",
+    "Abrir el menú o el mapa",
+    "Ficha de objeto conseguido",
+    "Comprar o vender",
+    "Equipar arma o armadura",
+    "Forjar"
+   ],
+   "sucesos": 2
+  },
+  {
+   "id": "menu_cancelar",
+   "nombre": "Cancelar o volver",
+   "categoria": "interfaz",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_ui_cancel.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.2,
+    "volumen": -22.7,
+    "pico": -6.9
+   },
+   "cuando": [
+    {
+     "cuando": "Cerrar un menú o no poder hacer algo",
+     "donde": "src/juego/menus.ts:24"
+    }
+   ],
+   "critica": {
+    "nota": 4,
+    "texto": "dos pitidos de consola antigua"
+   },
+   "pedido": {
+    "descripcion": "Small bronze latch closing, soft and low, one dull click. Very short, quiet, tactile game menu sound made with real materials. Not electronic, no beep, no music.",
+    "segundos": 0.5,
+    "bucle": false,
+    "tope": 0.2
+   },
+   "coste": 15,
+   "comparte": [
+    "Puerta cerrada"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "menu_abrir",
+   "nombre": "Abrir el menú o el mapa",
+   "categoria": "interfaz",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_ui_confirm.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.28,
+    "volumen": -19.8,
+    "pico": -4.6
+   },
+   "cuando": [
+    {
+     "cuando": "Abrir el menú",
+     "donde": "src/juego/entrada.ts:208"
+    },
+    {
+     "cuando": "Abrir el mapa",
+     "donde": "src/juego/entrada.ts:202"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Opening an old leather-bound book with a bronze clasp, one page turning. Very short, quiet, tactile game menu sound made with real materials. Not electronic, no beep, no music.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [
+    "Viaje rápido",
+    "Aceptar",
+    "Ficha de objeto conseguido",
+    "Comprar o vender",
+    "Equipar arma o armadura",
+    "Forjar"
+   ],
+   "sucesos": 2
+  },
+  {
+   "id": "dialogo",
+   "nombre": "Letras de los diálogos",
+   "categoria": "interfaz",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_dialogue_tick.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.042,
+    "volumen": -26.7,
+    "pico": -3.5
+   },
+   "cuando": [
+    {
+     "cuando": "Mientras se escribe el texto de un diálogo (cientos de veces)",
+     "donde": "src/main.ts:346"
+    }
+   ],
+   "critica": {
+    "nota": 4,
+    "texto": "clic electrónico que cansa"
+   },
+   "pedido": {
+    "descripcion": "One tiny soft scratch of a quill on parchment, extremely short and quiet. Very short, quiet, tactile game menu sound made with real materials. Not electronic, no beep, no music.",
+    "segundos": 0.5,
+    "bucle": false,
+    "tope": 0.08
+   },
+   "coste": 15,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "partida_nueva",
+   "nombre": "Empezar partida",
+   "categoria": "interfaz",
+   "estado": "juego",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_new_game_start.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 2.4,
+    "volumen": -10.1,
+    "pico": -1.1
+   },
+   "cuando": [
+    {
+     "cuando": "Pulsar «Nueva partida»",
+     "donde": "src/main.ts:550"
+    }
+   ],
+   "critica": {
+    "nota": 6,
+    "texto": "solemne, pero sinte de los noventa"
+   },
+   "pedido": {
+    "descripcion": "A great old bronze bell struck once in a stone hall while a deep quartz resonance blooms underneath, solemn beginning. No melody, no voice.",
+    "segundos": 3.5,
+    "bucle": false
+   },
+   "coste": 105,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "objeto_nuevo",
+   "nombre": "Ficha de objeto conseguido",
+   "categoria": "interfaz",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": {
+    "ruta": "assets/audio/sfx_ui_confirm.wav",
+    "velocidad": 1.12,
+    "prestado": true,
+    "duracion": 0.28,
+    "volumen": -19.8,
+    "pico": -4.6
+   },
+   "cuando": [
+    {
+     "cuando": "Sale la ficha de un objeto nuevo",
+     "donde": "src/main.ts:252"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A new item card revealed: parchment unrolling and a soft low bronze chime. Very short, quiet, tactile game menu sound made with real materials. Not electronic, no beep, no music.",
+    "segundos": 1,
+    "bucle": false
+   },
+   "coste": 30,
+   "comparte": [
+    "Viaje rápido",
+    "Aceptar",
+    "Abrir el menú o el mapa",
+    "Comprar o vender",
+    "Equipar arma o armadura",
+    "Forjar"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "comprar",
+   "nombre": "Comprar o vender",
+   "categoria": "interfaz",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_ui_confirm.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.28,
+    "volumen": -19.8,
+    "pico": -4.6
+   },
+   "cuando": [
+    {
+     "cuando": "Comprar en una tienda",
+     "donde": "src/juego/menus.ts:193"
+    },
+    {
+     "cuando": "Vender",
+     "donde": "src/juego/menus.ts:217"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Merchant deal: a handful of old coins poured on a wooden counter, short. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [
+    "Viaje rápido",
+    "Aceptar",
+    "Abrir el menú o el mapa",
+    "Ficha de objeto conseguido",
+    "Equipar arma o armadura",
+    "Forjar"
+   ],
+   "sucesos": 2
+  },
+  {
+   "id": "equipar",
+   "nombre": "Equipar arma o armadura",
+   "categoria": "interfaz",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_ui_confirm.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.28,
+    "volumen": -19.8,
+    "pico": -4.6
+   },
+   "cuando": [
+    {
+     "cuando": "Ponerse un arma",
+     "donde": "src/juego/menus.ts:122"
+    },
+    {
+     "cuando": "Ponerse armadura o reliquia",
+     "donde": "src/juego/menus.ts:131"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Equipping armor: leather strap tightened, buckle click and a short plate metal settle. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [
+    "Viaje rápido",
+    "Aceptar",
+    "Abrir el menú o el mapa",
+    "Ficha de objeto conseguido",
+    "Comprar o vender",
+    "Forjar"
+   ],
+   "sucesos": 2
+  },
+  {
+   "id": "forjar",
+   "nombre": "Forjar",
+   "categoria": "interfaz",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_ui_confirm.wav",
+    "velocidad": 1,
+    "prestado": true,
+    "duracion": 0.28,
+    "volumen": -19.8,
+    "pico": -4.6
+   },
+   "cuando": [
+    {
+     "cuando": "Forjar una receta",
+     "donde": "src/juego/menus.ts:275"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Blacksmith forging: two hammer strikes on a glowing blade on an anvil and a hiss of quenching steam. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 2,
+    "bucle": false
+   },
+   "coste": 60,
+   "comparte": [
+    "Viaje rápido",
+    "Aceptar",
+    "Abrir el menú o el mapa",
+    "Ficha de objeto conseguido",
+    "Comprar o vender",
+    "Equipar arma o armadura"
+   ],
+   "sucesos": 1
+  },
+  {
+   "id": "ui_antiguo",
+   "nombre": "Pitido de menú antiguo",
+   "categoria": "interfaz",
+   "estado": "sinuso",
+   "tipo": "efecto",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/sfx_ui.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.07,
+    "volumen": -30,
+    "pico": -8.7
+   },
+   "cuando": [
+    {
+     "cuando": "Se carga, pero no suena nunca: el juego usa «Aceptar» en su lugar",
+     "donde": "src/systems/audio.ts:463"
+    }
+   ],
+   "critica": {
+    "nota": 4,
+    "texto": "pitido de 8 bits"
+   },
+   "pedido": {
+    "descripcion": "Small dry click of polished stone against stone. Very short, quiet, tactile game menu sound made with real materials. Not electronic, no beep, no music.",
+    "segundos": 0.5,
+    "bucle": false
+   },
+   "coste": 15,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "tajo_antiguo",
+   "nombre": "Tajo antiguo",
+   "categoria": "interfaz",
+   "estado": "sinuso",
+   "tipo": "efecto",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/sfx_slash.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.22,
+    "volumen": -12.3,
+    "pico": 1.8
+   },
+   "cuando": [
+    {
+     "cuando": "Se carga, pero no suena nunca: lo sustituyeron los tajos nuevos",
+     "donde": "src/systems/audio.ts:63"
+    }
+   ],
+   "critica": {
+    "nota": 5,
+    "texto": "genérico, sin filo"
+   },
+   "pedido": {
+    "descripcion": "Single sword slash, clean steel blade cutting air with a slight metallic edge. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.5,
+    "bucle": false
+   },
+   "coste": 15,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "lluvia",
+   "nombre": "Lluvia",
+   "categoria": "ambiente",
+   "estado": "sintetico",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "arte/sonido/muestras/lluvia_hoy.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 2.5,
+    "volumen": -18.4,
+    "pico": -6.2
+   },
+   "cuando": [
+    {
+     "cuando": "Cuando llueve en el exterior. Hoy es ruido fabricado por código, no una grabación",
+     "donde": "src/juego/simulacion.ts:575"
+    },
+    {
+     "cuando": "Cómo se fabrica",
+     "donde": "src/systems/audio.ts:558"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Steady rain falling on stone ground, ash and old roofs, medium intensity, distant soft drops, no thunder. Seamless ambience loop for a dark fantasy game, realistic field recording, no music, no voices, no sudden loud events.",
+    "segundos": 10,
+    "bucle": true
+   },
+   "coste": 300,
+   "comparte": [],
+   "sucesos": 2
+  },
+  {
+   "id": "tormenta",
+   "nombre": "Tormenta de cuarzo",
+   "categoria": "ambiente",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Al llegar la tormenta. Hoy se queda en silencio",
+     "donde": "src/juego/simulacion.ts:582"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A storm of quartz dust: strong howling wind carrying fine crystal grit that hisses and tinkles against stone. Seamless ambience loop for a dark fantasy game, realistic field recording, no music, no voices, no sudden loud events.",
+    "segundos": 10,
+    "bucle": true
+   },
+   "coste": 300,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "viento_racha",
+   "nombre": "Racha de viento en las Cumbres",
+   "categoria": "ambiente",
+   "estado": "prestado",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/sfx_dodge.wav",
+    "velocidad": 0.28,
+    "prestado": true,
+    "duracion": 0.28,
+    "volumen": -13.1,
+    "pico": 0
+   },
+   "cuando": [
+    {
+     "cuando": "La ráfaga que empuja a Sela",
+     "donde": "src/juego/clima.ts:29"
+    },
+    {
+     "cuando": "El aviso antes de la ráfaga",
+     "donde": "src/juego/clima.ts:27"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A single violent gust of icy mountain wind rises, howls and fades, carrying snow. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 3,
+    "bucle": false
+   },
+   "coste": 90,
+   "comparte": [
+    "Esquiva",
+    "Vagoneta que rueda"
+   ],
+   "sucesos": 2
+  },
+  {
+   "id": "amb_vado",
+   "nombre": "Ambiente: Vado Ceniza",
+   "categoria": "ambiente",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo, todo el rato, en Vado Ceniza. Hoy solo hay música",
+     "donde": "src/data/narrative.ts:15"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A poor half-abandoned village at the edge of ash fields: low wind, a creaking wooden sign, a distant hearth fire. Seamless ambience loop for a dark fantasy game, realistic field recording, no music, no voices, no sudden loud events.",
+    "segundos": 10,
+    "bucle": true
+   },
+   "coste": 300,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "amb_prados",
+   "nombre": "Ambiente: Prados de Ceniza",
+   "categoria": "ambiente",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo, todo el rato, en Prados de Ceniza. Hoy solo hay música",
+     "donde": "src/data/narrative.ts:23"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Wide ash-covered meadow: dry grass moving in a slow wind, sparse distant crows. Seamless ambience loop for a dark fantasy game, realistic field recording, no music, no voices, no sudden loud events.",
+    "segundos": 10,
+    "bucle": true
+   },
+   "coste": 300,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "amb_vega",
+   "nombre": "Ambiente: Vega de Cuarzo",
+   "categoria": "ambiente",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo, todo el rato, en Vega de Cuarzo. Hoy solo hay música",
+     "donde": "src/data/narrative.ts:31"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Ancient watchtower ruins on a plain with quartz veins: open wind and a faint glassy resonance far away. Seamless ambience loop for a dark fantasy game, realistic field recording, no music, no voices, no sudden loud events.",
+    "segundos": 10,
+    "bucle": true
+   },
+   "coste": 300,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "amb_molino",
+   "nombre": "Ambiente: Sendero del Molino",
+   "categoria": "ambiente",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 3,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo, todo el rato, en Sendero del Molino. Hoy solo hay música",
+     "donde": "src/data/narrative.ts:39"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Country path by an old windmill: slow creak of wooden sails, light breeze, distant stream. Seamless ambience loop for a dark fantasy game, realistic field recording, no music, no voices, no sudden loud events.",
+    "segundos": 10,
+    "bucle": true
+   },
+   "coste": 300,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "amb_sima",
+   "nombre": "Ambiente: La Sima de Cuarzo",
+   "categoria": "ambiente",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 2,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo, todo el rato, en La Sima de Cuarzo. Hoy solo hay música",
+     "donde": "src/data/narrative.ts:47"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Deep frozen crystal abyss: vast cave air, slow water drops with long echo, faint ice groans. Seamless ambience loop for a dark fantasy game, realistic field recording, no music, no voices, no sudden loud events.",
+    "segundos": 10,
+    "bucle": true
+   },
+   "coste": 300,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "amb_alto_sello",
+   "nombre": "Ambiente: Alto Sello",
+   "categoria": "ambiente",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 3,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo, todo el rato, en Alto Sello. Hoy solo hay música",
+     "donde": "src/data/narrative.ts:55"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Empty cathedral on a cold summit: huge stone hall air, distant hanging chains and faint wind through broken windows. Seamless ambience loop for a dark fantasy game, realistic field recording, no music, no voices, no sudden loud events.",
+    "segundos": 10,
+    "bucle": true
+   },
+   "coste": 300,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "amb_cripta",
+   "nombre": "Ambiente: Cripta de la Ceniza",
+   "categoria": "ambiente",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo, todo el rato, en Cripta de la Ceniza. Hoy solo hay música",
+     "donde": "src/data/narrative.ts:63"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Burial crypt with dying embers: heavy still air, faint crackling coals, distant stone settling, low rumble. Seamless ambience loop for a dark fantasy game, realistic field recording, no music, no voices, no sudden loud events.",
+    "segundos": 10,
+    "bucle": true
+   },
+   "coste": 300,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "amb_capilla",
+   "nombre": "Ambiente: Capilla de la Escarcha",
+   "categoria": "ambiente",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 3,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo, todo el rato, en Capilla de la Escarcha. Hoy solo hay música",
+     "donde": "src/data/narrative.ts:71"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Frozen chapel: icy air through cracks, ice creaking softly, tiny frost crystals falling. Seamless ambience loop for a dark fantasy game, realistic field recording, no music, no voices, no sudden loud events.",
+    "segundos": 10,
+    "bucle": true
+   },
+   "coste": 300,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "amb_claustro",
+   "nombre": "Ambiente: Claustro del Juicio",
+   "categoria": "ambiente",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 3,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo, todo el rato, en Claustro del Juicio. Hoy solo hay música",
+     "donde": "src/data/narrative.ts:79"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Inquisition courtyard at night: slow wind in arches, a distant iron gate creaking, a far muted bell. Seamless ambience loop for a dark fantasy game, realistic field recording, no music, no voices, no sudden loud events.",
+    "segundos": 10,
+    "bucle": true
+   },
+   "coste": 300,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "amb_bosque",
+   "nombre": "Ambiente: Bosque Petrificado",
+   "categoria": "ambiente",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo, todo el rato, en Bosque Petrificado. Hoy solo hay música",
+     "donde": "src/data/narrative.ts:87"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Dead petrified forest: slow wind through stone branches, wood creaks, falling grit, uneasy silence. Seamless ambience loop for a dark fantasy game, realistic field recording, no music, no voices, no sudden loud events.",
+    "segundos": 10,
+    "bucle": true
+   },
+   "coste": 300,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "amb_marisma",
+   "nombre": "Ambiente: Marisma de Sal",
+   "categoria": "ambiente",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo, todo el rato, en Marisma de Sal. Hoy solo hay música",
+     "donde": "src/data/narrative.ts:95"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Desolate salt marsh: shallow water lapping, wind over reeds, faint bubbling mud, a few distant wading birds. Seamless ambience loop for a dark fantasy game, realistic field recording, no music, no voices, no sudden loud events.",
+    "segundos": 10,
+    "bucle": true
+   },
+   "coste": 300,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "amb_cumbres",
+   "nombre": "Ambiente: Cumbres Heladas",
+   "categoria": "ambiente",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo, todo el rato, en Cumbres Heladas. Hoy solo hay música",
+     "donde": "src/data/narrative.ts:103"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "High frozen peaks: constant cold wind with blowing snow and low gusts between rocks. Seamless ambience loop for a dark fantasy game, realistic field recording, no music, no voices, no sudden loud events.",
+    "segundos": 10,
+    "bucle": true
+   },
+   "coste": 300,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "amb_minas",
+   "nombre": "Ambiente: Minas de Cuarzo",
+   "categoria": "ambiente",
+   "estado": "mudo",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo, todo el rato, en Minas de Cuarzo. Hoy solo hay música",
+     "donde": "src/data/narrative.ts:111"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Abandoned quartz mine tunnels: deep air rumble, water drips, timber creaks, faint humming crystals. Seamless ambience loop for a dark fantasy game, realistic field recording, no music, no voices, no sudden loud events.",
+    "segundos": 10,
+    "bucle": true
+   },
+   "coste": 300,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mus_titulo",
+   "nombre": "Música: pantalla de título",
+   "categoria": "musica",
+   "estado": "juego",
+   "tipo": "musica",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/bgm_title.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 29.16,
+    "volumen": -16.4,
+    "pico": -4.3
+   },
+   "cuando": [
+    {
+     "cuando": "Pantalla de título y finales",
+     "donde": "src/juego/entrada.ts:30"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Dark fantasy title theme, solemn solo cello and low choir pads, sparse piano, ash and quartz mood, slow, instrumental, loopable.",
+    "segundos": 20,
+    "bucle": false
+   },
+   "coste": 2250,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mus_mundo",
+   "nombre": "Música: exploración",
+   "categoria": "musica",
+   "estado": "juego",
+   "tipo": "musica",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/bgm_vado.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 30.744,
+    "volumen": -15.3,
+    "pico": -2.4
+   },
+   "cuando": [
+    {
+     "cuando": "Todas las zonas fuera de combate",
+     "donde": "src/juego/escena.ts:421"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Dark fantasy exploration theme, melancholic acoustic guitar and viola over soft low strings, orchestral HD-2D RPG, slow walking tempo, instrumental, loopable.",
+    "segundos": 20,
+    "bucle": false
+   },
+   "coste": 2250,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mus_jefe_1",
+   "nombre": "Música: custodio, primera fase",
+   "categoria": "musica",
+   "estado": "juego",
+   "tipo": "musica",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/bgm_boss.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 30.744,
+    "volumen": -12.7,
+    "pico": -0.6
+   },
+   "cuando": [
+    {
+     "cuando": "Pelea contra un custodio",
+     "donde": "src/systems/audio.ts:217"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Dark orchestral boss battle, pounding taiko drums and low brass, tense strings ostinato, instrumental, loopable.",
+    "segundos": 20,
+    "bucle": false
+   },
+   "coste": 2250,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mus_jefe_2",
+   "nombre": "Música: custodio, segunda fase",
+   "categoria": "musica",
+   "estado": "juego",
+   "tipo": "musica",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/bgm_custodian_epic.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 30.744,
+    "volumen": -12.5,
+    "pico": -0.4
+   },
+   "cuando": [
+    {
+     "cuando": "El custodio pasa a la segunda fase",
+     "donde": "src/systems/audio.ts:215"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Epic dark orchestral boss battle second phase, faster driving percussion, choir and brass, rising intensity, instrumental, loopable.",
+    "segundos": 20,
+    "bucle": false
+   },
+   "coste": 2250,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mus_jefe_3",
+   "nombre": "Música: custodio, última fase",
+   "categoria": "musica",
+   "estado": "juego",
+   "tipo": "musica",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/bgm_custodian_phase3.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 30.552,
+    "volumen": -12.2,
+    "pico": -0.6
+   },
+   "cuando": [
+    {
+     "cuando": "El custodio pasa a la última fase",
+     "donde": "src/systems/audio.ts:213"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Desperate final phase boss battle, full choir, violent strings, tolling bells and heavy drums, dark fantasy, instrumental, loopable.",
+    "segundos": 20,
+    "bucle": false
+   },
+   "coste": 2250,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "reparto_sela",
+   "nombre": "Reparto: la voz de Sela",
+   "categoria": "voces",
+   "estado": "reparto",
+   "tipo": "voz",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "cine:sharvard_roto_1.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 4.226,
+    "volumen": -14.5,
+    "pico": 0
+   },
+   "cuando": [
+    {
+     "cuando": "Prueba de voces. La de hoy es la provisional de las cinemáticas",
+     "donde": "src/data/narrative.ts:598"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "texto": "Pagué el peaje... porque toda herencia exige tinta, antes que sangre.",
+    "personaje": "sela",
+    "tono": "[low, restrained, determined young woman]"
+   },
+   "coste": 333,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "reparto_narracion",
+   "nombre": "Reparto: la narración",
+   "categoria": "voces",
+   "estado": "reparto",
+   "tipo": "voz",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/vo_ending_shatter.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 13.176,
+    "volumen": -22,
+    "pico": -6.3
+   },
+   "cuando": [
+    {
+     "cuando": "Prueba de voces. Lee el arranque del final «Romper»",
+     "donde": "src/systems/audio.ts:230"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "texto": "El altar reconoce tu nombre. Sela hunde su palma en el núcleo y quiebra el juramento.",
+    "personaje": "narracion",
+    "tono": "[solemn, slow storyteller]"
+   },
+   "coste": 336,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "reparto_centinela",
+   "nombre": "Reparto: el Centinela de Cuarzo",
+   "categoria": "voces",
+   "estado": "reparto",
+   "tipo": "voz",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/vo_centinela_awake.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 8.28,
+    "volumen": -18.8,
+    "pico": -2.4
+   },
+   "cuando": [
+    {
+     "cuando": "Prueba de voces con su frase de despertar",
+     "donde": "src/juego/misiones.ts:215"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "texto": "Nadie cruza la vigilia. La piedra cobra su deuda.",
+    "personaje": "centinela",
+    "tono": "[very deep, slow, gravelly stone voice]"
+   },
+   "coste": 267,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "reparto_maren",
+   "nombre": "Reparto: Maren, la Nodriza",
+   "categoria": "voces",
+   "estado": "reparto",
+   "tipo": "voz",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/vo_maren_awake.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 9.048,
+    "volumen": -21,
+    "pico": -1.3
+   },
+   "cuando": [
+    {
+     "cuando": "Prueba de voces con su frase de despertar",
+     "donde": "src/juego/enemigos.ts:513"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "texto": "Qué frío traes, forastera. Quédate en la Sima.",
+    "personaje": "maren",
+    "tono": "[cold, motherly, breathy half-whisper]"
+   },
+   "coste": 255,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "reparto_rey_ciego",
+   "nombre": "Reparto: el Rey Ciego",
+   "categoria": "voces",
+   "estado": "reparto",
+   "tipo": "voz",
+   "urgencia": 1,
+   "hoy": {
+    "ruta": "assets/audio/vo_rey_ciego_awake.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 8.544,
+    "volumen": -20.4,
+    "pico": -2.5
+   },
+   "cuando": [
+    {
+     "cuando": "Prueba de voces con su frase de despertar",
+     "donde": "src/juego/enemigos.ts:513"
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "texto": "Tu paso delata la astilla. Arrodíllate ante el juicio.",
+    "personaje": "rey_ciego",
+    "tono": "[old, severe judge, solemn and hoarse]"
+   },
+   "coste": 279,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "vo_centinela_2",
+   "nombre": "Centinela: segunda fase",
+   "categoria": "voces",
+   "estado": "juego",
+   "tipo": "voz",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/vo_centinela_phase2.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 6.888,
+    "volumen": -17.9,
+    "pico": -1.8
+   },
+   "cuando": [
+    {
+     "cuando": "El Centinela cambia de fase",
+     "donde": "src/juego/dano.ts:277"
+    }
+   ],
+   "critica": {
+    "nota": 5,
+    "texto": "grave artificial, entonación plana"
+   },
+   "pedido": {
+    "texto": "Arde, ceniza. Despierta el cuarzo en brasas.",
+    "personaje": "centinela",
+    "tono": "[very deep, slow, gravelly stone voice]"
+   },
+   "coste": 252,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "vo_centinela_3",
+   "nombre": "Centinela: última fase",
+   "categoria": "voces",
+   "estado": "juego",
+   "tipo": "voz",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/vo_centinela_phase3.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 7.32,
+    "volumen": -17.1,
+    "pico": -2.7
+   },
+   "cuando": [
+    {
+     "cuando": "El Centinela llega a la última fase",
+     "donde": "src/juego/enemigos.ts:360"
+    }
+   ],
+   "critica": {
+    "nota": 5,
+    "texto": "resonancia metálica"
+   },
+   "pedido": {
+    "texto": "Ruptura del sello. Te haré polvo de cristal.",
+    "personaje": "centinela",
+    "tono": "[very deep, slow, gravelly stone voice]"
+   },
+   "coste": 252,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "vo_centinela_fin",
+   "nombre": "Centinela: derrota",
+   "categoria": "voces",
+   "estado": "juego",
+   "tipo": "voz",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/vo_centinela_death.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 10.728,
+    "volumen": -19.8,
+    "pico": -2.4
+   },
+   "cuando": [
+    {
+     "cuando": "Vencer al Centinela",
+     "donde": "src/juego/dano.ts:379"
+    }
+   ],
+   "critica": {
+    "nota": 6,
+    "texto": "gemido final muy teatral"
+   },
+   "pedido": {
+    "texto": "La vigilia... se quiebra.",
+    "personaje": "centinela",
+    "tono": "[very deep, slow, gravelly stone voice]"
+   },
+   "coste": 195,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "vo_maren_2",
+   "nombre": "Maren: segunda fase",
+   "categoria": "voces",
+   "estado": "juego",
+   "tipo": "voz",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/vo_maren_phase2.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 8.496,
+    "volumen": -18.2,
+    "pico": -2.9
+   },
+   "cuando": [
+    {
+     "cuando": "Maren cambia de fase",
+     "donde": "src/juego/dano.ts:277"
+    }
+   ],
+   "critica": {
+    "nota": 5,
+    "texto": "agudos que distorsionan"
+   },
+   "pedido": {
+    "texto": "Siente el manto de escarcha. Congélate en la espera.",
+    "personaje": "maren",
+    "tono": "[cold, motherly, breathy half-whisper]"
+   },
+   "coste": 273,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "vo_maren_3",
+   "nombre": "Maren: última fase",
+   "categoria": "voces",
+   "estado": "juego",
+   "tipo": "voz",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/vo_maren_phase3.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 7.584,
+    "volumen": -18.6,
+    "pico": -2.9
+   },
+   "cuando": [
+    {
+     "cuando": "Maren llega a la última fase",
+     "donde": "src/juego/enemigos.ts:360"
+    }
+   ],
+   "critica": {
+    "nota": 6,
+    "texto": "respiraciones muy marcadas"
+   },
+   "pedido": {
+    "texto": "La espera eterna te reclama. No saldrás de aquí.",
+    "personaje": "maren",
+    "tono": "[cold, motherly, breathy half-whisper]"
+   },
+   "coste": 261,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "vo_maren_fin",
+   "nombre": "Maren: derrota",
+   "categoria": "voces",
+   "estado": "juego",
+   "tipo": "voz",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/vo_maren_death.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 6.72,
+    "volumen": -18.5,
+    "pico": -2.5
+   },
+   "cuando": [
+    {
+     "cuando": "Vencer a Maren",
+     "donde": "src/juego/dano.ts:404"
+    }
+   ],
+   "critica": {
+    "nota": 6,
+    "texto": "susurro con siseo artificial"
+   },
+   "pedido": {
+    "texto": "El hielo... por fin cede.",
+    "personaje": "maren",
+    "tono": "[cold, motherly, breathy half-whisper]"
+   },
+   "coste": 192,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "vo_rey_2",
+   "nombre": "Rey Ciego: segunda fase",
+   "categoria": "voces",
+   "estado": "juego",
+   "tipo": "voz",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/vo_rey_ciego_phase2.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 8.424,
+    "volumen": -20,
+    "pico": -2.7
+   },
+   "cuando": [
+    {
+     "cuando": "El Rey Ciego cambia de fase",
+     "donde": "src/juego/dano.ts:277"
+    }
+   ],
+   "critica": {
+    "nota": 5,
+    "texto": "demasiado lenta, emborronada"
+   },
+   "pedido": {
+    "texto": "La noche dicta su veredicto. Nadie burla el sello.",
+    "personaje": "rey_ciego",
+    "tono": "[old, severe judge, solemn and hoarse]"
+   },
+   "coste": 267,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "vo_rey_3",
+   "nombre": "Rey Ciego: última fase",
+   "categoria": "voces",
+   "estado": "juego",
+   "tipo": "voz",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/vo_rey_ciego_phase3.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 9.504,
+    "volumen": -20.2,
+    "pico": -2.3
+   },
+   "cuando": [
+    {
+     "cuando": "El Rey Ciego llega a la última fase",
+     "donde": "src/juego/enemigos.ts:360"
+    }
+   ],
+   "critica": {
+    "nota": 5,
+    "texto": "cavernosa, cuesta entenderla"
+   },
+   "pedido": {
+    "texto": "Juicio absoluto del Cristal Madre. Cae en la penumbra.",
+    "personaje": "rey_ciego",
+    "tono": "[old, severe judge, solemn and hoarse]"
+   },
+   "coste": 279,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "vo_rey_fin",
+   "nombre": "Rey Ciego: derrota",
+   "categoria": "voces",
+   "estado": "juego",
+   "tipo": "voz",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/vo_rey_ciego_death.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 9,
+    "volumen": -19.8,
+    "pico": -2.3
+   },
+   "cuando": [
+    {
+     "cuando": "Vencer al Rey Ciego",
+     "donde": "src/juego/dano.ts:428"
+    }
+   ],
+   "critica": {
+    "nota": 5,
+    "texto": "quejido sintético al principio"
+   },
+   "pedido": {
+    "texto": "La corona... cae en silencio. Cuarta...",
+    "personaje": "rey_ciego",
+    "tono": "[old, severe judge, solemn and hoarse]"
+   },
+   "coste": 234,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "vo_final_sello",
+   "nombre": "Narración: final del Sello",
+   "categoria": "voces",
+   "estado": "juego",
+   "tipo": "voz",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/vo_ending_seal.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 11.352,
+    "volumen": -22.2,
+    "pico": -6.5
+   },
+   "cuando": [
+    {
+     "cuando": "Final «Sellar». El guion aún se está revisando",
+     "donde": "src/systems/audio.ts:232"
+    }
+   ],
+   "critica": {
+    "nota": 8,
+    "texto": "clara, le falta drama al cierre"
+   },
+   "pedido": {
+    "texto": "Sin el Libro, Sela desciende a la Sima y toma el trono helado de Maren. Bajo una corona de escarcha, reina la Cuarta.",
+    "personaje": "narracion",
+    "tono": "[solemn, slow storyteller]"
+   },
+   "coste": 432,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "vo_final_ceniza",
+   "nombre": "Narración: final de la Ceniza",
+   "categoria": "voces",
+   "estado": "juego",
+   "tipo": "voz",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/vo_ending_ash.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 12.744,
+    "volumen": -22.1,
+    "pico": -6.7
+   },
+   "cuando": [
+    {
+     "cuando": "Final «Ceniza». El guion aún se está revisando",
+     "donde": "src/systems/audio.ts:233"
+    }
+   ],
+   "critica": {
+    "nota": 8,
+    "texto": "clara, algo leída al final"
+   },
+   "pedido": {
+    "texto": "Sin registro ni trono, el Cristal Madre se apaga en silencio. Al amanecer solo quedan ceniza húmeda y cristal mudo.",
+    "personaje": "narracion",
+    "tono": "[solemn, slow storyteller]"
+   },
+   "coste": 426,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "cine_roto_2",
+   "nombre": "Cinemática, Sela: grito del final Romper",
+   "categoria": "voces",
+   "estado": "cine",
+   "tipo": "voz",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "cine:sharvard_roto_2.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 0.685,
+    "volumen": -13.7,
+    "pico": 0
+   },
+   "cuando": [
+    {
+     "cuando": "En el video de los finales, que va aparte del juego. Voz provisional: el guion aún se está revisando",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "texto": "¡Rómpete!",
+    "personaje": "sela",
+    "tono": "[low, restrained, determined young woman]"
+   },
+   "otra": {
+    "ruta": "cine:daniela_roto_2.wav",
+    "nombre": "Otra voz provisional",
+    "duracion": 0.685,
+    "volumen": -14.1,
+    "pico": 0
+   },
+   "coste": 153,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "cine_sello_1",
+   "nombre": "Cinemática, Sela: final del Sello, primera frase",
+   "categoria": "voces",
+   "estado": "cine",
+   "tipo": "voz",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "cine:sharvard_sello_1.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 1.533,
+    "volumen": -12.5,
+    "pico": 0
+   },
+   "cuando": [
+    {
+     "cuando": "En el video de los finales, que va aparte del juego. Voz provisional: el guion aún se está revisando",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "texto": "No vine a liberar el pozo.",
+    "personaje": "sela",
+    "tono": "[low, restrained, determined young woman]"
+   },
+   "otra": {
+    "ruta": "cine:daniela_sello_1.wav",
+    "nombre": "Otra voz provisional",
+    "duracion": 1.672,
+    "volumen": -12.1,
+    "pico": 0.1
+   },
+   "coste": 204,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "cine_sello_2",
+   "nombre": "Cinemática, Sela: final del Sello, segunda frase",
+   "categoria": "voces",
+   "estado": "cine",
+   "tipo": "voz",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "cine:sharvard_sello_2.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 2.694,
+    "volumen": -14.2,
+    "pico": 0
+   },
+   "cuando": [
+    {
+     "cuando": "En el video de los finales, que va aparte del juego. Voz provisional: el guion aún se está revisando",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "texto": "Vine a ocupar la silla que me dejaron vacía.",
+    "personaje": "sela",
+    "tono": "[low, restrained, determined young woman]"
+   },
+   "otra": {
+    "ruta": "cine:daniela_sello_2.wav",
+    "nombre": "Otra voz provisional",
+    "duracion": 2.415,
+    "volumen": -15.9,
+    "pico": 0
+   },
+   "coste": 258,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "cine_ceniza_1",
+   "nombre": "Cinemática, Sela: final de la Ceniza",
+   "categoria": "voces",
+   "estado": "cine",
+   "tipo": "voz",
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "cine:sharvard_ceniza_1.wav",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 4.168,
+    "volumen": -13.1,
+    "pico": 0
+   },
+   "cuando": [
+    {
+     "cuando": "En el video de los finales, que va aparte del juego. Voz provisional: el guion aún se está revisando",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "texto": "Sin registro, y sin trono... la piedra solo recuerda el silencio.",
+    "personaje": "sela",
+    "tono": "[low, restrained, determined young woman]"
+   },
+   "otra": {
+    "ruta": "cine:daniela_ceniza_1.wav",
+    "nombre": "Otra voz provisional",
+    "duracion": 3.541,
+    "volumen": -15.7,
+    "pico": 0
+   },
+   "coste": 321,
+   "comparte": [],
+   "sucesos": 1
+  }
+ ]
+}
