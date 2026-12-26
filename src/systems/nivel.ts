@@ -125,13 +125,8 @@ export function nivelDeZona(zona: ZoneId): number {
 export const ATK_CUSTODIO = { centinela: 26, maren: 30, rey_ciego: 35 } as const;
 
 /**
- * Vida de la fase I (X) de cada custodio; las fases II y III valen 2X (ver empiezaRecarga).
- * - Centinela: 2200 totales = X + 2X + 2X = 5X -> X = 440.
- * - Maren (Nv. 18): getStats a Nv. 18 con Filo del Alba = 12 + 17 + 14 = 43 ATK;
- *   ATK de Sela a Nv. 11 con Filo del Alba = 12 + 10 + 14 = 36;
- *   X = round(440 * (43 / 36) * 1.15) = round(604.39) = 604.
- * - Rey Ciego (Nv. 27): getStats a Nv. 27 con Veredicto Nocturno en Alto Sello (de noche, +20 %) =
- *   round((12 + 26 + 12) * 1.2) = 60 ATK; referencia Nv. 11 con Filo del Alba = 36;
- *   X = round(440 * (60 / 36) * 1.32) = 968.
+ * Vida de la fase I (X) de cada custodio; las fases II y III valen 2X (ver empiezaRecarga), asi que el total es 5X.
+ * El usuario pidio unos 4 minutos por pelea al nivel recomendado. Se ajusta con el robot de tools/pruebas/partida.mjs, que pega
+ * sin parar: 80 s suyos se estiman en unos 4 minutos de una persona. Retocar con tiempos reales de juego.
  */
-export const VIDA_CUSTODIO = { centinela: 440, maren: 604, rey_ciego: 968 } as const;
+export const VIDA_CUSTODIO = { centinela: 1900, maren: 2900, rey_ciego: 3000 } as const;

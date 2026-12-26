@@ -34,7 +34,7 @@ try {
     b.cooldown = 999; b.specialCooldown = 999; b.parryCooldown = 999; b.parryStanceTimer = 0;
     p.ownedEquipment = p.ownedEquipment || [];
     p.equippedAccessory = 'acc.none';
-    const resetB = () => { b.nivel = 11; b.maxHp = b.phase1MaxHp = 440; b.phase = 1; b.hp = b.maxHp; b.invulnerable = false; b.phaseTransitionState = 'none'; b.phaseTransitionWaitTimer = 0; b.statuses = []; b.staggerGauge = 0; b.parryStanceTimer = 0; b.flashTimer = 0; b.temple = undefined; g.hitComboCount = 0; g.hitComboTimer = 0; };
+    const resetB = () => { b.nivel = 11; b.maxHp = b.phase1MaxHp = 1900; b.phase = 1; b.hp = b.maxHp; b.invulnerable = false; b.phaseTransitionState = 'none'; b.phaseTransitionWaitTimer = 0; b.statuses = []; b.staggerGauge = 0; b.parryStanceTimer = 0; b.flashTimer = 0; b.temple = undefined; g.hitComboCount = 0; g.hitComboTimer = 0; };
     const resetSela = () => { g.invulnTimer = 0; g.parryWindowTimer = 0; g.blockActive = false; g.playerStatuses = []; g.screen = 'playing'; };
     Math.random = () => 0.99;
 
@@ -59,7 +59,7 @@ try {
       const hp0 = p.hp;
       g.damagePlayer(b.scaledAtk, 'burn', b.x, b.z, b, false);
       const recibido = hp0 - p.hp;
-      res.filas.push({ lv, arma, atk: stats.atk, hecho, golpes: Math.ceil(2200 / hecho), recibido, aguanta: Math.ceil(p.maxHp / recibido), maxHp: p.maxHp });
+      res.filas.push({ lv, arma, atk: stats.atk, hecho, golpes: Math.ceil(9500 / hecho), recibido, aguanta: Math.ceil(p.maxHp / recibido), maxHp: p.maxHp });
     }
 
     // Castigo hecho: sin castigo con diferencia <= 2; x0.4 a nivel 1
@@ -128,11 +128,11 @@ try {
   const o = typeof r === 'string' && r.startsWith('EXC:') ? null : JSON.parse(r);
   if (!o) throw new Error(String(r));
 
-  console.log('Nv | Arma | Daño hecho | Golpes (2200) | Daño recibido | Golpes que aguanta');
+  console.log('Nv | Arma | Daño hecho | Golpes (9500) | Daño recibido | Golpes que aguanta');
   for (const f of o.filas) console.log(`${String(f.lv).padStart(2)} | ${f.arma.padEnd(20)} | ${String(f.hecho).padStart(10)} | ${String(f.golpes).padStart(13)} | ${String(f.recibido).padStart(13)} | ${String(f.aguanta).padStart(17)}`);
 
   const cb = o.checks.centinelaBase;
-  ok('Centinela Nv. 11: X=440, total 2200 y ataque 26', cb.nivel === 11 && cb.maxHp === 440 && cb.total === 2200 && cb.atk === 26, JSON.stringify(cb));
+  ok('Centinela Nv. 11: X=1900, total 9500 y ataque 26', cb.nivel === 11 && cb.maxHp === 1900 && cb.total === 9500 && cb.atk === 26, JSON.stringify(cb));
   ok('sin castigo con diferencia 2 o menos', o.checks.sinCastigo, JSON.stringify(o.checks.castigoHecho));
   ok('a nivel 1 hecho x0.4 y recibido x1.6', o.checks.nivel1Hecho && o.checks.nivel1Recibido, JSON.stringify([o.checks.castigoHecho, o.checks.castigoRecibido]));
   ok('castigo una sola vez en golpe directo, onda, proyectil y efecto sin owner; trampa sin castigo', o.checks.noDoble, JSON.stringify(o.checks.unaVez));

@@ -62,3 +62,6 @@ Patrulla activada con lo que hay. Dibujar perfil y espalda de los tres (Clérigo
 
 ### Duración de los custodios
 «Una buena batalla debería durar unos 4 minutos. Más o menos hay que tener esa medida.» → cada custodio, a su nivel recomendado, unos 4 minutos de pelea. La vida se calcula para esa duración (sustituye a los 2.200 del Centinela).
+
+### Sonidos: combinar tomas
+Casi todos los sonidos y la música, decididos en el tablero. El usuario quiere aprovechar varias tomas buenas del mismo sonido: «que el juego decidiera de manera aleatoria cuál lanzar», ambientes encadenados (la garza de la sal) y muros de sonido. En el tablero, «+ Combinar» guarda `mezcla: {v, modo}` en `arte/sonido/decisiones.json`: `azar` (sin repetir la última; en ambientes, encadenados con fundido) o `capas` (a la vez).
