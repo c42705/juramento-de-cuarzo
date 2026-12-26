@@ -102,7 +102,6 @@
           <div class="boss-hp-track">
             <div id="boss-hp-lag" class="boss-hp-lag"></div>
             <div id="boss-hp-fill" class="boss-hp-fill"></div>
-            <div id="boss-hp-text" class="boss-hp-text">720 / 720 PV</div>
           </div>
 
           <!-- Dynamic Stagger / Posture Bar Track (+ Golden Quartz Cracks PNG when staggered) -->
@@ -116,9 +115,9 @@
 
           <!-- Compact Phase / Weakness / Overload Meta Row -->
           <div class="boss-meta-subrow">
-            <span id="boss-hud-phase" class="boss-phase-pill">FASE I</span>
-            <span id="boss-hud-weak" class="boss-weak-pill">Débil: Escarcha</span>
-            <span id="boss-overload-sec" class="boss-overload-sec">Sobrecarga 55s</span>
+            <span id="boss-hud-phase" class="boss-phase-pill"></span>
+            <span id="boss-hud-weak" class="boss-weak-pill"></span>
+            <span id="boss-overload-sec" class="boss-overload-sec"></span>
           </div>
 
           <!-- Bottom-Right Tray: PNG Status Slots & Golden x1.5 DAÑO Plaque -->
@@ -181,31 +180,8 @@
         <div id="hud-statuses" class="hud-status-row" aria-label="Estados activos"></div>
       </div>
 
-      <!-- 3. COMPACT FFXIII-STYLE ATB & SKILLS HUD (Bottom-Right: 40% Smaller Gauge & Staggered Skill Cards) -->
-      <div id="atb-skills-hud" aria-label="Barra ATB y Habilidades">
-        <div class="atb-main-row">
-          <!-- Slanted (~15deg) Ornate Bronze PNG ATB Gauge with 3 Dynamic Crystalline Segments -->
-          <div class="atb-gauge-wrap" aria-label="Barra ATB">
-            <span class="atb-gauge-header">ATB</span>
-            <div id="atb-seg-0" class="atb-seg-slot seg-0">
-              <div id="atb-fill-0" class="atb-seg-fill"></div>
-              <div class="atb-seg-glint" aria-hidden="true"></div>
-            </div>
-            <div id="atb-seg-1" class="atb-seg-slot seg-1">
-              <div id="atb-fill-1" class="atb-seg-fill"></div>
-              <div class="atb-seg-glint" aria-hidden="true"></div>
-            </div>
-            <div id="atb-seg-2" class="atb-seg-slot seg-2">
-              <div id="atb-fill-2" class="atb-seg-fill"></div>
-              <div class="atb-seg-glint" aria-hidden="true"></div>
-            </div>
-            <img class="atb-gauge-frame-img" src="assets/ui/atb/atb_gauge_frame.png" alt="" aria-hidden="true">
-          </div>
-
-          <!-- Staggered Vertical Stack of 4 Ornate PNG Skill / Quick-Item Cards + Connectors -->
-          <div id="battle-spells-row" class="atb-skill-stack" aria-label="Habilidades equipadas"></div>
-        </div>
-      </div>
+      <!-- 3. Aro de combate: lo dibuja src/ui/aro.ts -->
+      <div id="aro" aria-label="Arma, carga y habilidades"></div>
     </div>
   </div>
 

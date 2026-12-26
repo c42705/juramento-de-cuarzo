@@ -231,6 +231,16 @@ Siete rivales con huesos y golpes propios, dos aspectos por bioma: el corriente 
 - [?] Menús: auditoría hecha (`tools/menus/AUDITORIA.md`, 31 hallazgos) y contrapropuesta en `prueba/menus.html` (se rehace con `node tools/menus/menus.mjs`; lámina `prueba/menus.jpg`). El usuario la revisó: opinión completa en `tools/menus/OPINION.md`. Decidido: tres equipos con arma, habilidades y barra ATB propias, desbloqueados por la historia. Maqueta jugable del combate en `prueba/combate.html` (fuente `tools/menus/combate2/combate.html`); video sobre pelea real con `node tools/pruebas/fija.mjs && node --experimental-websocket tools/menus/combate2/graba.mjs`. Falta su visto bueno.
 - [x] De la auditoría, corregidos ya por ser fallos claros: la esquiva perfecta y la parada bajaban la ATB a 3 si había más; L1 avanzaba en la tienda en vez de volver; con partida guardada el título enfocaba «Nueva Partida», que la borra.
 
+## Combate con tres equipos y aro (25-dic-2026)
+Aprobado por el usuario sobre la maqueta (`tools/menus/combate2/`, variante v6): solo iconos, sin nombres.
+- **Reglas** (`src/systems/equipos.ts`): cada equipo lleva arma, cuatro habilidades y su propia carga. Se empieza con uno; el segundo llega al vencer al Centinela y el tercero al vencer a Maren. En reserva se recarga a 0,36 cargas por segundo; la activa, a 0,24. Un arma solo va en un equipo: ponerla en otro las intercambia. Las partidas antiguas se convierten solas.
+- **Botones:** cruceta ◀ ▶ o tecla Q para cambiar (con un solo equipo la cruceta sigue moviendo a Sela). L1 + botón, habilidad; R1 + botón, objeto. En el menú, el equipo que se prepara se elige con R3, 1-2-3 o pulsándolo. En táctil, tocar el arma cambia y la bolsa alterna objetos.
+- **Aro** (`src/ui/aro.ts`): el arma en el centro, su carga alrededor y las de reserva por dentro; el color sale del arma. Los costes son ahora cargas enteras y se ven como rombos. Sin carga, el icono niega y lo que falta se pone rojo.
+- **Custodios:** debilidades en rombos a la izquierda y estados a la derecha; sin cifra de vida ni nombre de fase; la cuenta de la sobrecarga solo sale en los últimos 15 s. Con un custodio delante se esconden el reloj y los encargos.
+- **Iconos propios** para Oleada, Muro, Descarga y Eclipse, que repetían el dibujo de otra.
+- Prueba y video: `tools/pruebas/equipos.mjs` (con `REGLAS=1`, solo las comprobaciones).
+- [ ] Sonido propio del cambio de equipo (hoy, uno prestado): espera al tablero de sonidos.
+
 ## Referencias de la industria (25-dic-2026)
 Siete capturas del usuario (Final Fantasy Resonance y Octopath Traveler 0) con un documento escrito para otro proyecto (Mazmorra Infinita). Ya tenemos: pausa al golpear, acercamiento de cámara, esquirlas que rebotan, diálogo con dos retratos y texto progresivo. Nos falta, por orden de provecho:
 1. Ruptura visible: la postura (`staggerGauge`) ya existe, pero en enemigos corrientes no se ve. Escudo con número, casillas de debilidad «?» que se descubren y momento ROTURA.

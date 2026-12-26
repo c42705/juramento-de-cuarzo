@@ -113,7 +113,8 @@ export function getStatRequirement(tier: number): number {
  */
 export function getScaledAtbCost(baseCost: number, tier: number): number {
   const clamped = Math.max(1, Math.min(5, Math.round(tier)));
-  return Number((baseCost * (1 + 0.15 * (clamped - 1))).toFixed(2));
+  // siempre cargas enteras: en pantalla son rombos
+  return Math.max(1, Math.round(baseCost * (1 + 0.15 * (clamped - 1))));
 }
 
 /**

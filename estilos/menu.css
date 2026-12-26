@@ -1144,3 +1144,10 @@
   pointer-events: none !important;
   transition: opacity 0.22s ease;
 }
+
+/* Selector del equipo que se prepara, en Equipo y Habilidades */
+.sel-equipos { display: flex; align-items: center; gap: 9px; margin: 0 14px; }
+.sel-equipo { width: 38px; height: 38px; padding: 0; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--c) 45%, #3a3226); background: radial-gradient(circle at 45% 38%, color-mix(in srgb, var(--c) 30%, #1a1d26), #0b0d13 78%); display: grid; place-items: center; cursor: pointer; opacity: 0.62; transition: opacity 0.15s, transform 0.15s; }
+.sel-equipo img { width: 68%; height: 68%; object-fit: contain; }
+.sel-equipo:hover { opacity: 0.9; }
+.sel-equipo.active { opacity: 1; border-color: var(--c); box-shadow: 0 0 12px color-mix(in srgb, var(--c) 60%, transparent); transform: scale(1.12); }

@@ -13,3 +13,8 @@ __pycache__/
 *.pem
 *.key
 .claude/
+# arte sin recortar y audios generados: pesan; al repositorio va solo lo elegido
+arte/iconos/hojas/
+arte/iconos/ref/
+arte/sonido/opciones/
+arte/sonido/muestras/

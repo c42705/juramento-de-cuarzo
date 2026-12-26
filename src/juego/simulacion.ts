@@ -1,3 +1,4 @@
+import { preparaEquipos, RECARGA_ACTIVA, recargaReserva } from '../systems/equipos';
 import { agarre, lastre } from './clima';
 import * as THREE from 'three';
 import { ZONE_META } from '../data/narrative';
@@ -190,12 +191,14 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   // ATB regeneration + simultaneous audio chime & haptic pulse on full segment!
   const hasteMult = hasStatus(this.playerStatuses, 'haste') ? 1.35 : 1.0;
   const prevSeg = Math.floor(this.progress.atb);
-  this.progress.atb = Math.min(this.maxAtb, this.progress.atb + dt * 0.24 * hasteMult);
+  this.progress.atb = Math.min(this.maxAtb, this.progress.atb + dt * RECARGA_ACTIVA * hasteMult);
+  recargaReserva(this.progress, dt, hasteMult);
+  const abiertos = preparaEquipos(this.progress);
+  if (abiertos > 1) this.hud.toast(`${abiertos === 2 ? 'Segundo' : 'Tercer'} equipo: otra arma, otras habilidades y su propia carga · cruceta ◀ ▶ o tecla Q`, 6);
   const curSeg = Math.floor(this.progress.atb);
   if (curSeg > prevSeg && curSeg > this.lastAtbSegment) {
     this.audio.sfx('atb_full', { volume: 0.78, rate: 0.96 + curSeg * 0.06 });
     this.triggerHaptic(0.36, 55);
-    this.hud.pulseAtbSegment(Math.min(2, curSeg - 1));
   }
   this.lastAtbSegment = curSeg;
 
@@ -477,8 +480,6 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
       ? this.gamepadModifier
       : this.keys.has('KeyR')
       ? 'items'
-      : this.keys.has('KeyQ')
-      ? 'skills'
       : 'none';
   this.hud.updateHud(
     this.progress,

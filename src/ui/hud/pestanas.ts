@@ -1,3 +1,4 @@
+import { colorArma } from '../../systems/equipos';
 import { EQUIPMENT, getArmorSpriteSheet, ITEMS, WEAPONS } from '../../data/items';
 import { ZONE_META } from '../../data/narrative';
 import { formatRichText, getActiveMainQuest, getActiveQuests, getActiveSideQuest, getCompletedQuests } from '../../data/quests';
@@ -16,6 +17,17 @@ import type { GameHUD } from '../hud';
 
 /** Contenido de cada pestana del menu, salvo Sistema */
 
+/** Selector del equipo que se esta preparando: sale cuando ya hay mas de uno */
+function selectorEquipos(p: PersistentProgress): string {
+  if (p.equipos.length < 2) return '';
+  return `<div class="sel-equipos" role="group" aria-label="Equipo que preparas">${psGlyph('r3')}${p.equipos
+    .map((e, i) => `<button class="sel-equipo${i === p.equipoActivo ? ' active' : ''}" data-equipo="${i}" type="button" style="--c:${colorArma(e.arma)}" aria-pressed="${i === p.equipoActivo}" aria-label="Equipo ${i + 1}: ${WEAPONS[e.arma].name}"><img src="${WEAPONS[e.arma].icon}" alt=""></button>`)
+    .join('')}</div>`;
+}
+function escuchaSelector(hud: GameHUD): void {
+  hud.menuSubbar.querySelectorAll<HTMLButtonElement>('[data-equipo]').forEach((b) => b.addEventListener('click', () => hud.cb.onEligeEquipo(Number(b.dataset.equipo))));
+}
+
 export function buildEquipmentTab(this: GameHUD, p: PersistentProgress): void {
   const catLabels: Record<EquipSubCat, string> = {
     weapons: '> Filos',
@@ -24,6 +36,7 @@ export function buildEquipmentTab(this: GameHUD, p: PersistentProgress): void {
   };
   this.menuSubbar.innerHTML = `
       <div class="rpg-subbar-label">${catLabels[this.equipSubCat]}</div>
+      ${this.equipSubCat === 'weapons' ? selectorEquipos(p) : ''}
       <div class="rpg-slot-icons">
         ${psGlyph('l2')}
         <button class="rpg-slot-btn ${this.equipSubCat === 'weapons' ? 'active' : ''}" data-cat="weapons" type="button" title="Filos">${uiIcon('sword', '20px')}</button>
@@ -39,6 +52,8 @@ export function buildEquipmentTab(this: GameHUD, p: PersistentProgress): void {
       this.refreshMenuView();
     });
   });
+
+  escuchaSelector(this);
 
   const equippedSheet = getArmorSpriteSheet(p.equippedArmor);
   const entries: ListEntry[] = [];
@@ -227,7 +242,9 @@ export function buildSkillsTab(this: GameHUD, p: PersistentProgress): void {
   const stats = this.cb.getComputedStats();
   this.menuSubbar.innerHTML = `
       <div class="rpg-subbar-label">> Ranura activa: [${this.skillAssignSlot + 1}] ${psGlyph('l1')}+${psGlyph(faceGlyphs[this.skillAssignSlot])} (Usa ← / → para cambiar ranura)</div>
+      ${selectorEquipos(p)}
     `;
+  escuchaSelector(this);
 
   const entries: ListEntry[] = ALL_SPELL_IDS.map((sid) => {
     const sp = SPELLS[sid];
@@ -256,7 +273,7 @@ export function buildSkillsTab(this: GameHUD, p: PersistentProgress): void {
     return {
       id: sid,
       name: sp.name,
-      sub: `${veta} · ${sp.atbCost.toFixed(1)} ATB · ${elemName}`,
+      sub: `${veta} · ${sp.atbCost} ${sp.atbCost === 1 ? 'carga' : 'cargas'} · ${elemName}`,
       badge: eqIdx >= 0 ? `Ranura ${eqIdx + 1}` : `×${tierMult.toFixed(2)}`,
       badgeGold: eqIdx >= 0,
       icon: theme.icon,
@@ -277,7 +294,7 @@ export function buildSkillsTab(this: GameHUD, p: PersistentProgress): void {
               <div class="insp-icon-box"><img src="${theme.icon}" alt="${sp.name}"></div>
               <div class="insp-title-block">
                 <h3 class="insp-name">${sp.name}</h3>
-                <div class="insp-type">${sp.element === 'physical' ? 'Técnica' : 'Conjuro'} de ${veta} · Coste ${sp.atbCost.toFixed(1)} ATB · Potencia ×${tierMult.toFixed(2)}</div>
+                <div class="insp-type">${sp.element === 'physical' ? 'Técnica' : 'Conjuro'} de ${veta} · Coste ${sp.atbCost} ${sp.atbCost === 1 ? 'carga' : 'cargas'} · Potencia ×${tierMult.toFixed(2)}</div>
               </div>
             </div>
             <div class="insp-stats-row">

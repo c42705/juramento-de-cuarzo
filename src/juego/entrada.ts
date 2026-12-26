@@ -121,6 +121,8 @@ export function bindInputs(this: JuramentoGame): void {
       } else if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat) {
         e.preventDefault();
         this.hud.confirmMenuPrimary();
+      } else if (/^Digit[123]$/.test(e.code) && !e.repeat) {
+        this.eligeEquipo(Number(e.code[5]) - 1);
       } else if (e.code === 'KeyR' && !e.repeat) {
         this.hud.triggerMenuSort();
       } else if (e.code === 'KeyF' && !e.repeat) {
@@ -225,6 +227,8 @@ export function bindInputs(this: JuramentoGame): void {
       this.triggerBlockParry();
     } else if (e.code === 'KeyE' && !e.repeat) {
       this.triggerInteract();
+    } else if (e.code === 'KeyQ' && !e.repeat) {
+      this.cambiaDeEquipo(1);
     } else if (e.code === 'Digit1') this.castSpellSlot(0);
     else if (e.code === 'Digit2') this.castSpellSlot(1);
     else if (e.code === 'Digit3') this.castSpellSlot(2);
@@ -378,6 +382,7 @@ export function pollGamepad(this: JuramentoGame, dt: number): { gx: number; gz: 
 
     if (justPressed(4)) { this.audio.uiSfx('move'); this.hud.cycleMenuTab(-1); } // L1
     if (justPressed(5)) { this.audio.uiSfx('move'); this.hud.cycleMenuTab(1); } // R1
+    if (justPressed(11)) this.eligeEquipo((this.progress.equipoActivo + 1) % Math.max(1, this.progress.equipos.length)); // R3
     if (justPressed(6)) this.hud.cycleMenuSubCat(-1); // L2
     if (justPressed(7)) this.hud.cycleMenuSubCat(1); // R2
     if (justPressed(0)) this.hud.confirmMenuPrimary(); // Locked Cross
@@ -424,8 +429,11 @@ export function pollGamepad(this: JuramentoGame, dt: number): { gx: number; gz: 
   } else if (this.screen === 'ending' || this.screen === 'gameover') {
     if (justPressed(0)) this.hud.confirmEndingAction(); // Locked Cross
   } else if (this.screen === 'playing') {
-    // D-pad movement fallback if left stick idle
-    if (gx === 0 && gz === 0) {
+    // con mas de un equipo la cruceta cambia de equipo; con uno solo, sigue moviendo a Sela
+    if (this.progress.equipos.length > 1) {
+      if (justPressed(14)) this.cambiaDeEquipo(-1);
+      if (justPressed(15)) this.cambiaDeEquipo(1);
+    } else if (gx === 0 && gz === 0) {
       if (pressed(12)) gz = -1;
       if (pressed(13)) gz = 1;
       if (pressed(14)) gx = -1;

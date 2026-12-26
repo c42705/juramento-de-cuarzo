@@ -38,6 +38,8 @@ export interface HudCallbacks {
   onBlock: () => void;
   onCastSpell: (slotIndex: number) => void;
   onUseQuickItem: (slotIndex: number) => void;
+  onCambiaEquipo: () => void;
+  onEligeEquipo: (i: number) => void;
   onInteractClick: () => void;
   onOpenMenu: (tab?: MenuTabId) => void;
   onCloseMenu: () => void;

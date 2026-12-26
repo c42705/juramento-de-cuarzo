@@ -1,3 +1,5 @@
+import { playerEconomy } from '../systems/economy';
+import { cambiaEquipo, colorArma } from '../systems/equipos';
 import * as THREE from 'three';
 import { EQUIPMENT, WEAPONS } from '../data/items';
 import { ZONE_META } from '../data/narrative';
@@ -517,6 +519,19 @@ export function performDodge(this: JuramentoGame): void {
   }
 }
 
+/** Cambia de equipo sin parar la pelea: arma, habilidades y carga */
+export function cambiaDeEquipo(this: JuramentoGame, paso: number): void {
+  if (this.screen !== 'playing' || !cambiaEquipo(this.progress, this.progress.equipoActivo + paso)) return;
+  this.lastAtbSegment = Math.floor(this.progress.atb);
+  this.applyEquippedArmorSprite();
+  playerEconomy.notifyEquipmentChanged('weapon', this.progress.equippedWeapon);
+  const p = this.playerGroup.position, c = parseInt(colorArma(this.progress.equippedWeapon).slice(1), 16);
+  this.vfxParticles.ringBurst(p.x, 0.6, p.z, 1.8, c, 22);
+  this.vfxParticles.flash(p.x, 1.3, p.z, c, 26, 0.28);
+  this.audio.uiSfx('confirm');
+  this.triggerHaptic(0.3, 45);
+}
+
 export function castSpellSlot(this: JuramentoGame, slotIndex: number): void {
   if (this.screen !== 'playing') return;
   const spellId = this.progress.equippedSpells[slotIndex];
@@ -527,7 +542,8 @@ export function castSpellSlot(this: JuramentoGame, slotIndex: number): void {
   const effCost = Math.max(0.5, sp.atbCost - discount);
 
   if (this.progress.atb < effCost) {
-    this.hud.toast(`ATB insuficiente (${effCost.toFixed(1)} requerido)`, 1.2);
+    this.hud.aro.falta(slotIndex, effCost, this.progress.atb);
+    this.audio.uiSfx('cancel');
     return;
   }
 

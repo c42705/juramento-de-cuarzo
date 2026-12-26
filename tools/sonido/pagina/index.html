@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonidos de Juramento de Cuarzo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1l5 5-5 9-5-9z' fill='%23b59353'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="tablero.css">
+</head>
+<body>
+<header>
+  <h1>Sonidos de Juramento de Cuarzo</h1>
+  <div class="avance"><div class="riel"><i id="barra"></i></div><span id="cuenta"></span></div>
+  <div class="saldos" id="saldos"></div>
+  <label class="volumen">Volumen <input id="volumen" type="range" min="0" max="100" value="80"></label>
+</header>
+<main>
+  <nav aria-label="Lista de sonidos">
+    <div class="filtros">
+      <label>Tipo <select id="categoria"></select></label>
+      <label>Ver <select id="ver"></select></label>
+    </div>
+    <div id="lista" tabindex="-1"></div>
+  </nav>
+  <section id="ficha" aria-live="off"></section>
+</main>
+<footer>
+  <span><kbd>Espacio</kbd> oír</span><span><kbd>↑</kbd><kbd>↓</kbd> otro sonido</span><span><kbd>←</kbd><kbd>→</kbd> otra versión</span><span><kbd>Intro</kbd> usar esta</span><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> decidir</span><span><kbd>C</kbd> comparar</span><span><kbd>N</kbd> nota</span><span><kbd>Z</kbd> deshacer</span>
+  <label><input type="checkbox" id="sonar" checked> Sonar al elegir</label>
+  <label><input type="checkbox" id="pasar" checked> Pasar al siguiente al decidir</label>
+</footer>
+<div id="aviso" role="status"></div>
+<script src="tablero.js"></script>
+</body>
+</html>

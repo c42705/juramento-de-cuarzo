@@ -3,7 +3,8 @@ import { getTrackedQuests } from '../../data/quests';
 import { SPELLS } from '../../data/spells';
 import { statusDisplayName } from '../../systems/combat';
 import type { PersistentProgress, SpellId, StatusInstance, StatusType } from '../../types';
-import { envPhaseIcon, envWeatherIcon, psGlyph, statusIcon, type StatusIconType } from '../glyphs';
+import type { Cara } from '../aro';
+import { romboElemento, envPhaseIcon, envWeatherIcon, psGlyph, statusIcon, type StatusIconType } from '../glyphs';
 import { colorRareza, rotuloRecoger } from '../objetos';
 import { inputProfile } from '../../systems/inputProfile';
 import type { EnvHudInfo, BossHudInfo } from './comun';
@@ -27,14 +28,6 @@ export function pulseBossStatus(this: GameHUD, type: StatusType): void {
   el.classList.add('tick-pulse');
 }
 
-export function pulseAtbSegment(this: GameHUD, segIdx: number): void {
-  const el = this.atbSegs[segIdx];
-  if (!el) return;
-  el.classList.remove('pulse');
-  void el.offsetWidth;
-  el.classList.add('pulse');
-}
-
 export function flashBattleCommand(this: GameHUD,
   cmd:
     | 'attack'
@@ -50,10 +43,7 @@ export function flashBattleCommand(this: GameHUD,
     | 'item2'
     | 'item3'
 ): void {
-  const el = this.atbSkillsHudEl.querySelector<HTMLElement>(`[data-bcmd="${cmd}"]`);
-  if (!el) return;
-  el.classList.add('active-flash');
-  window.setTimeout(() => el.classList.remove('active-flash'), 180);
+  if (cmd.startsWith('spell') || cmd.startsWith('item')) this.aro.usa(Number(cmd.slice(-1)));
 }
 
 export function getSpellCardTheme(this: GameHUD, sid: SpellId): {
@@ -63,13 +53,7 @@ export function getSpellCardTheme(this: GameHUD, sid: SpellId): {
   costCol: string;
   icon: string;
 } {
-  const iconFileMap: Partial<Record<SpellId, string>> = {
-    inferno_wave: 'ember',
-    ice_wall: 'frost_ring',
-    shock_burst: 'storm_lash',
-    abyssal_eclipse: 'night_veil',
-  };
-  const icon = `assets/ui/atb/icon_${iconFileMap[sid] ?? sid}.png`;
+  const icon = `assets/ui/atb/icon_${sid}.png`;
   switch (sid) {
     case 'frost_ring':
     case 'ice_wall':
@@ -223,14 +207,6 @@ export function updateHud(this: GameHUD,
     this.envPillEl.classList.toggle('rain', envInfo.weather === 'lluvia');
   }
 
-  // 3-Segment Slanted Vertical Crystalline ATB Bar (#D0E8F5)
-  for (let i = 0; i < 3; i++) {
-    const segVal = Math.max(0, Math.min(1, p.atb - i));
-    this.atbFills[i].style.height = `${segVal * 100}%`;
-    this.atbSegs[i].classList.toggle('full', segVal >= 0.999);
-    this.atbSegs[i].classList.toggle('charging', segVal > 0.005 && segVal < 0.999);
-  }
-
   // Active Quest Tracker (max 1 Main in Yellow + 1 Side in Blue, action-only without titles)
   const tracked = getTrackedQuests(p);
   const qKey = tracked.map((q) => `${q.id}:${q.nextStep(p)}`).join('|') || 'none';
@@ -257,17 +233,22 @@ export function updateHud(this: GameHUD,
     this.bossHudEl.classList.toggle('recargando', activeBoss.recarga !== undefined);
     if (activeBoss.recarga !== undefined) this.bossHudEl.style.setProperty('--recarga', `#${activeBoss.recarga.toString(16).padStart(6, '0')}`);
     this.bossNameEl.textContent = activeBoss.name;
-    this.bossPhaseEl.textContent = activeBoss.phaseName;
-    this.bossWeakEl.textContent = `Débil: ${activeBoss.weaknessLabel}`;
+    this.bossPhaseEl.textContent = activeBoss.recarga !== undefined ? activeBoss.phaseName : '';
+    if (this.bossWeakEl.title !== `Débil: ${activeBoss.weaknessLabel}`) {
+      this.bossWeakEl.title = `Débil: ${activeBoss.weaknessLabel}`;
+      this.bossWeakEl.setAttribute('aria-label', this.bossWeakEl.title);
+      this.bossWeakEl.innerHTML = activeBoss.weaknessLabel.split(' / ').map(romboElemento).join('');
+    }
     const bhpPct = Math.max(0, Math.min(100, (activeBoss.hp / Math.max(1, activeBoss.maxHp)) * 100));
     this.bossHpFillEl.style.width = `${bhpPct}%`;
     this.bossHpLagEl.style.width = `${bhpPct}%`;
-    this.bossHpTextEl.textContent = `${Math.ceil(activeBoss.hp)} / ${activeBoss.maxHp} PV`;
     this.bossStaggerFillEl.style.width = `${Math.max(0, Math.min(100, activeBoss.staggerPct))}%`;
     this.bossTitleEl.textContent = activeBoss.custodianTitle;
     const ovPct = Math.max(0, Math.min(100, (activeBoss.overloadTimer / Math.max(1, activeBoss.maxOverloadTime)) * 100));
     this.bossOverloadFillEl.style.width = `${ovPct}%`;
-    this.bossOverloadSecEl.textContent = `Sobrecarga ${Math.ceil(activeBoss.overloadTimer)}s`;
+    const apura = activeBoss.overloadTimer <= 15 && activeBoss.recarga === undefined;
+    this.bossHudEl.classList.toggle('apura', apura);
+    this.bossOverloadSecEl.textContent = apura ? String(Math.ceil(activeBoss.overloadTimer)) : '';
 
     const bossStatusKey = activeBoss.statuses
       .filter((s) => s.remaining > 0)
@@ -295,7 +276,7 @@ export function updateHud(this: GameHUD,
             `<div class="boss-status-slot status-${s.type}" data-status-type="${s.type}" title="${label}" aria-label="${label}">` +
             iconMarkup +
             `<img class="boss-status-frame-img" src="assets/ui/boss/status_slot.png" alt="" aria-hidden="true">` +
-            `<span class="boss-status-timer">${secs}s</span>` +
+            `<span class="boss-status-timer">${secs}</span>` +
             `</div>`
           );
         })
@@ -306,135 +287,17 @@ export function updateHud(this: GameHUD,
     this.bossHudEl.classList.remove('staggered');
   }
 
-  // 3. FFXIII-Style Ornate PNG Skill / Quick-Item Stack (Visible ONLY during battle)
-  const paletteOpen = inBattle;
-  this.atbSkillsHudEl.classList.toggle('in-battle', inBattle);
-  this.atbSkillsHudEl.classList.toggle('palette-open', paletteOpen);
-  if (paletteOpen) {
-    const faceGlyphs: Array<'circle' | 'triangle' | 'square' | 'cross'> = ['circle', 'triangle', 'square', 'cross'];
-    const mode: 'skills' | 'items' =
-      activeModifier === 'items'
-        ? 'items'
-        : activeModifier === 'skills'
-        ? 'skills'
-        : this.manualPaletteMode;
-    const discount = frostDiscountRemaining > 0 ? 1.0 : 0;
-    const quickIds = p.quickItems && p.quickItems.length === 4
-      ? p.quickItems
-      : ['potion_minor', 'antidote', 'crystal_splinter', 'resurrection_ember'];
-    const paletteKey =
-      mode === 'skills'
-        ? `S|${activeModifier}|` +
-          p.equippedSpells
-            .map((sid) => {
-              const sp = SPELLS[sid];
-              const cost = Math.max(0.5, sp.atbCost - discount);
-              return `${sid}:${p.atb >= cost ? 1 : 0}:${cost.toFixed(1)}`;
-            })
-            .join('|')
-        : `I|${activeModifier}|` +
-          quickIds.map((id) => `${id}:${p.inventory[id] ?? 0}`).join('|');
-
-    if (paletteKey !== this.lastBattleSpellsKey) {
-      this.lastBattleSpellsKey = paletteKey;
-      const tabsHtml = `
-          <div class="atb-palette-tabs" role="tablist" aria-label="Paleta de combate">
-            <button class="atb-palette-tab skills-tab ${mode === 'skills' ? 'active' : ''}" data-palette-mode="skills" type="button">
-              ${inputProfile.get_glyph_for_action('skills_modifier')} Habilidades
-            </button>
-            <button class="atb-palette-tab items-tab ${mode === 'items' ? 'active' : ''}" data-palette-mode="items" type="button">
-              ${inputProfile.get_glyph_for_action('items_modifier')} Objetos
-            </button>
-          </div>
-        `;
-      const cardsHtml =
-        mode === 'skills'
-          ? p.equippedSpells
-              .map((sid, idx) => {
-                const sp = SPELLS[sid];
-                const cost = Math.max(0.5, sp.atbCost - discount);
-                const ready = p.atb >= cost;
-                const costLabel = Number.isInteger(cost) ? `${cost} ATB` : `${cost.toFixed(1)} ATB`;
-                const theme = this.getSpellCardTheme(sid);
-                const frameSrc = ready ? theme.frame : 'assets/ui/atb/card_frame_locked.png';
-                const lockHtml = ready
-                  ? ''
-                  : `<img class="atb-card-lock-img" src="assets/ui/atb/lock_badge.png" alt="Bloqueado" aria-hidden="true">`;
-                return (
-                  `<div class="atb-card-row slot-${idx} ${ready ? 'is-ready' : 'is-locked'}" style="--card-accent:${theme.accent};--card-glow:${theme.glow};--card-cost-col:${theme.costCol};">` +
-                    `<span class="atb-connector" aria-hidden="true"></span>` +
-                    `<button class="atb-skill-card ${ready ? 'spell-ready' : 'spell-locked'}" data-bcmd="spell${idx}" data-spell-slot="${idx}" type="button" title="${sp.name} (${costLabel})" aria-label="${sp.name} (${costLabel})">` +
-                      `<img class="atb-card-frame-img" src="${frameSrc}" alt="" aria-hidden="true">` +
-                      `<span class="atb-card-icon-wrap">` +
-                        `<img class="atb-card-icon-img" src="${theme.icon}" alt="">` +
-                        lockHtml +
-                      `</span>` +
-                      `<span class="atb-card-body">` +
-                        `<span class="atb-skill-name">${sp.name}</span>` +
-                        `<span class="atb-card-glyph-badge">${psGlyph(faceGlyphs[idx])}<span class="battle-key">${idx + 1}</span></span>` +
-                      `</span>` +
-                    `</button>` +
-                  `</div>`
-                );
-              })
-              .join('')
-          : quickIds
-              .map((itemId, idx) => {
-                const def = ITEMS[itemId];
-                const qty = p.inventory[itemId] ?? 0;
-                const ready = Boolean(def) && qty > 0;
-                const name = def ? def.name : 'Ranura vacía';
-                const iconSrc = def?.icon || 'assets/icons/item_potion_minor.png';
-                const frameSrc = ready
-                  ? 'assets/ui/atb/card_frame_amber.png'
-                  : 'assets/ui/atb/card_frame_locked.png';
-                const lockHtml = ready
-                  ? ''
-                  : `<img class="atb-card-lock-img" src="assets/ui/atb/lock_badge.png" alt="Agotado" aria-hidden="true">`;
-                return (
-                  `<div class="atb-card-row slot-${idx} ${ready ? 'is-ready' : 'is-locked'}" style="--card-accent:#e6b85c;--card-glow:rgba(230,184,92,0.45);--card-cost-col:#ffe2ad;">` +
-                    `<span class="atb-connector" aria-hidden="true"></span>` +
-                    `<button class="atb-skill-card ${ready ? 'spell-ready' : 'spell-locked'}" data-bcmd="item${idx}" data-item-slot="${idx}" type="button" aria-label="${name} (×${qty})">` +
-                      `<img class="atb-card-frame-img" src="${frameSrc}" alt="" aria-hidden="true">` +
-                      `<span class="atb-card-icon-wrap">` +
-                        `<img class="atb-card-icon-img" src="${iconSrc}" alt="">` +
-                        lockHtml +
-                      `</span>` +
-                      `<span class="atb-card-body">` +
-                        `<span class="atb-skill-name"${ready ? ` style="${colorRareza(def.rarity)};color:var(--rareza)"` : ''}>${name}</span>` +
-                        `<span class="atb-card-glyph-badge">${psGlyph(faceGlyphs[idx])}<span class="battle-key">${idx + 5}</span><span class="atb-skill-cost">×${qty}</span></span>` +
-                      `</span>` +
-                    `</button>` +
-                  `</div>`
-                );
-              })
-              .join('');
-
-      this.battleSpellsRow.innerHTML = tabsHtml + cardsHtml;
-      this.battleSpellsRow.querySelectorAll<HTMLButtonElement>('[data-palette-mode]').forEach((b) => {
-        b.addEventListener('click', () => {
-          const nextMode = b.dataset.paletteMode as 'skills' | 'items';
-          if (nextMode === 'skills' || nextMode === 'items') {
-            this.manualPaletteMode = nextMode;
-            this.lastBattleSpellsKey = '';
-            this.cb.onUiSfx('move');
-          }
-        });
-      });
-      this.battleSpellsRow.querySelectorAll<HTMLButtonElement>('[data-spell-slot]').forEach((b) => {
-        b.addEventListener('click', () => {
-          const s = Number(b.dataset.spellSlot);
-          if (Number.isFinite(s)) this.cb.onCastSpell(s);
-        });
-      });
-      this.battleSpellsRow.querySelectorAll<HTMLButtonElement>('[data-item-slot]').forEach((b) => {
-        b.addEventListener('click', () => {
-          const s = Number(b.dataset.itemSlot);
-          if (Number.isFinite(s)) this.cb.onUseQuickItem(s);
-        });
-      });
-    }
+  // 3. Aro de combate: arma, cargas y los cuatro iconos de habilidades u objetos
+  if (--this.esperaMando < 0) {
+    this.esperaMando = 40;
+    this.conMando = [...(navigator.getGamepads?.() ?? [])].some(Boolean);
   }
+  const objetos = activeModifier === 'items' || (activeModifier === 'none' && this.aro.bolsa);
+  const rebaja = frostDiscountRemaining > 0 ? 1 : 0;
+  const caras: Cara[] = objetos
+    ? p.quickItems.map((id) => ({ icono: ITEMS[id]?.icon || 'assets/icons/item_potion_minor.png', nombre: ITEMS[id]?.name ?? 'Ranura vacía', quedan: p.inventory[id] ?? 0, borde: ITEMS[id] ? colorRareza(ITEMS[id].rarity) : '' }))
+    : p.equippedSpells.map((sid) => ({ icono: this.getSpellCardTheme(sid).icon, nombre: SPELLS[sid].name, coste: Math.max(0.5, SPELLS[sid].atbCost - rebaja) }));
+  this.aro.pinta(p, caras, inBattle, activeBoss?.staggered ?? false, this.conMando);
 
   // Build PlayerHUD PNG Status Icon Slots (Crystal Mark, Shield, Timed Buffs & Debuffs / Critical Alert)
   const slots: Array<{

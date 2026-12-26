@@ -1,3 +1,4 @@
+import { Aro } from './aro';
 import { ESTILO_INICIAL, type EstiloMundo } from '../data/estilos';
 import { CoinDisplay } from './coinDisplay';
 import { rotuloRecoger } from './objetos';
@@ -40,17 +41,6 @@ export class GameHUD {
   hpLagEl = document.getElementById('hud-hp-lag')!;
   hpFillEl = document.getElementById('hud-hp-fill')!;
   hpNumEl = document.getElementById('hud-hp-num')!;
-  atbSkillsHudEl = document.getElementById('atb-skills-hud')!;
-  atbSegs = [
-    document.getElementById('atb-seg-0')!,
-    document.getElementById('atb-seg-1')!,
-    document.getElementById('atb-seg-2')!,
-  ];
-  atbFills = [
-    document.getElementById('atb-fill-0')!,
-    document.getElementById('atb-fill-1')!,
-    document.getElementById('atb-fill-2')!,
-  ];
   statusesEl = document.getElementById('hud-statuses')!;
   envPillEl = document.getElementById('hud-env-pill')!;
   lastStatusKey = '';
@@ -69,7 +59,6 @@ export class GameHUD {
   bossWeakEl = document.getElementById('boss-hud-weak')!;
   bossHpLagEl = document.getElementById('boss-hp-lag')!;
   bossHpFillEl = document.getElementById('boss-hp-fill')!;
-  bossHpTextEl = document.getElementById('boss-hp-text')!;
   bossStaggerFillEl = document.getElementById('boss-stagger-fill')!;
   bossStatusesEl = document.getElementById('boss-hud-statuses')!;
   bossTitleEl = document.getElementById('boss-hud-title')!;
@@ -77,8 +66,10 @@ export class GameHUD {
   bossOverloadSecEl = document.getElementById('boss-overload-sec')!;
 
   // Dynamic Battle Skill Stack
-  battleSpellsRow = document.getElementById('battle-spells-row')!;
-  lastBattleSpellsKey = '';
+  aro = new Aro({ habilidad: (i) => this.cb.onCastSpell(i), objeto: (i) => this.cb.onUseQuickItem(i), cambia: () => this.cb.onCambiaEquipo() });
+  /** hay un mando enchufado: los iconos llevan sus botones y no las teclas */
+  conMando = false;
+  esperaMando = 0;
 
   interactBtn = document.getElementById('interact-prompt') as HTMLButtonElement;
   toastEl = document.getElementById('toast-banner')!;
@@ -305,7 +296,7 @@ export class GameHUD {
 
     // Live UI glyph refresh whenever PlayStation bindings change!
     inputProfile.on('bindings_changed', () => {
-      this.lastBattleSpellsKey = '';
+      this.aro.refresca();
       if (this.lastInteractLabel) {
         this.interactBtn.innerHTML = `${inputProfile.get_glyph_for_action('interact')} <span class="battle-key">E</span> <span>${rotuloRecoger(this.lastInteractLabel)}</span>`;
       }
@@ -342,8 +333,6 @@ export class GameHUD {
   }
 
   estilo: EstiloMundo = ESTILO_INICIAL;
-
-  manualPaletteMode: 'skills' | 'items' = 'skills';
 
   floatingLayerEl = document.getElementById('floating-damage-layer');
   comboHudEl = document.getElementById('combo-hud');

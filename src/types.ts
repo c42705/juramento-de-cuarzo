@@ -266,6 +266,9 @@ export interface PersistentProgress {
   equippedAccessory: AccessoryId;
   ownedEquipment: Array<ArmorId | AccessoryId>;
   equippedSpells: SpellId[];
+  /** cada equipo con su arma, sus habilidades y su carga; los campos sueltos de arriba son los del activo */
+  equipos: Array<{ arma: WeaponId; habilidades: SpellId[]; atb: number }>;
+  equipoActivo: number;
   quickItems: string[];
   inventory: Record<string, number>;
   wellOpened: boolean;

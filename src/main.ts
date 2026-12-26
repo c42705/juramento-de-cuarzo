@@ -240,6 +240,8 @@ export class JuramentoGame {
       onBlock: () => this.triggerBlockParry(),
       onCastSpell: (slot) => this.castSpellSlot(slot),
       onUseQuickItem: (slot) => this.useQuickItemSlot(slot),
+      onCambiaEquipo: () => this.cambiaDeEquipo(1),
+      onEligeEquipo: (i) => this.eligeEquipo(i),
       onInteractClick: () => this.triggerInteract(),
       onOpenMenu: (tab) => {
         this.audio.uiSfx('confirm');

@@ -135,6 +135,7 @@ html,body{height:100%;background:#07080c;overflow:hidden;font-family:Spectral,Ge
 </style></head><body>
 <div id="tira"></div>
 <div id="marco"><div id="esc"></div></div>
+<script src="combate2/aros.js"></script>
 <script>
 const SOBRE=location.search.includes('sobre'),FOTO=new URLSearchParams(location.search).get('foto');if(FOTO)document.documentElement.classList.add('foto');if(SOBRE)document.documentElement.classList.add('sobre-juego');
 const A='../assets/',$=(s,r=document)=>r.querySelector(s);
@@ -207,5 +208,5 @@ function pasa(d){const r=relojes;relojes=[];for(const q of r){q[0]-=d;q[0]<=0?q[
 // grabacion: avanza simulacion y animaciones el mismo tiempo
 function paso(d){pasa(d);void esc.offsetWidth;for(const a of document.getAnimations()){a.pause();const f=a.effect.getComputedTiming().endTime,t=(a.currentTime??0)+d*1000;if(t>=f)a.finish();else a.currentTime=t}}
 let t0=performance.now();if(!SOBRE)(function f(t){const d=Math.min(.1,(t-t0)/1000);t0=t;if(!FOTO){mando();pasa(d)}requestAnimationFrame(f)})(t0);
-const talla=()=>{const m=$('#marco');esc.style.setProperty('--k',Math.max(.8,Math.min(1.5,Math.min(m.clientWidth/1920,m.clientHeight/1080))).toFixed(3))};onresize=talla;talla();if(FOTO){Object.assign(E,{forma:FOTO,eq:1,atb:[4,2.55,1.7],rot:.55});relojes=[]}arma();
+const talla=()=>{const m=$('#marco');esc.style.setProperty('--k',Math.max(.8,Math.min(1.5,Math.min(m.clientWidth/1920,m.clientHeight/1080))).toFixed(3))};onresize=talla;talla();const VAR=/^v\d$/.test(FOTO??'');if(FOTO){Object.assign(E,{forma:VAR?'anillo':FOTO,eq:1,atb:[4,2.55,1.7],rot:.55});relojes=[]}arma();if(VAR)varia(FOTO,new URLSearchParams(location.search).get('arma')??'escarcha');
 </script></body></html>

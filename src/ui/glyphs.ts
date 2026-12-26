@@ -149,4 +149,16 @@ export function envWeatherIcon(weather: 'despejado' | 'ceniza' | 'lluvia' | 'tor
   }
 }
 
-
+/** Rombo con el dibujo de un elemento, para las debilidades: se reconoce sin leer */
+const ELEMENTO: Record<string, [string, string, boolean]> = {
+  Fuego: ['#ff8a3c', 'M18 4c2 6 9 9 9 17a9 9 0 0 1-18 0c0-4 2-6 4-8 0 3 1 4 3 5 1-5-1-9 2-14Z', true],
+  Escarcha: ['#66d4ff', 'M18 5v26M6.7 11.500l22.6 13M29.3 11.500l-22.6 13M14 7l4 4 4-4M14 29l4-4 4 4', false],
+  Tormenta: ['#8fb4ff', 'M20.5 5 10 20h6.400L13 31 26 15.600h-6.800L23 5Z', true],
+  Sombra: ['#b07cff', 'M23 6a13 13 0 1 0 7 19A11 11 0 0 1 23 6Z', true],
+  Cuarzo: ['#4fe0c0', 'M18 4l8 10-8 18-8-18ZM10 14h16M18 4v28', false],
+  Alba: ['#ffd873', 'M18 12a6 6 0 1 0 .01 0ZM18 3v4M18 29v4M3 18h4M29 18h4M7.5 7.500l3 3M25.5 25.500l3 3M28.5 7.500l-3 3M10.5 25.500l-3 3', false],
+};
+export function romboElemento(nombre: string): string {
+  const [c, d, macizo] = ELEMENTO[nombre] ?? ELEMENTO.Cuarzo;
+  return `<svg class="rombo-elemento" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 .8 35.2 18 18 35.2 .8 18Z" fill="color-mix(in srgb,${c} 32%,#0b0f18)" stroke="#d3a565" stroke-width="1.5"/><path transform="translate(18 18) scale(.58) translate(-18 -18)" d="${d}" ${macizo ? 'fill="#fbf7ee"' : 'fill="none" stroke="#fbf7ee" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"'}/></svg>`;
+}

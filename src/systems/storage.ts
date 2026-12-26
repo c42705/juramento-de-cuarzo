@@ -1,6 +1,7 @@
 import { ESTILO_INICIAL, estiloValido, type EstiloMundo } from '../data/estilos';
 import { deleteState, loadState, registerAutoSave, saveState } from '@pillowfort/web-kit/platform';
 import type { AccessoryId, ArmorId, PersistentProgress, UserSettings, ZoneId } from '../types';
+import { leeEquipos } from './equipos';
 
 const SAVE_KEY = 'juramento_cuarzo_save_v1';
 const SETTINGS_KEY = 'juramento_cuarzo_settings_v1';
@@ -38,6 +39,8 @@ export function createDefaultProgress(): PersistentProgress {
     equippedAccessory: 'acc.none',
     ownedEquipment: ['armor.marked_rags', 'acc.none'],
     equippedSpells: ['ember', 'frost_ring', 'mend', 'storm_lash'],
+    equipos: [],
+    equipoActivo: 0,
     quickItems: ['potion_minor', 'antidote', 'crystal_splinter', 'resurrection_ember'],
     inventory: {
       potion_minor: 3,
@@ -161,6 +164,8 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
       discoveredRooms: Array.from(discoveredSet),
       unlockedFastTravelPois: Array.from(unlockedPoisSet),
     };
+    merged.equipos = leeEquipos(raw.equipos, merged.unlockedWeapons);
+    merged.equipoActivo = merged.equipos[raw.equipoActivo ?? 0] ? raw.equipoActivo ?? 0 : 0;
     return { hasSave: true, data: merged };
   } catch {
     return { hasSave: false, data: def };

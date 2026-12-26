@@ -4,6 +4,7 @@
 Uso (desde cualquier carpeta):
     python3 -I tools/menus/iconos.py recorta [hoja ...]   # sin nombres: todas las que existan
     python3 -I tools/menus/iconos.py lamina               # prueba/iconos.jpg
+    python3 -I tools/menus/iconos.py habilidades          # los 4 iconos nuevos de combate y su tira de control
     python3 -I tools/menus/iconos.py prueba <estilo>      # hoja de control a 24 px reales y ampliada
 
 Las hojas están en arte/iconos/hojas/<hoja>.jpg (o .png), en cuadrícula regular sobre verde
@@ -368,12 +369,42 @@ def lamina():
     print(sal, (ancho, y))
 
 
+NUEVAS = ['inferno_wave', 'ice_wall', 'shock_burst', 'abyssal_eclipse']
+DE_HOY = ['ember', 'frost_ring', 'storm_lash', 'night_veil', 'crystal_judgment', 'mend', 'guard_break', 'whirl']
+
+
+def habilidades():
+    """Corta arte/iconos/hojas/habilidades.jpg (2 x 2 con franja negra) y compara los doce en círculo."""
+    im = Image.open(ARTE / 'hojas' / 'habilidades.jpg').convert('RGB')
+    a = np.asarray(im.convert('L'))
+    franja = lambda eje: np.nonzero(a.max(eje) < 24)[0]
+    x, y = franja(0), franja(1)
+    xs, ys = [(0, x.min() - 2), (x.max() + 3, im.width)], [(0, y.min() - 2), (y.max() + 3, im.height)]
+    destino = ARTE / 'habilidades'
+    destino.mkdir(exist_ok=True)
+    for i, n in enumerate(NUEVAS):
+        (x0, x1), (y0, y1) = xs[i % 2], ys[i // 2]
+        q = im.crop((x0, y0, x1, y1)).resize((128, 128), Image.LANCZOS).filter(ImageFilter.UnsharpMask(0.7, 35, 0))
+        q.convert('RGBA').save(destino / f'icon_{n}.png', optimize=True)
+    tira = Image.new('RGB', (12 * 74 + 10, 74), (13, 16, 23))
+    mascara = Image.new('L', (56 * 4, 56 * 4))
+    ImageDraw.Draw(mascara).ellipse((0, 0, 56 * 4 - 1, 56 * 4 - 1), fill=255)
+    mascara = mascara.resize((56, 56), Image.LANCZOS)
+    rutas = [RAIZ / 'assets' / 'ui' / 'atb' / f'icon_{n}.png' for n in DE_HOY] + [destino / f'icon_{n}.png' for n in NUEVAS]
+    for i, r in enumerate(rutas):
+        tira.paste(Image.open(r).convert('RGB').resize((56, 56), Image.LANCZOS), (14 + i * 74, 9), mascara)
+    tira.save(destino / 'control.png')
+    print(destino)
+
+
 if __name__ == '__main__':
     orden = sys.argv[1] if len(sys.argv) > 1 else ''
     if orden == 'recorta':
         recorta(sys.argv[2:] or list(HOJAS))
     elif orden == 'prueba':
         prueba(sys.argv[2])
+    elif orden == 'habilidades':
+        habilidades()
     elif orden == 'lamina':
         lamina()
     else:

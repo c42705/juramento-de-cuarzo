@@ -1,3 +1,4 @@
+import { cambiaEquipo, ponArma } from '../systems/equipos';
 import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
 import { canCraftRecipe, CRAFT_RECIPES } from '../data/recipes';
 import { getBuyPrice, getEquipmentSellPrice, getItemSellPrice, playerEconomy } from '../systems/economy';
@@ -119,9 +120,19 @@ export function assignQuickItem(this: JuramentoGame, itemId: string, slotIndex: 
   this.openMenu();
 }
 
+/** Desde el menu se elige que equipo se esta preparando */
+export function eligeEquipo(this: JuramentoGame, i: number): void {
+  if (i >= this.progress.equipos.length || !cambiaEquipo(this.progress, i)) return;
+  this.lastAtbSegment = Math.floor(this.progress.atb);
+  this.applyEquippedArmorSprite();
+  playerEconomy.notifyEquipmentChanged('weapon', this.progress.equippedWeapon);
+  this.audio.uiSfx('confirm');
+  this.hud.refreshMenuView();
+}
+
 export function equipWeapon(this: JuramentoGame, wid: WeaponId): void {
   if (!this.progress.unlockedWeapons.includes(wid)) return;
-  this.progress.equippedWeapon = wid;
+  ponArma(this.progress, wid);
   this.applyEquippedArmorSprite();
   playerEconomy.notifyEquipmentChanged('weapon', wid);
   this.audio.sfx('ui');

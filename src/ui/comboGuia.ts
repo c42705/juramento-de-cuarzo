@@ -13,6 +13,7 @@ const CSS = `
 #cadena kbd{font:700 12px 'Spectral',Georgia,serif;border:1px solid rgba(240,194,88,.55);border-radius:3px;padding:0 5px;margin-right:5px;color:#ffe29a}
 #carga-arma{position:fixed;left:50%;transform:translateX(-50%);top:122px;display:none;align-items:center;gap:8px;font:700 12px 'Spectral',Georgia,serif;letter-spacing:.06em;color:var(--cad);text-shadow:0 1px 3px #000;pointer-events:none;z-index:24}
 #carga-arma.ver{display:flex}
+body:has(#menu-modal.visible,#shop-modal.visible) :is(#carga-arma,#cadena){display:none}
 #carga-arma span{width:120px;height:5px;background:rgba(0,0,0,.6);outline:1px solid rgba(255,255,255,.22)}
 #carga-arma em{display:block;height:100%;width:0;background:var(--cad)}
 `;
@@ -20,7 +21,7 @@ export class ComboGuia {
   private readonly el = document.createElement('div');
   private readonly carga = document.createElement('div');
   private t = 0;
-  private ultima = -1;
+  private ultima = '';
 
   constructor() {
     const s = document.createElement('style');
@@ -43,9 +44,9 @@ export class ComboGuia {
   }
   /** pct < 0 la oculta */
   medidor(nombre: string, pct: number): void {
-    const v = Math.round(pct);
-    if (v === this.ultima) return;
-    this.ultima = v;
+    const v = Math.round(pct), clave = `${nombre}|${v}`;
+    if (clave === this.ultima) return;
+    this.ultima = clave;
     this.carga.classList.toggle('ver', v >= 0);
     if (v >= 0) this.carga.innerHTML = `${nombre}<span><em style="width:${Math.min(100, v)}%"></em></span>`;
   }
