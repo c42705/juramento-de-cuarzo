@@ -82,6 +82,14 @@ export const ZONE_META: Record<ZoneId, ZoneMeta> = {
     isNight: true,
     hasQuartzStorm: true,
   },
+  minas_cuarzo: {
+    id: 'minas_cuarzo',
+    name: 'Minas de Cuarzo',
+    subtitle: 'Galerías · Vías y Vetas Vivas',
+    isSettlement: false,
+    isNight: true,
+    hasQuartzStorm: false,
+  },
 };
 
 export const DIALOGUES: Record<string, DialogueNode> = {
@@ -208,6 +216,26 @@ export const DIALOGUES: Record<string, DialogueNode> = {
     choices: [
       { label: 'Apartarse del brocal.' },
     ],
+  },
+
+  // Minas de Cuarzo
+  minas_pizarra: {
+    id: 'minas_pizarra',
+    speaker: 'Pizarra de la cuadrilla',
+    side: 'right',
+    portrait: 'assets/ui/portrait_sela.png',
+    expression: 'solemne',
+    text: 'Con tiza, muchas manos: «La veta buena no brilla con luz: canta sin ella. Apagad los tres faroles del salón y esperad». Debajo, otra letra: «No la despertéis. Se acuerda de nosotros».',
+    choices: [{ label: 'Dejar la tiza donde estaba.' }],
+  },
+  minas_vagoneta: {
+    id: 'minas_vagoneta',
+    speaker: 'Aviso clavado en un puntal',
+    side: 'right',
+    portrait: 'assets/ui/portrait_sela.png',
+    expression: 'serio',
+    text: '«Galería norte: las vagonetas pasan solas desde que callamos la mina. Apartaos de la vía cuando tiemble. El tapón del oeste no cede a pico: hará falta una carga entera a toda marcha».',
+    choices: [{ label: 'Seguir la vía.' }],
   },
 
   // Mercader de Vado Ceniza

@@ -23,7 +23,7 @@ function robot() {
     for (const k of q) { const d = Math.hypot(px(k) - x, pz(k) - z); if (d < dm) { dm = d; mejor = k; } if (d < .4) break; for (const [u, t] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const i = k % W + u, j = (k / W | 0) + t, n = j * W + i; if (i >= 0 && j >= 0 && i < W && j < H && !v.has(n) && libre(n)) { v.set(n, k); q.push(n); } } }
     const r = []; for (let k = mejor; k !== -1; k = v.get(k)) r.unshift([px(k), pz(k)]); return { r, falta: dm };
   };
-  const cura = () => { const p = g.progress; if (p.hp > p.maxHp * .7) return; const i = p.quickItems.findIndex((q) => q && (p.inventory[q] ?? 0) > 0 && /potion|pocion|tonic|salve|herb/i.test(q)); if (i >= 0) { toca('Digit' + (5 + i)); D.pociones++; } if (p.hp < p.maxHp * (g.getActiveBoss()?.phase === 3 ? .7 : .25)) { p.hp = p.maxHp; D.alBorde++; } };
+  const cura = () => { const p = g.progress; if (p.hp > p.maxHp * .7) return; const i = p.quickItems.findIndex((q) => q && (p.inventory[q] ?? 0) > 0 && /potion|pocion|tonic|salve|herb/i.test(q)); if (i >= 0) { toca('Digit' + (5 + i)); D.pociones++; } if (p.hp < p.maxHp * ([.25, .4, .6, .7][g.getActiveBoss()?.phase ?? 0])) { p.hp = p.maxHp; D.alBorde++; } };
   const pelea = (max = 90) => { // golpes reales contra lo mas cercano; esquiva los avisos de los jefes
     let t = 0, ca = null, ci = 0, cn = 0; while (t < max && g.screen === 'playing') {
       const jefe = g.getActiveBoss(), e = g.enemies.filter((e) => !e.dead && (e === jefe || Math.hypot(e.x - P().x, e.z - P().z) < 6)).sort((a, b) => Math.hypot(a.x - P().x, a.z - P().z) - Math.hypot(b.x - P().x, b.z - P().z))[0]; if (!e) break;
@@ -99,8 +99,10 @@ try {
     await paso('levantarse', `(RB.sim(1.5),RB.toca('Enter'),RB.sim(.5),game.state.screen+' '+RB.g.currentZone.id)`, `game.state.screen=='playing'&&${S}.inventory.quartz_key>0`);
     await paso('de vuelta a la Sima', `RB.portal('prados_ceniza')||RB.portal('vega_cuarzo')||RB.portal('sima_cuarzo')`);
   }
+  await paso('Minas aun cerradas', `(()=>{const p=RB.g.currentZone.portals.find(p=>p.targetZone=='minas_cuarzo');return p&&p.gateId=='gate.quartz_mines'?'':'sin puerta'})()`);
   await paso('Maren', `RB.jefe('maren')`, `${S}.inventory.crystal_shard_main>0`);
   await ev(`game.equipa('weapon.night_verdict','armor.frost_mantle')`);
+  await paso('a las Minas y vuelta', `RB.portal('minas_cuarzo')||RB.portal('sima_cuarzo')`);
   if (ruta == 'ignorar') { const a = await ev(`JSON.stringify([${S}.bossesDefeated,${S}.unlockedWeapons,${S}.coins,RB.g.currentZone.id])`); await w(1500); await abre('#btn-continue'); const b = await ev(`JSON.stringify([${S}.bossesDefeated,${S}.unlockedWeapons,${S}.coins,RB.g.currentZone.id])`); if (a != b) fallos++; console.log(a == b ? '  ok ' : 'FALLO', 'cerrar y continuar', a == b ? '' : a + ' -> ' + b); await foto(); await ev(`game.equipa('weapon.night_verdict','armor.frost_mantle')`); }
   await paso('a Vega', `RB.portal('vega_cuarzo')`);
   await paso('a Alto Sello', `RB.portal('alto_sello')`);

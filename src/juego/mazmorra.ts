@@ -6,6 +6,7 @@ import type { LiveEnemy } from '../systems/combat';
 import { saveProgress } from '../systems/storage';
 import { APAGADO, casilla, centro, COLOR_BARRERA, type Mazmorra, type PiezaMaz } from '../world/zonas/plano';
 import type { ActiveVfx } from './comun';
+import { golpeaBioma, interactuaBioma, updateBioma } from './biomas';
 import type { JuramentoGame } from '../main';
 
 /** Reglas de las mazmorras: choques, puertas, llaves, cristales, bloques que se rompen y trampas */
@@ -95,16 +96,16 @@ export function rumboMazmorra(this: JuramentoGame, e: LiveEnemy): { dx: number; 
 
 const clave = (m: Mazmorra, p: PiezaMaz): string => `${m.zona}:${p.id}`;
 function ocupa(m: Mazmorra, p: PiezaMaz): void {
-  const s = p.tipo === '^' || p.tipo === 'k' ? 0 : p.tipo === 'c' || p.tipo === 'i' || p.tipo === 't' ? 2 : p.hecha ? 0 : p.tipo === 'b' ? 2 : 1;
+  const s = p.tipo === '^' || p.tipo === 'k' ? 0 : 'citl'.includes(p.tipo) ? 2 : p.hecha ? 0 : p.tipo === 'b' || p.tipo === 'v' ? 2 : 1;
   for (const [c, r] of p.celdas) m.solido[r * LADO + c] = s;
 }
 const llaves = (g: JuramentoGame, m: Mazmorra): number => m.piezas.reduce((n, p) => n + (p.hecha ? (p.tipo === 'k' ? 1 : p.tipo === 'D' ? -1 : 0) : 0), 0);
 
-function marca(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
+export function marca(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   p.hecha = true;
   ocupa(m, p);
   g.mazSesion.desde = -1;
-  if (p.tipo === 'x' || p.tipo === 'b') g.mazSesion.rotos.add(p.id);
+  if (p.tipo === 'x' || p.tipo === 'b' || p.tipo === 'v') g.mazSesion.rotos.add(p.id);
   else if (!g.progress.mazmorras.includes(clave(m, p))) {
     g.progress.mazmorras.push(clave(m, p));
     void saveProgress(g.snapshotProgress());
@@ -126,10 +127,15 @@ export function empiezaMazmorra(this: JuramentoGame): void {
     if (p.tipo !== 'A' && p.tipo !== 'B') p.hecha = this.progress.mazmorras.includes(clave(m, p)) || this.mazSesion.rotos.has(p.id);
     ocupa(m, p);
   }
+  // la vagoneta solo falta si ya reviento el tapon: si se quedo a medio camino, vuelve a su sitio
+  const tapon = Boolean(m.piezas.find((p) => p.tipo === 'X')?.hecha);
+  for (const p of m.piezas) if (p.tipo === 'v') { p.hecha = tapon; ocupa(m, p); }
+  for (const w of m.vias) if (w.tipo === 'empuje' && tapon) { w.fase = 'fin'; w.carro.visible = false; }
   pintaAlterno(this, m);
   for (const p of m.piezas) {
     p.anim = p.hecha ? 1 : 0;
-    if (p.hecha && 'xbk'.includes(p.tipo)) p.g.visible = false;
+    if (p.hecha && 'xbkVXv'.includes(p.tipo)) p.g.visible = false;
+    if (p.hecha && p.tipo === 'l') p.parte!.visible = false;
     if (p.hecha && p.tipo === 'i') (p.parte as THREE.Mesh).material = this.textures.scenery.crystalMaterial(m.color);
   }
 }
@@ -204,13 +210,14 @@ export function golpeaMazmorra(this: JuramentoGame, v: ActiveVfx): void {
   if (!m) return;
   const x = v.mesh.position.x, z = v.mesh.position.z, s = this.playerGroup.position;
   for (const p of m.piezas) {
-    if (!'xbit'.includes(p.tipo) || (p.hecha && p.tipo !== 't') || v.hitIds.has(p.id)) continue;
+    if (!'xbitlv'.includes(p.tipo) || (p.hecha && p.tipo !== 't') || v.hitIds.has(p.id)) continue;
     const h = p.tipo === 'x' ? 1 : 0.5, d = Math.hypot(Math.max(0, Math.abs(x - p.x) - h), Math.max(0, Math.abs(z - p.z) - h));
     if (d > v.radius * 0.8) continue;
     // el tajo puede nacer ya dentro del bloque: entonces manda la vista desde Sela
     if (!this.lineaLibre(...(v.vx || v.vz ? ([x, z] as const) : ([s.x, s.z] as const)), p.x, p.z, false, p)) continue;
     v.hitIds.add(p.id);
     if (p.tipo === 'i' || p.tipo === 't') { enciende(this, m, p); continue; }
+    if (golpeaBioma(this, m, p)) continue;
     const lado = p.x >= s.x ? 1 : -1;
     p.golpes += v.remate || (v.carga ?? 0) >= 20 ? 2 : 1;
     if (p.tipo === 'x' && p.golpes < 2) {
@@ -249,12 +256,15 @@ export function interactuaMazmorra(this: JuramentoGame, x: number, z: number): b
   if (!m) return false;
   let p: PiezaMaz | undefined, best = 1.5;
   for (const q of m.piezas) {
-    if (!'cDSWit'.includes(q.tipo) || (q.hecha && q.tipo !== 't')) continue;
+    if (!'cDSWitlvX'.includes(q.tipo) || (q.hecha && q.tipo !== 't')) continue;
     const d = hacia(q, x, z);
     if (d < best) { best = d; p = q; }
   }
   if (!p) return false;
-  const q = p, di = (rotulo: string, f: () => void): boolean => { this.nearestInteractLabel = rotulo; this.nearestInteractAction = f; return true; };
+  const q = p;
+  const di = (rotulo: string, f: () => void): boolean => { this.nearestInteractLabel = rotulo; this.nearestInteractAction = f; return true; };
+  const bioma = interactuaBioma(this, m, q);
+  if (bioma) return di(...bioma);
   const no = (t: string) => (): void => { this.audio.uiSfx('cancel'); this.hud.toast(t, 2.4); };
   switch (q.tipo) {
     case 'c': return di('Abrir el cofre', () => abreCofre(this, m, q));
@@ -349,15 +359,16 @@ export function updateMazmorra(this: JuramentoGame, dt: number): void {
       }
     }
   }
+  updateBioma(this, m, dt, sx, sz);
   this.mazGuardas ||= this.enemies.some((e) => !e.dead && m.guardas.has(e.id));
 
   // las tres luces siguen a los faroles mas cercanos: se apagan, se mudan y vuelven a encender
-  const F = [...m.faroles].sort((a, b) => Math.hypot(a.x - sx, a.z - sz) - Math.hypot(b.x - sx, b.z - sz)).slice(0, this.pooledLights.length);
+  const F = m.faroles.filter((f) => !f.de?.hecha).sort((a, b) => Math.hypot(a.x - sx, a.z - sz) - Math.hypot(b.x - sx, b.z - sz)).slice(0, this.pooledLights.length);
   this.pooledLights.forEach((l, i) => {
     const mia = F.some((f) => f.x === l.position.x && f.z === l.position.z), b = this.baseLightIntensities;
     b[i] = mia ? Math.min(m.luz, (b[i] ?? 0) + dt * 40) : Math.max(0, (b[i] ?? 0) - dt * 40);
     if (mia || b[i] > 0) return;
     const f = F.find((q) => !this.pooledLights.some((o) => o.position.x === q.x && o.position.z === q.z));
-    if (f) l.position.set(f.x, 2.6, f.z);
+    if (f) { l.position.set(f.x, 2.6, f.z); l.color.setHex(f.color ?? m.color); }
   });
 }

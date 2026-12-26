@@ -1,11 +1,21 @@
-"""Borrador de biomas: suelos, cortezas y laminas en pixel de 3,5 cm -> .pruebas/biomas/tex/   uso: python3 tools/biomas/pinta.py"""
-import os, sys
+"""Suelos, paredes, cortezas y laminas de los biomas -> assets/world/biomas/{a,b,c}/   uso: python3 tools/mundo/biomas.py
+Se dibujan una vez, a 3,5 cm por pixel (estilo b). El a sale al doble de fino y el c, a pixel grande; el pintado usa el a suavizado."""
+import json, os, sys
 import numpy as np
 from PIL import Image
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'); sys.path.insert(0, R + '/tools/mundo'); sys.dont_write_bytecode = True
 from pieles import gama, tonos, ruido
-O = R + '/.pruebas/biomas/tex'; os.makedirs(O, exist_ok=True)
-def sale(n, a): Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(f'{O}/{n}.png', optimize=True)
+O = R + '/assets/world/biomas'; [os.makedirs(f'{O}/{e}', exist_ok=True) for e in 'abc']; TAM = {}
+def doble(a):
+    """Scale2x que se repite sin costura: agranda sin emborronar"""
+    b, d, f, h = np.roll(a, 1, 0), np.roll(a, 1, 1), np.roll(a, -1, 1), np.roll(a, -1, 0); q = lambda u, v: (np.abs(u.astype(int) - v).max(-1) < 14)[..., None]; c = ~q(b, h) & ~q(d, f); o = np.repeat(np.repeat(a, 2, 0), 2, 1)
+    o[::2, ::2] = np.where(c & q(d, b), d, a); o[::2, 1::2] = np.where(c & q(b, f), f, a); o[1::2, ::2] = np.where(c & q(d, h), d, a); o[1::2, 1::2] = np.where(c & q(h, f), f, a); return o
+def sale(n, a, sprite=False):
+    a = np.clip(a, 0, 255).astype(np.uint8); h, w = a.shape[:2]; TAM[n] = [w, h]; Image.fromarray(a).save(f'{O}/b/{n}.png', optimize=True)
+    g = doble(a); r = np.random.default_rng(3); g[..., :3] = np.clip(g[..., :3] * (1 + .05 * (r.random(g.shape[:2]) - .5))[..., None], 0, 255); Image.fromarray(g).save(f'{O}/a/{n}.png', optimize=True)
+    m = Image.fromarray(a).resize((round(w * 2 / 3), round(h * 2 / 3)), 0 if a.shape[2] == 4 else Image.BOX)
+    if a.shape[2] == 3 and 'luz' not in n: m = m.quantize(14, dither=0).convert('RGB')
+    m.save(f'{O}/c/{n}.png', optimize=True)
 def fbm(N, r, c=4): return sum(ruido(N, c * 2 ** i, r) * .5 ** i for i in range(4)) / 1.875
 def celdas(N, k, r, sep=.0):
     """distancia a la celda mas cercana, a la segunda, e indice; se repite sin costura"""
@@ -22,6 +32,17 @@ def dist(N, p):
     y, x = np.mgrid[0:N, 0:N]; d = np.stack([np.hypot((x - a + N / 2) % N - N / 2, (y - b + N / 2) % N - N / 2) for a, b in p]); i = np.argsort(d, 0)[:2]
     return np.take_along_axis(d, i[:1], 0)[0], np.take_along_axis(d, i[1:], 0)[0], i[0]
 def punto(a, x, y, c): a[int(y) % a.shape[0], int(x) % a.shape[1]] = c
+
+def pared(r, n, base, motas, vetas):
+    """roca a la vista: estratos inclinados, lajas partidas y motas de mineral"""
+    N = 96; y, x = np.mgrid[0:N, 0:N]; w = fbm(N, r, 4); e = ((y + 9 * w + 1.3 * np.sin(x / N * 6.283)) / N * 6) % 1; d1, d2, i, _ = celdas(N, 30, r); k = d2 - d1
+    a = tonos(np.clip(.3 + .26 * (1 - e) + .42 * (r.random(30)[i] - .5) + .4 * (fbm(N, r, 8) - .5) + .1, 0, .99), gama(base, 7, .42), .4); a[e < .1] *= 1.18; a[e > .9] *= .7
+    g = (k < 1.1) & (fbm(N, r, 5) > .44); a[g] *= .58; a[np.roll(g, 1, 0) & ~g] *= 1.22
+    if vetas:
+        for _ in range(16):
+            X, Y = r.random(2) * N; c = np.array(motas[r.integers(len(motas))], float); l = r.integers(2, 5)
+            for t in range(l): punto(a, X + t * .7, Y - t, c); punto(a, X + t * .7 + 1, Y - t, c * .55)
+    sale(n, a)
 
 def petrificado(r):
     N = 144; f = fbm(N, r, 6) * .75 + r.random((N, N)) * .16; a = tonos(f, gama((116, 108, 110), 7, .34), .5)
@@ -73,6 +94,7 @@ def minas(r):
         for t in range(l): punto(a, x + t * .6, y - t, (120, 226, 250)); punto(a, x + t * .6 + 1, y - t, (52, 120, 170))
     sale('mina', a)
     N = 96; d1, d2, i, p = celdas(N, 170, r); a = tonos(np.clip(.7 - d1 * .1 + .4 * (r.random(170)[i] - .5), 0, .99), gama((104, 94, 88), 6, .42), .2); a[d2 - d1 < .8] = (44, 40, 44); sale('grava', a)
+    pared(r, 'pared_mina', (84, 88, 104), [(96, 214, 240), (164, 130, 240)], 1)
     a = tonos(fbm(96, r, 5) * .8 + .15 * r.random((96, 96)), gama((66, 60, 62), 6, .36), .5); sale('mina2', a)
 
 def cumbres(r):
@@ -91,6 +113,7 @@ def cumbres(r):
 
 if __name__ == '__main__':
     for f in (petrificado, marisma, minas, cumbres): f(np.random.default_rng(7))
-    L = sorted(n for n in os.listdir(O) if n.endswith('.png')); W = Image.new('RGB', (6 * 300, (len(L) + 5) // 6 * 300), (60, 60, 60))
-    for i, n in enumerate(L): im = Image.open(f'{O}/{n}').convert('RGBA'); im = im.resize((im.width * 2, im.height * 2), 0); im = im.crop((0, 0, min(296, im.width), min(296, im.height))); W.paste(im, (i % 6 * 300, i // 6 * 300), im)
-    W.save(f'{O}/../hoja.jpg', quality=90); print(L)
+    json.dump(TAM, open(f'{O}/biomas.json', 'w'))
+    L = sorted(TAM); W = Image.new('RGB', (6 * 300, (len(L) + 5) // 6 * 300), (60, 60, 60)); os.makedirs(R + '/.pruebas/biomas', exist_ok=True)
+    for i, n in enumerate(L): im = Image.open(f'{O}/b/{n}.png').convert('RGBA'); im = im.resize((im.width * 2, im.height * 2), 0).crop((0, 0, min(296, im.width * 2), min(296, im.height * 2))); W.paste(im, (i % 6 * 300, i // 6 * 300), im)
+    W.save(R + '/.pruebas/biomas/hoja.jpg', quality=90); print(len(L), 'texturas')

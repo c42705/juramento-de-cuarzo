@@ -262,6 +262,20 @@ export const EQUIPMENT: Record<ArmorId | AccessoryId, EquipmentDef> = {
     popupCategory: 'Tesoro · Reliquia',
     description: 'Suelas reforzadas para cruzar senderos de grava sin perder el paso. (VEL +2)',
   },
+  'acc.miner_lamp': {
+    id: 'acc.miner_lamp',
+    slot: 'accessory',
+    name: 'Candil del minero',
+    tier: 4,
+    def: 2,
+    hpBonus: 20,
+    mag: 3,
+    spd: 0,
+    price: 110,
+    icon: 'assets/icons/acc_miner_lamp.png',
+    popupCategory: 'Tesoro · Reliquia',
+    description: 'Un farol que no alumbra: escucha. Vibra cerca del cuarzo dormido. (DEF +2, PV +20, MAG +3)',
+  },
 };
 
 export function getArmorSpriteSheet(armorId: ArmorId): string {

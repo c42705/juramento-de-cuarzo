@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createCrystalSpire, type Obra } from '../../src/world/zonas/comun';
-import { arbol, azar, caja, cajaUv, capa, charco, junta, lamina, mate, pon, roca, suelos, tex, tronco, V3 } from './piezas';
+import { arbol, azar, caja, cajaUv, capa, charco, junta, lamina, mate as mat, pon, roca, tronco, V3 } from '../../src/world/zonas/piezas';
 
 /** Borrador: una escena de muestra por bioma, con Sela en el centro. No forma parte del juego */
 const luz = (o: Obra, x: number, y: number, z: number, color: number, intensity: number): void => void o.lanternPositions.push({ x, y, z, color, intensity });
@@ -8,15 +8,14 @@ const luz = (o: Obra, x: number, y: number, z: number, color: number, intensity:
 export function petrificado(o: Obra): void {
   const { deco } = o;
   o.fogColor = 0x5a5a74; o.fogDensity = 0.022; o.ambientSky = 0x9fb0dc; o.ambientGround = 0x4a4452; o.ambientIntensity = 1.75; o.sunColor = 0xf4e6e0; o.sunIntensity = 2.3;
-  suelos(o, 'ceniza', 'ceniza2', 'rodajas');
   deco.ground({ base: 'ceniza', mid: 'ceniza2', path: 'rodajas', scale: [0.2, 0.3, 0.2], paint: (m) => { m.road([[-20, 4.5], [-8, 2.2], [0, 0.4], [6, -3], [9, -9], [10, -20]], 2.7, 1.2); for (const [x, z, r] of [[-7, -5, 3], [4, 4, 2.4], [-3, 7, 2], [11, 2, 3]]) m.dirt(x, z, r); } });
   const A = [[-7.2, -1.9, 5.4, 0.6], [3.7, -2.3, 5.2, 0.62], [-1.6, -6.6, 6.4, 0.5], [9.4, -0.6, 5.2, 0.54], [-10.8, -7.5, 8.4, 0.6], [-9.8, 6.2, 7, 0.5], [7.2, 6.8, 6.4, 0.46], [13, -8, 8, 0.6], [-14, 0, 8, 0.6], [6.5, -12, 8, 0.6], [-5.5, -12.5, 8, 0.55]];
   const g = A.map(([x, z, h, w], i) => { deco.sombra(x, z, w * 1.6); return arbol(x, z, h, i + 3, w); });
   for (const [x, z, h, w, s] of [[-4.6, 4.2, 2.2, 0.5, 40], [6.3, 2.2, 2.7, 0.44, 41], [-10, 1.6, 2.4, 0.44, 42], [0.6, -4.6, 2.2, 0.4, 44]]) { g.push(arbol(x, z, h, s, w, true)); deco.sombra(x, z, w * 1.5); }
-  const t = tronco(-3.2, -2.5, 4.8, 0.86, 0.5, 9), corteza = mate('corteza', { emissiveMap: tex('corteza_luz'), emissive: 0xffffff, emissiveIntensity: 1.1, roughness: 0.85, color: 0xe4e6f2, side: THREE.DoubleSide });
+  const t = tronco(-3.2, -2.5, 4.8, 0.86, 0.5, 9), corteza = mat(o, 'corteza', { emissiveMap: o.esc.map['corteza_luz'], emissive: 0xffffff, emissiveIntensity: 1.1, roughness: 0.85, color: 0xe4e6f2, side: THREE.DoubleSide });
   for (let i = -2; i <= 2; i++) deco.sombra(-3.1 + Math.cos(0.5) * i, -2.6 + Math.sin(0.5) * i, 0.8);
   pon(o, junta([...g, t.corteza]), corteza);
-  pon(o, junta(t.cortes), mate('corte', { emissiveMap: tex('corte_luz'), emissive: 0xffffff, emissiveIntensity: 1.25, roughness: 0.6 }));
+  pon(o, junta(t.cortes), mat(o, 'corte', { emissiveMap: o.esc.map['corte_luz'], emissive: 0xffffff, emissiveIntensity: 1.25, roughness: 0.6 }));
   luz(o, -0.9, 1.1, -0.9, 0xffa040, 8); luz(o, 4.4, 1.2, -1.2, 0xffa040, 6); luz(o, -6.4, 1.1, -0.6, 0xffa040, 5);
   for (const [x, z, s, c] of [[4.9, -1.5, 0.55, 0xff9a30], [-8.3, -0.9, 0.5, 0xff9a30], [7.1, 3, 0.4, 0xff9a30], [-5.5, 5, 0.36, 0xff9a30], [1.5, -5.2, 0.6, 0xff9a30]]) o.group.add(createCrystalSpire(x, z, c, o.esc, s));
   for (const [x, z, k] of [[2.6, 3.2, 0.42], [-6.2, 5.2, 0.6], [8.4, -5.4, 0.7], [-1.2, 5.4, 0.3]]) deco.stone(x, z, k, 0xc8b8b8);
@@ -26,7 +25,6 @@ export function petrificado(o: Obra): void {
 export function marisma(o: Obra): void {
   const { deco } = o, r = azar(91);
   o.fogColor = 0xc8a4ac; o.fogDensity = 0.017; o.ambientSky = 0xbfc4e8; o.ambientGround = 0x8a6a70; o.ambientIntensity = 1.35; o.sunColor = 0xffc0a0; o.sunIntensity = 2.1;
-  suelos(o, 'sal', 'salmuera', 'agua');
   deco.ground({ base: 'sal', mid: 'salmuera', path: 'agua', scale: [0.2, 0.3, 0.2], rough: 0.6, paint: (m) => { for (const [x, z, q] of [[-6.5, -1.5, 3.3], [-9.5, 0.5, 3.6], [5.6, -6.4, 3.4], [9.5, -8, 4], [6.2, 4.6, 2.3], [-2.4, 6.9, 2], [-3, -9.5, 2.6], [12, 1.5, 3], [-13, 7, 4]]) m.disc(x, z, q, 1.1); m.dirt(1, 1, 1.6); m.dirt(-1.5, -4, 1.5); } });
   // pasarela rota sobre el agua
   const madera: THREE.BufferGeometry[] = [];
@@ -52,7 +50,7 @@ export function marisma(o: Obra): void {
   function cajaUvCapa(g: THREE.BufferGeometry): THREE.BufferGeometry { return capa(g, 0.035, 0.97); }
   for (const [x, z, h, w, s] of [[-2.9, -5.4, 3.1, 1.05, 1], [-1.7, -6.1, 2.0, 0.8, 2], [-4.1, -6, 1.5, 0.8, 3], [8.6, -3.2, 3.6, 1.2, 4], [9.8, -2.2, 1.9, 0.9, 5], [2.1, -9, 3.4, 1.2, 6], [-9.8, -6.6, 3.8, 1.3, 7], [8.4, 2.4, 1.5, 0.8, 8], [-4.4, 3.6, 1.1, 0.75, 9], [11.5, 6, 3, 1.2, 10]]) { sal.push(roca(x, z, w, h * 0.62, s, 16, 0.1), roca(x + 0.12, z + 0.05, w * 0.66, h * 0.95, s + 60, 15, 0.1)); deco.sombra(x, z, w); }
   for (const [x, z, w, s] of [[-0.6, 3.6, 0.55, 21], [1.9, 5.4, 0.8, 22], [2.8, -4.9, 0.6, 23], [-7.6, 4.4, 1, 24], [0.4, -3.4, 0.4, 25]]) sal.push(roca(x, z, w, w * 0.6, s, 9, 0.35));
-  const S = mate('sal', { color: 0xf6e6ea, roughness: 0.55 }); pon(o, junta(sal), S); pon(o, junta([...cos, capa(B, 0.03, 0.9)]), S, false);
+  const S = mat(o, 'sal', { color: 0xf6e6ea, roughness: 0.55 }); pon(o, junta(sal), S); pon(o, junta([...cos, capa(B, 0.03, 0.9)]), S, false);
   for (const [x, z, k] of [[-4.4, 0.9, 1], [-8.2, 2.6, 1.15], [3.2, -4.7, 1], [7.4, -4.2, 1.1], [4.3, 3.5, 0.95], [8, 5.6, 1.1], [-0.9, 6.2, 0.9], [-5.2, -3.6, 0.9], [-9.7, -2.6, 1.1], [6.4, 2.5, 0.85], [-3.7, 2.2, 0.7]]) lamina(o, 'juncos', x, z, 2.23 * k * (x > 3 ? -1 : 1), 2.64 * k, 0.2);
   // reflejos: el agua brilla sola con la luz del cielo
   for (const [x, z, c] of [[-2.2, 0.2, 0xffb070], [-6.6, 0.1, 0xffb070]]) { deco.lamp(x, z); luz(o, x, 2.5, z, c, 7); }
@@ -62,7 +60,6 @@ export function marisma(o: Obra): void {
 export function minas(o: Obra): void {
   const { deco } = o, r = azar(17);
   o.fogColor = 0x10131f; o.fogDensity = 0.02; o.ambientSky = 0x8a9ad0; o.ambientGround = 0x2c2830; o.ambientIntensity = 2.3; o.sunColor = 0xb8c8ff; o.sunIntensity = 1.7;
-  suelos(o, 'mina', 'mina2', 'grava');
   deco.ground({ base: 'mina', mid: 'mina2', path: 'grava', scale: [0.2, 0.3, 0.3], glow: 0.35, rough: 0.75, paint: (m) => { m.road([[-24, 1.6], [-4, 1.6], [2, 0.9], [7, -2], [9, -7], [9.4, -20]], 1.9, 0.8); m.dirt(-3, -3, 2.6); m.dirt(3, 5, 2.4); } });
   // via: la curva sigue el camino de grava
   const via = new THREE.CatmullRomCurve3([V3(-24, 0, 1.6), V3(-12, 0, 1.6), V3(-4, 0, 1.6), V3(2, 0, 0.9), V3(7, 0, -2), V3(9, 0, -7), V3(9.4, 0, -20)]), n = Math.round(via.getLength() / 0.56), hierro: THREE.BufferGeometry[] = [], madera: THREE.BufferGeometry[] = [];
@@ -100,7 +97,6 @@ export function minas(o: Obra): void {
 export function cumbres(o: Obra): void {
   const { deco } = o, r = azar(53);
   o.fogColor = 0x9fb4d4; o.fogDensity = 0.021; o.ambientSky = 0xa8c4f0; o.ambientGround = 0x6a7898; o.ambientIntensity = 1.3; o.sunColor = 0xfff0dc; o.sunIntensity = 1.75;
-  suelos(o, 'nieve16', 'hielo', 'losa_nieve');
   deco.ground({ base: 'nieve16', mid: 'hielo', path: 'losa_nieve', scale: [0.2, 0.2, 0.2], rough: 0.7, paint: (m) => { m.road([[-3.4, 22], [-2, 8], [-0.4, 3], [0.6, 0], [0.6, -3]], 2.6, 0); m.disc(0.6, 0.4, 2.3, 0); } });
   // arco del santuario y escalones
   const muro: THREE.BufferGeometry[] = [], ax = 0.6, az = -1.9;
@@ -114,18 +110,18 @@ export function cumbres(o: Obra): void {
   const R: THREE.BufferGeometry[] = []; let k = 30;
   for (const [x, z, w, h] of [[-7.6, -4.2, 1.9, 2.6], [-9.6, -5.6, 2.3, 4.2], [-6.8, -7.4, 2.1, 3.8], [6.8, -7.2, 2, 3.4], [8.9, -6.2, 2.2, 4.4], [10.8, -3.8, 1.9, 2.8], [-11.6, -1.6, 2, 3], [-6.2, 4.9, 1.2, 1.3], [4.6, 5.9, 0.9, 0.9], [10.6, 0, 1, 1.1], [-3.4, -9.8, 2, 3.4], [4.9, -10.4, 2, 3.8], [-12.6, 5, 2, 2.6], [4.2, 3.9, 0.62, 0.7], [-3.4, 0.7, 0.45, 0.45]]) { R.push(roca(x, z, w, h, ++k, 15, 0.08)); deco.sombra(x, z, w); }
   const G = junta(R); pon(o, G, new THREE.MeshStandardMaterial({ map: o.esc.map.yeso, color: 0x7c889e, roughness: 0.9, flatShading: true }));
-  pon(o, junta([capa(G, 0.1, 0.66), capa(M, 0.09, 0.95)]), mate('nieve16', { roughness: 0.75 }));
+  pon(o, junta([capa(G, 0.1, 0.66), capa(M, 0.09, 0.95)]), mat(o, 'nieve16', { roughness: 0.75 }));
   // carambanos en el dintel
   const H: THREE.BufferGeometry[] = []; for (let i = 0; i < 17; i++) { const h = 0.2 + r() * 0.55, c = new THREE.ConeGeometry(0.06 + r() * 0.035, h, 5); c.rotateX(Math.PI); c.translate(ax - 2.6 + i * 0.33, 3.3 - h / 2, az - 0.44); H.push(c); }
   pon(o, junta(H), new THREE.MeshStandardMaterial({ color: 0xc8ecff, emissive: 0x4a9ac8, emissiveIntensity: 0.35, roughness: 0.15 }));
   [[-5.9, 1.1, 1], [-8.6, -0.6, 1.12], [-9.6, 3.4, 1], [7.4, -2.6, 0.95], [12, -6.8, 1.1], [-5, -10.4, 1.1], [9.4, 7.2, 1.05], [-13, -6, 1.2], [3.2, 9, 1], [13.4, 3, 1.1]].forEach(([x, z, q], i) => { const s = o.piel!.sprites![`pino${i % 3}`]; lamina(o, `pino_nieve${i % 3}`, x, z, s[0] * q * (i % 2 ? -1 : 1), s[1] * q, s[2] / 0.7071); deco.sombra(x, z, 0.9 * q); });
   // pendones y braseros
-  for (const s of [-1, 1]) { const x = ax + s * 3.7, z = az + 0.5; pon(o, caja(0.11, 4.2, 0.11, x, 2.1, z), o.esc.mats.madera); pon(o, caja(1.1, 0.09, 0.09, x, 3.95, z + 0.06), o.esc.mats.madera); const p = pon(o, new THREE.PlaneGeometry(0.9, 2.09, 1, 6).translate(x, 2.86, z + 0.12), mate('pendon', { alphaTest: 0.5, side: THREE.DoubleSide })); p.rotation.y = 0; deco.sombra(x, z, 0.35);
+  for (const s of [-1, 1]) { const x = ax + s * 3.7, z = az + 0.5; pon(o, caja(0.11, 4.2, 0.11, x, 2.1, z), o.esc.mats.madera); pon(o, caja(1.1, 0.09, 0.09, x, 3.95, z + 0.06), o.esc.mats.madera); const p = pon(o, new THREE.PlaneGeometry(0.9, 2.09, 1, 6).translate(x, 2.86, z + 0.12), mat(o, 'pendon', { alphaTest: 0.5, side: THREE.DoubleSide })); p.rotation.y = 0; deco.sombra(x, z, 0.35);
     const b = ax + s * 1.95, bz = az + 1.9; pon(o, new THREE.CylinderGeometry(0.42, 0.24, 0.36, 8).translate(b, 0.98, bz), o.esc.mats.hierro); pon(o, new THREE.CylinderGeometry(0.07, 0.2, 0.9, 6).translate(b, 0.42, bz), o.esc.mats.hierro); for (let i = 0; i < 5; i++) pon(o, new THREE.ConeGeometry(0.13, 0.42 + r() * 0.3, 5).translate(b + (r() - 0.5) * 0.4, 1.34, bz + (r() - 0.5) * 0.3), o.esc.mats.luz, false); luz(o, b, 1.9, bz - 0.2, 0xff9a40, 5); deco.sombra(b, bz, 0.4); }
   // lago helado con orilla de nieve
-  pon(o, charco(8, 1.7, 3.6, 2.7, 2), mate('hielo', { roughness: 0.16, metalness: 0.15 }), false);
+  pon(o, charco(8, 1.7, 3.6, 2.7, 2), mat(o, 'hielo', { roughness: 0.16, metalness: 0.15 }), false);
   const orilla: THREE.BufferGeometry[] = []; for (let i = 0; i < 26; i++) { const a = (i / 26) * 6.283, q = 1.06 + 0.1 * Math.sin(a * 3 + 2) + 0.06 * Math.sin(a * 7 + 4); orilla.push(roca(8 + Math.cos(a) * 3.6 * q, 1.7 - Math.sin(a) * 2.7 * q, 0.42 + r() * 0.3, 0.3 + r() * 0.14, 90 + i, 6, 0.45)); }
-  pon(o, junta(orilla), mate('nieve16', { roughness: 0.75 }));
+  pon(o, junta(orilla), mat(o, 'nieve16', { roughness: 0.75 }));
   const F: number[] = []; for (let i = 0; i < 520; i++) F.push((r() - 0.5) * 26, 0.3 + r() * 6, (r() - 0.5) * 20); // nevada
   const cop = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(F, 3)), new THREE.PointsMaterial({ color: 0xffffff, size: 0.075, transparent: true, opacity: 0.85 })); cop.userData.own = true; o.group.add(cop);
   for (const [x, z, s] of [[11.4, 0.2, 0.6], [5, 5.1, 0.4], [-7.2, -2.3, 0.7]]) o.group.add(createCrystalSpire(x, z, 0x8ad8ff, o.esc, s));

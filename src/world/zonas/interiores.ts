@@ -7,6 +7,7 @@ import type { Obra } from './comun';
 
 /** Viste las mazmorras por dentro: zocalos, columnas, cornisas, lo que cuelga de las paredes, alfombras y muebles.
  *  Los dibujos salen de tools/mundo/interiores.py; aqui solo se colocan. Nada de esto cambia por donde se pasa. */
+type TemaInterior = 'brasa' | 'escarcha' | 'cuarzo';
 export const ALTO = 1.5;
 export const ALTO2 = 3;
 const centro = (i: number): number => (i - LADO / 2 + 0.5) * CASILLA;
@@ -80,14 +81,14 @@ const SUELOS: Partial<Record<ZoneId, { alfombra: 'alfombra' | 'alfombra_azul' | 
   claustro_juicio: { alfombra: 'alfombra_morada', tramos: [[-11, -14.6, -11, 13.6], [11, -14.6, 11, 9.6], [-8.6, -15, -2.6, -15], [0.8, -15, 8.6, -15], [-8.6, 15, -0.8, 15]], sellos: [], aros: [[0, 1, 5.2]] },
 };
 /** Por tema, lo que se alterna en el muro alto: [abajo, arriba] con su altura */
-const ALTAS: Record<Tema, Array<Array<[PiezaInterior, number]>>> = {
+const ALTAS: Record<TemaInterior, Array<Array<[PiezaInterior, number]>>> = {
   brasa: [[['nicho', 0.36], ['nicho_urna', 1.62]], [['nicho_urna', 0.36], ['nicho', 1.66]], [['nicho', 0.36], ['nicho', 1.66]]],
   escarcha: [[['vidriera', 1.05]], [['pendon_azul', 1.2]], [['vidriera_rota', 1.05]], [['pendon_azul', 1.2]]],
   cuarzo: [[['estante', 0.02], ['cadena', 1.55]], [['pendon', 1.1]], [['estante', 0.02]], [['pendon', 1.1]]],
 };
 
 export function visteInterior(o: Obra, plano: Plano, muro: (c: number, r: number) => boolean, fondo: (c: number, r: number) => boolean, alta: (c: number, r: number) => boolean, color: number): { mueble: (c: number, r: number) => void; pilar: (x: number, z: number) => boolean; cierra: () => void } {
-  const { deco, group } = o, tema = plano.tema, lam = new Laminas(deco, group), tinte = new THREE.Color(color).lerp(BLANCO, 0.25);
+  const { deco, group } = o, tema = plano.tema as TemaInterior, lam = new Laminas(deco, group), tinte = new THREE.Color(color).lerp(BLANCO, 0.25);
   const azar = (c: number, r: number, k = 0): number => { const v = Math.sin(c * 127.1 + r * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
   // columnas: cuadradas en la cripta, ochavadas en la capilla y redondas en el claustro
@@ -137,7 +138,7 @@ export function visteInterior(o: Obra, plano: Plano, muro: (c: number, r: number
   }
 
   // trastos pegados a las paredes, donde no estorban
-  const TRASTOS: Record<Tema, PiezaInterior[]> = { brasa: ['huesos', 'urna', 'velas', 'cascote', 'huesos'], escarcha: ['velas', 'cascote', 'cascote'], cuarzo: ['libros', 'velas', 'cascote', 'libros'] };
+  const TRASTOS: Record<TemaInterior, PiezaInterior[]> = { brasa: ['huesos', 'urna', 'velas', 'cascote', 'huesos'], escarcha: ['velas', 'cascote', 'cascote'], cuarzo: ['libros', 'velas', 'cascote', 'libros'] };
   for (let r = 1; r < LADO - 1; r++) for (let c = 1; c < LADO - 1; c++) {
     if (plano.mapa[r][c] !== '.' || azar(c, r, 5) > 0.42) continue;
     const a = muro(c - 1, r) ? -1 : muro(c + 1, r) ? 1 : 0;

@@ -6,7 +6,7 @@ import { ALTO, ALTO2, visteInterior } from './interiores';
 import { createCrystalSpire, createLanternPillar, type Obra } from './comun';
 
 /** Levanta una mazmorra a partir de su plano de letras (src/data/mazmorras.ts). Las reglas viven en src/juego/mazmorra.ts */
-export type TipoPieza = 'x' | 'b' | 'D' | 'S' | 'W' | 'A' | 'B' | 'k' | 'c' | 'i' | 't' | '^';
+export type TipoPieza = 'l' | 'V' | 'v' | 'X' | 'x' | 'b' | 'D' | 'S' | 'W' | 'A' | 'B' | 'k' | 'c' | 'i' | 't' | '^';
 export interface PiezaMaz {
   id: string;
   tipo: TipoPieza;
@@ -31,10 +31,34 @@ export interface Mazmorra {
   solido: Uint8Array;
   piezas: PiezaMaz[];
   guardas: Set<string>;
-  faroles: Array<{ x: number; z: number }>;
+  faroles: Array<{ x: number; z: number; color?: number; /** se apaga cuando esta pieza este hecha */ de?: PiezaMaz }>;
+  vias: Via[];
   color: number;
   luz: number;
   entrada: [number, number];
+}
+/** Recorrido de una vagoneta. paso: va y viene sola; empuje: espera a que Sela la lance contra el tapon */
+export interface Via {
+  tipo: 'paso' | 'empuje';
+  curva: THREE.CurvePath<THREE.Vector3> | THREE.Curve<THREE.Vector3>;
+  largo: number;
+  carro: THREE.Group;
+  brillo?: THREE.MeshBasicMaterial;
+  s: number;
+  v: number;
+  sentido: 1 | -1;
+  reloj: number;
+  fase: 'espera' | 'aviso' | 'rueda' | 'fin';
+  tocados: Set<string>;
+}
+/** Como se viste un bioma: sustituye a los muros de silleria y a los muebles de interior */
+export interface Ropa {
+  muros(): void;
+  farol(x: number, z: number): void;
+  mueble(c: number, r: number): void;
+  /** monta una pieza a su manera; false deja la de siempre */
+  pieza(p: PiezaMaz, c: number, r: number): boolean;
+  cierra?(): void;
 }
 export const centro = (i: number): number => (i - LADO / 2 + 0.5) * CASILLA;
 export const casilla = (v: number): number => Math.max(0, Math.min(LADO - 1, Math.floor(v / CASILLA + LADO / 2)));
@@ -44,6 +68,7 @@ const TEMA: Record<Tema, { color: number; techo: number; luz: number }> = {
   brasa: { color: 0xff7a30, techo: 0x17100d, luz: 17 },
   escarcha: { color: 0x6ce8ff, techo: 0x0d141d, luz: 16 },
   cuarzo: { color: 0xc87aff, techo: 0x130f1b, luz: 17 },
+  mina: { color: 0xffa648, techo: 0x07080d, luz: 24 },
 };
 const techos = new Map<Tema, THREE.Material>();
 const brillos = new Map<string, THREE.MeshBasicMaterial>();
@@ -59,11 +84,12 @@ function llave(): THREE.Group {
   return g;
 }
 
-export function levantaPlano(o: Obra, entrada: [number, number]): void {
+export function levantaPlano(o: Obra, entrada: [number, number], viste?: (m: Mazmorra) => Ropa): void {
   const plano = PLANOS[o.zoneId]!, M = plano.mapa, { deco, group, textures: { scenery } } = o, T = TEMA[plano.tema];
   const en = (c: number, r: number): string => M[r]?.[c] ?? '#', muro = (c: number, r: number): boolean => en(c, r) === '#';
-  const m: Mazmorra = { zona: o.zoneId, plano, solido: new Uint8Array(LADO * LADO), piezas: [], guardas: new Set(), faroles: [], color: T.color, luz: T.luz, entrada };
+  const m: Mazmorra = { zona: o.zoneId, plano, solido: new Uint8Array(LADO * LADO), piezas: [], guardas: new Set(), faroles: [], vias: [], color: T.color, luz: T.luz, entrada };
   o.mazmorra = m;
+  const ropa = viste?.(m);
 
   // el muro del fondo de cada sala sube al doble: detras solo hay mas muro, asi que no tapa nada
   const fondo = (c: number, r: number): boolean => muro(c, r) && !muro(c, r + 1) && r + 1 < LADO && muro(c, r - 1), alta = (c: number, r: number): boolean => fondo(c, r) || (muro(c, r) && muro(c, r - 1) && c >= 0 && c < LADO && (fondo(c - 1, r) || fondo(c + 1, r))), lleno = (c: number, r: number): boolean => fondo(c, r) || (alta(c, r) && fondo(c - 1, r) && fondo(c + 1, r));
@@ -78,6 +104,7 @@ export function levantaPlano(o: Obra, entrada: [number, number]): void {
       const w = c < LADO && muro(c, r), borde = w && [-1, 0, 1].some((a) => [-1, 0, 1].some((b) => r + b >= 0 && r + b < LADO && c + a >= 0 && c + a < LADO && !muro(c + a, r + b)));
       if (w) {
         m.solido[r * LADO + c] = 1;
+        if (ropa) continue;
         losa(centro(c) - 1.01, centro(r) - 1.01, centro(c) + 1.01, centro(r) + 1.01);
         if (alta(c, r)) {
           // entero, o solo el grueso de la pared si es la esquina de la sala
@@ -105,6 +132,7 @@ export function levantaPlano(o: Obra, entrada: [number, number]): void {
     }
   }
   const L = LADO, F = 16;
+  if (ropa) ropa.muros(); else {
   losa(-L - F, -L - F, L + F, 1 - L, ALTO - 0.03); losa(-L - F, L - 1, L + F, L + F, ALTO - 0.03); losa(-L - F, -L, 1 - L, L, ALTO - 0.03); losa(L - 1, -L, L + F, L, ALTO - 0.03);
   let mt = techos.get(plano.tema);
   if (!mt) techos.set(plano.tema, (mt = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })));
@@ -115,22 +143,23 @@ export function levantaPlano(o: Obra, entrada: [number, number]): void {
   const tapa = new THREE.Mesh(gt, mt);
   tapa.userData.own = tapa.receiveShadow = true;
   group.add(tapa);
-  const interior = visteInterior(o, plano, muro, fondo, lleno, T.color);
+  }
+  const interior = ropa ? null : visteInterior(o, plano, muro, fondo, lleno, T.color);
 
   // casillas con contenido
   const visto = new Set<number>(), cuenta: Record<string, number> = {};
   let cofre = 0;
   for (let r = 0; r < LADO; r++) for (let c = 0; c < LADO; c++) {
     const q = en(c, r), x = centro(c), z = centro(r);
-    if (q === '#' || q === '.' || visto.has(r * LADO + c)) continue;
+    if (q === '#' || q === '.' || q === '=' || visto.has(r * LADO + c)) continue;
     if (q === 'p') {
-      group.add(createLanternPillar(x, z, deco, T.color, !interior.pilar(x, z)));
+      if (ropa) ropa.farol(x, z); else group.add(createLanternPillar(x, z, deco, T.color, !interior!.pilar(x, z)));
       m.solido[r * LADO + c] = 2;
       m.faroles.push({ x, z });
       continue;
     }
     if (q === 's') {
-      interior.mueble(c, r);
+      (ropa ?? interior!).mueble(c, r);
       m.solido[r * LADO + c] = 2;
       continue;
     }
@@ -144,7 +173,7 @@ export function levantaPlano(o: Obra, entrada: [number, number]): void {
     // puertas, rejas y barreras: las casillas contiguas iguales forman una sola
     const celdas: Array<[number, number]> = [[c, r]];
     visto.add(r * LADO + c);
-    if ('DSWAB'.includes(q)) for (let i = 0; i < celdas.length; i++) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    if ('DSWABVX'.includes(q)) for (let i = 0; i < celdas.length; i++) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const [e, f] = [celdas[i][0] + a, celdas[i][1] + b];
       if (en(e, f) === q && !visto.has(f * LADO + e)) { visto.add(f * LADO + e); celdas.push([e, f]); }
     }
@@ -154,6 +183,7 @@ export function levantaPlano(o: Obra, entrada: [number, number]): void {
     const arma = (f: (d: Deco) => void): void => { p.g = deco.pieza(cx, cz, f); };
     // el paso va de lado a lado (este-oeste) si hay muro al norte y al sur de la puerta
     const lateral = muro(c, r - 1), ancho = (lateral ? Math.max(...zs) - Math.min(...zs) : Math.max(...xs) - Math.min(...xs)) + 2, liso = (d: Deco, mat: 'puerta' | 'hierro' | 'muro' | 'madera', l: number, h: number, e: number, a: number, y: number, k = 0): void => (lateral ? d.bloque(mat, e, h, l, k, y, a) : d.bloque(mat, l, h, e, a, y, k));
+    if (ropa?.pieza(p, c, r)) { m.piezas.push(p); continue; }
     switch (q) {
       case 'x':
         arma((d) => {
@@ -249,7 +279,7 @@ export function levantaPlano(o: Obra, entrada: [number, number]): void {
     if (q === 'B') { p.hecha = true; p.anim = 1; }
     m.piezas.push(p);
   }
-  interior.cierra();
+  (ropa ?? interior!).cierra?.();
   const cerca = [...m.faroles].sort((a, b) => Math.hypot(a.x - entrada[0], a.z - entrada[1]) - Math.hypot(b.x - entrada[0], b.z - entrada[1]));
-  for (const f of cerca.slice(0, 3)) o.lanternPositions.push({ x: f.x, y: 2.6, z: f.z, color: T.color, intensity: T.luz });
+  for (const f of cerca.slice(0, 3)) o.lanternPositions.push({ x: f.x, y: 2.6, z: f.z, color: f.color ?? T.color, intensity: T.luz });
 }

@@ -33,6 +33,8 @@ export function evaluateGateUnlocked(gateId: GateId, progress: PersistentProgres
       );
     case 'gate.sima_descent':
       return (progress.inventory.quartz_key ?? 0) > 0;
+    case 'gate.quartz_mines':
+      return progress.bossesDefeated.maren;
     case 'gate.alto_sello_ascent':
       return (progress.inventory.crystal_shard_main ?? 0) > 0;
   }
@@ -327,6 +329,15 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         target_door_id: 'vega_oeste',
         is_locked: false,
       },
+      {
+        door_id: 'sima_norte',
+        local_pos: { x: -190, y: -126 },
+        target_room_id: 'minas_cuarzo',
+        target_door_id: 'minas_sur',
+        is_locked: false,
+        gateId: 'gate.quartz_mines',
+        lockedReason: 'El latido de Maren sella el derrumbe. Vence a la Nodriza para abrir las Minas.',
+      },
     ],
     fast_travel_points: [
       {
@@ -497,6 +508,45 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
       },
     ],
   },
+
+  minas_cuarzo: {
+    id: 'minas_cuarzo',
+    name: 'Minas de Cuarzo',
+    subtitle: 'Galerías · Vías y Vetas Vivas',
+    lore: 'De aquí salió el cuarzo del Sello. Las vagonetas siguen pasando sin nadie que las empuje.',
+    center: { x: -186, y: -188 },
+    accentColor: '#58c8f0',
+    polygon_points: [
+      { x: -250, y: -206 },
+      { x: -214, y: -232 },
+      { x: -150, y: -228 },
+      { x: -118, y: -200 },
+      { x: -128, y: -164 },
+      { x: -172, y: -148 },
+      { x: -226, y: -154 },
+      { x: -258, y: -178 },
+    ],
+    doors: [
+      {
+        door_id: 'minas_sur',
+        local_pos: { x: -186, y: -149 },
+        target_room_id: 'sima_cuarzo',
+        target_door_id: 'sima_norte',
+        is_locked: false,
+      },
+    ],
+    fast_travel_points: [
+      {
+        poi_id: 'poi_minas_bocamina',
+        local_pos: { x: -186, y: -186 },
+        spawnX: 0.5,
+        spawnZ: 14.5,
+        title: 'Bocamina',
+        description: 'Entrada de las galerías, al norte de la Sima de Cuarzo.',
+        unlocked: false,
+      },
+    ],
+  },
 };
 
 export const MAP_ROOM_IDS: ZoneId[] = [
@@ -509,6 +559,7 @@ export const MAP_ROOM_IDS: ZoneId[] = [
   'cripta_ceniza',
   'capilla_escarcha',
   'claustro_juicio',
+  'minas_cuarzo',
 ];
 
 export function isDoorLocked(door: MapDoorData, progress: PersistentProgress): boolean {

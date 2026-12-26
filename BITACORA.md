@@ -99,7 +99,7 @@ El usuario pidió estas cuatro cosas mientras revisa los guiones de los finales.
 1. [x] Partida completa y enemigos: recorrer el juego de principio a fin y corregir lo que falle; después, borrador de Sabueso, Errante y Acólito con huesos, avisos y ataques nuevos (enseñarlo antes de integrarlo).
 2. [x] Interiores de mazmorras: paredes, columnas y objetos propios para Cripta, Capilla, Claustro y Alto Sello; bordillos, escalones y losas sin repetición.
 3. [x] Pulir a Sela en combate: ataques de frente y de espaldas, vista de tres cuartos en diagonal, arte del arma en mando y pantalla táctil.
-4. [?] (borrador hecho, falta que el usuario elija) Biomas nuevos: borrador visual de bosque petrificado, marisma de sal, minas de cuarzo y cumbres heladas, para que elija antes de construir.
+4. [ ] Biomas nuevos (elegidos los cuatro, en este orden): [x] Minas de Cuarzo · [ ] Cumbres Heladas · [ ] Bosque Petrificado · [ ] Marisma de Sal. Después: dibujos de sus cuatro rivales, enseñados antes de integrarlos.
 
 Aparte: cabeza de Sela en 3D (desde el 26-12-2026 a las 14:00) y, cuando cierre los guiones, finales más largos con voces de ElevenLabs.
 Del usuario: guiones, claves de ElevenLabs, jugar para opinar de dificultad y daño, y dónde guardar una copia.
@@ -172,3 +172,14 @@ Del usuario: guiones, claves de ElevenLabs, jugar para opinar de dificultad y da
 - `tools/biomas/fotos.sh [bioma,…]` lo rehace: `pinta.py` dibuja los suelos y láminas (píxel de 3,5 cm), `piezas.ts` tiene árboles de piedra, rocas talladas y capas de nieve o sal, y `biomas.ts` monta las escenas en el sitio de Prados de Ceniza.
 - Los cuatro van a 60 fps. Solo están pensados para el estilo «16 bits»; al construir el elegido hay que dibujar sus suelos para los otros tres estilos.
 - Ojo: la capa `mid` del suelo no aparece sobre bases muy claras (sal, nieve); el lago helado es una malla aparte (`charco`).
+
+## Minas de Cuarzo (25-dic-2026)
+- Se entra por el norte de la Sima, tras vencer a Maren (`gate.quartz_mines`). Es una mazmorra más: plano en `src/data/mazmorras.ts`, decorado en `src/world/zonas/minasCuarzo.ts` y reglas en `src/juego/biomas.ts`.
+- Vagoneta de la galería norte: pasa sola, avisa 1,25 s (tiembla y se enciende la vía) y atropella a Sela y a los enemigos. No se puede parar con el escudo.
+- Vagoneta cargada: se lanza de un golpe o con E, arrolla lo que pille y revienta el tapón del oeste. Si la partida se recarga a media carrera, vuelve a su sitio.
+- Secreto: apagar los tres faroles del salón de la geoda abre la veta del sur (accesorio nuevo: Candil del minero). Misión secundaria «La Veta que Canta».
+- Letras nuevas del plano: `=` vía, `v` vagoneta, `X` tapón, `l` farol que se apaga, `V` veta. `mazmorras.mjs` ya las entiende.
+- Para otros biomas: `levantaPlano(o, entrada, viste)` acepta una `Ropa` que sustituye a los muros de sillería, y `macizo()` (`zonas/piezas.ts`) levanta la roca y la baja hacia la cámara para no tapar el paso.
+- Texturas de los cuatro biomas: `python3 tools/mundo/biomas.py` (se dibujan una vez y salen para todos los estilos).
+- Pruebas: `juego.mjs minas` (vagonetas, tapón, faroles, veta) y `juego.mjs mapa`. El robot de `partida.mjs` a veces moría contra el Rey Ciego, también en versiones anteriores: ahora se cura antes.
+- Enemigos provisionales: los de siempre. El Minero Cristalizado necesita dibujo propio.

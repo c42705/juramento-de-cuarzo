@@ -10,6 +10,7 @@ import { altoSello } from './zonas/altoSello';
 import { criptaCeniza } from './zonas/criptaCeniza';
 import { capillaEscarcha } from './zonas/capillaEscarcha';
 import { claustroJuicio } from './zonas/claustroJuicio';
+import { minasCuarzo } from './zonas/minasCuarzo';
 export type { ZonePortal, ZoneInteractable, EnemySpawn, ColliderCircle, ZoneQuartzDust, BuiltZone, SharedTextures } from './zonas/comun';
 
 /** Cada zona vive en su archivo de zonas/ */
@@ -23,6 +24,7 @@ export const ZONAS: Record<ZoneId, (o: Obra) => void> = {
   cripta_ceniza: criptaCeniza,
   capilla_escarcha: capillaEscarcha,
   claustro_juicio: claustroJuicio,
+  minas_cuarzo: minasCuarzo,
 };
 
 export function buildZone(

@@ -162,6 +162,25 @@ export const QUESTS: QuestDef[] = [
       p.ownedEquipment.includes('armor.ash_vest') ||
       p.ownedEquipment.includes('acc.swift_boots'),
   },
+  {
+    id: 'sq_mines',
+    type: 'side',
+    title: 'La Veta que Canta',
+    shortObjective: 'Encuentra la veta oculta de las Minas de Cuarzo (norte de la Sima)',
+    nextStep: (p) =>
+      p.zone === 'minas_cuarzo'
+        ? p.mazmorras.includes('minas_cuarzo:l17_9') && p.mazmorras.includes('minas_cuarzo:l17_14') && p.mazmorras.includes('minas_cuarzo:l18_16')
+          ? 'La roca se ha abierto al sur del salón de la geoda: recoge lo que guardaba la veta.'
+          : 'Consigue la llave de la galería norte, entra en el salón de la geoda y apaga sus tres faroles.'
+        : p.zone === 'sima_cuarzo'
+        ? 'Cruza el derrumbe abierto al norte de la Sima de Cuarzo para entrar en las Minas.'
+        : 'Vuelve a la Sima de Cuarzo (oeste de Vega) y cruza el paso del norte hacia las Minas.',
+    description:
+      'De las [[q:sq_mines:Minas de Cuarzo]] salió la piedra del Sello. Los mineros dejaron escrito que la [[q:sq_mines:veta buena]] solo se muestra con los faroles apagados.',
+    targetZone: 'minas_cuarzo',
+    isAvailable: (p) => p.bossesDefeated.maren,
+    isCompleted: (p) => p.mazmorras.includes('minas_cuarzo:c17_19'),
+  },
 ];
 
 export function getAvailableQuests(p: PersistentProgress): QuestDef[] {

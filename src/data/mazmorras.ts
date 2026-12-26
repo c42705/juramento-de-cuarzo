@@ -10,12 +10,14 @@ import type { AccessoryId, StatusType, ZoneId } from '../types';
  *   W  reja que se abre al vencer a los guardianes marcados con guarda
  *   t  cristal alterno: cambia que barreras estan alzadas; A alzadas al entrar, B bajadas
  *   ^  trampa que brota a ratos            1-9  enemigos
+ *   =  via (solo dibujo)  v  vagoneta que se empuja  X  tapon que solo rompe la vagoneta
+ *   l  farol que se apaga  V  roca que se abre con todos los faroles l apagados
  *   s  mueble del lugar, estorba: sarcofago en la cripta, banco en la capilla, atril en el claustro
  * Tras tocar un plano: node tools/pruebas/mazmorras.mjs comprueba que se puede terminar y que nadie queda encerrado.
  */
 export const LADO = 22;
 export const CASILLA = 2;
-export type Tema = 'brasa' | 'escarcha' | 'cuarzo';
+export type Tema = 'brasa' | 'escarcha' | 'cuarzo' | 'mina';
 export interface Premio { item?: string; cantidad?: number; accesorio?: AccessoryId; monedas?: number }
 export interface Plano {
   tema: Tema;
@@ -122,5 +124,36 @@ export const PLANOS: Partial<Record<ZoneId, Plano>> = {
     enemigos: { 1: { kind: 'acolito_inquisidor' }, 2: { kind: 'sabueso_tormenta' }, 3: { kind: 'errante_ceniza' } },
     cofres: [{ item: 'vein_core', cantidad: 1, monedas: 80 }, { item: 'potion_major', cantidad: 2 }],
     trampa: { estado: 'marked', ciclo: 3.0 },
+  },
+  // Llave al fondo de la galeria por donde pasan las vagonetas; al este, el salon de la geoda; al oeste, la camara tras el tapon
+  minas_cuarzo: {
+    tema: 'mina',
+    mapa: [
+      '######################',
+      '######################',
+      '####b...#####...b#####',
+      '###.k....###....1..###',
+      '##=================###',
+      '##..s..2...s..2.s..###',
+      '####..######..########',
+      '####c.######..########',
+      '#######b....3..##b...#',
+      '##b.#....p......#l..5#',
+      '#...#...........#...c#',
+      '#...X=========v=D....#',
+      '#c..#....4......D..s.#',
+      '#####...........#^..^#',
+      '######b...p....##l..5#',
+      '########......###....#',
+      '#########....####bl..#',
+      '##########..#######V##',
+      '##########..#####...s#',
+      '##########..#####c...#',
+      '##########..##########',
+      '######################',
+    ],
+    enemigos: { 1: { kind: 'acolito' }, 2: { kind: 'errante' }, 3: { kind: 'errante_ceniza' }, 4: { kind: 'errante' }, 5: { kind: 'vigia_escarcha' } },
+    cofres: [{ item: 'potion_major', cantidad: 1, monedas: 35 }, { item: 'crystal_splinter', cantidad: 3, monedas: 40 }, { item: 'vein_core', cantidad: 1, monedas: 60 }, { accesorio: 'acc.miner_lamp', monedas: 40 }],
+    trampa: { estado: 'marked', ciclo: 3.6 },
   },
 };

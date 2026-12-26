@@ -9,7 +9,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const DIR = 'assets/world/';
 const COLOR_MAPS = ['adoquin', 'tierra', 'hierba', 'losa', 'hojarasca', 'teja', 'muro', 'madera', 'yeso', 'roca', 'piedra', 'barril', 'caja', 'farol', 'helecho', 'pino', 'hoja', 'mata'] as const;
 const NORMAL_MAPS = ['adoquin', 'tierra', 'hierba', 'losa', 'hojarasca', 'teja', 'muro', 'madera', 'roca', 'piedra', 'barril', 'caja', 'farol'] as const;
-export type GroundMap = 'adoquin' | 'tierra' | 'hierba' | 'losa' | 'hojarasca' | 'sima';
+export type GroundMap = 'adoquin' | 'tierra' | 'hierba' | 'losa' | 'hojarasca' | 'sima' | SueloBioma;
+/** Suelos de tools/mundo/biomas.py: van a escala real tambien en el estilo pintado */
+export type SueloBioma = 'ceniza' | 'ceniza2' | 'rodajas' | 'sal' | 'salmuera' | 'agua' | 'mina' | 'mina2' | 'grava' | 'nieve16' | 'hielo' | 'losa_nieve';
+const PX_BIOMA = 0.0348;
 type SolidMat = 'muro' | 'cantera' | 'yeso' | 'madera' | 'teja' | 'hierro' | 'luz' | 'puerta';
 
 interface ModelEntry { v: number; i: number; o: number; t: [number, number, number]; u32: boolean }
@@ -230,6 +233,8 @@ export class Scenery {
   readonly mats: Record<string, THREE.Material> = {};
   readonly geos: Record<string, THREE.BufferGeometry> = {};
   readonly noise = noiseTexture();
+  /** metros que ocupa el ancho de cada textura de bioma */
+  readonly bioma: Record<string, number> = {};
 
   static async load(sima: THREE.Texture, bark: THREE.Texture, aniso: number, piel?: string): Promise<Scenery> {
     const s = new Scenery();
@@ -262,6 +267,15 @@ export class Scenery {
       t.anisotropy = aniso;
       t.colorSpace = THREE.SRGBColorSpace;
     }
+    const tb = (await fetch(`${DIR}biomas/biomas.json`).then((r) => r.json())) as Record<string, [number, number]>;
+    await Promise.all(Object.keys(tb).map(async (n) => {
+      const t = (s.map[n] = await L.loadAsync(`${DIR}biomas/${pp?.id ?? 'a'}/${n}.png`));
+      if (pp) { t.magFilter = THREE.NearestFilter; pp.tam[n] = (t.image as { width: number }).width; }
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = aniso;
+      t.colorSpace = THREE.SRGBColorSpace;
+      s.bioma[n] = tb[n][0] * PX_BIOMA;
+    }));
     if (pp) { sima = await tex('sima', true); bark = await tex('corteza', true); }
     s.map.sima = sima.clone();
     s.map.sima.wrapS = s.map.sima.wrapT = THREE.RepeatWrapping;
@@ -784,7 +798,7 @@ export class Deco {
     const blank = this.s.nor.tierra ?? planaNormal(), P = (sp.paneles ?? 2).toFixed(2);
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, {
-        uMask: { value: tm }, uNoise: { value: this.s.noise }, uSize: { value: size }, uScale: { value: new THREE.Vector3(...(piel ? [sp.base, sp.mid, sp.path].map((n) => 1 / (piel.tam[n] * piel.px)) : sp.scale)) }, uGlow: { value: sp.glow ?? 0 }, uWet: sceneryUniforms.uWet,
+        uMask: { value: tm }, uNoise: { value: this.s.noise }, uSize: { value: size }, uScale: { value: new THREE.Vector3(...(piel ? [sp.base, sp.mid, sp.path].map((n) => 1 / (piel.tam[n] * piel.px)) : [sp.base, sp.mid, sp.path].map((n, i) => (this.s.bioma[n] ? 1 / this.s.bioma[n] : sp.scale[i])))) }, uGlow: { value: sp.glow ?? 0 }, uWet: sceneryUniforms.uWet,
         tA: { value: this.s.map[sp.base] }, tB: { value: this.s.map[sp.mid] }, tC: { value: this.s.map[sp.path] },
         nA: { value: this.s.nor[sp.base] ?? blank }, nC: { value: this.s.nor[sp.path] ?? blank },
       });

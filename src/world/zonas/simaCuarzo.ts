@@ -21,7 +21,7 @@ export function simaCuarzo(o: Obra): void {
 
   for (const [cx, cz, sc] of [
     [-15.5, -13.5, 2.0], [-16.8, 0.5, 1.85], [-14.8, 13.8, 2.1],
-    [0.5, -16.5, 1.9], [13.5, -13.5, 1.8], [13.8, 13.5, 1.9],
+    [4.6, -16.5, 1.9], [13.5, -13.5, 1.8], [13.8, 13.5, 1.9],
     [-7.5, -14.2, 1.5], [-7.5, 14.2, 1.5], [7.5, -12.5, 1.45],
   ]) {
     const sp = createCrystalSpire(cx, cz, 0x62d9f2, textures.scenery, sc);
@@ -55,5 +55,17 @@ export function simaCuarzo(o: Obra): void {
     targetZ: 0,
     label: 'Salir hacia Vega de Cuarzo',
   });
+  portals.push({
+    x: 0,
+    z: -19.5,
+    radius: 2.2,
+    targetZone: 'minas_cuarzo',
+    targetX: 0.5,
+    targetZ: 16.5,
+    label: 'Entrar en las Minas de Cuarzo',
+    gateId: 'gate.quartz_mines',
+    lockedReason: 'El latido de Maren sella el derrumbe. Vence a la Nodriza para abrir las Minas.',
+  });
   group.add(createPortalBeacon(19.5, 0, 0x72e0ee));
+  group.add(createPortalBeacon(0, -19.5, 0x58c8f0));
 }
