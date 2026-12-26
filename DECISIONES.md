@@ -86,3 +86,5 @@ Aprobado (0,6 s, de perfil a rodilla), corrigiendo el trozo suelto bajo Maren y 
 Aprobados los seis (el Juez, tal como salió, con calavera y corona). Falta enseñarlos en movimiento antes de meterlos en el juego.
 ### Garza Vieja y báculo de Maren (26-12)
 Aprobados los dos: alas abiertas («Prueba B») y báculo siempre en la misma mano.
+### ElevenLabs (26-12)
+Saldo real 79.984 créditos (el «no hay créditos» era el tope diario del tablero). Aprobado gastar unos 28.000: un tema de un minuto para cada una de las 11 zonas que comparten música y los sonidos de los seis subjefes. Todo va al tablero; el usuario decide qué entra.
