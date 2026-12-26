@@ -93,6 +93,8 @@ export interface QuestMarkerEntry {
   baseY: number;
   prioritized: boolean;
   phase: number;
+  /** Si el marcador sigue a un interactuable/NPC móvil */
+  follow?: { x: number; z: number; isArenaNpc?: boolean };
 }
 
 /**

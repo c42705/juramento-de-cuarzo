@@ -13,7 +13,7 @@ import { createProceduralPropTextures } from '../world/proceduralTextures';
 import { buildZone, type BuiltZone } from '../world/zones';
 import { Scenery, disposeObject, disposeZoneGroup, addRimLight } from '../world/scenery';
 import { liberaProyectil } from '../systems/proyectiles';
-import { SPRITE_BOTTOM_PAD, GROUNDED_BILLBOARD_Q, createGroundedSpriteGeometry, createContactShadow, createOcclusionSilhouetteMaterial, acercaProfundidad } from './comun';
+import { GROUNDED_BILLBOARD_Q, createGroundedSpriteGeometry, createContactShadow, createOcclusionSilhouetteMaterial, acercaProfundidad } from './comun';
 import { sesionMaz } from './mazmorra';
 import type { JuramentoGame } from '../main';
 
@@ -318,13 +318,7 @@ export function montaDecorado(this: JuramentoGame, zoneId: ZoneId): BuiltZone {
 }
 
 export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, spawnZ: number): void {
-  for (const npc of this.npcMeshes) {
-    this.scene.remove(npc);
-    disposeObject(npc);
-  }
-  this.npcMeshes = [];
-  this.arenaNpcMeshes = [];
-  this.npcSprites = [];
+  this.limpiaNpcs();
   this.audio.stopCustodianPhaseVoice();
   for (const e of this.enemies) {
     e.statusParticles?.dispose();
@@ -372,38 +366,7 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
   [spawnX, spawnZ] = this.entraMazmorra(spawnX, spawnZ);
 
   // Spawn NPCs
-  for (const inter of built.interactables) {
-    if (!inter.spritePath) continue;
-    const tex = this.spriteTexCache.get(inter.spritePath);
-    if (!tex) continue;
-    const g = new THREE.Group();
-    const s = inter.spriteScale ?? 2.0;
-    const pad = SPRITE_BOTTOM_PAD[inter.spritePath] ?? 0.06;
-    const mat = new THREE.MeshStandardMaterial({
-      map: tex,
-      transparent: true,
-      alphaTest: 0.45,
-      side: THREE.DoubleSide,
-      roughness: 0.85,
-    });
-    addRimLight(mat);
-    const planeGeo = createGroundedSpriteGeometry(s, s, pad);
-    const plane = new THREE.Mesh(planeGeo, mat);
-    plane.position.y = 0.04;
-    plane.castShadow = true;
-    plane.renderOrder = 10;
-    g.add(plane);
-    const npcSil = new THREE.Mesh(planeGeo, createOcclusionSilhouetteMaterial(tex, 0xe8d29c, 0.52));
-    npcSil.position.set(0, 0.04, 0.05);
-    npcSil.renderOrder = 24;
-    g.add(npcSil);
-    this.npcSprites.push(plane, npcSil);
-    g.add(createContactShadow(0.72));
-    g.position.set(inter.x, 0, inter.z);
-    this.scene.add(g);
-    this.npcMeshes.push(g);
-    this.arenaNpcMeshes.push({ id: inter.id, group: g, isArenaNpc: Boolean(inter.isArenaNpc) });
-  }
+  this.creaNpcs(built);
 
   // Spawn enemies & bosses
   for (const sp of built.enemySpawns) {

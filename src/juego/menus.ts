@@ -58,6 +58,7 @@ export function closeShop(this: JuramentoGame, playCancelSfx = true): void {
   this.menuHeldDirY = 0;
   if (playCancelSfx) this.audio.uiSfx('cancel');
   this.activeShopId = null;
+  this.activeNpcId = null;
   this.hud.showShop(null, this.progress);
   this.screen = 'playing';
   this.updateTouchControls();

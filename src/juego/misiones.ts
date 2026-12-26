@@ -30,7 +30,15 @@ export function prioritizeQuest(this: JuramentoGame, questId: string): void {
   void saveProgress(this.snapshotProgress());
 }
 
-export function createFloatingQuestMarker(this: JuramentoGame, x: number, y: number, z: number, colorHex: number, prioritized: boolean): QuestMarkerEntry {
+export function createFloatingQuestMarker(
+  this: JuramentoGame,
+  x: number,
+  y: number,
+  z: number,
+  colorHex: number,
+  prioritized: boolean,
+  follow?: { x: number; z: number; isArenaNpc?: boolean }
+): QuestMarkerEntry {
   const g = new THREE.Group();
   const scale = prioritized ? 1.25 : 0.85;
   const mat = new THREE.MeshStandardMaterial({
@@ -55,7 +63,7 @@ export function createFloatingQuestMarker(this: JuramentoGame, x: number, y: num
 
   g.position.set(x, y, z);
   this.questMarkersGroup.add(g);
-  return { group: g, baseY: y, prioritized, phase: x * 0.7 + z * 0.5 };
+  return { group: g, baseY: y, prioritized, phase: x * 0.7 + z * 0.5, follow };
 }
 
 export function refreshQuestMarkers(this: JuramentoGame): void {
@@ -79,12 +87,14 @@ export function refreshQuestMarkers(this: JuramentoGame): void {
       const inter = this.currentZone.interactables.find((i) => i.id === q.targetInteractableId);
       if (inter) {
         const markerY = inter.spritePath ? (inter.spriteScale ?? 2.0) + 0.75 : 3.2;
-        this.questMarkers.push(this.createFloatingQuestMarker(inter.x, markerY, inter.z, colorHex, true));
+        this.questMarkers.push(
+          this.createFloatingQuestMarker(inter.x, markerY, inter.z, colorHex, true, inter.spritePath ? inter : undefined)
+        );
       }
       if (q.id === 'mq_well') {
         const elder = this.currentZone.interactables.find((i) => i.id === 'vado_elder');
         if (elder) {
-          this.questMarkers.push(this.createFloatingQuestMarker(elder.x, 2.85, elder.z, 0xffd700, true));
+          this.questMarkers.push(this.createFloatingQuestMarker(elder.x, 2.85, elder.z, 0xffd700, true, elder));
         }
       }
     } else if (q.targetZone !== zoneId) {
@@ -105,18 +115,21 @@ export function triggerInteract(this: JuramentoGame): void {
   this.nearestInteractAction();
 }
 
-export function openDialogue(this: JuramentoGame, nodeId: string): void {
+export function openDialogue(this: JuramentoGame, nodeId: string, npcId?: string): void {
   this.activeDialogueId = nodeId;
+  if (npcId !== undefined) this.activeNpcId = npcId;
   this.screen = 'dialogue';
+  this.enfocaNpcEnDialogo();
   this.updateTouchControls();
   this.hud.showDialogue(nodeId, this.progress);
 }
 
-export function closeDialogue(this: JuramentoGame, playCancelSfx = false): void {
+export function closeDialogue(this: JuramentoGame, playCancelSfx = false, keepNpc = false): void {
   this.menuHeldDirX = 0;
   this.menuHeldDirY = 0;
   if (playCancelSfx) this.audio.uiSfx('cancel');
   this.activeDialogueId = null;
+  if (!keepNpc) this.activeNpcId = null;
   this.hud.showDialogue(null, this.progress);
   this.screen = 'playing';
   this.updateTouchControls();
@@ -148,13 +161,13 @@ export function handleDialogueChoice(this: JuramentoGame, choiceIndex: number): 
   }
 
   if (choice.action === 'open_shop_vado') {
-    this.closeDialogue();
+    this.closeDialogue(false, true);
     this.openShop('shop_vado');
     return;
   }
 
   if (choice.action === 'open_shop_alto') {
-    this.closeDialogue();
+    this.closeDialogue(false, true);
     this.openShop('shop_alto_sello');
     return;
   }
@@ -275,7 +288,7 @@ export function updateProximityPrompts(this: JuramentoGame): void {
             this.hud.toast('Ya llevas Colmillo de Escarcha en tu equipo.', 1.8);
           }
         } else if (inter.dialogueId) {
-          this.openDialogue(inter.dialogueId);
+          this.openDialogue(inter.dialogueId, inter.spritePath ? inter.id : undefined);
         }
       };
       return;

@@ -9,6 +9,7 @@ import { createPostFx, type PostFxRig } from './systems/postfx';
 import { bindAutoSave, saveProgress, clampCameraDistance, clampDofIntensity, clampFontScale, clampMusicVolume, clampPostFxLevel, clampSfxVolume, clampTimeScale, clampUiSfxVolume, clampVoiceVolume, clearProgress, createDefaultProgress, loadProgress, loadSettings, saveSettings } from './systems/storage';
 import { StatusParticleRig, type StatusParticleTextures } from './systems/statusParticles';
 import { ESTILO_INICIAL, type EstiloMundo } from './data/estilos';
+import { NPC_PATRULLAN } from './data/npcPatrulla';
 import { ParticleVfxSystem } from './systems/vfx';
 import { ShieldVfx } from './systems/shieldVfx';
 import type { PendingBossDrop, PersistentProgress, PostFxLevel, ScreenMode, StatusInstance, WeatherType } from './types';
@@ -36,6 +37,7 @@ import * as menus from './juego/menus';
 import * as simulacion from './juego/simulacion';
 import * as consola from './juego/consola';
 import * as mazmorra from './juego/mazmorra';
+import * as npcs from './juego/npcs';
 
 export class JuramentoGame {
   canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
@@ -69,6 +71,9 @@ export class JuramentoGame {
   npcMeshes: THREE.Object3D[] = [];
   arenaNpcMeshes: Array<{ id: string; group: THREE.Group; isArenaNpc: boolean }> = [];
   npcSprites: THREE.Mesh[] = [];
+  npcPatrullan = NPC_PATRULLAN;
+  npcPatrols: npcs.NpcPatrulla[] = [];
+  activeNpcId: string | null = null;
   questMarkersGroup = new THREE.Group();
   questMarkers: QuestMarkerEntry[] = [];
   bossDropsGroup = new THREE.Group();
@@ -797,8 +802,9 @@ type T_menus = typeof menus;
 type T_simulacion = typeof simulacion;
 type T_consola = typeof consola;
 type T_mazmorra = typeof mazmorra;
-export interface JuramentoGame extends T_escena, T_misiones, T_botin, T_entrada, T_combateSela, T_dano, T_enemigos, T_custodios, T_bichos, T_efectos, T_menus, T_simulacion, T_consola, T_mazmorra {}
-Object.assign(JuramentoGame.prototype, escena, misiones, botin, entrada, combateSela, dano, enemigos, custodios, bichos, efectos, menus, simulacion, consola, mazmorra);
+type T_npcs = typeof npcs;
+export interface JuramentoGame extends T_escena, T_misiones, T_botin, T_entrada, T_combateSela, T_dano, T_enemigos, T_custodios, T_bichos, T_efectos, T_menus, T_simulacion, T_consola, T_mazmorra, T_npcs {}
+Object.assign(JuramentoGame.prototype, escena, misiones, botin, entrada, combateSela, dano, enemigos, custodios, bichos, efectos, menus, simulacion, consola, mazmorra, npcs);
 
 const app = new JuramentoGame();
 void app.boot();

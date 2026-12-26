@@ -349,7 +349,10 @@ export interface GameHandle {
     difficultyScale: number;
     equipmentIP: number;
     maxAtb: number;
+    npcPatrullan: boolean;
   };
+  /** Sin argumento consulta el interruptor; con booleano activa o desactiva la patrulla de NPC */
+  npcPatrullan(activo?: boolean): boolean;
   sim(seconds: number): void;
   pause(): void;
   resume(): void;

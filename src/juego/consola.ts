@@ -91,6 +91,7 @@ export function registerWindowGame(this: JuramentoGame): void {
           spd: Math.round(self.getStats().spd),
         }),
         maxAtb: self.maxAtb,
+        npcPatrullan: self.npcPatrullan,
       };
     },
     sim(seconds: number) {
@@ -107,6 +108,10 @@ export function registerWindowGame(this: JuramentoGame): void {
     },
     estiloMundo(id?: EstiloMundo) {
       return id ? self.cambiaEstilo(id) : self.estilo;
+    },
+    npcPatrullan(activo?: boolean) {
+      if (activo !== undefined) self.setNpcPatrullan(activo);
+      return self.npcPatrullan;
     },
     debugBoss(fase: number, accion?: string) {
       const b = self.enemies.find((e) => e.rig && !e.dead);

@@ -39,7 +39,13 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
 
   // Subtle idle animations, floating quest markers, warm lantern fire flicker, and ambient embers even on title/menu!
   const t = performance.now() * 0.001;
+  const bossActivo = this.hasActiveBoss();
   for (const qm of this.questMarkers) {
+    if (qm.follow) {
+      qm.group.position.x = qm.follow.x;
+      qm.group.position.z = qm.follow.z;
+      qm.group.visible = !(qm.follow.isArenaNpc && bossActivo);
+    }
     qm.group.position.y = qm.baseY + Math.sin(t * (qm.prioritized ? 3.8 : 2.4) + qm.phase) * (qm.prioritized ? 0.22 : 0.12);
     qm.group.rotation.y += rawDt * (qm.prioritized ? 2.6 : 1.4);
   }
@@ -103,6 +109,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   // Keep camera smoothly updated to user's cameraDistance setting even while in menus/dialogue/popups!
   const camDist = 11.8 * (this.cameraDistancePercent / 100);
   if (this.screen !== 'playing' || this.hud.isAcquisitionPopupOpen()) {
+    if (this.screen === 'dialogue' || this.screen === 'shop') this.enfocaNpcEnDialogo();
     const cpx = this.playerGroup.position.x;
     const cpz = this.playerGroup.position.z;
     this.camera.position.x += (cpx - this.camera.position.x) * Math.min(1, rawDt * 6);
@@ -378,6 +385,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
     this.playerGroup.position.z = rz;
   }
   this.updateBichos(dt);
+  this.updateNpcs(dt);
   this.updateMazmorra(dt);
   if (this.screen !== 'playing') return;
 
