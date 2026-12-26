@@ -6,7 +6,7 @@ const R = path.resolve(import.meta.dirname, '..'), P = R + '/prueba', L = R + '/
 await esbuild.build({ entryPoints: [R + '/src/main.ts'], bundle: true, format: 'iife', target: 'es2022', minify: true, outfile: P + '/juego.js', logLevel: 'warning', legalComments: 'none' });
 // file:// no deja leer imagenes desde WebGL ni usar fetch: lo que pasa por ahi viaja dentro de recursos.js
 const anda = (d) => fs.readdirSync(R + '/' + d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? anda(d + '/' + e.name) : [d + '/' + e.name]));
-const lista = todo ? anda('assets').filter((f) => !/ending_|\/fonts\//.test(f)) : [...JSON.parse(fs.readFileSync(L, 'utf8')), ...anda('assets/world/biomas'), ...anda('assets/icons').filter((f) => /acc_(miner|summit|amber|salt)/.test(f))]; // los biomas entran enteros
+const lista = [...new Set(todo ? anda('assets').filter((f) => !/ending_|\/fonts\//.test(f)) : [...JSON.parse(fs.readFileSync(L, 'utf8')), ...anda('assets/world'), ...anda('assets/jefes'), ...anda('assets/icons')])]; // mundo, enemigos e iconos entran enteros: con la lista a mano se quedaban fuera los nuevos
 const out = fs.createWriteStream(P + '/recursos.js'); out.write('window.RECURSOS={};\n');
 for (const f of lista) if (fs.existsSync(`${R}/${f}`)) out.write(`RECURSOS[${JSON.stringify(f)}]="${fs.readFileSync(`${R}/${f}`).toString('base64')}";\n`);
 await new Promise((r) => out.end(r));
