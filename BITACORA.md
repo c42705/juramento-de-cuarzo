@@ -268,5 +268,5 @@ Sonda: `tools/pruebas/fluidez.mjs` (27 escenas; 1600×900 y 1920×1080; con y si
 
 ## Esqueletos (26-dic-2026)
 - 23 correcciones: brazos que no se separan, armas que no cruzan el cuerpo ni el suelo, golpe a tiempo con el daño (`pega` en `jefesLibreto.ts`), congelado y cambio de fase sin poses atascadas, giros sin espejo. Lámina de Sela: `tools/pruebas/sela.mjs`.
-- Pendiente: capa del Rey Ciego bajo el suelo al caer; Rey Ciego a 55–58 fps en 1920×1080.
+- Pendiente: capa del Rey Ciego bajo el suelo al caer. Fluidez final en 1920×1080 (una pasada): 19 de 27 escenas a 60; Rey Ciego 55–58, Sima 56–58, Alto Sello 57, Minas 58, Cripta 59.
 - Por aprobar: poses del Talador; caída de Sela; desplome de custodios; ala de la Garza Vieja; báculo de Maren; color de cenizas del Inquisidor.
