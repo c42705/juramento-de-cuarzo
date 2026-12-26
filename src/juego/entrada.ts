@@ -253,13 +253,13 @@ export function bindInputs(this: JuramentoGame): void {
     // Gameplay inputs (including configurable Map shortcut KeyG and Menu shortcut KeyM/Tab/Esc)
     if (e.code === 'KeyG' && !e.repeat) {
       e.preventDefault();
-      this.audio.uiSfx('confirm');
+      this.audio.uiSfx('confirm', 1.0, 'menu_abrir');
       this.openMenu('map');
       return;
     }
     if (e.code === 'KeyM' || e.code === 'Tab' || e.code === 'Escape') {
       e.preventDefault();
-      this.audio.uiSfx('confirm');
+      this.audio.uiSfx('confirm', 1.0, 'menu_abrir');
       this.openMenu();
       return;
     }
@@ -583,10 +583,10 @@ export function pollGamepad(this: JuramentoGame, dt: number): { gx: number; gz: 
     }
     const mapTriggered = !modConflict(mapIdx) && (justPressed(mapIdx) || (mapIdx === 17 && (justPressed(8) || justPressed(16))));
     if (mapTriggered) {
-      this.audio.uiSfx('confirm');
+      this.audio.uiSfx('confirm', 1.0, 'menu_abrir');
       this.openMenu('map');
     } else if (!modConflict(menuIdx) && justPressed(menuIdx)) {
-      this.audio.uiSfx('confirm');
+      this.audio.uiSfx('confirm', 1.0, 'menu_abrir');
       this.openMenu();
     }
   }

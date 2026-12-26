@@ -24,9 +24,9 @@ export function updateClima(g: JuramentoGame, m: Mazmorra, dt: number, sx: numbe
     v.reloj += dt;
     if (v.fase === 'calma' && v.reloj > m.plano.viento!) {
       v.fase = 'aviso'; v.reloj = 0; v.dir = Math.random() < 0.5 ? 1 : -1;
-      g.audio.sfx('dodge', { volume: 0.35, rate: 0.35 });
+      g.audio.suena('viento_racha', { volume: 0.35, rate: 0.35, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('dodge', { volume: 0.35, rate: 0.35 }));
       if (!g.mazSesion.rotos.has('viento')) { g.mazSesion.rotos.add('viento'); g.hud.toast('Se levanta el viento: arrímate a la roca', 2.4); }
-    } else if (v.fase === 'aviso' && v.reloj > AVISO) { v.fase = 'sopla'; v.reloj = 0; g.audio.sfx('dodge', { volume: 0.8, rate: 0.28 }); }
+    } else if (v.fase === 'aviso' && v.reloj > AVISO) { v.fase = 'sopla'; v.reloj = 0; g.audio.suena('viento_racha', { volume: 0.8, rate: 0.28, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('dodge', { volume: 0.8, rate: 0.28 })); }
     else if (v.fase === 'sopla' && v.reloj > SOPLA) { v.fase = 'calma'; v.reloj = 0; }
     const meta = v.fase === 'sopla' ? 1 : v.fase === 'aviso' ? 0.28 * (v.reloj / AVISO) : 0;
     v.f += (meta - v.f) * (1 - Math.exp(-5 * dt));
@@ -82,14 +82,14 @@ export function lastre(g: JuramentoGame, x: number, z: number): number {
 /** El fuego funde el hielo de un cofre; el acero, no */
 export function golpeaHielo(g: JuramentoGame, p: PiezaMaz, elemento: string): void {
   if (elemento !== 'fire') {
-    g.audio.sfx('block', { volume: 0.6, rate: 1.4 });
+    g.audio.suena('cofre_hielo', { volume: 0.6, rate: 1.4, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('block', { volume: 0.6, rate: 1.4 }));
     g.impactVfx.shatter(p.x, 0.9, p.z, g.playerGroup.position.x < p.x ? -1 : 1, 0, 6, 0xd8f2ff);
     g.hud.toast('El acero resbala en el hielo. Esto pide una llama', 2.2);
     return;
   }
   p.tipo = 'c';
   p.hielo!.visible = false;
-  g.audio.playSwordSfx('crystal', { volume: 0.9, rate: 0.7 });
+  g.audio.playSwordSfx('crystal', { volume: 0.9, rate: 0.7 }, 'hielo_funde');
   g.impactVfx.shatter(p.x, 0.8, p.z, 1, 0, 14, 0xbfe6ff);
   g.vfxParticles.burst(p.x, 0.9, p.z, 0xe8f6ff, 26, { speed: 1.1, upward: 2.2, gravity: -0.5, life: 1.3, spread: 0.7 });
   g.hud.toast('El hielo cede: había un cofre dentro', 2.4);

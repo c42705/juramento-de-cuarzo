@@ -110,7 +110,7 @@ export function triggerBlockParry(this: JuramentoGame): void {
   this.blockPulseTimer = 0.45;
   this.escudo.levantar();
   this.rig.play('parry');
-  this.audio.sfx('block', { volume: 0.68, rate: 1.15 });
+  this.audio.suena('escudo_alzar', { volume: 0.68, rate: 1.15, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('block', { volume: 0.68, rate: 1.15 }));
   this.hud.flashBattleCommand('block');
   const px = this.playerGroup.position.x;
   const pz = this.playerGroup.position.z;
@@ -313,6 +313,7 @@ export function ejecutar(this: JuramentoGame, g: Golpe, p: Pulso, avisa = true):
     this.golpeVfx(im.fx, g);
     this.audio.playSwordSfx(im.fx === 'mazazo' || im.fx === 'onda' || im.fx === 'clavar' ? 'blam' : k % 2 ? 'swoosh' : 'swish', { volume: 0.8, comboStep: Math.min(4, largo) });
     if (fin && (leg || prof.sfxKind === 'crystal')) this.audio.playSwordSfx(prof.sfxKind, { volume: g.remate ? 0.9 : 0.46, rate: g.remate ? 0.86 : 1.04 });
+    if (fin && (p === 'f' || g.remate)) this.audio.suena('sela_esfuerzo');
     const lejos = im.fx === 'giro' ? 0 : im.fx === 'clavar' ? 0.9 : 1.15;
     this.spawnSlashVfx(pos.x + f.x * lejos, pos.z + f.y * lejos, im.radio, Math.round(stats.atk * im.mult * (imbued ? 1.45 : 1)), adv?.element ?? WEAPONS[wid].element, k === 0 ? adv?.status : undefined, adv?.colorHex ?? prof.outerHex, {
       coreHex: prof.coreHex, sparkHex: prof.sparkHex, particleCount: fin ? 10 : 5, sourceComboStep: Math.min(3, largo), breaksParry: g.rompe, carga: g.carga, remate: fin ? g.remate : undefined,
@@ -455,7 +456,7 @@ export function estallaEstado(this: JuramentoGame, enemy: LiveEnemy, remate?: nu
   this.spawnWorldFloatingText(enemy.x, Math.min(4.2, alto + 0.7), enemy.z, leg.remate, 'guard-break');
   this.magia.remate(leg.elemento, enemy.x, enemy.z + 0.15, this.rig.side, remate);
   this.magia.soltar(leg.elemento, enemy.x, alto * 0.45, enemy.z + 0.25, 44, 0, 1.6, 3.4, alto * 0.3);
-  this.audio.sfx('crit', { rate: 0.8, volume: 0.9 });
+  this.audio.suena('remate_legendario', { volume: 0.9, rate: 0.8, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('crit', { rate: 0.8, volume: 0.9 }));
   this.zoomGolpe = 1;
   if (leg.elemento === 'noche') {
     const cura = Math.round(this.progress.maxHp * 0.05 * remate);
@@ -514,8 +515,8 @@ export function triggerPerfectDodge(this: JuramentoGame, attacker?: LiveEnemy): 
   this.imbuedAttackReady = true;
 
   // Crystalline audio + tactile feedback
-  this.audio.sfx('crit', { rate: 1.38, volume: 0.92 });
-  this.audio.sfx('atb_full', { rate: 1.28, volume: 0.74 });
+  this.audio.suena('esquiva_perfecta', { volume: 0.92, rate: 1.38, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('crit', { rate: 1.38, volume: 0.92 }));
+  this.audio.suena('barra_llena', { volume: 0.74, rate: 1.28, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('atb_full', { rate: 1.28, volume: 0.74 }));
   this.triggerHaptic(0.68, 95);
 
   // Clear visual feedback: crystal flash on Sela + expanding shockwave + elemental sparks
@@ -550,7 +551,7 @@ export function performDodge(this: JuramentoGame): void {
   this.rig.face(this.dodgeDir.x, this.dodgeDir.y);
   this.rig.play('dash');
   this.impactVfx.dust(this.playerGroup.position.x, this.playerGroup.position.z, -this.rig.side, 4);
-  this.audio.sfx('dodge');
+  this.audio.suena('esquiva', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('dodge'));
   this.hud.flashBattleCommand('dodge');
   this.spawnDashAfterimage();
 
@@ -638,7 +639,7 @@ export function castSpellSlot(this: JuramentoGame, slotIndex: number): void {
     const heal = Math.max(30, scaledEffect);
     this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + heal);
     this.playerStatuses = this.playerStatuses.filter((s) => s.type !== 'burn' && s.type !== 'chill');
-    this.audio.sfx('heal');
+    this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
     this.spawnRingVfx(px, pz, 2.2, 0, 'crystal', undefined, hexColor);
     this.hud.toast(`Costura de Luz (+${heal} PV · Limpia Frío/Quemadura)`, 1.7);
     return;
@@ -646,13 +647,14 @@ export function castSpellSlot(this: JuramentoGame, slotIndex: number): void {
 
   if (spellId === 'night_veil') {
     applyStatus(this.playerStatuses, 'haste', 8.0);
-    this.audio.sfx('spell');
+    this.audio.suena('hechizo_noche', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('spell'));
     this.spawnRingVfx(px, pz, 2.2, 0, 'night', undefined, hexColor);
     this.hud.toast('Velo Nocturno · Prisa activa (8 s)', 1.6);
     return;
   }
 
-  this.audio.sfx('spell');
+  const idHechizo = sp.element === 'fire' ? 'hechizo_fuego' : sp.element === 'frost' ? 'hechizo_hielo' : sp.element === 'lightning' ? 'hechizo_rayo' : sp.element === 'night' ? 'hechizo_noche' : 'hechizo';
+  this.audio.suena(idHechizo, { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('spell'));
   this.triggerHaptic(0.4, 70);
 
   if (spellId === 'ice_wall') {

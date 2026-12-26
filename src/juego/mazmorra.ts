@@ -199,7 +199,7 @@ function abreCofre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
     g.hud.toast(`Cofre: ${precio(monedas, { signo: '+' })}`, 2, true);
   }
   g.progress.score += 120;
-  g.audio.sfx('heal');
+  g.audio.suena('cofre', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('heal'));
   g.impactVfx.ring(p.x, p.z, 2.6, 0xffd46a);
   g.vfxParticles.burst(p.x, 0.8, p.z, 0xffd46a, 22, { speed: 2.4, upward: 3.2, gravity: 5, life: 0.8, spread: 0.4 });
   if (esCofrePrincipal(m, p)) g.ganaExperiencia(80);
@@ -212,7 +212,7 @@ function enciende(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   p.espera = 1.1;
   g.impactVfx.ring(p.x, p.z, 3, m.color);
   g.vfxParticles.ringBurst(p.x, 1.2, p.z, 1.4, m.color, 16);
-  g.audio.playSwordSfx('crystal', { volume: 0.8, rate: 1.2 });
+  g.audio.playSwordSfx('crystal', { volume: 0.8, rate: 1.2 }, 'cristal_enciende');
   if (p.tipo === 't') {
     g.mazSesion.alterna = !g.mazSesion.alterna;
     pintaAlterno(g, m);
@@ -221,13 +221,13 @@ function enciende(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   }
   marca(g, m, p);
   if (!propia(p)) (p.parte as THREE.Mesh).material = g.textures.scenery.crystalMaterial(m.color);
-  else g.audio.sfx('heal', { volume: 0.5, rate: 0.6 });
+  else g.audio.suena('cristal_enciende', { volume: 0.5, rate: 0.6, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('heal', { volume: 0.5, rate: 0.6 }));
   const T = m.plano.textos, faltan = m.piezas.filter((q) => q.tipo === 'i' && !q.hecha).length;
   if (faltan) g.hud.toast(m.plano.tema === 'sal' ? 'El agua empieza a moverse. Falta la otra compuerta' : faltan === 1 ? `Falta un ${T?.luz ?? 'cristal'} por encender` : `Faltan ${faltan} ${T?.luces ?? 'cristales'} por encender`, 2.2);
 }
 function abre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz, aviso: string): void {
   marca(g, m, p);
-  g.audio.sfx('block');
+  g.audio.suena('puerta_piedra', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('block'));
   g.shakeTimer = Math.max(g.shakeTimer, 0.3);
   for (const [c, r] of p.celdas) g.impactVfx.dust(centro(c), centro(r), c % 2 ? 1 : -1, 5);
   g.hud.toast(aviso, 2.4);
@@ -255,14 +255,15 @@ export function golpeaMazmorra(this: JuramentoGame, v: ActiveVfx): void {
       p.espera = 0.25;
       this.impactVfx.shatter(p.x, 0.8, p.z, lado, 0, 7, m.color);
       this.impactVfx.dust(p.x, p.z + 0.8, lado, 3);
-      this.audio.sfx('block', { volume: 0.7 });
+      this.audio.suena('bloque_roto', { volume: 0.7, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('block', { volume: 0.7 }));
       continue;
     }
     marca(this, m, p);
     p.g.visible = false;
     this.impactVfx.dust(p.x, p.z, lado, 7);
     this.impactVfx.dust(p.x, p.z, -lado, 4);
-    this.audio.sfx('crit', { volume: p.tipo === 'x' ? 0.9 : 0.6 });
+    const volRot = p.tipo === 'x' ? 0.9 : 0.6;
+    this.audio.suena('bloque_roto', { volume: volRot, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('crit', { volume: volRot }));
     if (p.tipo === 'x') {
       this.impactVfx.shatter(p.x, 0.7, p.z, lado, 0, 16, COLOR_POLVO);
       this.impactVfx.shatter(p.x, 0.9, p.z, lado, 0, 10, m.color);
@@ -296,7 +297,7 @@ export function interactuaMazmorra(this: JuramentoGame, x: number, z: number): b
   const di = (rotulo: string, f: () => void): boolean => { this.nearestInteractLabel = rotulo; this.nearestInteractAction = f; return true; };
   const bioma = interactuaBioma(this, m, q);
   if (bioma) return di(...bioma);
-  const no = (t: string) => (): void => { this.audio.uiSfx('cancel'); this.hud.toast(t, 2.4); };
+  const no = (t: string) => (): void => { this.audio.uiSfx('cancel', 1, 'puerta_cerrada'); this.hud.toast(t, 2.4); };
   switch (q.tipo) {
     case 'c': return di('Abrir el cofre', () => abreCofre(this, m, q));
     case 'o': return di(`Despertar el tocón · ${q.anos} anillos`, () => despierta(this, m, q));
@@ -358,7 +359,7 @@ export function updateMazmorra(this: JuramentoGame, dt: number): void {
         if (Math.hypot(p.x - sx, p.z - sz) < 1.1) {
           marca(this, m, p);
           p.g.visible = false;
-          this.audio.sfx('atb_full');
+          this.audio.suena('llave', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('atb_full'));
           this.impactVfx.ring(p.x, p.z, 3, 0xffd46a);
           this.vfxParticles.burst(p.x, 1, p.z, 0xffd46a, 20, { speed: 2.6, upward: 2.4, gravity: 4, life: 0.7, spread: 0.3 });
           this.hud.toast('Llave de la mazmorra: abre la puerta cerrada', 2.8);
@@ -382,6 +383,7 @@ export function updateMazmorra(this: JuramentoGame, dt: number): void {
         if (!p.golpes) {
           p.golpes = 1;
           if (cerca) {
+            this.audio.suena('trampa');
             if (m.plano.tema === 'brasa') this.magia.columna(p.x, p.z, 2.3, 0, false);
             else for (const [a, b] of [[-0.45, 0.25], [0.45, 0.3], [0, -0.35]]) this.magia.pico(p.x + a, p.z + b, 1.15, a, 'escarcha cumbre'.includes(m.plano.tema) ? 'escarcha' : 'noche', 0, 0.55);
           }

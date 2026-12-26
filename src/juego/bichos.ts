@@ -85,6 +85,18 @@ export function creaBicho(kind: string, escala: number, grupo: THREE.Group): { r
   return { rig: new BichoRig(kind), talla: (escala * BICHOS[f].alto) / 256, luz };
 }
 
+/** Id del sonido propio de cada rival comun al soltar su golpe */
+function idAtaque(f: string, qid: string): string {
+  if (f === 'sabueso') return 'sabueso_mordisco';
+  if (f === 'errante') return 'errante_golpe';
+  if (f === 'acolito') return 'acolito_farol';
+  if (f === 'minero' || f === 'capataz') return 'minero_mazo';
+  if (f === 'guardian') return 'guardian_lanza';
+  if (f === 'lenador' || f === 'talador') return 'lenador_hacha';
+  if (f === 'garza' || f === 'garza_vieja') return qid === 'aletazo' ? 'garza_alas' : 'garza_pico';
+  return 'espada_barrido_1';
+}
+
 /** Empieza un ataque si le toca. Devuelve true si ya esta avisando. */
 export function eligeAtaqueBicho(this: JuramentoGame, e: LiveEnemy, dist: number, tapado: boolean): boolean {
   const b = e.bicho;
@@ -107,11 +119,13 @@ export function eligeAtaqueBicho(this: JuramentoGame, e: LiveEnemy, dist: number
   e.telegraph = lejos ? a.aviso : e.arch.telegraphTime * a.aviso;
   const dx = px - e.x, dz = pz - e.z, d = Math.max(0.001, Math.hypot(dx, dz)), corto = id === 'salto' ? 0.75 : id === 'embate' ? 0.85 : 0;
   e.ataque = { id, dur: e.telegraph, x0: e.x, z0: e.z, tx: px - (dx / d) * corto, tz: pz - (dz / d) * corto, soltado: false };
+  this.audio.suena('aviso_ataque');
+  if (e.unblockableTelegraph) this.audio.suena('aviso_rojo');
   if (id === 'brote') { const l = Math.min(alcance + a.max + 1, d + 1.2); e.ataque.tx = e.x + (dx / d) * l; e.ataque.tz = e.z + (dz / d) * l; }
   if (lejos) {
     e.specialCooldown = a.espera! * e.cadenceMult * (0.85 + Math.random() * 0.4);
     this.turnoBicho = 1.1; // nunca dos a la vez
-    if (id === 'conjuro') this.magia.runas(px, pz, a.radio! * 2.15, ordenDe(e.arch.kind).el, a.aviso + 0.25);
+    if (id === 'conjuro') { this.magia.runas(px, pz, a.radio! * 2.15, ordenDe(e.arch.kind).el, a.aviso + 0.25); this.audio.suena('acolito_runas'); }
     if (id === 'aullido') this.audio.sfx('dodge', { volume: 0.3, rate: 0.6 });
   }
   mat.color.setHex(e.unblockableTelegraph ? 0xff1e2d : id === 'aullido' ? 0x7fe8e0 : lejos ? 0xff7a3c : 0xd94a4a);
@@ -140,9 +154,11 @@ export function avisaBicho(this: JuramentoGame, e: LiveEnemy, dt: number): void 
   if (!q.soltado && e.telegraph <= pega) {
     q.soltado = true;
     b.rig.soltar(q.id === 'salto' ? 0 : undefined);
-    this.audio.playSwordSfx('swoosh', { volume: q.id === 'aullido' ? 0 : 0.5, rate: f === 'sabueso' || f.startsWith('garza') ? 1.35 : f === 'acolito' ? 0.95 : 0.78 });
+    const rateGolpe = f === 'sabueso' || f.startsWith('garza') ? 1.35 : f === 'acolito' ? 0.95 : 0.78;
+    if (q.id === 'aullido') this.audio.playSwordSfx('swoosh', { volume: 0, rate: rateGolpe });
+    else this.audio.suena(idAtaque(f, q.id), { volume: 0.5, rate: Math.max(0.68, Math.min(1.42, rateGolpe)), jitter: 0.08, minGapMs: 45 }, () => this.audio.playSwordSfx('swoosh', { volume: 0.5, rate: rateGolpe }));
     if (q.id === 'salto' || q.id === 'embate') this.impactVfx.dust(e.x, e.z, q.tx >= e.x ? -1 : 1, 6);
-    if (q.id === 'aullido') this.audio.sfx('aullido', { volume: 0.8 });
+    if (q.id === 'aullido') this.audio.suena('aullido', { volume: 0.8, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('aullido', { volume: 0.8 }));
   }
   if (q.id === 'salto' || q.id === 'embate') {
     if (q.id === 'embate' && q.soltado && Math.random() < dt * 40) this.impactVfx.dust(e.x, e.z, q.tx >= e.x ? -1 : 1, 1);
@@ -191,7 +207,7 @@ export function golpeaBicho(this: JuramentoGame, e: LiveEnemy, dist: number, est
     m.soltar('escarcha', e.x + lado * 0.8, 1, z, 16, lado * 0.8, 0.8, 1.5, 0.4);
     for (const s of [-1, 1]) V.dust(e.x + lado * 0.4, e.z, s, 5);
     this.shakeTimer = Math.max(this.shakeTimer, 0.14);
-    this.audio.sfx('block', { volume: 0.7, rate: 0.6 });
+    this.audio.suena('guardian_embate', { volume: 0.7, rate: 0.6, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('block', { volume: 0.7, rate: 0.6 }));
     if (Math.hypot(pp.x - e.x, pp.z - e.z) < a.radio! + 0.25) { pega(); empuja(7); }
   } else if (q.id === 'salto') {
     e.x = q.tx; e.z = q.tz;
@@ -201,7 +217,7 @@ export function golpeaBicho(this: JuramentoGame, e: LiveEnemy, dist: number, est
     for (const s of [-1, 1]) V.dust(e.x, e.z, s, 6);
     m.soltar(PUA[f] ? 'acero' : 'cuarzo', e.x, 0.3, z, 14, 0, 1.6, 1.7, 0.5);
     for (let i = 0; i < 4; i++) { const g = R() * 6.283; m.pico(e.x + Math.cos(g) * 0.6, e.z + Math.sin(g) * 0.45, 0.45 + R() * 0.35, Math.cos(g), 'cuarzo', 0.02 * i, 0.6, PUA[f]); }
-    this.audio.sfx('hit', { volume: 0.6, rate: 0.7 });
+    this.audio.suena('bestia_caida', { volume: 0.6, rate: 0.7, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('hit', { volume: 0.6, rate: 0.7 }));
     if (Math.hypot(pp.x - e.x, pp.z - e.z) < a.radio! + 0.25) pega();
   } else if (q.id === 'aullido') {
     e.aulla = 0;
@@ -210,14 +226,15 @@ export function golpeaBicho(this: JuramentoGame, e: LiveEnemy, dist: number, est
     e.brote = { x0: e.x, z0: e.z, tx: q.tx, tz: q.tz, t: 0, n: 0, dado: false };
     V.dust(qx, e.z, lado, 7);
     this.shakeTimer = Math.max(this.shakeTimer, 0.12);
-    this.audio.sfx('hit', { volume: 0.7, rate: 0.6 });
+    const idSuelo = RAIZ.has(f) ? 'raices_suelo' : 'cristales_suelo';
+    this.audio.suena(idSuelo, { volume: 0.7, rate: 0.6, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('hit', { volume: 0.7, rate: 0.6 }));
   } else if (q.id === 'conjuro') {
     if (el === 'fuego') {
       m.columna(q.tx, q.tz + 0.05, 2.9);
       for (const s of [-0.8, 0.8]) m.columna(q.tx + s, q.tz - 0.15, 1.9, 0.08, false);
       m.soltar('fuego', q.tx, 0.5, q.tz, 26, 0, 2.2, 2, 0.8);
     } else m.remate(el, q.tx, q.tz, lado, 0);
-    this.audio.sfx('spell', { rate: 0.8 });
+    this.audio.suena('acolito_conjuro', { volume: 0.82, rate: 0.8, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('spell', { rate: 0.8 }));
     if (Math.hypot(pp.x - q.tx, pp.z - q.tz) < a.radio! + 0.2) pega();
   } else {
     if (q.id === 'mordisco') { V.crescent(qx + lado * 0.1, qy, z, lado, 0.6, -1.1, 1.1, 0xbff6ff); m.soltar('cuarzo', qx, qy, z, 6, lado * 0.6, 0.6); }
@@ -277,10 +294,10 @@ const cubierto = (e: LiveEnemy, dist = 0): boolean => figuraBicho(e.arch.kind) =
 /** Su escudo para los golpes de frente: hace poco dano pero le va rompiendo la postura. Devuelve el dano que pasa. */
 export function paraEscudo(this: JuramentoGame, e: LiveEnemy, dano: number, fuego: boolean, rompe: boolean): number {
   if (!e.bicho || !cubierto(e) || (this.playerGroup.position.x - e.x) * e.bicho.rig.mira < -0.3) return dano;
-  if (rompe) { e.staggerGauge = Math.min(99, e.staggerGauge + 30); return dano; }
+  if (rompe) { e.staggerGauge = Math.min(99, e.staggerGauge + 30); this.audio.suena('guardian_guardia_rota'); return dano; }
   const x = e.x + e.bicho.rig.mira * 0.55;
   e.staggerGauge = Math.min(99, e.staggerGauge + (fuego ? 16 : 9));
-  this.audio.sfx('block', { volume: 0.6, rate: 0.95 });
+  this.audio.suena('guardian_escudo', { volume: 0.6, rate: 0.95, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('block', { volume: 0.6, rate: 0.95 }));
   this.impactVfx.shatter(x, 1.1, e.z + 0.2, e.bicho.rig.mira * 0.5, 0.4, 5, 0xbfeaff);
   this.spawnWorldFloatingText(x, 2.4, e.z, 'ESCUDO', 'block');
   if (!this.avisoEscudo) { this.avisoEscudo = true; this.hud.toast('El escudo para casi todo de frente: golpea cuando ataque, o rompe su guardia con un golpe cargado', 4); }
@@ -288,6 +305,7 @@ export function paraEscudo(this: JuramentoGame, e: LiveEnemy, dano: number, fueg
 }
 
 export function mataBicho(this: JuramentoGame, e: LiveEnemy, haciaX: number): void {
+  this.audio.suena('rival_muerte');
   const b = e.bicho!;
   e.agonia = 0;
   recoge(e);

@@ -366,7 +366,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
           e.rig?.rugido(destino === 3 ? 1.2 : 1.5);
           e.cooldown = destino === 3 ? 1.3 : 1.6;
           this.audio.playBossPhaseBgm(destino);
-          this.audio.sfx('boss_phase');
+          this.audio.suena('jefe_fase', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('boss_phase'));
           if (destino === 3 && isCustodianKind(e.arch.kind)) this.audio.playCustodianVoice(e.arch.kind, 'phase3', 3);
           this.shakeTimer = 0.45;
           this.hitstopTimer = 0.08;
@@ -461,7 +461,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
         e.cooldown = 1.2;
         this.vesteJefe(e);
         e.rig?.rugido(1.3);
-        this.audio.sfx('boss_phase');
+        this.audio.suena('jefe_fase', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('boss_phase'));
         if (isCustodianKind(e.arch.kind)) this.audio.playCustodianVoice(e.arch.kind, 'attack', 3);
         this.shakeTimer = 0.45;
         this.vfxParticles.ringBurst(e.x, 0.7, e.z, 7.2, 0xb45cff, 54);
@@ -474,7 +474,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
         const nextOv = e.phase === 3 ? (e.arch.kind === 'rey_ciego' ? 18 : 22) : e.phase === 2 ? 28 : 38;
         e.overloadTimer = nextOv;
         e.maxOverloadTime = nextOv;
-        this.audio.sfx('boss_phase');
+        this.audio.suena('jefe_fase', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('boss_phase'));
         if (isCustodianKind(e.arch.kind)) {
           this.audio.playCustodianVoice(e.arch.kind, 'attack', e.phase);
         }
@@ -593,7 +593,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
           e.aire = 0;
           e.salto = undefined;
           e.telegraphRing.position.set(0, 0.27, 0);
-          this.audio.sfx('boss_phase', { volume: 0.8, rate: 0.8 });
+          this.audio.suena('jefe_pisoton', { volume: 0.8, rate: 0.8, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('boss_phase', { volume: 0.8, rate: 0.8 }));
           if (isCustodianKind(e.arch.kind)) this.audio.playCustodianVoice(e.arch.kind, 'attack', e.phase);
           this.shakeTimer = 0.34;
           this.hitstopTimer = 0.05;
@@ -607,7 +607,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
           e.cooldown = 1.05 * e.cadenceMult; // hueco para castigar
         } else if (e.rig && e.telegraphType === 'giro') {
           const col = colorJefe(e) ?? 0xff9b38;
-          this.audio.playSwordSfx('swoosh', { volume: 1, rate: 0.7 });
+          this.audio.playSwordSfx('swoosh', { volume: 1, rate: 0.7 }, 'jefe_tajo');
           if (isCustodianKind(e.arch.kind)) this.audio.playCustodianVoice(e.arch.kind, 'attack', e.phase);
           this.shakeTimer = 0.2;
           this.spawnRingVfx(e.x, e.z, effAttackRange, Math.round(e.scaledAtk * phaseDmgMult), e.arch.kind === 'maren' ? 'frost' : 'crystal', vfxSt, col, true, false, false);
@@ -618,8 +618,8 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
         } else if (e.rig && e.telegraphType === 'verdugo') {
           // Verdugo: mandoble a dos manos contra el suelo; la grieta sale en cruz desde el filo
           const col = colorJefe(e) ?? 0xff4a52, lado = dx >= 0 ? 1 : -1, cx = e.x + (dx / Math.max(0.001, dist)) * effAttackRange * 0.5, cz = e.z + (dz / Math.max(0.001, dist)) * effAttackRange * 0.5;
-          this.audio.playSwordSfx('swoosh', { volume: 1, rate: 0.6 });
-          this.audio.sfx('boss_phase', { volume: 0.85, rate: 0.75 });
+          this.audio.playSwordSfx('swoosh', { volume: 1, rate: 0.6 }, 'jefe_tajo');
+          this.audio.suena('verdugo', { volume: 0.85, rate: 0.75, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('boss_phase', { volume: 0.85, rate: 0.75 }));
           if (isCustodianKind(e.arch.kind)) this.audio.playCustodianVoice(e.arch.kind, 'attack', e.phase);
           this.shakeTimer = 0.38;
           this.hitstopTimer = 0.07;
@@ -648,8 +648,8 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
           const slashRadius = effAttackRange * 0.96;
           const slashElem: ElementType =
             e.arch.kind === 'maren' ? 'frost' : e.arch.kind === 'rey_ciego' ? 'night' : 'fire';
-          this.audio.playSwordSfx('swoosh', { volume: 0.96, rate: e.arch.kind === 'rey_ciego' ? 0.72 : 0.82 });
-          this.audio.sfx('crit', { volume: 0.45, rate: 0.78 });
+          this.audio.playSwordSfx('swoosh', { volume: 0.96, rate: e.arch.kind === 'rey_ciego' ? 0.72 : 0.82 }, 'jefe_tajo');
+          this.audio.suena('critico', { volume: 0.45, rate: 0.78, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('crit', { volume: 0.45, rate: 0.78 }));
           if (isCustodianKind(e.arch.kind)) {
             this.audio.playCustodianVoice(e.arch.kind, 'attack', e.phase);
           }
@@ -697,7 +697,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
         } else if (e.telegraphType === 'frost_spiral') {
           // Maren (Segundo Custodio): Dual spiraling frost-crystal lance volley + chill/freeze!
           const count = e.phase >= 3 ? 10 : 7;
-          this.audio.sfx('spell', { rate: 1.05 });
+          this.audio.suena('maren_espiral', { volume: 0.82, rate: 1.05, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('spell', { rate: 1.05 }));
           if (isCustodianKind(e.arch.kind)) {
             this.audio.playCustodianVoice(e.arch.kind, 'attack', e.phase);
           }
@@ -723,7 +723,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
           // El Rey Ciego (Tercer Custodio): Fast crimson-violet Judgment Cross bolts + Marked!
           const baseAng = Math.atan2(dz, dx);
           const rays = e.phase >= 3 ? 8 : 4;
-          this.audio.sfx('boss_phase', { volume: 0.72, rate: 1.15 });
+          this.audio.suena('rey_cruz', { volume: 0.72, rate: 1.15, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('boss_phase', { volume: 0.72, rate: 1.15 }));
           if (isCustodianKind(e.arch.kind)) {
             this.audio.playCustodianVoice(e.arch.kind, 'attack', e.phase);
           }
@@ -749,7 +749,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
           // Centinela Radial Amber Quartz Shard Volley!
           const count = e.phase >= 3 ? 8 : 6;
           const col = e.phase >= 3 ? 0xff4c58 : 0xffa83e;
-          this.audio.sfx('spell', { rate: 0.85 });
+          this.audio.suena('centinela_esquirlas', { volume: 0.82, rate: 0.85, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('spell', { rate: 0.85 }));
           if (isCustodianKind(e.arch.kind)) {
             this.audio.playCustodianVoice(e.arch.kind, 'attack', e.phase);
           }
@@ -779,7 +779,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
               : e.phase >= 3
               ? 0xff3b42
               : 0xff9b38;
-          this.audio.sfx('boss_phase', { volume: 0.75 });
+          this.audio.suena('jefe_nova', { volume: 0.75, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('boss_phase', { volume: 0.75 }));
           if (isCustodianKind(e.arch.kind)) {
             this.audio.playCustodianVoice(e.arch.kind, 'attack', e.phase);
           }

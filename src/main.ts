@@ -241,7 +241,7 @@ export class JuramentoGame {
       onStartNew: () => void this.startGame(true),
       onContinue: () => void this.startGame(false),
       onOpenTitleOptions: () => {
-        this.audio.uiSfx('confirm');
+        this.audio.uiSfx('confirm', 1.0, 'menu_abrir');
         this.openMenu('system', true);
       },
       onAttack: () => this.performMeleeCombo(),
@@ -254,7 +254,7 @@ export class JuramentoGame {
       onEligeEquipo: (i) => this.eligeEquipo(i),
       onInteractClick: () => this.triggerInteract(),
       onOpenMenu: (tab) => {
-        this.audio.uiSfx('confirm');
+        this.audio.uiSfx('confirm', 1.0, 'menu_abrir');
         this.openMenu(tab);
       },
       onCloseMenu: () => this.closeMenu(),
@@ -386,7 +386,7 @@ export class JuramentoGame {
           this.hud.toast('Viaje rápido bloqueado durante combate contra un Custodio.', 2.6);
           return;
         }
-        this.audio.uiSfx('confirm');
+        this.audio.uiSfx('confirm', 1.0, 'viaje');
         this.closeMenu(false);
         this.loadZone(zid, spawnX, spawnZ);
         if (poiTitle) {
@@ -406,6 +406,7 @@ export class JuramentoGame {
         this.hud.showEnding(null, this.progress.score);
         this.screen = 'title';
         this.updateTouchControls();
+        this.audio.ambiente(null);
         this.audio.playBgm('title', 1200);
         this.hud.setReady(true);
         this.hud.showTitle(true);
@@ -685,6 +686,7 @@ export class JuramentoGame {
       }
 
       this.screen = 'playing';
+      this.audio.ambiente(escena.ambienteDeZona(this.progress.zone));
       this.hud.showTitle(false);
       this.updateTouchControls();
 
@@ -808,3 +810,4 @@ Object.assign(JuramentoGame.prototype, escena, misiones, botin, entrada, combate
 
 const app = new JuramentoGame();
 void app.boot();
+export { BANCOS } from './data/bancosSonido';

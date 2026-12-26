@@ -7,6 +7,7 @@ import { FORMA } from '../systems/formas';
 import type { WeatherType } from '../types';
 import type { BossHudInfo, EnvHudInfo } from '../ui/hud';
 import { sceneryUniforms } from '../world/scenery';
+import { casilla } from '../world/zonas/plano';
 import { BOSS_TALLA, GROUNDED_BILLBOARD_Q, COLOR_DESPERTAR, uAcerca, empujarDeColisionadores } from './comun';
 import type { JuramentoGame } from '../main';
 
@@ -22,6 +23,24 @@ const _cSunDusk = new THREE.Color(0xff8e4c);
 const _cFogNight = new THREE.Color(0x141e33);
 const _cFogDusk = new THREE.Color(0x281b1a);
 void _cNight; void _cDusk;
+
+/** Paso segun el suelo o la zona; los ids existen en sonidos.json */
+function idPaso(g: JuramentoGame): string {
+  const z = g.currentZone, id = z?.id ?? g.progress.zone, m = z?.mazmorra;
+  if (m) {
+    const q = m.plano.mapa[casilla(g.playerGroup.position.z)]?.[casilla(g.playerGroup.position.x)] ?? '#';
+    if (m.plano.tema === 'sal') return q === '~' ? 'paso_agua' : 'paso_ceniza';
+    if (m.plano.tema === 'bosque') return 'paso_hierba';
+    if (m.plano.tema === 'cumbre') return q === '~' ? 'paso' : 'paso_nieve';
+    if (m.plano.tema === 'brasa') return 'paso_ceniza';
+    if (m.plano.tema === 'escarcha') return 'paso_nieve';
+    return 'paso';
+  }
+  if (id === 'prados_ceniza' || id === 'bosque_petrificado') return 'paso_hierba';
+  if (id === 'cumbres_heladas') return 'paso_nieve';
+  if (id === 'vado_ceniza' || id === 'vega_cuarzo' || id === 'sendero_molino' || id === 'marisma_sal') return 'paso_ceniza';
+  return 'paso';
+}
 
 export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   if (this.paused) return;
@@ -214,7 +233,8 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   if (abiertos > 1) this.hud.toast(`${abiertos === 2 ? 'Segundo' : 'Tercer'} equipo: otra arma, otras habilidades y su propia carga · cruceta ◀ ▶ o tecla Q`, 6);
   const curSeg = Math.floor(this.progress.atb);
   if (curSeg > prevSeg && curSeg > this.lastAtbSegment) {
-    this.audio.sfx('atb_full', { volume: 0.78, rate: 0.96 + curSeg * 0.06 });
+    const rate = 0.96 + curSeg * 0.06;
+    this.audio.suena('barra_llena', { volume: 0.78, rate, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('atb_full', { volume: 0.78, rate }));
     this.triggerHaptic(0.36, 55);
   }
   this.lastAtbSegment = curSeg;
@@ -327,7 +347,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
     this.ladeo.y += (Math.sign(vx) * Math.sign(vz) * diag * 0.12 * act - this.ladeo.y) * k;
   }
   if (this.rig.update(dt, this.playerMoved, speed < 3) && this.dodgeTimer <= 0) {
-    this.audio.sfx('step', { volume: 0.28 });
+    this.audio.suena(idPaso(this), { volume: 0.28, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('step', { volume: 0.28 }));
     if (speed >= 3) this.impactVfx.dust(this.playerGroup.position.x, this.playerGroup.position.z, -this.rig.side * 0.4, 1);
   }
 
@@ -357,6 +377,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
       if (st.tickTimer <= 0) {
         st.tickTimer = 1.0;
         this.progress.hp = Math.max(1, this.progress.hp - 5);
+        this.audio.suena('quemadura');
         this.playerFlashTimer = 0.16;
         this.playerFlashColor = 0xff7a28;
         this.playerStatusParticles.triggerTickBurst('burn', 6);
@@ -579,13 +600,14 @@ export function updateQuartzStorm(this: JuramentoGame, dt: number): void {
   const isRain = nextWeather === 'lluvia';
 
   if (isRain !== (prevWeather === 'lluvia')) {
-    this.audio.setRainAmbience(isRain);
+    this.audio.suena('lluvia', { bucle: isRain }, () => this.audio.setRainAmbience(isRain));
     if (isRain) {
       this.hud.toast('Lluvia · Las quemaduras se extinguen más rápido', 2.5);
     }
   }
 
   if (this.stormActive && !wasStorm) {
+    this.audio.suena('tormenta');
     this.hud.toast('Tormenta de cuarzo · Visibilidad reducida', 2.4);
     if (this.enemies.filter((e) => !e.dead).length < 4) {
       const ang = Math.random() * Math.PI * 2;
@@ -594,6 +616,7 @@ export function updateQuartzStorm(this: JuramentoGame, dt: number): void {
       this.spawnEnemy(`storm_${Date.now()}`, 'errante', ...this.sueloLibre(ex, ez));
     }
   }
+  if (!this.stormActive && wasStorm) this.audio.suena('tormenta', { bucle: false });
 
   // Animate airborne particles for clear dust / drifting ash / quartz storm
   const pos = this.stormPoints.geometry.getAttribute('position') as THREE.BufferAttribute;

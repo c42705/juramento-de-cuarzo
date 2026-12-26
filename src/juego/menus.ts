@@ -75,25 +75,25 @@ export function applyConsumableEffect(this: JuramentoGame, itemId: string): bool
   const pz = this.playerGroup.position.z;
   if (itemId === 'potion_minor') {
     this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + 40);
-    this.audio.sfx('heal');
+    this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
     this.vfxParticles.burst(px, 1.0, pz, 0x52e8a4, 14, { forma: 'cruz', speed: 2.6, upward: 2.2, life: 0.42 });
   } else if (itemId === 'potion_major') {
     this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + 120);
-    this.audio.sfx('heal');
+    this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
     this.vfxParticles.burst(px, 1.0, pz, 0x72f8c4, 20, { forma: 'cruz', speed: 3.2, upward: 2.5, life: 0.5 });
   } else if (itemId === 'antidote') {
     this.playerStatuses = this.playerStatuses.filter((s) => s.type !== 'burn' && s.type !== 'chill' && s.type !== 'frozen');
-    this.audio.sfx('heal');
+    this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
     this.vfxParticles.burst(px, 1.0, pz, 0x8ce6f5, 14, { speed: 2.8, upward: 2.2, life: 0.4 });
   } else if (itemId === 'crystal_splinter') {
     this.progress.atb = Math.min(this.maxAtb, this.progress.atb + 1.0);
     this.playerStatuses = this.playerStatuses.filter((s) => s.type !== 'marked');
-    this.audio.sfx('crit');
+    this.audio.suena('astilla', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('crit'));
     this.vfxParticles.burst(px, 1.1, pz, 0x9ef4ff, 18, { speed: 3.5, upward: 2.4, life: 0.44 });
   } else if (itemId === 'resurrection_ember') {
     this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + 65);
     this.progress.atb = Math.min(this.maxAtb, this.progress.atb + 1.0);
-    this.audio.sfx('heal');
+    this.audio.suena('resurreccion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
     this.vfxParticles.burst(px, 1.1, pz, 0xffc66e, 22, { speed: 3.4, upward: 2.8, life: 0.5 });
   } else {
     return false;
@@ -156,7 +156,7 @@ export function equipWeapon(this: JuramentoGame, wid: WeaponId): void {
   ponArma(this.progress, wid);
   this.applyEquippedArmorSprite();
   playerEconomy.notifyEquipmentChanged('weapon', wid);
-  this.audio.sfx('ui');
+  this.audio.suena('equipar', { canal: 'interfaz', volume: 0.76, rate: 1, jitter: 0.015, minGapMs: 55 }, () => this.audio.sfx('ui'));
   void saveProgress(this.snapshotProgress());
   this.openMenu();
 }
@@ -183,7 +183,7 @@ export function equipGear(this: JuramentoGame, gid: ArmorId | AccessoryId): void
       ? vidaMaxima(this.progress.level, armNueva, relNueva)
       : this.progress.maxHp + (armNueva - armAntes) + (relNueva - relAntes);
   this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp);
-  this.audio.sfx('ui');
+  this.audio.suena('equipar', { canal: 'interfaz', volume: 0.76, rate: 1, jitter: 0.015, minGapMs: 55 }, () => this.audio.sfx('ui'));
   void saveProgress(this.snapshotProgress());
   this.openMenu();
 }
@@ -245,7 +245,7 @@ export function buyFromShop(this: JuramentoGame,
       popupToShow = buildItemAcquisitionPayload(def.id);
     }
   }
-  this.audio.uiSfx('confirm');
+  this.audio.uiSfx('confirm', 1.0, 'comprar');
   this.hud.showShop(shopId, this.progress);
   if (popupToShow) {
     this.hud.enqueueAcquisitionPopup(popupToShow);
@@ -271,7 +271,7 @@ export function sellInShop(this: JuramentoGame, itemId: string, kind: 'item' | '
     if (gain <= 0) return;
     this.progress.ownedEquipment.splice(idx, 1);
     playerEconomy.addCoins(gain);
-    this.audio.sfx('ui');
+    this.audio.suena('comprar', { canal: 'interfaz', volume: 0.76, rate: 1, jitter: 0.015, minGapMs: 55 }, () => this.audio.sfx('ui'));
     if (this.activeShopId) this.hud.showShop(this.activeShopId, this.progress);
     void saveProgress(this.snapshotProgress());
     return;
@@ -284,7 +284,7 @@ export function sellInShop(this: JuramentoGame, itemId: string, kind: 'item' | '
   if (gain <= 0) return;
   this.progress.inventory[itemId] = qty - 1;
   playerEconomy.addCoins(gain);
-  this.audio.sfx('ui');
+  this.audio.suena('comprar', { canal: 'interfaz', volume: 0.76, rate: 1, jitter: 0.015, minGapMs: 55 }, () => this.audio.sfx('ui'));
   if (this.activeShopId) this.hud.showShop(this.activeShopId, this.progress);
   void saveProgress(this.snapshotProgress());
 }
@@ -334,7 +334,7 @@ export function craftRecipe(this: JuramentoGame, recipeId: string): boolean {
     this.progress.inventory[rec.resultId] = (this.progress.inventory[rec.resultId] ?? 0) + qty;
   }
 
-  this.audio.uiSfx('confirm');
+  this.audio.uiSfx('confirm', 1.0, 'forjar');
   this.hud.toast(`Forja completada: ${rec.name}`, 2.2);
   if (this.screen === 'shop' && this.activeShopId) {
     this.hud.showShop(this.activeShopId, this.progress);

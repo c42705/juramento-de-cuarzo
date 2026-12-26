@@ -20,6 +20,24 @@ import type { JuramentoGame } from '../main';
 
 /** Escena: luces, carga de texturas, estilo del mundo, zonas y Sela */
 
+const AMBIENTE_ZONA: Record<ZoneId, string> = {
+  vado_ceniza: 'amb_vado',
+  prados_ceniza: 'amb_prados',
+  vega_cuarzo: 'amb_vega',
+  sendero_molino: 'amb_molino',
+  sima_cuarzo: 'amb_sima',
+  alto_sello: 'amb_alto_sello',
+  cripta_ceniza: 'amb_cripta',
+  capilla_escarcha: 'amb_capilla',
+  claustro_juicio: 'amb_claustro',
+  bosque_petrificado: 'amb_bosque',
+  marisma_sal: 'amb_marisma',
+  cumbres_heladas: 'amb_cumbres',
+  minas_cuarzo: 'amb_minas',
+};
+
+export const ambienteDeZona = (zona: ZoneId): string => AMBIENTE_ZONA[zona] ?? null;
+
 export function initLightsAndParticles(this: JuramentoGame): void {
   this.scene.add(this.hemiLight);
 
@@ -390,6 +408,7 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
   this.weather = 'despejado';
   this.stormClock = 0;
   this.audio.setRainAmbience(false);
+  this.audio.ambiente(this.screen === 'playing' ? ambienteDeZona(zoneId) : null);
   this.rebuildBossDropsForZone(zoneId);
 
   if (this.screen === 'playing') {

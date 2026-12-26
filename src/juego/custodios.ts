@@ -32,7 +32,7 @@ export function empiezaRecarga(this: JuramentoGame, e: LiveEnemy, fase: 2 | 3): 
   (e.telegraphRing.material as THREE.MeshBasicMaterial).opacity = 0;
   if (e.parryTellRing) (e.parryTellRing.material as THREE.MeshBasicMaterial).opacity = 0;
   const col = COLOR_DESPERTAR[e.arch.kind]?.[fase - 2] ?? 0xff9b38;
-  this.audio.sfx('boss_phase');
+  this.audio.suena('jefe_fase', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('boss_phase'));
   this.shakeTimer = 0.32;
   this.hitstopTimer = 0.06;
   this.vfxParticles.ringBurst(e.x, 0.7, e.z, 5.2, col, 36);
@@ -59,7 +59,8 @@ export function recarga(this: JuramentoGame, e: LiveEnemy, dt: number, col: numb
   if (Math.floor(e.phaseTransitionAnim) !== Math.floor(t0)) {
     this.magia.runas(e.x, e.z, 3.2 + e.talla * 1.3, e.arch.kind === 'maren' ? 'escarcha' : e.arch.kind === 'rey_ciego' ? 'noche' : 'fuego', lat * 1.5, 0.29);
     this.vfxParticles.flash(e.x, e.talla * 0.5, e.z, col, 10 + 26 * f, 0.4);
-    this.audio.sfx('atb_full', { rate: 0.5 + 0.55 * f, volume: 0.4 + 0.3 * f });
+    const rate = 0.5 + 0.55 * f, volume = 0.4 + 0.3 * f;
+    this.audio.suena('jefe_latido', { volume, rate, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('atb_full', { rate, volume }));
   }
   return f;
 }
@@ -100,11 +101,11 @@ export function agoniza(this: JuramentoGame, e: LiveEnemy, dt: number): void {
     this.impactVfx.ring(e.x, e.z, e.talla * 2.2, col);
     this.impactVfx.shatter(e.x, e.talla * 0.4, e.z, viento, 0.6, 16, col);
     this.shakeTimer = 0.3;
-    this.audio.sfx('boss_phase', { volume: 0.8 });
+    this.audio.suena('jefe_ceniza', { volume: 0.8, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('boss_phase', { volume: 0.8 }));
   }
   // rachas de viento: polvo a ras de suelo y un silbido grave
   for (const [s, v] of [[2.0, 0.4], [3.0, 0.5], [4.0, 0.35]]) if (pasa(s)) {
-    this.audio.playSwordSfx('swoosh', { volume: v, rate: 0.38 });
+    this.audio.playSwordSfx('swoosh', { volume: v, rate: 0.38 }, 'jefe_ceniza');
     for (let i = 0; i < 3; i++) this.impactVfx.dust(e.x + (i - 1) * e.talla * 0.25, e.z + 0.2, viento, 3);
   }
   if (c > 0 && c < 0.98) {

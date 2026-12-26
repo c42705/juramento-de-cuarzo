@@ -47,7 +47,7 @@ export function ganaExperiencia(this: JuramentoGame, cantidad: number): number {
     refrescaHechizos(this.progress);
     const nuevos = abiertosDe(this.progress.equippedWeapon, this.progress.level).filter((sid) => !abiertosAntes.includes(sid));
     const nombres = nuevos.map((sid) => SPELLS[sid]?.name).filter(Boolean);
-    this.audio.sfx('heal');
+    this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
     this.hud.toast(`Nivel ${this.progress.level}${nombres.length ? ` · ${nombres.join(' · ')}` : ''}`, 2.4);
     // la muerte, el cofre y la mision ya guardan por su cuenta
     void saveProgress(this.snapshotProgress());
@@ -274,7 +274,7 @@ export function handleDialogueChoice(this: JuramentoGame, choiceIndex: number): 
     if (primeraVez) this.progress.score += 1000;
     this.screen = 'ending';
     this.updateTouchControls();
-    this.audio.sfx('boss_phase');
+    this.audio.suena('jefe_fase', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('boss_phase'));
     this.audio.playBgm('title', 1400);
     this.audio.playEndingVoice(ending);
     this.hud.showEnding(ending, this.progress.score);
@@ -296,7 +296,7 @@ export function summonFirstCustodianAtAltar(this: JuramentoGame): void {
   const spawned = this.enemies[this.enemies.length - 1];
   if (spawned) spawned.awakenedVoiced = true;
   this.audio.playBossPhaseBgm(1);
-  this.audio.sfx('boss_phase');
+  this.audio.suena('jefe_fase', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('boss_phase'));
   this.audio.playCustodianVoice('centinela', 'awake', 1);
   this.shakeTimer = 0.42;
   this.vfxParticles.ringBurst(0, 0.7, -7.2, 6.2, 0xff9b38, 44);
@@ -344,7 +344,7 @@ export function updateProximityPrompts(this: JuramentoGame): void {
             this.progress.journalNotes.push(
               'Colmillo de Escarcha obtenido: Reliquia hallada junto al Sendero del Molino.'
             );
-            this.audio.sfx('heal');
+            this.audio.suena('cofre', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
             this.hud.toast('¡Obtienes Colmillo de Escarcha!', 2.6);
             this.hud.enqueueAcquisitionPopup(buildWeaponAcquisitionPayload(inter.chestWeapon));
             inter.label = 'Altar helado (Colmillo ya recogido)';
@@ -376,7 +376,7 @@ export function updateProximityPrompts(this: JuramentoGame): void {
         const keyName = reqKey ? ITEMS[reqKey]?.name ?? 'Objeto Clave' : 'romper antes su sello';
         this.nearestInteractLabel = `Sellado · ${portal.gateId ? `Requiere ${keyName}` : keyName}`;
         this.nearestInteractAction = () => {
-          this.audio.uiSfx('cancel');
+          this.audio.uiSfx('cancel', 1.0, 'puerta_cerrada');
           this.hud.toast(portal.lockedReason ?? `Paso sellado: requiere ${keyName} para avanzar.`, 2.8);
         };
         return;

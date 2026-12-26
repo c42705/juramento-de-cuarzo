@@ -36,7 +36,7 @@ export function damageEnemy(this: JuramentoGame,
   if (enemy.dead) return;
   if (enemy.invulnerable) {
     if (!isDot) {
-      this.audio.sfx('block', { volume: 0.55, rate: 1.35 });
+      this.audio.suena('bloqueo', { volume: 0.55, rate: 1.35, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('block', { volume: 0.55, rate: 1.35 }));
       this.vfxParticles.burst(enemy.x, 1.5, enemy.z, 0x72e0ee, 8, { speed: 3.4, upward: 1.8, life: 0.3 });
       this.spawnWorldFloatingText(enemy.x, 2.8, enemy.z, 'INVULNERABLE', 'block');
     }
@@ -132,6 +132,7 @@ export function damageEnemy(this: JuramentoGame,
   // Frozen + Physical shatters freeze on hit after applying +25% bonus
   if (!isDot && element === 'physical' && wasFrozen) {
     enemy.statuses = enemy.statuses.filter((s) => s.type !== 'frozen');
+    this.audio.suena('hielo_roto');
   }
 
   // Armor-piercing bonus (e.g. Sentencia de Cristal ignores 50% DEF)
@@ -213,7 +214,7 @@ export function damageEnemy(this: JuramentoGame,
     enemy.staggerGauge = Math.min(100, enemy.staggerGauge + postureGain);
     if (enemy.staggerGauge >= 100) {
       applyStatus(enemy.statuses, 'stagger', getStatusDurationDefault('stagger'));
-      this.audio.sfx('crit');
+      this.audio.suena('tambaleo', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('crit'));
       if (enemy.arch.isBoss) {
         this.hud.toast(`¡${enemy.arch.name} en Tambaleo! ×1.25 DAÑO`, 2.4);
       }
@@ -243,7 +244,7 @@ export function damageEnemy(this: JuramentoGame,
     this.impactVfx.impact(enemy.x - kbDirX * 0.25, enemy.rig ? Math.min(1.7, enemy.talla * 0.45) : 1.0, enemy.z, kbDirX, kbDirZ, weaponHex, isCrit ? 1 : heavyHit ? 0.8 : 0.35);
     this.impactVfx.elem = 0;
     if (isCrit) {
-      this.audio.sfx('crit');
+      this.audio.suena('critico', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('crit'));
       this.hitstopTimer = opts?.remate ? 0.15 : rapido ? 0.045 : 0.1;
       this.shakeTimer = Math.max(this.shakeTimer, rapido ? 0.09 : 0.18);
       this.triggerHaptic(0.68, 85);
@@ -253,7 +254,8 @@ export function damageEnemy(this: JuramentoGame,
         this.vfxParticles.flash(enemy.x, 1.85, enemy.z, 0xffd890, 14, 0.24);
       }
     } else {
-      this.audio.sfx('hit');
+      this.audio.suena('impacto', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('hit'));
+      if (!enemy.arch.isBoss) this.audio.suena('rival_dolor');
       this.hitstopTimer = opts?.remate ? 0.14 : rapido ? 0.03 : heavyHit ? 0.085 : 0.05;
       this.shakeTimer = Math.max(this.shakeTimer, heavyHit ? 0.16 : 0.08);
       this.vfxParticles.burst(enemy.x, 1.2, enemy.z, 0xffd28a, 16, { speed: 4.8, upward: 2.4, life: 0.4 });
@@ -489,8 +491,8 @@ export function damagePlayer(this: JuramentoGame,
     this.playerFlashTimer = 0.22;
     this.playerFlashColor = 0xfff2a8;
     this.progress.atb = Math.min(this.maxAtb, this.progress.atb + 0.65);
-    this.audio.sfx('block', { volume: 0.95, rate: 1.25 });
-    this.audio.sfx('crit', { volume: 0.85, rate: 1.18 });
+    this.audio.suena('desvio', { volume: 0.95, rate: 1.25, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('block', { volume: 0.95, rate: 1.25 }));
+    this.audio.suena('critico', { volume: 0.85, rate: 1.18, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('crit', { volume: 0.85, rate: 1.18 }));
     this.triggerHaptic(0.75, 100);
     // Desvio: la hoja sube, el escudo estalla hacia fuera y el tiempo se frena un instante
     const pdx = (srcX ?? px + this.rig.side) - px, pdz = (srcZ ?? pz) - pz, pd = Math.max(0.001, Math.hypot(pdx, pdz)), ladoP = pdx >= 0 ? 1 : -1;
@@ -536,7 +538,7 @@ export function damagePlayer(this: JuramentoGame,
     this.shakeTimer = 0.14;
     this.playerFlashTimer = 0.16;
     this.playerFlashColor = 0x72e0ee;
-    this.audio.sfx('block', { volume: 0.88, rate: 0.95 });
+    this.audio.suena('bloqueo', { volume: 0.88, rate: 0.95, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('block', { volume: 0.88, rate: 0.95 }));
     this.triggerHaptic(0.5, 70);
     this.escudo.golpe(this.shieldPoise);
     this.rig.play('encaja');
@@ -557,7 +559,7 @@ export function damagePlayer(this: JuramentoGame,
       this.impactVfx.shatter(px, 1.0, pz, this.rig.side, 0, 20, 0x9ef4ff);
       applyStatus(this.playerStatuses, 'stagger', 1.25);
       this.playerRecoilTimer = 0.45;
-      this.audio.playSwordSfx('blam', { volume: 0.9, rate: 0.78 });
+      this.audio.playSwordSfx('blam', { volume: 0.9, rate: 0.78 }, 'escudo_roto');
       this.spawnWorldFloatingText(px, 1.9, pz, '¡ESCUDO QUEBRADO!', 'guard-break');
       this.hud.toast('¡Escudo quebrado por postura agotada! (10 s enfriamiento)', 2.0);
     } else {
@@ -569,6 +571,7 @@ export function damagePlayer(this: JuramentoGame,
   if (this.blockActive && unblockable) {
     this.deactivateShield(true);
     this.escudo.romper();
+    this.audio.suena('escudo_roto');
     this.spawnWorldFloatingText(px, 2.0, pz, '¡ATAQUE IMPARABLE!', 'guard-break');
     this.hud.toast('¡Ataque rojo imparable! El Escudo no lo detiene', 1.9);
   }
@@ -583,7 +586,7 @@ export function damagePlayer(this: JuramentoGame,
   this.playerFlashColor = 0xff3b42;
   this.rig.play('hurt');
   this.impactVfx.burst(px, 1.0, pz + 0.3, 2.0, 0xff7a3a);
-  this.audio.sfx('hit', { rate: 0.72, volume: 0.68 });
+  this.audio.suena('impacto', { volume: 0.68, rate: 0.72, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('hit', { rate: 0.72, volume: 0.68 }));
   this.audio.playSelaHurt();
   this.triggerHaptic(0.8, 120);
   this.spawnWorldFloatingText(px, 1.75, pz, `-${dmg}`, 'player-hit');
@@ -614,9 +617,10 @@ export function damagePlayer(this: JuramentoGame,
       this.progress.inventory.resurrection_ember -= 1;
       this.progress.hp = Math.round(this.progress.maxHp * 0.3);
       this.invulnTimer = 1.6;
-      this.audio.sfx('heal');
+      this.audio.suena('resurreccion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
       this.hud.toast('Ascua de resurrección activada (30 % PV)', 2.6);
     } else {
+      this.audio.suena('derrota');
       this.screen = 'gameover';
       this.updateTouchControls();
       this.hud.showGameOver(true, () => {

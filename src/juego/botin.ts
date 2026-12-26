@@ -186,7 +186,7 @@ export function updateCoinPickups(this: JuramentoGame, dt: number): void {
         c.collected = true;
         c.collectElapsed = 0;
         playerEconomy.addCoins(c.value);
-        this.audio.playDropChime();
+        this.audio.playDropChime('monedas');
         this.vfxParticles.burst(c.x, 0.45, c.z, 0xffd86b, 10, {
           speed: 2.6,
           upward: 2.8,
@@ -417,7 +417,7 @@ export function collectBossDrop(this: JuramentoGame, drop: PendingBossDrop): voi
 
   this.audio.playDropChime();
   if (drop.custodian !== 'world') {
-    this.audio.sfx('atb_full', { volume: 0.78 });
+    this.audio.suena('reliquia', { volume: 0.78, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('atb_full', { volume: 0.78 }));
   }
   this.vfxParticles.ringBurst(drop.x, 0.55, drop.z, 3.2, 0xffd86b, 26);
   this.vfxParticles.burst(drop.x, 0.95, drop.z, RAREZAS[rarezaBotin(drop)].hex, 22, { forma: 'chispa', speed: 3.2, upward: 3.0, life: 0.6 });

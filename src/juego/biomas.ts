@@ -35,7 +35,7 @@ function apaga(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   if (p.hecha) return;
   marca(g, m, p);
   p.parte!.visible = false;
-  g.audio.sfx('block', { volume: 0.5, rate: 1.5 });
+  g.audio.suena('farol_apaga', { volume: 0.5, rate: 1.5, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('block', { volume: 0.5, rate: 1.5 }));
   g.vfxParticles.burst(p.x, 2.5, p.z, 0x8a8f9c, 14, { speed: 0.9, upward: 1.6, gravity: -0.6, life: 1.1, spread: 0.2 });
   const faltan = m.piezas.filter((q) => q.tipo === 'l' && !q.hecha).length;
   if (faltan) g.hud.toast(faltan === 1 ? 'Queda un farol. La roca zumba.' : `Quedan ${faltan} faroles encendidos`, 2.2);
@@ -53,7 +53,7 @@ function empuja(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   w.fase = 'rueda';
   w.v = 3.4;
   w.tocados.clear();
-  g.audio.sfx('block', { volume: 0.9, rate: 0.7 });
+  g.audio.suena('vagoneta', { volume: 0.9, rate: 0.7, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('block', { volume: 0.9, rate: 0.7 }));
   g.shakeTimer = Math.max(g.shakeTimer, 0.14);
   g.impactVfx.dust(p.x, p.z, 1, 6);
 }
@@ -68,7 +68,7 @@ function atropella(g: JuramentoGame, w: Via, dano: number, sela: boolean, sx: nu
     e.kbVx += T.x * w.sentido * 9;
     e.kbVz += T.z * w.sentido * 9 + (e.z >= z ? 3 : -3);
     g.impactVfx.burst(x + T.x * w.sentido * 0.8, 0.9, z, 1.3, 0xbfe9ff);
-    g.audio.sfx('crit', { volume: 0.8, rate: 0.8 });
+    g.audio.suena('critico', { volume: 0.8, rate: 0.8, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('crit', { volume: 0.8, rate: 0.8 }));
     g.shakeTimer = Math.max(g.shakeTimer, 0.16);
   }
   if (sela && !w.tocados.has('sela') && Math.hypot(sx - x, sz - z) < 1.05) {
@@ -93,13 +93,13 @@ export function updateBioma(g: JuramentoGame, m: Mazmorra, dt: number, sx: numbe
         w.sentido = Math.random() < 0.5 ? 1 : -1;
         w.s = w.sentido > 0 ? 0 : w.largo;
         pon(w);
-        if (cerca) g.audio.sfx('block', { volume: 0.32, rate: 0.5 });
+        if (cerca) g.audio.suena('vagoneta', { volume: 0.32, rate: 0.5, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('block', { volume: 0.32, rate: 0.5 }));
       }
       if (w.fase === 'aviso') {
         // la via tiembla y se enciende por el lado del que viene
         w.brillo!.opacity = 0.3 + 0.5 * (w.reloj / AVISO) * (0.6 + 0.4 * Math.sin(w.reloj * 30));
         if (cerca && Math.random() < dt * 9) g.impactVfx.dust(w.carro.position.x + w.sentido * 1.4, w.carro.position.z, w.sentido, 2);
-        if (w.reloj > AVISO) { w.fase = 'rueda'; w.v = 7; w.carro.visible = true; if (cerca) { g.audio.sfx('dodge', { volume: 0.7, rate: 0.55 }); g.shakeTimer = Math.max(g.shakeTimer, 0.12); } }
+        if (w.reloj > AVISO) { w.fase = 'rueda'; w.v = 7; w.carro.visible = true; if (cerca) { g.audio.suena('vagoneta', { volume: 0.7, rate: 0.55, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('dodge', { volume: 0.7, rate: 0.55 })); g.shakeTimer = Math.max(g.shakeTimer, 0.12); } }
       }
       if (w.fase === 'rueda') {
         w.brillo!.opacity = Math.max(0, w.brillo!.opacity - dt * 1.2);
@@ -126,8 +126,8 @@ export function updateBioma(g: JuramentoGame, m: Mazmorra, dt: number, sx: numbe
     const t = m.piezas.find((p) => p.tipo === 'X')!, { x, z } = w.carro.position;
     marca(g, m, t);
     t.g.visible = false;
-    g.audio.sfx('boss_phase', { volume: 0.55, rate: 1.3 });
-    g.audio.sfx('crit', { volume: 1, rate: 0.7 });
+    g.audio.suena('tapon_roca', { volume: 0.55, rate: 1.3, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('boss_phase', { volume: 0.55, rate: 1.3 }));
+    g.audio.suena('critico', { volume: 1, rate: 0.7, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('crit', { volume: 1, rate: 0.7 }));
     g.shakeTimer = Math.max(g.shakeTimer, 0.6);
     g.impactVfx.ring(x, z, 5, 0x7fe4ff);
     g.impactVfx.burst(x, 1.1, z + 0.3, 2.6, 0xc8f4ff);

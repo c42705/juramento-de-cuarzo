@@ -10,6 +10,6 @@ export function descubreReceta(g: JuramentoGame, recipeId: string): boolean {
   if (p.discoveredRecipes.includes(recipeId)) return false;
   p.discoveredRecipes.push(recipeId);
   g.hud.toast(`Receta: ${nombreResultado(rec)}`, 2.4);
-  g.audio.sfx('heal');
+  g.audio.suena('cofre', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('heal'));
   return true;
 }

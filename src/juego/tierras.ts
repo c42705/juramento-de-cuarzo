@@ -42,7 +42,7 @@ function raices(g: JuramentoGame, m: Mazmorra, dt: number, sx: number, sz: numbe
     b.g.visible = sale > 0;
     if (sale < 0 && Math.random() < dt * 14) g.impactVfx.dust(x + (Math.random() - 0.5) * 1.3, z + (Math.random() - 0.5), Math.random() < 0.5 ? 1 : -1, 1);
     if (antes < AVISO && b.t >= AVISO) {
-      g.audio.sfx('block', { volume: 0.7, rate: 0.55 });
+      g.audio.suena('raices_bosque', { volume: 0.7, rate: 0.55, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('block', { volume: 0.7, rate: 0.55 }));
       g.shakeTimer = Math.max(g.shakeTimer, 0.14);
       g.impactVfx.shatter(x, 0.3, z, 1, 0, 10, 0x9a8f8a);
       if (Math.hypot(sx - x, sz - z) < 1.15) g.damagePlayer(Math.max(12, Math.round(g.progress.maxHp * 0.12)), 'stagger', x, z);
@@ -61,7 +61,7 @@ export function despierta(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   const T = m.piezas.filter((q) => q.tipo === 'o'), toca = T.filter((q) => !q.hecha).sort((a, b) => a.anos! - b.anos!)[0];
   if (toca !== p) {
     for (const q of T) { q.hecha = false; q.espera = 0.9; }
-    g.audio.sfx('block', { volume: 0.9, rate: 0.5 });
+    g.audio.suena('raices_bosque', { volume: 0.9, rate: 0.5, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('block', { volume: 0.9, rate: 0.5 }));
     g.hud.toast(`${p.anos} anillos: no le tocaba. Los tocones vuelven a dormirse`, 2.6);
     const s = g.playerGroup.position;
     brota(g, m, s.x, s.z);
@@ -80,13 +80,13 @@ function costra(g: JuramentoGame, m: Mazmorra, dt: number, sx: number, sz: numbe
   for (const p of m.piezas) {
     if (p.tipo !== 'q') continue;
     const encima = p.celdas[0][0] === c && p.celdas[0][1] === r;
-    if (p.golpes === 0 && encima) { p.golpes = 1; p.anim = 0; g.audio.sfx('block', { volume: 0.4, rate: 1.7 }); g.impactVfx.dust(p.x, p.z, 1, 3); }
+    if (p.golpes === 0 && encima) { p.golpes = 1; p.anim = 0; g.audio.suena('sal_cruje', { volume: 0.4, rate: 1.7, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('block', { volume: 0.4, rate: 1.7 })); g.impactVfx.dust(p.x, p.z, 1, 3); }
     else if (p.golpes === 1) {
       p.anim += dt;
       p.g.position.x = p.x + Math.sin(S.reloj * 70) * 0.025; p.g.position.y = -0.03 * p.anim;
       if (p.anim > 0.62) {
         p.golpes = 2; p.anim = 0; p.g.visible = false; p.espera = 0;
-        g.audio.sfx('crit', { volume: 0.5, rate: 0.8 });
+        g.audio.suena('sal_cruje', { volume: 0.5, rate: 0.8, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('crit', { volume: 0.5, rate: 0.8 }));
         g.impactVfx.shatter(p.x, 0.15, p.z, 1, 0, 12, 0xf0e2dc);
         g.vfxParticles.burst(p.x, 0.2, p.z, 0xa8d4d2, 14, { speed: 1.8, upward: 2.6, gravity: 7, life: 0.5, spread: 0.6 });
       }
