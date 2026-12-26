@@ -258,3 +258,10 @@ Sonda: `tools/pruebas/fluidez.mjs` (27 escenas; 1600×900 y 1920×1080; con y si
 - Ojo: la medida de partida a 1600×900 con tope salió baja porque la gráfica iba a media velocidad; para comparar, usar las medidas sin tope (+5 a +70 %).
 - `getStageSize()` guarda el tamaño y solo se renueva con `resize`. Lo compartido entre zonas lleva `userData.shared`; lo demás se libera con `disposeObject()`.
 - Por aprobar, porque puede notarse: aligerar farol, barril y piedras; desenfoque con menos muestras; sombras más pequeñas.
+- Repetido aparte (sin tope, 1920×1080): Vado 97→132, Sima 97→120, Vega 75→97, Alto Sello fase 3 80→114. Bosque sale igual (110). La sonda no cuenta los cuadros de más de un segundo: con muestras cortas la versión vieja parece mejor de lo que era; usar `--ms=3000`.
+
+## Jugable de principio a fin (26-dic-2026)
+- 16 fallos corregidos, cada uno con su prueba en `tools/pruebas/auditoria.mjs`. Robots: `completo.mjs teclado|mando` (historia entera con guardados, muerte, tienda, forja y biomas) y `caos.mjs semillas segundos`.
+- Todo lo que cae al suelo pasa por `puntoLibreDeBotin()`; posiciones, por `empujarDeColisionadores()`. Al cambiar de zona o morir, `resetCombatState()`.
+- La vida máxima es 120 + armadura + accesorio; cambiar de armadura ya no cura.
+- Por decidir: en táctil, el aro fuera de combate y un botón de menú; orden del Pozo; Filo de Vado repetido en tienda; Altar tras el final; vallas bajas sin choque.
