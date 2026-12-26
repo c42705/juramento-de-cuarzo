@@ -28,7 +28,7 @@ export function initLightsAndParticles(this: JuramentoGame): void {
 
   this.dirLight.position.set(9, 18, 10);
   this.dirLight.castShadow = true;
-  const shadowRes = isMobile ? 1024 : 2048;
+  const shadowRes = isMobile ? 1024 : 1536;
   this.dirLight.shadow.mapSize.set(shadowRes, shadowRes);
   this.dirLight.shadow.camera.near = 2;
   this.dirLight.shadow.camera.far = 58;
@@ -38,7 +38,7 @@ export function initLightsAndParticles(this: JuramentoGame): void {
   this.dirLight.shadow.camera.bottom = -19;
   this.dirLight.shadow.bias = -0.0004;
   this.dirLight.shadow.normalBias = 0.035;
-  this.dirLight.shadow.radius = 4.5; // Soft PCF diorama shadow edges
+  this.dirLight.shadow.radius = isMobile ? 4.5 : 3.4; // Soft PCF diorama shadow edges
   this.scene.add(this.dirLight);
   this.scene.add(this.dirLight.target);
 

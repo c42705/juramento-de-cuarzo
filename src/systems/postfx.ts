@@ -5,7 +5,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 /**
- * Enhanced HD-2D Tilt-Shift Depth of Field (dual-ring 17-tap bokeh disc blur) + warm cinematic vignette.
+ * Enhanced HD-2D Tilt-Shift Depth of Field (dual-ring 9-tap bokeh disc blur) + warm cinematic vignette.
  * Blurs the far top and near bottom bands of the isometric viewport while keeping
  * Sela's focal band razor-sharp, scaling dramatically with the user's DOF intensity setting.
  */
@@ -46,31 +46,16 @@ const TiltShiftDOFShader = {
       } else {
         vec2 texel = (1.0 / max(uResolution, vec2(1.0))) * coc;
 
-        // Dual-ring bokeh disc kernel (1 center + 8 inner ring + 8 outer ring = 17 taps)
+        // Disco de 9 muestras: centro, 3 en el anillo interior y 5 en el exterior, en angulos que no caen sobre la rejilla de pixeles (si no, deja trama)
         vec4 sum = texture2D(tDiffuse, vUv) * 0.16;
-
-        // Inner ring (radius 0.45)
-        vec2 r1 = texel * 0.45;
-        vec2 r1d = r1 * 0.7071;
-        sum += texture2D(tDiffuse, vUv + vec2( r1.x,  0.0)) * 0.065;
-        sum += texture2D(tDiffuse, vUv + vec2(-r1.x,  0.0)) * 0.065;
-        sum += texture2D(tDiffuse, vUv + vec2( 0.0,  r1.y)) * 0.065;
-        sum += texture2D(tDiffuse, vUv + vec2( 0.0, -r1.y)) * 0.065;
-        sum += texture2D(tDiffuse, vUv + vec2( r1d.x,  r1d.y)) * 0.065;
-        sum += texture2D(tDiffuse, vUv + vec2(-r1d.x,  r1d.y)) * 0.065;
-        sum += texture2D(tDiffuse, vUv + vec2( r1d.x, -r1d.y)) * 0.065;
-        sum += texture2D(tDiffuse, vUv + vec2(-r1d.x, -r1d.y)) * 0.065;
-
-        // Outer ring (radius 0.90, rotated 22.5 deg for smooth bokeh without ringing)
-        vec2 r2 = texel * 0.90;
-        sum += texture2D(tDiffuse, vUv + vec2( r2.x * 0.9239,  r2.y * 0.3827)) * 0.04;
-        sum += texture2D(tDiffuse, vUv + vec2(-r2.x * 0.9239,  r2.y * 0.3827)) * 0.04;
-        sum += texture2D(tDiffuse, vUv + vec2( r2.x * 0.9239, -r2.y * 0.3827)) * 0.04;
-        sum += texture2D(tDiffuse, vUv + vec2(-r2.x * 0.9239, -r2.y * 0.3827)) * 0.04;
-        sum += texture2D(tDiffuse, vUv + vec2( r2.x * 0.3827,  r2.y * 0.9239)) * 0.04;
-        sum += texture2D(tDiffuse, vUv + vec2(-r2.x * 0.3827,  r2.y * 0.9239)) * 0.04;
-        sum += texture2D(tDiffuse, vUv + vec2( r2.x * 0.3827, -r2.y * 0.9239)) * 0.04;
-        sum += texture2D(tDiffuse, vUv + vec2(-r2.x * 0.3827, -r2.y * 0.9239)) * 0.04;
+        sum += texture2D(tDiffuse, vUv + texel * vec2(0.4016, 0.1228)) * 0.1733;
+        sum += texture2D(tDiffuse, vUv + texel * vec2(-0.3072, 0.2864)) * 0.1733;
+        sum += texture2D(tDiffuse, vUv + texel * vec2(-0.0945, -0.4092)) * 0.1733;
+        sum += texture2D(tDiffuse, vUv + texel * vec2(0.6588, 0.5528)) * 0.0640;
+        sum += texture2D(tDiffuse, vUv + texel * vec2(-0.3222, 0.7974)) * 0.0640;
+        sum += texture2D(tDiffuse, vUv + texel * vec2(-0.8579, -0.0600)) * 0.0640;
+        sum += texture2D(tDiffuse, vUv + texel * vec2(-0.2081, -0.8345)) * 0.0640;
+        sum += texture2D(tDiffuse, vUv + texel * vec2(0.7293, -0.4557)) * 0.0640;
 
         col = sum.rgb;
       }

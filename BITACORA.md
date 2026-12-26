@@ -257,7 +257,7 @@ Sonda: `tools/pruebas/fluidez.mjs` (27 escenas; 1600×900 y 1920×1080; con y si
 - La imagen no cambia: menos del 0,1 % de diferencia media en diez vistas fijas.
 - Ojo: la medida de partida a 1600×900 con tope salió baja porque la gráfica iba a media velocidad; para comparar, usar las medidas sin tope (+5 a +70 %).
 - `getStageSize()` guarda el tamaño y solo se renueva con `resize`. Lo compartido entre zonas lleva `userData.shared`; lo demás se libera con `disposeObject()`.
-- Por aprobar, porque puede notarse: aligerar farol, barril y piedras; desenfoque con menos muestras; sombras más pequeñas.
+- Aprobado y hecho el 26-dic: modelos con `tools/mundo/ligeros.mjs` (farol 19,8k→5k triángulos, barril 10,8k→2,2k, rocas →1,5k, piedras 8k→1k; ejecutarlo tras `exportar.py`), desenfoque de 9 muestras y sombras de 1536. Dos tercios menos de triángulos en Vado y Prados y 2,1→0,8 MB de descarga; los fps apenas cambian porque el límite no estaba ahí.
 - Repetido aparte (sin tope, 1920×1080): Vado 97→132, Sima 97→120, Vega 75→97, Alto Sello fase 3 80→114. Bosque sale igual (110). La sonda no cuenta los cuadros de más de un segundo: con muestras cortas la versión vieja parece mejor de lo que era; usar `--ms=3000`.
 
 ## Jugable de principio a fin (26-dic-2026)
