@@ -1,7 +1,7 @@
 {
  "nota": "Créditos de ElevenLabs. quien: tanda (generado por el asistente), prueba (comprobaciones) o tablero (botón del usuario)",
  "total": {
-  "pago": 10616,
+  "pago": 37142,
   "gratis": 1470
  },
  "apuntes": [
@@ -3428,6 +3428,958 @@
    "quien": "tablero",
    "id": "bloqueo",
    "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:49:40.375Z",
+   "cuenta": "pago",
+   "creditos": 2250,
+   "quien": "zonas",
+   "id": "mus_prados",
+   "que": "musica, 60 s"
+  },
+  {
+   "fecha": "2026-12-26T22:49:55.893Z",
+   "cuenta": "pago",
+   "creditos": 2250,
+   "quien": "zonas",
+   "id": "mus_molino",
+   "que": "musica, 60 s"
+  },
+  {
+   "fecha": "2026-12-26T22:49:56.527Z",
+   "cuenta": "pago",
+   "creditos": 2250,
+   "quien": "zonas",
+   "id": "mus_vega",
+   "que": "musica, 60 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:06.538Z",
+   "cuenta": "pago",
+   "creditos": 2250,
+   "quien": "zonas",
+   "id": "mus_cripta",
+   "que": "musica, 60 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:06.802Z",
+   "cuenta": "pago",
+   "creditos": 2250,
+   "quien": "zonas",
+   "id": "mus_sima",
+   "que": "musica, 60 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:17.740Z",
+   "cuenta": "pago",
+   "creditos": 2250,
+   "quien": "zonas",
+   "id": "mus_capilla",
+   "que": "musica, 60 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:17.786Z",
+   "cuenta": "pago",
+   "creditos": 2250,
+   "quien": "zonas",
+   "id": "mus_claustro",
+   "que": "musica, 60 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:27.457Z",
+   "cuenta": "pago",
+   "creditos": 2250,
+   "quien": "zonas",
+   "id": "mus_marisma",
+   "que": "musica, 60 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:27.929Z",
+   "cuenta": "pago",
+   "creditos": 2250,
+   "quien": "zonas",
+   "id": "mus_bosque",
+   "que": "musica, 60 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:38.903Z",
+   "cuenta": "pago",
+   "creditos": 2250,
+   "quien": "zonas",
+   "id": "mus_minas",
+   "que": "musica, 60 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:39.921Z",
+   "cuenta": "pago",
+   "creditos": 2250,
+   "quien": "zonas",
+   "id": "mus_cumbres",
+   "que": "musica, 60 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:49.012Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "subjefes",
+   "id": "gblanca_paso",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:49.120Z",
+   "cuenta": "pago",
+   "creditos": 16,
+   "quien": "subjefes",
+   "id": "gblanca_aviso",
+   "que": "efecto, 1.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:49.185Z",
+   "cuenta": "pago",
+   "creditos": 16,
+   "quien": "subjefes",
+   "id": "gblanca_aviso",
+   "que": "efecto, 1.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:49.234Z",
+   "cuenta": "pago",
+   "creditos": 16,
+   "quien": "subjefes",
+   "id": "gblanca_aviso",
+   "que": "efecto, 1.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:51.980Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "subjefes",
+   "id": "gblanca_pico",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:51.995Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "subjefes",
+   "id": "gblanca_pico",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:52.020Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "subjefes",
+   "id": "gblanca_pico",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:52.097Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "subjefes",
+   "id": "gblanca_paso",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:54.131Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "subjefes",
+   "id": "gblanca_ala",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:54.316Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "subjefes",
+   "id": "gblanca_ala",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:54.334Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "subjefes",
+   "id": "gblanca_ala",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:56.078Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "subjefes",
+   "id": "gblanca_clavada",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:56.094Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "subjefes",
+   "id": "gblanca_clavada",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:56.126Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "subjefes",
+   "id": "gblanca_clavada",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:58.012Z",
+   "cuenta": "pago",
+   "creditos": 25,
+   "quien": "subjefes",
+   "id": "gblanca_muere",
+   "que": "efecto, 2.5 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:58.034Z",
+   "cuenta": "pago",
+   "creditos": 25,
+   "quien": "subjefes",
+   "id": "gblanca_muere",
+   "que": "efecto, 2.5 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:58.050Z",
+   "cuenta": "pago",
+   "creditos": 25,
+   "quien": "subjefes",
+   "id": "gblanca_muere",
+   "que": "efecto, 2.5 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:58.317Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "subjefes",
+   "id": "gblanca_paso",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:50:59.979Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "subjefes",
+   "id": "mastin_aviso",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:00.060Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "subjefes",
+   "id": "mastin_aviso",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:00.145Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "subjefes",
+   "id": "mastin_aviso",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:00.214Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "subjefes",
+   "id": "mastin_paso",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:03.449Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "subjefes",
+   "id": "mastin_paso",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:03.481Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "subjefes",
+   "id": "mastin_mordisco",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:03.520Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "subjefes",
+   "id": "mastin_mordisco",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:03.541Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "subjefes",
+   "id": "mastin_mordisco",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:05.996Z",
+   "cuenta": "pago",
+   "creditos": 18,
+   "quien": "subjefes",
+   "id": "mastin_embestida",
+   "que": "efecto, 1.8 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:06.211Z",
+   "cuenta": "pago",
+   "creditos": 18,
+   "quien": "subjefes",
+   "id": "mastin_embestida",
+   "que": "efecto, 1.8 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:06.250Z",
+   "cuenta": "pago",
+   "creditos": 18,
+   "quien": "subjefes",
+   "id": "mastin_embestida",
+   "que": "efecto, 1.8 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:08.324Z",
+   "cuenta": "pago",
+   "creditos": 30,
+   "quien": "subjefes",
+   "id": "mastin_aullido",
+   "que": "efecto, 3 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:08.355Z",
+   "cuenta": "pago",
+   "creditos": 30,
+   "quien": "subjefes",
+   "id": "mastin_aullido",
+   "que": "efecto, 3 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:08.399Z",
+   "cuenta": "pago",
+   "creditos": 30,
+   "quien": "subjefes",
+   "id": "mastin_aullido",
+   "que": "efecto, 3 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:09.524Z",
+   "cuenta": "pago",
+   "creditos": 5,
+   "quien": "subjefes",
+   "id": "mastin_paso",
+   "que": "efecto, 0.5 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:10.086Z",
+   "cuenta": "pago",
+   "creditos": 25,
+   "quien": "subjefes",
+   "id": "mastin_muere",
+   "que": "efecto, 2.5 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:10.130Z",
+   "cuenta": "pago",
+   "creditos": 25,
+   "quien": "subjefes",
+   "id": "mastin_muere",
+   "que": "efecto, 2.5 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:10.226Z",
+   "cuenta": "pago",
+   "creditos": 25,
+   "quien": "subjefes",
+   "id": "mastin_muere",
+   "que": "efecto, 2.5 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:10.927Z",
+   "cuenta": "pago",
+   "creditos": 14,
+   "quien": "subjefes",
+   "id": "confesor_aviso",
+   "que": "efecto, 1.4 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:10.950Z",
+   "cuenta": "pago",
+   "creditos": 14,
+   "quien": "subjefes",
+   "id": "confesor_aviso",
+   "que": "efecto, 1.4 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:11.002Z",
+   "cuenta": "pago",
+   "creditos": 14,
+   "quien": "subjefes",
+   "id": "confesor_aviso",
+   "que": "efecto, 1.4 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:12.461Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "subjefes",
+   "id": "confesor_paso",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:12.486Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "subjefes",
+   "id": "confesor_paso",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:12.502Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "subjefes",
+   "id": "confesor_paso",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:13.084Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "subjefes",
+   "id": "confesor_voleo",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:13.113Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "subjefes",
+   "id": "confesor_voleo",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:13.138Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "subjefes",
+   "id": "confesor_voleo",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:14.366Z",
+   "cuenta": "pago",
+   "creditos": 14,
+   "quien": "subjefes",
+   "id": "confesor_suelo",
+   "que": "efecto, 1.4 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:14.529Z",
+   "cuenta": "pago",
+   "creditos": 14,
+   "quien": "subjefes",
+   "id": "confesor_suelo",
+   "que": "efecto, 1.4 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:14.571Z",
+   "cuenta": "pago",
+   "creditos": 14,
+   "quien": "subjefes",
+   "id": "confesor_suelo",
+   "que": "efecto, 1.4 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:15.412Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "subjefes",
+   "id": "confesor_rebote",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:15.563Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "subjefes",
+   "id": "confesor_rebote",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:15.667Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "subjefes",
+   "id": "confesor_rebote",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:18.538Z",
+   "cuenta": "pago",
+   "creditos": 26,
+   "quien": "subjefes",
+   "id": "confesor_muere",
+   "que": "efecto, 2.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:18.565Z",
+   "cuenta": "pago",
+   "creditos": 26,
+   "quien": "subjefes",
+   "id": "confesor_muere",
+   "que": "efecto, 2.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:18.624Z",
+   "cuenta": "pago",
+   "creditos": 26,
+   "quien": "subjefes",
+   "id": "confesor_muere",
+   "que": "efecto, 2.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:18.644Z",
+   "cuenta": "pago",
+   "creditos": 16,
+   "quien": "subjefes",
+   "id": "viejo_aviso",
+   "que": "efecto, 1.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:20.961Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "subjefes",
+   "id": "viejo_paso",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:20.996Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "subjefes",
+   "id": "viejo_paso",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:21.014Z",
+   "cuenta": "pago",
+   "creditos": 8,
+   "quien": "subjefes",
+   "id": "viejo_paso",
+   "que": "efecto, 0.8 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:21.705Z",
+   "cuenta": "pago",
+   "creditos": 16,
+   "quien": "subjefes",
+   "id": "viejo_aviso",
+   "que": "efecto, 1.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:21.738Z",
+   "cuenta": "pago",
+   "creditos": 16,
+   "quien": "subjefes",
+   "id": "viejo_aviso",
+   "que": "efecto, 1.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:23.349Z",
+   "cuenta": "pago",
+   "creditos": 13,
+   "quien": "subjefes",
+   "id": "viejo_hacha",
+   "que": "efecto, 1.3 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:23.373Z",
+   "cuenta": "pago",
+   "creditos": 13,
+   "quien": "subjefes",
+   "id": "viejo_hacha",
+   "que": "efecto, 1.3 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:23.395Z",
+   "cuenta": "pago",
+   "creditos": 13,
+   "quien": "subjefes",
+   "id": "viejo_hacha",
+   "que": "efecto, 1.3 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:24.040Z",
+   "cuenta": "pago",
+   "creditos": 16,
+   "quien": "subjefes",
+   "id": "viejo_raices",
+   "que": "efecto, 1.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:24.091Z",
+   "cuenta": "pago",
+   "creditos": 16,
+   "quien": "subjefes",
+   "id": "viejo_raices",
+   "que": "efecto, 1.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:24.502Z",
+   "cuenta": "pago",
+   "creditos": 16,
+   "quien": "subjefes",
+   "id": "viejo_raices",
+   "que": "efecto, 1.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:26.007Z",
+   "cuenta": "pago",
+   "creditos": 26,
+   "quien": "subjefes",
+   "id": "viejo_enraizar",
+   "que": "efecto, 2.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:26.071Z",
+   "cuenta": "pago",
+   "creditos": 26,
+   "quien": "subjefes",
+   "id": "viejo_enraizar",
+   "que": "efecto, 2.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:26.363Z",
+   "cuenta": "pago",
+   "creditos": 26,
+   "quien": "subjefes",
+   "id": "viejo_enraizar",
+   "que": "efecto, 2.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:26.981Z",
+   "cuenta": "pago",
+   "creditos": 30,
+   "quien": "subjefes",
+   "id": "viejo_muere",
+   "que": "efecto, 3 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:27.014Z",
+   "cuenta": "pago",
+   "creditos": 30,
+   "quien": "subjefes",
+   "id": "viejo_muere",
+   "que": "efecto, 3 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:27.113Z",
+   "cuenta": "pago",
+   "creditos": 30,
+   "quien": "subjefes",
+   "id": "viejo_muere",
+   "que": "efecto, 3 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:29.654Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "subjefes",
+   "id": "perforador_aviso",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:29.702Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "subjefes",
+   "id": "perforador_aviso",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:29.797Z",
+   "cuenta": "pago",
+   "creditos": 15,
+   "quien": "subjefes",
+   "id": "perforador_aviso",
+   "que": "efecto, 1.5 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:30.079Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "subjefes",
+   "id": "perforador_paso",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:30.123Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "subjefes",
+   "id": "perforador_paso",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:32.579Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "subjefes",
+   "id": "perforador_maza",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:32.607Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "subjefes",
+   "id": "perforador_maza",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:32.643Z",
+   "cuenta": "pago",
+   "creditos": 12,
+   "quien": "subjefes",
+   "id": "perforador_maza",
+   "que": "efecto, 1.2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:33.248Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "subjefes",
+   "id": "perforador_paso",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:34.697Z",
+   "cuenta": "pago",
+   "creditos": 16,
+   "quien": "subjefes",
+   "id": "perforador_falla",
+   "que": "efecto, 1.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:34.737Z",
+   "cuenta": "pago",
+   "creditos": 16,
+   "quien": "subjefes",
+   "id": "perforador_falla",
+   "que": "efecto, 1.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:34.771Z",
+   "cuenta": "pago",
+   "creditos": 16,
+   "quien": "subjefes",
+   "id": "perforador_falla",
+   "que": "efecto, 1.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:35.297Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "subjefes",
+   "id": "perforador_choque",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:35.328Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "subjefes",
+   "id": "perforador_choque",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:35.531Z",
+   "cuenta": "pago",
+   "creditos": 20,
+   "quien": "subjefes",
+   "id": "perforador_choque",
+   "que": "efecto, 2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:38.779Z",
+   "cuenta": "pago",
+   "creditos": 14,
+   "quien": "subjefes",
+   "id": "juez_aviso",
+   "que": "efecto, 1.4 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:38.926Z",
+   "cuenta": "pago",
+   "creditos": 26,
+   "quien": "subjefes",
+   "id": "perforador_muere",
+   "que": "efecto, 2.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:38.965Z",
+   "cuenta": "pago",
+   "creditos": 26,
+   "quien": "subjefes",
+   "id": "perforador_muere",
+   "que": "efecto, 2.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:39.003Z",
+   "cuenta": "pago",
+   "creditos": 26,
+   "quien": "subjefes",
+   "id": "perforador_muere",
+   "que": "efecto, 2.6 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:41.914Z",
+   "cuenta": "pago",
+   "creditos": 14,
+   "quien": "subjefes",
+   "id": "juez_aviso",
+   "que": "efecto, 1.4 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:41.990Z",
+   "cuenta": "pago",
+   "creditos": 14,
+   "quien": "subjefes",
+   "id": "juez_aviso",
+   "que": "efecto, 1.4 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:42.175Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "subjefes",
+   "id": "juez_paso",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:42.296Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "subjefes",
+   "id": "juez_paso",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:44.820Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "subjefes",
+   "id": "juez_escudo",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:44.839Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "subjefes",
+   "id": "juez_escudo",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:44.879Z",
+   "cuenta": "pago",
+   "creditos": 10,
+   "quien": "subjefes",
+   "id": "juez_escudo",
+   "que": "efecto, 1 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:45.009Z",
+   "cuenta": "pago",
+   "creditos": 7,
+   "quien": "subjefes",
+   "id": "juez_paso",
+   "que": "efecto, 0.7 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:47.619Z",
+   "cuenta": "pago",
+   "creditos": 18,
+   "quien": "subjefes",
+   "id": "juez_embate",
+   "que": "efecto, 1.8 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:47.660Z",
+   "cuenta": "pago",
+   "creditos": 18,
+   "quien": "subjefes",
+   "id": "juez_embate",
+   "que": "efecto, 1.8 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:47.896Z",
+   "cuenta": "pago",
+   "creditos": 18,
+   "quien": "subjefes",
+   "id": "juez_embate",
+   "que": "efecto, 1.8 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:48.250Z",
+   "cuenta": "pago",
+   "creditos": 35,
+   "quien": "subjefes",
+   "id": "juez_tanido",
+   "que": "efecto, 3.5 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:48.339Z",
+   "cuenta": "pago",
+   "creditos": 35,
+   "quien": "subjefes",
+   "id": "juez_tanido",
+   "que": "efecto, 3.5 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:51.510Z",
+   "cuenta": "pago",
+   "creditos": 32,
+   "quien": "subjefes",
+   "id": "juez_muere",
+   "que": "efecto, 3.2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:51.701Z",
+   "cuenta": "pago",
+   "creditos": 32,
+   "quien": "subjefes",
+   "id": "juez_muere",
+   "que": "efecto, 3.2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:51.794Z",
+   "cuenta": "pago",
+   "creditos": 32,
+   "quien": "subjefes",
+   "id": "juez_muere",
+   "que": "efecto, 3.2 s"
+  },
+  {
+   "fecha": "2026-12-26T22:51:51.893Z",
+   "cuenta": "pago",
+   "creditos": 35,
+   "quien": "subjefes",
+   "id": "juez_tanido",
+   "que": "efecto, 3.5 s"
   }
  ]
 }

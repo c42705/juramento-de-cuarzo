@@ -140,7 +140,7 @@ export function descripcion(base, nota, i) {
 const FICHA = (id) => path.join(ARTE, 'opciones', id, 'opciones.json');
 export const opciones = (id) => leeJson(FICHA(id), { id, opciones: [] }).opciones;
 export const guardaOpciones = (id, l) => escribeJson(FICHA(id), { id, opciones: l });
-export const segundos = (s, nota) => (s.tipo === 'voz' ? 0 : Math.round(Math.max(0.5, Math.min(30, s.pedido.segundos * lee(nota).dura)) * 10) / 10);
+export const segundos = (s, nota) => (s.tipo === 'voz' ? 0 : Math.round(Math.max(0.5, Math.min(s.tipo === 'musica' ? 90 : 30, s.pedido.segundos * lee(nota).dura)) * 10) / 10);
 
 /** Que se va a pedir, con que voz, cuenta y precio. fuente: libres | hispanas (solo voces); la voz ya elegida en el reparto manda */
 export function plan(s, { nota = '', fuente = 'libres', personajes, elegida, cuantas = VERSIONES } = {}) {

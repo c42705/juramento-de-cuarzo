@@ -1,14 +1,14 @@
 {
- "hecho": "2026-12-26T04:22:48.718Z",
+ "hecho": "2026-12-26T22:49:35.563Z",
  "total": {
-  "fichas": 149,
+  "fichas": 196,
   "archivos": 56,
   "enElJuego": 50,
   "sintetizados": 1,
   "sinUso": 2,
   "prestados": 61,
   "mudos": 25,
-  "porVenir": 1,
+  "porVenir": 48,
   "cinematicas": 4,
   "reparto": 5
  },
@@ -28,6 +28,10 @@
   {
    "id": "custodios",
    "nombre": "Custodios"
+  },
+  {
+   "id": "subjefes",
+   "nombre": "Subjefes"
   },
   {
    "id": "mundo",
@@ -416,7 +420,7 @@
    "cuando": [
     {
      "cuando": "Un golpe alcanza a Sela (se turna con el segundo)",
-     "donde": "src/juego/dano.ts:555"
+     "donde": "src/juego/dano.ts:606"
     }
    ],
    "critica": {
@@ -450,7 +454,7 @@
    "cuando": [
     {
      "cuando": "Un golpe alcanza a Sela (se turna con el primero)",
-     "donde": "src/juego/dano.ts:555"
+     "donde": "src/juego/dano.ts:606"
     }
    ],
    "critica": {
@@ -477,7 +481,7 @@
    "cuando": [
     {
      "cuando": "El golpe cargado o el último del combo. Hoy solo suena la espada",
-     "donde": "src/juego/combateSela.ts:265"
+     "donde": "src/juego/combateSela.ts:318"
     }
    ],
    "critica": null,
@@ -508,7 +512,7 @@
    "cuando": [
     {
      "cuando": "Cada pisada de Sela, en cualquier suelo",
-     "donde": "src/juego/simulacion.ts:310"
+     "donde": "src/juego/simulacion.ts:363"
     }
    ],
    "critica": {
@@ -547,7 +551,7 @@
    "cuando": [
     {
      "cuando": "Caminar por los Prados y el Vado. Hoy todos los suelos suenan igual",
-     "donde": "src/juego/simulacion.ts:310"
+     "donde": "src/juego/simulacion.ts:363"
     }
    ],
    "critica": null,
@@ -583,7 +587,7 @@
    "cuando": [
     {
      "cuando": "Caminar por las Cumbres Heladas",
-     "donde": "src/juego/simulacion.ts:310"
+     "donde": "src/juego/simulacion.ts:363"
     }
    ],
    "critica": null,
@@ -655,7 +659,7 @@
    "cuando": [
     {
      "cuando": "Caminar por el Bosque Petrificado y los Prados",
-     "donde": "src/juego/simulacion.ts:310"
+     "donde": "src/juego/simulacion.ts:363"
     }
    ],
    "critica": null,
@@ -691,7 +695,7 @@
    "cuando": [
     {
      "cuando": "Sela esquiva",
-     "donde": "src/juego/combateSela.ts:490"
+     "donde": "src/juego/combateSela.ts:557"
     }
    ],
    "critica": {
@@ -728,7 +732,7 @@
    "cuando": [
     {
      "cuando": "Esquivar justo a tiempo. Hoy: golpe crítico agudo más la barra llena",
-     "donde": "src/juego/combateSela.ts:454"
+     "donde": "src/juego/combateSela.ts:521"
     }
    ],
    "critica": null,
@@ -767,7 +771,7 @@
    "cuando": [
     {
      "cuando": "Sela alza el escudo",
-     "donde": "src/juego/combateSela.ts:63"
+     "donde": "src/juego/combateSela.ts:116"
     }
    ],
    "critica": null,
@@ -807,11 +811,11 @@
    "cuando": [
     {
      "cuando": "Sela para un golpe con el escudo",
-     "donde": "src/juego/dano.ts:507"
+     "donde": "src/juego/dano.ts:557"
     },
     {
      "cuando": "Golpear a un enemigo invulnerable",
-     "donde": "src/juego/dano.ts:36"
+     "donde": "src/juego/dano.ts:39"
     }
    ],
    "critica": {
@@ -854,7 +858,7 @@
    "cuando": [
     {
      "cuando": "Alzar el escudo justo cuando llega el golpe. Hoy: bloqueo más crítico",
-     "donde": "src/juego/dano.ts:461"
+     "donde": "src/juego/dano.ts:510"
     }
    ],
    "critica": null,
@@ -894,11 +898,11 @@
    "cuando": [
     {
      "cuando": "El escudo se queda sin aguante",
-     "donde": "src/juego/dano.ts:528"
+     "donde": null
     },
     {
      "cuando": "Un ataque rojo imparable lo atraviesa (hoy mudo)",
-     "donde": "src/juego/dano.ts:540"
+     "donde": "src/juego/dano.ts:591"
     }
    ],
    "critica": null,
@@ -931,15 +935,15 @@
    "cuando": [
     {
      "cuando": "Beber un bálsamo",
-     "donde": "src/juego/menus.ts:58"
+     "donde": "src/juego/menus.ts:78"
     },
     {
      "cuando": "Conjuro Costura de Luz",
-     "donde": "src/juego/combateSela.ts:560"
+     "donde": "src/juego/combateSela.ts:645"
     },
     {
      "cuando": "Ascua de resurrección",
-     "donde": "src/juego/dano.ts:585"
+     "donde": "src/juego/dano.ts:636"
     }
    ],
    "critica": {
@@ -976,7 +980,7 @@
    "cuando": [
     {
      "cuando": "Sela iba a morir y el ascua la levanta",
-     "donde": "src/juego/dano.ts:586"
+     "donde": "src/juego/dano.ts:637"
     }
    ],
    "critica": null,
@@ -1003,7 +1007,7 @@
    "cuando": [
     {
      "cuando": "Sela se queda sin vida y sale la pantalla de derrota. Hoy: silencio",
-     "donde": "src/juego/dano.ts:588"
+     "donde": "src/juego/dano.ts:649"
     }
    ],
    "critica": null,
@@ -1027,14 +1031,14 @@
     "ruta": "assets/audio/sfx_atb_full.wav",
     "velocidad": 1,
     "prestado": false,
-    "duracion": 0.42,
+    "duracion": 0.498,
     "volumen": -15.1,
-    "pico": -2.9
+    "pico": -2.5
    },
    "cuando": [
     {
      "cuando": "Se llena un tramo de la barra de acción",
-     "donde": "src/juego/simulacion.ts:196"
+     "donde": "src/juego/simulacion.ts:250"
     }
    ],
    "critica": {
@@ -1096,7 +1100,7 @@
    "cuando": [
     {
      "cuando": "Objeto que recarga la barra de acción",
-     "donde": "src/juego/menus.ts:71"
+     "donde": "src/juego/menus.ts:91"
     }
    ],
    "critica": null,
@@ -1135,11 +1139,11 @@
    "cuando": [
     {
      "cuando": "Golpes normales del combo (se turna con el segundo)",
-     "donde": "src/juego/combateSela.ts:264"
+     "donde": "src/juego/combateSela.ts:317"
     },
     {
      "cuando": "Arte del Veredicto Nocturno: varios cortes seguidos",
-     "donde": "src/juego/combateSela.ts:373"
+     "donde": "src/juego/combateSela.ts:440"
     }
    ],
    "critica": {
@@ -1173,7 +1177,7 @@
    "cuando": [
     {
      "cuando": "Golpes normales del combo",
-     "donde": "src/juego/combateSela.ts:264"
+     "donde": "src/juego/combateSela.ts:317"
     }
    ],
    "critica": {
@@ -1207,15 +1211,15 @@
    "cuando": [
     {
      "cuando": "Golpes alternos del combo",
-     "donde": "src/juego/combateSela.ts:264"
+     "donde": "src/juego/combateSela.ts:317"
     },
     {
      "cuando": "Casi todos los ataques de los rivales comunes",
-     "donde": "src/juego/bichos.ts:115"
+     "donde": "src/juego/bichos.ts:158"
     },
     {
      "cuando": "Tajos y giros de los custodios",
-     "donde": "src/juego/enemigos.ts:623"
+     "donde": "src/juego/enemigos.ts:651"
     }
    ],
    "critica": {
@@ -1259,7 +1263,7 @@
    "cuando": [
     {
      "cuando": "Lo mismo que el primero: se turnan",
-     "donde": "src/juego/combateSela.ts:264"
+     "donde": "src/juego/combateSela.ts:317"
     }
    ],
    "critica": {
@@ -1293,11 +1297,11 @@
    "cuando": [
     {
      "cuando": "Mazazo, onda y espada clavada de Sela",
-     "donde": "src/juego/combateSela.ts:264"
+     "donde": "src/juego/combateSela.ts:317"
     },
     {
      "cuando": "Romper la postura de parada de un enemigo",
-     "donde": "src/juego/dano.ts:57"
+     "donde": "src/juego/dano.ts:60"
     }
    ],
    "critica": {
@@ -1333,11 +1337,11 @@
    "cuando": [
     {
      "cuando": "Los remates del combo",
-     "donde": "src/juego/combateSela.ts:274"
+     "donde": "src/juego/combateSela.ts:328"
     },
     {
      "cuando": "Al soltar el arte del arma",
-     "donde": "src/juego/combateSela.ts:331"
+     "donde": "src/juego/combateSela.ts:385"
     }
    ],
    "critica": {
@@ -1374,11 +1378,11 @@
    "cuando": [
     {
      "cuando": "Último golpe del combo con el Filo del Alba",
-     "donde": "src/juego/combateSela.ts:265"
+     "donde": "src/juego/combateSela.ts:318"
     },
     {
      "cuando": "Su arte: columnas de fuego",
-     "donde": "src/juego/combateSela.ts:344"
+     "donde": "src/juego/combateSela.ts:398"
     }
    ],
    "critica": {
@@ -1412,11 +1416,11 @@
    "cuando": [
     {
      "cuando": "Último golpe del combo con el Colmillo de Escarcha",
-     "donde": "src/juego/combateSela.ts:265"
+     "donde": "src/juego/combateSela.ts:318"
     },
     {
      "cuando": "Su arte: picos de hielo",
-     "donde": "src/juego/combateSela.ts:354"
+     "donde": "src/juego/combateSela.ts:408"
     }
    ],
    "critica": {
@@ -1450,11 +1454,11 @@
    "cuando": [
     {
      "cuando": "Último golpe del combo con el Veredicto Nocturno",
-     "donde": "src/juego/combateSela.ts:265"
+     "donde": "src/juego/combateSela.ts:318"
     },
     {
      "cuando": "Cuando el enemigo queda marcado",
-     "donde": "src/juego/combateSela.ts:416"
+     "donde": "src/juego/combateSela.ts:483"
     }
    ],
    "critica": {
@@ -1488,11 +1492,11 @@
    "cuando": [
     {
      "cuando": "Sela acierta un golpe normal",
-     "donde": "src/juego/dano.ts:249"
+     "donde": null
     },
     {
      "cuando": "Sela recibe un golpe (más grave)",
-     "donde": "src/juego/dano.ts:554"
+     "donde": "src/juego/dano.ts:605"
     }
    ],
    "critica": {
@@ -1530,7 +1534,7 @@
    "cuando": [
     {
      "cuando": "Golpe crítico o a un punto débil",
-     "donde": "src/juego/dano.ts:239"
+     "donde": null
     }
    ],
    "critica": {
@@ -1572,7 +1576,7 @@
    "cuando": [
     {
      "cuando": "Se llena la barra de tambaleo de un enemigo",
-     "donde": "src/juego/dano.ts:209"
+     "donde": null
     }
    ],
    "critica": null,
@@ -1611,7 +1615,7 @@
    "cuando": [
     {
      "cuando": "El remate que estalla la quemadura, el hielo o la marca",
-     "donde": "src/juego/combateSela.ts:395"
+     "donde": "src/juego/combateSela.ts:462"
     }
    ],
    "critica": null,
@@ -1650,11 +1654,11 @@
    "cuando": [
     {
      "cuando": "Un enemigo para el tajo de Sela",
-     "donde": "src/juego/dano.ts:77"
+     "donde": "src/juego/dano.ts:80"
     },
     {
      "cuando": "Aviso agudo: el enemigo se pone en guardia",
-     "donde": "src/juego/enemigos.ts:811"
+     "donde": "src/juego/enemigos.ts:838"
     }
    ],
    "critica": {
@@ -1681,7 +1685,7 @@
    "cuando": [
     {
      "cuando": "Golpe físico sobre un enemigo congelado. Hoy solo suena el golpe",
-     "donde": "src/juego/dano.ts:126"
+     "donde": "src/juego/dano.ts:133"
     }
    ],
    "critica": null,
@@ -1705,7 +1709,7 @@
    "cuando": [
     {
      "cuando": "Cada segundo que Sela está ardiendo",
-     "donde": "src/juego/simulacion.ts:349"
+     "donde": "src/juego/simulacion.ts:388"
     }
    ],
    "critica": null,
@@ -1736,11 +1740,11 @@
    "cuando": [
     {
      "cuando": "Cualquier conjuro de Sela, sea de fuego, hielo, rayo o noche",
-     "donde": "src/juego/combateSela.ts:574"
+     "donde": null
     },
     {
      "cuando": "Conjuro del acólito",
-     "donde": "src/juego/bichos.ts:190"
+     "donde": "src/juego/bichos.ts:237"
     }
    ],
    "critica": {
@@ -1782,7 +1786,7 @@
    "cuando": [
     {
      "cuando": "Chispa y Oleada de Ascuas",
-     "donde": "src/juego/combateSela.ts:574"
+     "donde": null
     }
    ],
    "critica": null,
@@ -1821,7 +1825,7 @@
    "cuando": [
     {
      "cuando": "Anillo de Escarcha y Muro de Glaciar",
-     "donde": "src/juego/combateSela.ts:574"
+     "donde": null
     }
    ],
    "critica": null,
@@ -1860,7 +1864,7 @@
    "cuando": [
     {
      "cuando": "Látigo de Tormenta y Descarga de Veta",
-     "donde": "src/juego/combateSela.ts:574"
+     "donde": null
     }
    ],
    "critica": null,
@@ -1899,7 +1903,7 @@
    "cuando": [
     {
      "cuando": "Velo Nocturno y Eclipse Abisal",
-     "donde": "src/juego/combateSela.ts:568"
+     "donde": null
     }
    ],
    "critica": null,
@@ -1931,7 +1935,7 @@
    "cuando": [
     {
      "cuando": "Sale el círculo rojo en el suelo",
-     "donde": "src/juego/bichos.ts:94"
+     "donde": "src/juego/bichos.ts:119"
     }
    ],
    "critica": null,
@@ -1955,7 +1959,7 @@
    "cuando": [
     {
      "cuando": "Un rival de élite carga el golpe que no se puede parar",
-     "donde": "src/juego/bichos.ts:93"
+     "donde": "src/juego/bichos.ts:118"
     }
    ],
    "critica": null,
@@ -1986,7 +1990,7 @@
    "cuando": [
     {
      "cuando": "El sabueso llama a los suyos",
-     "donde": "src/juego/bichos.ts:117"
+     "donde": "src/juego/bichos.ts:161"
     }
    ],
    "critica": {
@@ -2020,7 +2024,7 @@
    "cuando": [
     {
      "cuando": "Muerde de cerca. Hoy usa el silbido de una espada",
-     "donde": "src/juego/bichos.ts:193"
+     "donde": "src/juego/bichos.ts:240"
     }
    ],
    "critica": null,
@@ -2061,7 +2065,7 @@
    "cuando": [
     {
      "cuando": "Cae sobre Sela tras saltar",
-     "donde": "src/juego/bichos.ts:174"
+     "donde": "src/juego/bichos.ts:220"
     }
    ],
    "critica": null,
@@ -2096,7 +2100,7 @@
    "cuando": [
     {
      "cuando": "Ataque a distancia del errante y del minero. Hoy solo suena el primer golpe",
-     "donde": "src/juego/bichos.ts:183"
+     "donde": "src/juego/bichos.ts:230"
     }
    ],
    "critica": null,
@@ -2131,7 +2135,7 @@
    "cuando": [
     {
      "cuando": "Ataque a distancia del leñador",
-     "donde": "src/juego/bichos.ts:223"
+     "donde": "src/juego/bichos.ts:270"
     }
    ],
    "critica": null,
@@ -2166,7 +2170,7 @@
    "cuando": [
     {
      "cuando": "Golpe de cerca del errante",
-     "donde": "src/juego/bichos.ts:194"
+     "donde": "src/juego/bichos.ts:241"
     }
    ],
    "critica": null,
@@ -2207,7 +2211,7 @@
    "cuando": [
     {
      "cuando": "Golpe de cerca del acólito",
-     "donde": "src/juego/bichos.ts:196"
+     "donde": "src/juego/bichos.ts:243"
     }
    ],
    "critica": null,
@@ -2241,7 +2245,7 @@
    "cuando": [
     {
      "cuando": "Aparece el círculo del conjuro bajo Sela",
-     "donde": "src/juego/bichos.ts:101"
+     "donde": null
     }
    ],
    "critica": null,
@@ -2272,7 +2276,7 @@
    "cuando": [
     {
      "cuando": "El conjuro cae sobre el círculo",
-     "donde": "src/juego/bichos.ts:190"
+     "donde": "src/juego/bichos.ts:237"
     }
    ],
    "critica": null,
@@ -2311,7 +2315,7 @@
    "cuando": [
     {
      "cuando": "Golpe de cerca del minero y del capataz",
-     "donde": "src/juego/bichos.ts:197"
+     "donde": "src/juego/bichos.ts:244"
     }
    ],
    "critica": null,
@@ -2352,7 +2356,7 @@
    "cuando": [
     {
      "cuando": "Golpe de cerca del Guardián",
-     "donde": "src/juego/bichos.ts:203"
+     "donde": "src/juego/bichos.ts:250"
     }
    ],
    "critica": null,
@@ -2393,7 +2397,7 @@
    "cuando": [
     {
      "cuando": "Corre y choca con el escudo por delante",
-     "donde": "src/juego/bichos.ts:165"
+     "donde": "src/juego/bichos.ts:210"
     }
    ],
    "critica": null,
@@ -2433,7 +2437,7 @@
    "cuando": [
     {
      "cuando": "Golpearle de frente cuando va tapado. Hoy suena igual que el escudo de Sela",
-     "donde": "src/juego/bichos.ts:253"
+     "donde": "src/juego/bichos.ts:300"
     }
    ],
    "critica": null,
@@ -2466,7 +2470,7 @@
    "cuando": [
     {
      "cuando": "Un golpe rompedor atraviesa su escudo",
-     "donde": "src/juego/bichos.ts:250"
+     "donde": "src/juego/bichos.ts:297"
     }
    ],
    "critica": null,
@@ -2497,7 +2501,7 @@
    "cuando": [
     {
      "cuando": "Golpe de cerca del leñador y del talador",
-     "donde": "src/juego/bichos.ts:205"
+     "donde": "src/juego/bichos.ts:252"
     }
    ],
    "critica": null,
@@ -2538,7 +2542,7 @@
    "cuando": [
     {
      "cuando": "Golpe de cerca de la garza",
-     "donde": "src/juego/bichos.ts:207"
+     "donde": "src/juego/bichos.ts:254"
     }
    ],
    "critica": null,
@@ -2579,7 +2583,7 @@
    "cuando": [
     {
      "cuando": "Empuja a Sela con las alas",
-     "donde": "src/juego/bichos.ts:208"
+     "donde": "src/juego/bichos.ts:255"
     }
    ],
    "critica": null,
@@ -2613,7 +2617,7 @@
    "cuando": [
     {
      "cuando": "Sela hiere a un rival común. Los custodios sí se quejan",
-     "donde": "src/juego/dano.ts:249"
+     "donde": null
     }
    ],
    "critica": null,
@@ -2637,7 +2641,7 @@
    "cuando": [
     {
      "cuando": "Un rival común cae y se deshace. Hoy: silencio",
-     "donde": "src/juego/bichos.ts:260"
+     "donde": "src/juego/bichos.ts:307"
     }
    ],
    "critica": null,
@@ -2668,15 +2672,15 @@
    "cuando": [
     {
      "cuando": "El custodio cambia de fase",
-     "donde": "src/juego/enemigos.ts:359"
+     "donde": null
     },
     {
      "cuando": "Aparece el Centinela en el altar",
-     "donde": "src/juego/misiones.ts:214"
+     "donde": null
     },
     {
      "cuando": "Empieza un final de la historia",
-     "donde": "src/juego/misiones.ts:192"
+     "donde": null
     }
    ],
    "critica": {
@@ -2716,7 +2720,7 @@
    "cuando": [
     {
      "cuando": "Cada ataque del Centinela",
-     "donde": "src/juego/enemigos.ts:458"
+     "donde": "src/juego/enemigos.ts:479"
     }
    ],
    "critica": {
@@ -2750,7 +2754,7 @@
    "cuando": [
     {
      "cuando": "Herir al Centinela",
-     "donde": "src/juego/dano.ts:292"
+     "donde": "src/juego/dano.ts:306"
     }
    ],
    "critica": {
@@ -2784,7 +2788,7 @@
    "cuando": [
     {
      "cuando": "Cada ataque de Maren",
-     "donde": "src/juego/enemigos.ts:458"
+     "donde": "src/juego/enemigos.ts:479"
     }
    ],
    "critica": {
@@ -2818,7 +2822,7 @@
    "cuando": [
     {
      "cuando": "Herir a Maren",
-     "donde": "src/juego/dano.ts:292"
+     "donde": "src/juego/dano.ts:306"
     }
    ],
    "critica": {
@@ -2852,7 +2856,7 @@
    "cuando": [
     {
      "cuando": "Cada ataque del Rey Ciego",
-     "donde": "src/juego/enemigos.ts:458"
+     "donde": "src/juego/enemigos.ts:479"
     }
    ],
    "critica": {
@@ -2886,7 +2890,7 @@
    "cuando": [
     {
      "cuando": "Herir al Rey Ciego",
-     "donde": "src/juego/dano.ts:292"
+     "donde": "src/juego/dano.ts:306"
     }
    ],
    "critica": {
@@ -2920,7 +2924,7 @@
    "cuando": [
     {
      "cuando": "Cae donde estaba Sela",
-     "donde": "src/juego/enemigos.ts:568"
+     "donde": "src/juego/enemigos.ts:596"
     }
    ],
    "critica": null,
@@ -2957,7 +2961,7 @@
    "cuando": [
     {
      "cuando": "Golpe normal de los custodios",
-     "donde": "src/juego/enemigos.ts:623"
+     "donde": "src/juego/enemigos.ts:651"
     }
    ],
    "critica": null,
@@ -2998,7 +3002,7 @@
    "cuando": [
     {
      "cuando": "Mandoble a dos manos que abre una grieta en cruz",
-     "donde": "src/juego/enemigos.ts:594"
+     "donde": "src/juego/enemigos.ts:622"
     }
    ],
    "critica": null,
@@ -3035,7 +3039,7 @@
    "cuando": [
     {
      "cuando": "Lanza dardos de hielo en espiral",
-     "donde": "src/juego/enemigos.ts:672"
+     "donde": "src/juego/enemigos.ts:700"
     }
    ],
    "critica": null,
@@ -3074,7 +3078,7 @@
    "cuando": [
     {
      "cuando": "Rayos en cruz que marcan a Sela",
-     "donde": "src/juego/enemigos.ts:698"
+     "donde": "src/juego/enemigos.ts:726"
     }
    ],
    "critica": null,
@@ -3111,7 +3115,7 @@
    "cuando": [
     {
      "cuando": "Dispara esquirlas alrededor",
-     "donde": "src/juego/enemigos.ts:724"
+     "donde": "src/juego/enemigos.ts:752"
     }
    ],
    "critica": null,
@@ -3150,7 +3154,7 @@
    "cuando": [
     {
      "cuando": "Onda que hay que esquivar saliendo del círculo",
-     "donde": "src/juego/enemigos.ts:754"
+     "donde": "src/juego/enemigos.ts:782"
     }
    ],
    "critica": null,
@@ -3180,14 +3184,14 @@
     "ruta": "assets/audio/sfx_atb_full.wav",
     "velocidad": 0.6,
     "prestado": true,
-    "duracion": 0.42,
+    "duracion": 0.498,
     "volumen": -15.1,
-    "pico": -2.9
+    "pico": -2.5
    },
    "cuando": [
     {
      "cuando": "Entre fases, cada pulso mientras recupera fuerza",
-     "donde": "src/juego/custodios.ts:57"
+     "donde": "src/juego/custodios.ts:63"
     }
    ],
    "critica": null,
@@ -3222,11 +3226,11 @@
    "cuando": [
     {
      "cuando": "La muerte de un custodio",
-     "donde": "src/juego/custodios.ts:91"
+     "donde": "src/juego/custodios.ts:104"
     },
     {
      "cuando": "Las rachas de viento de después",
-     "donde": "src/juego/custodios.ts:95"
+     "donde": "src/juego/custodios.ts:108"
     }
    ],
    "critica": null,
@@ -3246,6 +3250,870 @@
    "sucesos": 2
   },
   {
+   "id": "gblanca_aviso",
+   "nombre": "Garza Blanca · Aviso: chillido",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A huge heron screeches a harsh rasping warning call, salt crystals on its wing rattling. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.6,
+    "bucle": false
+   },
+   "coste": 49,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "gblanca_paso",
+   "nombre": "Garza Blanca · Pisada en el agua",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "One long thin leg of a giant wading bird steps into shallow brine with a light wet splash. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.6,
+    "bucle": false
+   },
+   "coste": 18,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "gblanca_pico",
+   "nombre": "Garza Blanca · Picotazo",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A long hard beak stabs very fast and strikes stone with a sharp dry crack. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.7,
+    "bucle": false
+   },
+   "coste": 21,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "gblanca_ala",
+   "nombre": "Garza Blanca · Aletazo",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "One massive wing sweeps past with a deep whoosh of feathers and glassy salt crystals. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.2,
+    "bucle": false
+   },
+   "coste": 36,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "gblanca_clavada",
+   "nombre": "Garza Blanca · Picado y clavada en la costra",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A giant bird dives and crashes through a brittle salt crust, cracking, splashing and getting stuck. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 2,
+    "bucle": false
+   },
+   "coste": 60,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "gblanca_muere",
+   "nombre": "Garza Blanca · Derrota",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A giant heron lets out a last broken cry and collapses, salt crystals shattering and scattering. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 2.5,
+    "bucle": false
+   },
+   "coste": 75,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mastin_aviso",
+   "nombre": "Mastín de Brasas · Aviso: gruñido",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A massive hound growls very low, embers crackling in its throat. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.5,
+    "bucle": false
+   },
+   "coste": 45,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mastin_paso",
+   "nombre": "Mastín de Brasas · Pisada",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "One heavy clawed paw lands on old stone, claws scraping, a small puff of cinders. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.5,
+    "bucle": false
+   },
+   "coste": 15,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mastin_mordisco",
+   "nombre": "Mastín de Brasas · Mordisco",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Huge jaws snap shut with a wet bite and a burst of sparks. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.7,
+    "bucle": false
+   },
+   "coste": 21,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mastin_embestida",
+   "nombre": "Mastín de Brasas · Embestida",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A heavy beast charges at full gallop, claws tearing stone, fire roaring along its back. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.8,
+    "bucle": false
+   },
+   "coste": 54,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mastin_aullido",
+   "nombre": "Mastín de Brasas · Aullido",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A huge burning hound howls long and mournful in a stone crypt, fire swelling under the howl. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 3,
+    "bucle": false
+   },
+   "coste": 90,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mastin_muere",
+   "nombre": "Mastín de Brasas · Derrota",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A huge hound whimpers and falls heavily, its fire hissing out, hot crystals cooling and cracking. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 2.5,
+    "bucle": false
+   },
+   "coste": 75,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "confesor_aviso",
+   "nombre": "Confesor del Péndulo · Aviso: cadena que se tensa",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A long rusty chain pulls taut and a heavy frozen censer starts to swing, metal creaking. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.4,
+    "bucle": false
+   },
+   "coste": 42,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "confesor_paso",
+   "nombre": "Confesor del Péndulo · Pisada y arrastre",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "One slow worn boot step on icy stone with ragged heavy robes and a dragging chain. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "confesor_voleo",
+   "nombre": "Confesor del Péndulo · Voleo del incensario",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A heavy iron censer whooshes past in a wide arc on a rattling chain. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.2,
+    "bucle": false
+   },
+   "coste": 36,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "confesor_suelo",
+   "nombre": "Confesor del Péndulo · Golpe al suelo",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A heavy iron censer slams into the stone floor and ice spikes burst up. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.4,
+    "bucle": false
+   },
+   "coste": 42,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "confesor_rebote",
+   "nombre": "Confesor del Péndulo · Péndulo parado",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A sword stops a heavy iron censer: big metallic clang, the chain whips back rattling. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.2,
+    "bucle": false
+   },
+   "coste": 36,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "confesor_muere",
+   "nombre": "Confesor del Péndulo · Derrota",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A tall robed figure collapses, the iron censer falls and rolls, its chain piling up, ice breaking. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 2.6,
+    "bucle": false
+   },
+   "coste": 78,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "viejo_aviso",
+   "nombre": "Viejo del Ámbar · Aviso: corteza que cruje",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A colossal old tree body bends back slowly, thick bark creaking and splitting. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.6,
+    "bucle": false
+   },
+   "coste": 49,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "viejo_paso",
+   "nombre": "Viejo del Ámbar · Pisada",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "One enormous wooden foot stomps on dry earth, roots creaking. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.8,
+    "bucle": false
+   },
+   "coste": 25,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "viejo_hacha",
+   "nombre": "Viejo del Ámbar · Hachazo",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A giant double axe swings heavily and bites into hard ground with splintering wood. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.3,
+    "bucle": false
+   },
+   "coste": 39,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "viejo_raices",
+   "nombre": "Viejo del Ámbar · Raíces",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Thick roots burst out of the ground in a fast row, earth and wood cracking. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.6,
+    "bucle": false
+   },
+   "coste": 49,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "viejo_enraizar",
+   "nombre": "Viejo del Ámbar · Enraizar: se cura",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Roots dig deep while thick warm sap flows and bubbles, a low woody groan. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 2.6,
+    "bucle": false
+   },
+   "coste": 78,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "viejo_muere",
+   "nombre": "Viejo del Ámbar · Derrota",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A colossal ancient tree cracks along its trunk, topples and crashes, amber shards scattering. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 3,
+    "bucle": false
+   },
+   "coste": 90,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "perforador_aviso",
+   "nombre": "Perforador de la Geoda · Aviso: taladro que arranca",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A huge crude stone drill grinds slowly and starts to spin faster, crystals humming. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.5,
+    "bucle": false
+   },
+   "coste": 45,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "perforador_paso",
+   "nombre": "Perforador de la Geoda · Pisada",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "One heavy miner boot drops on gravel, small chains and crystals clinking. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.6,
+    "bucle": false
+   },
+   "coste": 18,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "perforador_maza",
+   "nombre": "Perforador de la Geoda · Golpe del brazo",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A giant crystal club arm slams into rock, geode shards cracking. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.2,
+    "bucle": false
+   },
+   "coste": 36,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "perforador_falla",
+   "nombre": "Perforador de la Geoda · Falla cristalina",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Two rows of big crystals erupt from the rock floor, ringing and cracking. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.6,
+    "bucle": false
+   },
+   "coste": 49,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "perforador_choque",
+   "nombre": "Perforador de la Geoda · Choque contra el pilar",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A running giant crashes into a stone pillar, rock collapses and a geode cracks open. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 2,
+    "bucle": false
+   },
+   "coste": 60,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "perforador_muere",
+   "nombre": "Perforador de la Geoda · Derrota",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A heavy miner falls to his knees and his crystal arm shatters into hundreds of ringing pieces. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 2.6,
+    "bucle": false
+   },
+   "coste": 78,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "juez_aviso",
+   "nombre": "Juez de la Campana · Aviso: lanza contra el bronce",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A lance shaft scrapes slowly along a cracked bronze bell, ice creaking. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.4,
+    "bucle": false
+   },
+   "coste": 42,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "juez_paso",
+   "nombre": "Juez de la Campana · Pisada",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "One heavy frozen plate armour step on ice, bronze faintly ringing. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 0.7,
+    "bucle": false
+   },
+   "coste": 21,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "juez_escudo",
+   "nombre": "Juez de la Campana · Golpe parado por la campana",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A sword hits a cracked bronze bell shield: dull broken bell clang. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1,
+    "bucle": false
+   },
+   "coste": 30,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "juez_embate",
+   "nombre": "Juez de la Campana · Embate",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "An armoured knight charges behind a huge bronze bell, metal rumbling, then a heavy impact. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 1.8,
+    "bucle": false
+   },
+   "coste": 54,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "juez_tanido",
+   "nombre": "Juez de la Campana · Tañido de escarcha",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A giant cracked bronze bell is struck once, deep toll with a freezing shockwave and long decay. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 3.5,
+    "bucle": false
+   },
+   "coste": 105,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "juez_muere",
+   "nombre": "Juez de la Campana · Derrota",
+   "categoria": "subjefes",
+   "estado": "porvenir",
+   "tipo": "efecto",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Subjefe que viene: aún no está en el juego",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "A frozen armoured knight falls, a huge bronze bell drops, cracks apart and rings one last time. Close dry recording, organic foley, dark fantasy action game. No music, no voice.",
+    "segundos": 3.2,
+    "bucle": false
+   },
+   "coste": 97,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
    "id": "cofre",
    "nombre": "Abrir un cofre",
    "categoria": "mundo",
@@ -3263,11 +4131,11 @@
    "cuando": [
     {
      "cuando": "Cofres de las mazmorras. Hoy suena la curación",
-     "donde": "src/juego/mazmorra.ts:187"
+     "donde": null
     },
     {
      "cuando": "El Colmillo de Escarcha en su altar",
-     "donde": "src/juego/misiones.ts:257"
+     "donde": null
     }
    ],
    "critica": null,
@@ -3375,11 +4243,11 @@
    "cuando": [
     {
      "cuando": "Sela se acerca a una reliquia",
-     "donde": "src/juego/botin.ts:373"
+     "donde": "src/juego/botin.ts:418"
     },
     {
      "cuando": "Recogerla",
-     "donde": "src/juego/botin.ts:389"
+     "donde": null
     }
    ],
    "critica": {
@@ -3415,7 +4283,7 @@
    "cuando": [
     {
      "cuando": "Pasar por encima de las monedas",
-     "donde": "src/juego/botin.ts:164"
+     "donde": "src/juego/botin.ts:400"
     }
    ],
    "critica": null,
@@ -3441,14 +4309,14 @@
     "ruta": "assets/audio/sfx_atb_full.wav",
     "velocidad": 1,
     "prestado": true,
-    "duracion": 0.42,
+    "duracion": 0.498,
     "volumen": -15.1,
-    "pico": -2.9
+    "pico": -2.5
    },
    "cuando": [
     {
      "cuando": "La recompensa de un custodio",
-     "donde": "src/juego/botin.ts:391"
+     "donde": "src/juego/botin.ts:420"
     }
    ],
    "critica": null,
@@ -3476,14 +4344,14 @@
     "ruta": "assets/audio/sfx_atb_full.wav",
     "velocidad": 1,
     "prestado": true,
-    "duracion": 0.42,
+    "duracion": 0.498,
     "volumen": -15.1,
-    "pico": -2.9
+    "pico": -2.5
    },
    "cuando": [
     {
      "cuando": "Llave de mazmorra",
-     "donde": "src/juego/mazmorra.ts:342"
+     "donde": null
     }
    ],
    "critica": null,
@@ -3518,7 +4386,7 @@
    "cuando": [
     {
      "cuando": "Abrir con llave, o al encender los cristales. Hoy: un golpe de escudo y el resto mudo",
-     "donde": "src/juego/mazmorra.ts:212"
+     "donde": null
     }
    ],
    "critica": null,
@@ -3558,11 +4426,11 @@
    "cuando": [
     {
      "cuando": "Falta la llave",
-     "donde": "src/juego/mazmorra.ts:281"
+     "donde": "src/juego/mazmorra.ts:300"
     },
     {
      "cuando": "Paso sellado entre zonas",
-     "donde": "src/juego/misiones.ts:287"
+     "donde": null
     }
    ],
    "critica": null,
@@ -3595,7 +4463,7 @@
    "cuando": [
     {
      "cuando": "Cristales, braseros y compuertas de las mazmorras",
-     "donde": "src/juego/mazmorra.ts:197"
+     "donde": "src/juego/mazmorra.ts:215"
     }
    ],
    "critica": null,
@@ -3622,7 +4490,7 @@
    "cuando": [
     {
      "cuando": "Trampas de las mazmorras. Hoy solo suenan si te dan",
-     "donde": "src/juego/mazmorra.ts:358"
+     "donde": "src/juego/mazmorra.ts:378"
     }
    ],
    "critica": null,
@@ -3653,7 +4521,7 @@
    "cuando": [
     {
      "cuando": "Golpear barriles y muros con grietas",
-     "donde": "src/juego/mazmorra.ts:247"
+     "donde": null
     }
    ],
    "critica": null,
@@ -3877,14 +4745,14 @@
     "ruta": "assets/audio/sfx_ui_confirm.wav",
     "velocidad": 1,
     "prestado": true,
-    "duracion": 0.28,
+    "duracion": 0.368,
     "volumen": -19.8,
-    "pico": -4.6
+    "pico": -3.1
    },
    "cuando": [
     {
      "cuando": "Elegir un destino en el mapa",
-     "donde": "src/main.ts:356"
+     "donde": "src/main.ts:386"
     }
    ],
    "critica": null,
@@ -3915,14 +4783,14 @@
     "ruta": "assets/audio/sfx_ui_move.wav",
     "velocidad": 1,
     "prestado": false,
-    "duracion": 0.085,
+    "duracion": 0.12,
     "volumen": -30.3,
-    "pico": -8.9
+    "pico": -7.7
    },
    "cuando": [
     {
      "cuando": "Moverse por los menús",
-     "donde": "src/juego/entrada.ts:57"
+     "donde": "src/juego/entrada.ts:82"
     }
    ],
    "critica": {
@@ -3950,18 +4818,18 @@
     "ruta": "assets/audio/sfx_ui_confirm.wav",
     "velocidad": 1,
     "prestado": false,
-    "duracion": 0.28,
+    "duracion": 0.368,
     "volumen": -19.8,
-    "pico": -4.6
+    "pico": -3.1
    },
    "cuando": [
     {
      "cuando": "Elegir una opción",
-     "donde": "src/juego/entrada.ts:202"
+     "donde": null
     },
     {
      "cuando": "Hablar o interactuar",
-     "donde": "src/juego/misiones.ts:96"
+     "donde": "src/juego/misiones.ts:160"
     }
    ],
    "critica": {
@@ -4002,7 +4870,7 @@
    "cuando": [
     {
      "cuando": "Cerrar un menú o no poder hacer algo",
-     "donde": "src/juego/menus.ts:24"
+     "donde": "src/juego/menus.ts:37"
     }
    ],
    "critica": {
@@ -4032,18 +4900,18 @@
     "ruta": "assets/audio/sfx_ui_confirm.wav",
     "velocidad": 1,
     "prestado": true,
-    "duracion": 0.28,
+    "duracion": 0.368,
     "volumen": -19.8,
-    "pico": -4.6
+    "pico": -3.1
    },
    "cuando": [
     {
      "cuando": "Abrir el menú",
-     "donde": "src/juego/entrada.ts:208"
+     "donde": null
     },
     {
      "cuando": "Abrir el mapa",
-     "donde": "src/juego/entrada.ts:202"
+     "donde": null
     }
    ],
    "critica": null,
@@ -4081,7 +4949,7 @@
    "cuando": [
     {
      "cuando": "Mientras se escribe el texto de un diálogo (cientos de veces)",
-     "donde": "src/main.ts:346"
+     "donde": "src/main.ts:376"
     }
    ],
    "critica": {
@@ -4116,7 +4984,7 @@
    "cuando": [
     {
      "cuando": "Pulsar «Nueva partida»",
-     "donde": "src/main.ts:550"
+     "donde": "src/main.ts:669"
     }
    ],
    "critica": {
@@ -4143,14 +5011,14 @@
     "ruta": "assets/audio/sfx_ui_confirm.wav",
     "velocidad": 1.12,
     "prestado": true,
-    "duracion": 0.28,
+    "duracion": 0.368,
     "volumen": -19.8,
-    "pico": -4.6
+    "pico": -3.1
    },
    "cuando": [
     {
      "cuando": "Sale la ficha de un objeto nuevo",
-     "donde": "src/main.ts:252"
+     "donde": "src/main.ts:268"
     }
    ],
    "critica": null,
@@ -4181,18 +5049,18 @@
     "ruta": "assets/audio/sfx_ui_confirm.wav",
     "velocidad": 1,
     "prestado": true,
-    "duracion": 0.28,
+    "duracion": 0.368,
     "volumen": -19.8,
-    "pico": -4.6
+    "pico": -3.1
    },
    "cuando": [
     {
      "cuando": "Comprar en una tienda",
-     "donde": "src/juego/menus.ts:193"
+     "donde": "src/juego/menus.ts:150"
     },
     {
      "cuando": "Vender",
-     "donde": "src/juego/menus.ts:217"
+     "donde": "src/juego/menus.ts:273"
     }
    ],
    "critica": null,
@@ -4223,18 +5091,18 @@
     "ruta": "assets/audio/sfx_ui_confirm.wav",
     "velocidad": 1,
     "prestado": true,
-    "duracion": 0.28,
+    "duracion": 0.368,
     "volumen": -19.8,
-    "pico": -4.6
+    "pico": -3.1
    },
    "cuando": [
     {
      "cuando": "Ponerse un arma",
-     "donde": "src/juego/menus.ts:122"
+     "donde": "src/juego/menus.ts:154"
     },
     {
      "cuando": "Ponerse armadura o reliquia",
-     "donde": "src/juego/menus.ts:131"
+     "donde": "src/juego/menus.ts:164"
     }
    ],
    "critica": null,
@@ -4265,14 +5133,14 @@
     "ruta": "assets/audio/sfx_ui_confirm.wav",
     "velocidad": 1,
     "prestado": true,
-    "duracion": 0.28,
+    "duracion": 0.368,
     "volumen": -19.8,
-    "pico": -4.6
+    "pico": -3.1
    },
    "cuando": [
     {
      "cuando": "Forjar una receta",
-     "donde": "src/juego/menus.ts:275"
+     "donde": null
     }
    ],
    "critica": null,
@@ -4303,14 +5171,14 @@
     "ruta": "assets/audio/sfx_ui.wav",
     "velocidad": 1,
     "prestado": false,
-    "duracion": 0.07,
+    "duracion": 0.141,
     "volumen": -30,
-    "pico": -8.7
+    "pico": -4.8
    },
    "cuando": [
     {
      "cuando": "Se carga, pero no suena nunca: el juego usa «Aceptar» en su lugar",
-     "donde": "src/systems/audio.ts:463"
+     "donde": "src/systems/audio.ts:873"
     }
    ],
    "critica": {
@@ -4337,14 +5205,14 @@
     "ruta": "assets/audio/sfx_slash.wav",
     "velocidad": 1,
     "prestado": false,
-    "duracion": 0.22,
-    "volumen": -12.3,
-    "pico": 1.8
+    "duracion": 0.05,
+    "volumen": -120,
+    "pico": -120
    },
    "cuando": [
     {
      "cuando": "Se carga, pero no suena nunca: lo sustituyeron los tajos nuevos",
-     "donde": "src/systems/audio.ts:63"
+     "donde": "src/systems/audio.ts:130"
     }
    ],
    "critica": {
@@ -4378,11 +5246,11 @@
    "cuando": [
     {
      "cuando": "Cuando llueve en el exterior. Hoy es ruido fabricado por código, no una grabación",
-     "donde": "src/juego/simulacion.ts:575"
+     "donde": "src/juego/simulacion.ts:616"
     },
     {
      "cuando": "Cómo se fabrica",
-     "donde": "src/systems/audio.ts:558"
+     "donde": "src/systems/audio.ts:972"
     }
    ],
    "critica": null,
@@ -4406,7 +5274,7 @@
    "cuando": [
     {
      "cuando": "Al llegar la tormenta. Hoy se queda en silencio",
-     "donde": "src/juego/simulacion.ts:582"
+     "donde": "src/juego/simulacion.ts:624"
     }
    ],
    "critica": null,
@@ -4818,7 +5686,7 @@
    "cuando": [
     {
      "cuando": "Todas las zonas fuera de combate",
-     "donde": "src/juego/escena.ts:421"
+     "donde": null
     }
    ],
    "critica": null,
@@ -4849,7 +5717,7 @@
    "cuando": [
     {
      "cuando": "Pelea contra un custodio",
-     "donde": "src/systems/audio.ts:217"
+     "donde": "src/systems/audio.ts:632"
     }
    ],
    "critica": null,
@@ -4880,7 +5748,7 @@
    "cuando": [
     {
      "cuando": "El custodio pasa a la segunda fase",
-     "donde": "src/systems/audio.ts:215"
+     "donde": "src/systems/audio.ts:630"
     }
    ],
    "critica": null,
@@ -4911,7 +5779,7 @@
    "cuando": [
     {
      "cuando": "El custodio pasa a la última fase",
-     "donde": "src/systems/audio.ts:213"
+     "donde": "src/systems/audio.ts:628"
     }
    ],
    "critica": null,
@@ -4921,6 +5789,270 @@
     "bucle": false
    },
    "coste": 2250,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mus_prados",
+   "nombre": "Música: Prados de Ceniza",
+   "categoria": "musica",
+   "estado": "porvenir",
+   "tipo": "musica",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo en Prados de Ceniza. Hoy suena la misma música en todas las zonas",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Dark fantasy exploration music for a wide ash-covered meadow, lonely walking theme: fingerpicked acoustic guitar, warm viola melody, soft brushed percussion, slow. Orchestral HD-2D RPG, restrained, keeps the same intensity from start to end so it can loop, instrumental, no vocals with words, no big ending.",
+    "segundos": 60,
+    "bucle": false
+   },
+   "coste": 6750,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mus_vega",
+   "nombre": "Música: Vega de Cuarzo",
+   "categoria": "musica",
+   "estado": "porvenir",
+   "tipo": "musica",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo en Vega de Cuarzo. Hoy suena la misma música en todas las zonas",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Dark fantasy exploration music for ruined watchtowers on a plain veined with quartz: solemn french horn far away, glassy bowed vibraphone, low strings, slow march feeling. Orchestral HD-2D RPG, restrained, keeps the same intensity from start to end so it can loop, instrumental, no vocals with words, no big ending.",
+    "segundos": 60,
+    "bucle": false
+   },
+   "coste": 6750,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mus_molino",
+   "nombre": "Música: Sendero del Molino",
+   "categoria": "musica",
+   "estado": "porvenir",
+   "tipo": "musica",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo en Sendero del Molino. Hoy suena la misma música en todas las zonas",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Dark fantasy exploration music for a country path by an old windmill, bittersweet folk waltz: hurdy-gurdy drone, wooden flute, plucked lute, gentle. Orchestral HD-2D RPG, restrained, keeps the same intensity from start to end so it can loop, instrumental, no vocals with words, no big ending.",
+    "segundos": 60,
+    "bucle": false
+   },
+   "coste": 6750,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mus_sima",
+   "nombre": "Música: La Sima de Cuarzo",
+   "categoria": "musica",
+   "estado": "porvenir",
+   "tipo": "musica",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo en La Sima de Cuarzo. Hoy suena la misma música en todas las zonas",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Dark fantasy exploration music for a deep frozen crystal abyss: glass harmonica, sparse low piano, wordless distant female choir, cold and vast, very slow. Orchestral HD-2D RPG, restrained, keeps the same intensity from start to end so it can loop, instrumental, no vocals with words, no big ending.",
+    "segundos": 60,
+    "bucle": false
+   },
+   "coste": 6750,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mus_cripta",
+   "nombre": "Música: Cripta de la Ceniza",
+   "categoria": "musica",
+   "estado": "porvenir",
+   "tipo": "musica",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo en Cripta de la Ceniza. Hoy suena la misma música en todas las zonas",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Dark fantasy exploration music for a burial crypt with dying embers: low cello ostinato, muted frame drum, whispering male choir pads, oppressive, slow. Orchestral HD-2D RPG, restrained, keeps the same intensity from start to end so it can loop, instrumental, no vocals with words, no big ending.",
+    "segundos": 60,
+    "bucle": false
+   },
+   "coste": 6750,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mus_capilla",
+   "nombre": "Música: Capilla de la Escarcha",
+   "categoria": "musica",
+   "estado": "porvenir",
+   "tipo": "musica",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo en Capilla de la Escarcha. Hoy suena la misma música en todas las zonas",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Dark fantasy exploration music for a frozen chapel: small out-of-tune pipe organ, celesta, icy high strings, sacred and fragile, slow. Orchestral HD-2D RPG, restrained, keeps the same intensity from start to end so it can loop, instrumental, no vocals with words, no big ending.",
+    "segundos": 60,
+    "bucle": false
+   },
+   "coste": 6750,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mus_claustro",
+   "nombre": "Música: Claustro del Juicio",
+   "categoria": "musica",
+   "estado": "porvenir",
+   "tipo": "musica",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo en Claustro del Juicio. Hoy suena la misma música en todas las zonas",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Dark fantasy exploration music for an inquisition courtyard at night: stern low male choir, tolling muted bell, harpsichord figure, tense and measured. Orchestral HD-2D RPG, restrained, keeps the same intensity from start to end so it can loop, instrumental, no vocals with words, no big ending.",
+    "segundos": 60,
+    "bucle": false
+   },
+   "coste": 6750,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mus_bosque",
+   "nombre": "Música: Bosque Petrificado",
+   "categoria": "musica",
+   "estado": "porvenir",
+   "tipo": "musica",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo en Bosque Petrificado. Hoy suena la misma música en todas las zonas",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Dark fantasy exploration music for a dead forest turned to stone: bass clarinet, hollow wooden percussion, dissonant soft strings, uneasy and mysterious. Orchestral HD-2D RPG, restrained, keeps the same intensity from start to end so it can loop, instrumental, no vocals with words, no big ending.",
+    "segundos": 60,
+    "bucle": false
+   },
+   "coste": 6750,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mus_marisma",
+   "nombre": "Música: Marisma de Sal",
+   "categoria": "musica",
+   "estado": "porvenir",
+   "tipo": "musica",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo en Marisma de Sal. Hoy suena la misma música en todas las zonas",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Dark fantasy exploration music for a desolate salt marsh: lonely duduk melody, slow harp, airy string drone, wide and melancholic. Orchestral HD-2D RPG, restrained, keeps the same intensity from start to end so it can loop, instrumental, no vocals with words, no big ending.",
+    "segundos": 60,
+    "bucle": false
+   },
+   "coste": 6750,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mus_cumbres",
+   "nombre": "Música: Cumbres Heladas",
+   "categoria": "musica",
+   "estado": "porvenir",
+   "tipo": "musica",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo en Cumbres Heladas. Hoy suena la misma música en todas las zonas",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Dark fantasy exploration music for high frozen peaks: noble cello solo, distant horns, shimmering high strings, wind-like textures, heroic but weary. Orchestral HD-2D RPG, restrained, keeps the same intensity from start to end so it can loop, instrumental, no vocals with words, no big ending.",
+    "segundos": 60,
+    "bucle": false
+   },
+   "coste": 6750,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mus_minas",
+   "nombre": "Música: Minas de Cuarzo",
+   "categoria": "musica",
+   "estado": "porvenir",
+   "tipo": "musica",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "De fondo en Minas de Cuarzo. Hoy suena la misma música en todas las zonas",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Dark fantasy exploration music for abandoned quartz mine tunnels: rhythmic distant metal strikes like pickaxes, low double bass, humming crystal bowls, dark steady pulse. Orchestral HD-2D RPG, restrained, keeps the same intensity from start to end so it can loop, instrumental, no vocals with words, no big ending.",
+    "segundos": 60,
+    "bucle": false
+   },
+   "coste": 6750,
    "comparte": [],
    "sucesos": 1
   },
@@ -4973,7 +6105,7 @@
    "cuando": [
     {
      "cuando": "Prueba de voces. Lee el arranque del final «Romper»",
-     "donde": "src/systems/audio.ts:230"
+     "donde": "src/systems/audio.ts:645"
     }
    ],
    "critica": null,
@@ -5004,7 +6136,7 @@
    "cuando": [
     {
      "cuando": "Prueba de voces con su frase de despertar",
-     "donde": "src/juego/misiones.ts:215"
+     "donde": "src/juego/misiones.ts:323"
     }
    ],
    "critica": null,
@@ -5035,7 +6167,7 @@
    "cuando": [
     {
      "cuando": "Prueba de voces con su frase de despertar",
-     "donde": "src/juego/enemigos.ts:513"
+     "donde": "src/juego/enemigos.ts:540"
     }
    ],
    "critica": null,
@@ -5066,7 +6198,7 @@
    "cuando": [
     {
      "cuando": "Prueba de voces con su frase de despertar",
-     "donde": "src/juego/enemigos.ts:513"
+     "donde": "src/juego/enemigos.ts:540"
     }
    ],
    "critica": null,
@@ -5097,7 +6229,7 @@
    "cuando": [
     {
      "cuando": "El Centinela cambia de fase",
-     "donde": "src/juego/dano.ts:277"
+     "donde": "src/juego/dano.ts:291"
     }
    ],
    "critica": {
@@ -5131,7 +6263,7 @@
    "cuando": [
     {
      "cuando": "El Centinela llega a la última fase",
-     "donde": "src/juego/enemigos.ts:360"
+     "donde": "src/juego/enemigos.ts:370"
     }
    ],
    "critica": {
@@ -5165,7 +6297,7 @@
    "cuando": [
     {
      "cuando": "Vencer al Centinela",
-     "donde": "src/juego/dano.ts:379"
+     "donde": "src/juego/dano.ts:402"
     }
    ],
    "critica": {
@@ -5199,7 +6331,7 @@
    "cuando": [
     {
      "cuando": "Maren cambia de fase",
-     "donde": "src/juego/dano.ts:277"
+     "donde": "src/juego/dano.ts:291"
     }
    ],
    "critica": {
@@ -5233,7 +6365,7 @@
    "cuando": [
     {
      "cuando": "Maren llega a la última fase",
-     "donde": "src/juego/enemigos.ts:360"
+     "donde": "src/juego/enemigos.ts:370"
     }
    ],
    "critica": {
@@ -5267,7 +6399,7 @@
    "cuando": [
     {
      "cuando": "Vencer a Maren",
-     "donde": "src/juego/dano.ts:404"
+     "donde": "src/juego/dano.ts:427"
     }
    ],
    "critica": {
@@ -5301,7 +6433,7 @@
    "cuando": [
     {
      "cuando": "El Rey Ciego cambia de fase",
-     "donde": "src/juego/dano.ts:277"
+     "donde": "src/juego/dano.ts:291"
     }
    ],
    "critica": {
@@ -5335,7 +6467,7 @@
    "cuando": [
     {
      "cuando": "El Rey Ciego llega a la última fase",
-     "donde": "src/juego/enemigos.ts:360"
+     "donde": "src/juego/enemigos.ts:370"
     }
    ],
    "critica": {
@@ -5369,7 +6501,7 @@
    "cuando": [
     {
      "cuando": "Vencer al Rey Ciego",
-     "donde": "src/juego/dano.ts:428"
+     "donde": "src/juego/dano.ts:451"
     }
    ],
    "critica": {
@@ -5403,7 +6535,7 @@
    "cuando": [
     {
      "cuando": "Final «Sellar». El guion aún se está revisando",
-     "donde": "src/systems/audio.ts:232"
+     "donde": "src/systems/audio.ts:647"
     }
    ],
    "critica": {
@@ -5437,7 +6569,7 @@
    "cuando": [
     {
      "cuando": "Final «Ceniza». El guion aún se está revisando",
-     "donde": "src/systems/audio.ts:233"
+     "donde": "src/systems/audio.ts:648"
     }
    ],
    "critica": {
