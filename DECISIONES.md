@@ -56,3 +56,6 @@ No publicar otra copia hasta que buena parte del trabajo esté completa (usuario
 ### Colores: qué se encontró
 Cenizas y borde ya van por variante y por fase (24 comprobadas). Incoherencias dentro de los dibujos, con propuesta: `docs/colores_incoherencias.png` (pendiente de que el usuario elija).
 **Decidido:** se corrigen los siete; enseñar antes y después antes de meterlos en el juego.
+
+### NPC
+Patrulla activada con lo que hay. Dibujar perfil y espalda de los tres (Clérigo/Anciano, Mercader, Recaudador) en el mismo estilo; se sustituyen cuando el usuario los apruebe.

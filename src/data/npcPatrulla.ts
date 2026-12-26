@@ -1,5 +1,5 @@
 /** Interruptor maestro de patrulla de NPC (apagado hasta aprobación del usuario). */
-export const NPC_PATRULLAN = false;
+export const NPC_PATRULLAN = true;
 
 export interface PuntoPatrulla {
   x: number;
