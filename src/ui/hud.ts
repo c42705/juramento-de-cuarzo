@@ -7,6 +7,7 @@ import { psGlyph, uiIcon } from './glyphs';
 import { inputProfile } from '../systems/inputProfile';
 import { Map25DView, type MapSelectionState } from './map25d';
 import { ControllerDiagramWidget } from './controllerDiagram';
+import { Muneco } from './muneco';
 import type { HudCallbacks, EquipSubCat, InvSubCat, JournalSubCat, SortMode, ListEntry } from './hud/comun';
 import * as ajustes from './hud/ajustes';
 import * as avisos from './hud/avisos';
@@ -169,6 +170,9 @@ export class GameHUD {
   shopSelectedIdx = 0;
   shopEntries: ListEntry[] = [];
   currentShopId: 'shop_vado' | 'shop_alto_sello' | null = null;
+  shopCantidad = 1;
+  shopVisto = '';
+  selaMuneco = new Muneco();
 
   // Ficha de material de una receta de la Forja
   fichaModal: HTMLElement | null = null;

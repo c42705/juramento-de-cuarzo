@@ -123,6 +123,8 @@ export interface ListEntry {
   sortValue?: number;
   /** pinta el nombre y la casilla con su color */
   rareza?: ItemRarity;
+  /** zona de la mision, para ensenar su vista en la Bitacora */
+  targetZone?: ZoneId;
   renderInspector: () => string;
   primaryLabel?: string;
   primaryDisabled?: boolean;

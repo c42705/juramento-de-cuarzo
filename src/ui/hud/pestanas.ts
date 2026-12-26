@@ -7,10 +7,12 @@ import { huecosDe } from '../../data/hechizosArma';
 import { SPELLS } from '../../data/spells';
 import { getItemSellPrice } from '../../systems/economy';
 import { calculateAbilityEffect, ELEMENT_LABELS_ES, getTierMultiplier, nivelArma, nivelConjunto, nivelEquipo, poderArma, poderEquipo, ProgressionTier, VETA_LABELS } from '../../systems/progression';
-import { expParaSubir, NIVEL_MAX } from '../../systems/nivel';
+import { crecimiento, expParaSubir, NIVEL_MAX } from '../../systems/nivel';
 import type { ArmorId, AccessoryId, PersistentProgress, WeaponId } from '../../types';
 import { psGlyph, uiIcon } from '../glyphs';
-import { bonos, cabeceraObjeto, comparaNivel, nivelPuesto, nombreConRareza, precio, rareza, teFaltan, type Ranura } from '../objetos';
+import { bonos, cabeceraObjeto, colorRareza, comparaNivel, nivelPuesto, nombreConRareza, precio, rareza, teFaltan, type Ranura } from '../objetos';
+import { ELE, ESTADO, elemento, estado } from '../menuIconos';
+import { HACE, ROM, cargas } from './capa';
 import { inputProfile } from '../../systems/inputProfile';
 import { isDoorLocked, MAP_ROOM_IDS, MAP_ROOMS, type FogState } from '../../world/mapData';
 import { Map25DView, type MapSelectionState } from '../map25d';
@@ -23,8 +25,8 @@ import type { GameHUD } from '../hud';
 function selectorEquipos(p: PersistentProgress): string {
   if (p.equipos.length < 2) return '';
   return `<div class="sel-equipos" role="group" aria-label="Equipo que preparas">${psGlyph('r3')}${p.equipos
-    .map((e, i) => `<button class="sel-equipo${i === p.equipoActivo ? ' active' : ''}" data-equipo="${i}" type="button" style="--c:${colorArma(e.arma)}" aria-pressed="${i === p.equipoActivo}" aria-label="Equipo ${i + 1}: ${WEAPONS[e.arma].name}"><img src="${WEAPONS[e.arma].icon}" alt=""></button>`)
-    .join('')}</div>`;
+    .map((e, i) => `<button class="sel-equipo${i === p.equipoActivo ? ' active' : ''}" data-equipo="${i}" type="button" style="--c:${colorArma(e.arma)}" aria-pressed="${i === p.equipoActivo}" aria-label="Equipo ${i + 1}: ${WEAPONS[e.arma].name}">${ROM[i]}</button>`)
+    .join('')}<small>${WEAPONS[p.equippedWeapon].name}</small></div>`;
 }
 function escuchaSelector(hud: GameHUD): void {
   hud.menuSubbar.querySelectorAll<HTMLButtonElement>('[data-equipo]').forEach((b) => b.addEventListener('click', () => hud.cb.onEligeEquipo(Number(b.dataset.equipo))));
@@ -36,16 +38,17 @@ export function buildEquipmentTab(this: GameHUD, p: PersistentProgress): void {
     armor: '> Armaduras',
     accessory: '> Reliquias y Anillos',
   };
+  const NOM: Record<string, string> = { weapons: 'Arma', armor: 'Armadura', accessory: 'Reliquia' };
   this.menuSubbar.innerHTML = `
       <div class="rpg-subbar-label">${catLabels[this.equipSubCat]}</div>
-      ${this.equipSubCat === 'weapons' ? selectorEquipos(p) : ''}
       <div class="rpg-slot-icons">
         ${psGlyph('l2')}
-        <button class="rpg-slot-btn ${this.equipSubCat === 'weapons' ? 'active' : ''}" data-cat="weapons" type="button" title="Filos">${uiIcon('sword', '20px')}</button>
-        <button class="rpg-slot-btn ${this.equipSubCat === 'armor' ? 'active' : ''}" data-cat="armor" type="button" title="Armaduras">${uiIcon('belt', '20px')}</button>
-        <button class="rpg-slot-btn ${this.equipSubCat === 'accessory' ? 'active' : ''}" data-cat="accessory" type="button" title="Reliquias">${uiIcon('ring', '20px')}</button>
+        <button class="rpg-slot-btn ${this.equipSubCat === 'weapons' ? 'active' : ''}" data-cat="weapons" type="button" title="Filos">${NOM.weapons}</button>
+        <button class="rpg-slot-btn ${this.equipSubCat === 'armor' ? 'active' : ''}" data-cat="armor" type="button" title="Armaduras">${NOM.armor}</button>
+        <button class="rpg-slot-btn ${this.equipSubCat === 'accessory' ? 'active' : ''}" data-cat="accessory" type="button" title="Reliquias">${NOM.accessory}</button>
         ${psGlyph('r2')}
       </div>
+      ${this.equipSubCat === 'weapons' ? selectorEquipos(p) : ''}
     `;
   this.menuSubbar.querySelectorAll<HTMLButtonElement>('.rpg-slot-btn').forEach((b) => {
     b.addEventListener('click', () => {
@@ -161,14 +164,15 @@ export function buildInventoryTab(this: GameHUD, p: PersistentProgress): void {
     material: '> Materiales',
     key: '> Objetos clave',
   };
+  const NOM: Record<string, string> = { all: 'Todo', consumable: 'Para usar', material: 'Material', key: 'Clave' };
   this.menuSubbar.innerHTML = `
       <div class="rpg-subbar-label">${catLabels[this.invSubCat]}</div>
       <div class="rpg-slot-icons">
         ${psGlyph('l2')}
-        <button class="rpg-slot-btn ${this.invSubCat === 'all' ? 'active' : ''}" data-cat="all" type="button">Todos</button>
-        <button class="rpg-slot-btn ${this.invSubCat === 'consumable' ? 'active' : ''}" data-cat="consumable" type="button">${uiIcon('potion', '18px')}</button>
-        <button class="rpg-slot-btn ${this.invSubCat === 'material' ? 'active' : ''}" data-cat="material" type="button">${uiIcon('resonance', '18px')}</button>
-        <button class="rpg-slot-btn ${this.invSubCat === 'key' ? 'active' : ''}" data-cat="key" type="button">${uiIcon('amulet', '18px')}</button>
+        <button class="rpg-slot-btn ${this.invSubCat === 'all' ? 'active' : ''}" data-cat="all" type="button">${NOM.all}</button>
+        <button class="rpg-slot-btn ${this.invSubCat === 'consumable' ? 'active' : ''}" data-cat="consumable" type="button">${NOM.consumable}</button>
+        <button class="rpg-slot-btn ${this.invSubCat === 'material' ? 'active' : ''}" data-cat="material" type="button">${NOM.material}</button>
+        <button class="rpg-slot-btn ${this.invSubCat === 'key' ? 'active' : ''}" data-cat="key" type="button">${NOM.key}</button>
         ${psGlyph('r2')}
       </div>
     `;
@@ -240,22 +244,22 @@ export function buildInventoryTab(this: GameHUD, p: PersistentProgress): void {
 }
 
 export function buildSkillsTab(this: GameHUD, p: PersistentProgress): void {
-  const faceGlyphs: Array<'circle' | 'triangle' | 'square' | 'cross'> = ['circle', 'triangle', 'square', 'cross'];
-  const stats = this.cb.getComputedStats();
-  this.menuSubbar.innerHTML = `
-      <div class="rpg-subbar-label">> Ranura activa: [${this.skillAssignSlot + 1}] ${psGlyph('l1')}+${psGlyph(faceGlyphs[this.skillAssignSlot])} (Usa ← / → para cambiar ranura)</div>
-      ${selectorEquipos(p)}
-    `;
+  const CARA = ['circle', 'triangle', 'square', 'cross'] as const, NOM = ['Círculo', 'Triángulo', 'Cuadrado', 'Equis'];
+  const stats = this.cb.getComputedStats(), slots = p.equippedSpells, k = this.skillAssignSlot;
+  this.menuSubbar.innerHTML = `${selectorEquipos(p)}`;
   escuchaSelector(this);
+  const c = document.createElement('div');
+  c.className = 'botones';
+  c.innerHTML = [1, 0, 2, 3].map((i) => {
+    const sid = slots[i], sp = sid ? SPELLS[sid] : null;
+    return `<button type="button" data-r="${i}" class="${i === k ? 'on' : ''}">${psGlyph(CARA[i])}<b>${sp ? sp.name : 'Ranura vacía'}</b>${sp ? cargas(sp.atbCost) : ''}</button>`;
+  }).join('');
+  c.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { this.skillAssignSlot = Number(b.dataset.r); this.refreshMenuView(); }));
+  this.menuSubbar.append(c);
 
   const entries: ListEntry[] = huecosDe(p.equippedWeapon, p.level).map((h) => {
-    const sid = h.hechizo;
-    const sp = SPELLS[sid];
-    const theme = this.getSpellCardTheme(sid);
-    const elemName = ELEMENT_LABELS_ES[sp.element] ?? sp.element;
-    const eqIdx = p.equippedSpells.indexOf(sid);
-    const veta = VETA_LABELS[sp.tier as ProgressionTier];
-    const tierMult = getTierMultiplier(sp.tier);
+    const sid = h.hechizo, sp = SPELLS[sid], theme = this.getSpellCardTheme(sid);
+    const q = slots.indexOf(sid), kk = this.skillAssignSlot, actual = slots[kk];
     const estEffect =
       sp.power > 0
         ? calculateAbilityEffect(
@@ -265,76 +269,52 @@ export function buildSkillsTab(this: GameHUD, p: PersistentProgress): void {
             false
           )
         : 0;
-    const meetsMag = stats.mag >= sp.minMagReq;
-    const meetsAtk = stats.atk >= sp.minAtkReq;
-    const reqText =
-      sp.minMagReq > 0
-        ? `Req. MAG ${sp.minMagReq} (${meetsMag ? 'Cumplido' : `Actual ${stats.mag}`})`
-        : sp.minAtkReq > 0
-        ? `Req. ATK ${sp.minAtkReq} (${meetsAtk ? 'Cumplido' : `Actual ${stats.atk}`})`
-        : 'Sin requisito';
-    const cabecera = `
-            <div class="insp-header">
-              <div class="insp-icon-box"><img src="${theme.icon}" alt="${sp.name}"></div>
-              <div class="insp-title-block">
-                <h3 class="insp-name">${sp.name}</h3>
-                <div class="insp-type">${sp.element === 'physical' ? 'Técnica' : 'Conjuro'} de ${veta} · Coste ${sp.atbCost} ${sp.atbCost === 1 ? 'carga' : 'cargas'} · Potencia ×${tierMult.toFixed(2)}</div>
-              </div>
-            </div>
-            <div class="insp-stats-row">
-              <span class="insp-stat">${uiIcon('sword', '18px')} ${estEffect > 0 ? `Efecto ~${estEffect}` : 'Utilidad'}</span>
-              <span class="insp-stat">${uiIcon('resonance', '18px')} ${elemName}</span>
-              <span class="insp-stat" style="color:${meetsMag && meetsAtk ? '#88e8a8' : '#f0b868'};">${reqText}</span>
-            </div>
-            <p class="insp-lore">${sp.description}</p>`;
+    const cab = `<div class="insp-header"><div class="insp-icon-box"><img src="${theme.icon}" alt="${sp.name}"></div><div class="insp-title-block"><h3 class="insp-name">${sp.name}</h3><div class="insp-type">${elemento(sp.element)}${ELE[sp.element][0]}</div></div></div>`;
+    const estado2 = [sp.appliesStatus, (sp as unknown as { secondaryStatus?: string }).secondaryStatus].filter(Boolean) as string[];
+    const inspector = () => this.wrapInspector(
+      cab +
+      `<p class="insp-lore">${HACE[sid]}</p>` +
+      `<div class="cuenta"><div>Cuesta<b>${cargas(sp.atbCost)}</b></div>` +
+      `${estEffect ? `<div>${sid === 'mend' ? 'Cura' : 'Daño'}<b>${estEffect}</b></div>` : ''}` +
+      estado2.map((s) => `<div class="prov"><span>${s === 'haste' ? 'Da' : 'Provoca'}</span><b>${estado(s)}<small>${ESTADO[s][1]}</small></b></div>`).join('') +
+      `${!h.abierto || q === kk || !actual ? '' : `<div>Sustituye a<b>${SPELLS[actual].name}</b></div>`}</div>` +
+      (h.abierto
+        ? q === kk
+          ? '<p class="crece">Ya está en este botón.</p>'
+          : `<button class="rpg-action-btn" data-insp-primary type="button">Poner en ${psGlyph(CARA[kk])}</button>`
+        : `<p class="crece">Se gana: al nivel ${h.nivel}.</p>`)
+    );
     if (!h.abierto) {
       return {
         id: sid,
         name: sp.name,
-        sub: `${veta} · ${elemName}`,
+        sub: `${elemento(sp.element)}${ELE[sp.element][0]}`,
         badge: `Nv. ${h.nivel}`,
         badgeClass: 'nv',
-        cardClass: 'apagada',
+        cardClass: 'aun apagada',
         icon: theme.icon,
         sortValue: sp.tier * 10,
         primaryDisabled: true,
-        renderInspector: () => this.wrapInspector(`${cabecera}<div class="insp-passive">Nv. ${h.nivel}</div>`),
+        renderInspector: inspector,
       };
     }
     return {
       id: sid,
       name: sp.name,
-      sub: `${veta} · ${sp.atbCost} ${sp.atbCost === 1 ? 'carga' : 'cargas'} · ${elemName}`,
-      badge: eqIdx >= 0 ? `Ranura ${eqIdx + 1}` : `×${tierMult.toFixed(2)}`,
-      badgeGold: eqIdx >= 0,
+      sub: `${elemento(sp.element)}${ELE[sp.element][0]}`,
+      badge: `${q >= 0 ? `<span class="donde">${psGlyph(CARA[q])}</span>` : ''}${cargas(sp.atbCost)}`,
+      badgeGold: true,
       icon: theme.icon,
       sortValue: estEffect || sp.tier * 10,
-      primaryLabel: `Asignar a [${this.skillAssignSlot + 1}]`,
+      primaryLabel: `Poner en ${NOM[kk]}`,
       onPrimary: () => this.cb.onAssignSpell(sid, this.skillAssignSlot),
-      onLeft: () => {
-        this.skillAssignSlot = (this.skillAssignSlot + 3) % 4;
-        this.refreshMenuView();
-      },
-      onRight: () => {
-        this.skillAssignSlot = (this.skillAssignSlot + 1) % 4;
-        this.refreshMenuView();
-      },
-      renderInspector: () =>
-        this.wrapInspector(`${cabecera}
-            <div class="insp-actions">
-              ${[0, 1, 2, 3]
-              .map(
-                (s) => `
-                <button class="rpg-action-btn" data-assign-slot="${s}" type="button" ${p.equippedSpells[s] === sid ? 'disabled' : ''}>
-                  ${psGlyph('l1')}+${psGlyph(faceGlyphs[s])} [${s + 1}]
-                </button>`
-              )
-              .join('')}
-            </div>
-          `),
+      onLeft: () => { this.skillAssignSlot = (this.skillAssignSlot + 3) % 4; this.refreshMenuView(); },
+      onRight: () => { this.skillAssignSlot = (this.skillAssignSlot + 1) % 4; this.refreshMenuView(); },
+      renderInspector: inspector,
     };
   });
-  this.menuEntries = this.sortEntries(entries);
+  entries.sort((a, b) => Number(!!a.primaryDisabled) - Number(!!b.primaryDisabled));
+  this.menuEntries = entries;
 }
 
 export function buildCraftEntries(this: GameHUD, p: PersistentProgress, buttonAttr: 'data-insp-primary' | 'data-shop-primary'): ListEntry[] {
@@ -415,69 +395,61 @@ export function buildCraftTab(this: GameHUD, p: PersistentProgress): void {
 
 export function buildAttributesTab(this: GameHUD, p: PersistentProgress): void {
   const stats = this.cb.getComputedStats();
-  const w = WEAPONS[p.equippedWeapon];
-  const arm = EQUIPMENT[p.equippedArmor];
-  const acc = EQUIPMENT[p.equippedAccessory];
-  const nivel = nivelConjunto([nivelPuesto(p, 'weapon'), nivelPuesto(p, 'armor'), nivelPuesto(p, 'accessory')]);
+  const arma = WEAPONS[p.equippedWeapon] as unknown as Record<string, number> & { id: string; name: string; rarity: import('../../types').ItemRarity; icon: string };
+  const arm = EQUIPMENT[p.equippedArmor] as unknown as Record<string, number> & { id: string; name: string; rarity: import('../../types').ItemRarity; icon: string };
+  const acc = EQUIPMENT[p.equippedAccessory] as unknown as Record<string, number> & { id: string; name: string; rarity: import('../../types').ItemRarity; icon: string };
   const expMax = expParaSubir(p.level);
   const expPct = p.level >= NIVEL_MAX ? 100 : Math.max(0, Math.min(100, (p.xp / Math.max(1, expMax)) * 100));
-  const defeated =
-    (p.bossesDefeated.centinela ? 1 : 0) +
-    (p.bossesDefeated.maren ? 1 : 0) +
-    (p.bossesDefeated.rey_ciego ? 1 : 0);
-
-  this.menuEntries = [
-    {
-      id: 'attr_sela',
-      name: 'Sela · La Cuarta',
-      sub: `Custodios vencidos: ${defeated}/3 · ${precio(p.coins)}`,
-      badge: `Equipo Nv. ${nivel}`,
+  const defeated = (p.bossesDefeated.centinela ? 1 : 0) + (p.bossesDefeated.maren ? 1 : 0) + (p.bossesDefeated.rey_ciego ? 1 : 0);
+  this.menuSubbar.innerHTML = `<div class="nivel"><b>Nivel ${p.level}</b><span>${p.level >= NIVEL_MAX ? 'Nivel máximo' : `Faltan ${Math.max(0, expMax - p.xp)} de experiencia`}</span></div><div class="hilo"><i style="width:${expPct.toFixed(1)}%"></i></div>`;
+  const cr1 = crecimiento(p.level), cr2 = crecimiento(p.level + 1);
+  const sube: Record<string, string> = { vida: cr2.hp > cr1.hp ? `+${cr2.hp - cr1.hp}` : '', ataque: cr2.atk > cr1.atk ? `+${cr2.atk - cr1.atk}` : '', defensa: cr2.def > cr1.def ? `+${cr2.def - cr1.def}` : '', magia: cr2.mag > cr1.mag ? `+${cr2.mag - cr1.mag}` : '', velocidad: '' };
+  const cab = (n: string, tipo: string) => `<div class="insp-header"><div class="insp-title-block"><h3 class="insp-name">${n}</h3><div class="insp-type">${tipo}</div></div></div>`;
+  const A: [string, string, number, string, string][] = [
+    ['vida', 'Vida', p.maxHp, 'hpBonus', 'Lo que aguanta Sela antes de caer.'],
+    ['ataque', 'Ataque', stats.atk, 'atk', 'Fuerza de cada tajo y de las técnicas de espada.'],
+    ['defensa', 'Defensa', stats.def, 'def', 'Lo que la armadura resta a cada golpe.'],
+    ['magia', 'Magia', stats.mag, 'mag', 'Fuerza de los conjuros y de las curas.'],
+    ['velocidad', 'Velocidad', (arma.spd ?? 0) + (arm.spd ?? 0) + (acc.spd ?? 0), 'spd', 'Lo que el equipo añade a su paso.'],
+  ];
+  const attrEntries: ListEntry[] = A.map(([ic, n, total, k, que]) => {
+    const de = [arma, arm, acc].filter((x) => x.id !== 'acc.none').map((x) => [x, x[k] ?? 0] as [typeof arma, number]);
+    const eq = de.reduce((a, [, v]) => a + v, 0);
+    return {
+      id: 'at_' + ic,
+      name: n,
+      sub: !eq ? 'Solo de Sela' : total - eq ? `${total - eq} de Sela · ${eq} del equipo` : 'Todo del equipo',
+      badge: `<span class="cifra">${total}</span>`,
       badgeGold: true,
+      primaryLabel: 'Cambiar equipo',
+      onPrimary: () => this.setMenuTab('equipment'),
       renderInspector: () =>
-        this.wrapInspector(`
-            <div class="insp-header">
-              <div class="insp-icon-box"><img src="${w.icon}" alt="${w.name}"></div>
-              <div class="insp-title-block">
-                <h3 class="insp-name">Sela de Vado Ceniza</h3>
-                <div class="insp-type">Nivel de equipo <strong>${nivel}</strong></div>
-              </div>
-            </div>
-            <div class="insp-stats-row">
-              <span class="insp-stat">${uiIcon('heart', '18px')} ${Math.ceil(p.hp)} / ${p.maxHp}</span>
-              <span class="insp-stat">${uiIcon('sword', '18px')} ${stats.atk}</span>
-              <span class="insp-stat">${uiIcon('shield', '18px')} ${stats.def}</span>
-              <span class="insp-stat">${uiIcon('resonance', '18px')} ${stats.mag} MAG</span>
-            </div>
-            <div class="insp-stats-row">
-              <span class="insp-stat">Nivel ${p.level}</span>
-              <span class="insp-stat">${p.xp} / ${expMax} EXP</span>
-            </div>
-            <div class="combo-bar-track" role="progressbar" aria-label="Experiencia" aria-valuemin="0" aria-valuemax="${expMax}" aria-valuenow="${p.xp}" style="height:8px;margin-top:0;">
-              <div class="combo-bar-fill" style="width:${expPct.toFixed(1)}%"></div>
-            </div>
-            <p class="insp-lore">Filo: <strong>${nombreConRareza(w)}</strong> · Nivel ${nivelArma(w)}<br>Armadura: <strong>${nombreConRareza(arm)}</strong> · Nivel ${nivelEquipo(arm)}<br>Reliquia: ${acc.id === 'acc.none' ? 'ninguna' : `<strong>${nombreConRareza(acc)}</strong> · Nivel ${nivelEquipo(acc)}`}<br>Saldo: ${precio(p.coins)}</p>
-          `),
+        this.wrapInspector(
+          cab(n, que) +
+          `<div class="cuenta"><div>Sela, nivel ${p.level}<b>${total - eq}</b></div>` +
+          de.map(([x, v]) => `<div class="${v ? '' : 'nada'}"><span style="${colorRareza(x.rarity)};color:var(--rareza)">${x.name}</span><b>${v ? '+' + v : '—'}</b></div>`).join('') +
+          `<div class="total">Total<b>${total}</b></div></div>` +
+          `<p class="crece">${sube[ic] ? `Al llegar al nivel ${p.level + 1}: ${sube[ic]}.` : 'No crece con el nivel: depende del equipo.'}</p>` +
+          `<button class="rpg-action-btn" data-insp-primary type="button">Cambiar equipo</button>`
+        ),
+    };
+  });
+  this.menuEntries = [
+    ...attrEntries,
+    {
+      id: 'attr_elementos',
+      name: 'Elementos',
+      sub: 'Cuál vence a cuál',
+      cardClass: 'aparte',
+      renderInspector: () =>
+        this.wrapInspector(cab('Elementos', 'El que vence hace la mitad más de daño.') + `<div class="cuenta">${[['fire', 'frost'], ['frost', 'lightning'], ['lightning', 'fire'], ['night', 'crystal'], ['crystal', 'night']].map(([a, b]) => `<div class="duelo"><span>${elemento(a)}${ELE[a][0]}</span><i>vence a</i><span>${elemento(b)}${ELE[b][0]}</span></div>`).join('')}</div>`),
     },
     {
-      id: 'attr_elements',
-      name: 'Rueda Elemental (×1.5)',
-      sub: 'Fuego → Escarcha → Tormenta → Fuego · Sombra ↔ Cuarzo',
+      id: 'attr_estados',
+      name: 'Estados',
+      sub: 'Qué significa cada señal del combate',
       renderInspector: () =>
-        this.wrapInspector(`
-            <div class="insp-header">
-              <div class="insp-icon-box">${uiIcon('resonance', '38px')}</div>
-              <div class="insp-title-block">
-                <h3 class="insp-name">Rueda de los 5 Elementos</h3>
-                <div class="insp-type">Ventajas ×1.5 · Resistencias ×0.8 · Cuarzo/Cuarzo ×0.5</div>
-              </div>
-            </div>
-            <p class="insp-lore">
-              • <strong>Fuego → Escarcha (×1.5):</strong> Derrite Congelado en Quemadura instantánea.<br>
-              • <strong>Escarcha → Tormenta (×1.5):</strong> Ralentiza y congela objetivos eléctricos.<br>
-              • <strong>Tormenta → Fuego (×1.5):</strong> Aviva combustión y duplica el daño de Tambaleo.<br>
-              • <strong>Sombra ↔ Cuarzo (×1.5 mutuo):</strong> Polaridad entre el Veredicto y el Cristal Madre.
-            </p>
-          `),
+        this.wrapInspector(cab('Estados', 'Aparecen sobre Sela y sobre sus enemigos.') + `<div class="cuenta">${Object.keys(ESTADO).map((k) => `<div class="glosa">${estado(k)}<small>${ESTADO[k][1]}</small></div>`).join('')}</div>`),
     },
     {
       id: 'attr_vigil',
@@ -557,8 +529,9 @@ export function buildJournalTab(this: GameHUD, p: PersistentProgress): void {
       const stepText = q.nextStep(p);
       entries.push({
         id: `quest_${q.id}`,
-        name: `${isMain ? '★' : '◆'} ${q.title}`,
+        name: `${isMain ? '<i class="m1"></i>' : '<i class="m2"></i>'}${q.title}`,
         sub: `${ZONE_META[q.targetZone].name} · ${q.shortObjective}`,
+        targetZone: q.targetZone,
         badge: isSlotActive ? 'ACTIVA' : isMain ? 'Principal' : 'Secundaria',
         badgeClass: isMain ? 'quest-main' : 'quest-side',
         cardClass: isMain ? 'quest-main-card' : 'quest-side-card',
@@ -610,6 +583,7 @@ export function buildJournalTab(this: GameHUD, p: PersistentProgress): void {
         id: `quest_done_${q.id}`,
         name: `✓ ${q.title}`,
         sub: `Completada · ${ZONE_META[q.targetZone].name}`,
+        targetZone: q.targetZone,
         badge: 'Completada',
         badgeClass: isMain ? 'quest-main' : 'quest-side',
         cardClass: isMain ? 'quest-main-card' : 'quest-side-card',

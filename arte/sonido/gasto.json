@@ -1,7 +1,7 @@
 {
  "nota": "Créditos de ElevenLabs. quien: tanda (generado por el asistente), prueba (comprobaciones) o tablero (botón del usuario)",
  "total": {
-  "pago": 9698,
+  "pago": 10616,
   "gratis": 1470
  },
  "apuntes": [
@@ -3332,6 +3332,102 @@
    "quien": "tablero",
    "id": "cine_roto_2",
    "que": "voz de Blue"
+  },
+  {
+   "fecha": "2026-12-26T20:30:04.284Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tablero",
+   "id": "amb_sima",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T20:30:04.552Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tablero",
+   "id": "amb_sima",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T20:30:04.667Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tablero",
+   "id": "amb_sima",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T20:30:51.916Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tablero",
+   "id": "amb_molino",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T20:30:52.279Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tablero",
+   "id": "amb_molino",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T20:30:52.343Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tablero",
+   "id": "amb_molino",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T20:30:58.364Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tablero",
+   "id": "amb_capilla",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T20:30:58.563Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tablero",
+   "id": "amb_capilla",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T20:30:58.623Z",
+   "cuenta": "pago",
+   "creditos": 100,
+   "quien": "tablero",
+   "id": "amb_capilla",
+   "que": "efecto, 10 s"
+  },
+  {
+   "fecha": "2026-12-26T20:36:29.716Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "bloqueo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T20:36:29.756Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "bloqueo",
+   "que": "efecto, 0.6 s"
+  },
+  {
+   "fecha": "2026-12-26T20:36:29.772Z",
+   "cuenta": "pago",
+   "creditos": 6,
+   "quien": "tablero",
+   "id": "bloqueo",
+   "que": "efecto, 0.6 s"
   }
  ]
 }

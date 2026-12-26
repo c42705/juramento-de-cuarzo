@@ -174,10 +174,17 @@ export function bindInputs(this: JuramentoGame): void {
       if (e.code === 'Escape') {
         e.preventDefault();
         this.closeShop();
-      } else if (e.code === 'KeyQ' || e.code === 'KeyE' || e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+      } else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+        e.preventDefault();
+        const d = e.code === 'ArrowLeft' ? -1 : 1;
+        if (!this.hud.cambiaCantidadShop(d)) {
+          this.audio.uiSfx('move');
+          this.hud.cycleShopTab(d);
+        }
+      } else if (e.code === 'KeyQ' || e.code === 'KeyE') {
         e.preventDefault();
         this.audio.uiSfx('move');
-        this.hud.cycleShopTab(e.code === 'KeyQ' || e.code === 'ArrowLeft' ? -1 : 1);
+        this.hud.cycleShopTab(e.code === 'KeyQ' ? -1 : 1);
       } else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
         e.preventDefault();
         this.menuHeldDirY = -1;
@@ -488,9 +495,15 @@ export function pollGamepad(this: JuramentoGame, dt: number): { gx: number; gz: 
       if (justPressed(3)) this.hud.triggerMenuTriangle(); // Triangle
     }
   } else if (this.screen === 'shop') {
-    if (justPressed(4) || justPressed(5) || navX !== 0) {
+    if (justPressed(4) || justPressed(5)) {
       this.audio.uiSfx('move');
-      this.hud.cycleShopTab(justPressed(4) || navX < 0 ? -1 : 1);
+      this.hud.cycleShopTab(justPressed(4) ? -1 : 1);
+    } else if (navX !== 0) {
+      const d = navX < 0 ? -1 : 1;
+      if (!this.hud.cambiaCantidadShop(d)) {
+        this.audio.uiSfx('move');
+        this.hud.cycleShopTab(d);
+      }
     }
     if (navY !== 0) this.hud.navigateShop(navY);
     if (justPressed(0)) this.hud.confirmShopPrimary(); // Locked Cross

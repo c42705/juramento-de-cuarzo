@@ -1,6 +1,10 @@
 import type { EstiloMundo } from '../../data/estilos';
+import { EQUIPMENT, ITEMS, WEAPONS } from '../../data/items';
 import type { MenuTabId, PersistentProgress, SpellId } from '../../types';
 import { psGlyph, uiIcon } from '../glyphs';
+import { TITULOS, titulo as tituloIcono } from '../menuIconos';
+import { W as MW, H as MH } from '../muneco';
+import { adorna, comparaEquipo } from './capa';
 import { colorRareza } from '../objetos';
 import { inputProfile, type PsButtonId } from '../../systems/inputProfile';
 import { MENU_TAB_ORDER, MENU_TAB_TITLES, type EquipSubCat, type InvSubCat, type JournalSubCat, type SortMode, type ListEntry } from './comun';
@@ -27,6 +31,43 @@ export function tickMenuVisuals(this: GameHUD, dt: number): void {
   if (this.isMapTabActive() && this.map25dView) {
     this.map25dView.tick(dt);
   }
+  const ve = [this.menuModal, this.shopModal].findIndex((m) => m.classList.contains('visible'));
+  if (ve < 0) return;
+  const caja = (ve === 0 ? this.menuModal : this.shopModal).querySelector<HTMLElement>('.sela-stage-figure');
+  if (!caja) return;
+  const sela = this.selaMuneco, lienzo = sela.lienzo;
+  if (lienzo.parentElement !== caja) { lienzo.className = 'sela-viva'; caja.append(lienzo); }
+  const k = Math.max(2, Math.round(innerHeight / 216));
+  lienzo.style.width = MW * k + 'px';
+  lienzo.style.height = MH * k + 'px';
+  lienzo.style.marginTop = -48 * k + 'px';
+  lienzo.style.marginBottom = -8 * k + 'px';
+  caja.style.transform = `translateX(${7 * k}px)`;
+  sela.tic(dt);
+}
+
+const CARA = ['circle', 'triangle', 'square', 'cross'] as const;
+
+/** Mueve la seleccion sin dar la vuelta (cuadricula de la bolsa) */
+export function pasoMenu(this: GameHUD, d: number): void {
+  const n = this.menuEntries.length, k = this.menuSelectedIdx + d;
+  if (k < 0 || k >= n) return;
+  this.menuSelectedIdx = k;
+  this.cb.onUiSfx('move');
+  this.renderMenuSelection();
+}
+
+/** Sela en el centro: prueba lo que se mira en Equipo o Tienda */
+export function visteSeleccion(this: GameHUD, e: { id: string } | undefined, tienda = false): void {
+  const p = this.lastProgress;
+  if (!p) return;
+  let [a, b, c] = [p.equippedArmor, p.equippedWeapon, p.equippedAccessory];
+  if ((tienda || this.activeMenuTab === 'equipment') && e && !ITEMS[e.id] && (WEAPONS[e.id as keyof typeof WEAPONS] || EQUIPMENT[e.id as keyof typeof EQUIPMENT])) {
+    if (e.id.startsWith('weapon')) b = e.id as typeof b;
+    else if (e.id.startsWith('armor')) a = e.id as typeof a;
+    else c = e.id as typeof c;
+  }
+  this.selaMuneco.viste(a, b, c);
 }
 
 export function moveMapCursor(this: GameHUD, dx: number, dy: number): void {
@@ -119,6 +160,10 @@ export function navigateMenu(this: GameHUD, delta: number): void {
     return;
   }
   if (this.menuEntries.length === 0) return;
+  if (this.activeMenuTab === 'inventory') {
+    this.pasoMenu(delta * 5);
+    return;
+  }
   this.menuSelectedIdx =
     ((this.menuSelectedIdx + delta) % this.menuEntries.length + this.menuEntries.length) %
     this.menuEntries.length;
@@ -134,6 +179,10 @@ export function adjustMenuHorizontal(this: GameHUD, delta: number): void {
   if (this.isControlsDiagramActive()) {
     this.controllerDiagram.navigate(delta, 0);
     this.renderMenuSelection();
+    return;
+  }
+  if (this.activeMenuTab === 'inventory') {
+    this.pasoMenu(delta);
     return;
   }
   const entry = this.menuEntries[this.menuSelectedIdx];
@@ -211,6 +260,7 @@ export function showMenu(this: GameHUD,
     if (this.fichaAbierta) this.cierraFicha(false);
     this.controlsDiagramFocused = false;
     this.menuMiddleEl.classList.remove('map-mode', 'controls-mode');
+    this.menuList.classList.remove('rejilla');
   }
   this.menuModal.classList.toggle('visible', visible);
   if (!visible) return;
@@ -221,24 +271,20 @@ export function renderBottomStats(this: GameHUD, container: HTMLElement, p: Pers
   const stats = this.cb.getComputedStats();
   container.innerHTML = `
       <div class="rpg-stat-block">
-        <span class="rpg-stat-label">Vitalidad</span>
-        <span class="rpg-stat-diamond">${uiIcon('heart', '13px')}</span>
+        <span class="rpg-stat-label">Vida</span>
         <span class="rpg-stat-value">${Math.ceil(p.hp)}/${p.maxHp}</span>
       </div>
       <div class="rpg-stat-block">
         <span class="rpg-stat-label">Ataque</span>
-        <span class="rpg-stat-diamond">${uiIcon('sword', '13px')}</span>
         <span class="rpg-stat-value">${stats.atk}</span>
       </div>
       <div class="rpg-stat-block">
         <span class="rpg-stat-label">Defensa</span>
-        <span class="rpg-stat-diamond">${uiIcon('shield', '13px')}</span>
         <span class="rpg-stat-value">${stats.def}</span>
       </div>
       <div class="rpg-stat-block">
-        <span class="rpg-stat-label">Resonancia</span>
-        <span class="rpg-stat-diamond">${uiIcon('resonance', '13px')}</span>
-        <span class="rpg-stat-value">${stats.mag * 10}</span>
+        <span class="rpg-stat-label">Magia</span>
+        <span class="rpg-stat-value">${stats.mag}</span>
       </div>
     `;
 }
@@ -264,9 +310,11 @@ export function refreshMenuView(this: GameHUD): void {
   });
 
   this.menuSectionTitle.textContent = MENU_TAB_TITLES[this.activeMenuTab];
+  this.menuSectionIcon.innerHTML = this.activeMenuTab === 'map' ? this.menuSectionIcon.innerHTML : tituloIcono(TITULOS[this.activeMenuTab]);
   this.renderBottomStats(this.menuBottomStats, p);
   this.menuSubbar.innerHTML = '';
   this.menuEntries = [];
+  this.menuList.classList.remove('rejilla');
 
   const isMap = this.activeMenuTab === 'map';
   this.menuMiddleEl.classList.toggle('map-mode', isMap);
@@ -301,17 +349,18 @@ export function refreshMenuView(this: GameHUD): void {
 }
 
 export function sortEntries(this: GameHUD, entries: ListEntry[]): ListEntry[] {
-  if (this.sortMode === 'name') {
-    return [...entries].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  let r = entries;
+  if (this.sortMode === 'name') r = [...entries].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  else if (this.sortMode === 'power') r = [...entries].sort((a, b) => (b.sortValue ?? 0) - (a.sortValue ?? 0));
+  if (this.shopModal.classList.contains('visible')) {
+    return [...r].sort((a, b) => +/Adquirida|Comprado/.test(a.badge ?? '') - +/Adquirida|Comprado/.test(b.badge ?? ''));
   }
-  if (this.sortMode === 'power') {
-    return [...entries].sort((a, b) => (b.sortValue ?? 0) - (a.sortValue ?? 0));
-  }
-  return entries;
+  return r;
 }
 
 export function renderMenuListAndSelection(this: GameHUD): void {
   this.menuList.innerHTML = '';
+  this.menuList.classList.remove('rejilla');
   if (this.menuEntries.length === 0) {
     let listEmpty = 'No hay elementos en esta categoría.';
     let inspEmpty = 'Categoría vacía.';
@@ -361,6 +410,17 @@ export function renderMenuListAndSelection(this: GameHUD): void {
     this.menuList.appendChild(btn);
   });
 
+  if (this.activeMenuTab === 'inventory') {
+    this.menuList.classList.add('rejilla');
+    const COLS = 5, n = this.menuEntries.length, total = Math.max(COLS * 5, Math.ceil(n / COLS) * COLS);
+    for (let i = n; i < total; i++) this.menuList.insertAdjacentHTML('beforeend', '<span class="hueco"></span>');
+    this.menuList.querySelectorAll<HTMLElement>('.rpg-item-card').forEach((b, i) => {
+      b.title = this.menuEntries[i].name;
+      const q = b.querySelector('.rpg-card-badge');
+      if (q) q.textContent = q.textContent === '×1' ? '' : q.textContent!.replace('×', '');
+    });
+  }
+
   this.renderMenuSelection();
 }
 
@@ -382,7 +442,20 @@ export function renderMenuSelection(this: GameHUD): void {
   if (entry) {
     this.menuInspector.innerHTML = entry.renderInspector();
     this.bindInspectorEvents(entry);
+    if (this.activeMenuTab === 'journal' && entry.targetZone) {
+      const i = this.menuInspector.querySelector('.insp-header');
+      i?.querySelector('.insp-icon-box')?.remove();
+      i?.insertAdjacentHTML('beforebegin', `<img class="vista-zona" src="assets/ui/menus/zonas/${entry.targetZone}.jpg" alt="">`);
+    }
+    if (this.activeMenuTab === 'equipment' && this.lastProgress) comparaEquipo(entry.id, this.menuInspector, this.lastProgress);
+    if (this.activeMenuTab === 'inventory') {
+      const l = [...this.menuInspector.querySelectorAll<HTMLElement>('[data-assign-quick-item]')];
+      l.forEach((b, i) => (b.innerHTML = psGlyph(CARA[i])));
+      if (l[0]) l[0].parentElement!.insertAdjacentHTML('afterbegin', `<span class="rap">Acceso rápido ${psGlyph('r1')} +</span>`);
+    }
+    adorna(this.menuInspector, entry.id);
   }
+  this.visteSeleccion(entry);
   this.renderMenuPrompts();
 }
 

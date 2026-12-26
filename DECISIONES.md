@@ -68,3 +68,9 @@ Casi todos los sonidos y la música, decididos en el tablero. El usuario quiere 
 
 ### Primer Perno agrietado
 Pregunté con un dato equivocado (Sela ya empieza con 2 Pernos). Corregido, el usuario eligió «Dejar los dos»: la bolsa inicial no cambia, la probabilidad sigue en el 3 % y el cofre del oeste de Prados (hecho) queda como un extra con 1 Perno.
+
+### Ambientes (26-12, verbatim)
+«anota que los sonidos de ambientes, todos estan aprobamos, hay que mezclarlos, par que se escuchen entrelazados y en lugar de 9s, se escuchen 18s+ de audio. hay dos que no generaron, alto sello y claustro del juicio, re-utiliza las que ya hay»
+→ Todas las tomas de cada ambiente entran, encadenadas con fundido largo (18 s o más antes de repetir). Alto Sello y Claustro del Juicio se arman con tomas de otras zonas.
+### Subjefes
+Garza Blanca del Salar: dibujo aprobado (`arte/subjefes/1_garza_blanca.jpg`).
