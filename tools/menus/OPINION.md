@@ -1,6 +1,6 @@
 # Opinión del usuario sobre la propuesta de menús (25-12-2026)
 
-**Estado: en espera.** Va a mandar un video de Final Fantasy XIII con otro estilo de barras ATB. Pidió esperar a ese enlace antes de comenzar o de hacer un plan.
+**Estado:** referencia recibida (abajo). Falta que decida si habrá varias barras; después, borrador nuevo partiendo del estilo de hoy.
 
 ## Lo general
 - La interfaz se pasó de pixel art: «está muy exagerado». Le gusta más el estilo refinado de hoy. Hay que hacer más pruebas partiendo del estilo actual.
@@ -29,3 +29,11 @@ Barra del jefe: partir de la de hoy, que tenía demasiada información (fase, no
 2. **Habilidades por ganar**: no todas desde el inicio. Se obtienen como recompensa, por nivel o porque ciertas armas las permiten. Las más fuertes cuestan más ATB, para que no se abuse de ellas.
 3. **Forja progresiva**: hay que descubrir las recetas. Hasta entonces los objetos solo se consiguen por botín o comprándolos.
 4. **Ficha de cada material**: al pulsar X sobre un ingrediente se abre una ventana con dónde encontrarlo, qué monstruos lo sueltan y en qué zona están. Al elegir la zona ofrece viajar allí si ya está descubierta; si son varias, deja elegir.
+
+## Referencia: ATB de Lightning Returns (Final Fantasy XIII-3)
+Documento del usuario: `~/Downloads/addendum-sistema-atb-lightning-returns.md`. Video: youtube.com/watch?v=KuwmRqEXyFw (visto el HUD en el segundo 29). Está escrito para otro juego («Tinta y Oro», Godot): se toma la idea, no su arquitectura.
+- **Izquierda, recursos en un solo bloque:** orbe con número (recurso especial), barra ATB activa gruesa y con muescas, las dos de reserva finas debajo, y la vida.
+- **Derecha, acciones:** rombo de cuatro cápsulas con nombre y botón, en el color del equipo activo; encima, su nombre entre L1 y R1.
+- Cada equipo (atuendo) tiene sus cuatro habilidades y su propia barra; se gasta una, se cambia y se sigue mientras la otra recarga.
+- La cápsula se ilumina al usarla. Rótulos grandes al bloquear, esquivar y romper.
+- **Lo nuestro hoy:** una barra de 4 cargas, unos 4 s por carga y algo más por golpe; L1 y R1 ya abren habilidades y objetos; el arma solo se cambia en el menú; la defensa va en L2.
