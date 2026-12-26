@@ -343,6 +343,7 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
     disposeObject(a.mesh);
   }
   this.dashAfterimages = [];
+  this.resetCombatState(false);
 
   this.progress.zone = zoneId;
   if (!Array.isArray(this.progress.discoveredRooms)) {

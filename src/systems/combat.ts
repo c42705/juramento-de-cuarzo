@@ -612,6 +612,8 @@ export interface LiveEnemy {
   temple?: number;
   /** segundos que lleva hablando de rodillas; pone tope por si la voz no avisa de que acabo */
   vozT?: number;
+  /** la voz acabo mientras estaba pausado o en menu: avanza en cuanto se reanude */
+  vozPendiente?: boolean;
   phaseTransitionWaitTimer?: number;
   phaseTransitionAnim?: number;
   repulsionRing?: THREE.Mesh;

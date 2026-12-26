@@ -252,8 +252,8 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
   const px = this.playerGroup.position.x;
   const pz = this.playerGroup.position.z;
 
-  for (let i = this.vfxList.length - 1; i >= 0; i--) {
-    const v = this.vfxList[i];
+  for (const v of [...this.vfxList]) {
+    if (!this.vfxList.includes(v)) continue;
     v.life -= dt;
     v.mesh.position.x += v.vx * dt;
     v.mesh.position.z += v.vz * dt;
@@ -278,7 +278,9 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
     if (!v.fromEnemy && v.damage > 0) this.golpeaMazmorra(v);
     if (this.paraMazmorra(v)) v.life = 0;
 
-    if (v.damage > 0) {
+    if (v.fromEnemy && v.owner?.dead && v.owner.arch.isBoss) {
+      v.life = 0;
+    } else if (v.damage > 0) {
       if (v.fromEnemy) {
         if (!v.hitIds.has('player')) {
           const d = Math.hypot(px - v.mesh.position.x, pz - v.mesh.position.z);
@@ -316,9 +318,12 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
     }
 
     if (v.life <= 0) {
-      this.vfxGroup.remove(v.mesh);
-      if (!liberaProyectil(v.mesh)) disposeObject(v.mesh);
-      this.vfxList.splice(i, 1);
+      const idx = this.vfxList.indexOf(v);
+      if (idx >= 0) {
+        this.vfxGroup.remove(v.mesh);
+        if (!liberaProyectil(v.mesh)) disposeObject(v.mesh);
+        this.vfxList.splice(idx, 1);
+      }
     }
   }
 }

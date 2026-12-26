@@ -7,7 +7,7 @@ import { creaBicho, LUZ_BICHO } from './bichos';
 import { atlasJefe, brilloCristal, creaRig } from '../systems/jefeRig';
 import type { ElementType, StatusType } from '../types';
 import { warningTexture, addRimLight } from '../world/scenery';
-import { SPRITE_BOTTOM_PAD, BOSS_TALLA, BOSS_ALCANCE, BOSS_CUERPO, GROUNDED_BILLBOARD_Q, createGroundedSpriteGeometry, createContactShadow, createOcclusionSilhouetteMaterial, colorJefe, BRILLO, COLOR_DESPERTAR, CADENA } from './comun';
+import { SPRITE_BOTTOM_PAD, BOSS_TALLA, BOSS_ALCANCE, BOSS_CUERPO, GROUNDED_BILLBOARD_Q, createGroundedSpriteGeometry, createContactShadow, createOcclusionSilhouetteMaterial, colorJefe, BRILLO, COLOR_DESPERTAR, CADENA, empujarDeColisionadores } from './comun';
 import type { JuramentoGame } from '../main';
 
 /** Aparicion e inteligencia de enemigos y custodios */
@@ -202,6 +202,18 @@ export function getActiveBoss(this: JuramentoGame): LiveEnemy | null {
 export function updateEnemies(this: JuramentoGame, dt: number): void {
   const px = this.playerGroup.position.x;
   const pz = this.playerGroup.position.z;
+  const fijaPos = (e: LiveEnemy): void => {
+    if (this.currentZone) {
+      const r = e.arch.isBoss ? 0.65 : 0.45;
+      const [fx, fz] = empujarDeColisionadores(this.currentZone, e.x, e.z, r, 0.6);
+      e.x = fx;
+      e.z = fz;
+      if (e.arch.kind === 'rey_ciego' && this.currentZone.id === 'alto_sello' && e.z > 10.2) {
+        e.z = 10.2;
+      }
+    }
+    e.group.position.set(e.x, 0, e.z);
+  };
 
   for (const e of this.enemies) {
     if (e.dead) continue;
@@ -213,12 +225,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
       const lungeSpeed = e.phase === 3 ? 11.5 : e.phase === 2 ? 9.5 : 8.0;
       e.x += (e.lungeDirX ?? 0) * lungeSpeed * dt;
       e.z += (e.lungeDirZ ?? 0) * lungeSpeed * dt;
-      if (this.currentZone) {
-        const b = this.currentZone.bounds;
-        e.x = Math.max(b.minX + 0.8, Math.min(b.maxX - 0.8, e.x));
-        e.z = Math.max(b.minZ + 0.8, Math.min(b.maxZ - 0.8, e.z));
-      }
-      e.group.position.set(e.x, 0, e.z);
+      fijaPos(e);
       if (!e.rig) swingTiltZ = Math.sin((e.lungeTimer / 0.22) * Math.PI) * ((e.lungeDirX ?? 1) >= 0 ? -0.18 : 0.18);
     }
 
@@ -233,12 +240,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
     if (Math.abs(e.kbVx) > 0.05 || Math.abs(e.kbVz) > 0.05) {
       e.x += e.kbVx * dt;
       e.z += e.kbVz * dt;
-      if (this.currentZone) {
-        const b = this.currentZone.bounds;
-        e.x = Math.max(b.minX + 0.6, Math.min(b.maxX - 0.6, e.x));
-        e.z = Math.max(b.minZ + 0.6, Math.min(b.maxZ - 0.6, e.z));
-      }
-      e.group.position.set(e.x, 0, e.z);
+      fijaPos(e);
       const damp = Math.exp(-8.5 * dt);
       e.kbVx *= damp;
       e.kbVz *= damp;
@@ -333,7 +335,8 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
         );
       }
 
-      if (e.phaseTransitionState === 'kneeling_voice' && (e.vozT = (e.vozT ?? 0) + dt) > 9.5) {
+      if (e.phaseTransitionState === 'kneeling_voice' && (e.vozPendiente || (e.vozT = (e.vozT ?? 0) + dt) > 9.5)) {
+        e.vozPendiente = false;
         e.phaseTransitionState = 'kneeling_wait'; // la frase mas larga dura 8,5 s
         e.phaseTransitionWaitTimer = 5.0;
         e.recargaDesde = e.hp;
@@ -425,6 +428,13 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
     }
 
     this.atacante = e;
+    // El Rey Ciego aguarda en su camara mientras Sela permanezca en la antesala segura (z > 11)
+    if (e.arch.kind === 'rey_ciego' && this.currentZone?.id === 'alto_sello' && pz > 11.0 && e.telegraph <= 0) {
+      (e.telegraphRing.material as THREE.MeshBasicMaterial).opacity = 0;
+      if (e.parryTellRing) (e.parryTellRing.material as THREE.MeshBasicMaterial).opacity = 0;
+      e.parryStanceTimer = 0;
+      continue;
+    }
     const frozen = hasStatus(e.statuses, 'frozen');
     const chilled = hasStatus(e.statuses, 'chill');
     const staggered = hasStatus(e.statuses, 'stagger');
@@ -537,13 +547,13 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
         e.x = s.x0 + (s.tx - s.x0) * q;
         e.z = s.z0 + (s.tz - s.z0) * q;
         e.aire = Math.sin(Math.PI * Math.pow(q, 0.85)) * (1.2 + e.talla * 0.45);
-        e.group.position.set(e.x, 0, e.z);
+        fijaPos(e);
         e.telegraphRing.position.set(s.tx - e.x, 0.27, s.tz - e.z);
       } else if (e.telegraphType === 'giro' || e.telegraphType === 'verdugo') {
         const paso = Math.min(Math.max(0, dist - 0.6), e.arch.speed * (e.telegraphType === 'giro' ? 0.55 : 0.8) * dt) / Math.max(0.001, dist);
         e.x += dx * paso;
         e.z += dz * paso;
-        e.group.position.set(e.x, 0, e.z);
+        fijaPos(e);
       }
       if (e.telegraph <= 0) {
         ringMat.opacity = 0;
@@ -826,7 +836,9 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
         e.telegraph = e.phase >= 3 ? 0.95 : 1.1;
         const b = this.currentZone?.bounds ?? { minX: -22, maxX: 22, minZ: -22, maxZ: 22 };
         const lim = (v: number, a: number, c: number) => Math.max(a + 1, Math.min(c - 1, v));
-        e.salto = { x0: e.x, z0: e.z, tx: lim(px - (dx / dist) * 0.5, b.minX, b.maxX), tz: lim(pz - (dz / dist) * 0.5, b.minZ, b.maxZ), dur: e.telegraph };
+        let [tx, tz] = empujarDeColisionadores(this.currentZone, lim(px - (dx / dist) * 0.5, b.minX, b.maxX), lim(pz - (dz / dist) * 0.5, b.minZ, b.maxZ), 0.7, 1);
+        if (e.arch.kind === 'rey_ciego' && this.currentZone?.id === 'alto_sello' && tz > 10.2) tz = 10.2;
+        e.salto = { x0: e.x, z0: e.z, tx, tz, dur: e.telegraph };
         ringMat.color.setHex(colorJefe(e) ?? 0xff9b38);
       } else if (e.arch.isBoss && e.specialCooldown <= 0 && dist <= 15.0) {
         // Choose Custodian-specific signature power based on boss kind, phase & distance
@@ -869,7 +881,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
       } else if (dist <= e.arch.aggroRange && dist > effAttackRange * 0.8) {
         e.x += (dx / dist) * e.arch.speed * speedMult * dt;
         e.z += (dz / dist) * e.arch.speed * speedMult * dt;
-        e.group.position.set(e.x, 0, e.z);
+        fijaPos(e);
       }
     }
   }

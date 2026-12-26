@@ -7,7 +7,7 @@ import { FORMA } from '../systems/formas';
 import type { WeatherType } from '../types';
 import type { BossHudInfo, EnvHudInfo } from '../ui/hud';
 import { sceneryUniforms } from '../world/scenery';
-import { BOSS_TALLA, GROUNDED_BILLBOARD_Q, COLOR_DESPERTAR, uAcerca } from './comun';
+import { BOSS_TALLA, GROUNDED_BILLBOARD_Q, COLOR_DESPERTAR, uAcerca, empujarDeColisionadores } from './comun';
 import type { JuramentoGame } from '../main';
 
 /** Un paso de simulacion y la tormenta de cuarzo */
@@ -336,21 +336,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
     this.playerKbVz = 0;
   }
 
-  if (this.currentZone) {
-    const b = this.currentZone.bounds;
-    nx = Math.max(b.minX, Math.min(b.maxX, nx));
-    nz = Math.max(b.minZ, Math.min(b.maxZ, nz));
-    for (const c of this.currentZone.colliders) {
-      const dx = nx - c.x;
-      const dz = nz - c.z;
-      const d = Math.hypot(dx, dz);
-      const minD = c.r + 0.45;
-      if (d < minD && d > 0.001) {
-        nx = c.x + (dx / d) * minD;
-        nz = c.z + (dz / d) * minD;
-      }
-    }
-  }
+  [nx, nz] = empujarDeColisionadores(this.currentZone, nx, nz, 0.45);
   this.playerGroup.position.x = nx;
   this.playerGroup.position.z = nz;
 
@@ -380,12 +366,20 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
 
   // Update VFX & Hit detection
   this.updateVfx(dt);
+  if (this.screen !== 'playing') return;
 
   // Update Enemies & Bosses
   this.updateEnemies(dt);
+  if (this.screen !== 'playing') return;
   this.updateBossRigs(dt);
+  if (this.currentZone) {
+    const [rx, rz] = empujarDeColisionadores(this.currentZone, this.playerGroup.position.x, this.playerGroup.position.z, 0.45);
+    this.playerGroup.position.x = rx;
+    this.playerGroup.position.z = rz;
+  }
   this.updateBichos(dt);
   this.updateMazmorra(dt);
+  if (this.screen !== 'playing') return;
 
   // Check Portals & Interactables
   this.updateProximityPrompts();

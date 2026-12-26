@@ -18,11 +18,23 @@ export function openMenu(this: JuramentoGame, tab?: MenuTabId, fromTitle = false
   this.screen = 'menu';
   this.updateTouchControls();
   const inBattle = this.enemies.some((e) => !e.dead);
-  this.hud.showMenu(true, this.progress, inBattle, tab, this.hasActiveBoss());
+  const soloSistema = this.menuOpenedFromTitle;
+  document.querySelectorAll<HTMLButtonElement>('#menu-tabs .rpg-tab').forEach((btn) => {
+    const bloquear = soloSistema && btn.dataset.tab !== 'system';
+    btn.disabled = bloquear;
+    btn.style.pointerEvents = bloquear ? 'none' : '';
+  });
+  this.hud.showMenu(true, this.progress, inBattle, soloSistema ? 'system' : tab, this.hasActiveBoss());
 }
 
 export function closeMenu(this: JuramentoGame, playCancelSfx = true): void {
+  this.menuHeldDirX = 0;
+  this.menuHeldDirY = 0;
   if (playCancelSfx) this.audio.uiSfx('cancel');
+  document.querySelectorAll<HTMLButtonElement>('#menu-tabs .rpg-tab').forEach((btn) => {
+    btn.disabled = false;
+    btn.style.pointerEvents = '';
+  });
   this.hud.showMenu(false, this.progress, false);
   if (this.menuOpenedFromTitle) {
     this.menuOpenedFromTitle = false;
@@ -42,6 +54,8 @@ export function openShop(this: JuramentoGame, shopId: 'shop_vado' | 'shop_alto_s
 }
 
 export function closeShop(this: JuramentoGame, playCancelSfx = true): void {
+  this.menuHeldDirX = 0;
+  this.menuHeldDirY = 0;
   if (playCancelSfx) this.audio.uiSfx('cancel');
   this.activeShopId = null;
   this.hud.showShop(null, this.progress);
@@ -51,7 +65,7 @@ export function closeShop(this: JuramentoGame, playCancelSfx = true): void {
 
 export function applyConsumableEffect(this: JuramentoGame, itemId: string): boolean {
   const qty = this.progress.inventory[itemId] ?? 0;
-  if (qty <= 0) return false;
+  if (!Number.isFinite(qty) || qty <= 0) return false;
   const px = this.playerGroup.position.x;
   const pz = this.playerGroup.position.z;
   if (itemId === 'potion_minor') {
@@ -85,6 +99,7 @@ export function applyConsumableEffect(this: JuramentoGame, itemId: string): bool
 
 export function useInventoryItem(this: JuramentoGame, itemId: string): void {
   if (!this.applyConsumableEffect(itemId)) return;
+  void saveProgress(this.snapshotProgress());
   this.openMenu();
 }
 
@@ -117,6 +132,7 @@ export function assignQuickItem(this: JuramentoGame, itemId: string, slotIndex: 
   }
   this.progress.quickItems[slotIndex] = itemId;
   this.audio.sfx('ui');
+  void saveProgress(this.snapshotProgress());
   this.openMenu();
 }
 
@@ -136,6 +152,7 @@ export function equipWeapon(this: JuramentoGame, wid: WeaponId): void {
   this.applyEquippedArmorSprite();
   playerEconomy.notifyEquipmentChanged('weapon', wid);
   this.audio.sfx('ui');
+  void saveProgress(this.snapshotProgress());
   this.openMenu();
 }
 
@@ -143,17 +160,20 @@ export function equipGear(this: JuramentoGame, gid: ArmorId | AccessoryId): void
   const def = EQUIPMENT[gid];
   if (!def) return;
   if (def.slot === 'armor') {
-    const oldBonus = EQUIPMENT[this.progress.equippedArmor]?.hpBonus ?? 0;
     this.progress.equippedArmor = gid as ArmorId;
-    this.progress.maxHp = Math.max(100, this.progress.maxHp - oldBonus + def.hpBonus);
-    this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + def.hpBonus);
     this.applyEquippedArmorSprite();
     playerEconomy.notifyEquipmentChanged('armor', gid);
   } else {
     this.progress.equippedAccessory = gid as AccessoryId;
     playerEconomy.notifyEquipmentChanged('accessory', gid);
   }
+  this.progress.maxHp =
+    120 +
+    (EQUIPMENT[this.progress.equippedArmor]?.hpBonus ?? 0) +
+    (EQUIPMENT[this.progress.equippedAccessory]?.hpBonus ?? 0);
+  this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp);
   this.audio.sfx('ui');
+  void saveProgress(this.snapshotProgress());
   this.openMenu();
 }
 
@@ -164,6 +184,7 @@ export function assignSpell(this: JuramentoGame, sid: SpellId, slotIndex: number
   }
   this.progress.equippedSpells[slotIndex] = sid;
   this.audio.sfx('ui');
+  void saveProgress(this.snapshotProgress());
   this.openMenu();
 }
 
@@ -188,14 +209,16 @@ export function buyFromShop(this: JuramentoGame,
     popupToShow = buildWeaponAcquisitionPayload(w.id);
   } else if (kind === 'equip') {
     const eq = EQUIPMENT[itemId as ArmorId | AccessoryId];
+    if (!eq) return;
     const price = getBuyPrice(eq.price, discount);
-    if (!eq || this.progress.ownedEquipment.includes(eq.id) || !playerEconomy.removeCoins(price)) return;
+    if (this.progress.ownedEquipment.includes(eq.id) || !playerEconomy.removeCoins(price)) return;
     this.progress.ownedEquipment.push(eq.id);
     popupToShow = buildEquipmentAcquisitionPayload(eq.id);
   } else {
     const def = ITEMS[itemId];
+    if (!def) return;
     const price = getBuyPrice(def.price, discount);
-    if (!def || !playerEconomy.removeCoins(price)) return;
+    if (!playerEconomy.removeCoins(price)) return;
     this.progress.inventory[itemId] = (this.progress.inventory[itemId] ?? 0) + 1;
     if (def.category === 'key') {
       popupToShow = buildItemAcquisitionPayload(def.id);

@@ -1,6 +1,8 @@
 import { ESTILO_INICIAL, estiloValido, type EstiloMundo } from '../data/estilos';
-import { deleteState, loadState, registerAutoSave, saveState } from '@pillowfort/web-kit/platform';
-import type { AccessoryId, ArmorId, PersistentProgress, UserSettings, ZoneId } from '../types';
+import { EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
+import { SPELLS } from '../data/spells';
+import { deleteState, loadState, saveState } from '@pillowfort/web-kit/platform';
+import type { AccessoryId, ArmorId, PersistentProgress, SpellId, UserSettings, WeaponId, ZoneId } from '../types';
 import { leeEquipos } from './equipos';
 
 const SAVE_KEY = 'juramento_cuarzo_save_v1';
@@ -80,11 +82,11 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
       return { hasSave: false, data: def };
     }
     const zone = VALID_ZONES.includes(raw.zone as ZoneId) ? (raw.zone as ZoneId) : def.zone;
-    const ownedEq: Array<ArmorId | AccessoryId> =
-      Array.isArray(raw.ownedEquipment) && raw.ownedEquipment.length > 0
-        ? [...raw.ownedEquipment]
-        : [...def.ownedEquipment];
-    if (!ownedEq.includes('armor.marked_rags')) ownedEq.unshift('armor.marked_rags');
+    const rawOwned = Array.isArray(raw.ownedEquipment) ? raw.ownedEquipment : def.ownedEquipment;
+    const ownedEq: Array<ArmorId | AccessoryId> = Array.from(
+      new Set(rawOwned.filter((id): id is ArmorId | AccessoryId => Boolean(EQUIPMENT[id as ArmorId | AccessoryId])))
+    );
+    if (!ownedEq.includes('acc.none')) ownedEq.push('acc.none');
     const pendingDrops = Array.isArray(raw.pendingBossDrops) ? [...raw.pendingBossDrops] : [];
     const hasPending = (c: 'centinela' | 'maren' | 'rey_ciego') => pendingDrops.some((d) => d.custodian === c);
     if (raw.bossesDefeated?.centinela && !hasPending('centinela') && !ownedEq.includes('armor.sentinel_cuirass')) {
@@ -96,6 +98,50 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
     if (raw.bossesDefeated?.rey_ciego && !hasPending('rey_ciego') && !ownedEq.includes('armor.eternal_regalia')) {
       ownedEq.push('armor.eternal_regalia');
     }
+    // Solo garantiza armadura inicial si el guardado no tiene ninguna (evita monedas infinitas al vender Harapos)
+    if (!ownedEq.some((id) => EQUIPMENT[id]?.slot === 'armor')) ownedEq.unshift('armor.marked_rags');
+
+    const rawWeapons = Array.isArray(raw.unlockedWeapons) ? raw.unlockedWeapons : def.unlockedWeapons;
+    const unlockedWeapons: WeaponId[] = Array.from(
+      new Set(rawWeapons.filter((w): w is WeaponId => Boolean(WEAPONS[w as WeaponId])))
+    );
+    if (unlockedWeapons.length === 0) unlockedWeapons.push(...def.unlockedWeapons);
+    const equippedWeapon: WeaponId =
+      WEAPONS[raw.equippedWeapon as WeaponId] && unlockedWeapons.includes(raw.equippedWeapon as WeaponId)
+        ? (raw.equippedWeapon as WeaponId)
+        : unlockedWeapons[0];
+
+    const firstArmor = (ownedEq.find((id) => EQUIPMENT[id]?.slot === 'armor') ?? 'armor.marked_rags') as ArmorId;
+    const equippedArmor: ArmorId =
+      EQUIPMENT[raw.equippedArmor as ArmorId]?.slot === 'armor' && ownedEq.includes(raw.equippedArmor as ArmorId)
+        ? (raw.equippedArmor as ArmorId)
+        : firstArmor;
+    const equippedAccessory: AccessoryId =
+      EQUIPMENT[raw.equippedAccessory as AccessoryId]?.slot === 'accessory' &&
+      ownedEq.includes(raw.equippedAccessory as AccessoryId)
+        ? (raw.equippedAccessory as AccessoryId)
+        : 'acc.none';
+
+    const maxHp = 120 + (EQUIPMENT[equippedArmor]?.hpBonus ?? 0) + (EQUIPMENT[equippedAccessory]?.hpBonus ?? 0);
+    const hp = Number.isFinite(raw.hp) && raw.hp! > 0 ? Math.min(maxHp, raw.hp!) : maxHp;
+
+    const equippedSpells: SpellId[] =
+      Array.isArray(raw.equippedSpells) && raw.equippedSpells.length === 4
+        ? (raw.equippedSpells as SpellId[]).map((sid, i) => (SPELLS[sid] ? sid : def.equippedSpells[i]))
+        : [...def.equippedSpells];
+    const quickItems: string[] =
+      Array.isArray(raw.quickItems) && raw.quickItems.length === 4
+        ? raw.quickItems.map((iid, i) => (typeof iid === 'string' && ITEMS[iid] ? iid : def.quickItems[i]))
+        : [...def.quickItems];
+
+    const inventory: Record<string, number> = {};
+    const rawInv = raw.inventory && typeof raw.inventory === 'object' ? raw.inventory : def.inventory;
+    for (const [k, v] of Object.entries(rawInv)) {
+      if (!ITEMS[k] || !Number.isFinite(v)) continue;
+      const n = Math.floor(v);
+      if (n >= 0) inventory[k] = n;
+    }
+
     const discoveredSet = new Set<ZoneId>(
       Array.isArray(raw.discoveredRooms)
         ? raw.discoveredRooms.filter((z): z is ZoneId => VALID_ZONES.includes(z as ZoneId))
@@ -115,25 +161,19 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
       zone,
       playerX: Number.isFinite(raw.playerX) ? raw.playerX! : def.playerX,
       playerZ: Number.isFinite(raw.playerZ) ? raw.playerZ! : def.playerZ,
-      hp: Number.isFinite(raw.hp) && raw.hp! > 0 ? raw.hp! : def.hp,
-      maxHp: Number.isFinite(raw.maxHp) && raw.maxHp! >= 80 ? raw.maxHp! : def.maxHp,
+      hp,
+      maxHp,
       atb: Number.isFinite(raw.atb) ? Math.max(0, Math.min(4, raw.atb!)) : def.atb,
       coins: Number.isFinite(raw.coins) ? Math.max(0, Math.floor(raw.coins!)) : def.coins,
       score: Number.isFinite(raw.score) ? Math.max(0, Math.floor(raw.score!)) : def.score,
-      unlockedWeapons:
-        Array.isArray(raw.unlockedWeapons) && raw.unlockedWeapons.length > 0
-          ? raw.unlockedWeapons
-          : [...def.unlockedWeapons],
+      equippedWeapon,
+      unlockedWeapons,
+      equippedArmor,
+      equippedAccessory,
       ownedEquipment: ownedEq,
-      equippedSpells:
-        Array.isArray(raw.equippedSpells) && raw.equippedSpells.length === 4
-          ? raw.equippedSpells
-          : [...def.equippedSpells],
-      quickItems:
-        Array.isArray(raw.quickItems) && raw.quickItems.length === 4
-          ? raw.quickItems
-          : [...def.quickItems],
-      inventory: raw.inventory && typeof raw.inventory === 'object' ? { ...raw.inventory } : { ...def.inventory },
+      equippedSpells,
+      quickItems,
+      inventory,
       bossesDefeated: {
         centinela: Boolean(raw.bossesDefeated?.centinela),
         maren: Boolean(raw.bossesDefeated?.maren),
@@ -166,6 +206,12 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
     };
     merged.equipos = leeEquipos(raw.equipos, merged.unlockedWeapons);
     merged.equipoActivo = merged.equipos[raw.equipoActivo ?? 0] ? raw.equipoActivo ?? 0 : 0;
+    const activo = merged.equipos[merged.equipoActivo];
+    if (activo) {
+      merged.equippedWeapon = activo.arma;
+      merged.equippedSpells = [...activo.habilidades];
+      merged.atb = activo.atb;
+    }
     return { hasSave: true, data: merged };
   } catch {
     return { hasSave: false, data: def };
@@ -188,8 +234,22 @@ export async function clearProgress(): Promise<void> {
   }
 }
 
-export function bindAutoSave(getSnapshot: () => PersistentProgress): () => void {
-  return registerAutoSave(() => getSnapshot(), { key: SAVE_KEY, intervalMs: 12000 });
+export function bindAutoSave(
+  getSnapshot: () => PersistentProgress,
+  shouldSave: () => boolean = () => true
+): () => void {
+  const flush = () => {
+    if (shouldSave()) void saveProgress(getSnapshot());
+  };
+  const id = window.setInterval(flush, 12000);
+  const onHide = () => { if (document.visibilityState === 'hidden') flush(); };
+  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', onHide);
+  return () => {
+    window.clearInterval(id);
+    window.removeEventListener('pagehide', flush);
+    document.removeEventListener('visibilitychange', onHide);
+  };
 }
 
 export function clampFontScale(percent: number): number {

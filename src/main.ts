@@ -357,6 +357,7 @@ export class JuramentoGame {
       },
       onPrioritizeQuest: (qid) => this.prioritizeQuest(qid),
       onFastTravel: (zid, spawnX = 0, spawnZ = 5.5, poiTitle) => {
+        if (this.menuOpenedFromTitle) return;
         if (this.hasActiveBoss()) {
           this.audio.uiSfx('cancel');
           this.hud.toast('Viaje rápido bloqueado durante combate contra un Custodio.', 2.6);
@@ -383,6 +384,7 @@ export class JuramentoGame {
         this.screen = 'title';
         this.updateTouchControls();
         this.audio.playBgm('title', 1200);
+        this.hud.setReady(true);
         this.hud.showTitle(true);
       },
       onReplayEndingVoice: (endingId) => {
@@ -548,6 +550,9 @@ export class JuramentoGame {
       e.preventDefault();
       this.paused = true;
     });
+    this.canvas.addEventListener('webglcontextrestored', () => {
+      this.paused = false;
+    });
   }
 
   onResize(): void {
@@ -587,38 +592,49 @@ export class JuramentoGame {
   mazGuardas = false;
   readonly escenarios = new Map<EstiloMundo, Promise<Scenery>>();
 
+  startingGame = false;
   async startGame(reset: boolean): Promise<void> {
-    if (!this.textures) return;
-    this.audio.unlock();
-    void this.audio.init().then(() => {
+    if (!this.textures || this.startingGame) return;
+    this.startingGame = true;
+    try {
+      this.audio.unlock();
+      void this.audio.init().then(() => {
+        if (reset) {
+          this.audio.playNewGameStart();
+        } else {
+          this.audio.uiSfx('confirm');
+        }
+        this.audio.playBgm(this.hasActiveBoss() ? 'boss' : 'vado');
+      });
+
       if (reset) {
-        this.audio.playNewGameStart();
+        await clearProgress();
+        this.resetCombatState(true);
+        this.hud.dlgHistory = [];
+        this.progress = createDefaultProgress();
+        this.progress.coins = 0;
+        this.progress.equippedArmor = 'armor.marked_rags';
+        playerEconomy.syncFromProgress(this.progress);
+        playerEconomy.notifyEquipmentChanged('armor', this.progress.equippedArmor);
+        this.applyEquippedArmorSprite();
+        this.loadZone(this.progress.zone, this.progress.playerX, this.progress.playerZ);
       } else {
-        this.audio.uiSfx('confirm');
+        playerEconomy.syncFromProgress(this.progress);
+        this.applyEquippedArmorSprite();
       }
-      this.audio.playBgm(this.hasActiveBoss() ? 'boss' : 'vado');
-    });
 
-    if (reset) {
-      await clearProgress();
-      this.progress = createDefaultProgress();
-      this.progress.coins = 0;
-      this.progress.equippedArmor = 'armor.marked_rags';
-      playerEconomy.syncFromProgress(this.progress);
-      playerEconomy.notifyEquipmentChanged('armor', this.progress.equippedArmor);
-      this.applyEquippedArmorSprite();
-      this.loadZone(this.progress.zone, this.progress.playerX, this.progress.playerZ);
-    } else {
-      playerEconomy.syncFromProgress(this.progress);
-      this.applyEquippedArmorSprite();
-    }
+      this.screen = 'playing';
+      this.hud.showTitle(false);
+      this.updateTouchControls();
 
-    this.screen = 'playing';
-    this.hud.showTitle(false);
-    this.updateTouchControls();
-
-    if (!this.unsubAutoSave) {
-      this.unsubAutoSave = bindAutoSave(() => this.snapshotProgress());
+      if (!this.unsubAutoSave) {
+        this.unsubAutoSave = bindAutoSave(
+          () => this.snapshotProgress(),
+          () => this.screen === 'playing' && this.progress.hp > 0
+        );
+      }
+    } finally {
+      this.startingGame = false;
     }
   }
 

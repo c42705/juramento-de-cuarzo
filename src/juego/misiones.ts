@@ -113,6 +113,8 @@ export function openDialogue(this: JuramentoGame, nodeId: string): void {
 }
 
 export function closeDialogue(this: JuramentoGame, playCancelSfx = false): void {
+  this.menuHeldDirX = 0;
+  this.menuHeldDirY = 0;
   if (playCancelSfx) this.audio.uiSfx('cancel');
   this.activeDialogueId = null;
   this.hud.showDialogue(null, this.progress);
@@ -193,8 +195,9 @@ export function handleDialogueChoice(this: JuramentoGame, choiceIndex: number): 
         : this.progress.millToll === 'refused'
         ? 'ending_seal'
         : 'ending_ash';
+    const primeraVez = !this.progress.endingReached;
     this.progress.endingReached = ending;
-    this.progress.score += 1000;
+    if (primeraVez) this.progress.score += 1000;
     this.screen = 'ending';
     this.updateTouchControls();
     this.audio.sfx('boss_phase');
@@ -248,10 +251,10 @@ export function updateProximityPrompts(this: JuramentoGame): void {
     }
   }
 
-  // Check interactables first (skip arena NPCs hidden during active boss battles)
+  // Check interactables first (skip arena NPCs and Vado plaza triggers during active boss battles)
   const bossActive = this.hasActiveBoss();
   for (const inter of this.currentZone.interactables) {
-    if (inter.isArenaNpc && bossActive) continue;
+    if (bossActive && (inter.isArenaNpc || inter.id === 'vado_well' || inter.id === 'vado_altar_custodian')) continue;
     if (Math.hypot(px - inter.x, pz - inter.z) <= inter.radius) {
       this.nearestInteractLabel = inter.label;
       this.nearestInteractAction = () => {

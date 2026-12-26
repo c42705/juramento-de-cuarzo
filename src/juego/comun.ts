@@ -250,3 +250,37 @@ export const BRILLO: Record<string, number[]> = { centinela: [0x9c5418, 0xb52430
 /** color con el que despiertan a la fase II y a la III */
 export const COLOR_DESPERTAR: Record<string, [number, number]> = { centinela: [0xff9b38, 0xff3b42], maren: [0x62e2ff, 0xdff6ff], rey_ciego: [0xb564ff, 0xffb43c] };
 export const CADENA = (e: LiveEnemy): number => (e.arch.kind === 'rey_ciego' ? e.phase + 1 : e.phase);
+
+/** Empuja un punto fuera de los colisionadores circulares y dentro de los limites de la zona */
+export function empujarDeColisionadores(
+  zone: { bounds: { minX: number; maxX: number; minZ: number; maxZ: number }; colliders: Array<{ x: number; z: number; r: number }> } | null,
+  x: number,
+  z: number,
+  radio: number,
+  margenBorde = 0
+): [number, number] {
+  if (!zone) return [x, z];
+  const b = zone.bounds;
+  let nx = Math.max(b.minX + margenBorde, Math.min(b.maxX - margenBorde, x));
+  let nz = Math.max(b.minZ + margenBorde, Math.min(b.maxZ - margenBorde, z));
+  for (let pass = 0; pass < 3; pass++) {
+    let movio = false;
+    for (const c of zone.colliders) {
+      const dx = nx - c.x;
+      const dz = nz - c.z;
+      const d = Math.hypot(dx, dz);
+      const minD = c.r + radio;
+      if (d < minD) {
+        const ux = d > 0.001 ? dx / d : 0;
+        const uz = d > 0.001 ? dz / d : 1;
+        nx = c.x + ux * minD;
+        nz = c.z + uz * minD;
+        movio = true;
+      }
+    }
+    nx = Math.max(b.minX + margenBorde, Math.min(b.maxX - margenBorde, nx));
+    nz = Math.max(b.minZ + margenBorde, Math.min(b.maxZ - margenBorde, nz));
+    if (!movio) break;
+  }
+  return [nx, nz];
+}

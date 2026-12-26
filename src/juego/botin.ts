@@ -6,7 +6,7 @@ import { saveProgress } from '../systems/storage';
 import type { ArmorId, AccessoryId, PendingBossDrop, WeaponId, ZoneId } from '../types';
 import { nombreConRareza, precio, rarezaBotin } from '../ui/objetos';
 import { disposeObject, warningTexture } from '../world/scenery';
-import { GROUNDED_BILLBOARD_Q } from './comun';
+import { GROUNDED_BILLBOARD_Q, empujarDeColisionadores } from './comun';
 import type { JuramentoGame } from '../main';
 
 const COIN_GEO = new THREE.CylinderGeometry(0.24, 0.24, 0.065, 16);
@@ -29,6 +29,17 @@ DROP_RING_GEO.userData.shared = true;
 
 /** Monedas, objetos sueltos y trofeos de los custodios */
 
+/** Proyecta un punto de botin fuera de colisionadores y muros de mazmorra para que siempre sea recogible */
+export function puntoLibreDeBotin(this: JuramentoGame, x: number, z: number): [number, number] {
+  let bx = Math.max(-16.5, Math.min(16.5, x));
+  let bz = Math.max(-16.5, Math.min(16.5, z));
+  if (this.currentZone) {
+    [bx, bz] = empujarDeColisionadores(this.currentZone, bx, bz, 0.7, 1.2);
+    if (this.currentZone.mazmorra) [bx, bz] = this.sueloLibre(bx, bz);
+  }
+  return [bx, bz];
+}
+
 export function rebuildBossDropsForZone(this: JuramentoGame, zoneId: ZoneId): void {
   while (this.bossDropsGroup.children.length > 0) {
     const ch = this.bossDropsGroup.children[0];
@@ -39,6 +50,7 @@ export function rebuildBossDropsForZone(this: JuramentoGame, zoneId: ZoneId): vo
   this.clearCoinPickups();
   for (const drop of this.progress.pendingBossDrops ?? []) {
     if (drop.zone === zoneId) {
+      [drop.x, drop.z] = this.puntoLibreDeBotin(drop.x, drop.z);
       this.spawnBossDropMesh(drop);
     }
   }
@@ -65,8 +77,7 @@ export function spawnCoinDropCluster(this: JuramentoGame, x: number, z: number, 
     if (remainder > 0) remainder--;
     const angle = (i / coinCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.7;
     const dist = 0.75 + Math.random() * 1.15;
-    const targetX = Math.max(-16.5, Math.min(16.5, x + Math.cos(angle) * dist));
-    const targetZ = Math.max(-16.5, Math.min(16.5, z + Math.sin(angle) * dist));
+    const [targetX, targetZ] = this.puntoLibreDeBotin(x + Math.cos(angle) * dist, z + Math.sin(angle) * dist);
     this.spawnCoinPickup(x, z, targetX, targetZ, value);
   }
 }
@@ -224,8 +235,7 @@ export function spawnWorldLootDrop(this: JuramentoGame, opts: {
   colorHex?: number;
 }): void {
   const zone = this.currentZone?.id ?? this.progress.zone;
-  const clampedX = Math.max(-16.5, Math.min(16.5, opts.x));
-  const clampedZ = Math.max(-16.5, Math.min(16.5, opts.z));
+  const [clampedX, clampedZ] = this.puntoLibreDeBotin(opts.x, opts.z);
   let name = 'Botín';
   let iconPath = 'assets/icons/item_quartz_dust.png';
   if (opts.weaponId && WEAPONS[opts.weaponId]) {

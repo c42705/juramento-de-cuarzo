@@ -10,6 +10,8 @@ import { saveProgress } from '../systems/storage';
 import type { ElementType, PendingBossDrop, StatusType } from '../types';
 import { elementoDe } from '../data/combos';
 import { NUM_ELEM } from '../systems/legendVfx';
+import { liberaProyectil } from '../systems/proyectiles';
+import { disposeObject } from '../world/scenery';
 import { WEAPON_VFX_PROFILES, type ActiveVfx } from './comun';
 import type { JuramentoGame } from '../main';
 
@@ -87,10 +89,14 @@ export function damageEnemy(this: JuramentoGame,
       );
       this.hud.toast(`¡${enemy.arch.name} hizo Parry! Esquiva o rompe su guardia`, 1.8);
       // Telegraphed riposte window so Sela can Perfect Dodge or Shield-Parry
-      enemy.telegraph = 0.62;
-      enemy.telegraphType = enemy.arch.isBoss ? 'weapon_slash' : 'melee';
-      enemy.unblockableTelegraph = false;
-      (enemy.telegraphRing.material as THREE.MeshBasicMaterial).color.setHex(0xffb84c);
+      if (enemy.bicho) {
+        this.contraataqueBicho(enemy);
+      } else {
+        enemy.telegraph = 0.62;
+        enemy.telegraphType = enemy.arch.isBoss ? 'weapon_slash' : 'melee';
+        enemy.unblockableTelegraph = false;
+        (enemy.telegraphRing.material as THREE.MeshBasicMaterial).color.setHex(0xffb84c);
+      }
       return;
     }
   }
@@ -264,10 +270,15 @@ export function damageEnemy(this: JuramentoGame,
       this.empiezaRecarga(enemy, 2);
       enemy.phaseTransitionState = 'kneeling_voice';
       enemy.vozT = 0;
+      enemy.vozPendiente = false;
       this.hud.toast(`${enemy.arch.name} cae de rodillas... ¡Aléjate del pulso de repulsión!`, 3.2);
 
       const beginWait = () => {
         if (enemy.dead || enemy.phaseTransitionState !== 'kneeling_voice') return;
+        if (this.paused || this.screen !== 'playing') {
+          enemy.vozPendiente = true;
+          return;
+        }
         enemy.phaseTransitionState = 'kneeling_wait';
         enemy.phaseTransitionWaitTimer = 5.0;
         enemy.recargaDesde = enemy.hp;
@@ -301,6 +312,7 @@ export function damageEnemy(this: JuramentoGame,
 }
 
 export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
+  const isMarked = hasStatus(enemy.statuses, 'marked');
   enemy.dead = true;
   if (enemy.rig) {
     enemy.agonia = 0;
@@ -319,15 +331,22 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
   if (enemy.arch.isBoss) {
     this.audio.stopCustodianPhaseVoice();
     this.syncArenaNpcsForBossBattle();
+    // Neutraliza proyectiles/ondas del jefe derrotado para que no hieran a Sela tras la victoria
+    for (let i = this.vfxList.length - 1; i >= 0; i--) {
+      const v = this.vfxList[i];
+      if (v.fromEnemy && v.owner === enemy) {
+        this.vfxGroup.remove(v.mesh);
+        if (!liberaProyectil(v.mesh)) disposeObject(v.mesh);
+        this.vfxList.splice(i, 1);
+      }
+    }
   }
 
-  const isMarked = hasStatus(enemy.statuses, 'marked');
   const droppedCoins = rollEnemyCoinDrop(enemy.arch.enemyTier, isMarked);
   this.progress.score += enemy.arch.score;
 
   const zoneId = this.currentZone?.id ?? this.progress.zone;
-  const dropX = Math.max(-16, Math.min(16, enemy.x));
-  const dropZ = Math.max(-16, Math.min(16, enemy.z));
+  const [dropX, dropZ] = this.puntoLibreDeBotin(enemy.x, enemy.z);
   const isNight = this.isNightTime() || ZONE_META[zoneId].isNight;
 
   // Physical CoinPickup drop on the ground (Sela must walk over them to collect)
@@ -443,7 +462,7 @@ export function damagePlayer(this: JuramentoGame,
   attacker?: LiveEnemy,
   unblockable = false
 ): void {
-  if (this.invulnTimer > 0) return;
+  if (this.screen !== 'playing' || this.invulnTimer > 0) return;
 
   const px = this.playerGroup.position.x;
   const pz = this.playerGroup.position.z;
@@ -588,9 +607,9 @@ export function damagePlayer(this: JuramentoGame,
       this.screen = 'gameover';
       this.updateTouchControls();
       this.hud.showGameOver(true, () => {
+        this.resetCombatState(true);
         this.progress.hp = this.progress.maxHp;
         this.progress.atb = 1.5;
-        this.playerStatuses = [];
         this.screen = 'playing';
         this.updateTouchControls();
         this.loadZone('vado_ceniza', 0, 5.5);

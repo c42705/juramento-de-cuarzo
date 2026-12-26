@@ -81,7 +81,7 @@ export function bindInputs(this: JuramentoGame): void {
         if (!e.repeat) this.closeMenu();
       } else if (e.code === 'KeyG') {
         e.preventDefault();
-        if (!e.repeat) {
+        if (!e.repeat && !this.menuOpenedFromTitle) {
           if (this.hud.isMapTabActive()) this.closeMenu();
           else {
             this.audio.uiSfx('move');
@@ -89,11 +89,15 @@ export function bindInputs(this: JuramentoGame): void {
           }
         }
       } else if (e.code === 'KeyQ' && !e.repeat) {
-        this.audio.uiSfx('move');
-        this.hud.cycleMenuTab(-1);
+        if (!this.menuOpenedFromTitle) {
+          this.audio.uiSfx('move');
+          this.hud.cycleMenuTab(-1);
+        }
       } else if (e.code === 'KeyE' && !e.repeat) {
-        this.audio.uiSfx('move');
-        this.hud.cycleMenuTab(1);
+        if (!this.menuOpenedFromTitle) {
+          this.audio.uiSfx('move');
+          this.hud.cycleMenuTab(1);
+        }
       } else if (e.code === 'BracketLeft' && !e.repeat) {
         this.hud.cycleMenuSubCat(-1);
       } else if (e.code === 'BracketRight' && !e.repeat) {
@@ -122,7 +126,9 @@ export function bindInputs(this: JuramentoGame): void {
         e.preventDefault();
         this.hud.confirmMenuPrimary();
       } else if (/^Digit[123]$/.test(e.code) && !e.repeat) {
-        this.eligeEquipo(Number(e.code[5]) - 1);
+        if (!this.menuOpenedFromTitle && (this.hud.activeMenuTab === 'equipment' || this.hud.activeMenuTab === 'skills')) {
+          this.eligeEquipo(Number(e.code[5]) - 1);
+        }
       } else if (e.code === 'KeyR' && !e.repeat) {
         this.hud.triggerMenuSort();
       } else if (e.code === 'KeyF' && !e.repeat) {
@@ -191,9 +197,21 @@ export function bindInputs(this: JuramentoGame): void {
 
     // Ending / Game Over
     if (this.screen === 'ending' || this.screen === 'gameover') {
+      if (e.repeat) return;
       if (e.code === 'Enter' || e.code === 'Space') {
         e.preventDefault();
         this.hud.confirmEndingAction();
+      } else if (this.screen === 'ending') {
+        if (e.code === 'Escape') {
+          e.preventDefault();
+          this.hud.cb.onReturnToTitleFromEnding?.();
+        } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+          e.preventDefault();
+          this.hud.prevEndingSlide();
+        } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+          e.preventDefault();
+          this.hud.advanceEndingSlide();
+        }
       }
       return;
     }
@@ -279,6 +297,19 @@ export function bindInputs(this: JuramentoGame): void {
       }
       this.chargeTime = 0;
     }
+  });
+
+  const releaseInputs = (): void => {
+    this.keys.clear();
+    this.attackHeld = false;
+    this.chargeTime = 0;
+    this.menuHeldDirX = 0;
+    this.menuHeldDirY = 0;
+    this.kbNavCooldown = 0;
+  };
+  window.addEventListener('blur', releaseInputs);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) releaseInputs();
   });
 
   this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -380,29 +411,36 @@ export function pollGamepad(this: JuramentoGame, dt: number): { gx: number; gz: 
       if (navX !== 0) this.hud.adjustMenuHorizontal(navX);
     }
 
-    if (justPressed(4)) { this.audio.uiSfx('move'); this.hud.cycleMenuTab(-1); } // L1
-    if (justPressed(5)) { this.audio.uiSfx('move'); this.hud.cycleMenuTab(1); } // R1
-    if (justPressed(11)) this.eligeEquipo((this.progress.equipoActivo + 1) % Math.max(1, this.progress.equipos.length)); // R3
-    if (justPressed(6)) this.hud.cycleMenuSubCat(-1); // L2
-    if (justPressed(7)) this.hud.cycleMenuSubCat(1); // R2
-    if (justPressed(0)) this.hud.confirmMenuPrimary(); // Locked Cross
-    if (justPressed(2)) this.hud.triggerMenuSort(); // Square
-    if (justPressed(3)) this.hud.triggerMenuTriangle(); // Triangle
     const mapBtnIdx = inputProfile.getGamepadIndexForAction('open_map');
-    const mapBtnPressed = justPressed(mapBtnIdx) || (mapBtnIdx === 17 && (justPressed(8) || justPressed(16)));
+    const menuBtnIdx = inputProfile.getGamepadIndexForAction('open_menu');
+    const mapBtnPressed = !this.menuOpenedFromTitle && (justPressed(mapBtnIdx) || (mapBtnIdx === 17 && (justPressed(8) || justPressed(16))));
+    const menuBtnPressed = justPressed(menuBtnIdx);
     if (mapBtnPressed) {
       if (this.hud.isMapTabActive()) this.closeMenu();
       else {
         this.audio.uiSfx('move');
         this.hud.setMenuTab('map');
       }
+    } else if (menuBtnPressed) {
+      this.closeMenu();
     } else if (justPressed(1)) {
       // Locked Circle: exit sub-mode first, else close menu
       if (!this.hud.handleMenuCancel()) {
         this.closeMenu();
       }
-    } else if (justPressed(9)) {
-      this.closeMenu(); // Options
+    } else {
+      if (!this.menuOpenedFromTitle) {
+        if (justPressed(4)) { this.audio.uiSfx('move'); this.hud.cycleMenuTab(-1); } // L1
+        if (justPressed(5)) { this.audio.uiSfx('move'); this.hud.cycleMenuTab(1); } // R1
+        if (justPressed(11) && (this.hud.activeMenuTab === 'equipment' || this.hud.activeMenuTab === 'skills')) {
+          this.eligeEquipo((this.progress.equipoActivo + 1) % Math.max(1, this.progress.equipos.length)); // R3
+        }
+      }
+      if (justPressed(6)) this.hud.cycleMenuSubCat(-1); // L2
+      if (justPressed(7)) this.hud.cycleMenuSubCat(1); // R2
+      if (justPressed(0)) this.hud.confirmMenuPrimary(); // Locked Cross
+      if (justPressed(2)) this.hud.triggerMenuSort(); // Square
+      if (justPressed(3)) this.hud.triggerMenuTriangle(); // Triangle
     }
   } else if (this.screen === 'shop') {
     if (justPressed(4) || justPressed(5) || navX !== 0) {
@@ -428,6 +466,18 @@ export function pollGamepad(this: JuramentoGame, dt: number): { gx: number; gz: 
     }
   } else if (this.screen === 'ending' || this.screen === 'gameover') {
     if (justPressed(0)) this.hud.confirmEndingAction(); // Locked Cross
+    else if (this.screen === 'ending') {
+      if (justPressed(1)) this.hud.cb.onReturnToTitleFromEnding?.(); // Circle -> Menu Principal
+      else if (navX < 0) this.hud.prevEndingSlide();
+      else if (navX > 0) this.hud.advanceEndingSlide();
+      else if (justPressed(3) && this.hud.endingCurrentId) this.hud.cb.onReplayEndingVoice(this.hud.endingCurrentId);
+      else if (justPressed(2) && this.hud.endingCurrentId) {
+        this.hud.endingSlideIdx = 0;
+        this.hud.endingSlideTimer = 0;
+        this.hud.cb.onReplayEndingVoice(this.hud.endingCurrentId);
+        this.hud.renderEndingSlide();
+      }
+    }
   } else if (this.screen === 'playing') {
     // con mas de un equipo la cruceta cambia de equipo; con uno solo, sigue moviendo a Sela
     if (this.progress.equipos.length > 1) {
@@ -476,15 +526,20 @@ export function pollGamepad(this: JuramentoGame, dt: number): { gx: number; gz: 
       if (justPressed(dodgeIdx)) this.performDodge();
     }
 
-    if (justPressed(artIdx)) this.arteLegendario();
-    if (justPressed(blockIdx)) {
+    const modConflict = (idx: number): boolean =>
+      ((skillsHeld || itemsHeld) && idx >= 0 && idx <= 3) ||
+      (skillsHeld && idx === skillsIdx) ||
+      (itemsHeld && idx === itemsIdx);
+
+    if (!modConflict(artIdx) && justPressed(artIdx)) this.arteLegendario();
+    if (!modConflict(blockIdx) && justPressed(blockIdx)) {
       this.triggerBlockParry();
     }
-    const mapTriggered = justPressed(mapIdx) || (mapIdx === 17 && (justPressed(8) || justPressed(16)));
+    const mapTriggered = !modConflict(mapIdx) && (justPressed(mapIdx) || (mapIdx === 17 && (justPressed(8) || justPressed(16))));
     if (mapTriggered) {
       this.audio.uiSfx('confirm');
       this.openMenu('map');
-    } else if (justPressed(menuIdx)) {
+    } else if (!modConflict(menuIdx) && justPressed(menuIdx)) {
       this.audio.uiSfx('confirm');
       this.openMenu();
     }

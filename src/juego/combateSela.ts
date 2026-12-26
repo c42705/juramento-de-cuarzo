@@ -9,13 +9,13 @@ import { calculateAbilityEffect, ProgressionTier } from '../systems/progression'
 import type { ElementType } from '../types';
 import { COMBOS, CONTRA, FUGAZ, LEGENDARIAS, elementoDe, encadena, type Efecto, type Golpe, type Pulso } from '../data/combos';
 import { NUM_ELEM } from '../systems/legendVfx';
-import { WEAPON_VFX_PROFILES, type ActiveVfx, BOSS_ALCANCE, BOSS_CUERPO } from './comun';
+import { WEAPON_VFX_PROFILES, type ActiveVfx, BOSS_ALCANCE, BOSS_CUERPO, empujarDeColisionadores } from './comun';
 import type { JuramentoGame } from '../main';
 
 /** Lo que hace Sela en combate: cadenas, remates, escudo, esquiva, armas legendarias y hechizos */
 
 export function getStats(this: JuramentoGame): { atk: number; mag: number; def: number; spd: number } {
-  const w = WEAPONS[this.progress.equippedWeapon];
+  const w = WEAPONS[this.progress.equippedWeapon] ?? WEAPONS['weapon.cracked_sword'];
   const arm = EQUIPMENT[this.progress.equippedArmor];
   const acc = EQUIPMENT[this.progress.equippedAccessory];
   const isNight = this.isNightTime() || ZONE_META[this.progress.zone].isNight;
@@ -40,6 +40,51 @@ export function deactivateShield(this: JuramentoGame, startCooldown = true): voi
   if (startCooldown && this.shieldCooldownTimer <= 0) {
     this.shieldCooldownTimer = this.shieldMaxCooldown;
   }
+}
+
+/** Limpia golpes diferidos, animacion en curso y (en reinicio/gameover) todo estado transitorio de combate */
+export function resetCombatState(this: JuramentoGame, fullReset: boolean): void {
+  this.diferidos = [];
+  this.rig.cancel();
+  this.velSela.set(0, 0);
+  this.playerKbVx = 0;
+  this.playerKbVz = 0;
+  this.dodgeTimer = 0;
+  this.attackBuffer = 0;
+  this.attackHeld = false;
+  this.chargeTime = 0;
+  this.hitstopTimer = 0;
+  this.shakeTimer = 0;
+  this.zoomGolpe = 0;
+  if (!fullReset) return;
+  this.playerStatuses = [];
+  this.playerStatusParticles?.syncStatuses([]);
+  this.deactivateShield(false);
+  this.shieldCooldownTimer = 0;
+  this.shieldPoise = 100;
+  this.parryWindowTimer = 0;
+  this.blockPulseTimer = 0;
+  this.attackCooldown = 0;
+  this.dodgeCooldown = 0;
+  this.playerRecoilTimer = 0;
+  this.invulnTimer = 0;
+  this.cadena = '';
+  this.comboResetTimer = 0;
+  this.hitComboCount = 0;
+  this.hitComboTimer = 0;
+  this.contraTimer = 0;
+  this.arteCd = 0;
+  this.perfectDodgeSlowMo = 0;
+  this.frostDiscountTimer = 0;
+  this.imbuedAttackReady = false;
+  this.iceWallDefTimer = 0;
+  this.playerFlashTimer = 0;
+  this.avisoEscudo = false;
+  this.turnoBicho = 0;
+  this.enCadena = null;
+  this.atacante = undefined;
+  this.hud?.updateComboHud(0, 0, 0);
+  this.hud?.updateShieldSkillHud(0, this.shieldMaxDuration, 0, this.shieldMaxCooldown, 100);
 }
 
 export function triggerBlockParry(this: JuramentoGame): void {
@@ -357,15 +402,28 @@ export function arteLegendario(this: JuramentoGame): void {
         zona(x, z, 1.2 + ancho, i === 5 ? 1.6 : 0.8, i === 3 ? 'frozen' : undefined);
       } });
     } else if (wid === 'weapon.night_verdict') {
-      // desaparece, cruza al rival y los cortes caen cuando ya esta al otro lado
-      const b = this.currentZone?.bounds, salto = presa ? Math.hypot(presa.x - x0, presa.z - z0) + (presa.arch.isBoss ? BOSS_CUERPO[presa.phase - 1] : 0.5) + 1.4 : 5.5, cx = presa?.x ?? x0 + f.x * 2.8, cz = presa?.z ?? z0 + f.y * 2.8;
-      for (let i = 0; i < 4; i++) {
-        pos.set(x0 + (f.x * salto * i) / 4, pos.y, z0 + (f.y * salto * i) / 4);
-        this.spawnDashAfterimage();
-        this.magia.soltar('noche', pos.x, 1, pos.z, 10, 0, 0.6, 1.4, 0.5);
+      // desaparece, cruza al rival y los cortes caen cuando ya esta al otro lado (sin atravesar muros ni colisionadores)
+      const salto = presa ? Math.hypot(presa.x - x0, presa.z - z0) + (presa.arch.isBoss ? BOSS_CUERPO[presa.phase - 1] : 0.5) + 1.4 : 5.5, cx = presa?.x ?? x0 + f.x * 2.8, cz = presa?.z ?? z0 + f.y * 2.8;
+      const pasos = Math.max(4, Math.ceil(salto / 0.45));
+      let px = x0, pz = z0;
+      for (let i = 1; i <= pasos; i++) {
+        const tx = px + (f.x * salto) / pasos, tz = pz + (f.y * salto) / pasos;
+        if (!this.lineaLibre(px, pz, tx, tz, true)) break;
+        const [rx, rz] = empujarDeColisionadores(this.currentZone, tx, tz, 0.45);
+        if (Math.hypot(rx - tx, rz - tz) > 0.28) {
+          px = rx;
+          pz = rz;
+          break;
+        }
+        px = rx;
+        pz = rz;
+        if (i % Math.max(1, Math.floor(pasos / 4)) === 0) {
+          pos.set(px, pos.y, pz);
+          this.spawnDashAfterimage();
+          this.magia.soltar('noche', pos.x, 1, pos.z, 10, 0, 0.6, 1.4, 0.5);
+        }
       }
-      pos.set(x0 + f.x * salto, pos.y, z0 + f.y * salto);
-      if (b) pos.set(Math.max(b.minX, Math.min(b.maxX, pos.x)), pos.y, Math.max(b.minZ, Math.min(b.maxZ, pos.z)));
+      pos.set(px, pos.y, pz);
       this.magia.runas(cx, cz, 5.4, 'noche', 1.5);
       const h = presa?.talla ?? 1.8;
       for (let i = 0; i < 6; i++) this.diferidos.push({ t: 0.3 + i * 0.085, f: () => {

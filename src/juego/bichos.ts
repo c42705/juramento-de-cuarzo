@@ -110,6 +110,21 @@ export function eligeAtaqueBicho(this: JuramentoGame, e: LiveEnemy, dist: number
   return true;
 }
 
+/** Contraataque animado tras un parry de un enemigo comun */
+export function contraataqueBicho(this: JuramentoGame, e: LiveEnemy): void {
+  const b = e.bicho;
+  if (!b) return;
+  const f = figuraBicho(e.arch.kind);
+  const id = f ? Object.keys(CERCA[f] ?? {})[0] : '';
+  if (!id) return;
+  e.telegraph = 0.62;
+  e.telegraphType = 'melee';
+  e.unblockableTelegraph = false;
+  e.ataque = { id, dur: 0.62, x0: e.x, z0: e.z, tx: this.playerGroup.position.x, tz: this.playerGroup.position.z, soltado: false };
+  (e.telegraphRing.material as THREE.MeshBasicMaterial).color.setHex(0xffb84c);
+  b.rig.preparar(id, Math.max(0.15, 0.62 - b.rig.lib.clips[id].pega));
+}
+
 /** Marca en el suelo y movimiento mientras avisa. El aviso se cierra justo en el impacto. */
 export function avisaBicho(this: JuramentoGame, e: LiveEnemy, dt: number): void {
   const b = e.bicho!, q = e.ataque!, f = figuraBicho(e.arch.kind)!, a = LEJOS[f][q.id] ?? CERCA[f][q.id], pega = b.rig.lib.clips[q.id].pega, anillo = e.telegraphRing, R = e.arch.attackRange;

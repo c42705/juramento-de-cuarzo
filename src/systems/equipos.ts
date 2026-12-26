@@ -1,5 +1,6 @@
 import { elementoDe, type Elemento } from '../data/combos';
 import { WEAPONS } from '../data/items';
+import { SPELLS } from '../data/spells';
 import type { PersistentProgress, SpellId, WeaponId } from '../types';
 import { nivelArma } from './progression';
 
@@ -20,8 +21,11 @@ const DE_SERIE: SpellId[][] = [
   ['shock_burst', 'crystal_judgment', 'night_veil', 'ice_wall'],
 ];
 
-/** el segundo llega al vencer al Centinela y el tercero al vencer a Maren */
-export const equiposAbiertos = (p: PersistentProgress): number => 1 + Number(p.bossesDefeated.centinela) + Number(p.bossesDefeated.maren);
+/** el segundo llega al vencer al Centinela y el tercero al vencer a Maren (sin repetir armas) */
+export const equiposAbiertos = (p: PersistentProgress): number => {
+  const distintas = new Set(p.unlockedWeapons.filter((w) => Boolean(WEAPONS[w]))).size;
+  return Math.max(1, Math.min(distintas || 1, 1 + Number(p.bossesDefeated.centinela) + Number(p.bossesDefeated.maren)));
+};
 
 /** Crea los equipos que falten segun la historia. Devuelve cuantos hay si acaba de abrirse alguno, y 0 si no. */
 export function preparaEquipos(p: PersistentProgress): number {
@@ -75,8 +79,18 @@ export function recargaReserva(p: PersistentProgress, dt: number, ritmo: number)
 /** Lee los equipos de una partida guardada; si es anterior a ellos, sale vacio y se crean al empezar */
 export function leeEquipos(raw: unknown, armas: WeaponId[]): PersistentProgress['equipos'] {
   if (!Array.isArray(raw)) return [];
-  return raw
-    .filter((e) => e && armas.includes(e.arma) && Array.isArray(e.habilidades) && e.habilidades.length === 4)
-    .slice(0, 3)
-    .map((e) => ({ arma: e.arma, habilidades: [...e.habilidades], atb: Number.isFinite(e.atb) ? Math.max(0, Math.min(CARGA_MAX, e.atb)) : 0 }));
+  const vistas = new Set<WeaponId>();
+  const out: PersistentProgress['equipos'] = [];
+  for (const e of raw) {
+    if (!e || typeof e !== 'object') continue;
+    const arma = e.arma as WeaponId;
+    if (!WEAPONS[arma] || !armas.includes(arma) || vistas.has(arma)) continue;
+    if (!Array.isArray(e.habilidades) || e.habilidades.length !== 4) continue;
+    const def = DE_SERIE[out.length] ?? DE_SERIE[0];
+    const habilidades = (e.habilidades as SpellId[]).map((sid, i) => (SPELLS[sid] ? sid : def[i]));
+    vistas.add(arma);
+    out.push({ arma, habilidades, atb: Number.isFinite(e.atb) ? Math.max(0, Math.min(CARGA_MAX, e.atb)) : 0 });
+    if (out.length >= 3) break;
+  }
+  return out;
 }
