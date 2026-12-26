@@ -12,7 +12,7 @@ Diez decisiones, una a una. Nada se programa hasta tenerlas todas; después se r
 
 7. **Vallas y muros bajos (Vado y Molino):** cortan el paso a Sela y a los enemigos; comprobar que ningún camino ni cofre quede cerrado.
 
-8. **Aspecto:** se quedan los tres ajustes. Añadir ruido (grano) y aberración cromática para dar antigüedad a la imagen, opcionales: se ponen y se quitan en Opciones. Enseñar muestras de intensidad antes de darlo por bueno.
+8. **Aspecto:** se quedan los tres ajustes. Añadir ruido (grano) y aberración cromática para dar antigüedad a la imagen, opcionales: se ponen y se quitan en Opciones. Enseñar muestras de intensidad antes de darlo por bueno. **Decidido: los dos en Suave de fábrica.**
 
 9. **Cenizas:** su color debe coincidir con el color principal de cada enemigo (rojo, azul, naranja...), en todos, no solo en los acólitos. Revisar además los sprites: el usuario ha visto colores que no coinciden. Enseñar lámina de enemigo + luz + cenizas antes de cambiar el arte.
 
