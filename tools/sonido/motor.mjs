@@ -79,7 +79,7 @@ export const gastado = (filtro) => gasto().apuntes.filter(filtro).reduce((s, a) 
 export const gastadoHoy = (quien) => gastado((a) => a.quien === quien && new Date(a.fecha).toLocaleDateString('sv') === hoy());
 
 // ---------- ElevenLabs ----------
-function clave(cuenta) {
+export function clave(cuenta) {
   const l = existsSync(CLAVES) ? readFileSync(CLAVES, 'utf8').split('\n').find((q) => q.startsWith(NOMBRE[cuenta] + '=')) : '';
   const k = l?.slice(NOMBRE[cuenta].length + 1).trim().replace(/^["']|["']$/g, '');
   if (!k) throw new Error(`Falta la clave de la cuenta ${cuenta === 'pago' ? 'de pago' : 'gratuita'} en ~/.config/juramento/elevenlabs.env`);

@@ -90,3 +90,5 @@ Aprobados los dos: alas abiertas («Prueba B») y báculo siempre en la misma ma
 Saldo real 79.984 créditos (el «no hay créditos» era el tope diario del tablero). Aprobado gastar unos 28.000: un tema de un minuto para cada una de las 11 zonas que comparten música y los sonidos de los seis subjefes. Todo va al tablero; el usuario decide qué entra.
 ### Pozo y Centinela: confirmado (26-12)
 «Sí, así»: el Centinela espera en Vega tras una barrera que se abre con los tres fragmentos (Garza Blanca, Mastín, Confesor); el Pozo de Vado es el atajo desde el principio, con la palma y tres Astillas de Cristal, y entonces sale enfurecido y con más vida.
+### Música de la última fase del Rey Ciego (26-12)
+Pedido: épica, con la música del título, violines, guitarras de rock y cantos gregorianos, al estilo de Expedición 33. Generada una versión de dos minutos (`mus_rey_final`, opción 1) partiendo de la música del título y con el «Dies irae». Falta su visto bueno.

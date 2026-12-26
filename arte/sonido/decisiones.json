@@ -3322,7 +3322,172 @@
    ],
    "fecha": "2026-12-26T20:31:41.368Z",
    "mezcla": null
+  },
+  "mus_prados": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T23:02:07.456Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "mezcla": null,
+   "fecha": "2026-12-26T23:02:07.456Z"
+  },
+  "mus_vega": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T23:02:12.285Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "mezcla": null,
+   "fecha": "2026-12-26T23:02:12.285Z"
+  },
+  "mus_molino": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T23:02:16.589Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "mezcla": null,
+   "fecha": "2026-12-26T23:02:16.589Z"
+  },
+  "mus_sima": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T23:02:22.906Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "mezcla": null,
+   "fecha": "2026-12-26T23:02:22.906Z"
+  },
+  "mus_cripta": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T23:02:28.494Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "mezcla": null,
+   "fecha": "2026-12-26T23:02:28.494Z"
+  },
+  "mus_capilla": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T23:02:33.435Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "mezcla": null,
+   "fecha": "2026-12-26T23:02:33.435Z"
+  },
+  "mus_claustro": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T23:02:40.298Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "mezcla": null,
+   "fecha": "2026-12-26T23:02:40.298Z"
+  },
+  "mus_bosque": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T23:02:47.018Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "mezcla": null,
+   "fecha": "2026-12-26T23:02:47.018Z"
+  },
+  "mus_marisma": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T23:02:53.894Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "mezcla": null,
+   "fecha": "2026-12-26T23:02:53.894Z"
+  },
+  "mus_cumbres": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T23:03:00.252Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "mezcla": null,
+   "fecha": "2026-12-26T23:03:00.252Z"
+  },
+  "mus_minas": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T23:03:05.542Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "mezcla": null,
+   "fecha": "2026-12-26T23:03:05.542Z"
   }
  },
- "actualizado": "2026-12-26T21:00:25.769Z"
+ "actualizado": "2026-12-26T23:03:05.542Z"
 }

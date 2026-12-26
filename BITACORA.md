@@ -270,3 +270,11 @@ Sonda: `tools/pruebas/fluidez.mjs` (27 escenas; 1600×900 y 1920×1080; con y si
 - 23 correcciones: brazos que no se separan, armas que no cruzan el cuerpo ni el suelo, golpe a tiempo con el daño (`pega` en `jefesLibreto.ts`), congelado y cambio de fase sin poses atascadas, giros sin espejo. Lámina de Sela: `tools/pruebas/sela.mjs`.
 - Pendiente: capa del Rey Ciego bajo el suelo al caer. Fluidez final en 1920×1080 (una pasada): 19 de 27 escenas a 60; Rey Ciego 55–58, Sima 56–58, Alto Sello 57, Minas 58, Cripta 59.
 - Por aprobar: poses del Talador; caída de Sela; desplome de custodios; ala de la Garza Vieja; báculo de Maren; color de cenizas del Inquisidor.
+
+## Reglas para una animación jugosa (pendiente, pedido del usuario el 26-12-2026)
+De un reel de Egor (vasilev.yegor), «The Disney Secret to Juicy, Satisfying Animation». Idea: el impacto no sale de más partículas ni más brillo, sino de cinco principios clásicos. Borrador con y sin las reglas, lado a lado, antes de integrar.
+- [ ] **Anticipación:** Sela se echa atrás y acumula energía antes de lanzar un hechizo.
+- [ ] **Aplastar y estirar:** el proyectil se estira en vuelo y el enemigo se aplasta al recibirlo (hoy hay algo de aplastado en `src/juego/enemigos.ts`).
+- [ ] **Continuación:** el cuerpo se asienta tras lanzar, la estela va algo rezagada y el estallido sigue la dirección del golpe.
+- [ ] **Pausa de impacto:** ya existe (`hitstopTimer`, de 0,03 a 0,15 s); revisar que el peso se note igual en hechizos, subjefes y golpes cargados.
+- [ ] **Arcos:** chispas y números de daño en curva, no en línea recta.

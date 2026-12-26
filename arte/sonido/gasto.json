@@ -1,7 +1,7 @@
 {
  "nota": "Créditos de ElevenLabs. quien: tanda (generado por el asistente), prueba (comprobaciones) o tablero (botón del usuario)",
  "total": {
-  "pago": 37142,
+  "pago": 42734,
   "gratis": 1470
  },
  "apuntes": [
@@ -4380,6 +4380,22 @@
    "quien": "subjefes",
    "id": "juez_tanido",
    "que": "efecto, 3.5 s"
+  },
+  {
+   "fecha": "2026-12-26T23:07:40.176Z",
+   "cuenta": "pago",
+   "creditos": 1092,
+   "quien": "rey",
+   "id": "mus_rey_final",
+   "que": "subir la música del título"
+  },
+  {
+   "fecha": "2026-12-26T23:07:50.114Z",
+   "cuenta": "pago",
+   "creditos": 4500,
+   "quien": "rey",
+   "id": "mus_rey_final",
+   "que": "musica, 120 s"
   }
  ]
 }

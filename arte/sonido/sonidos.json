@@ -1,14 +1,14 @@
 {
- "hecho": "2026-12-26T22:49:35.563Z",
+ "hecho": "2026-12-26T23:07:36.711Z",
  "total": {
-  "fichas": 196,
+  "fichas": 197,
   "archivos": 56,
   "enElJuego": 50,
   "sintetizados": 1,
   "sinUso": 2,
   "prestados": 61,
   "mudos": 25,
-  "porVenir": 48,
+  "porVenir": 49,
   "cinematicas": 4,
   "reparto": 5
  },
@@ -420,7 +420,7 @@
    "cuando": [
     {
      "cuando": "Un golpe alcanza a Sela (se turna con el segundo)",
-     "donde": "src/juego/dano.ts:606"
+     "donde": "src/juego/dano.ts:607"
     }
    ],
    "critica": {
@@ -454,7 +454,7 @@
    "cuando": [
     {
      "cuando": "Un golpe alcanza a Sela (se turna con el primero)",
-     "donde": "src/juego/dano.ts:606"
+     "donde": "src/juego/dano.ts:607"
     }
    ],
    "critica": {
@@ -811,7 +811,7 @@
    "cuando": [
     {
      "cuando": "Sela para un golpe con el escudo",
-     "donde": "src/juego/dano.ts:557"
+     "donde": "src/juego/dano.ts:558"
     },
     {
      "cuando": "Golpear a un enemigo invulnerable",
@@ -858,7 +858,7 @@
    "cuando": [
     {
      "cuando": "Alzar el escudo justo cuando llega el golpe. Hoy: bloqueo más crítico",
-     "donde": "src/juego/dano.ts:510"
+     "donde": "src/juego/dano.ts:511"
     }
    ],
    "critica": null,
@@ -902,7 +902,7 @@
     },
     {
      "cuando": "Un ataque rojo imparable lo atraviesa (hoy mudo)",
-     "donde": "src/juego/dano.ts:591"
+     "donde": "src/juego/dano.ts:592"
     }
    ],
    "critica": null,
@@ -943,7 +943,7 @@
     },
     {
      "cuando": "Ascua de resurrección",
-     "donde": "src/juego/dano.ts:636"
+     "donde": "src/juego/dano.ts:637"
     }
    ],
    "critica": {
@@ -980,7 +980,7 @@
    "cuando": [
     {
      "cuando": "Sela iba a morir y el ascua la levanta",
-     "donde": "src/juego/dano.ts:637"
+     "donde": "src/juego/dano.ts:638"
     }
    ],
    "critica": null,
@@ -1007,7 +1007,7 @@
    "cuando": [
     {
      "cuando": "Sela se queda sin vida y sale la pantalla de derrota. Hoy: silencio",
-     "donde": "src/juego/dano.ts:649"
+     "donde": "src/juego/dano.ts:650"
     }
    ],
    "critica": null,
@@ -1496,7 +1496,7 @@
     },
     {
      "cuando": "Sela recibe un golpe (más grave)",
-     "donde": "src/juego/dano.ts:605"
+     "donde": "src/juego/dano.ts:606"
     }
    ],
    "critica": {
@@ -5789,6 +5789,30 @@
     "bucle": false
    },
    "coste": 2250,
+   "comparte": [],
+   "sucesos": 1
+  },
+  {
+   "id": "mus_rey_final",
+   "nombre": "Música: Rey Ciego, última fase",
+   "categoria": "musica",
+   "estado": "porvenir",
+   "tipo": "musica",
+   "urgencia": 1,
+   "hoy": null,
+   "cuando": [
+    {
+     "cuando": "Última fase del Rey Ciego. Hoy suena la misma que en los otros custodios. Se genera con tools/sonido/rey.mjs, partiendo de la música del título",
+     "donde": null
+    }
+   ],
+   "critica": null,
+   "pedido": {
+    "descripcion": "Epic final boss theme built on the title melody: soaring violins, distorted rock guitars, gregorian choir in latin, live drums, piano.",
+    "segundos": 120,
+    "bucle": false
+   },
+   "coste": 13500,
    "comparte": [],
    "sucesos": 1
   },
