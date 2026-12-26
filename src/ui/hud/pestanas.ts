@@ -8,7 +8,7 @@ import { calculateAbilityEffect, calculateEquipmentIP, ELEMENT_LABELS_ES, getTie
 import type { ArmorId, AccessoryId, PersistentProgress, WeaponId } from '../../types';
 import { psGlyph, uiIcon } from '../glyphs';
 import { inputProfile } from '../../systems/inputProfile';
-import { isDoorLocked, MAP_ROOMS, type FogState } from '../../world/mapData';
+import { isDoorLocked, MAP_ROOM_IDS, MAP_ROOMS, type FogState } from '../../world/mapData';
 import { Map25DView, type MapSelectionState } from '../map25d';
 import type { EquipSubCat, InvSubCat, JournalSubCat, ListEntry } from './comun';
 import type { GameHUD } from '../hud';
