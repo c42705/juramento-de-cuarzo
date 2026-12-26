@@ -2,7 +2,7 @@ import { createAudio } from '@pillowfort/web-kit/audio';
 import { BANCOS } from '../data/bancosSonido';
 import type { EndingId } from '../types';
 
-export type BgmTrack = 'title' | 'vado' | 'boss' | 'custodian' | 'custodian_p3';
+export type BgmTrack = 'pueblo' | 'title' | 'vado' | 'boss' | 'custodian' | 'custodian_p3';
 export type CustodianKind = 'centinela' | 'maren' | 'rey_ciego';
 export type CustodianVoiceCue = 'awake' | 'phase2' | 'phase3' | 'attack' | 'hurt' | 'death';
 
@@ -44,6 +44,7 @@ interface LoopActivo {
   ultimo: number;
   buffers: AudioBuffer[];
 }
+const CURVA_ENTRA = Float32Array.from({ length: 33 }, (_, i) => Math.sin((i / 32) * Math.PI / 2)), CURVA_SALE = Float32Array.from(CURVA_ENTRA).reverse();
 const VOCES_IDS = new Set(['sela_dolor_1', 'sela_dolor_2', 'sela_esfuerzo', 'dialogo']);
 const INTERFAZ_IDS = new Set(['menu_mover', 'menu_aceptar', 'menu_cancelar', 'menu_abrir', 'partida_nueva', 'objeto_nuevo', 'comprar', 'equipar', 'forjar', 'viaje']);
 const BASE_CANAL: Record<Canal, number> = { efectos: 0.82, interfaz: 0.76, voces: 0.82 };
@@ -122,6 +123,7 @@ export class GameAudio {
     const pistas: Record<string, string> = {
       bgm_title: 'assets/audio/bgm_title.mp3',
       bgm_vado: 'assets/audio/bgm_vado.mp3',
+      bgm_pueblo: 'assets/audio/bgm_pueblo.mp3',
       bgm_boss: 'assets/audio/bgm_boss.mp3',
       bgm_custodian: 'assets/audio/bgm_custodian_epic.mp3',
       bgm_custodian_p3: 'assets/audio/bgm_custodian_phase3.mp3',
@@ -297,7 +299,7 @@ export class GameAudio {
     else master.gain.value = objetivo;
     master.connect(bus);
     const loop: LoopActivo = { id, banco, modo: banco.modo, nodos: new Set(), ganancias: new Set(), master, temporizadores: [], vivo: true, ultimo: -1, buffers: bufs };
-    if (banco.modo === 'azar' && bufs.length > 1) this.lanzaAzar(loop, bufs, ctx, fadeIn);
+    if (banco.modo === 'azar' && bufs.length > 1) this.lanzaAzar(loop, bufs, ctx);
     else {
       const usar = banco.modo === 'capas' ? bufs : [bufs[0]];
       for (const buf of usar) this.lanzaFuenteFija(loop, buf, ctx, ahora);
@@ -324,26 +326,25 @@ export class GameAudio {
     loop.nodos.add(src);
   }
 
-  private lanzaAzar(loop: LoopActivo, bufs: AudioBuffer[], ctx: AudioContext, fadeIn: number): void {
+  private lanzaAzar(loop: LoopActivo, bufs: AudioBuffer[], ctx: AudioContext): void {
     const elige = (): number => {
       let i = Math.floor(Math.random() * (bufs.length - 1));
       if (i >= loop.ultimo) i++;
       loop.ultimo = i;
       return i;
     };
-    const arranca = (buf: AudioBuffer, entra: number, primera: boolean): void => {
+    const arranca = (buf: AudioBuffer, primera: boolean): void => {
       if (!loop.vivo) return;
       const ahora = ctx.currentTime;
       const dur = Math.max(0.05, buf.duration);
-      const salida = Math.min(2, dur * 0.5);
-      const fadeInToma = primera ? 0 : Math.min(2, Math.max(0.02, entra), dur * 0.5);
+      // fundido largo de potencia constante: las tomas se entrelazan sin bache de volumen
+      const salida = Math.min(4, dur * 0.4);
+      const fadeInToma = primera ? 0 : salida;
       const src = ctx.createBufferSource();
       const g = ctx.createGain();
       src.buffer = buf;
-      if (fadeInToma > 0) {
-        g.gain.setValueAtTime(0, ahora);
-        g.gain.linearRampToValueAtTime(1, ahora + fadeInToma);
-      } else g.gain.value = 1;
+      if (fadeInToma > 0) g.gain.setValueCurveAtTime(CURVA_ENTRA, ahora, fadeInToma);
+      else g.gain.value = 1;
       src.connect(g);
       g.connect(loop.master);
       const limpia = () => {
@@ -367,13 +368,12 @@ export class GameAudio {
         if (!loop.vivo) return;
         const t = ctx.currentTime;
         g.gain.cancelScheduledValues(t);
-        g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t);
-        g.gain.linearRampToValueAtTime(0, t + salida);
-        arranca(bufs[elige()], salida, false);
+        g.gain.setValueCurveAtTime(CURVA_SALE, t, salida);
+        arranca(bufs[elige()], false);
       }, espera * 1000);
       loop.temporizadores.push(timer);
     };
-    arranca(bufs[elige()], fadeIn, true);
+    arranca(bufs[elige()], true);
   }
 
   private paraLoop(loop: LoopActivo, fade = 0.8): void {
@@ -411,6 +411,11 @@ export class GameAudio {
     }
     loop.nodos.clear();
     loop.ganancias.clear();
+    // 14 s en estereo ocupan unos 5 MB ya abiertos: se sueltan al dejar la zona
+    const enUso = new Set([this.ambienteLoop, ...this.loopsExtra.values()].flatMap((l) => (l && l !== loop ? l.banco.archivos : [])));
+    if (this.ambienteDeseado) for (const f of BANCOS[this.ambienteDeseado]?.archivos ?? []) enUso.add(f);
+    for (const f of loop.banco.archivos) if (!enUso.has(f)) this.buffers.delete(rutaBanco(f));
+    loop.buffers = [];
     try { loop.master.disconnect(); } catch { /* nada */ }
   }
 
@@ -609,6 +614,8 @@ export class GameAudio {
         ? 'bgm_custodian'
         : track === 'boss'
         ? 'bgm_boss'
+        : track === 'pueblo'
+        ? 'bgm_pueblo'
         : 'bgm_vado';
     this.audio.playBgm(key, {
       loop: true,

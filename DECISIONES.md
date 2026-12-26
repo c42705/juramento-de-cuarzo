@@ -74,3 +74,6 @@ Pregunté con un dato equivocado (Sela ya empieza con 2 Pernos). Corregido, el u
 → Todas las tomas de cada ambiente entran, encadenadas con fundido largo (18 s o más antes de repetir). Alto Sello y Claustro del Juicio se arman con tomas de otras zonas.
 ### Subjefes
 Garza Blanca del Salar: dibujo aprobado (`arte/subjefes/1_garza_blanca.jpg`).
+### Música de zonas (26-12, verbatim)
+«de la musica de areas dejalas para los pueblos, se escuchan bien, pero ya no hay creditos para generarlas todas, se iran haciendo con el tiempo, por ahora re-usa las que hay. ya termine con los sonidos por hoy»
+→ Las cuatro tomas de exploración suenan encadenadas en Vado Ceniza y Alto Sello; el resto de zonas sigue con la de siempre hasta que haya créditos.

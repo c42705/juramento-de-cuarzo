@@ -1,0 +1,3064 @@
+{
+ "fecha": "2026-12-26T21:09:24.847Z",
+ "destino": "/media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/assets/audio",
+ "cambiados": [
+  {
+   "id": "barra_llena",
+   "opcion": 2,
+   "archivo": "sfx_atb_full.wav",
+   "duracion": 0.498,
+   "volumen": -15.1,
+   "pedido": -15.1
+  },
+  {
+   "id": "menu_mover",
+   "opcion": 1,
+   "archivo": "sfx_ui_move.wav",
+   "duracion": 0.12,
+   "volumen": -30.3,
+   "pedido": -30.3
+  },
+  {
+   "id": "menu_aceptar",
+   "opcion": 3,
+   "archivo": "sfx_ui_confirm.wav",
+   "duracion": 0.368,
+   "volumen": -19.8,
+   "pedido": -19.8
+  },
+  {
+   "id": "ui_antiguo",
+   "opcion": 1,
+   "archivo": "sfx_ui.wav",
+   "duracion": 0.141,
+   "volumen": -30,
+   "pedido": -30
+  }
+ ],
+ "nuevos": [
+  {
+   "id": "sela_dolor_1",
+   "version": "1",
+   "archivo": "sfx_sela_dolor_1_1.wav",
+   "duracion": 0.36,
+   "volumen": -16.1,
+   "pedido": -15.7
+  },
+  {
+   "id": "sela_dolor_1",
+   "version": "2",
+   "archivo": "sfx_sela_dolor_1_2.wav",
+   "duracion": 0.467,
+   "volumen": -15.7,
+   "pedido": -15.7
+  },
+  {
+   "id": "sela_dolor_1",
+   "version": "3",
+   "archivo": "sfx_sela_dolor_1_3.wav",
+   "duracion": 0.443,
+   "volumen": -15.7,
+   "pedido": -15.7
+  },
+  {
+   "id": "sela_dolor_2",
+   "version": "2",
+   "archivo": "sfx_sela_dolor_2_1.wav",
+   "duracion": 0.566,
+   "volumen": -13.7,
+   "pedido": -12.7
+  },
+  {
+   "id": "sela_dolor_2",
+   "version": "1",
+   "archivo": "sfx_sela_dolor_2_2.wav",
+   "duracion": 0.588,
+   "volumen": -14.1,
+   "pedido": -12.7
+  },
+  {
+   "id": "sela_dolor_2",
+   "version": "3",
+   "archivo": "sfx_sela_dolor_2_3.wav",
+   "duracion": 0.488,
+   "volumen": -17.5,
+   "pedido": -12.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "sela_esfuerzo",
+   "version": "1",
+   "archivo": "sfx_sela_esfuerzo_1.wav",
+   "duracion": 0.501,
+   "volumen": -15.7,
+   "pedido": -15.7
+  },
+  {
+   "id": "sela_esfuerzo",
+   "version": "2",
+   "archivo": "sfx_sela_esfuerzo_2.wav",
+   "duracion": 0.508,
+   "volumen": -15.7,
+   "pedido": -15.7
+  },
+  {
+   "id": "sela_esfuerzo",
+   "version": "3",
+   "archivo": "sfx_sela_esfuerzo_3.wav",
+   "duracion": 0.479,
+   "volumen": -15.7,
+   "pedido": -15.7
+  },
+  {
+   "id": "paso",
+   "version": "1",
+   "archivo": "sfx_paso_1.wav",
+   "duracion": 0.45,
+   "volumen": -24.1,
+   "pedido": -24.1
+  },
+  {
+   "id": "paso",
+   "version": "2",
+   "archivo": "sfx_paso_2.wav",
+   "duracion": 0.378,
+   "volumen": -24.1,
+   "pedido": -24.1
+  },
+  {
+   "id": "paso",
+   "version": "3",
+   "archivo": "sfx_paso_3.wav",
+   "duracion": 0.439,
+   "volumen": -24.1,
+   "pedido": -24.1
+  },
+  {
+   "id": "paso_ceniza",
+   "version": "2",
+   "archivo": "sfx_paso_ceniza_1.wav",
+   "duracion": 0.455,
+   "volumen": -24.1,
+   "pedido": -24.1
+  },
+  {
+   "id": "paso_ceniza",
+   "version": "1",
+   "archivo": "sfx_paso_ceniza_2.wav",
+   "duracion": 0.381,
+   "volumen": -24.1,
+   "pedido": -24.1
+  },
+  {
+   "id": "paso_ceniza",
+   "version": "3",
+   "archivo": "sfx_paso_ceniza_3.wav",
+   "duracion": 0.424,
+   "volumen": -24.1,
+   "pedido": -24.1
+  },
+  {
+   "id": "paso_nieve",
+   "version": "3",
+   "archivo": "sfx_paso_nieve_1.wav",
+   "duracion": 0.457,
+   "volumen": -24.1,
+   "pedido": -24.1
+  },
+  {
+   "id": "paso_nieve",
+   "version": "2",
+   "archivo": "sfx_paso_nieve_2.wav",
+   "duracion": 0.432,
+   "volumen": -24.1,
+   "pedido": -24.1
+  },
+  {
+   "id": "paso_nieve",
+   "version": "1",
+   "archivo": "sfx_paso_nieve_3.wav",
+   "duracion": 0.431,
+   "volumen": -24.1,
+   "pedido": -24.1
+  },
+  {
+   "id": "paso_agua",
+   "version": "2",
+   "archivo": "sfx_paso_agua_1.wav",
+   "duracion": 0.534,
+   "volumen": -24.1,
+   "pedido": -24.1
+  },
+  {
+   "id": "paso_agua",
+   "version": "3",
+   "archivo": "sfx_paso_agua_2.wav",
+   "duracion": 0.514,
+   "volumen": -24.1,
+   "pedido": -24.1
+  },
+  {
+   "id": "paso_agua",
+   "version": "1",
+   "archivo": "sfx_paso_agua_3.wav",
+   "duracion": 0.475,
+   "volumen": -24.6,
+   "pedido": -24.1
+  },
+  {
+   "id": "paso_hierba",
+   "version": "3",
+   "archivo": "sfx_paso_hierba_1.wav",
+   "duracion": 0.423,
+   "volumen": -24.1,
+   "pedido": -24.1
+  },
+  {
+   "id": "paso_hierba",
+   "version": "1",
+   "archivo": "sfx_paso_hierba_2.wav",
+   "duracion": 0.434,
+   "volumen": -24.1,
+   "pedido": -24.1
+  },
+  {
+   "id": "paso_hierba",
+   "version": "2",
+   "archivo": "sfx_paso_hierba_3.wav",
+   "duracion": 0.443,
+   "volumen": -24.1,
+   "pedido": -24.1
+  },
+  {
+   "id": "esquiva",
+   "version": "3",
+   "archivo": "sfx_esquiva_1.wav",
+   "duracion": 0.397,
+   "volumen": -19.7,
+   "pedido": -13.1,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "esquiva",
+   "version": "1",
+   "archivo": "sfx_esquiva_2.wav",
+   "duracion": 0.355,
+   "volumen": -24.5,
+   "pedido": -13.1,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "esquiva",
+   "version": "2",
+   "archivo": "sfx_esquiva_3.wav",
+   "duracion": 0.394,
+   "volumen": -18.7,
+   "pedido": -13.1,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "esquiva_perfecta",
+   "version": "1",
+   "archivo": "sfx_esquiva_perfecta_1.wav",
+   "duracion": 0.986,
+   "volumen": -18.4,
+   "pedido": -12.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "esquiva_perfecta",
+   "version": "2",
+   "archivo": "sfx_esquiva_perfecta_2.wav",
+   "duracion": 1.096,
+   "volumen": -16.2,
+   "pedido": -12.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "esquiva_perfecta",
+   "version": "3",
+   "archivo": "sfx_esquiva_perfecta_3.wav",
+   "duracion": 1.092,
+   "volumen": -18,
+   "pedido": -12.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "esquiva_perfecta",
+   "version": "hoy",
+   "archivo": "sfx_esquiva_perfecta_4.wav",
+   "duracion": 0.348,
+   "volumen": -15.2,
+   "pedido": -12.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "escudo_alzar",
+   "version": "8",
+   "archivo": "sfx_escudo_alzar_1.wav",
+   "duracion": 0.753,
+   "volumen": -16.9,
+   "pedido": -16.9
+  },
+  {
+   "id": "escudo_alzar",
+   "version": "4",
+   "archivo": "sfx_escudo_alzar_2.wav",
+   "duracion": 0.639,
+   "volumen": -21.8,
+   "pedido": -16.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "escudo_alzar",
+   "version": "hoy",
+   "archivo": "sfx_escudo_alzar_3.wav",
+   "duracion": 0.296,
+   "volumen": -19.4,
+   "pedido": -16.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "bloqueo",
+   "version": "15",
+   "archivo": "sfx_bloqueo_1.wav",
+   "duracion": 0.532,
+   "volumen": -16.9,
+   "pedido": -16.9
+  },
+  {
+   "id": "bloqueo",
+   "version": "1",
+   "archivo": "sfx_bloqueo_2.wav",
+   "duracion": 0.533,
+   "volumen": -16.9,
+   "pedido": -16.9
+  },
+  {
+   "id": "bloqueo",
+   "version": "2",
+   "archivo": "sfx_bloqueo_3.wav",
+   "duracion": 0.526,
+   "volumen": -16.9,
+   "pedido": -16.9
+  },
+  {
+   "id": "bloqueo",
+   "version": "3",
+   "archivo": "sfx_bloqueo_4.wav",
+   "duracion": 0.504,
+   "volumen": -19.4,
+   "pedido": -16.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "bloqueo",
+   "version": "4",
+   "archivo": "sfx_bloqueo_5.wav",
+   "duracion": 0.537,
+   "volumen": -18.3,
+   "pedido": -16.9
+  },
+  {
+   "id": "bloqueo",
+   "version": "5",
+   "archivo": "sfx_bloqueo_6.wav",
+   "duracion": 0.532,
+   "volumen": -16.9,
+   "pedido": -16.9
+  },
+  {
+   "id": "bloqueo",
+   "version": "6",
+   "archivo": "sfx_bloqueo_7.wav",
+   "duracion": 0.549,
+   "volumen": -17.9,
+   "pedido": -16.9
+  },
+  {
+   "id": "bloqueo",
+   "version": "7",
+   "archivo": "sfx_bloqueo_8.wav",
+   "duracion": 0.545,
+   "volumen": -16.9,
+   "pedido": -16.9
+  },
+  {
+   "id": "bloqueo",
+   "version": "8",
+   "archivo": "sfx_bloqueo_9.wav",
+   "duracion": 0.537,
+   "volumen": -17.4,
+   "pedido": -16.9
+  },
+  {
+   "id": "bloqueo",
+   "version": "9",
+   "archivo": "sfx_bloqueo_10.wav",
+   "duracion": 0.575,
+   "volumen": -16.9,
+   "pedido": -16.9
+  },
+  {
+   "id": "bloqueo",
+   "version": "11",
+   "archivo": "sfx_bloqueo_11.wav",
+   "duracion": 0.516,
+   "volumen": -18.3,
+   "pedido": -16.9
+  },
+  {
+   "id": "bloqueo",
+   "version": "12",
+   "archivo": "sfx_bloqueo_12.wav",
+   "duracion": 0.511,
+   "volumen": -16.9,
+   "pedido": -16.9
+  },
+  {
+   "id": "desvio",
+   "version": "7",
+   "archivo": "sfx_desvio_1.wav",
+   "duracion": 0.504,
+   "volumen": -18.9,
+   "pedido": -16.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "desvio",
+   "version": "4",
+   "archivo": "sfx_desvio_2.wav",
+   "duracion": 0.514,
+   "volumen": -18.2,
+   "pedido": -16.9
+  },
+  {
+   "id": "desvio",
+   "version": "9",
+   "archivo": "sfx_desvio_3.wav",
+   "duracion": 0.467,
+   "volumen": -19.2,
+   "pedido": -16.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "desvio",
+   "version": "8",
+   "archivo": "sfx_desvio_4.wav",
+   "duracion": 0.505,
+   "volumen": -17.8,
+   "pedido": -16.9
+  },
+  {
+   "id": "desvio",
+   "version": "1",
+   "archivo": "sfx_desvio_5.wav",
+   "duracion": 0.554,
+   "volumen": -18,
+   "pedido": -16.9
+  },
+  {
+   "id": "desvio",
+   "version": "2",
+   "archivo": "sfx_desvio_6.wav",
+   "duracion": 0.568,
+   "volumen": -18.4,
+   "pedido": -16.9
+  },
+  {
+   "id": "desvio",
+   "version": "3",
+   "archivo": "sfx_desvio_7.wav",
+   "duracion": 0.467,
+   "volumen": -16.9,
+   "pedido": -16.9
+  },
+  {
+   "id": "desvio",
+   "version": "5",
+   "archivo": "sfx_desvio_8.wav",
+   "duracion": 0.497,
+   "volumen": -18.7,
+   "pedido": -16.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "desvio",
+   "version": "6",
+   "archivo": "sfx_desvio_9.wav",
+   "duracion": 0.551,
+   "volumen": -18.8,
+   "pedido": -16.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "escudo_roto",
+   "version": "1",
+   "archivo": "sfx_escudo_roto_1.wav",
+   "duracion": 0.868,
+   "volumen": -16.1,
+   "pedido": -14.7
+  },
+  {
+   "id": "escudo_roto",
+   "version": "2",
+   "archivo": "sfx_escudo_roto_2.wav",
+   "duracion": 0.916,
+   "volumen": -16.4,
+   "pedido": -14.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "escudo_roto",
+   "version": "3",
+   "archivo": "sfx_escudo_roto_3.wav",
+   "duracion": 0.909,
+   "volumen": -16.2,
+   "pedido": -14.7
+  },
+  {
+   "id": "curacion",
+   "version": "1",
+   "archivo": "sfx_curacion_1.wav",
+   "duracion": 1.114,
+   "volumen": -15.7,
+   "pedido": -15.7
+  },
+  {
+   "id": "curacion",
+   "version": "2",
+   "archivo": "sfx_curacion_2.wav",
+   "duracion": 1.057,
+   "volumen": -15.7,
+   "pedido": -15.7
+  },
+  {
+   "id": "curacion",
+   "version": "3",
+   "archivo": "sfx_curacion_3.wav",
+   "duracion": 1.132,
+   "volumen": -15.7,
+   "pedido": -15.7
+  },
+  {
+   "id": "resurreccion",
+   "version": "3",
+   "archivo": "sfx_resurreccion_1.wav",
+   "duracion": 1.351,
+   "volumen": -16,
+   "pedido": -15.7
+  },
+  {
+   "id": "resurreccion",
+   "version": "1",
+   "archivo": "sfx_resurreccion_2.wav",
+   "duracion": 1.511,
+   "volumen": -15.7,
+   "pedido": -15.7
+  },
+  {
+   "id": "resurreccion",
+   "version": "2",
+   "archivo": "sfx_resurreccion_3.wav",
+   "duracion": 1.27,
+   "volumen": -18.5,
+   "pedido": -15.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "derrota",
+   "version": "1",
+   "archivo": "sfx_derrota_1.wav",
+   "duracion": 3.062,
+   "volumen": -17.8,
+   "pedido": -15.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "derrota",
+   "version": "3",
+   "archivo": "sfx_derrota_2.wav",
+   "duracion": 2.976,
+   "volumen": -15.7,
+   "pedido": -15.7
+  },
+  {
+   "id": "derrota",
+   "version": "2",
+   "archivo": "sfx_derrota_3.wav",
+   "duracion": 3.125,
+   "volumen": -19.1,
+   "pedido": -15.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "cambio_equipo",
+   "version": "2",
+   "archivo": "sfx_cambio_equipo_1.wav",
+   "duracion": 0.589,
+   "volumen": -21.9,
+   "pedido": -15.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "cambio_equipo",
+   "version": "1",
+   "archivo": "sfx_cambio_equipo_2.wav",
+   "duracion": 0.455,
+   "volumen": -21,
+   "pedido": -15.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "cambio_equipo",
+   "version": "3",
+   "archivo": "sfx_cambio_equipo_3.wav",
+   "duracion": 0.549,
+   "volumen": -20.5,
+   "pedido": -15.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "espada_silbido_1",
+   "version": "3",
+   "archivo": "sfx_espada_silbido_1_1.wav",
+   "duracion": 0.333,
+   "volumen": -21.6,
+   "pedido": -21.6
+  },
+  {
+   "id": "espada_silbido_1",
+   "version": "2",
+   "archivo": "sfx_espada_silbido_1_2.wav",
+   "duracion": 0.276,
+   "volumen": -21.6,
+   "pedido": -21.6
+  },
+  {
+   "id": "espada_silbido_1",
+   "version": "1",
+   "archivo": "sfx_espada_silbido_1_3.wav",
+   "duracion": 0.383,
+   "volumen": -21.6,
+   "pedido": -21.6
+  },
+  {
+   "id": "espada_silbido_2",
+   "version": "6",
+   "archivo": "sfx_espada_silbido_2_1.wav",
+   "duracion": 0.243,
+   "volumen": -21.5,
+   "pedido": -21.5
+  },
+  {
+   "id": "espada_silbido_2",
+   "version": "5",
+   "archivo": "sfx_espada_silbido_2_2.wav",
+   "duracion": 0.222,
+   "volumen": -21.5,
+   "pedido": -21.5
+  },
+  {
+   "id": "espada_silbido_2",
+   "version": "4",
+   "archivo": "sfx_espada_silbido_2_3.wav",
+   "duracion": 0.252,
+   "volumen": -21.5,
+   "pedido": -21.5
+  },
+  {
+   "id": "espada_silbido_2",
+   "version": "3",
+   "archivo": "sfx_espada_silbido_2_4.wav",
+   "duracion": 0.218,
+   "volumen": -21.5,
+   "pedido": -21.5
+  },
+  {
+   "id": "espada_silbido_2",
+   "version": "2",
+   "archivo": "sfx_espada_silbido_2_5.wav",
+   "duracion": 0.209,
+   "volumen": -21.5,
+   "pedido": -21.5
+  },
+  {
+   "id": "espada_silbido_2",
+   "version": "1",
+   "archivo": "sfx_espada_silbido_2_6.wav",
+   "duracion": 0.22,
+   "volumen": -21.5,
+   "pedido": -21.5
+  },
+  {
+   "id": "espada_barrido_1",
+   "version": "6",
+   "archivo": "sfx_espada_barrido_1_1.wav",
+   "duracion": 0.48,
+   "volumen": -18.5,
+   "pedido": -18.5
+  },
+  {
+   "id": "espada_barrido_1",
+   "version": "1",
+   "archivo": "sfx_espada_barrido_1_2.wav",
+   "duracion": 0.438,
+   "volumen": -18.5,
+   "pedido": -18.5
+  },
+  {
+   "id": "espada_barrido_1",
+   "version": "5",
+   "archivo": "sfx_espada_barrido_1_3.wav",
+   "duracion": 0.331,
+   "volumen": -18.5,
+   "pedido": -18.5
+  },
+  {
+   "id": "espada_barrido_2",
+   "version": "1",
+   "archivo": "sfx_espada_barrido_2_1.wav",
+   "duracion": 0.533,
+   "volumen": -18.4,
+   "pedido": -18.3
+  },
+  {
+   "id": "espada_barrido_2",
+   "version": "2",
+   "archivo": "sfx_espada_barrido_2_2.wav",
+   "duracion": 0.472,
+   "volumen": -18.4,
+   "pedido": -18.3
+  },
+  {
+   "id": "espada_barrido_2",
+   "version": "3",
+   "archivo": "sfx_espada_barrido_2_3.wav",
+   "duracion": 0.568,
+   "volumen": -18.3,
+   "pedido": -18.3
+  },
+  {
+   "id": "espada_mazazo",
+   "version": "2",
+   "archivo": "sfx_espada_mazazo_1.wav",
+   "duracion": 0.756,
+   "volumen": -17.1,
+   "pedido": -14.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "espada_mazazo",
+   "version": "1",
+   "archivo": "sfx_espada_mazazo_2.wav",
+   "duracion": 0.618,
+   "volumen": -19.6,
+   "pedido": -14.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "espada_mazazo",
+   "version": "3",
+   "archivo": "sfx_espada_mazazo_3.wav",
+   "duracion": 0.613,
+   "volumen": -17.5,
+   "pedido": -14.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "espada_flor",
+   "version": "3",
+   "archivo": "sfx_espada_flor_1.wav",
+   "duracion": 0.715,
+   "volumen": -16.3,
+   "pedido": -16.3
+  },
+  {
+   "id": "espada_flor",
+   "version": "2",
+   "archivo": "sfx_espada_flor_2.wav",
+   "duracion": 0.786,
+   "volumen": -21.3,
+   "pedido": -16.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "espada_flor",
+   "version": "1",
+   "archivo": "sfx_espada_flor_3.wav",
+   "duracion": 0.772,
+   "volumen": -16.3,
+   "pedido": -16.3
+  },
+  {
+   "id": "tajo_fuego",
+   "version": "2",
+   "archivo": "sfx_tajo_fuego_1.wav",
+   "duracion": 0.668,
+   "volumen": -17.5,
+   "pedido": -17.5
+  },
+  {
+   "id": "tajo_fuego",
+   "version": "3",
+   "archivo": "sfx_tajo_fuego_2.wav",
+   "duracion": 0.787,
+   "volumen": -17.5,
+   "pedido": -17.5
+  },
+  {
+   "id": "tajo_fuego",
+   "version": "1",
+   "archivo": "sfx_tajo_fuego_3.wav",
+   "duracion": 0.67,
+   "volumen": -17.5,
+   "pedido": -17.5
+  },
+  {
+   "id": "tajo_hielo",
+   "version": "2",
+   "archivo": "sfx_tajo_hielo_1.wav",
+   "duracion": 0.686,
+   "volumen": -16.6,
+   "pedido": -16.6
+  },
+  {
+   "id": "tajo_hielo",
+   "version": "3",
+   "archivo": "sfx_tajo_hielo_2.wav",
+   "duracion": 0.564,
+   "volumen": -18.3,
+   "pedido": -16.6,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "tajo_hielo",
+   "version": "1",
+   "archivo": "sfx_tajo_hielo_3.wav",
+   "duracion": 0.693,
+   "volumen": -16.6,
+   "pedido": -16.6
+  },
+  {
+   "id": "tajo_noche",
+   "version": "2",
+   "archivo": "sfx_tajo_noche_1.wav",
+   "duracion": 0.687,
+   "volumen": -14.7,
+   "pedido": -14.4
+  },
+  {
+   "id": "tajo_noche",
+   "version": "1",
+   "archivo": "sfx_tajo_noche_2.wav",
+   "duracion": 0.634,
+   "volumen": -16.1,
+   "pedido": -14.4,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "tajo_noche",
+   "version": "3",
+   "archivo": "sfx_tajo_noche_3.wav",
+   "duracion": 0.578,
+   "volumen": -16.3,
+   "pedido": -14.4,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "impacto",
+   "version": "2",
+   "archivo": "sfx_impacto_1.wav",
+   "duracion": 0.48,
+   "volumen": -18.5,
+   "pedido": -16.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "impacto",
+   "version": "3",
+   "archivo": "sfx_impacto_2.wav",
+   "duracion": 0.374,
+   "volumen": -22.2,
+   "pedido": -16.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "impacto",
+   "version": "1",
+   "archivo": "sfx_impacto_3.wav",
+   "duracion": 0.34,
+   "volumen": -19.8,
+   "pedido": -16.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "critico",
+   "version": "3",
+   "archivo": "sfx_critico_1.wav",
+   "duracion": 0.454,
+   "volumen": -13.8,
+   "pedido": -12.3
+  },
+  {
+   "id": "critico",
+   "version": "2",
+   "archivo": "sfx_critico_2.wav",
+   "duracion": 0.544,
+   "volumen": -14.3,
+   "pedido": -12.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "critico",
+   "version": "1",
+   "archivo": "sfx_critico_3.wav",
+   "duracion": 0.584,
+   "volumen": -16.8,
+   "pedido": -12.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "tambaleo",
+   "version": "2",
+   "archivo": "sfx_tambaleo_1.wav",
+   "duracion": 0.799,
+   "volumen": -15.1,
+   "pedido": -12.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "tambaleo",
+   "version": "1",
+   "archivo": "sfx_tambaleo_2.wav",
+   "duracion": 0.981,
+   "volumen": -15.1,
+   "pedido": -12.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "tambaleo",
+   "version": "3",
+   "archivo": "sfx_tambaleo_3.wav",
+   "duracion": 0.924,
+   "volumen": -14.6,
+   "pedido": -12.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "remate_legendario",
+   "version": "3",
+   "archivo": "sfx_remate_legendario_1.wav",
+   "duracion": 1.32,
+   "volumen": -14.3,
+   "pedido": -12.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "remate_legendario",
+   "version": "2",
+   "archivo": "sfx_remate_legendario_2.wav",
+   "duracion": 1.473,
+   "volumen": -14.3,
+   "pedido": -12.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "remate_legendario",
+   "version": "1",
+   "archivo": "sfx_remate_legendario_3.wav",
+   "duracion": 1.509,
+   "volumen": -15.9,
+   "pedido": -12.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "parada_enemiga",
+   "version": "3",
+   "archivo": "sfx_parada_enemiga_1.wav",
+   "duracion": 0.487,
+   "volumen": -21.6,
+   "pedido": -14.6,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "parada_enemiga",
+   "version": "2",
+   "archivo": "sfx_parada_enemiga_2.wav",
+   "duracion": 0.354,
+   "volumen": -16.3,
+   "pedido": -14.6,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "parada_enemiga",
+   "version": "1",
+   "archivo": "sfx_parada_enemiga_3.wav",
+   "duracion": 0.356,
+   "volumen": -17.5,
+   "pedido": -14.6,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "hielo_roto",
+   "version": "2",
+   "archivo": "sfx_hielo_roto_1.wav",
+   "duracion": 0.718,
+   "volumen": -22,
+   "pedido": -16.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "hielo_roto",
+   "version": "1",
+   "archivo": "sfx_hielo_roto_2.wav",
+   "duracion": 0.811,
+   "volumen": -24.4,
+   "pedido": -16.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "hielo_roto",
+   "version": "3",
+   "archivo": "sfx_hielo_roto_3.wav",
+   "duracion": 0.693,
+   "volumen": -22.1,
+   "pedido": -16.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "quemadura",
+   "version": "6",
+   "archivo": "sfx_quemadura_1.wav",
+   "duracion": 0.48,
+   "volumen": -17,
+   "pedido": -16.7
+  },
+  {
+   "id": "quemadura",
+   "version": "1",
+   "archivo": "sfx_quemadura_2.wav",
+   "duracion": 0.48,
+   "volumen": -16.9,
+   "pedido": -16.7
+  },
+  {
+   "id": "quemadura",
+   "version": "2",
+   "archivo": "sfx_quemadura_3.wav",
+   "duracion": 0.48,
+   "volumen": -16.7,
+   "pedido": -16.7
+  },
+  {
+   "id": "hechizo",
+   "version": "3",
+   "archivo": "sfx_hechizo_1.wav",
+   "duracion": 0.765,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "hechizo",
+   "version": "2",
+   "archivo": "sfx_hechizo_2.wav",
+   "duracion": 0.787,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "hechizo",
+   "version": "1",
+   "archivo": "sfx_hechizo_3.wav",
+   "duracion": 0.763,
+   "volumen": -20.2,
+   "pedido": -19
+  },
+  {
+   "id": "hechizo_fuego",
+   "version": "1",
+   "archivo": "sfx_hechizo_fuego_1.wav",
+   "duracion": 1.159,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "hechizo_fuego",
+   "version": "2",
+   "archivo": "sfx_hechizo_fuego_2.wav",
+   "duracion": 1.077,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "hechizo_fuego",
+   "version": "3",
+   "archivo": "sfx_hechizo_fuego_3.wav",
+   "duracion": 1.099,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "hechizo_hielo",
+   "version": "2",
+   "archivo": "sfx_hechizo_hielo_1.wav",
+   "duracion": 0.848,
+   "volumen": -19.7,
+   "pedido": -19
+  },
+  {
+   "id": "hechizo_hielo",
+   "version": "1",
+   "archivo": "sfx_hechizo_hielo_2.wav",
+   "duracion": 0.875,
+   "volumen": -20,
+   "pedido": -19
+  },
+  {
+   "id": "hechizo_hielo",
+   "version": "3",
+   "archivo": "sfx_hechizo_hielo_3.wav",
+   "duracion": 1.03,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "hechizo_rayo",
+   "version": "3",
+   "archivo": "sfx_hechizo_rayo_1.wav",
+   "duracion": 1.09,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "hechizo_rayo",
+   "version": "2",
+   "archivo": "sfx_hechizo_rayo_2.wav",
+   "duracion": 1.084,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "hechizo_rayo",
+   "version": "1",
+   "archivo": "sfx_hechizo_rayo_3.wav",
+   "duracion": 1.181,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "hechizo_noche",
+   "version": "3",
+   "archivo": "sfx_hechizo_noche_1.wav",
+   "duracion": 1.153,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "hechizo_noche",
+   "version": "2",
+   "archivo": "sfx_hechizo_noche_2.wav",
+   "duracion": 1.083,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "hechizo_noche",
+   "version": "1",
+   "archivo": "sfx_hechizo_noche_3.wav",
+   "duracion": 1.101,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "aviso_ataque",
+   "version": "2",
+   "archivo": "sfx_aviso_ataque_1.wav",
+   "duracion": 0.519,
+   "volumen": -16.3,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "aviso_ataque",
+   "version": "3",
+   "archivo": "sfx_aviso_ataque_2.wav",
+   "duracion": 0.57,
+   "volumen": -12.4,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "aviso_ataque",
+   "version": "1",
+   "archivo": "sfx_aviso_ataque_3.wav",
+   "duracion": 0.587,
+   "volumen": -12.6,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "aviso_rojo",
+   "opcion": 2,
+   "archivo": "sfx_aviso_rojo.wav",
+   "duracion": 0.719,
+   "volumen": -13.6,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "aullido",
+   "version": "1",
+   "archivo": "sfx_aullido_1.wav",
+   "duracion": 1.81,
+   "volumen": -9.9,
+   "pedido": -9.9
+  },
+  {
+   "id": "aullido",
+   "version": "2",
+   "archivo": "sfx_aullido_2.wav",
+   "duracion": 1.795,
+   "volumen": -9.9,
+   "pedido": -9.9
+  },
+  {
+   "id": "aullido",
+   "version": "3",
+   "archivo": "sfx_aullido_3.wav",
+   "duracion": 1.693,
+   "volumen": -10.6,
+   "pedido": -9.9
+  },
+  {
+   "id": "sabueso_mordisco",
+   "version": "2",
+   "archivo": "sfx_sabueso_mordisco_1.wav",
+   "duracion": 0.594,
+   "volumen": -18.5,
+   "pedido": -18.5
+  },
+  {
+   "id": "sabueso_mordisco",
+   "version": "1",
+   "archivo": "sfx_sabueso_mordisco_2.wav",
+   "duracion": 0.551,
+   "volumen": -18.5,
+   "pedido": -18.5
+  },
+  {
+   "id": "sabueso_mordisco",
+   "version": "3",
+   "archivo": "sfx_sabueso_mordisco_3.wav",
+   "duracion": 0.68,
+   "volumen": -18.5,
+   "pedido": -18.5
+  },
+  {
+   "id": "bestia_caida",
+   "version": "2",
+   "archivo": "sfx_bestia_caida_1.wav",
+   "duracion": 0.554,
+   "volumen": -19.6,
+   "pedido": -16.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "bestia_caida",
+   "version": "1",
+   "archivo": "sfx_bestia_caida_2.wav",
+   "duracion": 0.531,
+   "volumen": -19.4,
+   "pedido": -16.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "bestia_caida",
+   "version": "3",
+   "archivo": "sfx_bestia_caida_3.wav",
+   "duracion": 0.521,
+   "volumen": -20.5,
+   "pedido": -16.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "cristales_suelo",
+   "version": "2",
+   "archivo": "sfx_cristales_suelo_1.wav",
+   "duracion": 0.699,
+   "volumen": -21.6,
+   "pedido": -16.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "cristales_suelo",
+   "version": "3",
+   "archivo": "sfx_cristales_suelo_2.wav",
+   "duracion": 0.72,
+   "volumen": -16.7,
+   "pedido": -16.7
+  },
+  {
+   "id": "cristales_suelo",
+   "version": "1",
+   "archivo": "sfx_cristales_suelo_3.wav",
+   "duracion": 0.651,
+   "volumen": -16.7,
+   "pedido": -16.7
+  },
+  {
+   "id": "raices_suelo",
+   "version": "2",
+   "archivo": "sfx_raices_suelo_1.wav",
+   "duracion": 0.817,
+   "volumen": -17.4,
+   "pedido": -16.7
+  },
+  {
+   "id": "raices_suelo",
+   "version": "3",
+   "archivo": "sfx_raices_suelo_2.wav",
+   "duracion": 0.495,
+   "volumen": -21.2,
+   "pedido": -16.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "raices_suelo",
+   "version": "1",
+   "archivo": "sfx_raices_suelo_3.wav",
+   "duracion": 0.782,
+   "volumen": -20.2,
+   "pedido": -16.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "errante_golpe",
+   "version": "2",
+   "archivo": "sfx_errante_golpe_1.wav",
+   "duracion": 0.39,
+   "volumen": -19.2,
+   "pedido": -18.5
+  },
+  {
+   "id": "errante_golpe",
+   "version": "3",
+   "archivo": "sfx_errante_golpe_2.wav",
+   "duracion": 0.261,
+   "volumen": -21.4,
+   "pedido": -18.5,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "errante_golpe",
+   "version": "1",
+   "archivo": "sfx_errante_golpe_3.wav",
+   "duracion": 0.317,
+   "volumen": -20.2,
+   "pedido": -18.5,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "acolito_farol",
+   "version": "2",
+   "archivo": "sfx_acolito_farol_1.wav",
+   "duracion": 0.602,
+   "volumen": -19.2,
+   "pedido": -18.5
+  },
+  {
+   "id": "acolito_farol",
+   "version": "3",
+   "archivo": "sfx_acolito_farol_2.wav",
+   "duracion": 0.674,
+   "volumen": -18.5,
+   "pedido": -18.5
+  },
+  {
+   "id": "acolito_farol",
+   "version": "1",
+   "archivo": "sfx_acolito_farol_3.wav",
+   "duracion": 0.664,
+   "volumen": -20.4,
+   "pedido": -18.5,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "acolito_runas",
+   "version": "3",
+   "archivo": "sfx_acolito_runas_1.wav",
+   "duracion": 1.068,
+   "volumen": -14.9,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "acolito_runas",
+   "version": "2",
+   "archivo": "sfx_acolito_runas_2.wav",
+   "duracion": 1.08,
+   "volumen": -15.3,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "acolito_runas",
+   "version": "1",
+   "archivo": "sfx_acolito_runas_3.wav",
+   "duracion": 1.056,
+   "volumen": -15.1,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "acolito_conjuro",
+   "version": "2",
+   "archivo": "sfx_acolito_conjuro_1.wav",
+   "duracion": 1.052,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "acolito_conjuro",
+   "version": "1",
+   "archivo": "sfx_acolito_conjuro_2.wav",
+   "duracion": 1.004,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "acolito_conjuro",
+   "version": "3",
+   "archivo": "sfx_acolito_conjuro_3.wav",
+   "duracion": 1.085,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "minero_mazo",
+   "version": "2",
+   "archivo": "sfx_minero_mazo_1.wav",
+   "duracion": 0.65,
+   "volumen": -21.9,
+   "pedido": -18.5,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "minero_mazo",
+   "version": "1",
+   "archivo": "sfx_minero_mazo_2.wav",
+   "duracion": 0.532,
+   "volumen": -25.2,
+   "pedido": -18.5,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "minero_mazo",
+   "version": "3",
+   "archivo": "sfx_minero_mazo_3.wav",
+   "duracion": 0.509,
+   "volumen": -23.1,
+   "pedido": -18.5,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "guardian_lanza",
+   "version": "1",
+   "archivo": "sfx_guardian_lanza_1.wav",
+   "duracion": 0.54,
+   "volumen": -18.5,
+   "pedido": -18.5
+  },
+  {
+   "id": "guardian_lanza",
+   "version": "2",
+   "archivo": "sfx_guardian_lanza_2.wav",
+   "duracion": 0.613,
+   "volumen": -18.5,
+   "pedido": -18.5
+  },
+  {
+   "id": "guardian_lanza",
+   "version": "3",
+   "archivo": "sfx_guardian_lanza_3.wav",
+   "duracion": 0.515,
+   "volumen": -18.5,
+   "pedido": -18.5
+  },
+  {
+   "id": "guardian_embate",
+   "version": "1",
+   "archivo": "sfx_guardian_embate_1.wav",
+   "duracion": 0.77,
+   "volumen": -16.9,
+   "pedido": -16.9
+  },
+  {
+   "id": "guardian_embate",
+   "version": "2",
+   "archivo": "sfx_guardian_embate_2.wav",
+   "duracion": 0.751,
+   "volumen": -16.9,
+   "pedido": -16.9
+  },
+  {
+   "id": "guardian_embate",
+   "version": "3",
+   "archivo": "sfx_guardian_embate_3.wav",
+   "duracion": 0.565,
+   "volumen": -17,
+   "pedido": -16.9
+  },
+  {
+   "id": "guardian_escudo",
+   "version": "1",
+   "archivo": "sfx_guardian_escudo_1.wav",
+   "duracion": 0.533,
+   "volumen": -17.8,
+   "pedido": -16.9
+  },
+  {
+   "id": "guardian_escudo",
+   "version": "2",
+   "archivo": "sfx_guardian_escudo_2.wav",
+   "duracion": 0.524,
+   "volumen": -19.3,
+   "pedido": -16.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "guardian_escudo",
+   "version": "3",
+   "archivo": "sfx_guardian_escudo_3.wav",
+   "duracion": 0.519,
+   "volumen": -18.3,
+   "pedido": -16.9
+  },
+  {
+   "id": "guardian_guardia_rota",
+   "version": "2",
+   "archivo": "sfx_guardian_guardia_rota_1.wav",
+   "duracion": 0.68,
+   "volumen": -14.2,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "guardian_guardia_rota",
+   "version": "3",
+   "archivo": "sfx_guardian_guardia_rota_2.wav",
+   "duracion": 0.806,
+   "volumen": -13.3,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "guardian_guardia_rota",
+   "version": "1",
+   "archivo": "sfx_guardian_guardia_rota_3.wav",
+   "duracion": 0.701,
+   "volumen": -15.3,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "lenador_hacha",
+   "version": "1",
+   "archivo": "sfx_lenador_hacha_1.wav",
+   "duracion": 0.535,
+   "volumen": -23.6,
+   "pedido": -18.5,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "lenador_hacha",
+   "version": "2",
+   "archivo": "sfx_lenador_hacha_2.wav",
+   "duracion": 0.713,
+   "volumen": -21.5,
+   "pedido": -18.5,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "lenador_hacha",
+   "version": "3",
+   "archivo": "sfx_lenador_hacha_3.wav",
+   "duracion": 0.774,
+   "volumen": -20.1,
+   "pedido": -18.5,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "garza_pico",
+   "version": "3",
+   "archivo": "sfx_garza_pico_1.wav",
+   "duracion": 0.208,
+   "volumen": -22.9,
+   "pedido": -18.5,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "garza_pico",
+   "version": "2",
+   "archivo": "sfx_garza_pico_2.wav",
+   "duracion": 0.657,
+   "volumen": -23.6,
+   "pedido": -18.5,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "garza_pico",
+   "version": "1",
+   "archivo": "sfx_garza_pico_3.wav",
+   "duracion": 0.458,
+   "volumen": -20.2,
+   "pedido": -18.5,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "garza_pico",
+   "version": "hoy",
+   "archivo": "sfx_garza_pico_4.wav",
+   "duracion": 0.178,
+   "volumen": -19.6,
+   "pedido": -18.5
+  },
+  {
+   "id": "garza_alas",
+   "version": "3",
+   "archivo": "sfx_garza_alas_1.wav",
+   "duracion": 0.59,
+   "volumen": -18.8,
+   "pedido": -18.5
+  },
+  {
+   "id": "garza_alas",
+   "version": "1",
+   "archivo": "sfx_garza_alas_2.wav",
+   "duracion": 0.485,
+   "volumen": -21.1,
+   "pedido": -18.5,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "garza_alas",
+   "version": "2",
+   "archivo": "sfx_garza_alas_3.wav",
+   "duracion": 0.53,
+   "volumen": -20.1,
+   "pedido": -18.5,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "rival_dolor",
+   "version": "3",
+   "archivo": "sfx_rival_dolor_1.wav",
+   "duracion": 0.492,
+   "volumen": -15.9,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "rival_dolor",
+   "version": "2",
+   "archivo": "sfx_rival_dolor_2.wav",
+   "duracion": 0.468,
+   "volumen": -13.8,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "rival_dolor",
+   "version": "1",
+   "archivo": "sfx_rival_dolor_3.wav",
+   "duracion": 0.483,
+   "volumen": -14.9,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "rival_muerte",
+   "version": "2",
+   "archivo": "sfx_rival_muerte_1.wav",
+   "duracion": 1.092,
+   "volumen": -22,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "rival_muerte",
+   "version": "3",
+   "archivo": "sfx_rival_muerte_2.wav",
+   "duracion": 0.874,
+   "volumen": -23.2,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "rival_muerte",
+   "version": "1",
+   "archivo": "sfx_rival_muerte_3.wav",
+   "duracion": 1.108,
+   "volumen": -17.5,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "jefe_fase",
+   "version": "3",
+   "archivo": "sfx_jefe_fase_1.wav",
+   "duracion": 1.994,
+   "volumen": -15.1,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "jefe_fase",
+   "version": "2",
+   "archivo": "sfx_jefe_fase_2.wav",
+   "duracion": 2,
+   "volumen": -13.7,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "jefe_fase",
+   "version": "1",
+   "archivo": "sfx_jefe_fase_3.wav",
+   "duracion": 2,
+   "volumen": -17.9,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "centinela_ataque",
+   "version": "1",
+   "archivo": "sfx_centinela_ataque_1.wav",
+   "duracion": 0.88,
+   "volumen": -13.2,
+   "pedido": -13.2
+  },
+  {
+   "id": "centinela_ataque",
+   "version": "2",
+   "archivo": "sfx_centinela_ataque_2.wav",
+   "duracion": 0.88,
+   "volumen": -13.2,
+   "pedido": -13.2
+  },
+  {
+   "id": "centinela_ataque",
+   "version": "3",
+   "archivo": "sfx_centinela_ataque_3.wav",
+   "duracion": 0.88,
+   "volumen": -13.2,
+   "pedido": -13.2
+  },
+  {
+   "id": "centinela_dolor",
+   "version": "1",
+   "archivo": "sfx_centinela_dolor_1.wav",
+   "duracion": 0.8,
+   "volumen": -16.4,
+   "pedido": -16.4
+  },
+  {
+   "id": "centinela_dolor",
+   "version": "2",
+   "archivo": "sfx_centinela_dolor_2.wav",
+   "duracion": 0.8,
+   "volumen": -16.4,
+   "pedido": -16.4
+  },
+  {
+   "id": "centinela_dolor",
+   "version": "3",
+   "archivo": "sfx_centinela_dolor_3.wav",
+   "duracion": 0.8,
+   "volumen": -16.4,
+   "pedido": -16.4
+  },
+  {
+   "id": "maren_ataque",
+   "version": "3",
+   "archivo": "sfx_maren_ataque_1.wav",
+   "duracion": 0.94,
+   "volumen": -12.4,
+   "pedido": -12.4
+  },
+  {
+   "id": "maren_ataque",
+   "version": "2",
+   "archivo": "sfx_maren_ataque_2.wav",
+   "duracion": 0.9,
+   "volumen": -12.4,
+   "pedido": -12.4
+  },
+  {
+   "id": "maren_ataque",
+   "version": "1",
+   "archivo": "sfx_maren_ataque_3.wav",
+   "duracion": 0.968,
+   "volumen": -12.4,
+   "pedido": -12.4
+  },
+  {
+   "id": "maren_dolor",
+   "version": "3",
+   "archivo": "sfx_maren_dolor_1.wav",
+   "duracion": 0.638,
+   "volumen": -16.8,
+   "pedido": -16.8
+  },
+  {
+   "id": "maren_dolor",
+   "version": "2",
+   "archivo": "sfx_maren_dolor_2.wav",
+   "duracion": 0.748,
+   "volumen": -16.8,
+   "pedido": -16.8
+  },
+  {
+   "id": "maren_dolor",
+   "version": "1",
+   "archivo": "sfx_maren_dolor_3.wav",
+   "duracion": 0.644,
+   "volumen": -16.8,
+   "pedido": -16.8
+  },
+  {
+   "id": "rey_ataque",
+   "version": "1",
+   "archivo": "sfx_rey_ataque_1.wav",
+   "duracion": 1,
+   "volumen": -13.5,
+   "pedido": -13.5
+  },
+  {
+   "id": "rey_ataque",
+   "version": "3",
+   "archivo": "sfx_rey_ataque_2.wav",
+   "duracion": 0.9,
+   "volumen": -13.7,
+   "pedido": -13.5
+  },
+  {
+   "id": "rey_ataque",
+   "version": "2",
+   "archivo": "sfx_rey_ataque_3.wav",
+   "duracion": 0.987,
+   "volumen": -13.5,
+   "pedido": -13.5
+  },
+  {
+   "id": "rey_dolor",
+   "version": "3",
+   "archivo": "sfx_rey_dolor_1.wav",
+   "duracion": 0.763,
+   "volumen": -14.3,
+   "pedido": -14.3
+  },
+  {
+   "id": "rey_dolor",
+   "version": "2",
+   "archivo": "sfx_rey_dolor_2.wav",
+   "duracion": 0.8,
+   "volumen": -15.2,
+   "pedido": -14.3
+  },
+  {
+   "id": "rey_dolor",
+   "version": "1",
+   "archivo": "sfx_rey_dolor_3.wav",
+   "duracion": 0.8,
+   "volumen": -14.3,
+   "pedido": -14.3
+  },
+  {
+   "id": "jefe_pisoton",
+   "version": "1",
+   "archivo": "sfx_jefe_pisoton_1.wav",
+   "duracion": 0.79,
+   "volumen": -18.3,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "jefe_pisoton",
+   "version": "2",
+   "archivo": "sfx_jefe_pisoton_2.wav",
+   "duracion": 0.889,
+   "volumen": -19.3,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "jefe_pisoton",
+   "version": "3",
+   "archivo": "sfx_jefe_pisoton_3.wav",
+   "duracion": 0.87,
+   "volumen": -17.7,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "jefe_tajo",
+   "version": "3",
+   "archivo": "sfx_jefe_tajo_1.wav",
+   "duracion": 0.64,
+   "volumen": -18.5,
+   "pedido": -18.5
+  },
+  {
+   "id": "jefe_tajo",
+   "version": "2",
+   "archivo": "sfx_jefe_tajo_2.wav",
+   "duracion": 0.716,
+   "volumen": -18.5,
+   "pedido": -18.5
+  },
+  {
+   "id": "jefe_tajo",
+   "version": "1",
+   "archivo": "sfx_jefe_tajo_3.wav",
+   "duracion": 0.757,
+   "volumen": -18.5,
+   "pedido": -18.5
+  },
+  {
+   "id": "verdugo",
+   "version": "2",
+   "archivo": "sfx_verdugo_1.wav",
+   "duracion": 0.954,
+   "volumen": -13.3,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "verdugo",
+   "version": "1",
+   "archivo": "sfx_verdugo_2.wav",
+   "duracion": 0.821,
+   "volumen": -11.4,
+   "pedido": -9.9
+  },
+  {
+   "id": "verdugo",
+   "version": "3",
+   "archivo": "sfx_verdugo_3.wav",
+   "duracion": 0.909,
+   "volumen": -13,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "maren_espiral",
+   "version": "3",
+   "archivo": "sfx_maren_espiral_1.wav",
+   "duracion": 1.159,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "maren_espiral",
+   "version": "2",
+   "archivo": "sfx_maren_espiral_2.wav",
+   "duracion": 1.112,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "maren_espiral",
+   "version": "1",
+   "archivo": "sfx_maren_espiral_3.wav",
+   "duracion": 1.15,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "rey_cruz",
+   "version": "3",
+   "archivo": "sfx_rey_cruz_1.wav",
+   "duracion": 0.983,
+   "volumen": -15.9,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "rey_cruz",
+   "version": "1",
+   "archivo": "sfx_rey_cruz_2.wav",
+   "duracion": 1.071,
+   "volumen": -16.3,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "rey_cruz",
+   "version": "2",
+   "archivo": "sfx_rey_cruz_3.wav",
+   "duracion": 0.859,
+   "volumen": -21.2,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "centinela_esquirlas",
+   "version": "1",
+   "archivo": "sfx_centinela_esquirlas_1.wav",
+   "duracion": 1.124,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "centinela_esquirlas",
+   "version": "2",
+   "archivo": "sfx_centinela_esquirlas_2.wav",
+   "duracion": 1.193,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "centinela_esquirlas",
+   "version": "3",
+   "archivo": "sfx_centinela_esquirlas_3.wav",
+   "duracion": 1.172,
+   "volumen": -19,
+   "pedido": -19
+  },
+  {
+   "id": "jefe_nova",
+   "version": "2",
+   "archivo": "sfx_jefe_nova_1.wav",
+   "duracion": 1.402,
+   "volumen": -12.7,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "jefe_nova",
+   "version": "1",
+   "archivo": "sfx_jefe_nova_2.wav",
+   "duracion": 1.385,
+   "volumen": -12.9,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "jefe_nova",
+   "version": "3",
+   "archivo": "sfx_jefe_nova_3.wav",
+   "duracion": 1.326,
+   "volumen": -14.7,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "jefe_latido",
+   "version": "2",
+   "archivo": "sfx_jefe_latido_1.wav",
+   "duracion": 0.853,
+   "volumen": -19.4,
+   "pedido": -15.1,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "jefe_latido",
+   "version": "3",
+   "archivo": "sfx_jefe_latido_2.wav",
+   "duracion": 0.911,
+   "volumen": -18.9,
+   "pedido": -15.1,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "jefe_latido",
+   "version": "1",
+   "archivo": "sfx_jefe_latido_3.wav",
+   "duracion": 0.879,
+   "volumen": -19.1,
+   "pedido": -15.1,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "jefe_ceniza",
+   "version": "3",
+   "archivo": "sfx_jefe_ceniza_1.wav",
+   "duracion": 3.298,
+   "volumen": -16.3,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "jefe_ceniza",
+   "version": "2",
+   "archivo": "sfx_jefe_ceniza_2.wav",
+   "duracion": 3.321,
+   "volumen": -14.8,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "jefe_ceniza",
+   "version": "1",
+   "archivo": "sfx_jefe_ceniza_3.wav",
+   "duracion": 3.172,
+   "volumen": -18.8,
+   "pedido": -9.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "cofre",
+   "version": "2",
+   "archivo": "sfx_cofre_1.wav",
+   "duracion": 1.547,
+   "volumen": -18,
+   "pedido": -15.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "cofre",
+   "version": "3",
+   "archivo": "sfx_cofre_2.wav",
+   "duracion": 1.532,
+   "volumen": -17.7,
+   "pedido": -15.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "cofre",
+   "version": "1",
+   "archivo": "sfx_cofre_3.wav",
+   "duracion": 1.453,
+   "volumen": -18.3,
+   "pedido": -15.7,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "cofre_hielo",
+   "version": "3",
+   "archivo": "sfx_cofre_hielo_1.wav",
+   "duracion": 0.595,
+   "volumen": -19.1,
+   "pedido": -16.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "cofre_hielo",
+   "version": "2",
+   "archivo": "sfx_cofre_hielo_2.wav",
+   "duracion": 0.571,
+   "volumen": -18.2,
+   "pedido": -16.9
+  },
+  {
+   "id": "cofre_hielo",
+   "version": "1",
+   "archivo": "sfx_cofre_hielo_3.wav",
+   "duracion": 0.527,
+   "volumen": -23.3,
+   "pedido": -16.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "hielo_funde",
+   "version": "2",
+   "archivo": "sfx_hielo_funde_1.wav",
+   "duracion": 1.156,
+   "volumen": -24.1,
+   "pedido": -16.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "hielo_funde",
+   "version": "1",
+   "archivo": "sfx_hielo_funde_2.wav",
+   "duracion": 1.26,
+   "volumen": -16.3,
+   "pedido": -16.3
+  },
+  {
+   "id": "hielo_funde",
+   "version": "3",
+   "archivo": "sfx_hielo_funde_3.wav",
+   "duracion": 1.039,
+   "volumen": -20.1,
+   "pedido": -16.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "botin",
+   "version": "3",
+   "archivo": "sfx_botin_1.wav",
+   "duracion": 0.832,
+   "volumen": -14.2,
+   "pedido": -14.2
+  },
+  {
+   "id": "botin",
+   "version": "2",
+   "archivo": "sfx_botin_2.wav",
+   "duracion": 0.786,
+   "volumen": -19.5,
+   "pedido": -14.2,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "botin",
+   "version": "1",
+   "archivo": "sfx_botin_3.wav",
+   "duracion": 0.826,
+   "volumen": -14.2,
+   "pedido": -14.2
+  },
+  {
+   "id": "monedas",
+   "version": "2",
+   "archivo": "sfx_monedas_1.wav",
+   "duracion": 0.338,
+   "volumen": -19.9,
+   "pedido": -14.2,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "monedas",
+   "version": "1",
+   "archivo": "sfx_monedas_2.wav",
+   "duracion": 0.346,
+   "volumen": -20.2,
+   "pedido": -14.2,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "monedas",
+   "version": "3",
+   "archivo": "sfx_monedas_3.wav",
+   "duracion": 0.363,
+   "volumen": -19,
+   "pedido": -14.2,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "reliquia",
+   "version": "2",
+   "archivo": "sfx_reliquia_1.wav",
+   "duracion": 1.776,
+   "volumen": -15.1,
+   "pedido": -15.1
+  },
+  {
+   "id": "reliquia",
+   "version": "3",
+   "archivo": "sfx_reliquia_2.wav",
+   "duracion": 1.503,
+   "volumen": -15.1,
+   "pedido": -15.1
+  },
+  {
+   "id": "llave",
+   "version": "3",
+   "archivo": "sfx_llave_1.wav",
+   "duracion": 0.647,
+   "volumen": -17,
+   "pedido": -15.1,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "llave",
+   "version": "2",
+   "archivo": "sfx_llave_2.wav",
+   "duracion": 0.616,
+   "volumen": -16.8,
+   "pedido": -15.1,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "llave",
+   "version": "1",
+   "archivo": "sfx_llave_3.wav",
+   "duracion": 0.62,
+   "volumen": -18.4,
+   "pedido": -15.1,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "puerta_piedra",
+   "version": "2",
+   "archivo": "sfx_puerta_piedra_1.wav",
+   "duracion": 2.074,
+   "volumen": -16.9,
+   "pedido": -16.9
+  },
+  {
+   "id": "puerta_piedra",
+   "version": "1",
+   "archivo": "sfx_puerta_piedra_2.wav",
+   "duracion": 2.034,
+   "volumen": -16.9,
+   "pedido": -16.9
+  },
+  {
+   "id": "puerta_piedra",
+   "version": "3",
+   "archivo": "sfx_puerta_piedra_3.wav",
+   "duracion": 1.98,
+   "volumen": -16.9,
+   "pedido": -16.9
+  },
+  {
+   "id": "puerta_cerrada",
+   "version": "3",
+   "archivo": "sfx_puerta_cerrada_1.wav",
+   "duracion": 0.695,
+   "volumen": -23.2,
+   "pedido": -22.7
+  },
+  {
+   "id": "puerta_cerrada",
+   "version": "2",
+   "archivo": "sfx_puerta_cerrada_2.wav",
+   "duracion": 0.64,
+   "volumen": -22.7,
+   "pedido": -22.7
+  },
+  {
+   "id": "puerta_cerrada",
+   "version": "1",
+   "archivo": "sfx_puerta_cerrada_3.wav",
+   "duracion": 0.695,
+   "volumen": -22.7,
+   "pedido": -22.7
+  },
+  {
+   "id": "cristal_enciende",
+   "version": "1",
+   "archivo": "sfx_cristal_enciende_1.wav",
+   "duracion": 1.028,
+   "volumen": -16.3,
+   "pedido": -16.3
+  },
+  {
+   "id": "cristal_enciende",
+   "version": "2",
+   "archivo": "sfx_cristal_enciende_2.wav",
+   "duracion": 1.005,
+   "volumen": -16.5,
+   "pedido": -16.3
+  },
+  {
+   "id": "cristal_enciende",
+   "version": "3",
+   "archivo": "sfx_cristal_enciende_3.wav",
+   "duracion": 1.022,
+   "volumen": -16.3,
+   "pedido": -16.3
+  },
+  {
+   "id": "trampa",
+   "version": "1",
+   "archivo": "sfx_trampa_1.wav",
+   "duracion": 0.392,
+   "volumen": -20.6,
+   "pedido": -16.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "trampa",
+   "version": "2",
+   "archivo": "sfx_trampa_2.wav",
+   "duracion": 0.239,
+   "volumen": -25.8,
+   "pedido": -16.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "trampa",
+   "version": "3",
+   "archivo": "sfx_trampa_3.wav",
+   "duracion": 0.29,
+   "volumen": -19.9,
+   "pedido": -16.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "bloque_roto",
+   "version": "2",
+   "archivo": "sfx_bloque_roto_1.wav",
+   "duracion": 1,
+   "volumen": -14.2,
+   "pedido": -12.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "bloque_roto",
+   "version": "3",
+   "archivo": "sfx_bloque_roto_2.wav",
+   "duracion": 0.974,
+   "volumen": -13.8,
+   "pedido": -12.3
+  },
+  {
+   "id": "bloque_roto",
+   "version": "1",
+   "archivo": "sfx_bloque_roto_3.wav",
+   "duracion": 1,
+   "volumen": -14.9,
+   "pedido": -12.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "raices_bosque",
+   "version": "1",
+   "archivo": "sfx_raices_bosque_1.wav",
+   "duracion": 0.863,
+   "volumen": -20.4,
+   "pedido": -16.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "raices_bosque",
+   "version": "3",
+   "archivo": "sfx_raices_bosque_2.wav",
+   "duracion": 0.842,
+   "volumen": -20,
+   "pedido": -16.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "raices_bosque",
+   "version": "2",
+   "archivo": "sfx_raices_bosque_3.wav",
+   "duracion": 0.862,
+   "volumen": -17.2,
+   "pedido": -16.9
+  },
+  {
+   "id": "sal_cruje",
+   "version": "3",
+   "archivo": "sfx_sal_cruje_1.wav",
+   "duracion": 0.609,
+   "volumen": -21.4,
+   "pedido": -12.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "sal_cruje",
+   "version": "1",
+   "archivo": "sfx_sal_cruje_2.wav",
+   "duracion": 0.501,
+   "volumen": -24.6,
+   "pedido": -12.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "sal_cruje",
+   "version": "2",
+   "archivo": "sfx_sal_cruje_3.wav",
+   "duracion": 0.597,
+   "volumen": -21.6,
+   "pedido": -12.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "vagoneta",
+   "version": "3",
+   "archivo": "sfx_vagoneta_1.wav",
+   "duracion": 1.929,
+   "volumen": -14.7,
+   "pedido": -13.1,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "vagoneta",
+   "version": "2",
+   "archivo": "sfx_vagoneta_2.wav",
+   "duracion": 1.903,
+   "volumen": -18.4,
+   "pedido": -13.1,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "vagoneta",
+   "version": "1",
+   "archivo": "sfx_vagoneta_3.wav",
+   "duracion": 1.9,
+   "volumen": -14,
+   "pedido": -13.1
+  },
+  {
+   "id": "tapon_roca",
+   "version": "1",
+   "archivo": "sfx_tapon_roca_1.wav",
+   "duracion": 1.38,
+   "volumen": -15.3,
+   "pedido": -12.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "tapon_roca",
+   "version": "2",
+   "archivo": "sfx_tapon_roca_2.wav",
+   "duracion": 1.509,
+   "volumen": -15.5,
+   "pedido": -12.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "tapon_roca",
+   "version": "3",
+   "archivo": "sfx_tapon_roca_3.wav",
+   "duracion": 1.673,
+   "volumen": -15.1,
+   "pedido": -12.3,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "farol_apaga",
+   "version": "3",
+   "archivo": "sfx_farol_apaga_1.wav",
+   "duracion": 0.259,
+   "volumen": -20,
+   "pedido": -16.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "farol_apaga",
+   "version": "1",
+   "archivo": "sfx_farol_apaga_2.wav",
+   "duracion": 0.384,
+   "volumen": -20,
+   "pedido": -16.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "farol_apaga",
+   "version": "2",
+   "archivo": "sfx_farol_apaga_3.wav",
+   "duracion": 0.57,
+   "volumen": -20.9,
+   "pedido": -16.9,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "viaje",
+   "version": "1",
+   "archivo": "sfx_viaje_1.wav",
+   "duracion": 1.321,
+   "volumen": -19.8,
+   "pedido": -19.8
+  },
+  {
+   "id": "viaje",
+   "version": "2",
+   "archivo": "sfx_viaje_2.wav",
+   "duracion": 1.44,
+   "volumen": -19.8,
+   "pedido": -19.8
+  },
+  {
+   "id": "viaje",
+   "version": "3",
+   "archivo": "sfx_viaje_3.wav",
+   "duracion": 1.184,
+   "volumen": -19.8,
+   "pedido": -19.8
+  },
+  {
+   "id": "menu_abrir",
+   "opcion": 1,
+   "archivo": "sfx_menu_abrir.wav",
+   "duracion": 0.711,
+   "volumen": -19.8,
+   "pedido": -19.8
+  },
+  {
+   "id": "dialogo",
+   "version": "1",
+   "archivo": "sfx_dialogo_1.wav",
+   "duracion": 0.08,
+   "volumen": -26.7,
+   "pedido": -26.7
+  },
+  {
+   "id": "dialogo",
+   "version": "2",
+   "archivo": "sfx_dialogo_2.wav",
+   "duracion": 0.08,
+   "volumen": -26.8,
+   "pedido": -26.7
+  },
+  {
+   "id": "dialogo",
+   "version": "3",
+   "archivo": "sfx_dialogo_3.wav",
+   "duracion": 0.08,
+   "volumen": -26.7,
+   "pedido": -26.7
+  },
+  {
+   "id": "partida_nueva",
+   "version": "4",
+   "archivo": "sfx_partida_nueva_1.wav",
+   "duracion": 3.411,
+   "volumen": -10.6,
+   "pedido": -10.1
+  },
+  {
+   "id": "partida_nueva",
+   "version": "6",
+   "archivo": "sfx_partida_nueva_2.wav",
+   "duracion": 3.48,
+   "volumen": -10.1,
+   "pedido": -10.1
+  },
+  {
+   "id": "partida_nueva",
+   "version": "5",
+   "archivo": "sfx_partida_nueva_3.wav",
+   "duracion": 3.48,
+   "volumen": -10.2,
+   "pedido": -10.1
+  },
+  {
+   "id": "partida_nueva",
+   "version": "3",
+   "archivo": "sfx_partida_nueva_4.wav",
+   "duracion": 1.886,
+   "volumen": -15.6,
+   "pedido": -10.1,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "partida_nueva",
+   "version": "2",
+   "archivo": "sfx_partida_nueva_5.wav",
+   "duracion": 3.384,
+   "volumen": -10.1,
+   "pedido": -10.1
+  },
+  {
+   "id": "partida_nueva",
+   "version": "1",
+   "archivo": "sfx_partida_nueva_6.wav",
+   "duracion": 3.475,
+   "volumen": -10.7,
+   "pedido": -10.1
+  },
+  {
+   "id": "objeto_nuevo",
+   "version": "1",
+   "archivo": "sfx_objeto_nuevo_1.wav",
+   "duracion": 0.748,
+   "volumen": -22.2,
+   "pedido": -19.8,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "objeto_nuevo",
+   "version": "2",
+   "archivo": "sfx_objeto_nuevo_2.wav",
+   "duracion": 0.655,
+   "volumen": -24.4,
+   "pedido": -19.8,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "objeto_nuevo",
+   "version": "3",
+   "archivo": "sfx_objeto_nuevo_3.wav",
+   "duracion": 0.374,
+   "volumen": -25.2,
+   "pedido": -19.8,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "comprar",
+   "version": "1",
+   "archivo": "sfx_comprar_1.wav",
+   "duracion": 0.8,
+   "volumen": -19.8,
+   "pedido": -19.8
+  },
+  {
+   "id": "comprar",
+   "version": "3",
+   "archivo": "sfx_comprar_2.wav",
+   "duracion": 0.736,
+   "volumen": -19.8,
+   "pedido": -19.8
+  },
+  {
+   "id": "comprar",
+   "version": "2",
+   "archivo": "sfx_comprar_3.wav",
+   "duracion": 0.767,
+   "volumen": -19.8,
+   "pedido": -19.8
+  },
+  {
+   "id": "equipar",
+   "version": "1",
+   "archivo": "sfx_equipar_1.wav",
+   "duracion": 0.71,
+   "volumen": -19.8,
+   "pedido": -19.8
+  },
+  {
+   "id": "equipar",
+   "version": "2",
+   "archivo": "sfx_equipar_2.wav",
+   "duracion": 0.544,
+   "volumen": -21.9,
+   "pedido": -19.8,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "equipar",
+   "version": "3",
+   "archivo": "sfx_equipar_3.wav",
+   "duracion": 0.64,
+   "volumen": -19.8,
+   "pedido": -19.8
+  },
+  {
+   "id": "forjar",
+   "version": "1",
+   "archivo": "sfx_forjar_1.wav",
+   "duracion": 0.912,
+   "volumen": -19.8,
+   "pedido": -19.8
+  },
+  {
+   "id": "forjar",
+   "version": "3",
+   "archivo": "sfx_forjar_2.wav",
+   "duracion": 1.069,
+   "volumen": -19.8,
+   "pedido": -19.8
+  },
+  {
+   "id": "forjar",
+   "version": "2",
+   "archivo": "sfx_forjar_3.wav",
+   "duracion": 1.404,
+   "volumen": -19.8,
+   "pedido": -19.8
+  },
+  {
+   "id": "lluvia",
+   "version": 1,
+   "archivo": "lluvia_1.mp3"
+  },
+  {
+   "id": "lluvia",
+   "version": 2,
+   "archivo": "lluvia_2.mp3"
+  },
+  {
+   "id": "tormenta",
+   "version": 1,
+   "archivo": "tormenta_1.mp3"
+  },
+  {
+   "id": "tormenta",
+   "version": 2,
+   "archivo": "tormenta_2.mp3"
+  },
+  {
+   "id": "tormenta",
+   "version": 3,
+   "archivo": "tormenta_3.mp3"
+  },
+  {
+   "id": "viento_racha",
+   "opcion": 1,
+   "archivo": "sfx_viento_racha.wav",
+   "duracion": 2.59,
+   "volumen": -16,
+   "pedido": -13.1,
+   "aviso": "más bajo de lo previsto para no saturar; sube el volumen en audio.ts"
+  },
+  {
+   "id": "amb_vado",
+   "version": 1,
+   "archivo": "amb_vado_1.mp3"
+  },
+  {
+   "id": "amb_vado",
+   "version": 2,
+   "archivo": "amb_vado_2.mp3"
+  },
+  {
+   "id": "amb_prados",
+   "version": 1,
+   "archivo": "amb_prados_1.mp3"
+  },
+  {
+   "id": "amb_prados",
+   "version": 2,
+   "archivo": "amb_prados_2.mp3"
+  },
+  {
+   "id": "amb_prados",
+   "version": 3,
+   "archivo": "amb_prados_3.mp3"
+  },
+  {
+   "id": "amb_vega",
+   "version": 1,
+   "archivo": "amb_vega_1.mp3"
+  },
+  {
+   "id": "amb_vega",
+   "version": 2,
+   "archivo": "amb_vega_2.mp3"
+  },
+  {
+   "id": "amb_vega",
+   "version": 3,
+   "archivo": "amb_vega_3.mp3"
+  },
+  {
+   "id": "amb_molino",
+   "version": 1,
+   "archivo": "amb_molino_1.mp3"
+  },
+  {
+   "id": "amb_molino",
+   "version": 2,
+   "archivo": "amb_molino_2.mp3"
+  },
+  {
+   "id": "amb_molino",
+   "version": 3,
+   "archivo": "amb_molino_3.mp3"
+  },
+  {
+   "id": "amb_sima",
+   "version": 1,
+   "archivo": "amb_sima_1.mp3"
+  },
+  {
+   "id": "amb_sima",
+   "version": 2,
+   "archivo": "amb_sima_2.mp3"
+  },
+  {
+   "id": "amb_sima",
+   "version": 3,
+   "archivo": "amb_sima_3.mp3"
+  },
+  {
+   "id": "amb_cripta",
+   "version": 1,
+   "archivo": "amb_cripta_1.mp3"
+  },
+  {
+   "id": "amb_cripta",
+   "version": 2,
+   "archivo": "amb_cripta_2.mp3"
+  },
+  {
+   "id": "amb_capilla",
+   "version": 1,
+   "archivo": "amb_capilla_1.mp3"
+  },
+  {
+   "id": "amb_capilla",
+   "version": 2,
+   "archivo": "amb_capilla_2.mp3"
+  },
+  {
+   "id": "amb_capilla",
+   "version": 3,
+   "archivo": "amb_capilla_3.mp3"
+  },
+  {
+   "id": "amb_bosque",
+   "version": 1,
+   "archivo": "amb_bosque_1.mp3"
+  },
+  {
+   "id": "amb_bosque",
+   "version": 2,
+   "archivo": "amb_bosque_2.mp3"
+  },
+  {
+   "id": "amb_marisma",
+   "version": 1,
+   "archivo": "amb_marisma_1.mp3"
+  },
+  {
+   "id": "amb_marisma",
+   "version": 2,
+   "archivo": "amb_marisma_2.mp3"
+  },
+  {
+   "id": "amb_cumbres",
+   "version": 1,
+   "archivo": "amb_cumbres_1.mp3"
+  },
+  {
+   "id": "amb_cumbres",
+   "version": 2,
+   "archivo": "amb_cumbres_2.mp3"
+  },
+  {
+   "id": "amb_minas",
+   "version": 1,
+   "archivo": "amb_minas_1.mp3"
+  },
+  {
+   "id": "amb_minas",
+   "version": 2,
+   "archivo": "amb_minas_2.mp3"
+  },
+  {
+   "id": "mus_mundo",
+   "archivo": "bgm_pueblo.mp3",
+   "porque": "música de los pueblos"
+  }
+ ],
+ "silenciados": [
+  {
+   "id": "tajo_antiguo",
+   "archivo": "sfx_slash.wav"
+  }
+ ],
+ "codigo": [],
+ "noSePuede": [
+  {
+   "id": "reparto_sela",
+   "nombre": "Reparto: la voz de Sela",
+   "porque": "Es una prueba de voces: sirve para elegir a quién encargar las frases, no va al juego"
+  },
+  {
+   "id": "cine_roto_2",
+   "nombre": "Cinemática, Sela: grito del final Romper",
+   "porque": "Va en el video de los finales, en el proyecto juramento-cinematicas"
+  }
+ ],
+ "bancos": [
+  "sela_dolor_1",
+  "sela_dolor_2",
+  "sela_esfuerzo",
+  "paso",
+  "paso_ceniza",
+  "paso_nieve",
+  "paso_agua",
+  "paso_hierba",
+  "esquiva",
+  "esquiva_perfecta",
+  "escudo_alzar",
+  "bloqueo",
+  "desvio",
+  "escudo_roto",
+  "curacion",
+  "resurreccion",
+  "derrota",
+  "barra_llena",
+  "cambio_equipo",
+  "espada_silbido_1",
+  "espada_silbido_2",
+  "espada_barrido_1",
+  "espada_barrido_2",
+  "espada_mazazo",
+  "espada_flor",
+  "tajo_fuego",
+  "tajo_hielo",
+  "tajo_noche",
+  "impacto",
+  "critico",
+  "tambaleo",
+  "remate_legendario",
+  "parada_enemiga",
+  "hielo_roto",
+  "quemadura",
+  "hechizo",
+  "hechizo_fuego",
+  "hechizo_hielo",
+  "hechizo_rayo",
+  "hechizo_noche",
+  "aviso_ataque",
+  "aviso_rojo",
+  "aullido",
+  "sabueso_mordisco",
+  "bestia_caida",
+  "cristales_suelo",
+  "raices_suelo",
+  "errante_golpe",
+  "acolito_farol",
+  "acolito_runas",
+  "acolito_conjuro",
+  "minero_mazo",
+  "guardian_lanza",
+  "guardian_embate",
+  "guardian_escudo",
+  "guardian_guardia_rota",
+  "lenador_hacha",
+  "garza_pico",
+  "garza_alas",
+  "rival_dolor",
+  "rival_muerte",
+  "jefe_fase",
+  "centinela_ataque",
+  "centinela_dolor",
+  "maren_ataque",
+  "maren_dolor",
+  "rey_ataque",
+  "rey_dolor",
+  "jefe_pisoton",
+  "jefe_tajo",
+  "verdugo",
+  "maren_espiral",
+  "rey_cruz",
+  "centinela_esquirlas",
+  "jefe_nova",
+  "jefe_latido",
+  "jefe_ceniza",
+  "cofre",
+  "cofre_hielo",
+  "hielo_funde",
+  "botin",
+  "monedas",
+  "reliquia",
+  "llave",
+  "puerta_piedra",
+  "puerta_cerrada",
+  "cristal_enciende",
+  "trampa",
+  "bloque_roto",
+  "raices_bosque",
+  "sal_cruje",
+  "vagoneta",
+  "tapon_roca",
+  "farol_apaga",
+  "viaje",
+  "menu_mover",
+  "menu_aceptar",
+  "menu_abrir",
+  "dialogo",
+  "partida_nueva",
+  "objeto_nuevo",
+  "comprar",
+  "equipar",
+  "forjar",
+  "ui_antiguo",
+  "lluvia",
+  "tormenta",
+  "viento_racha",
+  "amb_vado",
+  "amb_prados",
+  "amb_vega",
+  "amb_molino",
+  "amb_sima",
+  "amb_cripta",
+  "amb_capilla",
+  "amb_bosque",
+  "amb_marisma",
+  "amb_cumbres",
+  "amb_minas",
+  "amb_alto_sello",
+  "amb_claustro"
+ ]
+}

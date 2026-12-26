@@ -36,6 +36,8 @@ const AMBIENTE_ZONA: Record<ZoneId, string> = {
   minas_cuarzo: 'amb_minas',
 };
 
+/** Los pueblos tienen su musica; el resto comparte la de siempre hasta que haya mas */
+export const musicaDeZona = (zona: ZoneId): 'pueblo' | 'vado' => (zona === 'vado_ceniza' || zona === 'alto_sello' ? 'pueblo' : 'vado');
 export const ambienteDeZona = (zona: ZoneId): string => AMBIENTE_ZONA[zona] ?? null;
 
 export function initLightsAndParticles(this: JuramentoGame): void {
@@ -415,7 +417,7 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
     if (this.hasActiveBoss()) {
       this.audio.playBossPhaseBgm(1);
     } else {
-      this.audio.playBgm('vado', 1200);
+      this.audio.playBgm(musicaDeZona(zoneId), 1200);
     }
     if (newlyDiscovered) {
       this.hud.toast(

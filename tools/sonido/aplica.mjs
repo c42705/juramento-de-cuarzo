@@ -66,7 +66,37 @@ const esBucle = (s) => s.pedido.bucle ? { bucle: true } : {};
 const conBase = (s) => ({ ...esBucle(s), ...((s.hoy?.velocidad ?? 1) !== 1 ? { base: s.hoy.velocidad } : {}) });
 
 const bancos = {};
+/** Ambientes: el usuario aprobo todas las tomas y las quiere entrelazadas. Cada una se alarga a 14 s (es un bucle sin costura) y el juego las encadena con fundido largo */
+const ALARGA = 14, PRESTA = { amb_alto_sello: ['amb_vado', 'amb_cumbres'], amb_claustro: ['amb_capilla', 'amb_cripta'] };
+const esAmbiente = (id) => id.startsWith('amb_') || id === 'lluvia' || id === 'tormenta';
+async function ponAmbiente(s) {
+  const archivos = [];
+  for (const o of opciones(s.id).filter((q) => q.cuenta === 'pago')) {
+    const a = `${s.id}_${o.n}.mp3`, sal = path.join(DEST, a), sube = Math.min(volumenDe(s) - o.volumen, -1 - o.pico);
+    if (!existsSync(sal)) {
+      await corre('ffmpeg', ['-v', 'error', '-y', '-stream_loop', '3', '-i', path.join(ARTE, 'opciones', s.id, o.archivo), '-map_metadata', '-1', '-t', String(ALARGA), '-af', `volume=${sube.toFixed(2)}dB`, '-ar', '44100', '-ac', '2', '-b:a', '128k', sal]);
+      plan.nuevos.push({ id: s.id, version: o.n, archivo: a });
+    }
+    archivos.push(a);
+  }
+  if (!archivos.length) return;
+  bancos[s.id] = { archivos, modo: archivos.length > 1 ? 'azar' : 'uno', volumen: await volumenDeArchivos(s, archivos), bucle: true };
+  plan.bancos.push(s.id);
+}
+/** Musica de los pueblos: las tomas de exploracion en una sola pista, con la elegida primero y el final fundido con el principio */
+async function ponPueblo(s) {
+  const l = opciones(s.id).filter((q) => q.cuenta === 'pago'), sal = path.join(DEST, 'bgm_pueblo.mp3'), F = 3;
+  if (existsSync(sal) || l.length < 2) return;
+  l.sort((a, b) => (b.n === D[s.id]?.opcion) - (a.n === D[s.id]?.opcion) || a.n - b.n);
+  const e = [...l, l[0]], ent = e.flatMap((o) => ['-i', path.join(ARTE, 'opciones', s.id, o.archivo)]), nivel = e.map((o, i) => `[${i}]aresample=48000,volume=${Math.min(volumenDe(s) - o.volumen, -1 - o.pico).toFixed(2)}dB[t${i}]`);
+  let ant = 't0'; const cruces = e.slice(1).map((_, i) => { const q = `[${ant}][t${i + 1}]acrossfade=d=${F}:c1=qsin:c2=qsin[x${i}]`; ant = `x${i}`; return q; });
+  const largo = l.reduce((t, o) => t + o.duracion - F, 0);
+  await corre('ffmpeg', ['-v', 'error', '-y', ...ent, '-filter_complex', [...nivel, ...cruces, `[${ant}]atrim=${F}:${(largo + F).toFixed(3)},asetpts=N/SR/TB[f]`].join(';'), '-map', '[f]', '-map_metadata', '-1', '-ac', '2', '-b:a', '160k', sal]);
+  plan.nuevos.push({ id: s.id, archivo: 'bgm_pueblo.mp3', porque: 'música de los pueblos' });
+}
 for (const s of S) {
+  if (esAmbiente(s.id)) { await ponAmbiente(s); continue; }
+  if (s.id === 'mus_mundo') { await ponPueblo(s); continue; }
   const reg = D[s.id] ?? {}, mz = mezcla(s), d = mz ? 'mezcla' : dec(s), propio = s.hoy && !s.hoy.prestado && s.hoy.ruta.startsWith('assets/audio/');
   if (!['usar', 'se-va', 'mezcla'].includes(d)) continue;
   const ya = hecho[s.id] === firma(s);
@@ -162,6 +192,10 @@ for (const s of S) {
   hecho[s.id] = firma(s);
 }
 
+for (const [id, de] of Object.entries(PRESTA)) if (!bancos[id]) {
+  const l = de.map((x) => bancos[x]).filter(Boolean);
+  if (l.length) { bancos[id] = { archivos: l.flatMap((b) => b.archivos), modo: 'azar', volumen: Math.round(l.reduce((t, b) => t + b.volumen, 0) / l.length * 100) / 100, bucle: true }; plan.bancos.push(id); }
+}
 // El banco que lee el juego: en ensayo dentro de la copia; en el juego, guardando el anterior.
 mkdirSync(path.dirname(BANCOS_TS), { recursive: true });
 if (REAL && existsSync(BANCOS_TS)) {
