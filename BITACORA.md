@@ -249,3 +249,12 @@ Siete capturas del usuario (Final Fantasy Resonance y Octopath Traveler 0) con u
 4. Minimapa por zona; en las mazmorras sale del plano de `mazmorras.ts`.
 5. Ayudas ilustradas de una página, una por mecánica.
 6. Interiores de casas en maqueta abierta; mapa de fondo en el menú.
+
+## Fluidez (26-dic-2026)
+Sonda: `tools/pruebas/fluidez.mjs` (27 escenas; 1600×900 y 1920×1080; con y sin tope). Medido en la MX150.
+- 1600×900: 27 de 27 escenas a 60. 1920×1080: 24 de 27; quedan Sima fase 2 (59,2) y Alto Sello fases 1 y 2 (57,5).
+- Sin tirón en el primer golpe, conjuro ni derrota; 20 cambios de zona sin acumular memoria de la gráfica (antes +252 geometrías).
+- La imagen no cambia: menos del 0,1 % de diferencia media en diez vistas fijas.
+- Ojo: la medida de partida a 1600×900 con tope salió baja porque la gráfica iba a media velocidad; para comparar, usar las medidas sin tope (+5 a +70 %).
+- `getStageSize()` guarda el tamaño y solo se renueva con `resize`. Lo compartido entre zonas lleva `userData.shared`; lo demás se libera con `disposeObject()`.
+- Por aprobar, porque puede notarse: aligerar farol, barril y piedras; desenfoque con menos muestras; sombras más pequeñas.
