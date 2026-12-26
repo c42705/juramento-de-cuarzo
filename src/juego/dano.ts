@@ -457,7 +457,7 @@ export function damagePlayer(this: JuramentoGame,
     this.shakeTimer = 0.22;
     this.playerFlashTimer = 0.22;
     this.playerFlashColor = 0xfff2a8;
-    this.progress.atb = Math.min(3.0, this.progress.atb + 0.65);
+    this.progress.atb = Math.min(this.maxAtb, this.progress.atb + 0.65);
     this.audio.sfx('block', { volume: 0.95, rate: 1.25 });
     this.audio.sfx('crit', { volume: 0.85, rate: 1.18 });
     this.triggerHaptic(0.75, 100);

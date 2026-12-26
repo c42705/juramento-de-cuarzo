@@ -138,7 +138,7 @@ export function bindInputs(this: JuramentoGame): void {
       } else if (e.code === 'KeyQ' || e.code === 'KeyE' || e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
         e.preventDefault();
         this.audio.uiSfx('move');
-        this.hud.cycleShopTab();
+        this.hud.cycleShopTab(e.code === 'KeyQ' || e.code === 'ArrowLeft' ? -1 : 1);
       } else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
         e.preventDefault();
         this.menuHeldDirY = -1;
@@ -402,7 +402,7 @@ export function pollGamepad(this: JuramentoGame, dt: number): { gx: number; gz: 
   } else if (this.screen === 'shop') {
     if (justPressed(4) || justPressed(5) || navX !== 0) {
       this.audio.uiSfx('move');
-      this.hud.cycleShopTab();
+      this.hud.cycleShopTab(justPressed(4) || navX < 0 ? -1 : 1);
     }
     if (navY !== 0) this.hud.navigateShop(navY);
     if (justPressed(0)) this.hud.confirmShopPrimary(); // Locked Cross

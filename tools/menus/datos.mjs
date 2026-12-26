@@ -1,0 +1,7 @@
+// Copia fija de los datos del juego para la propuesta de menus.   node tools/menus/datos.mjs  -> tools/menus/datos.json
+import * as esbuild from 'esbuild'; import fs from 'fs'; import path from 'path';
+const R = path.resolve(import.meta.dirname, '../..'), T = R + '/.pruebas/menus/datos.tmp.mjs';
+await esbuild.build({ stdin: { contents: `export * as I from './src/data/items';export * as C from './src/data/recipes';export * as S from './src/data/spells';export * as Q from './src/data/quests';export * as M from './src/world/mapData';export * as P from './src/systems/progression';export * as N from './src/data/narrative';`, resolveDir: R, loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', outfile: T, logLevel: 'error' });
+const { I, C, S, Q, M, P, N } = await import(T), limpio = (o) => JSON.parse(JSON.stringify(o, (k, v) => (typeof v === 'function' ? undefined : v)));
+const d = { armas: Object.values(I.WEAPONS).map((w) => ({ ...w, nivel: P.nivelArma?.(w) ?? w.tier * 8 })), equipo: Object.values(I.EQUIPMENT).map((g) => ({ ...g, nivel: P.nivelEquipo?.(g) ?? g.tier * 8 })), objetos: Object.values(I.ITEMS), tiendas: I.SHOPS, recetas: C.CRAFT_RECIPES, hechizos: S.ALL_SPELL_IDS.map((i) => S.SPELLS[i]), misiones: Object.values(Q.QUESTS ?? Q.ALL_QUESTS ?? {}), mapa: M.MAP_ROOMS, zonas: N.ZONE_META };
+fs.writeFileSync(R + '/tools/menus/datos.json', JSON.stringify(limpio(d), null, 1)); fs.rmSync(T); console.log(Object.entries(d).map(([k, v]) => k + ' ' + (v.length ?? Object.keys(v).length)).join(' · '));

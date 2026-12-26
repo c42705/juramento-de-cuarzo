@@ -446,7 +446,7 @@ export function triggerPerfectDodge(this: JuramentoGame, attacker?: LiveEnemy): 
 
   // Smooth temporal slow-down (0.68s total: 0.26s deep slow-mo + 0.42s smooth recovery)
   this.perfectDodgeSlowMo = 0.68;
-  this.progress.atb = Math.min(3.0, this.progress.atb + 0.75);
+  this.progress.atb = Math.min(this.maxAtb, this.progress.atb + 0.75);
   this.frostDiscountTimer = 6.0;
   this.imbuedAttackReady = true;
 

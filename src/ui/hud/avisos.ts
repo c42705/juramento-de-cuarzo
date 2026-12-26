@@ -118,7 +118,8 @@ export function updateAcquisitionQueueBadge(this: GameHUD): void {
 export function setReady(this: GameHUD, hasSave: boolean): void {
   this.titleEl.setAttribute('data-gate', 'ready');
   this.btnContinue.style.display = hasSave ? 'inline-flex' : 'none';
-  this.titleFocusIdx = 0;
+  // con partida guardada el foco empieza en Continuar: un toque distraido no debe borrarla
+  this.titleFocusIdx = hasSave ? 1 : 0;
   this.syncTitleFocus();
 }
 
