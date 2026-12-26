@@ -6,7 +6,7 @@ F=[(n,i,p) for n,l in A.items() for i,p in enumerate(l)]; AN={n:list(x) for n,x 
 for v_ in'SN':
     for k,n in(('idle',8),('walk',12),('run',12)): AN[k+v_]=[len(F),n]; F+=[(k+v_,i,dict(v=v_,k=k,t=i/n)) for i in range(n)]
 for v_ in'SN': # los ataques, con los mismos cuadros que de perfil: el juego solo cambia de donde los toma
-    for k in LAT: assert len(LAT[k])==len(A[k]),k; AN[k+v_]=[len(F),len(A[k])]; F+=[(k+v_,i,dict(g=k,i=i,v=v_)) for i in range(len(A[k]))]
+    for k in LAT: assert k in('caida','caidaAtras') or len(LAT[k])==len(A[k]),k; AN[k+v_]=[len(F),len(A[k])]; F+=[(k+v_,i,dict(g=k,i=i,v=v_)) for i in range(len(A[k]))]
 for v_,l in(('D',('walk','run')),('U',('idle','walk','run'))):
     for k in l: AN[k+v_]=[len(F),len(A[k])]; F+=[(k+v_,i,dict(k=k,i=i,v=v_,t=i/len(A[k]))) for i in range(len(A[k]))]
 def cu(x):
@@ -15,7 +15,10 @@ def cu(x):
     elif 'v' in p: b,g,d=vv(p,k)
     else: vestir(k); b,g,d=frame(p,i*.785,1)
     return b,d,g
-def fi(x): return filo(x)
+def fi(x):
+    r=filo(x[:-1])
+    if x[-1]: r[169:]=0
+    return r
 def atlas(L,ruta): # empaqueta por estantes, ancho 1024; rect: x,y,w,h,ox,oy
     R_=[]; it=[]
     for i,f in enumerate(L):
@@ -37,7 +40,7 @@ if __name__=='__main__':
             for n,((b,d,_),f) in enumerate(zip(X,G)):
                 im=Image.new('RGBA',(W,H)); [im.alpha_composite(Image.fromarray(l)) for l in(b,f,d)]; im=im.crop((50,46,160,176)).resize((330,390),0); Z.paste(im,(n%6*330,n//6*390),im)
             Z.save(ARG[1]); sys.exit()
-        X=po.map(cu,[(k,j) for k in ARMADURAS for j in range(len(F))],chunksize=5); N=len(F); M=[x[2] for x in X[N*2:N*3]]; Y=po.map(fi,[(k,*m) for k in ARM for m in M],chunksize=5)
+        X=po.map(cu,[(k,j) for k in ARMADURAS for j in range(len(F))],chunksize=5); N=len(F); M=[x[2] for x in X[N*2:N*3]]; Y=po.map(fi,[(k,*m,F[j][0].startswith('caida')) for k in ARM for j,m in enumerate(M)],chunksize=5)
     O2=PRO+'assets/sela/'; os.makedirs(O2,exist_ok=True); RC={}
     for q_,k in enumerate(ARMADURAS):
         for s,l in((0,'a'),(1,'b')): RC[f'cuerpo_{IA[k]}_{l}']=atlas([x[s] for x in X[q_*N:q_*N+N]],O2+f'cuerpo_{IA[k]}_{l}.png')

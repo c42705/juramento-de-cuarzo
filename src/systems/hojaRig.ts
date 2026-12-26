@@ -196,7 +196,7 @@ export class HojaRig {
     return this.vista;
   }
   private dirM(): number {
-    return this.vista === 'frente' || this.vista === 'espalda' || this.vista === 'canaliza' || this.vista === 'furia' ? 1 : this.mira;
+    return this.vista === 'neutral' || this.vista === 'frente' || this.vista === 'espalda' || this.vista === 'canaliza' || this.vista === 'furia' ? 1 : this.mira;
   }
   /** Posicion de un hueso (o 'filo') en alturas de la figura, relativa a sus pies; ya volteada. */
   punto(h: string): { x: number; y: number } {
@@ -267,17 +267,22 @@ export class HojaRig {
     const ver = (q: Tramo): string => (this.furia && q.furia) || q.vista!;
     const girando = Math.abs(corto(this.meta - this.rumbo)) > 0.15;
     const lento = this.inercia < (this.vista === 'perfil' ? 0.12 : 0.3) && !girando;
+    const der = this.caida > 0 && lib.derrumbe && this.caida < lib.derrumbe[lib.derrumbe.length - 1][0];
     let vista = Math.abs(cr) > 0.7 ? (lib.parado && lento && !this.clip && o.estado !== 'guardia' ? lib.parado : 'perfil') : sr > 0 ? 'frente' : 'espalda', libre = true;
-    if (this.caida > 0 || roto) { vista = lib.cae; libre = false; }
+    if (der) { vista = 'perfil'; libre = true; }
+    else if (this.caida > 0 || roto) { vista = lib.cae; libre = false; }
     else if (this.rugir > 0) { vista = ver(lib.rugido); libre = false; }
     else if (tramo?.vista) { vista = ver(tramo); libre = false; }
     if (Math.abs(cr) > 0.3) this.mira = cr > 0 ? 1 : -1;
-    const giro = libre ? Math.max(Math.abs(cr), Math.abs(sr)) : 1; // 0.71 entre vista y vista: el cuerpo se estrecha al girar
+    const giro = libre && !der ? Math.max(Math.abs(cr), Math.abs(sr)) : 1; // 0.71 entre vista y vista: el cuerpo se estrecha al girar
     this.ancho = 0.35 + 0.65 * giro ** 1.6;
 
     let pose: Pose = lib.quieto[vista] ?? {};
     let w = 8, z = 0.8;
-    if (this.rugir > 0) pose = lib.rugido.pose;
+    if (der) {
+      pose = (lib.derrumbe!.find(([s]) => this.caida < s) ?? lib.derrumbe![lib.derrumbe!.length - 1])[1];
+      w = 13; z = 0.86;
+    } else if (this.rugir > 0) pose = lib.rugido.pose;
     else if (tramo) {
       pose = (vista === 'frente' && tramo.frente) || (vista === 'espalda' && tramo.espalda) || tramo.pose;
       if (this.fase === 'w') { w = Math.max(8, 3.4 / this.previo + 4); z = 0.95; }
@@ -289,8 +294,8 @@ export class HojaRig {
       this.pon(vista);
       if (!(tramo && this.fase === 's' && tramo.entra)) {
         // entre vistas articuladas se conserva el impulso del asta; el resto arranca cerca de su sitio
-        const arma = this.cur.arma, cae = roto || this.caida > 0;
-        this.salta(cae ? { torso: -0.3, cabeza: -0.3, y: 0.1 } : tramo?.entra ?? pose);
+        const arma = this.cur.arma, cae = !der && (roto || this.caida > 0);
+        this.salta(cae ? { torso: this.caida > 0 ? -0.18 : -0.3, cabeza: this.caida > 0 ? -0.16 : -0.3, y: this.caida > 0 ? 0.03 : 0.1 } : tramo?.entra ?? pose);
         if (antes && this.m.libre && arma !== undefined && !this.clip) this.cur.arma = arma * 0.5 + (pose.arma ?? 0) * 0.5;
       }
     }
@@ -327,12 +332,13 @@ export class HojaRig {
       e.musloA = s * 0.5 * and; e.musloB = -s * 0.5 * and;
       e.piernaA = Math.max(0, co0) * 0.85 * and; e.piernaB = Math.max(0, -co0) * 0.85 * and;
     }
-    const flota = this.lib.flota ?? 0, bate = estado === 'aturdido' || estado === 'arrodillado' ? 0 : 1, compas = 2.1 + fase * 0.35 + and * 2.4;
+    const flota = this.lib.flota ?? 0, bate = estado === 'aturdido' || estado === 'arrodillado' || caido ? 0 : 1, compas = 2.1 + fase * 0.35 + and * 2.4;
     this.aleteo += compas * Math.min(0.05, this.dtUlt);
     const alaAng = (c.alas ?? 0) + (Math.sin(this.aleteo) * (0.09 + 0.05 * and) - lat * 0.02) * bate + (bate ? 0 : -0.12 + resp * 0.02);
     for (const k in this.m.ala) e[k] = alaAng * this.m.ala[k];
     e.pelo = Math.sin(t * 1.9) * 0.05 + 0.12 * and - lat * 0.03; e.venda = Math.sin(t * 2.3) * 0.09 + 0.1 * and - lat * 0.05 + g * 0.3;
-    e.capa = e.faldaT ?? 0; e.capaB = -(e.faldaT ?? 0);
+    const kCapa = this.vista === 'rodilla' ? 0.15 : 1;
+    e.capa = (e.faldaT ?? 0) * kCapa; e.capaB = -(e.faldaT ?? 0) * kCapa;
     const flotaMeta = bate && (libre || !['ataque', 'rodilla'].includes(this.vista)) ? 1 : 0;
     this.flotaK += (flotaMeta - this.flotaK) * Math.min(1, Math.max(0.016, this.dtUlt) * 10);
     const sube = flota * this.flotaK * (1 + 0.45 * Math.sin(t * 1.6));
@@ -411,6 +417,7 @@ export class HojaRig {
     this.sitio.filo = [X[iA] + ux * cA - uy * sA, Y[iA] + ux * sA + uy * cA];
 
     const pos = this.m.pos.array as Float32Array, r = this.m.rest, mx = this.ancho * this.dirM(), sopla = caido ? Math.min(1, Math.max(0, (this.caida - 1.7) / 1.2)) : 0, vl = this.viento * (mx >= 0 ? 1 : -1);
+    const derrumbe = caido && this.lib.derrumbe && this.caida < this.lib.derrumbe[this.lib.derrumbe.length - 1][0];
     this.m.piezas.forEach((q, k) => {
       const i = q.hueso, orb = H[i].startsWith('sat') ? this.orbita + 'ABCD'.indexOf(H[i][3]) * (TAU / 4) : 0, sat = orb ? (Math.sin(orb) >= 0 ? 1 : -1) : 0;
       const [, hx, hy] = P[H[i]], C = Math.cos(A[i]), S = Math.sin(A[i]);
@@ -425,16 +432,19 @@ export class HojaRig {
           co = Math.cos(b);
           si = Math.sin(b);
         } else if (q.blanda) {
-          const d = Math.hypot(dx, dy), f = d * d * (Math.sin(t * 2.7 - d * 9 + k) * 0.8 + and * 1.1 + g * 1.4 - lat * 0.2), b = A[i] + 0.42 * Math.tanh((f + vl * sopla * d * 1.1) / 0.42); // la tela larga no se retuerce
+          const d = Math.hypot(dx, dy), rTela = this.vista === 'rodilla' ? 0.25 : 1, f = d * d * (Math.sin(t * 2.7 - d * 9 + k) * 0.8 + and * 1.1 + g * 1.4 - lat * 0.2), b = A[i] + 0.42 * rTela * Math.tanh((f + vl * sopla * d * 1.1) / 0.42); // la tela larga no se retuerce
           co = Math.cos(b);
           si = Math.sin(b);
         }
         let vx = X[i] + dx * co - dy * si, vy = Y[i] + dx * si + dy * co;
+        if (q.blanda === 1 && vy < 0) vy = 0; // la capa/falda apoyada en el suelo no atraviesa y = 0
         if (arranca > 0) { // la pieza se suelta y el viento la arrastra mientras se deshace
           const ex = vx - X[i], ey = vy - Y[i], a = -vl * arranca * (0.5 + (k % 3) * 0.3), C2 = Math.cos(a), S2 = Math.sin(a);
           vx = X[i] + ex * C2 - ey * S2 + vl * arranca * arranca * (0.9 + (k % 4) * 0.2);
           vy = Math.max(0.005, Y[i] + ex * S2 + ey * C2 + arranca * arranca * (0.25 + (k % 5) * 0.08));
         }
+        if (derrumbe && H[i] === 'pies') { vx = X[0]; vy = 0.5; } // los pies de Maren se ocultan dentro del cuerpo al desplomarse
+        if (caido && vy < -0.01) vy = -0.01; // durante la caida ninguna pieza atraviesa el suelo
         pos[j * 3] = vx * mx;
         pos[j * 3 + 1] = vy;
         pos[j * 3 + 2] = sat ? (sat > 0 ? 0.045 : -0.02) : k * 0.00036; // junto: si no, la silueta de oclusion asoma entre piezas

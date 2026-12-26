@@ -6,7 +6,7 @@ from mate import Z,crece,difum,inunda,mate,alfa
 D='referencias/maren/'
 esp=lambda s,c:' '.join('_' if q=='_' else '%g,%s'%(2*c-float(q.split(',')[0]),q.split(',')[1]) for q in s.split())
 ALA=dict(ala=1); PIEL=dict(piel=1); V={}
-V['neutral']=dict(voltea=1,suelo=640,alto=400,raiz=(272,420),huesos=dict(torso=('raiz',274,415),cabeza=('torso',268,312),pelo=('cabeza',238,285),alaA=('torso',212,335),alaB=('torso',306,335),brazoA=('torso',226,358),manoA=('brazoA',182,382),arma=('manoA',164,374),incensario=('arma',147,282),
+V['neutral']=dict(suelo=640,alto=400,raiz=(272,420),huesos=dict(torso=('raiz',274,415),cabeza=('torso',268,312),pelo=('cabeza',238,285),alaA=('torso',212,335),alaB=('torso',306,335),brazoA=('torso',226,358),manoA=('brazoA',182,382),arma=('manoA',164,374),incensario=('arma',147,282),
   brazoB=('torso',316,350),manoB=('brazoB',350,352),falda=('raiz',272,418)),
  piezas=[('alaA',2,'~alaB',dict(ala=1,c=238)),('alaB',2,'434,172 400,200 340,225 322,222 312,262 314,300 300,335 318,350 342,350 352,340 345,310 400,302 382,290 370,285 392,265 388,250 428,250 428,240 392,238 412,225',ALA),
   ('pelo',1,'168,262 238,262 240,312 215,300 204,335 192,358 174,352 168,310'),

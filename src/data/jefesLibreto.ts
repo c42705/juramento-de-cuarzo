@@ -15,6 +15,8 @@ export interface Libreto {
   libres: string[];
   quieto: Record<string, Pose>;
   andar: Pose; guardia: Pose; rugido: Tramo; cae: string;
+  /** derrumbe breve (0,4-0,8 s) en perfil antes de entrar en `cae` (rodilla) */
+  derrumbe?: [number, Pose][];
   /** vista de perfil cuando esta parado */
   parado?: string;
   /** altura a la que flota (sin pies en el suelo) */
@@ -80,6 +82,11 @@ const CENTINELA: Libreto = {
   andar: { torso: 0.13, cabeza: -0.08, brazoA: 0.42, manoA: -0.3, arma: -2.16, ik: 0, agarre: 0.1, brazoB: 0, manoB: -0.35 },
   guardia: { torso: -0.08, cabeza: 0.06, brazoA: -0.85, manoA: -0.95, arma: 0.2, ik: 1, agarre: -0.18, musloA: 0.3, piernaA: 0.2, musloB: -0.36, piernaB: 0.32 },
   rugido: { vista: 'frente', pose: { torso: 0.02, cabeza: -0.14, brazoA: -0.35, manoA: -0.2, arma: 0.24, brazoB: 1.15, manoB: 0.6, punoB: 0.3, musloA: -0.08, musloB: 0.08 } },
+  derrumbe: [
+    [0.18, { torso: -0.26, cabeza: -0.28, brazoA: -0.45, manoA: -0.5, arma: 0.35, ik: 0, brazoB: 0.35, manoB: -0.25, musloA: 0.34, piernaA: 0.45, musloB: -0.24, piernaB: 0.48, x: 0.04 }],
+    [0.44, { torso: 0.3, cabeza: 0.36, brazoA: 0.12, manoA: -0.35, arma: 1.12, ik: 0, brazoB: 0.55, manoB: -0.4, musloA: 0.92, piernaA: 1.55, musloB: 0.25, piernaB: 1.62, y: -0.04 }],
+    [0.62, { torso: 0.5, cabeza: 0.48, brazoA: 0.28, manoA: -0.3, arma: 1.42, ik: 0, brazoB: 0.68, manoB: -0.35, musloA: 1.24, piernaA: 1.88, musloB: 0.58, piernaB: 1.94, y: -0.08 }],
+  ],
 };
 
 /** Maren flota: el baculo gobierna el gesto y las alas marcan la fuerza. De perfil el brazo ya esta extendido: negativo lo sube. */
@@ -136,6 +143,11 @@ const MAREN: Libreto = {
   andar: { torso: 0.13, cabeza: -0.08, brazoA: -0.08, arma: 0.22, falda: 0.06, alas: 0.12 },
   guardia: { torso: -0.06, cabeza: 0.05, brazoA: -0.3, arma: 0.5, alas: -0.4 },
   rugido: { vista: 'canaliza', furia: 'furia', pose: { torso: -0.04, cabeza: -0.16, alas: 0.5, brazoA: -0.2, brazoB: 0.2, y: 0.1 } },
+  derrumbe: [
+    [0.2, { torso: -0.24, cabeza: -0.26, brazoA: -0.24, manoA: -0.1, arma: -0.15, brazoB: 0.25, alas: 0.35, falda: 0.14, x: 0.04 }],
+    [0.48, { torso: 0.28, cabeza: 0.38, brazoA: 0.36, manoA: 0.2, arma: 0.88, brazoB: -0.28, alas: -0.58, falda: -0.12, y: -0.12 }],
+    [0.68, { torso: 0.5, cabeza: 0.52, brazoA: 0.56, manoA: 0.26, arma: 1.22, brazoB: -0.4, alas: -0.82, falda: -0.2, y: -0.22 }],
+  ],
 };
 
 const DOS = { ik: 1, agarre: -0.07 };
@@ -197,6 +209,11 @@ const REY1: Libreto = {
   andar: { torso: 0.1, cabeza: -0.06, brazoA: 0.3, manoA: -0.25, arma: -2.2, ik: 0, agarre: -0.07, brazoB: 0, manoB: -0.35 },
   guardia: { torso: -0.06, cabeza: 0.05, brazoA: -0.8, manoA: -0.9, arma: 0.35, ...DOS, musloA: 0.3, piernaA: 0.2, musloB: -0.36, piernaB: 0.32 },
   rugido: { vista: 'frente', pose: { torso: 0, cabeza: -0.16, brazoA: -0.5, manoA: -0.3, arma: 0.3, brazoB: 0.9, manoB: 0.5, punoB: 0.3 } },
+  derrumbe: [
+    [0.18, { torso: -0.26, cabeza: -0.28, brazoA: -0.38, manoA: -0.3, arma: 1.55, ik: 0, brazoB: 0.3, manoB: -0.2, musloA: 0.32, piernaA: 0.45, musloB: -0.24, piernaB: 0.48, x: 0.04 }],
+    [0.44, { torso: 0.34, cabeza: 0.38, brazoA: 0.12, manoA: -0.25, arma: 1.92, ik: 0, brazoB: 0.48, manoB: -0.35, musloA: 0.92, piernaA: 1.55, musloB: 0.25, piernaB: 1.62, y: -0.04 }],
+    [0.62, { torso: 0.52, cabeza: 0.48, brazoA: 0.24, manoA: -0.25, arma: 2.08, ik: 0, brazoB: 0.62, manoB: -0.3, musloA: 1.24, piernaA: 1.88, musloB: 0.58, piernaB: 1.94, y: -0.08 }],
+  ],
 };
 /** Fases II y III: carga sobre el hombro, tajo ascendente con llamarada, verdugo a dos manos y espada clavada */
 const REY: Libreto = {

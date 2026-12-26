@@ -10,6 +10,7 @@ import { sceneryUniforms } from '../world/scenery';
 import { casilla } from '../world/zonas/plano';
 import { BOSS_TALLA, GROUNDED_BILLBOARD_Q, COLOR_DESPERTAR, uAcerca, empujarDeColisionadores } from './comun';
 import type { JuramentoGame } from '../main';
+import { muestraDerrota } from './dano';
 
 /** Un paso de simulacion y la tormenta de cuarzo */
 const _cBase = new THREE.Color();
@@ -44,6 +45,18 @@ function idPaso(g: JuramentoGame): string {
 
 export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   if (this.paused) return;
+  // La caida final de Sela termina antes de enseñar la pantalla de derrota
+  if (this.caidaMuerte > 0 && this.screen === 'gameover') {
+    this.caidaMuerte -= rawDt;
+    this.rig.update(rawDt, 0, false);
+    if (this.caidaMuerte <= 0) {
+      const pedida = this.derrotaPedida;
+      this.caidaMuerte = 0;
+      this.derrotaPedida = false;
+      if (pedida) this.hud.confirmEndingAction();
+      else muestraDerrota.call(this);
+    }
+  }
   this.hud.tickToast(rawDt);
   this.hud.tickDialogue(rawDt);
   this.hud.tickMenuVisuals(rawDt);

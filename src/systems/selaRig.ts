@@ -11,7 +11,7 @@ export const RIG_PAD = (SELA_CELDA.h - SELA_CELDA.oy) / SELA_CELDA.h;
 
 export type SelaAction =
   | 'atk1' | 'atk2' | 'atk3' | 'heavy' | 'cast' | 'dash' | 'hurt' | 'parry' | 'riposte' | 'encaja'
-  | 'cruz' | 'reves' | 'alza' | 'rafaga' | 'molinete' | 'martillo' | 'clavar' | 'arte';
+  | 'cruz' | 'reves' | 'alza' | 'rafaga' | 'molinete' | 'martillo' | 'clavar' | 'arte' | 'caida' | 'caidaAtras';
 interface Extra {
   /** animacion de la que sale el cuadro, si no es la de la accion */
   de?: string;
@@ -30,6 +30,8 @@ interface ActionDef {
   speed: number;
   /** animacion de la que toma los cuadros, si no es la suya */
   de?: string;
+  /** se queda congelada en el ultimo cuadro hasta cancel() */
+  queda?: true;
 }
 
 const N: Extra = { de: 'idleN' }, S: Extra = { de: 'idleS' }, E: Extra = { esp: 1 };
@@ -54,6 +56,8 @@ const ACTIONS: Record<SelaAction, ActionDef> = {
   martillo: { steps: [[0, 0.05], [1, 0.08], [2, 0.06, { y: 0.8 }], [3, 0.09, { y: 1.55 }], [4, 0.08, { y: 1.75 }], [5, 0.035, { y: 0.9 }], [6, 0.05], [7, 0.12], [8, 0.1], [9, 0.07], [10, 0.05]], hits: [6], cut: 9, speed: 1.0 },
   clavar: { steps: [[0, 0.05], [1, 0.08], [2, 0.07, { y: 0.9 }], [3, 0.13, { y: 1.5 }], [4, 0.04, { y: 0.8 }], [5, 0.05], [6, 0.14], [7, 0.12], [8, 0.12], [9, 0.07], [10, 0.05]], hits: [5], cut: 9, speed: 1.0 },
   arte: { steps: [[0, 0.05], [1, 0.12], [2, 0.12], [3, 0.12], [4, 0.05], [5, 0.12], [6, 0.12], [7, 0.1], [8, 0.06]], hits: [4], cut: 7, speed: 1.0 },
+  caida: { steps: [[0, 0.09], [1, 0.09], [2, 0.11], [3, 0.18], [4, 0.15], [5, 0.11], [6, 0.1], [7, 0.25]], hits: [], cut: 99, speed: 1.0, queda: true },
+  caidaAtras: { steps: [[0, 0.08], [1, 0.09], [2, 0.13], [3, 0.1], [4, 0.1], [5, 0.09], [6, 0.25]], hits: [], cut: 99, speed: 1.0, queda: true },
 };
 
 /**
@@ -205,6 +209,12 @@ export class SelaRig {
         this.stepTime -= a.steps[this.step][1];
         this.step += 1;
         if (this.step >= a.steps.length || (this.step >= a.cut && meters > 0.001 && this.action !== 'dash')) {
+          if (a.queda && this.step >= a.steps.length) {
+            this.step = a.steps.length - 1;
+            this.stepTime = 0;
+            this.applyActionFrame();
+            break;
+          }
           // al moverse, la recuperacion se cancela en cuanto se puede encadenar
           this.action = null;
           break;

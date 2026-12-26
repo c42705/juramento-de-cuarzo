@@ -467,6 +467,22 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
   void saveProgress(this.snapshotProgress());
 }
 
+function reintentoDerrota(this: JuramentoGame): void {
+  this.resetCombatState(true);
+  this.progress.hp = this.progress.maxHp;
+  this.progress.atb = 1.5;
+  this.screen = 'playing';
+  this.updateTouchControls();
+  this.loadZone('vado_ceniza', 0, 5.5);
+}
+
+/** Muestra la pantalla de derrota cuando ya ha terminado la caida de Sela. */
+export function muestraDerrota(this: JuramentoGame): void {
+  this.caidaMuerte = 0;
+  this.derrotaPedida = false;
+  this.hud.showGameOver(true, () => reintentoDerrota.call(this));
+}
+
 export function damagePlayer(this: JuramentoGame,
   rawDmg: number,
   applyStatusType?: StatusType,
@@ -476,7 +492,8 @@ export function damagePlayer(this: JuramentoGame,
   unblockable = false,
   castigoRecibido?: number
 ): void {
-  if (this.screen !== 'playing' || this.invulnTimer > 0) return;
+  if (this.screen !== 'playing' || this.invulnTimer > 0 || this.caidaMuerte > 0) return;
+  const danoBase = rawDmg;
 
   const px = this.playerGroup.position.x;
   const pz = this.playerGroup.position.z;
@@ -620,17 +637,19 @@ export function damagePlayer(this: JuramentoGame,
       this.audio.suena('resurreccion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
       this.hud.toast('Ascua de resurrección activada (30 % PV)', 2.6);
     } else {
+      // Golpe pesado de custodio (imparable, verdugo, tajo cargado, nova, pisoton o mas daño que su golpe normal): cae de espaldas
+      const cust = Boolean(attacker && isCustodianKind(attacker.arch.kind));
+      const fase = attacker?.phase ?? 1, multFase = fase === 3 ? 1.28 : fase === 2 ? 1.15 : 1;
+      const normal = (attacker?.scaledAtk ?? 0) * multFase;
+      const pesado = cust && (unblockable || danoBase > normal * 1.02);
+      const accion = pesado ? 'caidaAtras' : 'caida';
+      this.rig.play(accion);
+      this.caidaMuerte = Math.min(1.1, this.rig.total(accion));
+      this.derrotaPedida = false;
       this.audio.suena('derrota');
       this.screen = 'gameover';
       this.updateTouchControls();
-      this.hud.showGameOver(true, () => {
-        this.resetCombatState(true);
-        this.progress.hp = this.progress.maxHp;
-        this.progress.atb = 1.5;
-        this.screen = 'playing';
-        this.updateTouchControls();
-        this.loadZone('vado_ceniza', 0, 5.5);
-      });
+      this.hud.endingActionCb = () => reintentoDerrota.call(this);
     }
   }
 }

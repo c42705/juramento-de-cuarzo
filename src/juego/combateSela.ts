@@ -48,7 +48,10 @@ export function deactivateShield(this: JuramentoGame, startCooldown = true): voi
 /** Limpia golpes diferidos, animacion en curso y (en reinicio/gameover) todo estado transitorio de combate */
 export function resetCombatState(this: JuramentoGame, fullReset: boolean): void {
   this.diferidos = [];
+  this.caidaMuerte = 0;
+  this.derrotaPedida = false;
   this.rig.cancel();
+  this.rig.update(0, 0, false);
   this.velSela.set(0, 0);
   this.playerKbVx = 0;
   this.playerKbVz = 0;

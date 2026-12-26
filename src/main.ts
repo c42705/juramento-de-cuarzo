@@ -177,6 +177,10 @@ export class JuramentoGame {
   imbuedAttackReady = false;
   hitstopTimer = 0;
   shakeTimer = 0;
+  /** segundos que queda la caida final de Sela antes de enseñar la derrota */
+  caidaMuerte = 0;
+  /** el jugador ya pidio volver a Vado Ceniza mientras caia */
+  derrotaPedida = false;
   playerStatuses: StatusInstance[] = [];
   lastAtbSegment = 1;
 
@@ -685,6 +689,10 @@ export class JuramentoGame {
         this.applyEquippedArmorSprite();
       }
 
+      this.caidaMuerte = 0;
+      this.derrotaPedida = false;
+      this.rig.cancel();
+      this.rig.update(0, 0, false);
       this.screen = 'playing';
       this.audio.ambiente(escena.ambienteDeZona(this.progress.zone));
       this.hud.showTitle(false);

@@ -50,6 +50,26 @@ c0=D(h1,pel=v(4,-20),lean=-4,hR=v(13,-24),sw=-84,hL=v(11,-20),bR=-1,back=0,fR=v(
 A['clavar']=[h0,D(h0,pel=v(-2,20)),mix(h1,c0,.5),c0,c1,c2,D(c2,pel=v(8,26),w=-.2,hd=-16),D(c2,w=.35,hd=-10),D(c2,w=.55,lean=12,hd=2),D(c2,pel=v(8,22),w=.45,hd=4),mix(c2,K[6],.65),K[6]]
 b0=D(G,pel=v(0,8),lean=0,hR=v(14,2),sw=88,hL=v(14,6),fR=v(-10,0),fL=v(10,0),w=.35,bR=1,head='head'); b1=D(b0,pel=v(0,6),lean=-6,hR=v(12,-26),sw=90,hL=v(-18,4),w=.7,hd=8,bR=-1)
 A['arte']=[mix(K[6],b0,.6),b0,D(b0,w=.6),D(b0,w=.75,hd=-4),b1,D(b1,w=.9),D(b1,w=1.),D(b1,w=.8),mix(b1,K[0],.6)]
+
+# caida (propuesta 1): golpe recibido -> rodillas apoyada -> desplome frontal en suelo
+A['caida']=[
+ D(q0,fby=7,frol=-6,fsw=-134,fsw_len=.76),
+ D(q0,pel=v(-10,12),lean=-10,hd=14,hR=v(-12,16),sw=-56,hL=v(14,4),fR=v(-14,0),fL=v(6,0),tL=0,w=.05,fby=12,frol=-4,fsw=-132,fsw_len=.76),
+ D(G,pel=v(2,23),lean=14,hd=10,hR=v(16,6),sw=-34,hL=v(10,16),fR=v(-18,-1),fL=v(14,0),tR=36,tL=0,w=.18,head='head',fby=22,frol=4,fhR=(-10,14),fhL=(12,16),fsw=-146,fsw_len=.74),
+ D(G,pel=v(5,29),lean=22,hd=16,hR=v(18,4),sw=-26,hL=v(16,16),fR=v(-22,-2),fL=v(-4,0),tR=52,tL=30,w=.08,head='head',fby=28,frol=7,fhR=(-12,12),fhL=(10,18),fsw=-156,fsw_len=.74),
+ D(G,pel=v(6,30),lean=28,hd=22,hR=v(19,6),sw=-20,hL=v(18,18),fR=v(-24,-2),fL=v(-6,0),tR=55,tL=34,w=.02,head='head',fby=30,frol=12,fhR=(-13,14),fhL=(10,20),fsw=-160,fsw_len=.74),
+ D(G,pel=v(4,34),lean=56,hd=10,hR=v(24,10),sw=-14,hL=v(22,14),fR=v(-28,-2),fL=v(-14,-1),tR=68,tL=55,w=-.1,head='head2',suelo_clip=1,fby=34,fdx=4,frol=42,fpR=-22,fpL=-12,fhR=(-18,10),fhL=(14,14),fsw=-168,fsw_len=.78),
+ D(G,pel=v(0,38),lean=80,hd=-14,hR=v(24,5),sw=-6,hL=v(20,9),fR=v(-34,-3),fL=v(-22,-2),tR=78,tL=70,w=-.15,head='head2',suelo_clip=1,fby=37,fdx=8,frol=74,fpR=-28,fpL=-16,fhR=(-22,2),fhL=(14,6),fsw=-176,fsw_len=.86),
+ D(G,pel=v(-1,39),lean=85,hd=-18,hR=v(25,4),sw=-3,hL=v(19,7),fR=v(-36,-3),fL=v(-25,-2),tR=82,tL=75,w=-.18,head='head2',suelo_clip=1,fby=38,fdx=10,frol=82,fpR=-30,fpL=-18,fhR=(-24,0),fhL=(12,5),fsw=-179,fsw_len=.88)]
+# caida de espaldas/costado (propuesta 2): golpe seco -> rodilla atras -> caida de espaldas
+A['caidaAtras']=[
+ D(q0,fby=7,frol=-8,fsw=-138,fsw_len=.76),
+ D(q0,pel=v(-14,15),lean=-28,hd=18,hR=v(-16,8),sw=-148,hL=v(16,-2),fR=v(-16,0),fL=v(8,-4),tL=-20,w=-.45,fby=14,frol=-12,fhR=(-10,12),fhL=(12,6),fsw=-152,fsw_len=.76),
+ D(G,pel=v(-12,26),lean=-18,hd=14,hR=v(-14,10),sw=-162,hL=v(14,12),fR=v(-22,-1),fL=v(16,0),tR=38,tL=-8,w=-.35,head='head',fby=25,frol=-16,fhR=(-11,14),fhL=(12,10),fsw=-164,fsw_len=.78),
+ D(G,pel=v(-10,32),lean=-42,hd=8,hR=v(-16,8),sw=-172,hL=v(12,14),fR=v(-12,-2),fL=v(20,-2),tR=-18,tL=-26,kR=1,kL=1,w=-.25,head='head',suelo_clip=1,cdir=-1,fby=32,fdx=-4,frol=-46,fpR=20,fpL=12,fhR=(-14,8),fhL=(14,8),fsw=-172,fsw_len=.80),
+ D(G,pel=v(-6,37),lean=-70,hd=-10,hR=v(-18,4),sw=-177,hL=v(10,10),fR=v(12,-3),fL=v(28,-2),tR=-54,tL=-64,kR=1,kL=1,w=-.2,head='head',suelo_clip=1,cdir=-1,fby=37,fdx=-8,frol=-74,fpR=28,fpL=16,fhR=(-16,2),fhL=(14,4),fsw=176,fsw_len=.84),
+ D(G,pel=v(-4,39),lean=-82,hd=-18,hR=v(-20,2),sw=179,hL=v(8,7),fR=v(16,-3),fL=v(33,-2),tR=-68,tL=-76,kR=1,kL=1,w=-.18,head='head',suelo_clip=1,cdir=-1,fby=39,fdx=-10,frol=-82,fpR=32,fpL=20,fhR=(-18,-2),fhL=(14,2),fsw=174,fsw_len=.86),
+ D(G,pel=v(-4,39.5),lean=-84,hd=-20,hR=v(-21,1),sw=178,hL=v(6,6),fR=v(18,-3),fL=v(35,-2),tR=-72,tL=-80,kR=1,kL=1,w=-.18,head='head',suelo_clip=1,cdir=-1,fby=39,fdx=-10,frol=-84,fpR=34,fpL=22,fhR=(-18,-2),fhL=(14,2),fsw=175,fsw_len=.86)]
 # arma: icono, giro para dejarla horizontal, largo desde la mano, donde se agarra (fraccion), grosor
 ARM=dict(mellada=('cracked_sword',-45,57,.14,.84),vado=('vado_blade',-45,60,.12,.95),daga=('quartz_dagger',-45,45,.15,.72),alba=('sun_edge',45,62,.13,.72),escarcha=('frost_fang',-45,60,.12,.86),nocturno=('night_verdict',-45,64,.13,1.))
 def carga(n):

@@ -36,10 +36,17 @@ P=dict(
 sw=src['espada']; swp=np.asarray(Image.fromarray(sw))
 def sword(C,h,ang,sc=.40):
     H,W=C.shape[:2]; k=4; yy,xx=np.mgrid[0:H*k,0:W*k]; dx,dy=((xx+.5)/k-h[0])/sc,((yy+.5)/k-h[1])/sc; a=np.radians(-ang); c,n=np.cos(a),np.sin(a); u=c*dx+n*dy+27; v=(-n*dx+c*dy)*.86+20.5; i,j=np.floor(v).astype(int),np.floor(u).astype(int); ok=(i>=12)&(j>=0)&(i<sw.shape[0])&(j<sw.shape[1]); q=np.zeros((H*k,W*k,4)); q[ok]=sw[i[ok],j[ok]]; m=(q[...,3]>0).astype(float); f=lambda z:z.reshape(H,k,W,k,-1).mean((1,3)); cov=f(m[...,None])[...,0]; col=f(q[...,:3]*m[...,None])/np.maximum(cov,1e-6)[...,None]; g=cov>=.45; o=np.dstack([np.clip((col-90)*1.18+108,0,255),np.full((H,W),255)]).astype(np.uint8); C[g]=snap(o[None,g])[0]
-def cape(C,top,w,ph,wd=22,ln=50):
+def cape(C,top,w,ph,wd=22,ln=50,cdir=1,caida=False):
     E=src['espalda']; H,W=C.shape[:2]; nu,nv=60,150
-    ang=lambda v:np.radians(8+w*66*(.55+.45*v)+7*np.sin(ph+v*4.2)*(.3+w)); x,y=top; k=np.linspace(0,1,nv); pos=[np.array([x,y],float)]
-    for v in k[1:]: a=ang(v); pos.append(pos[-1]+np.array([-np.sin(a),np.cos(a)])*ln/nv)
+    if not caida:
+        ang=lambda v:np.radians(8+w*66*(.55+.45*v)+7*np.sin(ph+v*4.2)*(.3+w)); x,y=top; k=np.linspace(0,1,nv); pos=[np.array([x,y],float)]
+        for v in k[1:]: a=ang(v); pos.append(pos[-1]+np.array([-np.sin(a),np.cos(a)])*ln/nv)
+    else:
+        ang=lambda v:np.radians(8+w*66*(.55+.45*v)+7*np.sin(ph+v*4.2)*(.3+abs(w))); x,y=top; k=np.linspace(0,1,nv); pos=[np.array([x,min(y,165.)],float)]
+        for v in k[1:]:
+            a=ang(v); nxt=pos[-1]+np.array([-np.sin(a),np.cos(a)])*ln/nv
+            if nxt[1]>166.: nxt=np.array([pos[-1][0]-cdir*ln/nv*.85,166.])
+            pos.append(nxt)
     zb=np.full((H,W),-9.)
     for iv,v in enumerate(k):
         a=ang(v); per=np.array([np.cos(a),np.sin(a)]); q=pos[iv]; ww=wd*(1+v*(.55-.15*w)); sl,sr=17-13*v,40+9*v; sy=int(41+53*v)
@@ -47,7 +54,7 @@ def cape(C,top,w,ph,wd=22,ln=50):
             sx=int(sl+(sr-sl)*u); c=E[sy,sx]
             if c[3]==0: continue
             r=q+per*(u-.5)*ww; X,Y=int(r[0]),int(r[1])
-            if 0<=X<W and 0<=Y<H: C[Y,X]=c
+            if 0<=X<W and 0<=Y<(min(H,168) if caida else H): C[Y,X]=c
 def ik(a,b,l1,l2,s):
     a,b=np.array(a,float),np.array(b,float); d=b-a; L=np.hypot(*d); u=d/max(L,1e-6); L=np.clip(L,abs(l1-l2)+.5,l1+l2-.3); b=a+u*L; c=(l1*l1+L*L-l2*l2)/(2*L); return a+u*c+s*np.array([-u[1],u[0]])*np.sqrt(max(l1*l1-c*c,0)),b
 W,H,OX,OY=250,216,68,60 # los pies en y=168; debajo hay sitio para la hoja cuando apunta a la camara
@@ -59,14 +66,15 @@ def frame(p,i,arma=None):
     """arma=None: compuesto con la espada mellada. Si no: devuelve [detras, mano+angulo, delante]"""
     C=np.zeros((H,W,4),np.uint8); D=C.copy(); pel=R(37,64)+p['pel']; T=lambda x,y:rot(R(x,y)+p['pel'],pel,p['lean'])
     sR,sL,nk=T(25,38),T(46,37),T(36,32)
-    if VEST['capa']: cape(C,T(29,36),p['w'],i*1.3)
+    escaida='fby' in p or 'frol' in p or 'fsw' in p
+    if VEST['capa']: cape(C,T(29,36),p['w'],i*1.3,cdir=p.get('cdir',1),caida=escaida)
     eL,hL=ik(sL,sL+p['hL'],16,18,p.get('bL',1)); P['foL'].seg(C,0,eL,hL,dark=.12); P['upL'].seg(C,0,sL,eL,dark=.12)
     if 'pdL' in P: P['pdL'].draw(C,0,sL,pdang(sL,eL),dark=.2)
     if p.get('side'): # carrera/paso: las dos piernas de perfil, la lejana mas oscura
         for s,hx,dk in(('L',41,.24),('R',36,0)):
             hp=T(hx,69); an=R(hx+p['pel'][0],103)+p['f'+s]; kn,an=ik(hp,an,15,19,-1); P['ftL'].draw(C,0,an,p.get('t'+s,0),dark=dk); P['thL'].seg(C,0,hp,kn,dark=dk); P['shL'].seg(C,0,kn,an,dark=dk)
     for s,hx,ax in(() if p.get('side') else (('L',43.5,43.5),('R',32,25.5))):
-        hp=T(hx,69); an=R(ax,103)+p['f'+s]; kn,an=ik(hp,an,15,19,-1); P['ft'+s].draw(C,0,an,p.get('t'+s,0)); P['sh'+s].seg(C,0,kn,an); P['th'+s].seg(C,0,hp,kn); 
+        hp=T(hx,69); an=R(ax,103)+p['f'+s]; kn,an=ik(hp,an,15,19,p.get('k'+s,-1)); kn[1]=min(kn[1],165.) if escaida else kn[1]; an[1]=min(an[1],165.) if escaida else an[1]; P['ft'+s].draw(C,0,an,p.get('t'+s,0)); P['sh'+s].seg(C,0,kn,an); P['th'+s].seg(C,0,hp,kn); 
         if s=='R': P['shR'].seg(C,0,kn,an)
         else: P['shL'].seg(C,0,kn,an)
     eR,hR=ik(sR,sR+p['hR'],16,18,p.get('bR',1))
@@ -78,6 +86,7 @@ def frame(p,i,arma=None):
     U=D if arma is not None else C
     P['foR'].seg(U,0,eR,hR); P['upR'].seg(U,0,sR,eR)
     if 'pdR' in P: P['pdR'].draw(U,0,sR,pdang(sR,eR))
+    if p.get('suelo_clip'): C[169:]=0; D[169:]=0
     if arma is not None: return [contorno(C),grip,contorno(D)]
     contorno(C)
     if 'arc' in p: arc(C,sR+np.array([1,2]),*p['arc'])
