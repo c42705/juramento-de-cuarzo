@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
 import { playerEconomy } from '../systems/economy';
+import { RAREZAS } from '../systems/lootTable';
 import { saveProgress } from '../systems/storage';
 import type { ArmorId, AccessoryId, PendingBossDrop, WeaponId, ZoneId } from '../types';
+import { nombreConRareza, precio, rarezaBotin } from '../ui/objetos';
 import { warningTexture } from '../world/scenery';
 import { GROUNDED_BILLBOARD_Q } from './comun';
 import type { JuramentoGame } from '../main';
@@ -166,7 +168,8 @@ export function updateCoinPickups(this: JuramentoGame, dt: number): void {
           life: 0.42,
           spread: 0.3,
         });
-        this.spawnWorldFloatingText(c.x, 1.2, c.z, `+${c.value} m.`, 'crit');
+        const pt = this.projectToScreen(c.x, 1.2, c.z);
+        if (pt) this.hud.spawnFloatingNumber(pt.sx, pt.sy, precio(c.value, { signo: '+', grande: true }), 'moneda');
         void saveProgress(this.snapshotProgress());
       }
     }
@@ -232,7 +235,7 @@ export function spawnWorldLootDrop(this: JuramentoGame, opts: {
     x: clampedX,
     z: clampedZ,
     label: `Recoger · ${name}`,
-    colorHex: opts.colorHex ?? 0xffd264,
+    colorHex: opts.colorHex ?? RAREZAS[rarezaBotin(opts.itemId ? { ...opts, itemIds: [opts.itemId] } : opts)].hex,
     iconPath,
     itemIds: opts.itemId ? [opts.itemId] : undefined,
     quantity: opts.quantity ?? 1,
@@ -248,6 +251,8 @@ export function spawnBossDropMesh(this: JuramentoGame, drop: PendingBossDrop): v
   if (this.liveBossDrops.some((d) => d.drop.id === drop.id)) return;
   const g = new THREE.Group();
   g.position.set(drop.x, 0, drop.z);
+  // luz, anillo y chispas en el color de la rareza; se mira el contenido porque una partida guardada trae colores viejos
+  const color = RAREZAS[rarezaBotin(drop)].hex;
 
   // Real PNG item / weapon / relic sprite grounded on the floor (no giant crystal meshes!)
   const iconPath = this.resolveDropIconPath(drop);
@@ -273,7 +278,7 @@ export function spawnBossDropMesh(this: JuramentoGame, drop: PendingBossDrop): v
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     uniforms: {
-      uColor: { value: new THREE.Color(drop.colorHex || 0xffd264) },
+      uColor: { value: new THREE.Color(color) },
       uPulse: { value: 1.0 },
     },
     vertexShader: `
@@ -300,11 +305,11 @@ export function spawnBossDropMesh(this: JuramentoGame, drop: PendingBossDrop): v
   glowDisc.renderOrder = 4;
   g.add(glowDisc);
 
-  // Expanding golden-crystalline floor ring (expands outward a few meters and resets smoothly)
+  // Expanding rarity-colored floor ring (expands outward a few meters and resets smoothly)
   const ringGeo = new THREE.CircleGeometry(0.66, 32);
   const ringMat = new THREE.MeshBasicMaterial({
     map: warningTexture(),
-    color: 0xffd86b,
+    color,
     transparent: true,
     opacity: 0.78,
     side: THREE.DoubleSide,
@@ -346,23 +351,17 @@ export function updateBossDrops(this: JuramentoGame, dt: number): void {
     const glowMat = entry.glowDisc.material as THREE.ShaderMaterial;
     glowMat.uniforms.uPulse.value = 0.85 + Math.sin(entry.phase * 1.4) * 0.2;
 
-    // Golden fire / spark stars rising around the item sprite
+    // Spark stars rising around the item sprite, in its rarity color
     entry.sparkleTimer -= dt;
     if (entry.sparkleTimer <= 0) {
       entry.sparkleTimer = 0.26;
-      this.vfxParticles.burst(entry.drop.x, 0.45, entry.drop.z, 0xffd858, 4, {
-        speed: 0.95,
-        upward: 2.2,
-        gravity: -0.65,
-        life: 0.62,
+      this.vfxParticles.burst(entry.drop.x, 0.42, entry.drop.z, RAREZAS[rarezaBotin(entry.drop)].hex, 6, {
+        forma: 'chispa',
+        speed: 0.9,
+        upward: 2.1,
+        gravity: -0.6,
+        life: 0.6,
         spread: 0.55,
-      });
-      this.vfxParticles.burst(entry.drop.x, 0.35, entry.drop.z, 0xff922e, 2, {
-        speed: 0.7,
-        upward: 1.65,
-        gravity: -0.4,
-        life: 0.48,
-        spread: 0.45,
       });
     }
 
@@ -392,7 +391,7 @@ export function collectBossDrop(this: JuramentoGame, drop: PendingBossDrop): voi
     this.audio.sfx('atb_full', { volume: 0.78 });
   }
   this.vfxParticles.ringBurst(drop.x, 0.55, drop.z, 3.2, 0xffd86b, 26);
-  this.vfxParticles.burst(drop.x, 0.95, drop.z, drop.colorHex || 0xffd86b, 22, { speed: 3.2, upward: 3.0, life: 0.6 });
+  this.vfxParticles.burst(drop.x, 0.95, drop.z, RAREZAS[rarezaBotin(drop)].hex, 22, { forma: 'chispa', speed: 3.2, upward: 3.0, life: 0.6 });
 
   const grantedNames: string[] = [];
   const qty = Math.max(1, drop.quantity ?? 1);
@@ -404,31 +403,31 @@ export function collectBossDrop(this: JuramentoGame, drop: PendingBossDrop): voi
       if (isKey) {
         this.progress.inventory[itemId] = Math.max(1, (this.progress.inventory[itemId] ?? 0) + (had ? 0 : 1));
         if (!had) {
-          if (itemDef) grantedNames.push(itemDef.name);
+          if (itemDef) grantedNames.push(nombreConRareza(itemDef));
           this.hud.enqueueAcquisitionPopup(buildItemAcquisitionPayload(itemId));
         }
       } else {
         this.progress.inventory[itemId] = (this.progress.inventory[itemId] ?? 0) + qty;
-        if (itemDef) grantedNames.push(qty > 1 ? `${itemDef.name} ×${qty}` : itemDef.name);
+        if (itemDef) grantedNames.push(nombreConRareza(itemDef, qty > 1 ? ` ×${qty}` : ''));
       }
     }
   }
   if (drop.weaponId && !this.progress.unlockedWeapons.includes(drop.weaponId)) {
     this.progress.unlockedWeapons.push(drop.weaponId);
     const w = WEAPONS[drop.weaponId];
-    if (w) grantedNames.push(w.name);
+    if (w) grantedNames.push(nombreConRareza(w));
     this.hud.enqueueAcquisitionPopup(buildWeaponAcquisitionPayload(drop.weaponId));
   }
   if (drop.armorId && !this.progress.ownedEquipment.includes(drop.armorId)) {
     this.progress.ownedEquipment.push(drop.armorId);
     const eq = EQUIPMENT[drop.armorId];
-    if (eq) grantedNames.push(eq.name);
+    if (eq) grantedNames.push(nombreConRareza(eq));
     this.hud.enqueueAcquisitionPopup(buildEquipmentAcquisitionPayload(drop.armorId));
   }
   if (drop.accessoryId && !this.progress.ownedEquipment.includes(drop.accessoryId)) {
     this.progress.ownedEquipment.push(drop.accessoryId);
     const eq = EQUIPMENT[drop.accessoryId];
-    if (eq) grantedNames.push(eq.name);
+    if (eq) grantedNames.push(nombreConRareza(eq));
     this.hud.enqueueAcquisitionPopup(buildEquipmentAcquisitionPayload(drop.accessoryId));
   }
 
@@ -441,7 +440,7 @@ export function collectBossDrop(this: JuramentoGame, drop: PendingBossDrop): voi
   }
 
   if (grantedNames.length > 0) {
-    this.hud.toast(`Recogido: ${grantedNames.join(', ')}`, 3.0);
+    this.hud.toast(`Recogido: ${grantedNames.join(', ')}`, 3.0, true);
   }
   this.refreshQuestMarkers();
   void saveProgress(this.snapshotProgress());

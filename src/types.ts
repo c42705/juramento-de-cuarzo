@@ -91,9 +91,15 @@ export interface UserSettings {
 
 export type AcquisitionKind = 'key' | 'legendary_weapon' | 'weapon' | 'relic';
 
+/** Rareza estandar. Nombre y color de cada una: RAREZAS en systems/lootTable.ts */
+export type ItemRarity = 'COMMON' | 'UNCOMMON' | 'RARE' | 'EPIC' | 'LEGENDARY';
+
 export interface AcquisitionPopupPayload {
   id: string;
   name: string;
+  rarity: ItemRarity;
+  /** nivel de objeto; solo equipo */
+  nivel?: number;
   categoryLabel: string;
   kind: AcquisitionKind;
   icon: string;
@@ -123,7 +129,7 @@ export interface WeaponDef {
   passive: string;
   element: ElementType;
   color: string;
-  rarity?: 'weapon' | 'legendary';
+  rarity: ItemRarity;
   nextAction?: string;
   nextActionQuestType?: 'main' | 'side';
 }
@@ -133,6 +139,7 @@ export interface EquipmentDef {
   slot: 'armor' | 'accessory';
   name: string;
   tier: 1 | 2 | 3 | 4 | 5;
+  rarity: ItemRarity;
   def: number;
   hpBonus: number;
   mag: number;
@@ -152,7 +159,7 @@ export interface ItemDef {
   name: string;
   category: 'consumable' | 'material' | 'key';
   tier?: 1 | 2 | 3 | 4 | 5;
-  lootRarity?: 'COMMON' | 'UNCOMMON' | 'RARE' | 'EPIC' | 'LEGENDARY';
+  rarity: ItemRarity;
   icon: string;
   description: string;
   price: number;

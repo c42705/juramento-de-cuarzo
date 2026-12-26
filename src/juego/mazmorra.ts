@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { LADO, type Premio } from '../data/mazmorras';
 import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload } from '../data/items';
 import { playerEconomy } from '../systems/economy';
+import { precio } from '../ui/objetos';
 import type { LiveEnemy } from '../systems/combat';
 import { saveProgress } from '../systems/storage';
 import { APAGADO, casilla, centro, COLOR_BARRERA, type Mazmorra, type PiezaMaz } from '../world/zonas/plano';
@@ -180,7 +181,7 @@ function abreCofre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   }
   if (monedas) {
     playerEconomy.addCoins(monedas);
-    g.hud.toast(`Cofre: ${monedas} monedas`, 2);
+    g.hud.toast(`Cofre: ${precio(monedas, { signo: '+' })}`, 2, true);
   }
   g.progress.score += 120;
   g.audio.sfx('heal');

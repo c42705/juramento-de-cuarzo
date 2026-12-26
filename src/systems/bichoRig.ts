@@ -72,10 +72,15 @@ export class BichoRig {
     this.pies = v.pies.map(([h, x, y]) => ({ h: this.nombres.indexOf(h), x: X(x), y: Y(y) }));
     const rest: number[] = [], uv: number[] = [], idx: number[] = [];
     for (const [h, blanda, x, y, w, al, ax, ay, aw, ah] of v.piezas) {
-      const g = blanda ? G : 1, v0 = rest.length / 2, b = this.nombres.indexOf(h);
+      const eje = v.espejo?.[h], g = blanda ? G : 1, v0 = rest.length / 2, b = this.nombres.indexOf(h);
       let lejos = 0.01;
       for (let j = 0; j <= g; j++) for (let i = 0; i <= g; i++) {
-        const px = X(x + (w * i) / g), py = Y(y + (al * j) / g);
+        let ox = x + (w * i) / g, oy = y + (al * j) / g;
+        if (eje) { // el dibujo empuna el hacha del reves: se refleja sobre su mango
+          const [ax0, ay0, bx, by] = eje, ex = bx - ax0, ey = by - ay0, t = ((ox - ax0) * ex + (oy - ay0) * ey) / (ex * ex + ey * ey);
+          ox = 2 * (ax0 + ex * t) - ox; oy = 2 * (ay0 + ey * t) - oy;
+        }
+        const px = X(ox), py = Y(oy);
         rest.push(px, py);
         lejos = Math.max(lejos, Math.hypot(px - this.hx[b], py - this.hy[b]));
         uv.push((ax + (aw * i) / g) / ATLAS_BICHOS[0], 1 - (ay + (ah * j) / g) / ATLAS_BICHOS[1]);
@@ -136,7 +141,7 @@ export class BichoRig {
   punto(h: string): { x: number; y: number } {
     let i = this.nombres.indexOf(h), x = 0, y = 0;
     if (h === 'punta' && this.v.punta) {
-      i = this.nombres.indexOf(this.nombres.includes('farol') ? 'farol' : 'arma');
+      i = this.nombres.indexOf(this.v.punta[2] ?? (this.nombres.includes('farol') ? 'farol' : 'arma'));
       x = ((this.v.punta[0] - this.v.huesos.raiz[1]) * this.v.mira) / this.v.alto - this.hx[i];
       y = (this.v.suelo - this.v.punta[1]) / this.v.alto - this.hy[i];
     }
@@ -145,7 +150,7 @@ export class BichoRig {
     return { x: (this.mx[i] + x * c - y * s) * this.mira, y: this.my[i] + x * s + y * c };
   }
 
-  update(dt: number, o: { metros: number; dirX: number; aturdido?: boolean }): void {
+  update(dt: number, o: { metros: number; dirX: number; aturdido?: boolean; guardia?: boolean }): void {
     const L = this.lib;
     this.t += dt;
     this.reloj += dt;
@@ -175,9 +180,10 @@ export class BichoRig {
         if (!q) {
           if (c.queda) { this.avance = (this.cur.x ?? 0) * this.mira; this.cur.x = 0; this.vel.x = 0; }
           this.clip = null; meta = L.quieto;
+          for (const k in this.cur) if (k !== 'x' && k !== 'y' && k !== 'cadena') this.cur[k] = corto(this.cur[k]); // un brazo que dio la vuelta vuelve por el camino corto
         } else { meta = this.tramo === 1 ? q[1] : { ...q[1], x: (q[1].x ?? 0) * this.tramo }; rig = 620; fre = 38; }
       }
-    } else meta = o.aturdido ? L.aturdido : L.quieto;
+    } else meta = o.aturdido ? L.aturdido : o.guardia && L.guardia ? L.guardia : L.quieto;
     const andando = !this.clip && this.caida === 0 ? this.marcha : 0;
     const suma: Pose = andando > 0.02 ? L.anda(this.paso, andando) : {};
     const vivo = this.caida === 0 ? L.respira(this.t, 1 - andando) : {};
@@ -236,7 +242,7 @@ export class BichoRig {
     }
     const tumba = this.cur.tumba ?? 0; // al caer deja de sostenerse en los pies
     let suelo = 9;
-    if (tumba > 0) for (let i = 0; i < n; i++) if (!/arma|cadena|farol|mano|brazo|pierna|cola/.test(this.nombres[i])) suelo = Math.min(suelo, this.my[i] - L.lomo);
+    if (tumba > 0) for (let i = 0; i < n; i++) if (!/arma|cadena|farol|mano|brazo|pierna|cola|ala|cuello|pie|boca|barba|escudo|capa|falda/.test(this.nombres[i])) suelo = Math.min(suelo, this.my[i] - L.lomo);
     const sube = -bajo * (1 - tumba) + P('y') - (tumba > 0 ? Math.min(suelo, bajo) * tumba : 0);
     for (let i = 0; i < n; i++) this.my[i] += sube;
 

@@ -614,6 +614,8 @@ export class JuramentoGame {
   enCadena: LiveEnemy | null = null;
   /** pausa comun entre ataques especiales de los enemigos corrientes */
   turnoBicho = 0;
+  /** ya se ha explicado el escudo del Guardian */
+  avisoEscudo = false;
   /** Enemigo cuyo turno se esta resolviendo */
   atacante: LiveEnemy | undefined;
 

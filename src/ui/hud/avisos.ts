@@ -1,6 +1,7 @@
 import { formatRichText } from '../../data/quests';
 import type { AcquisitionPopupPayload } from '../../types';
 import { psGlyph, uiIcon } from '../glyphs';
+import { colorRareza, rareza } from '../objetos';
 import type { GameHUD } from '../hud';
 
 /** Objetos conseguidos, avisos cortos y pantalla de titulo */
@@ -45,6 +46,7 @@ export function dismissAcquisitionPopup(this: GameHUD): void {
 export function showAcquisitionPayload(this: GameHUD, payload: AcquisitionPopupPayload): void {
   this.acqActive = payload;
   this.acqPanel.dataset.kind = payload.kind;
+  this.acqPanel.style.cssText = colorRareza(payload.rarity);
   this.cb.onUiPopupChime?.();
 
   const eyebrowText =
@@ -61,12 +63,8 @@ export function showAcquisitionPayload(this: GameHUD, payload: AcquisitionPopupP
   this.acqIconImg.alt = payload.name;
   this.acqItemName.textContent = payload.name;
 
-  if (payload.statsText) {
-    this.acqStatsRow.textContent = payload.statsText;
-    this.acqStatsRow.style.display = 'inline-flex';
-  } else {
-    this.acqStatsRow.style.display = 'none';
-  }
+  this.acqStatsRow.innerHTML = [rareza(payload.rarity), payload.nivel ? `Nivel ${payload.nivel}` : '', payload.statsText].filter(Boolean).join(' · ');
+  this.acqStatsRow.style.display = 'inline-block';
 
   this.acqDescription.textContent = payload.description;
 
@@ -187,8 +185,10 @@ export function confirmTitle(this: GameHUD): void {
   btns[this.titleFocusIdx]?.click();
 }
 
-export function toast(this: GameHUD, msg: string, duration = 2.8): void {
-  this.toastEl.textContent = msg;
+/** rico: el mensaje trae marcas propias (moneda dibujada, nombre en el color de su rareza) */
+export function toast(this: GameHUD, msg: string, duration = 2.8, rico = false): void {
+  if (rico) this.toastEl.innerHTML = msg;
+  else this.toastEl.textContent = msg;
   this.toastEl.classList.add('visible');
   this.toastTimer = duration;
 }

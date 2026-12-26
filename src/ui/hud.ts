@@ -1,5 +1,6 @@
 import { ESTILO_INICIAL, type EstiloMundo } from '../data/estilos';
 import { CoinDisplay } from './coinDisplay';
+import { rotuloRecoger } from './objetos';
 import type { AcquisitionPopupPayload, DialogueLine, DialogueSide, EndingId, MenuTabId, PersistentProgress } from '../types';
 import { psGlyph, uiIcon } from './glyphs';
 import { inputProfile } from '../systems/inputProfile';
@@ -223,11 +224,11 @@ export class GameHUD {
 
     const menuCoinHost = document.getElementById('menu-coin-display');
     if (menuCoinHost) {
-      this.menuCoinDisplay = new CoinDisplay(menuCoinHost, 'Monedas');
+      this.menuCoinDisplay = new CoinDisplay(menuCoinHost);
     }
     const shopCoinHost = document.getElementById('shop-coin-display');
     if (shopCoinHost) {
-      this.shopCoinDisplay = new CoinDisplay(shopCoinHost, 'Monedas');
+      this.shopCoinDisplay = new CoinDisplay(shopCoinHost);
     }
 
     this.controllerDiagram = new ControllerDiagramWidget({
@@ -306,7 +307,7 @@ export class GameHUD {
     inputProfile.on('bindings_changed', () => {
       this.lastBattleSpellsKey = '';
       if (this.lastInteractLabel) {
-        this.interactBtn.innerHTML = `${inputProfile.get_glyph_for_action('interact')} <span class="battle-key">E</span> <span>${this.lastInteractLabel}</span>`;
+        this.interactBtn.innerHTML = `${inputProfile.get_glyph_for_action('interact')} <span class="battle-key">E</span> <span>${rotuloRecoger(this.lastInteractLabel)}</span>`;
       }
       if (this.menuModal.classList.contains('visible')) {
         this.refreshMenuView();

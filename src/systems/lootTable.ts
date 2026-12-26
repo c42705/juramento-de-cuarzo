@@ -1,4 +1,7 @@
-export type ItemRarity = 'COMMON' | 'UNCOMMON' | 'RARE' | 'EPIC' | 'LEGENDARY';
+import { ITEMS } from '../data/items';
+import type { ItemRarity } from '../types';
+
+export type { ItemRarity };
 
 export type EnemyLootTier = 'minor' | 'skirmisher' | 'elite' | 'custodian';
 
@@ -17,21 +20,16 @@ export interface LootDropResult {
   colorHex: number;
 }
 
-export const RARITY_LABELS_ES: Record<ItemRarity, string> = {
-  COMMON: 'Común',
-  UNCOMMON: 'Poco Común',
-  RARE: 'Raro',
-  EPIC: 'Épico',
-  LEGENDARY: 'Legendario',
+/** Unica lista de rarezas: nombre y color de menus, avisos, tienda, forja y botin del suelo */
+export const RAREZAS: Record<ItemRarity, { nombre: string; color: string; hex: number }> = {
+  COMMON: { nombre: 'Común', color: '#b9bec7', hex: 0xb9bec7 },
+  UNCOMMON: { nombre: 'Poco común', color: '#45c463', hex: 0x45c463 },
+  RARE: { nombre: 'Raro', color: '#3f9bff', hex: 0x3f9bff },
+  EPIC: { nombre: 'Épico', color: '#b266ff', hex: 0xb266ff },
+  LEGENDARY: { nombre: 'Legendario', color: '#ff9d2e', hex: 0xff9d2e },
 };
 
-export const RARITY_COLOR_HEX: Record<ItemRarity, number> = {
-  COMMON: 0xd8d0c0,
-  UNCOMMON: 0x72e8a0,
-  RARE: 0x72e0ee,
-  EPIC: 0xc78cff,
-  LEGENDARY: 0xffb84d,
-};
+export const ORDEN_RAREZA: ItemRarity[] = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'];
 
 export class LootTableResource {
   readonly noDropChance: number;
@@ -41,11 +39,12 @@ export class LootTableResource {
   constructor(config: {
     noDropChance: number;
     maxItemsToDrop?: number;
-    dropPool: LootPoolEntry[];
+    dropPool: Array<Omit<LootPoolEntry, 'rarity'>>;
   }) {
     this.noDropChance = config.noDropChance;
     this.maxItemsToDrop = config.maxItemsToDrop ?? 1;
-    this.dropPool = config.dropPool;
+    // la rareza sale de la ficha del objeto, para que no haya dos versiones
+    this.dropPool = config.dropPool.map((e) => ({ ...e, rarity: ITEMS[e.itemId].rarity }));
   }
 
   /**
@@ -91,7 +90,7 @@ export class LootTableResource {
             itemId: entry.itemId,
             quantity: qty,
             rarity: entry.rarity,
-            colorHex: RARITY_COLOR_HEX[entry.rarity],
+            colorHex: RAREZAS[entry.rarity].hex,
           });
           break;
         }
@@ -115,10 +114,10 @@ export const ENEMY_LOOT_TABLES: Record<EnemyLootTier, LootTableResource> = {
     maxItemsToDrop: 1,
     dropPool: [
       // 30/35 (~85.7%) Common, 5/35 (~14.3%) Uncommon
-      { itemId: 'quartz_dust', rarity: 'COMMON', weight: 18, minQty: 1, maxQty: 2 },
-      { itemId: 'potion_minor', rarity: 'COMMON', weight: 12, minQty: 1, maxQty: 1 },
-      { itemId: 'cracked_bolt', rarity: 'UNCOMMON', weight: 3, minQty: 1, maxQty: 1 },
-      { itemId: 'antidote', rarity: 'UNCOMMON', weight: 2, minQty: 1, maxQty: 1 },
+      { itemId: 'quartz_dust', weight: 18, minQty: 1, maxQty: 2 },
+      { itemId: 'potion_minor', weight: 12, minQty: 1, maxQty: 1 },
+      { itemId: 'cracked_bolt', weight: 3, minQty: 1, maxQty: 1 },
+      { itemId: 'antidote', weight: 2, minQty: 1, maxQty: 1 },
     ],
   }),
   skirmisher: new LootTableResource({
@@ -126,13 +125,13 @@ export const ENEMY_LOOT_TABLES: Record<EnemyLootTier, LootTableResource> = {
     maxItemsToDrop: 1,
     dropPool: [
       // 40/60 Common, 15/60 Uncommon, 5/60 Rare
-      { itemId: 'quartz_dust', rarity: 'COMMON', weight: 24, minQty: 1, maxQty: 3 },
-      { itemId: 'potion_minor', rarity: 'COMMON', weight: 16, minQty: 1, maxQty: 1 },
-      { itemId: 'cracked_bolt', rarity: 'UNCOMMON', weight: 7, minQty: 1, maxQty: 2 },
-      { itemId: 'antidote', rarity: 'UNCOMMON', weight: 4, minQty: 1, maxQty: 1 },
-      { itemId: 'potion_major', rarity: 'UNCOMMON', weight: 4, minQty: 1, maxQty: 1 },
-      { itemId: 'crystal_splinter', rarity: 'RARE', weight: 3, minQty: 1, maxQty: 1 },
-      { itemId: 'elemental_catalyst', rarity: 'RARE', weight: 2, minQty: 1, maxQty: 1 },
+      { itemId: 'quartz_dust', weight: 24, minQty: 1, maxQty: 3 },
+      { itemId: 'potion_minor', weight: 16, minQty: 1, maxQty: 1 },
+      { itemId: 'cracked_bolt', weight: 7, minQty: 1, maxQty: 2 },
+      { itemId: 'antidote', weight: 4, minQty: 1, maxQty: 1 },
+      { itemId: 'potion_major', weight: 4, minQty: 1, maxQty: 1 },
+      { itemId: 'crystal_splinter', weight: 3, minQty: 1, maxQty: 1 },
+      { itemId: 'elemental_catalyst', weight: 2, minQty: 1, maxQty: 1 },
     ],
   }),
   elite: new LootTableResource({
@@ -140,15 +139,15 @@ export const ENEMY_LOOT_TABLES: Record<EnemyLootTier, LootTableResource> = {
     maxItemsToDrop: 1,
     dropPool: [
       // 20/90 Common, 45/90 Uncommon, 20/90 Rare, 5/90 Epic
-      { itemId: 'quartz_dust', rarity: 'COMMON', weight: 12, minQty: 2, maxQty: 4 },
-      { itemId: 'potion_minor', rarity: 'COMMON', weight: 8, minQty: 1, maxQty: 2 },
-      { itemId: 'cracked_bolt', rarity: 'UNCOMMON', weight: 15, minQty: 1, maxQty: 2 },
-      { itemId: 'potion_major', rarity: 'UNCOMMON', weight: 18, minQty: 1, maxQty: 2 },
-      { itemId: 'antidote', rarity: 'UNCOMMON', weight: 12, minQty: 1, maxQty: 2 },
-      { itemId: 'crystal_splinter', rarity: 'RARE', weight: 10, minQty: 1, maxQty: 2 },
-      { itemId: 'elemental_catalyst', rarity: 'RARE', weight: 10, minQty: 1, maxQty: 2 },
-      { itemId: 'resurrection_ember', rarity: 'EPIC', weight: 2, minQty: 1, maxQty: 1 },
-      { itemId: 'vein_core', rarity: 'EPIC', weight: 3, minQty: 1, maxQty: 1 },
+      { itemId: 'quartz_dust', weight: 12, minQty: 2, maxQty: 4 },
+      { itemId: 'potion_minor', weight: 8, minQty: 1, maxQty: 2 },
+      { itemId: 'cracked_bolt', weight: 15, minQty: 1, maxQty: 2 },
+      { itemId: 'potion_major', weight: 18, minQty: 1, maxQty: 2 },
+      { itemId: 'antidote', weight: 12, minQty: 1, maxQty: 2 },
+      { itemId: 'crystal_splinter', weight: 10, minQty: 1, maxQty: 2 },
+      { itemId: 'elemental_catalyst', weight: 10, minQty: 1, maxQty: 2 },
+      { itemId: 'resurrection_ember', weight: 2, minQty: 1, maxQty: 1 },
+      { itemId: 'vein_core', weight: 3, minQty: 1, maxQty: 1 },
     ],
   }),
   custodian: new LootTableResource({
@@ -156,7 +155,7 @@ export const ENEMY_LOOT_TABLES: Record<EnemyLootTier, LootTableResource> = {
     maxItemsToDrop: 1,
     dropPool: [
       // Custodians grant their guaranteed unique Legendary/Story PendingBossDrop + bonus Vein Core
-      { itemId: 'vein_core', rarity: 'EPIC', weight: 10, minQty: 1, maxQty: 2 },
+      { itemId: 'vein_core', weight: 10, minQty: 1, maxQty: 2 },
     ],
   }),
 };

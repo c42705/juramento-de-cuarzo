@@ -1,6 +1,7 @@
 import type { EstiloMundo } from '../../data/estilos';
 import type { MenuTabId, PersistentProgress, SpellId } from '../../types';
 import { psGlyph, uiIcon } from '../glyphs';
+import { colorRareza } from '../objetos';
 import { inputProfile, type PsButtonId } from '../../systems/inputProfile';
 import { MENU_TAB_ORDER, MENU_TAB_TITLES, type EquipSubCat, type InvSubCat, type JournalSubCat, type SortMode, type ListEntry } from './comun';
 import type { GameHUD } from '../hud';
@@ -330,7 +331,8 @@ export function renderMenuListAndSelection(this: GameHUD): void {
   this.menuEntries.forEach((entry, idx) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `rpg-item-card${entry.cardClass ? ` ${entry.cardClass}` : ''}${idx === this.menuSelectedIdx ? ' selected' : ''}`;
+    if (entry.rareza) btn.style.cssText = colorRareza(entry.rareza);
+    btn.className = `rpg-item-card${entry.rareza ? ' con-rareza' : ''}${entry.cardClass ? ` ${entry.cardClass}` : ''}${idx === this.menuSelectedIdx ? ' selected' : ''}`;
     const badgeCls = entry.badgeClass
       ? `rpg-card-badge ${entry.badgeClass}`
       : `rpg-card-badge${entry.badgeGold ? ' gold' : ''}`;

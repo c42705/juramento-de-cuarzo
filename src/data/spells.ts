@@ -20,7 +20,7 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     deliveryType: 'projectile',
     appliesStatus: 'burn',
     description:
-      'Proyectil ígneo de Tier 1 que inflige daño de Fuego (1.2×MAG×M_T) y provoca Quemadura. Derrite Congelado con ×1.5.',
+      'Proyectil ígneo que inflige daño de Fuego (1.2×MAG×Potencia) y provoca Quemadura. Derrite Congelado con ×1.5.',
     color: '#f27838',
   },
   frost_ring: {
@@ -41,7 +41,7 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     deliveryType: 'ring',
     appliesStatus: 'chill',
     description:
-      'Onda helada de 4 m alrededor de Sela (1.0×MAG×M_T) que aplica Frío (o Congelado si ya sufría Frío).',
+      'Onda helada de 4 m alrededor de Sela (1.0×MAG×Potencia) que aplica Frío (o Congelado si ya sufría Frío).',
     color: '#72e0ee',
   },
   mend: {
@@ -60,7 +60,7 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     range: 0,
     radius: 0,
     deliveryType: 'self',
-    description: 'Restaura PV (1.5×MAG×M_T) y cura al instante los estados de Frío y Quemadura.',
+    description: 'Restaura PV (1.5×MAG×Potencia) y cura al instante los estados de Frío y Quemadura.',
     color: '#88e8a8',
   },
   storm_lash: {
@@ -82,7 +82,7 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     chainTargets: 2,
     appliesStatus: 'stagger',
     description:
-      'Descarga eléctrica de Tier 2 que salta en cadena hasta 2 objetivos (1.6×MAG×M_T) e inflige alto daño de Poise/Tambaleo.',
+      'Descarga eléctrica que salta en cadena hasta 2 objetivos (1.6×MAG×Potencia) e inflige alto daño de Poise/Tambaleo.',
     color: '#e8dc6b',
   },
   night_veil: {
@@ -123,7 +123,7 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     deliveryType: 'cone',
     appliesStatus: 'burn',
     description:
-      'Cono abrasador de 6 m (2.0×MAG×M_T) que incinera a los enemigos al frente y aplica Quemadura.',
+      'Cono abrasador de 6 m (2.0×MAG×Potencia) que incinera a los enemigos al frente y aplica Quemadura.',
     color: '#ff6e30',
   },
   ice_wall: {
@@ -145,7 +145,7 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     grantsDefBonus: 5,
     appliesStatus: 'frozen',
     description:
-      'Alza un bastión glacial alrededor de Sela (1.8×MAG×M_T): otorga DEF +5 durante 8 s y aplica Congelado.',
+      'Alza un bastión glacial alrededor de Sela (1.8×MAG×Potencia): otorga DEF +5 durante 8 s y aplica Congelado.',
     color: '#6ce4ff',
   },
   shock_burst: {
@@ -166,7 +166,7 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     deliveryType: 'line',
     appliesStatus: 'stagger',
     description:
-      'Lanza un rayo lineal de 10 m (2.8×MAG×M_T) que atraviesa enemigos y provoca Tambaleo inmediato.',
+      'Lanza un rayo lineal de 10 m (2.8×MAG×Potencia) que atraviesa enemigos y provoca Tambaleo inmediato.',
     color: '#f5eb78',
   },
   crystal_judgment: {
@@ -188,7 +188,7 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     ignoresDefRatio: 0.5,
     appliesStatus: 'marked',
     description:
-      'Agujas de cuarzo de Tier 4 (3.0×MAG×M_T) que ignoran 50 % de DEF y aplican Marcado (+25 % daño, +50 % monedas).',
+      'Agujas de cuarzo (3.0×MAG×Potencia) que ignoran 50 % de DEF y aplican Marcado (+25 % daño, +50 % monedas).',
     color: '#d94a6a',
   },
   abyssal_eclipse: {
@@ -210,7 +210,7 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     appliesStatus: 'marked',
     secondaryStatus: 'stagger',
     description:
-      'Conjuro supremo de Tier 5 que cubre toda la sala (4.2×MAG×M_T), aplicando Marcado y Tambaleo a todos los enemigos.',
+      'Conjuro supremo que cubre toda la sala (4.2×MAG×Potencia), aplicando Marcado y Tambaleo a todos los enemigos.',
     color: '#b064ff',
   },
   guard_break: {
@@ -250,7 +250,7 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     range: 0,
     radius: 3.8,
     deliveryType: 'ring',
-    description: 'Giro de acero de 360° de Tier 2 que barre a todos los enemigos alrededor de Sela.',
+    description: 'Giro de acero de 360° que barre a todos los enemigos alrededor de Sela.',
     color: '#dce4ec',
   },
 };

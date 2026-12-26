@@ -1,10 +1,11 @@
 """Despieza a los enemigos comunes desde su dibujo original (256x256): python3 tools/jefes/bichos.py
 Coordenadas en pixeles del dibujo. huesos: (padre,x,y). piezas de atras a delante: (hueso, blanda, poligono[, opciones]).
-Salida: assets/jefes/bichos.webp (un atlas para los tres), src/data/bichosVistas.ts y .pruebas/bichos/piezas_*.png"""
+Salida: assets/jefes/bichos.webp (un atlas para todos; los rivales de los biomas se definen en rivales.py), src/data/bichosVistas.ts y .pruebas/bichos/piezas_*.png"""
 import json,sys
 import numpy as np
+from multiprocessing import Pool
 from PIL import Image
-import hoja
+import hoja,rivales
 from hoja import despieza,rellena,crece
 hoja.Z=Z=2
 V={}
@@ -63,18 +64,21 @@ def x2(a):
     c=~q(b,h)&~q(d,f); o=np.zeros((a.shape[0]*2,a.shape[1]*2,4),a.dtype)
     o[::2,::2]=np.where(c&q(d,b),d,e); o[::2,1::2]=np.where(c&q(b,f),f,e); o[1::2,::2]=np.where(c&q(d,h),d,e); o[1::2,1::2]=np.where(c&q(h,f),f,e); return o
 def main():
-    todas=[]; D={}
-    for k,v in V.items():
-        im=x2(np.asarray(Image.open(f'assets/sprites/enemy_{k}.png').convert('RGBA'))).astype(np.float32); P=despieza(v,[im]); lst=[]
+    todas=[]; D={}; todo={**V,**rivales.V}
+    IM={k:(np.asarray(Image.open(f'arte/rivales/recorte/{k}.png').convert('RGBA')) if k in rivales.V else x2(np.asarray(Image.open(f'assets/sprites/enemy_{k}.png').convert('RGBA')))).astype(np.float32) for k in todo}
+    for v in rivales.V.values(): v['reparte']=1
+    with Pool(4) as pool: PZ=dict(zip(todo,pool.map(hoja._hilo,[(v,[IM[k]]) for k,v in todo.items()],chunksize=1)))
+    for k,v in todo.items():
+        im=IM[k]; P=PZ[k]; lst=[]
         for i,q in enumerate(v['piezas']):
-            if len(q)>3:   # solo carne y cristal, sin la tela que hay detras
+            if len(q)>3 and 'piel' in q[3]:   # solo carne y cristal, sin la tela que hay detras
                 a=P[i][6][0]; r,g,b_=a[...,0],a[...,1],a[...,2]; ok=(a[...,3]>40)&(((r>b_+14)&(r>84))|((g>r+18)&(g>70))); ok=crece(~crece(~crece(ok,3),2),0); a[...,3]*=ok
         for i,(h,b,x,y,w,al,ims) in enumerate(P): todas.append((f'{k}{i}',ims[0])); lst.append([f'{k}{i}',h,b,round(float(x),1),round(float(y),1),round(float(w),1),round(float(al),1)])
-        D[k]=dict(mira=v['mira'],suelo=v['suelo'],alto=v['alto'],huesos={'raiz':[None,*v['raiz']],**{a:list(b) for a,b in v['huesos'].items()}},pies=[[q.split(':')[0],*map(float,q.split(':')[1].split(','))] for q in v['pies']],piezas=lst,**{q:v[q] for q in ('agarre','punta') if q in v})
+        D[k]=dict(mira=v['mira'],suelo=v['suelo'],alto=v['alto'],huesos={'raiz':[None,*v['raiz']],**{a:list(b) for a,b in v['huesos'].items()}},pies=[[q.split(':')[0],*map(float,q.split(':')[1].split(','))] for q in v['pies']],piezas=lst,**{q:v[q] for q in ('agarre','punta','espejo') if q in v})
         cub=np.zeros(im.shape[:2],bool)
         for q in v['piezas']: cub|=hoja.poli(im.shape[:2],q[2])
         print(k,len(P),'piezas; pixeles sin cubrir',int(((im[...,3]>60)&~cub).sum()//4))
-    AW=1024; X=Y=2; alto=0; pos={}
+    AW=2048; X=Y=2; alto=0; pos={}
     for k,im in sorted(todas,key=lambda q:-q[1].shape[0]):
         h,w=im.shape[:2]
         if X+w+2>AW: X=2; Y+=alto+3; alto=0
@@ -92,6 +96,6 @@ def main():
             if x0+pw>1490: x0=440; y0+=fila+8; fila=0
             S.paste(I,(x0,y0),I); x0+=pw+10; fila=max(fila,ph)
         S.save(f'.pruebas/bichos/piezas_{k}.png')
-    open('src/data/bichosVistas.ts','w').write('// Generado por tools/jefes/bichos.py: no editar a mano\n/** pieza: hueso, blanda, x, y, ancho, alto en el dibujo y rectangulo en el atlas */\nexport type PiezaBicho = [string, number, number, number, number, number, number, number, number, number];\nexport interface VistaBicho { mira: number; suelo: number; alto: number; huesos: Record<string, [string | null, number, number]>; pies: [string, number, number][]; piezas: PiezaBicho[]; agarre?: [number, number]; punta?: [number, number] }\nexport const ATLAS_BICHOS = [%d, %d];\nexport const BICHOS = %s as never as Record<string, VistaBicho>;\n'%(AW,AH,json.dumps(D)))
+    open('src/data/bichosVistas.ts','w').write('// Generado por tools/jefes/bichos.py: no editar a mano\n/** pieza: hueso, blanda, x, y, ancho, alto en el dibujo y rectangulo en el atlas */\nexport type PiezaBicho = [string, number, number, number, number, number, number, number, number, number];\nexport interface VistaBicho { mira: number; suelo: number; alto: number; huesos: Record<string, [string | null, number, number]>; pies: [string, number, number][]; piezas: PiezaBicho[]; agarre?: [number, number]; punta?: [number, number, string?]; /** pieza que se dibuja reflejada respecto a la recta de estos dos puntos */ espejo?: Record<string, [number, number, number, number]> }\nexport const ATLAS_BICHOS = [%d, %d];\nexport const BICHOS = %s as never as Record<string, VistaBicho>;\n'%(AW,AH,json.dumps(D)))
     print('atlas',AW,AH)
 if __name__=='__main__': main()

@@ -4,6 +4,7 @@ import { SPELLS } from '../../data/spells';
 import { statusDisplayName } from '../../systems/combat';
 import type { PersistentProgress, SpellId, StatusInstance, StatusType } from '../../types';
 import { envPhaseIcon, envWeatherIcon, psGlyph, statusIcon, type StatusIconType } from '../glyphs';
+import { colorRareza, rotuloRecoger } from '../objetos';
 import { inputProfile } from '../../systems/inputProfile';
 import type { EnvHudInfo, BossHudInfo } from './comun';
 import type { GameHUD } from '../hud';
@@ -118,7 +119,7 @@ export function spawnFloatingNumber(this: GameHUD,
   screenX: number,
   screenY: number,
   text: string,
-  kind: 'normal' | 'crit' | 'weak' | 'player-hit' | 'parry' | 'guard-break' | 'block' = 'normal'
+  kind: 'normal' | 'crit' | 'weak' | 'player-hit' | 'parry' | 'guard-break' | 'block' | 'moneda' = 'normal'
 ): void {
   const layer = this.floatingLayerEl ?? document.getElementById('floating-damage-layer');
   if (!layer) return;
@@ -127,7 +128,8 @@ export function spawnFloatingNumber(this: GameHUD,
   }
   const el = document.createElement('div');
   el.className = kind === 'normal' ? 'dmg-float' : `dmg-float ${kind}`;
-  el.textContent = text;
+  if (kind === 'moneda') el.innerHTML = text;
+  else el.textContent = text;
   const jitterX = (Math.random() - 0.5) * 26;
   const jitterY = (Math.random() - 0.5) * 14;
   el.style.left = `${Math.round(screenX + jitterX)}px`;
@@ -399,7 +401,7 @@ export function updateHud(this: GameHUD,
                         lockHtml +
                       `</span>` +
                       `<span class="atb-card-body">` +
-                        `<span class="atb-skill-name">${name}</span>` +
+                        `<span class="atb-skill-name"${ready ? ` style="${colorRareza(def.rarity)};color:var(--rareza)"` : ''}>${name}</span>` +
                         `<span class="atb-card-glyph-badge">${psGlyph(faceGlyphs[idx])}<span class="battle-key">${idx + 5}</span><span class="atb-skill-cost">×${qty}</span></span>` +
                       `</span>` +
                     `</button>` +
@@ -553,7 +555,7 @@ export function updateHud(this: GameHUD,
 
   this.lastInteractLabel = interactLabel;
   if (interactLabel) {
-    this.interactBtn.innerHTML = `${inputProfile.get_glyph_for_action('interact')} <span class="battle-key">E</span> <span>${interactLabel}</span>`;
+    this.interactBtn.innerHTML = `${inputProfile.get_glyph_for_action('interact')} <span class="battle-key">E</span> <span>${rotuloRecoger(interactLabel)}</span>`;
     this.interactBtn.classList.add('visible');
   } else {
     this.interactBtn.classList.remove('visible');

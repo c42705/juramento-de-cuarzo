@@ -102,8 +102,13 @@ def despieza(v,R):
         h,b,p=v['piezas'][i][:3]
         if p[0] in '*=~': continue
         M[i]=poli(sh,mv(p)); own[i]=M[i]&libre; libre&=~M[i]
+    if v.get('reparte'):   # lo que ningun contorno cubre pasa a la pieza mas cercana
+        falta=(T[0][...,3]>40)&libre
+        for _ in range(60):
+            if not falta.any(): break
+            for i in own: n=crece(own[i],1)&falta; own[i]=own[i]|n; M[i]=M[i]|n; falta=falta&~n
     tira=[M[i] for i in M if v['piezas'][i][0]=='tira']; borde=crece(tira[0],3) if tira else np.zeros(sh,bool)
-    for i,(h,b,p,*_) in enumerate(v['piezas']):
+    for i,(h,b,p,*op) in enumerate(v['piezas']):
         if i not in M or h=='tira': continue   # 'tira': pintado encima que se borra y se rellena
         hx,hy=(np.array(hz[h][1:] if h in hz else v['raiz'])-(bx,by))*Z; art=(xx-hx)**2+(yy-hy)**2<(13*Z)**2
         for k,(q,x,y) in hz.items():
@@ -111,7 +116,7 @@ def despieza(v,R):
         L=[]
         for t in T:
             A_=t[...,3]>40; o=own[i]&A_; tap=crece(~own[i]&A_,0)&~own[i]          # lo tapado por piezas de delante
-            q=(M[i]|(art&crece(o,9*Z)))&tap
+            q=(M[i] if op and op[0].get('recto') else M[i]|(art&crece(o,9*Z)))&tap   # recto: un mango no se ensancha en la mano
             for j in own:
                 if j<i: q&=~own[j]
             c,k=rellena(t[...,:3],crece(~crece(~o,2),0)&o&~borde if o.sum()>400 else o,(q|o)&~(borde&~own[i]&~q),1. if b==2 else .97); al=np.where(own[i],t[...,3],0)*1.; al=np.where(q&k,255,al)

@@ -409,9 +409,10 @@
 }
 
 .insp-crystal.top { top: -6px; left: 50%; margin-left: -5.5px; }
-.insp-crystal.bottom { bottom: -6px; left: 50%; margin-left: -5.5px; }
+/* abajo y a la derecha son medio rombo por dentro: si asoman, el panel saca barras de desplazamiento */
+.insp-crystal.bottom { bottom: 0; left: 50%; width: 15px; height: 8px; margin-left: -7.5px; border: 0; transform: none; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .insp-crystal.left { left: -6px; top: 50%; margin-top: -5.5px; }
-.insp-crystal.right { right: -6px; top: 50%; margin-top: -5.5px; }
+.insp-crystal.right { right: 0; top: 50%; width: 8px; height: 15px; margin-top: -7.5px; border: 0; transform: none; clip-path: polygon(0 50%, 100% 0, 100% 100%); }
 
 .insp-seal-watermark {
   position: absolute;
@@ -1049,29 +1050,66 @@
   box-shadow: 0 0 16px rgba(242, 196, 98, 0.45), inset 0 1px 0 rgba(255, 240, 190, 0.35);
 }
 
-.coin-display-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55));
-}
-
-.coin-display-label {
-  font-size: calc(12px * var(--ui-font-scale));
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #c8b692;
-}
-
-.coin-display-amount {
+.coin-display .precio {
+  gap: 8px;
   font-size: calc(17px * var(--ui-font-scale));
-  font-weight: 700;
-  color: #f7df9c;
-  min-width: 2ch;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
 }
+
+/* Precios, saldos y ganancias: moneda dibujada y numero. La moneda va siempre a su tamano real para que el pixel quede nitido */
+.precio {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+  font-weight: 700;
+  color: #f7d27a;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.precio-dibujo {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.precio-dibujo img {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* No te alcanza: rojo apagado y moneda sin brillo, tachada */
+.precio.falta { color: #d9736b; }
+.precio.falta .precio-dibujo img { filter: grayscale(0.85) brightness(0.72); }
+.precio.falta .precio-dibujo::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: #e0665c;
+  box-shadow: 0 0 0 1px rgba(12, 10, 12, 0.85);
+  transform: rotate(-45deg);
+}
+
+.rpg-card-badge:has(.precio) { font-size: calc(13px * var(--ui-font-scale)); padding: 2px 8px; }
+.rpg-card-badge:has(.falta) { border-color: rgba(217, 115, 107, 0.45); background: rgba(217, 115, 107, 0.1); }
+.rpg-action-btn:disabled:has(.precio) { opacity: 0.82; border-color: rgba(217, 115, 107, 0.5); }
+
+/* Rareza: --rareza la pone el codigo desde RAREZAS (systems/lootTable.ts) */
+.rareza { color: var(--rareza); font-weight: 700; }
+.con-rareza .rpg-card-name, .con-rareza .insp-name { color: var(--rareza); }
+.con-rareza .rpg-card-icon, .con-rareza .insp-icon-box { border-color: var(--rareza); }
+.rareza-nota, .insp-nota { font-size: 0.82em; font-weight: 400; opacity: 0.85; }
+
+/* Nivel frente a lo equipado */
+.cambio { font-weight: 700; white-space: nowrap; }
+.cambio.sube { color: #7fe39a; }
+.cambio.baja { color: #e58a7f; }
+.cambio.igual { color: var(--text-muted); }
+.rpg-card-badge.nivel { color: inherit; border-color: rgba(181, 147, 83, 0.36); background: rgba(12, 14, 20, 0.5); }
 
 .rpg-prompts {
   display: flex;

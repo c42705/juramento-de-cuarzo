@@ -8,28 +8,13 @@ export enum ProgressionTier {
   T5_MADRE = 5,
 }
 
-export const TIER_LABELS: Record<ProgressionTier, string> = {
-  [ProgressionTier.T1_CENIZA]: 'Tier 1 · Ceniza',
-  [ProgressionTier.T2_CUARZO]: 'Tier 2 · Cuarzo Puro',
-  [ProgressionTier.T3_ESQUIRLA]: 'Tier 3 · Esquirla',
-  [ProgressionTier.T4_VETA]: 'Tier 4 · Veta Antigua',
-  [ProgressionTier.T5_MADRE]: 'Tier 5 · Cristal Madre',
-};
-
-export const TIER_SHORT_LABELS: Record<ProgressionTier, string> = {
-  [ProgressionTier.T1_CENIZA]: 'T1 · Ceniza',
-  [ProgressionTier.T2_CUARZO]: 'T2 · Cuarzo',
-  [ProgressionTier.T3_ESQUIRLA]: 'T3 · Esquirla',
-  [ProgressionTier.T4_VETA]: 'T4 · Veta',
-  [ProgressionTier.T5_MADRE]: 'T5 · Madre',
-};
-
-export const TIER_COLORS: Record<ProgressionTier, string> = {
-  [ProgressionTier.T1_CENIZA]: '#c6beb0',
-  [ProgressionTier.T2_CUARZO]: '#72e0ee',
-  [ProgressionTier.T3_ESQUIRLA]: '#e8c468',
-  [ProgressionTier.T4_VETA]: '#c78cff',
-  [ProgressionTier.T5_MADRE]: '#ff8a5b',
+/** Veta de la que sale cada conjuro. Es lo unico del escalon que ve el jugador: el numero se queda en el codigo. */
+export const VETA_LABELS: Record<ProgressionTier, string> = {
+  [ProgressionTier.T1_CENIZA]: 'Ceniza',
+  [ProgressionTier.T2_CUARZO]: 'Cuarzo Puro',
+  [ProgressionTier.T3_ESQUIRLA]: 'Esquirla',
+  [ProgressionTier.T4_VETA]: 'Veta Antigua',
+  [ProgressionTier.T5_MADRE]: 'Cristal Madre',
 };
 
 export const ELEMENT_LABELS_ES: Record<ElementType, string> = {
@@ -67,6 +52,30 @@ export function calculateEquipmentIP(stats: {
   const spd = stats.spd ?? 0;
   return Math.round(atk * 1.5 + mag * 1.5 + def * 2.0 + hp * 0.2 + spd * 5.0);
 }
+
+/** Poder de la mejor pieza del juego (Regalia del Sello Eterno): ese poder es el nivel 50 */
+const PODER_NIVEL_50 = 63;
+
+/**
+ * Nivel de objeto que ve el jugador, de 1 a 50. Sube siempre con el poder de calculateEquipmentIP y no toca ninguna estadistica.
+ * 0 = sin poder (la ranura vacia): no se ensenia.
+ */
+export function nivelObjeto(poder: number): number {
+  return poder <= 0 ? 0 : 1 + Math.round((poder * 49) / PODER_NIVEL_50);
+}
+
+export const poderArma = (w: { atk: number; mag: number; spd: number }): number =>
+  calculateEquipmentIP({ atk: w.atk, mag: w.mag, spd: w.spd });
+
+export const poderEquipo = (g: { def: number; hpBonus: number; mag: number; spd: number }): number =>
+  calculateEquipmentIP({ def: g.def, hp: g.hpBonus, mag: g.mag, spd: g.spd });
+
+export const nivelArma = (w: Parameters<typeof poderArma>[0]): number => nivelObjeto(poderArma(w));
+export const nivelEquipo = (g: Parameters<typeof poderEquipo>[0]): number => nivelObjeto(poderEquipo(g));
+
+/** Nivel de lo que lleva Sela: media de filo, armadura y reliquia (la ranura vacia cuenta 0) */
+export const nivelConjunto = (niveles: number[]): number =>
+  Math.round(niveles.reduce((a, b) => a + b, 0) / Math.max(1, niveles.length));
 
 export interface AbilityScalingParams {
   tier: ProgressionTier;

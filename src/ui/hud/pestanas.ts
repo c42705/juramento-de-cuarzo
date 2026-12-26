@@ -4,9 +4,10 @@ import { formatRichText, getActiveMainQuest, getActiveQuests, getActiveSideQuest
 import { canCraftRecipe, CRAFT_RECIPES, type CraftRecipeDef } from '../../data/recipes';
 import { ALL_SPELL_IDS, SPELLS } from '../../data/spells';
 import { getItemSellPrice } from '../../systems/economy';
-import { calculateAbilityEffect, calculateEquipmentIP, ELEMENT_LABELS_ES, getTierMultiplier, ProgressionTier, TIER_COLORS, TIER_SHORT_LABELS } from '../../systems/progression';
+import { calculateAbilityEffect, ELEMENT_LABELS_ES, getTierMultiplier, nivelArma, nivelConjunto, nivelEquipo, poderArma, poderEquipo, ProgressionTier, VETA_LABELS } from '../../systems/progression';
 import type { ArmorId, AccessoryId, PersistentProgress, WeaponId } from '../../types';
 import { psGlyph, uiIcon } from '../glyphs';
+import { bonos, cabeceraObjeto, comparaNivel, nivelPuesto, nombreConRareza, precio, rareza, teFaltan, type Ranura } from '../objetos';
 import { inputProfile } from '../../systems/inputProfile';
 import { isDoorLocked, MAP_ROOM_IDS, MAP_ROOMS, type FogState } from '../../world/mapData';
 import { Map25DView, type MapSelectionState } from '../map25d';
@@ -46,37 +47,34 @@ export function buildEquipmentTab(this: GameHUD, p: PersistentProgress): void {
       const w = WEAPONS[wid];
       if (!w) continue;
       const equipped = p.equippedWeapon === wid;
-      const ip = calculateEquipmentIP({ atk: w.atk, mag: w.mag, spd: w.spd });
-      const tierLabel = TIER_SHORT_LABELS[w.tier as ProgressionTier];
-      const tierCol = TIER_COLORS[w.tier as ProgressionTier];
+      const nivel = nivelArma(w);
+      const cambio = equipped ? '' : comparaNivel(nivel, nivelPuesto(p, 'weapon'));
       entries.push({
         id: wid,
         name: w.name,
-        sub: `${tierLabel} · IP ${ip} · ATK +${w.atk}${w.mag ? ` · MAG +${w.mag}` : ''}${w.spd ? ` · VEL +${w.spd}` : ''}`,
-        badge: equipped ? 'Equipada' : `IP ${ip}`,
+        rareza: w.rarity,
+        sub: `${rareza(w.rarity)} · Nv. ${nivel} · ${bonos(w)}`,
+        badge: equipped ? 'Equipada' : cambio,
+        badgeClass: equipped ? undefined : 'nivel',
         badgeGold: equipped,
         icon: w.icon,
-        sortValue: ip,
+        sortValue: poderArma(w),
         primaryLabel: equipped ? 'Equipada' : 'Equipar',
         primaryDisabled: equipped,
         onPrimary: () => this.cb.onEquipWeapon(wid),
         renderInspector: () =>
           this.wrapInspector(`
-              <div class="insp-header">
-                <div class="insp-icon-box"><img src="${w.icon}" alt="${w.name}"></div>
-                <div class="insp-title-block">
-                  <h3 class="insp-name">${w.name}</h3>
-                  <div class="insp-type"><span style="color:${tierCol};font-weight:700;">${tierLabel}</span> · ${ELEMENT_LABELS_ES[w.element]} · Poder (IP) <strong>${ip}</strong></div>
-                </div>
-                <div class="insp-sela-preview" title="Aspecto actual de Sela">
+              ${cabeceraObjeto(
+                w,
+                `${ELEMENT_LABELS_ES[w.element]} · Nivel <strong>${nivel}</strong> ${cambio}`,
+                `<div class="insp-sela-preview" title="Aspecto actual de Sela">
                   <div class="insp-sela-sprite" style="background-image:url('${equippedSheet}')"></div>
-                </div>
-              </div>
+                </div>`
+              )}
               <div class="insp-stats-row">
                 <span class="insp-stat">${uiIcon('sword', '18px')} ${12 + w.atk}</span>
                 <span class="insp-stat">${uiIcon('resonance', '18px')} ${w.mag}</span>
                 <span class="insp-stat">${uiIcon('speed', '18px')} ${w.spd}</span>
-                <span class="insp-stat" style="color:${tierCol};">IP ${ip}</span>
               </div>
               <p class="insp-lore">${w.description}</p>
               <div class="insp-passive">${w.passive}</div>
@@ -95,38 +93,36 @@ export function buildEquipmentTab(this: GameHUD, p: PersistentProgress): void {
       if (!g || g.slot !== targetSlot) continue;
       const equipped = p.equippedArmor === gid || p.equippedAccessory === gid;
       const previewSheet = g.slot === 'armor' ? (g.spriteSheet ?? equippedSheet) : equippedSheet;
-      const ip = calculateEquipmentIP({ def: g.def, hp: g.hpBonus, mag: g.mag, spd: g.spd });
-      const tierLabel = TIER_SHORT_LABELS[g.tier as ProgressionTier];
-      const tierCol = TIER_COLORS[g.tier as ProgressionTier];
+      const nivel = nivelEquipo(g);
+      const vacia = gid === 'acc.none';
+      const cambio = equipped ? '' : comparaNivel(nivel, nivelPuesto(p, g.slot));
       entries.push({
         id: gid,
         name: g.name,
-        sub: `${tierLabel} · IP ${ip} · ${g.slot === 'armor' ? `DEF +${g.def}${g.hpBonus ? ` · PV +${g.hpBonus}` : ''}` : `MAG +${g.mag} · VEL +${g.spd}`}`,
-        badge: equipped ? 'Equipado' : `IP ${ip}`,
+        rareza: vacia ? undefined : g.rarity,
+        sub: vacia ? 'Ranura vacía' : `${rareza(g.rarity)} · Nv. ${nivel} · ${bonos(g)}`,
+        badge: equipped ? 'Equipado' : cambio,
+        badgeClass: equipped ? undefined : 'nivel',
         badgeGold: equipped,
         icon: g.icon,
-        sortValue: ip,
+        sortValue: poderEquipo(g),
         primaryLabel: equipped ? 'Equipado' : 'Equipar',
         primaryDisabled: equipped,
         onPrimary: () => this.cb.onEquipGear(gid),
         renderInspector: () =>
           this.wrapInspector(`
-              <div class="insp-header">
-                <div class="insp-icon-box"><img src="${g.icon}" alt="${g.name}"></div>
-                <div class="insp-title-block">
-                  <h3 class="insp-name">${g.name}</h3>
-                  <div class="insp-type"><span style="color:${tierCol};font-weight:700;">${tierLabel}</span> · ${g.slot === 'armor' ? 'Armadura' : 'Reliquia'} · IP <strong>${ip}</strong></div>
-                </div>
-                <div class="insp-sela-preview" title="Vista previa de Sela">
+              ${cabeceraObjeto(
+                g,
+                vacia ? 'Ranura vacía' : `${g.slot === 'armor' ? 'Armadura' : 'Reliquia'} · Nivel <strong>${nivel}</strong> ${cambio}`,
+                `<div class="insp-sela-preview" title="Vista previa de Sela">
                   <div class="insp-sela-sprite" style="background-image:url('${previewSheet}')"></div>
-                </div>
-              </div>
+                </div>`
+              )}
               <div class="insp-stats-row">
                 <span class="insp-stat">${uiIcon('shield', '18px')} ${g.def}</span>
                 <span class="insp-stat">${uiIcon('heart', '18px')} +${g.hpBonus}</span>
                 <span class="insp-stat">${uiIcon('resonance', '18px')} +${g.mag}</span>
                 <span class="insp-stat">${uiIcon('speed', '18px')} +${g.spd}</span>
-                <span class="insp-stat" style="color:${tierCol};">IP ${ip}</span>
               </div>
               <p class="insp-lore">${g.description}</p>
               <div class="insp-actions">
@@ -177,12 +173,14 @@ export function buildInventoryTab(this: GameHUD, p: PersistentProgress): void {
     if (this.invSubCat !== 'all' && def.category !== this.invSubCat) continue;
     const canUse = def.category === 'consumable' && (!def.battleOnly || this.lastInBattle);
     const quickIdx = quickItems.indexOf(id);
+    const venta = getItemSellPrice(def);
     const catEs =
       def.category === 'consumable' ? 'Consumible' : def.category === 'material' ? 'Material' : 'Objeto Clave';
     entries.push({
       id,
       name: def.name,
-      sub: quickIdx >= 0 ? `${catEs} · Acceso rápido ${quickIdx + 1}` : catEs,
+      rareza: def.rarity,
+      sub: `${rareza(def.rarity)} · ${catEs}${quickIdx >= 0 ? ` · Acceso rápido ${quickIdx + 1}` : ''}`,
       badge: `×${qty}`,
       badgeGold: def.category === 'key',
       icon: def.icon,
@@ -192,18 +190,10 @@ export function buildInventoryTab(this: GameHUD, p: PersistentProgress): void {
       onPrimary: canUse ? () => this.cb.onUseItem(id) : undefined,
       renderInspector: () =>
         this.wrapInspector(`
-            <div class="insp-header">
-              <div class="insp-icon-box"><img src="${def.icon}" alt="${def.name}"></div>
-              <div class="insp-title-block">
-                <h3 class="insp-name">${def.name}</h3>
-                <div class="insp-type">${catEs} · Cantidad: ${qty}</div>
-              </div>
-            </div>
+            ${cabeceraObjeto(def, `${catEs} · Cantidad: ${qty}`)}
             <div class="insp-stats-row">
-              <span class="insp-stat">${uiIcon('coins', '18px')} ${
-              getItemSellPrice(def) > 0
-                ? `${getItemSellPrice(def)} m. (${def.category === 'material' ? '90 % valor' : '25 % valor'})`
-                : 'No vendible'
+              <span class="insp-stat">${
+              venta > 0 ? `Venta ${precio(venta)} <small class="insp-nota">(${def.category === 'material' ? '90 %' : '25 %'} de su valor)</small>` : 'No se puede vender'
             }</span>
             </div>
             <p class="insp-lore">${def.description}</p>
@@ -244,8 +234,7 @@ export function buildSkillsTab(this: GameHUD, p: PersistentProgress): void {
     const theme = this.getSpellCardTheme(sid);
     const elemName = ELEMENT_LABELS_ES[sp.element] ?? sp.element;
     const eqIdx = p.equippedSpells.indexOf(sid);
-    const tierLabel = TIER_SHORT_LABELS[sp.tier as ProgressionTier];
-    const tierCol = TIER_COLORS[sp.tier as ProgressionTier];
+    const veta = VETA_LABELS[sp.tier as ProgressionTier];
     const tierMult = getTierMultiplier(sp.tier);
     const estEffect =
       sp.power > 0
@@ -267,7 +256,7 @@ export function buildSkillsTab(this: GameHUD, p: PersistentProgress): void {
     return {
       id: sid,
       name: sp.name,
-      sub: `${tierLabel} · ${sp.atbCost.toFixed(1)} ATB · ${elemName}`,
+      sub: `${veta} · ${sp.atbCost.toFixed(1)} ATB · ${elemName}`,
       badge: eqIdx >= 0 ? `Ranura ${eqIdx + 1}` : `×${tierMult.toFixed(2)}`,
       badgeGold: eqIdx >= 0,
       icon: theme.icon,
@@ -288,7 +277,7 @@ export function buildSkillsTab(this: GameHUD, p: PersistentProgress): void {
               <div class="insp-icon-box"><img src="${theme.icon}" alt="${sp.name}"></div>
               <div class="insp-title-block">
                 <h3 class="insp-name">${sp.name}</h3>
-                <div class="insp-type"><span style="color:${tierCol};font-weight:700;">${tierLabel}</span> · Coste ${sp.atbCost.toFixed(1)} ATB · M_T ×${tierMult.toFixed(2)}</div>
+                <div class="insp-type">${sp.element === 'physical' ? 'Técnica' : 'Conjuro'} de ${veta} · Coste ${sp.atbCost.toFixed(1)} ATB · Potencia ×${tierMult.toFixed(2)}</div>
               </div>
             </div>
             <div class="insp-stats-row">
@@ -316,8 +305,6 @@ export function buildSkillsTab(this: GameHUD, p: PersistentProgress): void {
 export function buildCraftEntries(this: GameHUD, p: PersistentProgress, buttonAttr: 'data-insp-primary' | 'data-shop-primary'): ListEntry[] {
   return CRAFT_RECIPES.map((rec: CraftRecipeDef) => {
     const check = canCraftRecipe(rec, p.coins, p.inventory, p.unlockedWeapons, p.ownedEquipment);
-    const tierLabel = TIER_SHORT_LABELS[rec.tier];
-    const tierCol = TIER_COLORS[rec.tier];
     const matLines = Object.entries(rec.requiredMaterials)
       .map(([matId, needed]) => {
         const owned = p.inventory[matId] ?? 0;
@@ -327,49 +314,41 @@ export function buildCraftEntries(this: GameHUD, p: PersistentProgress, buttonAt
       })
       .join(' · ');
 
-    let resultIpText = '';
-    if (rec.resultKind === 'weapon') {
-      const w = WEAPONS[rec.resultId as WeaponId];
-      if (w) {
-        const ip = calculateEquipmentIP({ atk: w.atk, mag: w.mag, spd: w.spd });
-        resultIpText = ` · IP ${ip}`;
-      }
-    } else if (rec.resultKind === 'equip') {
-      const eq = EQUIPMENT[rec.resultId as ArmorId | AccessoryId];
-      if (eq) {
-        const ip = calculateEquipmentIP({ def: eq.def, hp: eq.hpBonus, mag: eq.mag, spd: eq.spd });
-        resultIpText = ` · IP ${ip}`;
-      }
-    }
+    // la receta se presenta con la rareza y el nivel de lo que sale de ella
+    const falta = p.coins < rec.coinCost;
+    const arma = rec.resultKind === 'weapon' ? WEAPONS[rec.resultId as WeaponId] : undefined;
+    const pieza = rec.resultKind === 'equip' ? EQUIPMENT[rec.resultId as ArmorId | AccessoryId] : undefined;
+    const rarity = (arma ?? pieza ?? ITEMS[rec.resultId]).rarity;
+    const ranura: Ranura | null = arma ? 'weapon' : (pieza?.slot ?? null);
+    const nivel = arma ? nivelArma(arma) : pieza ? nivelEquipo(pieza) : 0;
+    const clase = arma ? 'Arma' : pieza ? (pieza.slot === 'armor' ? 'Armadura' : 'Reliquia') : 'Consumible';
+    const tuya = arma ? p.unlockedWeapons.includes(arma.id) : pieza ? p.ownedEquipment.includes(pieza.id) : false;
+    const pega = tuya ? check.reason! : falta ? teFaltan(rec.coinCost, p.coins) : (check.reason ?? 'No disponible');
 
     return {
       id: rec.id,
       name: rec.name,
-      sub: `${tierLabel} · ${rec.coinCost} m.${resultIpText}`,
-      badge: check.ok ? 'Forjar' : check.reason === 'Faltan materiales' ? 'Faltan mat.' : `${rec.coinCost} m.`,
+      rareza: rarity,
+      sub: `${rareza(rarity)} · ${nivel ? `Nv. ${nivel}` : clase} · ${precio(rec.coinCost, { falta: falta && !tuya })}`,
+      badge: check.ok ? 'Forjar' : tuya ? 'Adquirida' : falta ? 'Falta oro' : 'Faltan mat.',
       badgeGold: check.ok,
       icon: rec.icon,
       sortValue: rec.tier * 100 + rec.coinCost,
-      primaryLabel: check.ok ? `Forjar (${rec.coinCost} m.)` : (check.reason ?? 'No disponible'),
+      primaryLabel: check.ok ? `Forjar ${precio(rec.coinCost)}` : pega,
       primaryDisabled: !check.ok,
       onPrimary: () => this.cb.onCraftRecipe(rec.id),
       renderInspector: () =>
         this.wrapInspector(`
-            <div class="insp-header">
-              <div class="insp-icon-box"><img src="${rec.icon}" alt="${rec.name}"></div>
-              <div class="insp-title-block">
-                <h3 class="insp-name">${rec.name}</h3>
-                <div class="insp-type"><span style="color:${tierCol};font-weight:700;">${tierLabel}</span> · Coste ${rec.coinCost} monedas${resultIpText}</div>
-              </div>
-            </div>
+            ${cabeceraObjeto({ name: rec.name, icon: rec.icon, rarity }, `${clase}${ranura ? ` · Nivel <strong>${nivel}</strong> ${tuya ? '' : comparaNivel(nivel, nivelPuesto(p, ranura))}` : ''}`)}
             <div class="insp-stats-row">
-              <span class="insp-stat">${uiIcon('coins', '18px')} ${rec.coinCost} m. (Tienes ${p.coins})</span>
+              <span class="insp-stat">Coste ${precio(rec.coinCost, { falta: falta && !tuya })}</span>
+              <span class="insp-stat">Tienes ${precio(p.coins)}</span>
             </div>
             <div class="insp-passive" style="margin-bottom:8px;"><strong>Materiales:</strong> ${matLines}</div>
             <p class="insp-lore">${rec.description}</p>
             <div class="insp-actions">
               <button class="rpg-action-btn" ${buttonAttr} type="button" ${check.ok ? '' : 'disabled'}>
-                ${psGlyph('cross')} ${check.ok ? `Forjar (${rec.coinCost} m.)` : (check.reason ?? 'No disponible')}
+                ${psGlyph('cross')} ${check.ok ? `Forjar por ${precio(rec.coinCost)}` : pega}
               </button>
             </div>
           `),
@@ -379,7 +358,7 @@ export function buildCraftEntries(this: GameHUD, p: PersistentProgress, buttonAt
 
 export function buildCraftTab(this: GameHUD, p: PersistentProgress): void {
   this.menuSubbar.innerHTML = `
-      <div class="rpg-subbar-label">> Forja de Cuarzo (Tiers 1–5) · Monedas: ${p.coins} m.</div>
+      <div class="rpg-subbar-label">> Forja de Cuarzo · Tienes ${precio(p.coins)}</div>
     `;
   this.menuEntries = this.sortEntries(this.buildCraftEntries(p, 'data-insp-primary'));
 }
@@ -389,13 +368,7 @@ export function buildAttributesTab(this: GameHUD, p: PersistentProgress): void {
   const w = WEAPONS[p.equippedWeapon];
   const arm = EQUIPMENT[p.equippedArmor];
   const acc = EQUIPMENT[p.equippedAccessory];
-  const totalIP = calculateEquipmentIP({
-    atk: stats.atk,
-    mag: stats.mag,
-    def: stats.def,
-    hp: p.maxHp,
-    spd: Math.round(stats.spd),
-  });
+  const nivel = nivelConjunto([nivelPuesto(p, 'weapon'), nivelPuesto(p, 'armor'), nivelPuesto(p, 'accessory')]);
   const defeated =
     (p.bossesDefeated.centinela ? 1 : 0) +
     (p.bossesDefeated.maren ? 1 : 0) +
@@ -405,8 +378,8 @@ export function buildAttributesTab(this: GameHUD, p: PersistentProgress): void {
     {
       id: 'attr_sela',
       name: 'Sela · La Cuarta',
-      sub: `Poder Total (IP): ${totalIP} · Monedas: ${p.coins} · Custodios: ${defeated}/3`,
-      badge: `IP ${totalIP}`,
+      sub: `Custodios vencidos: ${defeated}/3 · ${precio(p.coins)}`,
+      badge: `Equipo Nv. ${nivel}`,
       badgeGold: true,
       renderInspector: () =>
         this.wrapInspector(`
@@ -414,7 +387,7 @@ export function buildAttributesTab(this: GameHUD, p: PersistentProgress): void {
               <div class="insp-icon-box"><img src="${w.icon}" alt="${w.name}"></div>
               <div class="insp-title-block">
                 <h3 class="insp-name">Sela de Vado Ceniza</h3>
-                <div class="insp-type">Poder de Equipo Total (IP): <strong>${totalIP}</strong></div>
+                <div class="insp-type">Nivel de equipo <strong>${nivel}</strong></div>
               </div>
             </div>
             <div class="insp-stats-row">
@@ -423,7 +396,7 @@ export function buildAttributesTab(this: GameHUD, p: PersistentProgress): void {
               <span class="insp-stat">${uiIcon('shield', '18px')} ${stats.def}</span>
               <span class="insp-stat">${uiIcon('resonance', '18px')} ${stats.mag} MAG</span>
             </div>
-            <p class="insp-lore">Filo equipado: <strong>${w.name}</strong> (${TIER_SHORT_LABELS[w.tier as ProgressionTier]})<br>Armadura: <strong>${arm.name}</strong> (${TIER_SHORT_LABELS[arm.tier as ProgressionTier]})<br>Reliquia: <strong>${acc.name}</strong><br>Monedas: <strong>${p.coins}</strong></p>
+            <p class="insp-lore">Filo: <strong>${nombreConRareza(w)}</strong> · Nivel ${nivelArma(w)}<br>Armadura: <strong>${nombreConRareza(arm)}</strong> · Nivel ${nivelEquipo(arm)}<br>Reliquia: ${acc.id === 'acc.none' ? 'ninguna' : `<strong>${nombreConRareza(acc)}</strong> · Nivel ${nivelEquipo(acc)}`}<br>Saldo: ${precio(p.coins)}</p>
           `),
     },
     {

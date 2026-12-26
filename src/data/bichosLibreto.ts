@@ -1,3 +1,5 @@
+import { LIBRO_RIVALES } from './rivalesLibreto';
+
 /**
  * Poses y ataques de los enemigos comunes para BichoRig. Angulos en radianes, positivo = inclinarse hacia delante;
  * un brazo o pata que cuelga avanza con angulo negativo. x (adelante) e y (arriba) en alturas de la figura.
@@ -10,7 +12,7 @@ export interface LibroBicho {
   veloz: number; zancada: number; /** grosor del cuerpo tumbado, por debajo de sus articulaciones */ lomo: number;
   absolutos: string[];
   cuelga: Record<string, Cuelga>;
-  quieto: Pose; aturdido: Pose;
+  quieto: Pose; aturdido: Pose; /** cubierto con el escudo */ guardia?: Pose;
   respira(t: number, k: number): Pose;
   anda(f: number, k: number): Pose;
   clips: Record<string, Clip>;
@@ -121,4 +123,4 @@ const ACOLITO: LibroBicho = {
   },
   cae: [[0.22, { x: -0.06, torso: -0.36, cabeza: -0.5, brazoA: -0.9, arma: -0.7, brazoB: -1.2, manoB: -0.6 }], [0.7, { torso: 0.24, cabeza: 0.5, brazoA: 0.1, arma: 1.1, brazoB: 0.1, musloA: -0.8, piernaA: 1.5, musloB: -0.3, piernaB: 1.6 }], [99, { x: 0.1, raiz: 1.2, torso: 0.3, cabeza: 0.16, brazoA: -2.7, manoA: -0.1, arma: 0.5, cadena: -1.45, tira: 1, brazoB: 0.1, manoB: -0.1, musloA: 0.2, piernaA: 0, musloB: 0.05, piernaB: 0.05, tumba: 1 }]],
 };
-export const LIBRO: Record<string, LibroBicho> = { sabueso: SABUESO, errante: ERRANTE, acolito: ACOLITO };
+export const LIBRO: Record<string, LibroBicho> = { sabueso: SABUESO, errante: ERRANTE, acolito: ACOLITO, ...LIBRO_RIVALES };

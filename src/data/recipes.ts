@@ -185,7 +185,7 @@ export function canCraftRecipe(
     return { ok: false, reason: 'Ya posees esta pieza' };
   }
   if (coins < recipe.coinCost) {
-    return { ok: false, reason: `Monedas insuficientes (${recipe.coinCost} m.)` };
+    return { ok: false, reason: 'Monedas insuficientes' };
   }
   for (const [matId, needed] of Object.entries(recipe.requiredMaterials)) {
     if ((inventory[matId] ?? 0) < needed) {

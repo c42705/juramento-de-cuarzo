@@ -95,6 +95,7 @@ export function damageEnemy(this: JuramentoGame,
     }
   }
 
+  if (!isDot) baseDmg = this.paraEscudo(enemy, baseDmg, element === 'fire', Boolean(opts?.breaksParry || opts?.remate || status === 'stagger'));
   if (!isDot) baseDmg = Math.round(baseDmg * this.estallaEstado(enemy, opts?.remate));
 
   // 5-Element Wheel Multiplier Matrix

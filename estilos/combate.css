@@ -1438,6 +1438,8 @@
   text-shadow: 0 2px 10px rgba(255, 162, 32, 0.88), 0 0 3px #000;
   animation: dmgFloatCrit 1.02s cubic-bezier(0.18, 0.86, 0.32, 1) forwards;
 }
+.dmg-float.moneda .precio { gap: 6px; }
+
 .dmg-float.weak {
   color: #84f2ff;
   text-shadow: 0 2px 8px rgba(72, 218, 255, 0.85), 0 0 3px #000;

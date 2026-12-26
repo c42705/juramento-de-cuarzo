@@ -1,5 +1,5 @@
 import type { EstiloMundo } from '../../data/estilos';
-import type { ArmorId, AccessoryId, EndingId, MenuTabId, SpellId, StatusInstance, WeaponId, WeatherType, ZoneId } from '../../types';
+import type { ArmorId, AccessoryId, EndingId, ItemRarity, MenuTabId, SpellId, StatusInstance, WeaponId, WeatherType, ZoneId } from '../../types';
 
 /** Tipos y listas que comparten las piezas de la interfaz */
 
@@ -117,6 +117,8 @@ export interface ListEntry {
   cardClass?: string;
   icon?: string;
   sortValue?: number;
+  /** pinta el nombre y la casilla con su color */
+  rareza?: ItemRarity;
   renderInspector: () => string;
   primaryLabel?: string;
   primaryDisabled?: boolean;

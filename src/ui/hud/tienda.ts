@@ -1,8 +1,9 @@
 import { EQUIPMENT, ITEMS, SHOPS, WEAPONS } from '../../data/items';
 import { getBuyPrice, getEquipmentSellPrice, getItemSellPrice } from '../../systems/economy';
-import { calculateEquipmentIP, ProgressionTier, TIER_SHORT_LABELS } from '../../systems/progression';
+import { nivelArma, nivelEquipo, poderArma, poderEquipo } from '../../systems/progression';
 import type { PersistentProgress } from '../../types';
 import { psGlyph, uiIcon } from '../glyphs';
+import { bonos, cabeceraObjeto, colorRareza, comparaNivel, nivelPuesto, precio, rareza, teFaltan } from '../objetos';
 import type { SortMode, ListEntry } from './comun';
 import type { GameHUD } from '../hud';
 
@@ -73,8 +74,8 @@ export function refreshShopView(this: GameHUD): void {
       ? '> Mercancía disponible'
       : this.shopTab === 'sell'
       ? '> Tus objetos vendibles'
-      : '> Forja de Cuarzo (Recetas T1–T5)';
-  this.shopSubbar.innerHTML = `<div class="rpg-subbar-label">${shopSubLabel} · ${p.coins} monedas</div>`;
+      : '> Forja de Cuarzo';
+  this.shopSubbar.innerHTML = `<div class="rpg-subbar-label">${shopSubLabel} · Tienes ${precio(p.coins)}</div>`;
   this.renderBottomStats(this.shopBottomStats, p);
 
   let entries: ListEntry[] = [];
@@ -87,40 +88,35 @@ export function refreshShopView(this: GameHUD): void {
       if (!w) continue;
       const owned = p.unlockedWeapons.includes(wid);
       const price = getBuyPrice(w.price ?? 90, discount);
-      const canBuy = !owned && p.coins >= price;
-      const ip = calculateEquipmentIP({ atk: w.atk, mag: w.mag, spd: w.spd });
-      const tierLabel = TIER_SHORT_LABELS[w.tier as ProgressionTier];
+      const falta = !owned && p.coins < price;
+      const canBuy = !owned && !falta;
+      const nivel = nivelArma(w);
       entries.push({
         id: wid,
         name: w.name,
-        sub: `${tierLabel} · IP ${ip} · ATK +${w.atk}${w.mag ? ` · MAG +${w.mag}` : ''}`,
-        badge: owned ? 'Adquirida' : `${price} m.`,
+        rareza: w.rarity,
+        sub: `${rareza(w.rarity)} · Nv. ${nivel} · ${bonos(w)}`,
+        badge: owned ? 'Adquirida' : precio(price, { falta }),
         badgeGold: !owned,
         icon: w.icon,
-        sortValue: ip,
-        primaryLabel: owned ? 'Adquirida' : `Comprar (${price})`,
+        sortValue: poderArma(w),
+        primaryLabel: owned ? 'Adquirida' : `Comprar ${precio(price)}`,
         primaryDisabled: !canBuy,
         onPrimary: () => this.cb.onBuyItem(shopId, wid, 'weapon'),
         renderInspector: () =>
           this.wrapInspector(`
-              <div class="insp-header">
-                <div class="insp-icon-box"><img src="${w.icon}" alt="${w.name}"></div>
-                <div class="insp-title-block">
-                  <h3 class="insp-name">${w.name}</h3>
-                  <div class="insp-type">${tierLabel} · IP ${ip} · ${price} monedas</div>
-                </div>
-              </div>
+              ${cabeceraObjeto(w, `Arma · Nivel <strong>${nivel}</strong> ${p.equippedWeapon === wid ? '' : comparaNivel(nivel, nivelPuesto(p, 'weapon'))}`)}
               <div class="insp-stats-row">
                 <span class="insp-stat">${uiIcon('sword', '18px')} +${w.atk}</span>
                 <span class="insp-stat">${uiIcon('resonance', '18px')} +${w.mag}</span>
                 <span class="insp-stat">${uiIcon('speed', '18px')} +${w.spd}</span>
-                <span class="insp-stat">IP ${ip}</span>
+                <span class="insp-stat">${precio(price, { falta })}</span>
               </div>
               <p class="insp-lore">${w.description}</p>
               <div class="insp-passive">${w.passive}</div>
               <div class="insp-actions">
                 <button class="rpg-action-btn" data-shop-primary type="button" ${canBuy ? '' : 'disabled'}>
-                  ${psGlyph('cross')} ${owned ? 'Ya posees este filo' : `Comprar por ${price} m.`}
+                  ${psGlyph('cross')} ${owned ? 'Ya posees este filo' : falta ? teFaltan(price, p.coins) : `Comprar por ${precio(price)}`}
                 </button>
               </div>
             `),
@@ -133,40 +129,37 @@ export function refreshShopView(this: GameHUD): void {
       if (!eq) continue;
       const owned = p.ownedEquipment.includes(eqId);
       const price = getBuyPrice(eq.price, discount);
-      const canBuy = !owned && p.coins >= price;
-      const ip = calculateEquipmentIP({ def: eq.def, hp: eq.hpBonus, mag: eq.mag, spd: eq.spd });
-      const tierLabel = TIER_SHORT_LABELS[eq.tier as ProgressionTier];
+      const falta = !owned && p.coins < price;
+      const canBuy = !owned && !falta;
+      const nivel = nivelEquipo(eq);
+      const slotLabel = eq.slot === 'armor' ? 'Armadura' : 'Reliquia';
+      const puesta = eqId === p.equippedArmor || eqId === p.equippedAccessory;
       entries.push({
         id: eqId,
         name: eq.name,
-        sub: `${tierLabel} · IP ${ip} · ${eq.slot === 'armor' ? 'Armadura' : 'Reliquia'}`,
-        badge: owned ? 'Comprado' : `${price} m.`,
+        rareza: eq.rarity,
+        sub: `${rareza(eq.rarity)} · Nv. ${nivel} · ${slotLabel}`,
+        badge: owned ? 'Comprado' : precio(price, { falta }),
         badgeGold: !owned,
         icon: eq.icon,
-        sortValue: ip,
-        primaryLabel: owned ? 'Comprado' : `Comprar (${price})`,
+        sortValue: poderEquipo(eq),
+        primaryLabel: owned ? 'Comprado' : `Comprar ${precio(price)}`,
         primaryDisabled: !canBuy,
         onPrimary: () => this.cb.onBuyItem(shopId, eqId, 'equip'),
         renderInspector: () =>
           this.wrapInspector(`
-              <div class="insp-header">
-                <div class="insp-icon-box"><img src="${eq.icon}" alt="${eq.name}"></div>
-                <div class="insp-title-block">
-                  <h3 class="insp-name">${eq.name}</h3>
-                  <div class="insp-type">${tierLabel} · IP ${ip} · ${price} monedas</div>
-                </div>
-              </div>
+              ${cabeceraObjeto(eq, `${slotLabel} · Nivel <strong>${nivel}</strong> ${puesta ? '' : comparaNivel(nivel, nivelPuesto(p, eq.slot))}`)}
               <div class="insp-stats-row">
                 <span class="insp-stat">${uiIcon('shield', '18px')} +${eq.def}</span>
                 <span class="insp-stat">${uiIcon('heart', '18px')} +${eq.hpBonus}</span>
                 <span class="insp-stat">${uiIcon('resonance', '18px')} +${eq.mag}</span>
                 <span class="insp-stat">${uiIcon('speed', '18px')} +${eq.spd}</span>
-                <span class="insp-stat">IP ${ip}</span>
+                <span class="insp-stat">${precio(price, { falta })}</span>
               </div>
               <p class="insp-lore">${eq.description}</p>
               <div class="insp-actions">
                 <button class="rpg-action-btn" data-shop-primary type="button" ${canBuy ? '' : 'disabled'}>
-                  ${psGlyph('cross')} ${owned ? 'Ya comprado' : `Comprar por ${price} m.`}
+                  ${psGlyph('cross')} ${owned ? 'Ya comprado' : falta ? teFaltan(price, p.coins) : `Comprar por ${precio(price)}`}
                 </button>
               </div>
             `),
@@ -179,31 +172,27 @@ export function refreshShopView(this: GameHUD): void {
       if (!def) continue;
       const price = getBuyPrice(def.price, discount);
       const canBuy = p.coins >= price;
+      const falta = !canBuy;
       const ownedQty = p.inventory[itemId] ?? 0;
       entries.push({
         id: itemId,
         name: def.name,
-        sub: `En mochila: ${ownedQty}`,
-        badge: `${price} m.`,
+        rareza: def.rarity,
+        sub: `${rareza(def.rarity)} · En mochila: ${ownedQty}`,
+        badge: precio(price, { falta }),
         badgeGold: true,
         icon: def.icon,
         sortValue: price,
-        primaryLabel: `Comprar (${price})`,
+        primaryLabel: `Comprar ${precio(price)}`,
         primaryDisabled: !canBuy,
         onPrimary: () => this.cb.onBuyItem(shopId, itemId, 'item'),
         renderInspector: () =>
           this.wrapInspector(`
-              <div class="insp-header">
-                <div class="insp-icon-box"><img src="${def.icon}" alt="${def.name}"></div>
-                <div class="insp-title-block">
-                  <h3 class="insp-name">${def.name}</h3>
-                  <div class="insp-type">Consumible · ${price} monedas</div>
-                </div>
-              </div>
+              ${cabeceraObjeto(def, `Consumible · ${precio(price, { falta })}`)}
               <p class="insp-lore">${def.description}</p>
               <div class="insp-actions">
                 <button class="rpg-action-btn" data-shop-primary type="button" ${canBuy ? '' : 'disabled'}>
-                  ${psGlyph('cross')} Comprar por ${price} m.
+                  ${psGlyph('cross')} ${falta ? teFaltan(price, p.coins) : `Comprar por ${precio(price)}`}
                 </button>
               </div>
             `),
@@ -221,33 +210,28 @@ export function refreshShopView(this: GameHUD): void {
       entries.push({
         id,
         name: def.name,
-        sub: `${rateTag} · Cantidad: ${qty}`,
-        badge: `+${sellValue} m.`,
+        rareza: def.rarity,
+        sub: `${rareza(def.rarity)} · ${rateTag} · ×${qty}`,
+        badge: precio(sellValue, { signo: '+' }),
         badgeGold: isMaterial,
         icon: def.icon,
         sortValue: sellValue,
-        primaryLabel: `Vender (+${sellValue})`,
+        primaryLabel: `Vender ${precio(sellValue, { signo: '+' })}`,
         onPrimary: () => this.cb.onSellItem(id, 'item'),
         renderInspector: () =>
           this.wrapInspector(`
-              <div class="insp-header">
-                <div class="insp-icon-box"><img src="${def.icon}" alt="${def.name}"></div>
-                <div class="insp-title-block">
-                  <h3 class="insp-name">${def.name}</h3>
-                  <div class="insp-type">${rateTag} · +${sellValue} monedas por unidad</div>
-                </div>
-              </div>
+              ${cabeceraObjeto(def, `${rateTag} · ${precio(sellValue, { signo: '+' })} por unidad`)}
               <p class="insp-lore">${def.description}</p>
               <div class="insp-actions">
                 <button class="rpg-action-btn" data-shop-primary type="button">
-                  ${psGlyph('cross')} Vender unidad (+${sellValue} m.)
+                  ${psGlyph('cross')} Vender unidad ${precio(sellValue, { signo: '+' })}
                 </button>
               </div>
             `),
       });
     }
 
-    // Owned unequipped equipment can also be sold (25% resale, or explicit sellValue like Harapos = 2 m.)
+    // Owned unequipped equipment can also be sold (25% resale, or explicit sellValue like Harapos = 2)
     for (const eqId of p.ownedEquipment) {
       if (eqId === 'acc.none' || eqId === p.equippedArmor || eqId === p.equippedAccessory) continue;
       const eq = EQUIPMENT[eqId];
@@ -255,29 +239,25 @@ export function refreshShopView(this: GameHUD): void {
       const sellValue = getEquipmentSellPrice(eq);
       if (sellValue <= 0) continue;
       const slotLabel = eq.slot === 'armor' ? 'Armadura' : 'Reliquia';
+      const nivel = nivelEquipo(eq);
       entries.push({
         id: eqId,
         name: eq.name,
-        sub: `${slotLabel} · Venta 25 %`,
-        badge: `+${sellValue} m.`,
+        rareza: eq.rarity,
+        sub: `${rareza(eq.rarity)} · Nv. ${nivel} · ${slotLabel} · 25 %`,
+        badge: precio(sellValue, { signo: '+' }),
         badgeGold: false,
         icon: eq.icon,
         sortValue: sellValue,
-        primaryLabel: `Vender (+${sellValue})`,
+        primaryLabel: `Vender ${precio(sellValue, { signo: '+' })}`,
         onPrimary: () => this.cb.onSellItem(eqId, 'equip'),
         renderInspector: () =>
           this.wrapInspector(`
-              <div class="insp-header">
-                <div class="insp-icon-box"><img src="${eq.icon}" alt="${eq.name}"></div>
-                <div class="insp-title-block">
-                  <h3 class="insp-name">${eq.name}</h3>
-                  <div class="insp-type">${slotLabel} usada · +${sellValue} monedas (25 %)</div>
-                </div>
-              </div>
+              ${cabeceraObjeto(eq, `${slotLabel} usada · Nivel <strong>${nivel}</strong> · ${precio(sellValue, { signo: '+' })} (25 %)`)}
               <p class="insp-lore">${eq.description}</p>
               <div class="insp-actions">
                 <button class="rpg-action-btn" data-shop-primary type="button">
-                  ${psGlyph('cross')} Vender equipo (+${sellValue} m.)
+                  ${psGlyph('cross')} Vender equipo ${precio(sellValue, { signo: '+' })}
                 </button>
               </div>
             `),
@@ -301,7 +281,8 @@ export function refreshShopView(this: GameHUD): void {
   this.shopEntries.forEach((entry, idx) => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `rpg-item-card${idx === this.shopSelectedIdx ? ' selected' : ''}`;
+    btn.className = `rpg-item-card${entry.rareza ? ' con-rareza' : ''}${idx === this.shopSelectedIdx ? ' selected' : ''}`;
+    if (entry.rareza) btn.style.cssText = colorRareza(entry.rareza);
     btn.innerHTML = `
         ${entry.icon ? `<div class="rpg-card-icon"><img src="${entry.icon}" alt=""></div>` : ''}
         <div class="rpg-card-text">

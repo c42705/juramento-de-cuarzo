@@ -227,11 +227,11 @@ export class LegendVfx {
   corte(x: number, y: number, z: number, largo: number, ang: number, el: Elemento, espera = 0): void {
     this.pieza(2, x, y, z + 0.4, largo, 0.34, 0.34, el, espera).m.rotateZ(ang);
   }
-  pico(x: number, z: number, alto: number, haciaX: number, el: Elemento, espera = 0, vida = 1.1): void {
+  pico(x: number, z: number, alto: number, haciaX: number, el: Elemento, espera = 0, vida = 1.1, color = COL[el][0], grosor = 1): void {
     const p = this.picos[this.sigPico];
     this.sigPico = (this.sigPico + 1) % this.picos.length;
-    p.x = x; p.z = z; p.alto = alto; p.ancho = 0.8 + Math.random() * 0.6 + alto * 0.22; p.yaw = Math.random() * 6; p.incl = -haciaX * (0.18 + Math.random() * 0.3); p.t = 0; p.vida = vida; p.espera = espera; p.roto = false;
-    p.color.setHex(COL[el][0]).multiplyScalar(0.8 + Math.random() * 0.3).lerp(this.c.setHex(0xffffff), 0.12 + Math.random() * 0.2);
+    p.x = x; p.z = z; p.alto = alto; p.ancho = (0.8 + Math.random() * 0.6 + alto * 0.22) * grosor; p.yaw = Math.random() * 6; p.incl = -haciaX * (0.18 + Math.random() * 0.3); p.t = 0; p.vida = vida; p.espera = espera; p.roto = false;
+    p.color.setHex(color).multiplyScalar(0.8 + Math.random() * 0.3).lerp(this.c.setHex(0xffffff), 0.12 + Math.random() * 0.2);
   }
 
   /** Cierre de cadena: cuanto mayor el nivel, mas grande */

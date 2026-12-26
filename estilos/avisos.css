@@ -114,12 +114,6 @@
   color: #FFD700;
 }
 
-.acq-panel[data-kind="legendary_weapon"] .acq-category-badge {
-  border-color: rgba(114, 224, 238, 0.65);
-  background: linear-gradient(135deg, rgba(214, 182, 124, 0.2), rgba(114, 224, 238, 0.18));
-  color: #b7f4ff;
-}
-
 .acq-panel[data-kind="relic"] .acq-category-badge {
   border-color: rgba(140, 230, 245, 0.55);
   background: rgba(114, 224, 238, 0.12);
@@ -204,6 +198,11 @@
   font-weight: 700;
   letter-spacing: 0.03em;
 }
+
+/* Nombre y pedestal en el color de la rareza (--rareza la pone showAcquisitionPayload) */
+.acq-panel[data-kind] .acq-item-name { color: var(--rareza); }
+.acq-panel[data-kind] .acq-icon-pedestal { border-color: var(--rareza); }
+.acq-panel[data-kind="legendary_weapon"] { border-color: var(--rareza); }
 
 .acq-description {
   margin: 2px 0 0;

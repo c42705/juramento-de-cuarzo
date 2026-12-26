@@ -88,18 +88,18 @@ Sistema en `src/world/scenery.ts`; recursos en `assets/world/`, generados con `t
 
 ## 7. Base técnica
 - [x] Código recuperado y compilable sin internet (`npm run build`, `npm run dev`, `npm run check`)
-- [x] Control de versiones: git local desde el 25-12-2026 (sin copia fuera de este disco)
+- [x] Control de versiones: git local desde el 25-12-2026, con copia privada en GitHub
 - [x] Archivos gigantes divididos (25-12-2026, ver más abajo)
 - [x] Partida completa de principio a fin (25-12-2026): un robot juega con teclas reales hasta los tres finales, `tools/pruebas/partida.mjs pagar|rechazar|ignorar` (≈1 min cada una)
 - [ ] Disco: quedan unos 15 GB libres (25-12-2026, por la tarde)
-- [ ] Copia del juego fuera de este disco: el historial de git solo existe aquí (decide el usuario dónde)
+- [x] Copia del juego fuera de este disco (25-12-2026): repositorio privado `github.com/c42705/juramento-de-cuarzo`
 
 ## Orden acordado (25-12-2026)
 El usuario pidió estas cuatro cosas mientras revisa los guiones de los finales. Van en este orden:
 1. [x] Partida completa y enemigos: recorrer el juego de principio a fin y corregir lo que falle; después, borrador de Sabueso, Errante y Acólito con huesos, avisos y ataques nuevos (enseñarlo antes de integrarlo).
 2. [x] Interiores de mazmorras: paredes, columnas y objetos propios para Cripta, Capilla, Claustro y Alto Sello; bordillos, escalones y losas sin repetición.
 3. [x] Pulir a Sela en combate: ataques de frente y de espaldas, vista de tres cuartos en diagonal, arte del arma en mando y pantalla táctil.
-4. [ ] Biomas nuevos (elegidos los cuatro, en este orden): [x] Minas de Cuarzo · [x] Cumbres Heladas · [x] Bosque Petrificado · [x] Marisma de Sal. Después: dibujos de sus cuatro rivales, enseñados antes de integrarlos.
+4. [x] Biomas nuevos (elegidos los cuatro, en este orden): [x] Minas de Cuarzo · [x] Cumbres Heladas · [x] Bosque Petrificado · [x] Marisma de Sal. Sus rivales, integrados también (ver «Rivales de los biomas»).
 
 Aparte: cabeza de Sela en 3D (desde el 26-12-2026 a las 14:00) y, cuando cierre los guiones, finales más largos con voces de ElevenLabs.
 Del usuario: guiones, claves de ElevenLabs, jugar para opinar de dificultad y daño, y dónde guardar una copia.
@@ -205,12 +205,30 @@ Del usuario: guiones, claves de ElevenLabs, jugar para opinar de dificultad y da
 - La casa suroeste de Vado se movió: tapaba el portal de la Marisma.
 - `juego.mjs` termina con `RESULTADO modo: n bien, m fallos` y sale con código 1 si algo falla o el probador se rompe (antes un probador roto parecía un aprobado).
 
-## Rivales de los biomas (25-dic-2026)  ← SEGUIR POR AQUÍ
-- Dibujos en `arte/rivales/` (en git), hoja en `prueba/rivales.jpg`. Minero A y B y Guardián B a 1024 px; Leñador A a 709; Leñador B y Garza A y B a 425 (capturas: el chat de Gemini se borró). El Guardián no tiene A. Fondo verde #00FF00; las capturas llevan encima botones y esquinas redondeadas (`recorta()` en `.pruebas/rivales/hoja.py` ya los quita; en Leñador A hay también un cursor de ratón abajo a la derecha).
-- **Decisión del usuario:** «Vamos a integrar todas». Entendido como las siete, A y B, como dos aspectos del mismo rival; confirmarlo al retomar, antes de cortar.
-- Nada integrado todavía. Pasos: 1) cortar en piezas con huesos (`tools/jefes/bichos.py`, atlas `assets/jefes/bichos.webp`, `src/data/bichosVistas.ts`); 2) poses y golpes en `src/data/bichosLibreto.ts`; 3) ficha en `src/systems/combat.ts` (vida, daño, debilidad) y ataques en `src/juego/bichos.ts`; 4) sustituir a los prestados en `enemigos` de cada bioma (`src/data/mazmorras.ts`); 5) `juego.mjs comunes`, `grupo` y las tres `partida.mjs`; 6) enseñar un clip.
-- Ideas de ataque (sin aprobar): Minero, mazazo lento con onda de cuarzo; Guardián, escudo que para de frente y barrido de alabarda; Leñador, hachazo que hace brotar raíces; Garza, picotazo largo y salto con aleteo.
-- Cuota de imágenes de Antigravity agotada el 25-12 hacia las 20:05; vuelve hacia las 00:05.
+## Rivales de los biomas (25-dic-2026)
+Siete rivales con huesos y golpes propios, dos aspectos por bioma: el corriente y el veterano (más vida y más daño). Decisión del usuario: «Vamos a integrar todas».
+
+| Bioma | Corriente | Veterano | Golpes |
+|---|---|---|---|
+| Minas de Cuarzo | Minero (dibujo B) | Capataz (A) | mazazo, gancho, cuarzo que brota |
+| Cumbres Heladas | Guardián (B) | no hay dibujo A | estocada, tajo, embate con escudo |
+| Bosque Petrificado | Leñador (B) | Talador Centenario (A) | hachazo, siega, raíces que brotan |
+| Marisma de Sal | Garza (B) | Garza Centenaria (A) | picotazo, aletazo, salto |
+
+- **Escudo del Guardián:** de frente solo pasa el 35 % del daño (60 % con fuego). Se abre cuando ataca, por la espalda, o con un golpe cargado o un remate, que le rompe la guardia. Está en `paraEscudo()` de `src/juego/bichos.ts`.
+- **Dibujos:** originales en `arte/rivales/`, limpios en `arte/rivales/recorte/`. El corte en piezas está en `tools/jefes/rivales.py`; `python3 tools/jefes/bichos.py` rehace el atlas `assets/jefes/bichos.webp` y `src/data/bichosVistas.ts` (≈26 s).
+- **Poses y golpes:** `src/data/rivalesLibreto.ts`. Fichas en `src/systems/combat.ts`; alcance, avisos y colores en `src/juego/bichos.ts`; colocación en `src/data/mazmorras.ts`.
+- **Verlos de cerca:** `node tools/pruebas/juego.mjs rivales minero,garza` graba cada uno en su bioma (`.pruebas/rivales_video/`).
+- **Ojo con el mando:** Chrome sin ventana lee el mando conectado al equipo y movía a Sela en las pruebas. `juego`, `partida` y `demo` ya lo ignoran; cualquier prueba nueva debe hacerlo también.
+- Leñador B y las dos Garzas salen de dibujos de 425 px (capturas): si se rehacen a 1024 px ganarán detalle.
+
+## Objetos: niveles, rarezas y monedas (25-dic-2026)
+- Nada de «IP», «T2» ni «110 m.»: nivel 1-50 (`nivelObjeto` en `src/systems/progression.ts`), cinco rarezas estándar (`RAREZAS` en `src/systems/lootTable.ts`, única lista) y `precio(n)` con moneda dibujada (`src/ui/objetos.ts`, `assets/ui/moneda*.png`). Solo cambia lo que se ve: ni estadísticas, ni precios, ni botín.
+- Prueba: `node tools/pruebas/objetos.mjs` (69 comprobaciones). Para probar mientras otro edita: `node tools/pruebas/fija.mjs` y `PAGINA=.pruebas/fija.html`.
+- [?] Filo del Alba es legendario pero sale con nivel 20, por debajo de la Daga de Cuarzo (29): el cálculo no cuenta su habilidad. Decide el usuario.
+- [ ] El robot de `partida.mjs` puede perderse entre los barriles de Vado (12,5, -4,4): su rejilla es de medio metro. Sela sí sale andando; es de la prueba, no del juego.
+- [ ] `juego.mjs huecos` marca esquinas mínimas (menos de 0,15 m²) en Vado y Prados; falta mirar si se puede entrar en ellas.
+- [ ] Menús: auditoría con Gemini y contrapropuesta en marcha (`tools/menus/`, `prueba/menus.html`); no se integra sin aprobación.
 
 ## Referencias de la industria (25-dic-2026)
 Siete capturas del usuario (Final Fantasy Resonance y Octopath Traveler 0) con un documento escrito para otro proyecto (Mazmorra Infinita). Ya tenemos: pausa al golpear, acercamiento de cámara, esquirlas que rebotan, diálogo con dos retratos y texto progresivo. Nos falta, por orden de provecho:

@@ -1,0 +1,7 @@
+// Copia fija del juego para probar mientras alguien edita src/: crea .pruebas/fija.html y .pruebas/fija.js.
+// Uso: node tools/pruebas/fija.mjs && PAGINA=.pruebas/fija.html node tools/pruebas/juego.mjs <modo>
+import { build } from 'esbuild'; import fs from 'fs'; import path from 'path';
+const R = path.resolve(import.meta.dirname, '../..'); fs.mkdirSync(R + '/.pruebas', { recursive: true });
+await build({ entryPoints: [R + '/src/main.ts'], bundle: true, outfile: R + '/.pruebas/fija.js', format: 'esm', logLevel: 'error' });
+const h = fs.readFileSync(R + '/index.html', 'utf8'), n = h.replace(/(\.?\/)?dist\/bundle\.js/g, '/.pruebas/fija.js').replace(/<head>/i, '<head><base href="/">');
+if (n === h || !n.includes('fija.js')) throw new Error('index.html ya no carga dist/bundle.js'); fs.writeFileSync(R + '/.pruebas/fija.html', n); console.log('lista .pruebas/fija.html');
