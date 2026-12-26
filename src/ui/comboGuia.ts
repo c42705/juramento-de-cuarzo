@@ -3,6 +3,7 @@ import { COMBOS, type Golpe } from '../data/combos';
 /** Cadena en curso (rombo hueco = debil, macizo = fuerte), nombre del golpe, siguientes eslabones y carga del arma legendaria. */
 const CSS = `
 #cadena{position:fixed;left:max(18px,env(safe-area-inset-left,18px));top:calc(43% + 58px);width:230px;padding:9px 12px;border-left:3px solid var(--cad,#f0c258);background:linear-gradient(90deg,rgba(16,18,26,.86),rgba(16,18,26,.2));font-family:'Spectral',Georgia,serif;color:#e6dac2;pointer-events:none;z-index:24;opacity:0;transition:opacity .16s}
+@media (max-width:860px),(pointer:coarse){#cadena{top:auto;bottom:max(208px,calc(env(safe-area-inset-bottom) + 194px))}}
 #cadena.ver{opacity:1}
 #cadena .pasos{display:flex;gap:9px;align-items:center;height:16px;padding-left:3px}
 #cadena i{width:10px;height:10px;transform:rotate(45deg);border:2px solid var(--cad,#f0c258);box-sizing:border-box}
@@ -29,7 +30,7 @@ export class ComboGuia {
     document.head.append(s);
     this.el.id = 'cadena';
     this.carga.id = 'carga-arma';
-    document.body.append(this.el, this.carga);
+    (document.getElementById('viewport-16x9') ?? document.body).append(this.el, this.carga);
   }
   color(hex: number): void {
     const c = `#${hex.toString(16).padStart(6, '0')}`;

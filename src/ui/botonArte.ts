@@ -23,7 +23,7 @@ export class BotonArte {
       usar();
     });
     this.el.addEventListener('contextmenu', (e) => e.preventDefault());
-    document.body.append(this.el);
+    (document.getElementById('viewport-16x9') ?? document.body).append(this.el);
   }
   ver(si: boolean): void {
     this.el.classList.toggle('ver', si);

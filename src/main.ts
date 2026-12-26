@@ -6,7 +6,7 @@ import { GameAudio } from './systems/audio';
 import type { LiveEnemy } from './systems/combat';
 import { playerEconomy } from './systems/economy';
 import { createPostFx, type PostFxRig } from './systems/postfx';
-import { bindAutoSave, clampCameraDistance, clampDofIntensity, clampFontScale, clampMusicVolume, clampPostFxLevel, clampSfxVolume, clampTimeScale, clampUiSfxVolume, clampVoiceVolume, clearProgress, createDefaultProgress, loadProgress, loadSettings, saveSettings } from './systems/storage';
+import { bindAutoSave, saveProgress, clampCameraDistance, clampDofIntensity, clampFontScale, clampMusicVolume, clampPostFxLevel, clampSfxVolume, clampTimeScale, clampUiSfxVolume, clampVoiceVolume, clearProgress, createDefaultProgress, loadProgress, loadSettings, saveSettings } from './systems/storage';
 import { StatusParticleRig, type StatusParticleTextures } from './systems/statusParticles';
 import { ESTILO_INICIAL, type EstiloMundo } from './data/estilos';
 import { ParticleVfxSystem } from './systems/vfx';
@@ -512,6 +512,7 @@ export class JuramentoGame {
 
     this.timer.reset();
     requestAnimationFrame((t) => this.loop(t));
+    if (this.rescate === 'seguir') void this.startGame(false);
   }
 
   stageW = 0;
@@ -547,7 +548,8 @@ export class JuramentoGame {
       powerPreference: 'high-performance',
     });
     this.renderer.debug.checkShaderErrors = false;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    try { this.rescate = sessionStorage.getItem('rescate'); sessionStorage.removeItem('rescate'); if (sessionStorage.getItem('rescates')) this.graficaJusta = true; } catch { /* sin almacenamiento no hay rescate */ }
+    const dpr = Math.min(window.devicePixelRatio || 1, this.graficaJusta ? 1 : 1.5);
     const { w, h } = this.getStageSize();
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
@@ -572,11 +574,41 @@ export class JuramentoGame {
     document.addEventListener('fullscreenchange', () => this.onResize());
     this.canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
+      this.pausaPrevia = this.paused;
       this.paused = true;
+      this.canvas.style.visibility = 'hidden'; // sin contexto el navegador lo pinta de blanco
+      window.clearTimeout(this.esperaGrafica);
+      this.esperaGrafica = window.setTimeout(() => void this.rescataGrafica(), 3000);
     });
     this.canvas.addEventListener('webglcontextrestored', () => {
-      this.paused = false;
+      window.clearTimeout(this.esperaGrafica);
+      this.canvas.style.visibility = '';
+      this.paused = this.pausaPrevia;
     });
+  }
+
+  esperaGrafica = 0;
+  rescate: string | null = null;
+  graficaJusta = false;
+  pausaPrevia = false;
+  /** El navegador no devolvio la grafica: guarda, recarga y sigue la partida con menos carga. Dos intentos por pestaña. */
+  async rescataGrafica(): Promise<void> {
+    if (document.hidden) {
+      document.addEventListener('visibilitychange', () => { this.esperaGrafica = window.setTimeout(() => void this.rescataGrafica(), 3000); }, { once: true });
+      return;
+    }
+    let veces = 2;
+    try {
+      veces = Number(sessionStorage.getItem('rescates') ?? 0);
+      if (veces < 2) {
+        const jugando = this.screen === 'playing' && this.progress.hp > 0;
+        if (jugando) await saveProgress(this.snapshotProgress());
+        sessionStorage.setItem('rescates', String(veces + 1));
+        sessionStorage.setItem('rescate', jugando ? 'seguir' : 'titulo');
+      }
+    } catch { veces = 2; }
+    if (veces < 2) location.reload();
+    else this.hud.toast('La tarjeta gráfica dejó de responder. Cierra otras pestañas y recarga la página.', 600);
   }
 
   onResize(): void {
