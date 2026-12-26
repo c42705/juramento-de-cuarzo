@@ -10,6 +10,7 @@ import type { ActiveVfx } from './comun';
 import { golpeaBioma, interactuaBioma, updateBioma } from './biomas';
 import { golpeaHielo, updateClima } from './clima';
 import { despierta, updateTierras } from './tierras';
+import { misionesSecundariasHechas, premiaMisionesSecundarias } from './misiones';
 import type { JuramentoGame } from '../main';
 
 /** Reglas de las mazmorras: choques, puertas, llaves, cristales, bloques que se rompen y trampas */
@@ -114,7 +115,9 @@ export function marca(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   g.mazSesion.desde = -1;
   if (p.tipo === 'x' || p.tipo === 'b' || p.tipo === 'v') g.mazSesion.rotos.add(p.id);
   else if (!g.progress.mazmorras.includes(clave(m, p))) {
+    const misionesAntes = misionesSecundariasHechas(g.progress);
     g.progress.mazmorras.push(clave(m, p));
+    premiaMisionesSecundarias(g, misionesAntes);
     void saveProgress(g.snapshotProgress());
   }
 }
@@ -164,7 +167,17 @@ export function sueloLibre(this: JuramentoGame, x: number, z: number): [number, 
   return marcha(m, p.x, p.z, x, z, 0.45);
 }
 
+/** El cofre principal es el de la reliquia; si no hay, el del nucleo de veta o, en su defecto, el ultimo */
+function esCofrePrincipal(m: Mazmorra, p: PiezaMaz): boolean {
+  const cofres = m.plano.cofres;
+  let principal = cofres.findIndex((c) => Boolean(c.accesorio));
+  if (principal < 0) principal = cofres.findIndex((c) => c.item === 'vein_core');
+  if (principal < 0) principal = cofres.length - 1;
+  return principal === (p.premio ?? 0);
+}
+
 function abreCofre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
+  if (p.hecha) return;
   marca(g, m, p);
   const q: Premio = m.plano.cofres[p.premio ?? 0] ?? {};
   let monedas = q.monedas ?? 0;
@@ -187,6 +200,7 @@ function abreCofre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   g.audio.sfx('heal');
   g.impactVfx.ring(p.x, p.z, 2.6, 0xffd46a);
   g.vfxParticles.burst(p.x, 0.8, p.z, 0xffd46a, 22, { speed: 2.4, upward: 3.2, gravity: 5, life: 0.8, spread: 0.4 });
+  if (esCofrePrincipal(m, p)) g.ganaExperiencia(80);
   void saveProgress(g.snapshotProgress());
 }
 function enciende(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {

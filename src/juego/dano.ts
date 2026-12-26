@@ -5,6 +5,7 @@ import { isCustodianKind } from '../systems/audio';
 import { applyStatus, hasStatus, type LiveEnemy } from '../systems/combat';
 import { rollEnemyCoinDrop } from '../systems/economy';
 import { ENEMY_LOOT_TABLES } from '../systems/lootTable';
+import { EXP } from '../systems/nivel';
 import { getElementalMultiplier, getStatusDurationDefault, hasAmplifyingStatus } from '../systems/progression';
 import { saveProgress } from '../systems/storage';
 import type { ElementType, PendingBossDrop, StatusType } from '../types';
@@ -312,6 +313,7 @@ export function damageEnemy(this: JuramentoGame,
 }
 
 export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
+  if (enemy.dead) return;
   const isMarked = hasStatus(enemy.statuses, 'marked');
   enemy.dead = true;
   if (enemy.rig) {
@@ -449,6 +451,15 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
   } else {
     this.hud.toast(`${enemy.arch.name} derrotado`, 1.5);
   }
+
+  const xp = enemy.arch.isBoss
+    ? (EXP.custodios as Record<string, number>)[enemy.arch.kind] ?? 0
+    : enemy.arch.enemyTier === 1
+    ? EXP.T1
+    : enemy.arch.enemyTier === 2
+    ? EXP.T2
+    : EXP.T3;
+  this.ganaExperiencia(xp);
 
   this.refreshQuestMarkers();
   void saveProgress(this.snapshotProgress());

@@ -1,4 +1,5 @@
 import type { ElementType, StatusInstance, StatusType } from '../types';
+import { crecimiento } from './nivel';
 
 export enum ProgressionTier {
   T1_CENIZA = 1,
@@ -72,6 +73,11 @@ export const poderEquipo = (g: { def: number; hpBonus: number; mag: number; spd:
 
 export const nivelArma = (w: Parameters<typeof poderArma>[0]): number => nivelObjeto(poderArma(w));
 export const nivelEquipo = (g: Parameters<typeof poderEquipo>[0]): number => nivelObjeto(poderEquipo(g));
+
+/** Vida maxima base (120) mas el crecimiento de nivel y los bonus de armadura y reliquia */
+export function vidaMaxima(nivel: number, hpArmadura = 0, hpReliquia = 0): number {
+  return 120 + crecimiento(nivel).hp + hpArmadura + hpReliquia;
+}
 
 /** Nivel de lo que lleva Sela: media de filo, armadura y reliquia (la ranura vacia cuenta 0) */
 export const nivelConjunto = (niveles: number[]): number =>

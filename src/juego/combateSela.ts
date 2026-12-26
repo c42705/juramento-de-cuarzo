@@ -6,6 +6,7 @@ import { ZONE_META } from '../data/narrative';
 import { SPELLS } from '../data/spells';
 import { applyStatus, hasStatus, type LiveEnemy } from '../systems/combat';
 import { calculateAbilityEffect, ProgressionTier } from '../systems/progression';
+import { crecimiento } from '../systems/nivel';
 import type { ElementType } from '../types';
 import { COMBOS, CONTRA, FUGAZ, LEGENDARIAS, elementoDe, encadena, type Efecto, type Golpe, type Pulso } from '../data/combos';
 import { NUM_ELEM } from '../systems/legendVfx';
@@ -19,15 +20,16 @@ export function getStats(this: JuramentoGame): { atk: number; mag: number; def: 
   const arm = EQUIPMENT[this.progress.equippedArmor];
   const acc = EQUIPMENT[this.progress.equippedAccessory];
   const isNight = this.isNightTime() || ZONE_META[this.progress.zone].isNight;
-  let atk = 12 + w.atk;
+  const cr = crecimiento(this.progress.level);
+  let atk = 12 + cr.atk + w.atk;
   if (this.progress.equippedWeapon === 'weapon.night_verdict' && isNight) {
     atk = Math.round(atk * 1.2);
   }
   const iceWallBonus = this.iceWallDefTimer > 0 ? 5 : 0;
   return {
     atk,
-    mag: 6 + w.mag + (arm?.mag ?? 0) + (acc?.mag ?? 0),
-    def: (arm?.def ?? 0) + (acc?.def ?? 0) + iceWallBonus,
+    mag: 6 + cr.mag + w.mag + (arm?.mag ?? 0) + (acc?.mag ?? 0),
+    def: cr.def + (arm?.def ?? 0) + (acc?.def ?? 0) + iceWallBonus,
     spd: 5.4 + (w.spd + (arm?.spd ?? 0) + (acc?.spd ?? 0)) * 0.42,
   };
 }

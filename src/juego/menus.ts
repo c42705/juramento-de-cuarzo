@@ -3,6 +3,8 @@ import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload, buildWea
 import { canCraftRecipe, CRAFT_RECIPES } from '../data/recipes';
 import { getBuyPrice, getEquipmentSellPrice, getItemSellPrice, playerEconomy } from '../systems/economy';
 import { saveProgress } from '../systems/storage';
+import { vidaMaxima } from '../systems/progression';
+import { misionesSecundariasHechas, premiaMisionesSecundarias } from './misiones';
 import type { AcquisitionPopupPayload, ArmorId, AccessoryId, MenuTabId, SpellId, WeaponId } from '../types';
 import type { JuramentoGame } from '../main';
 
@@ -160,6 +162,9 @@ export function equipWeapon(this: JuramentoGame, wid: WeaponId): void {
 export function equipGear(this: JuramentoGame, gid: ArmorId | AccessoryId): void {
   const def = EQUIPMENT[gid];
   if (!def) return;
+  const armAntes = EQUIPMENT[this.progress.equippedArmor]?.hpBonus ?? 0;
+  const relAntes = EQUIPMENT[this.progress.equippedAccessory]?.hpBonus ?? 0;
+  const maxEsperado = vidaMaxima(this.progress.level, armAntes, relAntes);
   if (def.slot === 'armor') {
     this.progress.equippedArmor = gid as ArmorId;
     this.applyEquippedArmorSprite();
@@ -168,10 +173,13 @@ export function equipGear(this: JuramentoGame, gid: ArmorId | AccessoryId): void
     this.progress.equippedAccessory = gid as AccessoryId;
     playerEconomy.notifyEquipmentChanged('accessory', gid);
   }
+  const armNueva = EQUIPMENT[this.progress.equippedArmor]?.hpBonus ?? 0;
+  const relNueva = EQUIPMENT[this.progress.equippedAccessory]?.hpBonus ?? 0;
+  // si la vida venia de la formula, recalcula con el nivel; si se fijo aparte, solo ajusta el bonus del equipo
   this.progress.maxHp =
-    120 +
-    (EQUIPMENT[this.progress.equippedArmor]?.hpBonus ?? 0) +
-    (EQUIPMENT[this.progress.equippedAccessory]?.hpBonus ?? 0);
+    this.progress.maxHp === maxEsperado
+      ? vidaMaxima(this.progress.level, armNueva, relNueva)
+      : this.progress.maxHp + (armNueva - armAntes) + (relNueva - relAntes);
   this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp);
   this.audio.sfx('ui');
   void saveProgress(this.snapshotProgress());
@@ -194,6 +202,7 @@ export function buyFromShop(this: JuramentoGame,
   itemId: string,
   kind: 'item' | 'equip' | 'weapon'
 ): void {
+  const misionesAntes = misionesSecundariasHechas(this.progress);
   const discount =
     shopId === 'shop_alto_sello' && this.progress.millToll === 'paid'
       ? 0.85
@@ -230,6 +239,7 @@ export function buyFromShop(this: JuramentoGame,
   if (popupToShow) {
     this.hud.enqueueAcquisitionPopup(popupToShow);
   }
+  premiaMisionesSecundarias(this, misionesAntes);
   void saveProgress(this.snapshotProgress());
 }
 
@@ -285,6 +295,7 @@ export function craftRecipe(this: JuramentoGame, recipeId: string): boolean {
   }
 
   if (!playerEconomy.removeCoins(rec.coinCost)) return false;
+  const misionesAntes = misionesSecundariasHechas(this.progress);
   for (const [matId, needed] of Object.entries(rec.requiredMaterials)) {
     this.progress.inventory[matId] = Math.max(0, (this.progress.inventory[matId] ?? 0) - needed);
   }
@@ -317,6 +328,7 @@ export function craftRecipe(this: JuramentoGame, recipeId: string): boolean {
   if (popupToShow) {
     this.hud.enqueueAcquisitionPopup(popupToShow);
   }
+  premiaMisionesSecundarias(this, misionesAntes);
   void saveProgress(this.snapshotProgress());
   return true;
 }

@@ -4,6 +4,8 @@ import { SPELLS } from '../data/spells';
 import { deleteState, loadState, saveState } from '@pillowfort/web-kit/platform';
 import type { AccessoryId, ArmorId, PersistentProgress, PostFxLevel, SpellId, UserSettings, WeaponId, ZoneId } from '../types';
 import { leeEquipos } from './equipos';
+import { expParaSubir, nivelInicial, NIVEL_MAX } from './nivel';
+import { vidaMaxima } from './progression';
 
 const SAVE_KEY = 'juramento_cuarzo_save_v1';
 const SETTINGS_KEY = 'juramento_cuarzo_settings_v1';
@@ -35,6 +37,8 @@ export function createDefaultProgress(): PersistentProgress {
     atb: 1.5,
     coins: 0,
     score: 0,
+    level: 1,
+    xp: 0,
     equippedWeapon: 'weapon.cracked_sword',
     unlockedWeapons: ['weapon.cracked_sword'],
     equippedArmor: 'armor.marked_rags',
@@ -122,7 +126,34 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
         ? (raw.equippedAccessory as AccessoryId)
         : 'acc.none';
 
-    const maxHp = 120 + (EQUIPMENT[equippedArmor]?.hpBonus ?? 0) + (EQUIPMENT[equippedAccessory]?.hpBonus ?? 0);
+    const bossesDefeated = {
+      centinela: Boolean(raw.bossesDefeated?.centinela),
+      maren: Boolean(raw.bossesDefeated?.maren),
+      rey_ciego: Boolean(raw.bossesDefeated?.rey_ciego),
+    };
+    const level = Math.max(
+      1,
+      Math.min(
+        NIVEL_MAX,
+        typeof raw.level === 'number' && Number.isFinite(raw.level)
+          ? Math.round(raw.level)
+          : nivelInicial(bossesDefeated)
+      )
+    );
+    const xpMax = level >= NIVEL_MAX ? 0 : expParaSubir(level);
+    const xp = Math.max(
+      0,
+      Math.min(
+        xpMax,
+        typeof raw.xp === 'number' && Number.isFinite(raw.xp) ? Math.floor(raw.xp) : 0
+      )
+    );
+
+    const maxHp = vidaMaxima(
+      level,
+      EQUIPMENT[equippedArmor]?.hpBonus ?? 0,
+      EQUIPMENT[equippedAccessory]?.hpBonus ?? 0
+    );
     const hp = Number.isFinite(raw.hp) && raw.hp! > 0 ? Math.min(maxHp, raw.hp!) : maxHp;
 
     const equippedSpells: SpellId[] =
@@ -166,6 +197,8 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
       atb: Number.isFinite(raw.atb) ? Math.max(0, Math.min(4, raw.atb!)) : def.atb,
       coins: Number.isFinite(raw.coins) ? Math.max(0, Math.floor(raw.coins!)) : def.coins,
       score: Number.isFinite(raw.score) ? Math.max(0, Math.floor(raw.score!)) : def.score,
+      level,
+      xp,
       equippedWeapon,
       unlockedWeapons,
       equippedArmor,
@@ -174,11 +207,7 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
       equippedSpells,
       quickItems,
       inventory,
-      bossesDefeated: {
-        centinela: Boolean(raw.bossesDefeated?.centinela),
-        maren: Boolean(raw.bossesDefeated?.maren),
-        rey_ciego: Boolean(raw.bossesDefeated?.rey_ciego),
-      },
+      bossesDefeated,
       pendingBossDrops: pendingDrops,
       journalNotes:
         Array.isArray(raw.journalNotes) && raw.journalNotes.length > 0

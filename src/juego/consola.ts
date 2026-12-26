@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload, buildWeaponAcquisitionPayload } from '../data/items';
+import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT } from '../data/items';
 import { getActiveMainQuest, getActiveSideQuest, getPrioritizedQuest } from '../data/quests';
 import { applyStatus, computeScoreDifficultyScaling, hasStatus } from '../systems/combat';
-import { calculateEquipmentIP } from '../systems/progression';
+import { NIVEL_MAX } from '../systems/nivel';
+import { calculateEquipmentIP, vidaMaxima } from '../systems/progression';
 import { clampCameraDistance, clampDofIntensity, clampFontScale, clampMusicVolume, clampPostFxLevel, clampSfxVolume, clampTimeScale, clampUiSfxVolume, clampVoiceVolume } from '../systems/storage';
 import type { EstiloMundo } from '../data/estilos';
 import type { ArmorId, AccessoryId, EndingId, MenuTabId, StatusType, WeaponId, ZoneId } from '../types';
@@ -26,6 +27,8 @@ export function registerWindowGame(this: JuramentoGame): void {
       return {
         screen: self.screen,
         score: self.progress.score,
+        nivel: self.progress.level,
+        xp: self.progress.xp,
         lives: Math.max(0, Math.ceil(self.progress.hp)),
         zone: self.progress.zone,
         hp: Math.ceil(self.progress.hp),
@@ -143,9 +146,30 @@ export function registerWindowGame(this: JuramentoGame): void {
     restoreHealth() {
       self.progress.hp = self.progress.maxHp;
     },
+    nivel(n: number) {
+      if (!Number.isFinite(n)) return;
+      const maxAntes = self.progress.maxHp;
+      self.progress.level = Math.max(1, Math.min(NIVEL_MAX, Math.round(n)));
+      self.progress.xp = 0;
+      self.progress.maxHp = vidaMaxima(
+        self.progress.level,
+        EQUIPMENT[self.progress.equippedArmor]?.hpBonus ?? 0,
+        EQUIPMENT[self.progress.equippedAccessory]?.hpBonus ?? 0
+      );
+      self.progress.hp = Math.max(
+        0,
+        Math.min(self.progress.maxHp, self.progress.hp + (self.progress.maxHp - maxAntes))
+      );
+    },
     equipa(weapon: WeaponId, armor?: ArmorId) {
       self.progress.equippedWeapon = weapon;
       if (armor) self.progress.equippedArmor = armor;
+      self.progress.maxHp = vidaMaxima(
+        self.progress.level,
+        EQUIPMENT[self.progress.equippedArmor]?.hpBonus ?? 0,
+        EQUIPMENT[self.progress.equippedAccessory]?.hpBonus ?? 0
+      );
+      self.progress.hp = Math.min(self.progress.hp, self.progress.maxHp);
       self.applyEquippedArmorSprite();
     },
     /** Combate de prueba contra el custodio de una zona, aunque ya este vencido */

@@ -1,14 +1,49 @@
 import * as THREE from 'three';
-import { buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, ITEMS } from '../data/items';
+import { buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT, ITEMS } from '../data/items';
 import { DIALOGUES } from '../data/narrative';
-import { activateQuestInSlot, getTrackedQuests } from '../data/quests';
+import { activateQuestInSlot, getCompletedQuests, getTrackedQuests } from '../data/quests';
 import { playerEconomy } from '../systems/economy';
+import { crecimiento, ganaExp } from '../systems/nivel';
+import { vidaMaxima } from '../systems/progression';
 import { saveProgress } from '../systems/storage';
-import type { EndingId } from '../types';
+import type { EndingId, PersistentProgress } from '../types';
 import { evaluateGateUnlocked } from '../world/mapData';
 import { disposeObject } from '../world/scenery';
 import type { QuestMarkerEntry } from './comun';
 import type { JuramentoGame } from '../main';
+
+const XP_COFRE_O_MISION = 80;
+
+/** Ids de las misiones secundarias completadas, para premiar solo las que acaban de cumplirse */
+export function misionesSecundariasHechas(p: PersistentProgress): string[] {
+  return getCompletedQuests(p).filter((q) => q.type === 'side').map((q) => q.id);
+}
+
+/** Da la EXP de mision secundaria una sola vez por cada mision recien completada */
+export function premiaMisionesSecundarias(g: JuramentoGame, antes: string[]): void {
+  const nuevas = misionesSecundariasHechas(g.progress).filter((id) => !antes.includes(id));
+  for (let i = 0; i < nuevas.length; i++) g.ganaExperiencia(XP_COFRE_O_MISION);
+}
+
+/** Unico metodo que reparte experiencia: sube nivel, vida maxima y actual, avisa y guarda */
+export function ganaExperiencia(this: JuramentoGame, cantidad: number): number {
+  const nivelAntes = this.progress.level;
+  const subidos = ganaExp(this.progress, cantidad);
+  if (subidos > 0) {
+    this.progress.maxHp = vidaMaxima(
+      this.progress.level,
+      EQUIPMENT[this.progress.equippedArmor]?.hpBonus ?? 0,
+      EQUIPMENT[this.progress.equippedAccessory]?.hpBonus ?? 0
+    );
+    const subeVida = crecimiento(this.progress.level).hp - crecimiento(nivelAntes).hp;
+    this.progress.hp = Math.max(0, Math.min(this.progress.maxHp, this.progress.hp + subeVida));
+    this.audio.sfx('heal');
+    this.hud.toast(`Nivel ${this.progress.level}`, 2.4);
+    // la muerte, el cofre y la mision ya guardan por su cuenta
+    void saveProgress(this.snapshotProgress());
+  }
+  return subidos;
+}
 
 const MARKER_DIAMOND_GEO = new THREE.OctahedronGeometry(0.26, 0);
 MARKER_DIAMOND_GEO.userData.shared = true;
@@ -174,6 +209,7 @@ export function handleDialogueChoice(this: JuramentoGame, choiceIndex: number): 
 
   if (choice.action === 'toll_pay') {
     if (playerEconomy.removeCoins(150)) {
+      const misionesAntes = misionesSecundariasHechas(this.progress);
       this.progress.millToll = 'paid';
       this.progress.inventory.seal_pass = 1;
       this.progress.score += 250;
@@ -184,11 +220,13 @@ export function handleDialogueChoice(this: JuramentoGame, choiceIndex: number): 
       this.closeDialogue();
       this.loadZone('sendero_molino', this.playerGroup.position.x, this.playerGroup.position.z);
       this.hud.enqueueAcquisitionPopup(buildItemAcquisitionPayload('seal_pass'));
+      premiaMisionesSecundarias(this, misionesAntes);
       return;
     }
   }
 
   if (choice.action === 'toll_refuse') {
+    const misionesAntes = misionesSecundariasHechas(this.progress);
     this.progress.millToll = 'refused';
     this.progress.score += 250;
     this.progress.journalNotes.push(
@@ -197,6 +235,7 @@ export function handleDialogueChoice(this: JuramentoGame, choiceIndex: number): 
     this.hud.toast('Peaje rechazado · Quedas fuera del Libro del Sello', 2.8);
     this.closeDialogue();
     this.loadZone('sendero_molino', this.playerGroup.position.x, this.playerGroup.position.z);
+    premiaMisionesSecundarias(this, misionesAntes);
     return;
   }
 
@@ -276,6 +315,7 @@ export function updateProximityPrompts(this: JuramentoGame): void {
       this.nearestInteractAction = () => {
         if (inter.chestWeapon) {
           if (!this.progress.unlockedWeapons.includes(inter.chestWeapon)) {
+            const misionesAntes = misionesSecundariasHechas(this.progress);
             this.progress.unlockedWeapons.push(inter.chestWeapon);
             this.progress.score += 300;
             this.progress.journalNotes.push(
@@ -286,6 +326,7 @@ export function updateProximityPrompts(this: JuramentoGame): void {
             this.hud.enqueueAcquisitionPopup(buildWeaponAcquisitionPayload(inter.chestWeapon));
             inter.label = 'Altar helado (Colmillo ya recogido)';
             this.refreshQuestMarkers();
+            premiaMisionesSecundarias(this, misionesAntes);
             void saveProgress(this.snapshotProgress());
           } else {
             this.hud.toast('Ya llevas Colmillo de Escarcha en tu equipo.', 1.8);

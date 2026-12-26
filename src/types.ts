@@ -265,6 +265,8 @@ export interface PersistentProgress {
   atb: number;
   coins: number;
   score: number;
+  level: number;
+  xp: number;
   equippedWeapon: WeaponId;
   unlockedWeapons: WeaponId[];
   equippedArmor: ArmorId;
@@ -302,6 +304,8 @@ export interface GameHandle {
   state: {
     screen: ScreenMode;
     score: number;
+    nivel: number;
+    xp: number;
     lives: number;
     zone: ZoneId;
     hp: number;
@@ -357,6 +361,7 @@ export interface GameHandle {
   pause(): void;
   resume(): void;
   restoreHealth(): void;
+  nivel(n: number): void;
   debugBoss(fase: number, accion?: string): unknown;
   equipa(weapon: WeaponId, armor?: ArmorId): void;
   combate(zone: ZoneId, x: number, z: number): void;

@@ -6,6 +6,7 @@ import { canCraftRecipe, CRAFT_RECIPES, type CraftRecipeDef } from '../../data/r
 import { ALL_SPELL_IDS, SPELLS } from '../../data/spells';
 import { getItemSellPrice } from '../../systems/economy';
 import { calculateAbilityEffect, ELEMENT_LABELS_ES, getTierMultiplier, nivelArma, nivelConjunto, nivelEquipo, poderArma, poderEquipo, ProgressionTier, VETA_LABELS } from '../../systems/progression';
+import { expParaSubir, NIVEL_MAX } from '../../systems/nivel';
 import type { ArmorId, AccessoryId, PersistentProgress, WeaponId } from '../../types';
 import { psGlyph, uiIcon } from '../glyphs';
 import { bonos, cabeceraObjeto, comparaNivel, nivelPuesto, nombreConRareza, precio, rareza, teFaltan, type Ranura } from '../objetos';
@@ -386,6 +387,8 @@ export function buildAttributesTab(this: GameHUD, p: PersistentProgress): void {
   const arm = EQUIPMENT[p.equippedArmor];
   const acc = EQUIPMENT[p.equippedAccessory];
   const nivel = nivelConjunto([nivelPuesto(p, 'weapon'), nivelPuesto(p, 'armor'), nivelPuesto(p, 'accessory')]);
+  const expMax = expParaSubir(p.level);
+  const expPct = p.level >= NIVEL_MAX ? 100 : Math.max(0, Math.min(100, (p.xp / Math.max(1, expMax)) * 100));
   const defeated =
     (p.bossesDefeated.centinela ? 1 : 0) +
     (p.bossesDefeated.maren ? 1 : 0) +
@@ -412,6 +415,13 @@ export function buildAttributesTab(this: GameHUD, p: PersistentProgress): void {
               <span class="insp-stat">${uiIcon('sword', '18px')} ${stats.atk}</span>
               <span class="insp-stat">${uiIcon('shield', '18px')} ${stats.def}</span>
               <span class="insp-stat">${uiIcon('resonance', '18px')} ${stats.mag} MAG</span>
+            </div>
+            <div class="insp-stats-row">
+              <span class="insp-stat">Nivel ${p.level}</span>
+              <span class="insp-stat">${p.xp} / ${expMax} EXP</span>
+            </div>
+            <div class="combo-bar-track" role="progressbar" aria-label="Experiencia" aria-valuemin="0" aria-valuemax="${expMax}" aria-valuenow="${p.xp}" style="height:8px;margin-top:0;">
+              <div class="combo-bar-fill" style="width:${expPct.toFixed(1)}%"></div>
             </div>
             <p class="insp-lore">Filo: <strong>${nombreConRareza(w)}</strong> · Nivel ${nivelArma(w)}<br>Armadura: <strong>${nombreConRareza(arm)}</strong> · Nivel ${nivelEquipo(arm)}<br>Reliquia: ${acc.id === 'acc.none' ? 'ninguna' : `<strong>${nombreConRareza(acc)}</strong> · Nivel ${nivelEquipo(acc)}`}<br>Saldo: ${precio(p.coins)}</p>
           `),
