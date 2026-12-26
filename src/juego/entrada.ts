@@ -47,6 +47,31 @@ export function bindInputs(this: JuramentoGame): void {
       return;
     }
 
+    // Ficha de material: el mando/teclado navega materiales y zonas, cancela con Esc/M/Circulo
+    if (this.hud.isFichaOpen()) {
+      if (e.repeat) return;
+      if (e.code === 'Escape' || e.code === 'KeyM' || e.code === 'Backspace') {
+        e.preventDefault();
+        this.hud.cierraFicha();
+      } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+        e.preventDefault();
+        this.hud.mueveFichaMaterial(-1);
+      } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+        e.preventDefault();
+        this.hud.mueveFichaMaterial(1);
+      } else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+        e.preventDefault();
+        this.hud.mueveFichaZona(-1);
+      } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+        e.preventDefault();
+        this.hud.mueveFichaZona(1);
+      } else if (e.code === 'Enter' || e.code === 'Space') {
+        e.preventDefault();
+        this.hud.confirmFicha();
+      }
+      return;
+    }
+
     // Title screen navigation (350ms repeat delay on held keys)
     if (this.screen === 'title') {
       if (e.repeat) return;
@@ -78,7 +103,13 @@ export function bindInputs(this: JuramentoGame): void {
         }
       } else if (e.code === 'KeyM' || e.code === 'Tab') {
         e.preventDefault();
-        if (!e.repeat) this.closeMenu();
+        if (!e.repeat) {
+          if (e.code === 'KeyM' && this.hud.activeMenuTab === 'craft' && !this.menuOpenedFromTitle) {
+            this.hud.abreFichaSeleccionada();
+          } else {
+            this.closeMenu();
+          }
+        }
       } else if (e.code === 'KeyG') {
         e.preventDefault();
         if (!e.repeat && !this.menuOpenedFromTitle) {
@@ -162,6 +193,9 @@ export function bindInputs(this: JuramentoGame): void {
         this.hud.confirmShopPrimary();
       } else if (e.code === 'KeyR') {
         this.hud.triggerShopSort();
+      } else if (e.code === 'KeyM' && this.hud.shopTab === 'craft') {
+        e.preventDefault();
+        this.hud.abreFichaSeleccionada();
       }
       return;
     }
@@ -381,6 +415,17 @@ export function pollGamepad(this: JuramentoGame, dt: number): { gx: number; gz: 
     this.gpNavCooldown = 0;
   }
 
+  if (this.hud.isFichaOpen()) {
+    if (justPressed(1)) this.hud.cierraFicha();
+    else if (justPressed(14)) this.hud.mueveFichaMaterial(-1);
+    else if (justPressed(15)) this.hud.mueveFichaMaterial(1);
+    else if (justPressed(12)) this.hud.mueveFichaZona(-1);
+    else if (justPressed(13)) this.hud.mueveFichaZona(1);
+    else if (justPressed(0)) this.hud.confirmFicha();
+    this.prevGamepadButtons = pad.buttons.map((b) => b.pressed);
+    return { gx, gz };
+  }
+
   if (this.hud.isAcquisitionPopupOpen()) {
     if (justPressed(0) || justPressed(1)) this.hud.dismissAcquisitionPopup(); // Locked Cross / Circle
   } else if (this.screen === 'title') {
@@ -450,6 +495,7 @@ export function pollGamepad(this: JuramentoGame, dt: number): { gx: number; gz: 
     if (navY !== 0) this.hud.navigateShop(navY);
     if (justPressed(0)) this.hud.confirmShopPrimary(); // Locked Cross
     if (justPressed(2)) this.hud.triggerShopSort(); // Square
+    if (justPressed(3)) this.hud.triggerShopTriangle(); // Triangle
     if (justPressed(1) || justPressed(9)) this.closeShop(); // Locked Circle / Options
   } else if (this.screen === 'dialogue') {
     if (navY !== 0) this.hud.navigateDialogue(navY);

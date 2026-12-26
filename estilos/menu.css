@@ -1153,3 +1153,13 @@
 .sel-equipo img { width: 68%; height: 68%; object-fit: contain; }
 .sel-equipo:hover { opacity: 0.9; }
 .sel-equipo.active { opacity: 1; border-color: var(--c); box-shadow: 0 0 12px color-mix(in srgb, var(--c) 60%, transparent); transform: scale(1.12); }
+
+/* Ficha de material de la Forja */
+.ficha-panel { width: min(760px, 95vw); }
+.ficha-panel .modal-body { scrollbar-width: thin; scrollbar-color: var(--bronze-dim) transparent; }
+.ficha-panel .insp-passive > .insp-stat { font-size: inherit; font-weight: 400; white-space: nowrap; }
+.ficha-mats { display: flex; flex-wrap: wrap; gap: 8px; }
+.ficha-mats .rpg-item-card { width: auto; flex: 1 1 200px; }
+.ficha-fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px; border: 1px solid rgba(181, 147, 83, 0.25); border-radius: 3px; margin-top: 6px; }
+.ficha-fila.selected { border-color: #9aeaf8; background: rgba(54, 82, 102, 0.35); }
+.ficha-zona-texto { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; }

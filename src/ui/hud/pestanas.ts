@@ -338,7 +338,20 @@ export function buildSkillsTab(this: GameHUD, p: PersistentProgress): void {
 }
 
 export function buildCraftEntries(this: GameHUD, p: PersistentProgress, buttonAttr: 'data-insp-primary' | 'data-shop-primary'): ListEntry[] {
+  const descubiertas = new Set(p.discoveredRecipes ?? []);
   return CRAFT_RECIPES.map((rec: CraftRecipeDef) => {
+    if (!descubiertas.has(rec.id)) {
+      return {
+        id: rec.id,
+        name: '???',
+        sub: '???',
+        badge: '???',
+        cardClass: 'apagada',
+        sortValue: rec.tier * 100 + rec.coinCost,
+        primaryDisabled: true,
+        renderInspector: () => this.wrapInspector('<p class="insp-lore">???</p>'),
+      };
+    }
     const check = canCraftRecipe(rec, p.coins, p.inventory, p.unlockedWeapons, p.ownedEquipment);
     const matLines = Object.entries(rec.requiredMaterials)
       .map(([matId, needed]) => {
@@ -372,6 +385,8 @@ export function buildCraftEntries(this: GameHUD, p: PersistentProgress, buttonAt
       primaryLabel: check.ok ? `Forjar ${precio(rec.coinCost)}` : pega,
       primaryDisabled: !check.ok,
       onPrimary: () => this.cb.onCraftRecipe(rec.id),
+      triangleLabel: 'Ficha de material',
+      onTriangle: () => this.abreFicha(rec.id),
       renderInspector: () =>
         this.wrapInspector(`
             ${cabeceraObjeto({ name: rec.name, icon: rec.icon, rarity }, `${clase}${ranura ? ` · Nivel <strong>${nivel}</strong> ${tuya ? '' : comparaNivel(nivel, nivelPuesto(p, ranura))}` : ''}`)}

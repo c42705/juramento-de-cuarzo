@@ -1,4 +1,6 @@
-import type { ArmorId, AccessoryId, WeaponId } from '../types';
+import type { ArmorId, AccessoryId, WeaponId, ZoneId } from '../types';
+import { EQUIPMENT, ITEMS, WEAPONS } from './items';
+import { PLANOS } from './mazmorras';
 import {
   ProgressionTier,
   getCraftBaseMaterialQty,
@@ -170,6 +172,73 @@ export const CRAFT_RECIPES: CraftRecipeDef[] = [
     description: 'Consagración de tres ascuas puras del Cristal Madre para desafiar el Alto Sello.',
   },
 ];
+
+/** Recetas que ya sabe Sela al empezar */
+export const RECETAS_INICIALES: string[] = ['craft_potion_major_t1', 'craft_antidote_t1', 'craft_vado_blade_t1'];
+/** Pergaminos de receta en venta: precio = coinCost de la receta */
+export const RECETAS_TIENDA: Record<'shop_vado' | 'shop_alto_sello', string[]> = {
+  shop_vado: ['craft_crystal_splinter_t2', 'craft_quartz_dagger_t2'],
+  shop_alto_sello: ['craft_revive_ember_t3'],
+};
+/** Altar Helado de Sendero del Molino */
+export const RECETA_ALTAR_HELADO = 'craft_ash_vest_t2';
+/** Cofre de mazmorra que enseña la receta: 'zona:indiceDelCofre' (orden de lectura del plano) */
+export const RECETAS_COFRE: Record<string, string> = {
+  'cripta_ceniza:1': 'craft_ember_ring_t3',
+  'capilla_escarcha:1': 'craft_swift_boots_t3',
+  'claustro_juicio:0': 'craft_vein_elixir_pack_t4',
+  'cumbres_heladas:3': 'craft_mother_relic_t5',
+};
+
+/** Nombre real de lo que sale de la receta */
+export function nombreResultado(rec: CraftRecipeDef): string {
+  if (rec.resultKind === 'weapon') return WEAPONS[rec.resultId as WeaponId]?.name ?? rec.name;
+  if (rec.resultKind === 'equip') return EQUIPMENT[rec.resultId as ArmorId | AccessoryId]?.name ?? rec.name;
+  return ITEMS[rec.resultId]?.name ?? rec.name;
+}
+
+export function recetaDeCofre(zona: ZoneId, premioIdx: number): string | null {
+  return RECETAS_COFRE[`${zona}:${premioIdx}`] ?? null;
+}
+
+/** id de pieza 'cX_Y' del cofre premioIdx en el plano, en el mismo orden en que levantaPlano los cuenta */
+export function idCofreDe(zona: ZoneId, premioIdx: number): string | null {
+  const plano = PLANOS[zona];
+  if (!plano) return null;
+  let n = 0;
+  for (let r = 0; r < plano.mapa.length; r++) {
+    const fila = plano.mapa[r];
+    for (let c = 0; c < fila.length; c++) {
+      const q = fila[c];
+      if (q === 'c' || q === 'h') {
+        if (n === premioIdx) return `${q}${c}_${r}`;
+        n++;
+      }
+    }
+  }
+  return null;
+}
+
+/** Recetas que hereda una partida guardada anterior a discoveredRecipes */
+export function recetasHeredadas(
+  unlockedWeapons: WeaponId[],
+  ownedEquipment: Array<ArmorId | AccessoryId>,
+  mazmorras: string[],
+  altarUsado: boolean
+): string[] {
+  const set = new Set<string>(RECETAS_INICIALES);
+  for (const rec of CRAFT_RECIPES) {
+    if (rec.resultKind === 'weapon' && unlockedWeapons.includes(rec.resultId as WeaponId)) set.add(rec.id);
+    if (rec.resultKind === 'equip' && ownedEquipment.includes(rec.resultId as ArmorId | AccessoryId)) set.add(rec.id);
+  }
+  for (const [clave, recId] of Object.entries(RECETAS_COFRE)) {
+    const [zona, idx] = clave.split(':');
+    const id = idCofreDe(zona as ZoneId, Number(idx));
+    if (id && mazmorras.includes(`${zona}:${id}`)) set.add(recId);
+  }
+  if (altarUsado) set.add(RECETA_ALTAR_HELADO);
+  return [...set];
+}
 
 export function canCraftRecipe(
   recipe: CraftRecipeDef,

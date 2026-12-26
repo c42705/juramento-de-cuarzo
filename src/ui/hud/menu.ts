@@ -50,6 +50,10 @@ export function handleControlsGamepadButton(this: GameHUD, btnId: PsButtonId): b
 
 /** Returns true if Cancel (O / Esc) was consumed by a sub-mode instead of closing the whole menu. */
 export function handleMenuCancel(this: GameHUD): boolean {
+  if (this.isFichaOpen()) {
+    this.cierraFicha();
+    return true;
+  }
   if (this.isControlsDiagramActive()) {
     if (this.controllerDiagram.cancel()) {
       this.renderMenuSelection();
@@ -204,6 +208,7 @@ export function showMenu(this: GameHUD,
     this.menuSelectedIdx = 0;
   }
   if (!visible) {
+    if (this.fichaAbierta) this.cierraFicha(false);
     this.controlsDiagramFocused = false;
     this.menuMiddleEl.classList.remove('map-mode', 'controls-mode');
   }

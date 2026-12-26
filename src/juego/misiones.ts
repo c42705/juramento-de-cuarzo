@@ -6,6 +6,8 @@ import { playerEconomy } from '../systems/economy';
 import { crecimiento, ganaExp, NIVEL_CUSTODIO } from '../systems/nivel';
 import { abiertosDe } from '../data/hechizosArma';
 import { SPELLS } from '../data/spells';
+import { RECETA_ALTAR_HELADO } from '../data/recipes';
+import { descubreReceta } from './recetas';
 import { ordenArma, refrescaHechizos } from '../systems/equipos';
 import { vidaMaxima } from '../systems/progression';
 import { saveProgress } from '../systems/storage';
@@ -348,6 +350,7 @@ export function updateProximityPrompts(this: JuramentoGame): void {
             inter.label = 'Altar helado (Colmillo ya recogido)';
             this.refreshQuestMarkers();
             premiaMisionesSecundarias(this, misionesAntes);
+            descubreReceta(this, RECETA_ALTAR_HELADO);
             void saveProgress(this.snapshotProgress());
           } else {
             this.hud.toast('Ya llevas Colmillo de Escarcha en tu equipo.', 1.8);

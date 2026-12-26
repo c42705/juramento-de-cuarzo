@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { LADO, type Premio } from '../data/mazmorras';
 import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload } from '../data/items';
+import { recetaDeCofre } from '../data/recipes';
+import { descubreReceta } from './recetas';
 import { playerEconomy } from '../systems/economy';
 import { precio } from '../ui/objetos';
 import type { LiveEnemy } from '../systems/combat';
@@ -201,6 +203,8 @@ function abreCofre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   g.impactVfx.ring(p.x, p.z, 2.6, 0xffd46a);
   g.vfxParticles.burst(p.x, 0.8, p.z, 0xffd46a, 22, { speed: 2.4, upward: 3.2, gravity: 5, life: 0.8, spread: 0.4 });
   if (esCofrePrincipal(m, p)) g.ganaExperiencia(80);
+  const recetaCofre = recetaDeCofre(m.zona, p.premio ?? 0);
+  if (recetaCofre) descubreReceta(g, recetaCofre);
   void saveProgress(g.snapshotProgress());
 }
 function enciende(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {

@@ -280,6 +280,8 @@ export interface PersistentProgress {
   equipoActivo: number;
   quickItems: string[];
   inventory: Record<string, number>;
+  /** recetas aprendidas (ids de CRAFT_RECIPES) */
+  discoveredRecipes: string[];
   wellOpened: boolean;
   millToll: MillTollChoice;
   bossesDefeated: {

@@ -17,6 +17,7 @@ import * as pestanas from './hud/pestanas';
 import * as sistema from './hud/sistema';
 import * as tienda from './hud/tienda';
 import * as finales from './hud/finales';
+import * as ficha from './hud/ficha';
 export type { EnvHudInfo, BossHudInfo, HudCallbacks } from './hud/comun';
 
 export class GameHUD {
@@ -168,6 +169,13 @@ export class GameHUD {
   shopSelectedIdx = 0;
   shopEntries: ListEntry[] = [];
   currentShopId: 'shop_vado' | 'shop_alto_sello' | null = null;
+
+  // Ficha de material de una receta de la Forja
+  fichaModal: HTMLElement | null = null;
+  fichaAbierta = false;
+  fichaRecipeId: string | null = null;
+  fichaMatIdx = 0;
+  fichaZonaIdx = 0;
 
   lastProgress: PersistentProgress | null = null;
   lastInBattle = false;
@@ -353,6 +361,7 @@ type T_pestanas = typeof pestanas;
 type T_sistema = typeof sistema;
 type T_tienda = typeof tienda;
 type T_finales = typeof finales;
-export interface GameHUD extends T_ajustes, T_avisos, T_combate, T_dialogos, T_menu, T_pestanas, T_sistema, T_tienda, T_finales {}
-Object.assign(GameHUD.prototype, ajustes, avisos, combate, dialogos, menu, pestanas, sistema, tienda, finales);
+type T_ficha = typeof ficha;
+export interface GameHUD extends T_ajustes, T_avisos, T_combate, T_dialogos, T_menu, T_pestanas, T_sistema, T_tienda, T_finales, T_ficha {}
+Object.assign(GameHUD.prototype, ajustes, avisos, combate, dialogos, menu, pestanas, sistema, tienda, finales, ficha);
 

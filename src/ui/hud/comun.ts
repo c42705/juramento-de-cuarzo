@@ -75,7 +75,7 @@ export interface HudCallbacks {
   onCraftRecipe: (recipeId: string) => void;
   onPrioritizeQuest: (questId: string) => void;
   onFastTravel: (zone: ZoneId, spawnX?: number, spawnZ?: number, poiTitle?: string) => void;
-  onBuyItem: (shopId: 'shop_vado' | 'shop_alto_sello', itemId: string, kind: 'item' | 'equip' | 'weapon') => void;
+  onBuyItem: (shopId: 'shop_vado' | 'shop_alto_sello', itemId: string, kind: 'item' | 'equip' | 'weapon' | 'recipe') => void;
   onSellItem: (itemId: string, kind?: 'item' | 'equip') => void;
   onCloseShop: () => void;
   onRestartFromEnding: () => void;

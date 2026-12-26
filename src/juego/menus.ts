@@ -2,6 +2,7 @@ import { abiertosDe } from '../data/hechizosArma';
 import { aplicaOrden, cambiaEquipo, ordenArma, ponArma } from '../systems/equipos';
 import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
 import { canCraftRecipe, CRAFT_RECIPES } from '../data/recipes';
+import { descubreReceta } from './recetas';
 import { getBuyPrice, getEquipmentSellPrice, getItemSellPrice, playerEconomy } from '../systems/economy';
 import { saveProgress } from '../systems/storage';
 import { vidaMaxima } from '../systems/progression';
@@ -204,7 +205,7 @@ export function assignSpell(this: JuramentoGame, sid: SpellId, slotIndex: number
 export function buyFromShop(this: JuramentoGame,
   shopId: 'shop_vado' | 'shop_alto_sello',
   itemId: string,
-  kind: 'item' | 'equip' | 'weapon'
+  kind: 'item' | 'equip' | 'weapon' | 'recipe'
 ): void {
   const misionesAntes = misionesSecundariasHechas(this.progress);
   const discount =
@@ -229,6 +230,11 @@ export function buyFromShop(this: JuramentoGame,
     if (this.progress.ownedEquipment.includes(eq.id) || !playerEconomy.removeCoins(price)) return;
     this.progress.ownedEquipment.push(eq.id);
     popupToShow = buildEquipmentAcquisitionPayload(eq.id);
+  } else if (kind === 'recipe') {
+    const rec = CRAFT_RECIPES.find((r) => r.id === itemId);
+    if (!rec || !Array.isArray(this.progress.discoveredRecipes) || this.progress.discoveredRecipes.includes(rec.id)) return;
+    if (!playerEconomy.removeCoins(rec.coinCost)) return;
+    descubreReceta(this, rec.id);
   } else {
     const def = ITEMS[itemId];
     if (!def) return;
@@ -286,6 +292,10 @@ export function sellInShop(this: JuramentoGame, itemId: string, kind: 'item' | '
 export function craftRecipe(this: JuramentoGame, recipeId: string): boolean {
   const rec = CRAFT_RECIPES.find((r) => r.id === recipeId);
   if (!rec) return false;
+  if (!Array.isArray(this.progress.discoveredRecipes) || !this.progress.discoveredRecipes.includes(recipeId)) {
+    this.audio.uiSfx('cancel');
+    return false;
+  }
   const check = canCraftRecipe(
     rec,
     this.progress.coins,

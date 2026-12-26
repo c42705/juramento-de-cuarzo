@@ -1,6 +1,7 @@
 import { ESTILO_INICIAL, estiloValido, type EstiloMundo } from '../data/estilos';
 import { EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
 import { ordenValido } from '../data/hechizosArma';
+import { CRAFT_RECIPES, RECETAS_INICIALES, recetasHeredadas } from '../data/recipes';
 import { deleteState, loadState, saveState } from '@pillowfort/web-kit/platform';
 import type { AccessoryId, ArmorId, PersistentProgress, PostFxLevel, SpellId, UserSettings, WeaponId, ZoneId } from '../types';
 import { leeEquipos } from './equipos';
@@ -58,6 +59,7 @@ export function createDefaultProgress(): PersistentProgress {
       quartz_dust: 4,
       cracked_bolt: 2,
     },
+    discoveredRecipes: [...RECETAS_INICIALES],
     wellOpened: false,
     millToll: 'unresolved',
     bossesDefeated: {
@@ -190,6 +192,12 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
         : ['poi_vado_plaza']
     );
     unlockedPoisSet.add('poi_vado_plaza');
+    const mazmorras = Array.isArray(raw.mazmorras) ? raw.mazmorras.filter((p): p is string => typeof p === 'string') : [];
+    const recetasRaw = Array.isArray(raw.discoveredRecipes) ? raw.discoveredRecipes : null;
+    const recetasValidas = new Set(CRAFT_RECIPES.map((r) => r.id));
+    const discoveredRecipes = recetasRaw
+      ? Array.from(new Set(recetasRaw.filter((id): id is string => typeof id === 'string' && recetasValidas.has(id))))
+      : recetasHeredadas(unlockedWeapons, ownedEq, mazmorras, unlockedWeapons.includes('weapon.frost_fang'));
     const merged: PersistentProgress = {
       ...def,
       ...raw,
@@ -210,6 +218,7 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
       ownedEquipment: ownedEq,
       quickItems,
       inventory,
+      discoveredRecipes,
       bossesDefeated,
       pendingBossDrops: pendingDrops,
       journalNotes:
@@ -232,7 +241,7 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
         Number.isFinite(raw.worldTimeHours)
           ? ((raw.worldTimeHours! % 24) + 24) % 24
           : def.worldTimeHours,
-      mazmorras: Array.isArray(raw.mazmorras) ? raw.mazmorras.filter((p): p is string => typeof p === 'string') : [],
+      mazmorras,
       discoveredRooms: Array.from(discoveredSet),
       unlockedFastTravelPois: Array.from(unlockedPoisSet),
     };

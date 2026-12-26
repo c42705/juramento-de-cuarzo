@@ -40,7 +40,7 @@ try {
 
   // ---- comprar y vender con teclas y raton de verdad
   await ev(`game.interno.openShop('shop_vado')`); await w(300); ve(await saldo() === 0, 'empieza sin monedas', await saldo());
-  await enTienda('Daga'); ve(await ev(`document.querySelectorAll('#shop-list .precio.falta').length`) === 8 && await ev(`document.querySelector('[data-shop-primary]').disabled`), 'sin dinero: los 8 precios salen tachados y no deja comprar', await ev(`document.querySelector('[data-shop-primary]').innerText`)); await foto('tienda_sin_dinero');
+  await enTienda('Daga'); ve(await ev(`document.querySelectorAll('#shop-list .precio.falta').length`) === 10 && await ev(`document.querySelector('[data-shop-primary]').disabled`), 'sin dinero: los 10 precios salen tachados y no deja comprar', await ev(`document.querySelector('[data-shop-primary]').innerText`)); await foto('tienda_sin_dinero');
   let s0 = await saldo(); await tecla('Enter', 'Enter', 13); ve(await saldo() === s0 && !(await ev(`game.interno.progress.unlockedWeapons.includes('weapon.quartz_dagger')`)), 'Intro sin dinero no compra');
   await tienda('sell'); await enTienda('Núcleo'); await foto('vender'); await tecla('Enter', 'Enter', 13); ve(await saldo() === 279 && await pintado() === 279, 'vender Núcleo de Veta: 0 -> 279', [await saldo(), await pintado()]);
   await enTienda('Harapos'); await pulsa('#shop-inspector [data-shop-primary]'); ve(await saldo() === 281, 'vender Harapos con el raton: 279 -> 281', await saldo());
