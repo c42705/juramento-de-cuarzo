@@ -42,6 +42,9 @@ LUZ_PROPIA = {'a_bronce/sombra': 0.88}
 
 ESTRICTOS = {'b_emblema/sombra', 'b_emblema/habilidades', 'b_emblema/forja', 'b_emblema/tormenta'}
 
+MACIZOS = {'d_union'}                                         # con contorno cerrado: por dentro todo es opaco
+SIN_LUZ = {'d_union'}                                         # ya son claros: no se levantan en pequeño
+
 # hoja: (estilo, columnas, filas, nombres por orden de lectura; None = celda que no se usa)
 HOJAS = {
     'a_elementos': ('a_bronce', 3, 2, ELEMENTOS),
@@ -55,6 +58,8 @@ HOJAS = {
     'a_sistema': ('a_bronce', 3, 2, SISTEMA + ['viaje_brujula']),
     'a_arreglos': ('a_bronce', 3, 2, ['forja', 'armadura', 'reliquia', 'mando', 'atributos', 'ataque']),
     'b_arreglos': ('b_emblema', 2, 1, ['sombra', 'tormenta']),
+    'd_pestanas': ('d_union', 4, 2, PESTANAS),
+    'd_elementos': ('d_union', 3, 2, ELEMENTOS),
 }
 
 
@@ -64,9 +69,10 @@ def color_fondo(c):
     return np.median(np.concatenate([c[:12].reshape(-1, 3), c[-12:].reshape(-1, 3), c[:, :12].reshape(-1, 3)]), axis=0)
 
 
-def quita_fondo(im, fondo=None, estricto=False):
+def quita_fondo(im, fondo=None, estricto=False, macizo=False):
     """Quita el croma liso y descontamina el borde. Devuelve RGBA en coma flotante, 0..1.
 
+    macizo: solo se transparenta lo que está a menos de 8 px del fondo; así caben verdes apagados dentro.
     estricto: para humo y brillos violetas o naranjas, que mezclados con el verde parecen opacos.
     """
     c = np.asarray(im.convert('RGB'), dtype=np.float32) / 255
@@ -80,6 +86,9 @@ def quita_fondo(im, fondo=None, estricto=False):
         exceso, tope = np.minimum(r, b) - g, min(fondo[0], fondo[2]) - fondo[1]
     a = 1 - np.clip(exceso / tope, 0, 1)
     a = np.clip((a - 0.12) / 0.80, 0, 1)                      # el ruido del JPEG no deja velo
+    if macizo:
+        cerca = Image.fromarray(((exceso / tope > 0.6) * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))
+        a = np.where(np.asarray(cerca.filter(ImageFilter.MaxFilter(17))) > 0, a, 1)
     ancho = np.maximum(a, 0.05)[..., None]
     f = np.clip((c - (1 - a[..., None]) * fondo) / ancho, 0, 1)
     if fondo[1] > fondo[0]:                                   # tope al verde que quede en el borde
@@ -147,7 +156,7 @@ def reduce(rgba, px, margen, luz=1.0):
     q = np.dstack([np.asarray(k) for k in canales])
     a = np.where(q[..., 3] < 0.02, 0, np.clip(q[..., 3], 0, 1))    # sin el velo que deja Lanczos
     rgb = np.where(a[..., None] > 0.004, q[..., :3] / np.maximum(a[..., None], 0.004), 0)
-    if px in LUZ:                                              # en pequeño el bronce oscuro se apaga: se levanta un poco
+    if luz and px in LUZ:                                              # en pequeño el bronce oscuro se apaga: se levanta un poco
         rgb = np.clip(rgb, 0, 1) ** (LUZ[px] * luz)
     fuerza = {24: 70, 32: 60, 48: 45}.get(px, 25)
     sal = Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8))
@@ -175,11 +184,11 @@ def recorta(hojas):
                 continue
             f, c = divmod(i, cols)
             celda = im.crop((c * ancho // cols, f * alto // filas, (c + 1) * ancho // cols, (f + 1) * alto // filas))
-            celda = quita_fondo(celda, fondo, f'{estilo}/{nombre}' in ESTRICTOS)
+            celda = quita_fondo(celda, fondo, f'{estilo}/{nombre}' in ESTRICTOS, estilo in MACIZOS)
             celda[..., 3], (x0, y0, x1, y1) = limpia_vecinos(celda[..., 3])
             dibujo = celda[y0:y1, x0:x1]
             for px in TAMANOS:
-                reduce(dibujo, px, 0.02, LUZ_PROPIA.get(f'{estilo}/{nombre}', 1.0)).save(destino / f'{nombre}_{px}.png', optimize=True)
+                reduce(dibujo, px, 0.02, None if estilo in SIN_LUZ else LUZ_PROPIA.get(f'{estilo}/{nombre}', 1.0)).save(destino / f'{nombre}_{px}.png', optimize=True)
             print(f'{estilo}/{nombre}: {x1 - x0}x{y1 - y0}')
 
 
