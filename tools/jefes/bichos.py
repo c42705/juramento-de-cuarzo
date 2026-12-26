@@ -123,6 +123,35 @@ def main():
     IM={k:(np.asarray(Image.open(f'arte/rivales/recorte/{k}.png').convert('RGBA')) if k in rivales.V else x2(np.asarray(Image.open(f'assets/sprites/enemy_{k}.png').convert('RGBA')))).astype(np.float32) for k in todo}
     for v in rivales.V.values(): v['reparte']=1
     with Pool(4) as pool: PZ=dict(zip(todo,pool.map(hoja._hilo,[(v,[IM[k]]) for k,v in todo.items()],chunksize=1)))
+    # PRUEBA B (Encargo E): alas de garza retenidas y escaladas x1.08 en garza_vieja y flanco del torso parcheado con su ala plegada
+    if 'garza' in PZ and 'garza_vieja' in PZ:
+        gP,vP=PZ['garza'],PZ['garza_vieja']
+        gA=[q for q in gP if q[0]=='alaA'][0]; gB=[q for q in gP if q[0]=='alaB'][0]
+        vA=[q for q in vP if q[0]=='alaA'][0]; vT=[q for q in vP if q[0]=='torso'][0]
+        def _pl(im): m=(im[...,3]>200)&((im[...,0]-im[...,1])<18)&(im[...,:3].max(2)>25); return im[m,:3].mean(0),im[m,:3].std(0)
+        mg,sg=_pl(gA[6][0]); mv,sv=_pl(vA[6][0]); esc=1.08
+        def _ret(im,base=False):
+            o=im.copy(); L=o[...,:3].max(2); k=np.clip((L-26.)/28.,0.,1.)[...,None]
+            o[...,:3]=np.clip(o[...,:3]*(1-k)+((o[...,:3]-mg)*(sv/np.maximum(sg,1.))*.90+mv*.94)*k,0,255)
+            if base:
+                h_,w_=o.shape[:2]; yy,xx=np.mgrid[:h_,:w_]; d=np.hypot((xx-(w_-26))/38.,(yy-(h_-24))/36.)
+                o[...,:3]*=np.clip(1.-np.clip(1.-d,0.,1.)*.34,.66,1.)[...,None]
+            I=Image.fromarray(o.clip(0,255).astype('uint8'),'RGBA')
+            return np.asarray(I.resize((round(I.width*esc),round(I.height*esc)),Image.LANCZOS)).astype(np.float32)
+        # el flanco oculto bajo el ala plegada se pinta con las plumas de esa ala, sin pisar los cristales rosa
+        ox,oy=round((vA[2]-vT[2])*2),round((vA[3]-vT[3])*2); ta=vT[6][0]; aa=vA[6][0]
+        for y in range(aa.shape[0]):
+            ty=oy+y
+            if 0<=ty<ta.shape[0]:
+                for x in range(aa.shape[1]):
+                    tx=ox+x
+                    if 0<=tx<ta.shape[1] and aa[y,x,3]>80 and ta[ty,tx,3]>80 and (ta[ty,tx,0]-ta[ty,tx,1])<=18:
+                        ta[ty,tx,:3]=aa[y,x,:3]*.86
+        gh=todo['garza']['huesos']; vh=todo['garza_vieja']['huesos']; vh['alaB']=('torso',130,74)
+        nA=_ret(gA[6][0],True); nB=_ret(gB[6][0],False)
+        vA[2:7]=[118+(gA[2]-gh['alaA'][1])*esc,86+(gA[3]-gh['alaA'][2])*esc,gA[4]*esc,gA[5]*esc,[nA]]
+        vP.insert(0,['alaB',1,130+(gB[2]-gh['alaB'][1])*esc,74+(gB[3]-gh['alaB'][2])*esc,gB[4]*esc,gB[5]*esc,[nB]])
+        todo['garza_vieja']['piezas'].insert(0,('alaB',1,''))
     base_ims={}
     for k,v in todo.items():
         im=IM[k]; P=PZ[k]; lst=[]; base_ims[k]=[]
@@ -135,7 +164,8 @@ def main():
             todas.append((f'{k}{i}',pieza)); lst.append([f'{k}{i}',h,b,round(float(x),1),round(float(y),1),round(float(w),1),round(float(al),1)])
         D[k]=dict(mira=v['mira'],suelo=v['suelo'],alto=v['alto'],huesos={'raiz':[None,*v['raiz']],**{a:list(b) for a,b in v['huesos'].items()}},pies=[[q.split(':')[0],*map(float,q.split(':')[1].split(','))] for q in v['pies']],piezas=lst,**{q:v[q] for q in ('agarre','punta','espejo') if q in v})
         cub=np.zeros(im.shape[:2],bool)
-        for q in v['piezas']: cub|=hoja.poli(im.shape[:2],q[2])
+        for q in v['piezas']:
+            if q[2]: cub|=hoja.poli(im.shape[:2],q[2])
         print(k,len(P),'piezas; pixeles sin cubrir',int(((im[...,3]>60)&~cub).sum()//4))
     # Variantes con entrada propia: solo empaquetan las piezas que cambian de color respecto a su base
     for vk,(bk,fn) in VARIANTES.items():

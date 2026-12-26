@@ -10,7 +10,7 @@ import { LIBRETOS, type BossClip, type Libreto, type Pose, type Tramo } from '..
  */
 type Estado = 'reposo' | 'arrodillado' | 'aturdido' | 'guardia';
 
-interface Pieza { hueso: number; blanda: number; v0: number; n: number }
+interface Pieza { hueso: number; blanda: number; v0: number; n: number; /** pieza del arma o colgada de ella: se corrige rigida contra el suelo */ arma: boolean }
 interface Malla {
   v: Vista; nombres: string[]; padre: number[]; piezas: Pieza[]; rest: Float32Array; libre: boolean;
   /** lado del ala respecto a su hueso y punta del arma pintada (respecto al puno) */
@@ -43,7 +43,7 @@ function malla(v: Vista, atlas: number[], libre: boolean): Malla {
         b.push(q, q + 1, d, d, q + 1, d + 1);
       }
     }
-    piezas.push({ hueso: nombres.indexOf(h), blanda, v0, n: (g + 1) * (g + 1) });
+    piezas.push({ hueso: nombres.indexOf(h), blanda, v0, n: (g + 1) * (g + 1), arma: false });
   }
   const ala: Record<string, number> = {};
   let punta: [number, number] = [-0.45, 0.14], lejos = 0;
@@ -57,9 +57,10 @@ function malla(v: Vista, atlas: number[], libre: boolean): Malla {
   }
   const n = rest.length / 2, nor = new Float32Array(n * 3);
   for (let i = 2; i < nor.length; i += 3) nor[i] = 1;
+  const padre = nombres.map((k) => (k === 'pies' && nombres.indexOf('falda') < nombres.indexOf(k) ? nombres.indexOf('falda') : v.huesos[k][0] ? nombres.indexOf(v.huesos[k][0]!) : -1)); // los pies de Maren cuelgan de la falda
+  for (const q of piezas) for (let i = q.hueso; i >= 0; i = padre[i]) if (nombres[i] === 'arma') { q.arma = true; break; }
   return {
-    v, nombres, piezas, libre, ala, punta, rest: new Float32Array(rest),
-    padre: nombres.map((k) => (k === 'pies' && nombres.indexOf('falda') < nombres.indexOf(k) ? nombres.indexOf('falda') : v.huesos[k][0] ? nombres.indexOf(v.huesos[k][0]!) : -1)), // los pies de Maren cuelgan de la falda
+    v, nombres, piezas, libre, ala, punta, rest: new Float32Array(rest), padre,
     pos: new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage),
     nor: new THREE.BufferAttribute(nor, 3),
     uv: new THREE.BufferAttribute(new Float32Array(uv), 2),
@@ -97,6 +98,8 @@ export class HojaRig {
   private aleteo = 0;
   private dtUlt = 0;
   private flotaK = 1;
+  /** giro adicional suavizado del arma para no atravesar el suelo durante la caida */
+  private armaGiro = 0;
   /** rumbo del cuerpo: 0 izquierda, PI/2 hacia la camara, PI derecha, -PI/2 de espaldas */
   private rumbo = 0;
   private meta = 0;
@@ -165,6 +168,7 @@ export class HojaRig {
     this.caida = 0.0001;
     this.clip = null;
     this.rugir = 0;
+    this.armaGiro = 0;
   }
   get caido(): number {
     return this.caida;
@@ -219,6 +223,7 @@ export class HojaRig {
     this.geometry.setAttribute('normal', this.m.nor);
     this.geometry.setAttribute('uv', this.m.uv);
     this.lado = -2;
+    this.armaGiro = 0;
   }
 
   update(dt: number, o: { metros: number; dirX: number; dirZ?: number; talla: number; estado: Estado; fase: number }): void {
@@ -444,12 +449,48 @@ export class HojaRig {
           vy = Math.max(0.005, Y[i] + ex * S2 + ey * C2 + arranca * arranca * (0.25 + (k % 5) * 0.08));
         }
         if (derrumbe && H[i] === 'pies') { vx = X[0]; vy = 0.5; } // los pies de Maren se ocultan dentro del cuerpo al desplomarse
-        if (caido && vy < -0.01) vy = -0.01; // durante la caida ninguna pieza atraviesa el suelo
+        if (caido && vy < -0.01 && !q.arma) vy = -0.01; // telas y demas piezas: recorte; el arma se corrige entera abajo
         pos[j * 3] = vx * mx;
         pos[j * 3 + 1] = vy;
         pos[j * 3 + 2] = sat ? (sat > 0 ? 0.045 : -0.02) : k * 0.00036; // junto: si no, la silueta de oclusion asoma entre piezas
       }
     });
+    // el arma y lo que cuelga de ella (manos, incensario) se apoyan en el suelo como una pieza rigida
+    if (caido && iA >= 0) {
+      const Px = X[iA] * mx, Py = Y[iA], rx: number[] = [], ry: number[] = [], vi: number[] = [];
+      for (const q of this.m.piezas) if (q.arma) for (let j = q.v0; j < q.v0 + q.n; j++) { vi.push(j); rx.push(pos[j * 3] - Px); ry.push(pos[j * 3 + 1] - Py); }
+      if (vi.length) {
+        const bajo = (d: number): number => { const c = Math.cos(d), s = Math.sin(d); let m = 9; for (let z = 0; z < rx.length; z++) m = Math.min(m, rx[z] * s + ry[z] * c); return Py + m; };
+        let meta = 0;
+        if (bajo(0) < 0) {
+          const m0 = bajo(0), e = 0.002, lp = bajo(e), lm = bajo(-e);
+          if (lp > m0 + 1e-9 || lm > m0 + 1e-9) {
+            const dir = lp > lm ? 1 : lp < lm ? -1 : (this.armaGiro >= 0 ? 1 : -1);
+            let best = 0, bm = m0, prev = m0;
+            for (let k = 1; k <= 110; k++) { // sube hasta el primer maximo local (el arma mas horizontal)
+              const d = dir * 0.03 * k, m = bajo(d);
+              if (m < prev - 1e-7) break;
+              prev = m; if (m > bm) { bm = m; best = d; }
+            }
+            let a = best - 0.03, b = best + 0.03;
+            for (let it = 0; it < 12; it++) { const m1 = a + (b - a) * 0.382, m2 = a + (b - a) * 0.618; if (bajo(m1) < bajo(m2)) a = m1; else b = m2; }
+            const pico = (a + b) / 2;
+            if (bajo(pico) >= 0) { // solo el giro justo para no perforar el suelo
+              let lo = 0, hi = pico;
+              for (let it = 0; it < 14; it++) { const mid = (lo + hi) / 2; if (bajo(mid) >= 0) hi = mid; else lo = mid; }
+              meta = hi;
+            } else meta = pico;
+          }
+        }
+        this.armaGiro += corto(meta - this.armaGiro) * Math.min(1, this.dtUlt * 20);
+        const c = Math.cos(this.armaGiro), s = Math.sin(this.armaGiro), sube = Math.max(0, -bajo(this.armaGiro));
+        for (let z = 0; z < vi.length; z++) {
+          const j = vi[z], x = rx[z], y = ry[z];
+          pos[j * 3] = Px + x * c - y * s;
+          pos[j * 3 + 1] = Py + x * s + y * c + sube;
+        }
+      }
+    }
     this.m.pos.needsUpdate = true;
     const lado = mx >= 0 ? 0 : 1;
     if (lado !== this.lado) {

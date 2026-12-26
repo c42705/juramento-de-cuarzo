@@ -150,6 +150,57 @@ try {
       ok(`${kind}: desplome antes de ceniza y botin igual`, botinOk && desplomeOk, JSON.stringify(x));
     }
   }
+  // 4) El arma y lo que cuelga de ella se apoyan rigidos: largo/ancho constante, nada baja de -0.01 y la mano la toca
+  {
+    const r = await ev(`(()=>{
+      const g=game.interno, casos=[];
+      const poli=(pos,q)=>{const v=[];for(let j=q.v0;j<q.v0+q.n;j++)v.push([pos[j*3],pos[j*3+1]]);return v;};
+      const distPol=(A,B)=>{
+        const dentro=(p,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const xi=P[i][0],yi=P[i][1],xj=P[j][0],yj=P[j][1];if(((yi>p[1])!==(yj>p[1]))&&(p[0]<(xj-xi)*(p[1]-yi)/(yj-yi)+xi))c=!c;}return c;};
+        const cruza=(a,b,c,d)=>{const r=[b[0]-a[0],b[1]-a[1]],s=[d[0]-c[0],d[1]-c[1]],den=r[0]*s[1]-r[1]*s[0];if(Math.abs(den)>1e-12){const t=((c[0]-a[0])*s[1]-(c[1]-a[1])*s[0])/den,u=((c[0]-a[0])*r[1]-(c[1]-a[1])*r[0])/den;if(t>=0&&t<=1&&u>=0&&u<=1)return true;}return false;};
+        if(A.some(p=>dentro(p,B))||B.some(p=>dentro(p,A)))return 0;
+        for(let i=0;i<A.length;i++)for(let j=0;j<B.length;j++)if(cruza(A[i],A[(i+1)%A.length],B[j],B[(j+1)%B.length]))return 0;
+        let md=9;for(const p of A)for(const q of B)md=Math.min(md,Math.hypot(p[0]-q[0],p[1]-q[1]));return md;
+      };
+      const prueba=(kind,fase,furia)=>{
+        __caidasPrep();
+        g.progress.bossesDefeated[kind]=false; g.progress.pendingBossDrops=[];
+        g.spawnEnemy('t_'+kind,kind,g.playerGroup.position.x+2,g.playerGroup.position.z);
+        const e=g.enemies[g.enemies.length-1], rig=e.rig; rig.furia=!!furia;
+        const o=(est,dx,m=0)=>({metros:m,dirX:dx,dirZ:0,talla:3.0,fase,estado:est});
+        for(let q=0;q<60;q++) rig.update(1/60,o('reposo',-3,2/60));
+        for(let q=0;q<18;q++) rig.update(1/60,o('reposo',-3,2/60));
+        rig.herir(1,0.9); rig.caer();
+        let maxVar=0,minAll=9,minArma=9,minMano=9; const ref={};
+        for(let f=0;f<180;f++){
+          rig.update(1/60,o('arrodillado',-3,0));
+          const m=rig.m,H=m.nombres,pos=m.pos.array;
+          for(let j=0;j<pos.length/3;j++) minAll=Math.min(minAll,pos[j*3+1]);
+          const armas=m.piezas.filter(q=>q.arma), wps=armas.filter(q=>H[q.hueso]==='arma');
+          for(const q of wps){
+            const V=poli(pos,q); let d=0;
+            for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++)d=Math.max(d,Math.hypot(V[i][0]-V[j][0],V[i][1]-V[j][1]));
+            if(ref[q.v0]===undefined)ref[q.v0]=d; else maxVar=Math.max(maxVar,Math.abs(d-ref[q.v0])/ref[q.v0]);
+            for(const p of V)minArma=Math.min(minArma,p[1]);
+          }
+          const manos=m.piezas.filter(q=>/^(mano|puno)/.test(H[q.hueso]));
+          for(const hq of manos)for(const aq of wps)minMano=Math.min(minMano,distPol(poli(pos,hq),poli(pos,aq)));
+        }
+        return {kind,fase,furia:!!furia,maxVar:maxVar*100,minAll,minArma,minMano};
+      };
+      for(const f of [1,2,3])casos.push(prueba('centinela',f,false));
+      for(const f of [1,2,3])casos.push(prueba('maren',f,false));
+      casos.push(prueba('maren',3,true));
+      for(const f of [1,2,3])casos.push(prueba('rey_ciego',f,false));
+      return JSON.stringify(casos);
+    })()`);
+    const o = JSON.parse(r);
+    for (const x of o) {
+      const bien = x.maxVar < 1 && x.minAll >= -0.010001 && x.minArma >= -0.010001 && x.minMano <= 0.001;
+      ok(`${x.kind} ${x.furia ? 'f4 (furia)' : 'f' + x.fase}: arma rigida, sin atravesar el suelo y mano tocandola`, bien,
+        JSON.stringify({ maxVarPct: +x.maxVar.toFixed(4), minAll: +x.minAll.toFixed(4), minArma: +x.minArma.toFixed(4), minMano: +x.minMano.toFixed(4) }));
+    }
+  }
   console.log(`RESUMEN caidas: ${fallos} fallos · errores consola:`, JSON.stringify([...new Set(logs)].slice(0, 6)));
   process.exitCode = fallos || logs.length ? 1 : 0;
 } catch (e) { console.log('ERROR', e.message); process.exitCode = 1; }

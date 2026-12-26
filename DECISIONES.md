@@ -92,3 +92,6 @@ Saldo real 79.984 créditos (el «no hay créditos» era el tope diario del tabl
 «Sí, así»: el Centinela espera en Vega tras una barrera que se abre con los tres fragmentos (Garza Blanca, Mastín, Confesor); el Pozo de Vado es el atajo desde el principio, con la palma y tres Astillas de Cristal, y entonces sale enfurecido y con más vida.
 ### Música de la última fase del Rey Ciego (26-12)
 Pedido: épica, con la música del título, violines, guitarras de rock y cantos gregorianos, al estilo de Expedición 33. Generada una versión de dos minutos (`mus_rey_final`, opción 1) partiendo de la música del título y con el «Dies irae». **Aprobada en el tablero** («usar», opción 1) e integrada solo en la última fase del Rey Ciego.
+### Subjefes en movimiento (26-12)
+Garza Blanca del Salar: aprobada tal cual («Sí, así»), con picotazo, aletazo y picado. Lista para integrar.
+Mastín de Brasas: aprobado tal cual («Sí, así»), con mordisco, embestida y aullido. Listo para integrar.

@@ -16,8 +16,8 @@ function robot() {
   const rumbo = (dx, dz) => { const h = Math.hypot(dx, dz) || 1, q = { KeyD: dx / h > .38, KeyA: dx / h < -.38, KeyS: dz / h > .38, KeyW: dz / h < -.38 }; for (const k in q) if (q[k] !== g.keys.has(k)) tk(q[k] ? 'keydown' : 'keyup', k); };
   D = window.DATO = { golpes: 0, pociones: 0, alBorde: 0, bajas: 0, seg: 0, golpeMax: {} };
   const avisos = () => { let n = 0; while (g.hud.isAcquisitionPopupOpen() && n++ < 12) { sim(.5); toca('Enter'); sim(.2); } return n; };
-  const camino = (x, z) => { // rejilla de medio metro con los mismos choques que el juego
-    const b = g.currentZone.bounds, C = g.currentZone.colliders, s = .5, W = Math.ceil((b.maxX - b.minX) / s) + 1, H = Math.ceil((b.maxZ - b.minZ) / s) + 1, px = (i) => b.minX + i % W * s, pz = (i) => b.minZ + (i / W | 0) * s;
+  const camino = (x, z) => { // rejilla de un cuarto de metro (con medio metro no veia huecos estrechos junto al altar de Vado) y los mismos choques que el juego
+    const b = g.currentZone.bounds, C = g.currentZone.colliders, s = .25, W = Math.ceil((b.maxX - b.minX) / s) + 1, H = Math.ceil((b.maxZ - b.minZ) / s) + 1, px = (i) => b.minX + i % W * s, pz = (i) => b.minZ + (i / W | 0) * s;
     const id = (a, c) => Math.max(0, Math.min(W - 1, Math.round((a - b.minX) / s))) + W * Math.max(0, Math.min(H - 1, Math.round((c - b.minZ) / s)));
     const M = g.currentZone.mazmorra?.solido, muro = (x, z) => { if (!M) return false; for (let r = Math.floor(z / 2 + 11) - 1, R = r + 2; r <= R; r++) for (let c = Math.floor(x / 2 + 11) - 1, F = c + 2; c <= F; c++) { const q = r < 0 || c < 0 || r > 21 || c > 21 ? 1 : M[r * 22 + c], h = q === 1 ? 1 : .5; if (q && Math.hypot(Math.max(0, Math.abs(x - (c - 10.5) * 2) - h), Math.max(0, Math.abs(z - (r - 10.5) * 2) - h)) < .45) return true; } return false; };
     const libre = (i) => !muro(px(i), pz(i)) && C.every((c) => Math.hypot(px(i) - c.x, pz(i) - c.z) > c.r + .47), a = id(P().x, P().z), v = new Map([[a, -1]]), q = [a]; let mejor = a, dm = 1e9;

@@ -216,5 +216,5 @@ export const LIBRO_RIVALES: Record<string, LibroBicho> = {
   lenador: lenador('lenador', [110, 45], [198, 190], [164, 232], [84, 236], { brazoA: 244, manoA: -8, arma: 20 }, {}),
   talador: lenador('talador', [212, 180], [46, 165], [142, 232], [60, 238], {}, {}),
   garza: garza('garza', [236, 148], [166, 226], [84, 236], [62, 62], [200, 60], { quieta: { alaA: 300, alaB: 62 }, alza: { alaA: 338, alaB: 24 }, baja: { alaA: 262, alaB: 78 }, atras: { alaA: 286, alaB: 40 } }, -0.34, { cuelloA: 82, cuelloB: 4, cabeza: 108 }),
-  garza_vieja: garza('garza_vieja', [229, 74], [160, 229], [104, 234], [28, 148], null, { quieta: { alaA: 236 }, alza: { alaA: 268 }, baja: { alaA: 222 }, atras: { alaA: 252 } }, 0, {}),
+  garza_vieja: garza('garza_vieja', [229, 74], [160, 229], [104, 234], [52, 16], [190, 22], { quieta: { alaA: 294, alaB: 66 }, alza: { alaA: 336, alaB: 26 }, baja: { alaA: 260, alaB: 82 }, atras: { alaA: 282, alaB: 42 } }, 0, {}),
 };
