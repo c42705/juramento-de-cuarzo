@@ -1,6 +1,6 @@
 # Opinión del usuario sobre la propuesta de menús (25-12-2026)
 
-**Estado:** referencia recibida (abajo). Falta que decida si habrá varias barras; después, borrador nuevo partiendo del estilo de hoy.
+**Estado:** decidido (25-12-2026): **tres equipos que se desbloquean con la historia**, cada uno con su arma, sus cuatro habilidades y su barra ATB; se empieza con uno. Maqueta en `prueba/combate.html`; no se programa en el juego hasta que la apruebe.
 
 ## Lo general
 - La interfaz se pasó de pixel art: «está muy exagerado». Le gusta más el estilo refinado de hoy. Hay que hacer más pruebas partiendo del estilo actual.

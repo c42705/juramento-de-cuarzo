@@ -228,7 +228,7 @@ Siete rivales con huesos y golpes propios, dos aspectos por bioma: el corriente 
 - [?] Filo del Alba es legendario pero sale con nivel 20, por debajo de la Daga de Cuarzo (29): el cálculo no cuenta su habilidad. Decide el usuario.
 - [ ] El robot de `partida.mjs` puede perderse entre los barriles de Vado (12,5, -4,4): su rejilla es de medio metro. Sela sí sale andando; es de la prueba, no del juego.
 - [ ] `juego.mjs huecos` marca esquinas mínimas (menos de 0,15 m²) en Vado y Prados; falta mirar si se puede entrar en ellas.
-- [?] Menús: auditoría hecha (`tools/menus/AUDITORIA.md`, 31 hallazgos) y contrapropuesta en `prueba/menus.html` (se rehace con `node tools/menus/menus.mjs`; lámina `prueba/menus.jpg`). El usuario la revisó: opinión completa en `tools/menus/OPINION.md`. Referencia de ATB recibida y resumida ahí mismo; falta que decida si habrá varias barras.
+- [?] Menús: auditoría hecha (`tools/menus/AUDITORIA.md`, 31 hallazgos) y contrapropuesta en `prueba/menus.html` (se rehace con `node tools/menus/menus.mjs`; lámina `prueba/menus.jpg`). El usuario la revisó: opinión completa en `tools/menus/OPINION.md`. Decidido: tres equipos con arma, habilidades y barra ATB propias, desbloqueados por la historia. Maqueta jugable del combate en `prueba/combate.html` (fuente `tools/menus/combate2/combate.html`); video sobre pelea real con `node tools/pruebas/fija.mjs && node --experimental-websocket tools/menus/combate2/graba.mjs`. Falta su visto bueno.
 - [x] De la auditoría, corregidos ya por ser fallos claros: la esquiva perfecta y la parada bajaban la ATB a 3 si había más; L1 avanzaba en la tienda en vez de volver; con partida guardada el título enfocaba «Nueva Partida», que la borra.
 
 ## Referencias de la industria (25-dic-2026)
