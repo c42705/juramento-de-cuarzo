@@ -78,3 +78,7 @@ Garza Blanca del Salar: dibujo aprobado (`arte/subjefes/1_garza_blanca.jpg`).
 «de la musica de areas dejalas para los pueblos, se escuchan bien, pero ya no hay creditos para generarlas todas, se iran haciendo con el tiempo, por ahora re-usa las que hay. ya termine con los sonidos por hoy»
 → Las cuatro tomas de exploración suenan encadenadas en Vado Ceniza y Alto Sello; el resto de zonas sigue con la de siempre hasta que haya créditos.
 ### Colores: los siete aprobados tras ver el antes y después, y dentro del juego (26-12).
+### Caída de Sela (26-12)
+«Las dos, según el golpe»: la 2 (de espaldas) si la derrota un golpe pesado de un custodio; la 1 (de rodillas) en el resto.
+### Desplome de los custodios (26-12)
+Aprobado (0,6 s, de perfil a rodilla), corrigiendo el trozo suelto bajo Maren y las armas que atraviesan el suelo.
