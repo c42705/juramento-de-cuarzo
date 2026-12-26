@@ -172,7 +172,9 @@ function instalaRobot(modo) {
   const junto = (id) => {
     const i = g.currentZone.interactables.find((i) => i.id === id);
     if (!i) return 'no existe ' + id;
-    const a = ir(i.x, i.z, i.radius - 0.25);
+    let a = ir(i.x, i.z, i.radius - 0.25);
+    // los NPC pasean: se vuelve a por ellos si se han movido
+    for (let k = 0; k < 6 && i.spritePath && Math.hypot(g.playerGroup.position.x - i.x, g.playerGroup.position.z - i.z) > i.radius - 0.1; k++) a = ir(i.x, i.z, i.radius - 0.25);
     return a.ok ? '' : `NO LLEGA a ${id} ${JSON.stringify(a)}`;
   };
   const jefe = (quien) => {

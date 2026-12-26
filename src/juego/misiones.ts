@@ -268,7 +268,10 @@ export function updateProximityPrompts(this: JuramentoGame): void {
   const bossActive = this.hasActiveBoss();
   for (const inter of this.currentZone.interactables) {
     if (bossActive && (inter.isArenaNpc || inter.id === 'vado_well' || inter.id === 'vado_altar_custodian')) continue;
-    if (Math.hypot(px - inter.x, pz - inter.z) <= inter.radius) {
+    const dInter = Math.hypot(px - inter.x, pz - inter.z);
+    // un NPC que pasea no tapa la salida: si Sela esta mas cerca del portal, manda el portal
+    if (inter.spritePath && this.currentZone.portals.some((p) => { const d = Math.hypot(px - p.x, pz - p.z); return d <= p.radius && d < dInter; })) continue;
+    if (dInter <= inter.radius) {
       this.nearestInteractLabel = inter.label;
       this.nearestInteractAction = () => {
         if (inter.chestWeapon) {
