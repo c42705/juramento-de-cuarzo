@@ -65,3 +65,6 @@ Patrulla activada con lo que hay. Dibujar perfil y espalda de los tres (Clérigo
 
 ### Sonidos: combinar tomas
 Casi todos los sonidos y la música, decididos en el tablero. El usuario quiere aprovechar varias tomas buenas del mismo sonido: «que el juego decidiera de manera aleatoria cuál lanzar», ambientes encadenados (la garza de la sal) y muros de sonido. En el tablero, «+ Combinar» guarda `mezcla: {v, modo}` en `arte/sonido/decisiones.json`: `azar` (sin repetir la última; en ambientes, encadenados con fundido) o `capas` (a la vez).
+
+### Primer Perno agrietado
+«Uno asegurado»: la probabilidad sigue en el 3 %, pero el primero sale seguro en un punto fijo del principio, como recompensa por explorar. Propuesta: cofre apartado del camino en Prados de Ceniza, con el cofre que ya existe; enseñar captura del sitio.
