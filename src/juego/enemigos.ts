@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { isCustodianKind } from '../systems/audio';
-import { applyStatus, computeBossMaxHp, computeScoreDifficultyScaling, ENEMY_ARCHETYPES, hasStatus, type LiveEnemy } from '../systems/combat';
+import { applyStatus, ENEMY_ARCHETYPES, hasStatus, type LiveEnemy } from '../systems/combat';
+import { ATK_CUSTODIO, escalaNivel, NIVEL_CUSTODIO, nivelDeZona, VIDA_CUSTODIO } from '../systems/nivel';
 import { StatusParticleRig } from '../systems/statusParticles';
 import { ATLAS_BICHO, figuraBicho } from '../systems/bichoRig';
 import { creaBicho, LUZ_BICHO } from './bichos';
@@ -116,16 +117,20 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
   });
   g.add(statusParticles.group);
 
-  // Invisible internal score difficulty scaling (smooth diminishing returns)
-  const diff = computeScoreDifficultyScaling(this.progress.score);
-  const stats = this.getStats();
-  const baseHp = arch.isBoss ? computeBossMaxHp(arch, this.progress.maxHp, stats.atk) : arch.maxHp;
-  const maxHp = Math.round(baseHp * (arch.isBoss ? 1 + (diff.hpMult - 1) * 0.45 : diff.hpMult));
-  const scaledAtk = Math.round(arch.atk * diff.dmgMult);
+  // Vida, dano y cadencia fijos por nivel: custodios con tabla propia y comunes por el nivel de su zona
+  const zona = this.currentZone?.id ?? this.progress.zone;
+  const nivel = arch.isBoss
+    ? NIVEL_CUSTODIO[arch.kind as keyof typeof NIVEL_CUSTODIO]
+    : nivelDeZona(zona);
+  const esc = escalaNivel(nivel);
+  const boss = arch.isBoss ? arch.kind as keyof typeof VIDA_CUSTODIO : null;
+  const maxHp = boss ? VIDA_CUSTODIO[boss] : Math.round(arch.maxHp * esc.hpMult);
+  const scaledAtk = boss ? ATK_CUSTODIO[boss] : Math.round(arch.atk * esc.dmgMult);
   const maxOverload = arch.overloadTime ?? 60;
 
   this.enemies.push({
     id,
+    nivel,
     arch,
     x,
     z,
@@ -148,9 +153,9 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
     repulsionRing,
     invulnerable: false,
     scaledAtk,
-    cadenceMult: diff.cadenceMult,
+    cadenceMult: esc.cadenceMult,
     phase: 1,
-    cooldown: (1.0 + Math.random() * 0.6) * diff.cadenceMult,
+    cooldown: (1.0 + Math.random() * 0.6) * esc.cadenceMult,
     specialCooldown: arch.isBoss ? 3.8 : bicho ? 1.5 + Math.random() * 4 : 99,
     selfHasteCooldown: arch.selfHaste ? 2.8 + Math.random() * 2.0 : 999,
     telegraph: 0,
@@ -523,6 +528,12 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
       }
     }
 
+    // Aviso de nivel recomendado al acercarse a un custodio dormido
+    if (e.arch.isBoss && !e.awakenedVoiced && !e.avisoNivel && dist <= e.arch.aggroRange) {
+      e.avisoNivel = true;
+      this.avisaNivel(e.nivel);
+    }
+
     // Custodian awakening voice when the player engages a boss in its arena
     if (e.arch.isBoss && !e.awakenedVoiced && dist <= e.arch.aggroRange && isCustodianKind(e.arch.kind)) {
       e.awakenedVoiced = true;
@@ -820,8 +831,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
 
       // Global Enemy Parry Stance entry (bounded cadence + clear golden tell + audio)
       if (e.parryStanceTimer <= 0 && e.parryCooldown <= 0 && dist <= effAttackRange + 2.4) {
-        const diff = computeScoreDifficultyScaling(this.progress.score);
-        const pChance = Math.min(0.48, (e.arch.parryChance ?? 0.2) + diff.parryBonus);
+        const pChance = Math.min(0.48, (e.arch.parryChance ?? 0.2) + escalaNivel(e.nivel).parryBonus);
         e.parryCooldown = (e.arch.parryCooldownBase ?? 7.0) * e.cadenceMult;
         if (Math.random() < pChance) {
           e.parryStanceTimer = e.arch.isBoss ? 0.92 : 0.78;

@@ -3,7 +3,7 @@ import { buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT, 
 import { DIALOGUES } from '../data/narrative';
 import { activateQuestInSlot, getCompletedQuests, getTrackedQuests } from '../data/quests';
 import { playerEconomy } from '../systems/economy';
-import { crecimiento, ganaExp } from '../systems/nivel';
+import { crecimiento, ganaExp, NIVEL_CUSTODIO } from '../systems/nivel';
 import { vidaMaxima } from '../systems/progression';
 import { saveProgress } from '../systems/storage';
 import type { EndingId, PersistentProgress } from '../types';
@@ -150,7 +150,19 @@ export function triggerInteract(this: JuramentoGame): void {
   this.nearestInteractAction();
 }
 
+/** Aviso discreto de nivel recomendado (solo si faltan 2 o mas niveles) */
+export function avisaNivel(this: JuramentoGame, recomendado: number): void {
+  if (recomendado - this.progress.level >= 2) this.hud.toast(`Nivel recomendado ${recomendado}`, 2.8);
+}
+
 export function openDialogue(this: JuramentoGame, nodeId: string, npcId?: string): void {
+  const recAltar =
+    nodeId === 'vado_altar_custodian'
+      ? NIVEL_CUSTODIO.centinela
+      : nodeId === 'altar_locked' || nodeId === 'altar_ready'
+      ? NIVEL_CUSTODIO.rey_ciego
+      : undefined;
+  if (recAltar !== undefined) this.avisaNivel(recAltar);
   this.activeDialogueId = nodeId;
   if (npcId !== undefined) this.activeNpcId = npcId;
   this.screen = 'dialogue';

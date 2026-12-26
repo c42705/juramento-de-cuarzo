@@ -8,6 +8,7 @@ import type { EstiloMundo } from '../data/estilos';
 import { atlasesJefe } from '../systems/jefeRig';
 import { ATLAS_BICHO } from '../systems/bichoRig';
 import type { ZoneId } from '../types';
+import { NIVEL_ZONA } from '../systems/nivel';
 import { MAP_ROOMS } from '../world/mapData';
 import { createProceduralPropTextures } from '../world/proceduralTextures';
 import { buildZone, type BuiltZone } from '../world/zones';
@@ -407,6 +408,7 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
     } else {
       this.hud.toast(ZONE_META[zoneId].name, 2.2);
     }
+    this.avisaNivel(NIVEL_ZONA[zoneId][0]);
     void saveProgress(this.snapshotProgress());
   }
 }

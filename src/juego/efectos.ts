@@ -3,6 +3,7 @@ import { creaProyectil, liberaProyectil, type Forma } from '../systems/proyectil
 import { RIG_W, RIG_H, RIG_M_POR_PX, RIG_PAD } from '../systems/selaRig';
 import type { ElementType } from '../types';
 import { elementoDe } from '../data/combos';
+import { castigoNivel } from '../systems/nivel';
 import { disposeObject, warningTexture } from '../world/scenery';
 import { type ActiveVfx, BOSS_CUERPO, GROUNDED_BILLBOARD_Q, createGroundedSpriteGeometry } from './comun';
 import type { JuramentoGame } from '../main';
@@ -140,6 +141,7 @@ export function spawnRingVfx(this: JuramentoGame,
   this.vfxParticles.ringBurst(x, 0.45, z, radius, color, 26);
   this.vfxParticles.flash(x, 1.8, z, color, 26, 0.32);
 
+  const owner = fromEnemy ? this.atacante : undefined;
   this.vfxList.push({
     mesh,
     vx: 0,
@@ -155,7 +157,8 @@ export function spawnRingVfx(this: JuramentoGame,
     hitIds: new Set(),
     expand: true,
     fromEnemy,
-    owner: fromEnemy ? this.atacante : undefined,
+    owner,
+    castigo: owner ? castigoNivel(owner.nivel, this.progress.level).recibido : undefined,
     breaksParry,
     unblockable,
     colorHex: color,
@@ -187,6 +190,7 @@ export function spawnProjectileVfx(this: JuramentoGame,
     this.vfxParticles.flash(x, 1.5, z, color, 18, 0.22);
   }
 
+  const owner = fromEnemy ? this.atacante : undefined;
   this.vfxList.push({
     mesh,
     vx,
@@ -199,7 +203,8 @@ export function spawnProjectileVfx(this: JuramentoGame,
     appliesStatus,
     hitIds: new Set(),
     fromEnemy,
-    owner: fromEnemy ? this.atacante : undefined,
+    owner,
+    castigo: owner ? castigoNivel(owner.nivel, this.progress.level).recibido : undefined,
     breaksParry,
     unblockable,
     colorHex: color,
@@ -228,6 +233,7 @@ export function spawnBossWeaponSlashVfx(this: JuramentoGame,
   this.impactVfx.dust(x + dirX * 0.6, z + dirZ * 0.6, lado, 4);
   this.vfxParticles.burst(x, 0.8, z, filo, 12, { speed: 6.2, upward: 2.6, life: 0.42 });
 
+  const owner = this.atacante;
   this.vfxList.push({
     mesh: slashGroup,
     vx: dirX * 2.4,
@@ -240,7 +246,8 @@ export function spawnBossWeaponSlashVfx(this: JuramentoGame,
     appliesStatus,
     hitIds: new Set(),
     fromEnemy: true,
-    owner: this.atacante,
+    owner,
+    castigo: owner ? castigoNivel(owner.nivel, this.progress.level).recibido : undefined,
     unblockable,
     colorHex: color,
   });
@@ -293,7 +300,8 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
               v.owner?.x ?? v.mesh.position.x,
               v.owner?.z ?? v.mesh.position.z,
               v.owner,
-              Boolean(v.unblockable)
+              Boolean(v.unblockable),
+              v.castigo
             );
           }
         }

@@ -502,45 +502,6 @@ export const ENEMY_ARCHETYPES: Record<EnemyKind, EnemyArchetype> = {
   },
 };
 
-export interface ScoreDifficultyScaling {
-  factor: number; // 0..1 smooth diminishing curve
-  hpMult: number; // 1.0..1.65
-  dmgMult: number; // 1.0..1.35
-  cadenceMult: number; // 1.0..0.78 (lower = faster cooldowns)
-  parryBonus: number; // 0.0..0.08
-}
-
-/**
- * Smooth diminishing-returns difficulty scaling driven by internal `score`
- * (invisible on HUD) so early rooms never become one-shots while late runs stay tense.
- */
-export function computeScoreDifficultyScaling(score: number): ScoreDifficultyScaling {
-  const safeScore = Math.max(0, Number.isFinite(score) ? score : 0);
-  const factor = 1 - Math.exp(-safeScore / 2200);
-  return {
-    factor,
-    hpMult: Number((1 + factor * 0.65).toFixed(3)),
-    dmgMult: Number((1 + factor * 0.35).toFixed(3)),
-    cadenceMult: Number((1 - factor * 0.22).toFixed(3)),
-    parryBonus: Number((factor * 0.08).toFixed(3)),
-  };
-}
-
-/**
- * Computes Custodian max HP to be +500% above Sela's physical HP (6x Sela's maxHp)
- * and scaled proportionally to Sela's attack power.
- */
-export function computeBossMaxHp(
-  arch: EnemyArchetype,
-  selaMaxHp: number,
-  selaAtk: number
-): number {
-  const baseSixX = Math.max(120, selaMaxHp) * 6; // +500% more than Sela's physical HP
-  const atkFactor = Math.max(1.0, selaAtk / 20);
-  const tier = arch.bossTierMult ?? 1.0;
-  return Math.round(baseSixX * atkFactor * tier);
-}
-
 export interface LiveEnemy {
   /** Solo custodios: esqueleto, altura actual en metros y salto en curso */
   rig?: JefeRig;
@@ -565,6 +526,8 @@ export interface LiveEnemy {
   antesX: number;
   antesZ: number;
   id: string;
+  /** Nivel fijo del enemigo (custodio o punto medio de la zona) */
+  nivel: number;
   arch: EnemyArchetype;
   x: number;
   z: number;
@@ -614,6 +577,8 @@ export interface LiveEnemy {
   vozT?: number;
   /** la voz acabo mientras estaba pausado o en menu: avanza en cuanto se reanude */
   vozPendiente?: boolean;
+  /** ya se aviso del nivel recomendado al acercarse dormido */
+  avisoNivel?: boolean;
   phaseTransitionWaitTimer?: number;
   phaseTransitionAnim?: number;
   repulsionRing?: THREE.Mesh;

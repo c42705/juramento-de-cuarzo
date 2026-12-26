@@ -74,6 +74,8 @@ export interface ActiveVfx {
   fromEnemy?: boolean;
   /** Quien lanzo el golpe: sin esto el parry no aturde a nadie */
   owner?: LiveEnemy;
+  /** Castigo recibido ya calculado al crear el efecto, por si llega sin owner */
+  castigo?: number;
   unblockable?: boolean;
   breaksParry?: boolean;
   sourceComboStep?: number;

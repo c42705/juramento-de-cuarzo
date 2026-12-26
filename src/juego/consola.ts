@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT } from '../data/items';
 import { getActiveMainQuest, getActiveSideQuest, getPrioritizedQuest } from '../data/quests';
-import { applyStatus, computeScoreDifficultyScaling, hasStatus } from '../systems/combat';
-import { NIVEL_MAX } from '../systems/nivel';
+import { applyStatus, hasStatus } from '../systems/combat';
+import { escalaNivel, NIVEL_MAX } from '../systems/nivel';
 import { calculateEquipmentIP, vidaMaxima } from '../systems/progression';
 import { clampCameraDistance, clampDofIntensity, clampFontScale, clampMusicVolume, clampPostFxLevel, clampSfxVolume, clampTimeScale, clampUiSfxVolume, clampVoiceVolume } from '../systems/storage';
 import type { EstiloMundo } from '../data/estilos';
@@ -22,7 +22,10 @@ export function registerWindowGame(this: JuramentoGame): void {
         (self.progress.bossesDefeated.maren ? 1 : 0) +
         (self.progress.bossesDefeated.rey_ciego ? 1 : 0);
       const ab = self.getActiveBoss();
-      const diff = computeScoreDifficultyScaling(self.progress.score);
+      const px = self.playerGroup.position.x, pz = self.playerGroup.position.z;
+      const cercano = self.enemies.filter((e) => !e.dead).sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz))[0] ?? null;
+      const ref = ab ?? cercano;
+      const diff = escalaNivel(ref?.nivel ?? 1);
       const comboBonusPct = self.hitComboCount >= 2 ? Math.min(40, self.hitComboCount * 4) : 0;
       return {
         screen: self.screen,
@@ -43,10 +46,22 @@ export function registerWindowGame(this: JuramentoGame): void {
         activeBoss: ab
           ? {
               name: ab.arch.name,
+              nivel: ab.nivel,
               hp: Math.max(0, Math.ceil(ab.hp)),
               maxHp: ab.maxHp,
+              atk: ab.scaledAtk,
               phase: ab.phase,
               weakness: ab.arch.weaknessLabel,
+            }
+          : null,
+        enemy: cercano
+          ? {
+              name: cercano.arch.name,
+              kind: cercano.arch.kind,
+              nivel: cercano.nivel,
+              hp: Math.max(0, Math.ceil(cercano.hp)),
+              maxHp: cercano.maxHp,
+              atk: cercano.scaledAtk,
             }
           : null,
         calidad: Number(self.calidad.toFixed(2)),

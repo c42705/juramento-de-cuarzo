@@ -317,7 +317,8 @@ export interface GameHandle {
     prioritizedQuestId: string | null;
     activeMainQuestId: string | null;
     activeSideQuestId: string | null;
-    activeBoss: { name: string; hp: number; maxHp: number; phase: number; weakness: string } | null;
+    activeBoss: { name: string; nivel: number; hp: number; maxHp: number; atk: number; phase: number; weakness: string } | null;
+    enemy: { name: string; kind: string; nivel: number; hp: number; maxHp: number; atk: number } | null;
     player: { x: number; y: number; z: number };
     stormActive: boolean;
     weather: WeatherType;

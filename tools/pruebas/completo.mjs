@@ -177,7 +177,10 @@ function instalaRobot(modo) {
     for (let k = 0; k < 6 && i.spritePath && Math.hypot(g.playerGroup.position.x - i.x, g.playerGroup.position.z - i.z) > i.radius - 0.1; k++) a = ir(i.x, i.z, i.radius - 0.25);
     return a.ok ? '' : `NO LLEGA a ${id} ${JSON.stringify(a)}`;
   };
+  // Muro (TAREA 5): el robot sube a Sela al nivel recomendado justo antes de cada custodio.
+  const NIVEL_JEFE = { centinela: 11, maren: 18, rey_ciego: 27 };
   const jefe = (quien) => {
+    if (NIVEL_JEFE[quien]) game.nivel(NIVEL_JEFE[quien]);
     let v = 0;
     for (; v < 45 && !g.progress.bossesDefeated[quien]; v++) {
       const b = g.getActiveBoss();

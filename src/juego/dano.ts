@@ -5,7 +5,7 @@ import { isCustodianKind } from '../systems/audio';
 import { applyStatus, hasStatus, type LiveEnemy } from '../systems/combat';
 import { rollEnemyCoinDrop } from '../systems/economy';
 import { ENEMY_LOOT_TABLES } from '../systems/lootTable';
-import { EXP } from '../systems/nivel';
+import { castigoNivel, EXP } from '../systems/nivel';
 import { getElementalMultiplier, getStatusDurationDefault, hasAmplifyingStatus } from '../systems/progression';
 import { saveProgress } from '../systems/storage';
 import type { ElementType, PendingBossDrop, StatusType } from '../types';
@@ -153,7 +153,7 @@ export function damageEnemy(this: JuramentoGame,
   // fase III: el cristal ya conoce las armas legendarias y las aguanta mejor
   const duro = enemy.arch.isBoss && enemy.phase === 3;
   if (duro) mult *= elementoDe(this.progress.equippedWeapon) === 'acero' ? 0.9 : 0.6;
-  const finalDmg = Math.max(4, Math.round(baseDmg * mult));
+  const finalDmg = Math.max(4, Math.round(baseDmg * mult * castigoNivel(enemy.nivel, this.progress.level).hecho));
   enemy.hp -= finalDmg;
   enemy.flashTimer = isDot ? 0.14 : 0.18;
   enemy.flashColor = isDot ? 0xff7a28 : 0xffffff;
@@ -471,7 +471,8 @@ export function damagePlayer(this: JuramentoGame,
   srcX?: number,
   srcZ?: number,
   attacker?: LiveEnemy,
-  unblockable = false
+  unblockable = false,
+  castigoRecibido?: number
 ): void {
   if (this.screen !== 'playing' || this.invulnTimer > 0) return;
 
@@ -524,6 +525,7 @@ export function damagePlayer(this: JuramentoGame,
   }
 
   // 2. Escudo de Cuarzo Skill (8s max + cooldown + poise drain; cannot block red/unblockable attacks!)
+  rawDmg *= attacker ? castigoNivel(attacker.nivel, this.progress.level).recibido : castigoRecibido ?? 1;
   const stats = this.getStats();
   let dmg = Math.max(4, Math.round(rawDmg - stats.def * 0.65));
   if (this.blockActive && !unblockable) {
