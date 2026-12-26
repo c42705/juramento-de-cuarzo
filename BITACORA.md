@@ -205,9 +205,12 @@ Del usuario: guiones, claves de ElevenLabs, jugar para opinar de dificultad y da
 - La casa suroeste de Vado se movió: tapaba el portal de la Marisma.
 - `juego.mjs` termina con `RESULTADO modo: n bien, m fallos` y sale con código 1 si algo falla o el probador se rompe (antes un probador roto parecía un aprobado).
 
-## Rivales de los biomas (25-dic-2026)
-- Borrador en `prueba/rivales.jpg`; dibujos en `.pruebas/rivales/` (Minero A y B y Guardián B a 1024; Leñador A a 709; Leñador B y Garza A y B a 425, capturas del chat de Gemini, que ya no existe). Falta el Guardián A.
-- Propuesta: las cuatro B. No se integran sin el visto bueno del usuario. Después: cortarlos con `tools/jefes/bichos.py`, poses y golpes propios, y sustituir a los enemigos prestados en `mazmorras.ts`.
+## Rivales de los biomas (25-dic-2026)  ← SEGUIR POR AQUÍ
+- Dibujos en `arte/rivales/` (en git), hoja en `prueba/rivales.jpg`. Minero A y B y Guardián B a 1024 px; Leñador A a 709; Leñador B y Garza A y B a 425 (capturas: el chat de Gemini se borró). El Guardián no tiene A. Fondo verde #00FF00; las capturas llevan encima botones y esquinas redondeadas (`recorta()` en `.pruebas/rivales/hoja.py` ya los quita; en Leñador A hay también un cursor de ratón abajo a la derecha).
+- **Decisión del usuario:** «Vamos a integrar todas». Entendido como las siete, A y B, como dos aspectos del mismo rival; confirmarlo al retomar, antes de cortar.
+- Nada integrado todavía. Pasos: 1) cortar en piezas con huesos (`tools/jefes/bichos.py`, atlas `assets/jefes/bichos.webp`, `src/data/bichosVistas.ts`); 2) poses y golpes en `src/data/bichosLibreto.ts`; 3) ficha en `src/systems/combat.ts` (vida, daño, debilidad) y ataques en `src/juego/bichos.ts`; 4) sustituir a los prestados en `enemigos` de cada bioma (`src/data/mazmorras.ts`); 5) `juego.mjs comunes`, `grupo` y las tres `partida.mjs`; 6) enseñar un clip.
+- Ideas de ataque (sin aprobar): Minero, mazazo lento con onda de cuarzo; Guardián, escudo que para de frente y barrido de alabarda; Leñador, hachazo que hace brotar raíces; Garza, picotazo largo y salto con aleteo.
+- Cuota de imágenes de Antigravity agotada el 25-12 hacia las 20:05; vuelve hacia las 00:05.
 
 ## Referencias de la industria (25-dic-2026)
 Siete capturas del usuario (Final Fantasy Resonance y Octopath Traveler 0) con un documento escrito para otro proyecto (Mazmorra Infinita). Ya tenemos: pausa al golpear, acercamiento de cámara, esquirlas que rebotan, diálogo con dos retratos y texto progresivo. Nos falta, por orden de provecho:
