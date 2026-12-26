@@ -95,3 +95,4 @@ Pedido: épica, con la música del título, violines, guitarras de rock y cantos
 ### Subjefes en movimiento (26-12)
 Garza Blanca del Salar: aprobada tal cual («Sí, así»), con picotazo, aletazo y picado. Lista para integrar.
 Mastín de Brasas: aprobado tal cual («Sí, así»), con mordisco, embestida y aullido. Listo para integrar.
+Confesor del Péndulo: aprobado tal cual («Sí, así»), con péndulo largo, barrido y golpe al suelo. Listo para integrar.

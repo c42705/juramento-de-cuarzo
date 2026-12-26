@@ -14,6 +14,9 @@ import { minasCuarzo } from './zonas/minasCuarzo';
 import { cumbresHeladas } from './zonas/cumbresHeladas';
 import { bosquePetrificado } from './zonas/bosquePetrificado';
 import { marismaSal } from './zonas/marismaSal';
+import { balsaHundida } from './zonas/balsaHundida';
+import { camaraHorno } from './zonas/camaraHorno';
+import { absideCoro } from './zonas/absideCoro';
 export type { ZonePortal, ZoneInteractable, EnemySpawn, ColliderCircle, ZoneQuartzDust, BuiltZone, SharedTextures } from './zonas/comun';
 
 /** Cada zona vive en su archivo de zonas/ */
@@ -31,6 +34,9 @@ export const ZONAS: Record<ZoneId, (o: Obra) => void> = {
   cumbres_heladas: cumbresHeladas,
   bosque_petrificado: bosquePetrificado,
   marisma_sal: marismaSal,
+  balsa_hundida: balsaHundida,
+  camara_horno: camaraHorno,
+  abside_coro: absideCoro,
 };
 
 export function buildZone(

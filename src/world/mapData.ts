@@ -19,11 +19,12 @@ export interface MapDoorData {
 export function evaluateGateUnlocked(gateId: GateId, progress: PersistentProgress): boolean {
   switch (gateId) {
     case 'gate.ash_crypt':
-      return Boolean(progress.wellOpened) || (progress.inventory.quartz_key ?? 0) > 0;
+      return true;
     case 'gate.frost_chapel':
       return (
         (progress.inventory.seal_pass ?? 0) > 0 ||
         progress.millToll === 'paid' ||
+        progress.millToll === 'refused' ||
         (progress.inventory.quartz_key ?? 0) > 0
       );
     case 'gate.judgment_cloister':
@@ -39,6 +40,12 @@ export function evaluateGateUnlocked(gateId: GateId, progress: PersistentProgres
       return progress.bossesDefeated.maren;
     case 'gate.alto_sello_ascent':
       return (progress.inventory.crystal_shard_main ?? 0) > 0;
+    case 'gate.sala_balsa':
+      return Boolean(progress.subjefesVencidos?.garza);
+    case 'gate.sala_horno':
+      return Boolean(progress.subjefesVencidos?.mastin);
+    case 'gate.sala_abside':
+      return Boolean(progress.subjefesVencidos?.confesor);
   }
 }
 
@@ -89,7 +96,7 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
     id: 'vado_ceniza',
     name: 'Vado Ceniza',
     subtitle: 'Asentamiento endeudado',
-    lore: 'Plaza empedrada rodeada de pinos y ceniza. Aquí reposan el Pozo Sellado, el puesto del mercader y el Altar del Primer Custodio.',
+    lore: 'Plaza empedrada rodeada de pinos y ceniza. Aquí reposan el Pozo Sellado y el puesto del mercader; el Centinela aguarda en Vega de Cuarzo.',
     center: { x: 0, y: 155 },
     accentColor: '#72e0ee',
     polygon_points: [
@@ -186,7 +193,7 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         target_door_id: 'cripta_este',
         is_locked: true,
         gateId: 'gate.ash_crypt',
-        lockedReason: 'Sellado (gate.ash_crypt): rompe el sello del Pozo de Vado Ceniza o lleva la Llave de cuarzo.',
+        lockedReason: 'La reja de la Cripta de la Ceniza se abre desde los Prados.',
       },
     ],
     fast_travel_points: [
@@ -235,7 +242,7 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         is_locked: true,
         gateId: 'gate.frost_chapel',
         requiresKeyItem: 'seal_pass',
-        lockedReason: 'Sellado (gate.frost_chapel): requiere Salvoconducto del Sello (Peaje) o Llave de cuarzo.',
+        lockedReason: 'Sellado (gate.frost_chapel): paga el Peaje del Molino o recházalo.',
       },
     ],
     fast_travel_points: [
@@ -255,7 +262,7 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
     id: 'vega_cuarzo',
     name: 'Vega de Cuarzo',
     subtitle: 'Ruinas de la Vigilia',
-    lore: 'Anfiteatro de piedra antigua erizado de vetas ámbar. Desde aquí se desciende a La Sima, se cruza al Claustro del Juicio o se asciende hacia Alto Sello.',
+    lore: 'Anfiteatro de piedra antigua erizado de vetas ámbar. El Centinela de Cuarzo espera tras una barrera de cristal; desde aquí se baja a La Sima, se cruza al Claustro o se asciende a Alto Sello.',
     center: { x: 0, y: -74 },
     accentColor: '#f2a444',
     hasQuartzStorm: true,
@@ -433,6 +440,13 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         target_door_id: 'prados_oeste',
         is_locked: false,
       },
+      {
+        door_id: 'cripta_horno',
+        local_pos: { x: -240, y: 42 },
+        target_room_id: 'camara_horno',
+        target_door_id: 'horno_salida',
+        is_locked: false,
+      },
     ],
     fast_travel_points: [
       {
@@ -470,6 +484,13 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         local_pos: { x: 184, y: 112 },
         target_room_id: 'sendero_molino',
         target_door_id: 'molino_sur',
+        is_locked: false,
+      },
+      {
+        door_id: 'capilla_abside',
+        local_pos: { x: 184, y: 200 },
+        target_room_id: 'abside_coro',
+        target_door_id: 'abside_salida',
         is_locked: false,
       },
     ],
@@ -597,6 +618,13 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         target_door_id: 'vado_oeste',
         is_locked: false,
       },
+      {
+        door_id: 'marisma_balsa',
+        local_pos: { x: -186, y: 186 },
+        target_room_id: 'balsa_hundida',
+        target_door_id: 'balsa_salida',
+        is_locked: false,
+      },
     ],
     fast_travel_points: [
       {
@@ -611,6 +639,51 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
     ],
   },
 
+  balsa_hundida: {
+    id: 'balsa_hundida',
+    name: 'Balsa Hundida',
+    subtitle: 'Sala de subjefe · Marisma de Sal',
+    lore: 'El fondo de la balsa seca guarda la guarida de la Garza Blanca.',
+    center: { x: -186, y: 214 },
+    accentColor: '#ffb8c8',
+    polygon_points: [
+      { x: -206, y: 206 }, { x: -166, y: 206 }, { x: -166, y: 222 }, { x: -206, y: 222 },
+    ],
+    doors: [
+      { door_id: 'balsa_salida', local_pos: { x: -186, y: 222 }, target_room_id: 'marisma_sal', target_door_id: 'marisma_balsa', is_locked: false },
+    ],
+    fast_travel_points: [],
+  },
+  camara_horno: {
+    id: 'camara_horno',
+    name: 'Cámara del Horno',
+    subtitle: 'Sala de subjefe · Cripta de la Ceniza',
+    lore: 'Tras la reja oeste de la cripta arde la cámara del Mastín de Brasas.',
+    center: { x: -246, y: 42 },
+    accentColor: '#ff7a38',
+    polygon_points: [
+      { x: -266, y: 28 }, { x: -226, y: 28 }, { x: -226, y: 56 }, { x: -266, y: 56 },
+    ],
+    doors: [
+      { door_id: 'horno_salida', local_pos: { x: -226, y: 42 }, target_room_id: 'cripta_ceniza', target_door_id: 'cripta_horno', is_locked: false },
+    ],
+    fast_travel_points: [],
+  },
+  abside_coro: {
+    id: 'abside_coro',
+    name: 'Ábside del Coro',
+    subtitle: 'Sala de subjefe · Capilla de la Escarcha',
+    lore: 'Al sur de la nave, tras la reja, el Confesor del Péndulo aguarda en el ábside.',
+    center: { x: 184, y: 214 },
+    accentColor: '#6ee8ff',
+    polygon_points: [
+      { x: 164, y: 204 }, { x: 204, y: 204 }, { x: 204, y: 224 }, { x: 164, y: 224 },
+    ],
+    doors: [
+      { door_id: 'abside_salida', local_pos: { x: 184, y: 204 }, target_room_id: 'capilla_escarcha', target_door_id: 'capilla_abside', is_locked: false },
+    ],
+    fast_travel_points: [],
+  },
   cumbres_heladas: {
     id: 'cumbres_heladas',
     name: 'Cumbres Heladas',

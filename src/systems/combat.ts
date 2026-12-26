@@ -513,6 +513,10 @@ export interface LiveEnemy {
   cargaArma?: number;
   /** segundos desde la derrota de un custodio (sigue en escena mientras se desmorona) */
   agonia?: number;
+  /** subjefe provisional de una sala del primer tramo */
+  esSubjefe?: boolean;
+  /** custodio encerrado tras la barrera: espera sin atacar ni recibir dano */
+  pasiva?: boolean;
   rigEspera?: { clip: BossClip; t: number; dur: number };
   talla: number;
   aire: number;

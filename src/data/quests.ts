@@ -22,35 +22,32 @@ export const QUESTS: QuestDef[] = [
     id: 'mq_well',
     type: 'main',
     title: 'El Pozo de Vado Ceniza',
-    shortObjective: 'Habla con el Anciano y abre el Pozo Sellado en la plaza',
+    shortObjective: 'Reúne los fragmentos o fuerza el Pozo Sellado',
     nextStep: (p) =>
       p.zone === 'vado_ceniza'
-        ? 'Habla con el Anciano junto a la plaza y pulsa E frente al Pozo Sellado (lado oeste) para abrirlo.'
-        : 'Regresa a Vado Ceniza y abre el Pozo Sellado en el centro de la plaza.',
+        ? 'Habla con el Anciano y pulsa E en el Pozo Sellado (lado oeste) para forzarlo con 3 Astillas de cristal, o busca los fragmentos en Marisma, Cripta y Capilla.'
+        : 'Regresa a Vado Ceniza o reúne los fragmentos de los subjefes y abre la barrera de Vega de Cuarzo.',
     description:
-      'Habla con el [[q:mq_well:Anciano de Vado Ceniza]] y apoya tu palma izquierda sobre el [[q:mq_well:Pozo Sellado]] para despertar el rastro del Juramento.',
+      'Habla con el [[q:mq_well:Anciano de Vado Ceniza]]. El [[q:mq_well:Pozo Sellado]] es un atajo que lleva al ruedo de Vega; los tres fragmentos abren limpia la barrera del [[q:mq_centinela:Centinela de Cuarzo]].',
     targetZone: 'vado_ceniza',
     targetInteractableId: 'vado_well',
     isAvailable: () => true,
-    isCompleted: (p) => p.wellOpened,
+    isCompleted: (p) => p.bossesDefeated.centinela || p.barreraVegaAbierta || p.centinelaEnfurecido,
   },
   {
     id: 'mq_centinela',
     type: 'main',
     title: 'Primer Custodio · Centinela de Cuarzo',
-    shortObjective: 'Derrota al Centinela en el Altar de Vado Ceniza o en Vega de Cuarzo',
+    shortObjective: 'Derrota al Centinela en Vega de Cuarzo',
     nextStep: (p) =>
-      p.zone === 'vado_ceniza'
-        ? 'Acércate al Altar de Vado Ceniza (norte de la plaza) y pulsa E para despertar al Centinela de Cuarzo.'
-        : p.zone === 'vega_cuarzo'
-        ? 'Enfrenta y derrota al Centinela de Cuarzo en la arena central (débil a Escarcha).'
-        : 'Ve al Altar de Vado Ceniza o avanza al norte por Prados de Ceniza hasta Vega de Cuarzo.',
+      p.zone === 'vega_cuarzo'
+        ? 'Abre la barrera con los tres fragmentos o cruza el Pozo Sellado, y derrota al Centinela de Cuarzo en el ruedo.'
+        : 'Avanza al norte por Prados de Ceniza hasta Vega de Cuarzo o usa el Pozo Sellado de Vado Ceniza.',
     description:
-      'Despierta al [[q:mq_centinela:Centinela de Cuarzo]] en el [[q:mq_centinela:Altar de Vado Ceniza]] o en las ruinas de Vega de Cuarzo. Su caída te otorgará Filo del Alba y la [[q:mq_centinela:Llave de cuarzo]].',
-    targetZone: 'vado_ceniza',
-    targetInteractableId: 'vado_altar_custodian',
+      'El [[q:mq_centinela:Centinela de Cuarzo]] aguarda en [[q:mq_centinela:Vega de Cuarzo]] tras una barrera de tres huecos. Su caída te otorgará Filo del Alba y la [[q:mq_centinela:Llave de cuarzo]].',
+    targetZone: 'vega_cuarzo',
     targetBossKind: 'centinela',
-    isAvailable: (p) => p.wellOpened || p.bossesDefeated.centinela,
+    isAvailable: () => true,
     isCompleted: (p) => p.bossesDefeated.centinela,
   },
   {

@@ -114,6 +114,30 @@ export const ZONE_META: Record<ZoneId, ZoneMeta> = {
     isNight: true,
     hasQuartzStorm: false,
   },
+  balsa_hundida: {
+    id: 'balsa_hundida',
+    name: 'Balsa Hundida',
+    subtitle: 'Sala de subjefe · Marisma de Sal',
+    isSettlement: false,
+    isNight: false,
+    hasQuartzStorm: false,
+  },
+  camara_horno: {
+    id: 'camara_horno',
+    name: 'Cámara del Horno',
+    subtitle: 'Sala de subjefe · Cripta de la Ceniza',
+    isSettlement: false,
+    isNight: true,
+    hasQuartzStorm: false,
+  },
+  abside_coro: {
+    id: 'abside_coro',
+    name: 'Ábside del Coro',
+    subtitle: 'Sala de subjefe · Capilla de la Escarcha',
+    isSettlement: false,
+    isNight: true,
+    hasQuartzStorm: true,
+  },
 };
 
 export const DIALOGUES: Record<string, DialogueNode> = {
@@ -125,7 +149,7 @@ export const DIALOGUES: Record<string, DialogueNode> = {
     portrait: 'assets/ui/portrait_elder.png',
     npcPortrait: 'assets/ui/portrait_elder.png',
     expression: 'solemne',
-    text: 'No esperaba ver a nadie cruzar Vado Ceniza con esta ceniza. La Iglesia selló el [[q:mq_well:Pozo Sellado]] hace tres inviernos; acércate al brocal del lado oeste y vuelve cuando hayas roto el sello.',
+    text: 'No esperaba ver a nadie cruzar Vado Ceniza con esta ceniza. La Iglesia selló el [[q:mq_well:Pozo Sellado]] hace tres inviernos; el [[q:mq_centinela:Centinela de Cuarzo]] espera en Vega de Cuarzo, tras una barrera de tres huecos.',
     lines: [
       {
         speaker: 'Anciano de Vado Ceniza',
@@ -146,11 +170,11 @@ export const DIALOGUES: Record<string, DialogueNode> = {
         side: 'right',
         portrait: 'assets/ui/portrait_elder.png',
         expression: 'cauteloso',
-        text: 'El Cristal recuerda cada firma. Acércate al [[q:mq_well:Pozo Sellado]] en el lado oeste de la plaza y vuelve cuando hayas roto el sello.',
+        text: 'El Cristal recuerda cada firma. Tres subjefes guardan los fragmentos de la barrera de Vega; o fuerza el [[q:mq_well:Pozo Sellado]] con la palma y tres Astillas de cristal.',
       },
     ],
     choices: [
-      { label: '«Ábreme paso. Me ocuparé de abrir el pozo.»', nextNode: 'vado_elder_debt' },
+      { label: '«Ábreme paso. Me ocuparé del Centinela.»', nextNode: 'vado_elder_debt' },
       { label: '«¿Qué mantiene dormido al Cristal Madre?»', nextNode: 'vado_elder_oath' },
       { label: '«¿Has escuchado algún rumor sobre reliquias?»', nextNode: 'vado_elder_rumor' },
       { label: '«Seguiré mi camino.»' },
@@ -163,7 +187,7 @@ export const DIALOGUES: Record<string, DialogueNode> = {
     portrait: 'assets/ui/portrait_elder.png',
     npcPortrait: 'assets/ui/portrait_elder.png',
     expression: 'inquieto',
-    text: 'Si aún no llevas equipo suficiente para lo que despierta abajo, ¿por qué no preguntas al [[q:sq_vado_merchant:Mercader de Vado Ceniza]] en el puesto del este? Cuando estés lista, apoya tu mano en el [[q:mq_well:Pozo Sellado]].',
+    text: 'Si aún no llevas equipo suficiente, ¿por qué no preguntas al [[q:sq_vado_merchant:Mercader de Vado Ceniza]] en el puesto del este? Cuando estés lista, reúne los tres fragmentos en Marisma, Cripta y Capilla, o apoya la mano en el [[q:mq_well:Pozo Sellado]].',
     choices: [
       { label: '«No te preocupes. Sé exactamente cuánto pesa un sello.»' },
     ],
@@ -175,14 +199,14 @@ export const DIALOGUES: Record<string, DialogueNode> = {
     portrait: 'assets/ui/portrait_elder.png',
     npcPortrait: 'assets/ui/portrait_elder.png',
     expression: 'serio',
-    text: 'Tres custodios sostienen la vigilia: el [[q:mq_centinela:Centinela de Cuarzo]] en el [[q:mq_centinela:Altar de Vado Ceniza]], [[q:mq_maren:Maren, Nodriza de la Sima]] en [[q:mq_maren:La Sima de Cuarzo]] y [[q:mq_rey_ciego:El Rey Ciego]] en [[q:mq_rey_ciego:Alto Sello]]. Derrota al primero para obtener la [[q:mq_centinela:Llave de cuarzo]].',
+    text: 'Tres custodios sostienen la vigilia: el [[q:mq_centinela:Centinela de Cuarzo]] en [[q:mq_centinela:Vega de Cuarzo]], [[q:mq_maren:Maren, Nodriza de la Sima]] en [[q:mq_maren:La Sima de Cuarzo]] y [[q:mq_rey_ciego:El Rey Ciego]] en [[q:mq_rey_ciego:Alto Sello]]. Derrota al primero para obtener la [[q:mq_centinela:Llave de cuarzo]].',
     lines: [
       {
         speaker: 'Anciano de Vado Ceniza',
         side: 'right',
         portrait: 'assets/ui/portrait_elder.png',
         expression: 'serio',
-        text: 'Tres custodios sostienen la vigilia: el [[q:mq_centinela:Centinela de Cuarzo]], [[q:mq_maren:Maren, Nodriza de la Sima]] y [[q:mq_rey_ciego:El Rey Ciego]] en [[q:mq_rey_ciego:Alto Sello]].',
+        text: 'Tres custodios sostienen la vigilia: el [[q:mq_centinela:Centinela de Cuarzo]] en Vega de Cuarzo, [[q:mq_maren:Maren, Nodriza de la Sima]] y [[q:mq_rey_ciego:El Rey Ciego]] en [[q:mq_rey_ciego:Alto Sello]].',
       },
       {
         speaker: 'Sela',
@@ -196,7 +220,7 @@ export const DIALOGUES: Record<string, DialogueNode> = {
         side: 'right',
         portrait: 'assets/ui/portrait_elder.png',
         expression: 'inquieto',
-        text: 'Derrota primero al [[q:mq_centinela:Centinela de Cuarzo]] en el [[q:mq_centinela:Altar de Vado Ceniza]] para obtener la [[q:mq_centinela:Llave de cuarzo]].',
+        text: 'Derrota primero al [[q:mq_centinela:Centinela de Cuarzo]] en [[q:mq_centinela:Vega de Cuarzo]] para obtener la [[q:mq_centinela:Llave de cuarzo]].',
       },
     ],
     choices: [
@@ -224,9 +248,21 @@ export const DIALOGUES: Record<string, DialogueNode> = {
     side: 'left',
     portrait: 'assets/ui/portrait_sela.png',
     expression: 'serio',
-    text: 'Una aguja de cuarzo azulado obstruye el brocal del [[q:mq_well:Pozo Sellado]]. Al acercar tu mano izquierda, la astilla de tu palma vibra con un pulso frío y familiar.',
+    text: 'Una aguja de cuarzo azulado obstruye el brocal del [[q:mq_well:Pozo Sellado]]. Al acercar tu mano izquierda, la astilla de tu palma vibra con un pulso frío y familiar. Nivel recomendado: 11.',
     choices: [
-      { label: 'Apoyar la palma izquierda sobre el cristal y abrir el pozo.', action: 'open_well' },
+      { label: 'Apoyar la palma izquierda (gasta 3 Astillas de cristal).', nextNode: 'vado_well_confirm' },
+      { label: 'Retirar la mano por ahora.' },
+    ],
+  },
+  vado_well_confirm: {
+    id: 'vado_well_confirm',
+    speaker: 'Sela',
+    side: 'left',
+    portrait: 'assets/ui/portrait_sela.png',
+    expression: 'serio',
+    text: 'La palma responde: el Pozo te llevará al ruedo de [[q:mq_centinela:Vega de Cuarzo]], dentro de la barrera. El [[q:mq_centinela:Centinela de Cuarzo]] saldrá enfurecido (+40 % vida, +15 % daño). Nivel recomendado: 11. ¿Forzar el sello?',
+    choices: [
+      { label: 'Sí, forzar el sello con 3 Astillas de cristal.', action: 'force_well' },
       { label: 'Retirar la mano por ahora.' },
     ],
   },
@@ -236,7 +272,7 @@ export const DIALOGUES: Record<string, DialogueNode> = {
     side: 'left',
     portrait: 'assets/ui/portrait_sela.png',
     expression: 'solemne',
-    text: 'El sello del pozo ha cedido. El cristal resuena hacia el [[q:mq_centinela:Altar de Vado Ceniza]] al norte de la plaza, donde aguarda el Primer Custodio.',
+    text: 'El Pozo se ha forzado. El cristal resuena hacia [[q:mq_centinela:Vega de Cuarzo]], donde el [[q:mq_centinela:Centinela de Cuarzo]] aguarda tras la barrera.',
     choices: [
       { label: 'Apartarse del brocal.' },
     ],
@@ -532,10 +568,9 @@ export const DIALOGUES: Record<string, DialogueNode> = {
     side: 'left',
     portrait: 'assets/ui/portrait_sela.png',
     expression: 'serio',
-    text: 'El bronce del [[q:mq_centinela:Altar de Vado Ceniza]] arde con un pulso antiguo. Bajo la veta aguarda el [[q:mq_centinela:Centinela de Cuarzo]]; derrotarlo te dará Filo del Alba y la [[q:mq_centinela:Llave de cuarzo]].',
+    text: 'El [[q:mq_centinela:Altar de Vado Ceniza]] reposa vacío. El [[q:mq_centinela:Centinela de Cuarzo]] espera ahora en [[q:mq_centinela:Vega de Cuarzo]], tras la barrera de cristal.',
     choices: [
-      { label: 'Despertar al Primer Custodio (Combate de Jefe)', action: 'summon_first_custodian' },
-      { label: 'Retroceder y prepararse antes.' },
+      { label: 'Volver a la plaza.' },
     ],
   },
   vado_altar_cleared: {
@@ -680,11 +715,11 @@ export const ENDINGS: Record<EndingId, EndingText> = {
 };
 
 export function getCurrentObjective(p: PersistentProgress): string {
-  if (!p.wellOpened) {
-    return 'Habla con el Anciano de Vado Ceniza y abre el Pozo Sellado de la plaza.';
-  }
   if (!p.bossesDefeated.centinela) {
-    return 'Despierta y derrota al Centinela de Cuarzo en el Altar de Vado Ceniza o en Vega de Cuarzo.';
+    if (!p.barreraVegaAbierta && !p.centinelaEnfurecido) {
+      return 'Reúne los tres fragmentos (Marisma, Cripta y Capilla) y abre la barrera de Vega de Cuarzo, o fuerza el Pozo Sellado de Vado Ceniza.';
+    }
+    return 'Derrota al Centinela de Cuarzo en Vega de Cuarzo.';
   }
   if (!p.bossesDefeated.maren) {
     return 'Desciende a La Sima de Cuarzo (oeste de Vega de Cuarzo) y derrota a Maren.';

@@ -6,6 +6,7 @@ import { applyStatus, hasStatus, type LiveEnemy } from '../systems/combat';
 import { rollEnemyCoinDrop } from '../systems/economy';
 import { ENEMY_LOOT_TABLES } from '../systems/lootTable';
 import { castigoNivel, EXP } from '../systems/nivel';
+import { subjefeDeZona } from '../data/subjefes';
 import { getElementalMultiplier, getStatusDurationDefault, hasAmplifyingStatus } from '../systems/progression';
 import { saveProgress } from '../systems/storage';
 import type { ElementType, PendingBossDrop, StatusType } from '../types';
@@ -378,6 +379,7 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
 
   if (enemy.arch.kind === 'centinela') {
     this.progress.bossesDefeated.centinela = true;
+    this.progress.centinelaEnfurecido = false;
     const drop: PendingBossDrop = {
       id: 'drop_centinela',
       custodian: 'centinela',
@@ -454,7 +456,14 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
     this.hud.toast(`${enemy.arch.name} derrotado`, 1.5);
   }
 
-  const xp = enemy.arch.isBoss
+  const subCaido = enemy.esSubjefe ? subjefeDeZona(zoneId) : undefined;
+  if (enemy.esSubjefe && subCaido) {
+    this.progress.subjefesVencidos[subCaido.fragmento] = true;
+    this.hud.toast(`${subCaido.nombre} derrotado`, 2.4);
+  }
+  const xp = enemy.esSubjefe
+    ? 250
+    : enemy.arch.isBoss
     ? (EXP.custodios as Record<string, number>)[enemy.arch.kind] ?? 0
     : enemy.arch.enemyTier === 1
     ? EXP.T1
@@ -471,6 +480,8 @@ function reintentoDerrota(this: JuramentoGame): void {
   this.resetCombatState(true);
   this.progress.hp = this.progress.maxHp;
   this.progress.atb = 1.5;
+  // El Centinela enfurecido vuelve a la barrera; las astillas gastadas no se devuelven
+  this.progress.centinelaEnfurecido = false;
   this.screen = 'playing';
   this.updateTouchControls();
   this.loadZone('vado_ceniza', 0, 5.5);

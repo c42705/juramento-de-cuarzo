@@ -34,6 +34,9 @@ const AMBIENTE_ZONA: Record<ZoneId, string> = {
   marisma_sal: 'amb_marisma',
   cumbres_heladas: 'amb_cumbres',
   minas_cuarzo: 'amb_minas',
+  balsa_hundida: 'amb_marisma',
+  camara_horno: 'amb_cripta',
+  abside_coro: 'amb_capilla',
 };
 
 /** Los pueblos tienen su musica; el resto comparte la de siempre hasta que haya mas */

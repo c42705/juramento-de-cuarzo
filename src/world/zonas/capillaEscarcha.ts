@@ -22,14 +22,25 @@ export function capillaEscarcha(o: Obra): void {
   });
   levantaPlano(o, [0, -16.2]);
 
-  portals.push({
-    x: 0,
-    z: -19.5,
-    radius: 2.2,
-    targetZone: 'sendero_molino',
-    targetX: 0,
-    targetZ: 16.2,
-    label: 'Volver a Sendero del Molino',
-  });
-  group.add(createPortalBeacon(0, -19.5, 0x6ee8ff));
+  portals.push(
+    {
+      x: 0,
+      z: -19.5,
+      radius: 2.2,
+      targetZone: 'sendero_molino',
+      targetX: 0,
+      targetZ: 16.2,
+      label: 'Volver a Sendero del Molino',
+    },
+    {
+      x: 3,
+      z: 15,
+      radius: 2.2,
+      targetZone: 'abside_coro',
+      targetX: 0,
+      targetZ: 17,
+      label: 'Entrar al Ábside del Coro',
+    }
+  );
+  group.add(createPortalBeacon(0, -19.5, 0x6ee8ff), createPortalBeacon(3, 15, 0x6ee8ff));
 }

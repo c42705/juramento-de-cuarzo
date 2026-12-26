@@ -23,7 +23,10 @@ export type ZoneId =
   | 'minas_cuarzo'
   | 'cumbres_heladas'
   | 'bosque_petrificado'
-  | 'marisma_sal';
+  | 'marisma_sal'
+  | 'balsa_hundida'
+  | 'camara_horno'
+  | 'abside_coro';
 
 export type GateId =
   | 'gate.quartz_mines'
@@ -32,7 +35,10 @@ export type GateId =
   | 'gate.frost_chapel'
   | 'gate.judgment_cloister'
   | 'gate.sima_descent'
-  | 'gate.alto_sello_ascent';
+  | 'gate.alto_sello_ascent'
+  | 'gate.sala_balsa'
+  | 'gate.sala_horno'
+  | 'gate.sala_abside';
 
 export type StatusType = 'burn' | 'chill' | 'frozen' | 'haste' | 'marked' | 'stagger';
 
@@ -289,6 +295,13 @@ export interface PersistentProgress {
     maren: boolean;
     rey_ciego: boolean;
   };
+  /** fragmentos del sello que guardan los subjefes del primer tramo */
+  fragmentos: { garza: boolean; mastin: boolean; confesor: boolean };
+  subjefesVencidos: { garza: boolean; mastin: boolean; confesor: boolean };
+  /** la barrera de Vega ya se abrio con los tres fragmentos */
+  barreraVegaAbierta: boolean;
+  /** el Centinela salio enfurecido por forzar el Pozo */
+  centinelaEnfurecido: boolean;
   pendingBossDrops: PendingBossDrop[];
   journalNotes: string[];
   prioritizedQuestId: string | null;

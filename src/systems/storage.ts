@@ -25,6 +25,9 @@ const VALID_ZONES: ZoneId[] = [
   'cumbres_heladas',
   'bosque_petrificado',
   'marisma_sal',
+  'balsa_hundida',
+  'camara_horno',
+  'abside_coro',
 ];
 
 export function createDefaultProgress(): PersistentProgress {
@@ -67,6 +70,10 @@ export function createDefaultProgress(): PersistentProgress {
       maren: false,
       rey_ciego: false,
     },
+    fragmentos: { garza: false, mastin: false, confesor: false },
+    subjefesVencidos: { garza: false, mastin: false, confesor: false },
+    barreraVegaAbierta: false,
+    centinelaEnfurecido: false,
     pendingBossDrops: [],
     journalNotes: [
       'Llegada a Vado Ceniza: El pueblo sobrevive a la sombra de las deudas de la Iglesia del Sello. El pozo de la plaza sigue sellado con cuarzo.',
@@ -134,6 +141,18 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
       centinela: Boolean(raw.bossesDefeated?.centinela),
       maren: Boolean(raw.bossesDefeated?.maren),
       rey_ciego: Boolean(raw.bossesDefeated?.rey_ciego),
+    };
+    const fragRaw = raw.fragmentos ?? ({} as Partial<PersistentProgress['fragmentos']>);
+    const fragmentos = {
+      garza: Boolean(fragRaw.garza),
+      mastin: Boolean(fragRaw.mastin),
+      confesor: Boolean(fragRaw.confesor),
+    };
+    const vencRaw = raw.subjefesVencidos ?? ({} as Partial<PersistentProgress['subjefesVencidos']>);
+    const subjefesVencidos = {
+      garza: Boolean(vencRaw.garza),
+      mastin: Boolean(vencRaw.mastin),
+      confesor: Boolean(vencRaw.confesor),
     };
     const level = Math.max(
       1,
@@ -220,6 +239,10 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
       inventory,
       discoveredRecipes,
       bossesDefeated,
+      fragmentos,
+      subjefesVencidos,
+      barreraVegaAbierta: Boolean(raw.barreraVegaAbierta) || bossesDefeated.centinela,
+      centinelaEnfurecido: Boolean(raw.centinelaEnfurecido) && !bossesDefeated.centinela,
       pendingBossDrops: pendingDrops,
       journalNotes:
         Array.isArray(raw.journalNotes) && raw.journalNotes.length > 0

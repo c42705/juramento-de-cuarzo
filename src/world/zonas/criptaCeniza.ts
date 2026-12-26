@@ -21,14 +21,25 @@ export function criptaCeniza(o: Obra): void {
   });
   levantaPlano(o, [16.5, 0]);
 
-  portals.push({
-    x: 19.5,
-    z: 0,
-    radius: 2.2,
-    targetZone: 'prados_ceniza',
-    targetX: -16.2,
-    targetZ: 0,
-    label: 'Volver a Prados de Ceniza',
-  });
-  group.add(createPortalBeacon(19.5, 0, 0xff7838));
+  portals.push(
+    {
+      x: 19.5,
+      z: 0,
+      radius: 2.2,
+      targetZone: 'prados_ceniza',
+      targetX: -16.2,
+      targetZ: 0,
+      label: 'Volver a Prados de Ceniza',
+    },
+    {
+      x: -13,
+      z: 15,
+      radius: 2.2,
+      targetZone: 'camara_horno',
+      targetX: 0,
+      targetZ: 17,
+      label: 'Entrar a la Cámara del Horno',
+    }
+  );
+  group.add(createPortalBeacon(19.5, 0, 0xff7838), createPortalBeacon(-13, 15, 0xff7a38));
 }

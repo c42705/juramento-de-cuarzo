@@ -22,38 +22,10 @@ function barca(): THREE.BufferGeometry {
   return junta(l.map((g) => cajaUv(g, 1.67)));
 }
 
-export function marismaSal(o: Obra): void {
-  const { group, portals, deco, esc } = o, M = PLANOS.marisma_sal!.mapa, r = azar(91), en = (c: number, f: number): string => M[f]?.[c] ?? '#', libre = (c: number, f: number): boolean => en(c, f) !== '#';
-  o.fogColor = 0xc2b4bc;
-  o.fogDensity = 0.018;
-  o.ambientSky = 0xaabbe8;
-  o.ambientGround = 0x6a6068;
-  o.ambientIntensity = 1.3;
-  o.sunColor = 0xffdac0;
-  o.sunIntensity = 2.5;
-
+export function vestirMarisma(o: Obra, m: Mazmorra): Ropa {
+  const { group, deco, esc } = o, M = m.plano.mapa, r = azar(91), en = (c: number, f: number): string => M[f]?.[c] ?? '#', libre = (c: number, f: number): boolean => en(c, f) !== '#';
   const agua = (c: number, f: number): boolean => '~='.includes(en(c, f));
-  deco.ground({
-    base: 'sal', mid: 'agua', path: 'salmuera', scale: [0.2, 0.2, 0.3], rough: 0.8, firme: 0.12, tint: 0xf0ecec,
-    paint: (m) => {
-      pieDeMuro(m, libre, LADO, CASILLA, 1);
-      m.road([[21, 0.4], [14, 0], [8, -1.6], [5, -3]], 1.6, 0); m.road([[-7, -5], [-12, -4], [-14, -9], [-13, -14]], 1.4, 0); m.road([[8, 3], [7.4, 6], [8, 13], [8, 16.6]], 1.5, 0);
-      m.disc(-14, -14.4, 1.8, 0); m.disc(7.4, 16.6, 1.7, 0);
-      for (let f = 0; f < LADO; f++) for (let c = 0; c < LADO; c++) {
-        const x = centro(c), z = centro(f);
-        if (agua(c, f)) m.dirt(x, z, 2.5, 1);
-        if (agua(c, f) && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => agua(c + a, f + b))) m.shade(x, z, 2.1, 0.5); // mas hondo en medio
-        if (en(c, f) === 'S' || (en(c, f) === 'c' && en(c - 1, f) === 'S')) m.disc(x, z, 1.5, 0); // el fondo de la balsa es barro
-        // franja mojada en la orilla
-        for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if ((agua(c, f) || en(c, f) === 'S') && libre(c + a, f + b) && !agua(c + a, f + b) && en(c + a, f + b) !== 'S') m.shade(x + a * 1.2, z + b * 1.2, 1, 0.5);
-      }
-    },
-  });
 
-  const madera: THREE.BufferGeometry[] = [], hierro: THREE.BufferGeometry[] = [], sal: THREE.BufferGeometry[] = [], montones: THREE.BufferGeometry[] = [], pilares: THREE.BufferGeometry[] = [], juncos: Array<[number, number, number, number]> = [];
-  const vieja = new THREE.MeshStandardMaterial({ map: esc.map.madera, color: 0x8a7468, roughness: 0.95, side: THREE.DoubleSide }), blanca = mate(o, 'sal', { color: 0xe2d8d4, roughness: 0.8 });
-
-  levantaPlano(o, [15, 0], (m: Mazmorra): Ropa => {
     const honda = (esc.map.agua as THREE.Texture).clone(); honda.needsUpdate = true; m.agua = honda;
     const cristal = (x: number, z: number, k: number, y = 0): void => { const q = createCrystalSpire(x, z, ROSA, esc, k); q.position.y = y; group.add(q); if (k > 0.5) m.faroles.push({ x, z: z + 0.8, color: ROSA, k: 0.5 }); };
     const pilar = (x: number, z: number, h: number, w: number, s: number, y = 0): void => { for (const [a, b, e, t] of [[0, 0, 1, 0.62], [0.14, 0.06, 0.68, 0.97], [-0.3, 0.2, 0.5, 0.4]]) { const g = roca(x + a * w, z + b * w, w * e, h * t, s + Math.round(e * 50), 16, 0.1); g.translate(0, y, 0); pilares.push(g); } deco.sombra(x, z, w * 1.3); };
@@ -141,8 +113,42 @@ export function marismaSal(o: Obra): void {
         pon(o, suaves(junta(pilares.map((g) => cajaUv(g, esc.bioma.pared_sal)))), cubierta(o, 'pared_sal', 'sal', { color: 0xe0d6d2 }, 0.8, 0xe8dedc)); pon(o, junta(sal), blanca); pon(o, junta(montones.map((g) => cajaUv(g, esc.bioma.sal * 0.5))), mate(o, 'sal', { color: 0xfffaf8, roughness: 0.7 }));
         laminas(o, 'juncos', juncos, 0.15);
       },
-    };
+    }
+}
+
+export function marismaSal(o: Obra): void {
+  const { group, portals, deco, esc } = o, M = PLANOS.marisma_sal!.mapa, r = azar(91), en = (c: number, f: number): string => M[f]?.[c] ?? '#', libre = (c: number, f: number): boolean => en(c, f) !== '#';
+  o.fogColor = 0xc2b4bc;
+  o.fogDensity = 0.018;
+  o.ambientSky = 0xaabbe8;
+  o.ambientGround = 0x6a6068;
+  o.ambientIntensity = 1.3;
+  o.sunColor = 0xffdac0;
+  o.sunIntensity = 2.5;
+
+  const agua = (c: number, f: number): boolean => '~='.includes(en(c, f));
+  deco.ground({
+    base: 'sal', mid: 'agua', path: 'salmuera', scale: [0.2, 0.2, 0.3], rough: 0.8, firme: 0.12, tint: 0xf0ecec,
+    paint: (m) => {
+      pieDeMuro(m, libre, LADO, CASILLA, 1);
+      m.road([[21, 0.4], [14, 0], [8, -1.6], [5, -3]], 1.6, 0); m.road([[-7, -5], [-12, -4], [-14, -9], [-13, -14]], 1.4, 0); m.road([[8, 3], [7.4, 6], [8, 13], [8, 16.6]], 1.5, 0);
+      m.disc(-14, -14.4, 1.8, 0); m.disc(7.4, 16.6, 1.7, 0);
+      for (let f = 0; f < LADO; f++) for (let c = 0; c < LADO; c++) {
+        const x = centro(c), z = centro(f);
+        if (agua(c, f)) m.dirt(x, z, 2.5, 1);
+        if (agua(c, f) && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => agua(c + a, f + b))) m.shade(x, z, 2.1, 0.5); // mas hondo en medio
+        if (en(c, f) === 'S' || (en(c, f) === 'c' && en(c - 1, f) === 'S')) m.disc(x, z, 1.5, 0); // el fondo de la balsa es barro
+        // franja mojada en la orilla
+        for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if ((agua(c, f) || en(c, f) === 'S') && libre(c + a, f + b) && !agua(c + a, f + b) && en(c + a, f + b) !== 'S') m.shade(x + a * 1.2, z + b * 1.2, 1, 0.5);
+      }
+    },
   });
+
+  const madera: THREE.BufferGeometry[] = [], hierro: THREE.BufferGeometry[] = [], sal: THREE.BufferGeometry[] = [], montones: THREE.BufferGeometry[] = [], pilares: THREE.BufferGeometry[] = [], juncos: Array<[number, number, number, number]> = [];
+  const vieja = new THREE.MeshStandardMaterial({ map: esc.map.madera, color: 0x8a7468, roughness: 0.95, side: THREE.DoubleSide }), blanca = mate(o, 'sal', { color: 0xe2d8d4, roughness: 0.8 });
+
+
+  levantaPlano(o, [15, 0], (m: Mazmorra): Ropa => vestirMarisma(o, m));
 
   for (const [x, z, id, label] of [[13, -2.8, 'marisma_compuertas', 'Leer el tablón'], [5, 4.6, 'marisma_costra', 'Leer el tablón torcido']] as const) {
     deco.bloque('madera', 0.12, 1.2, 0.12, x, 0.6, z - 0.5); deco.bloque('madera', 0.95, 0.6, 0.08, x, 1.08, z - 0.42, 0.05); deco.sombra(x, z - 0.5, 0.4);
@@ -150,6 +156,9 @@ export function marismaSal(o: Obra): void {
   }
   const N = 120, points = motas(o, N, 0xffe8e0, 0.06, 0.55, r), vel = new Float32Array(N); for (let i = 0; i < N; i++) vel[i] = 0.12 + r() * 0.2;
   o.mazmorra!.caida = { points, vel, alto: 6 };
-  portals.push({ x: 18, z: 0, radius: 2.2, targetZone: 'vado_ceniza', targetX: -15.4, targetZ: 3.2, label: 'Volver a Vado Ceniza' });
-  group.add(createPortalBeacon(18, 0, 0x72e0ee));
+  portals.push(
+    { x: 18, z: 0, radius: 2.2, targetZone: 'vado_ceniza', targetX: -15.4, targetZ: 3.2, label: 'Volver a Vado Ceniza' },
+    { x: -1, z: 15, radius: 2.2, targetZone: 'balsa_hundida', targetX: 0, targetZ: 17, label: 'Bajar a la Balsa Hundida' },
+  );
+  group.add(createPortalBeacon(18, 0, 0x72e0ee), createPortalBeacon(-1, 15, 0xffb8c8));
 }

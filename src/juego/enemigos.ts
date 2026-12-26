@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { isCustodianKind } from '../systems/audio';
 import { applyStatus, ENEMY_ARCHETYPES, hasStatus, type LiveEnemy } from '../systems/combat';
 import { ATK_CUSTODIO, escalaNivel, NIVEL_CUSTODIO, nivelDeZona, VIDA_CUSTODIO } from '../systems/nivel';
+import { subjefeDeZona } from '../data/subjefes';
 import { StatusParticleRig } from '../systems/statusParticles';
 import { ATLAS_BICHO, figuraBicho } from '../systems/bichoRig';
 import { creaBicho, LUZ_BICHO } from './bichos';
@@ -14,7 +15,11 @@ import type { JuramentoGame } from '../main';
 /** Aparicion e inteligencia de enemigos y custodios */
 
 export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof ENEMY_ARCHETYPES, x: number, z: number): void {
-  const arch = ENEMY_ARCHETYPES[kind];
+  const zonaActual = this.currentZone?.id ?? this.progress.zone;
+  const sub = id.startsWith('calienta') ? undefined : subjefeDeZona(zonaActual);
+  const subOk = sub && sub.sustituto === kind ? sub : undefined;
+  const archBase = ENEMY_ARCHETYPES[kind];
+  const arch = subOk ? { ...archBase, name: subOk.nombre, enemyTier: 3 as const } : archBase;
   const rig = arch.isBoss ? creaRig(arch.kind) : undefined;
   const g = new THREE.Group();
   const bicho = rig ? null : creaBicho(arch.kind, arch.scale, g);
@@ -118,14 +123,19 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
   g.add(statusParticles.group);
 
   // Vida, dano y cadencia fijos por nivel: custodios con tabla propia y comunes por el nivel de su zona
-  const zona = this.currentZone?.id ?? this.progress.zone;
-  const nivel = arch.isBoss
+  const zona = zonaActual;
+  const nivel = subOk ? subOk.nivel : arch.isBoss
     ? NIVEL_CUSTODIO[arch.kind as keyof typeof NIVEL_CUSTODIO]
     : nivelDeZona(zona);
   const esc = escalaNivel(nivel);
   const boss = arch.isBoss ? arch.kind as keyof typeof VIDA_CUSTODIO : null;
-  const maxHp = boss ? VIDA_CUSTODIO[boss] : Math.round(arch.maxHp * esc.hpMult);
-  const scaledAtk = boss ? ATK_CUSTODIO[boss] : Math.round(arch.atk * esc.dmgMult);
+  let maxHp = subOk ? subOk.vida : boss ? VIDA_CUSTODIO[boss] : Math.round(arch.maxHp * esc.hpMult);
+  let scaledAtk = subOk ? subOk.ataque : boss ? ATK_CUSTODIO[boss] : Math.round(arch.atk * esc.dmgMult);
+  if (arch.kind === 'centinela' && this.progress.centinelaEnfurecido) {
+    maxHp = Math.round(maxHp * 1.4);
+    scaledAtk = Math.round(scaledAtk * 1.15);
+  }
+  const pasiva = arch.kind === 'centinela' && zona === 'vega_cuarzo' && !this.progress.barreraVegaAbierta && !this.progress.centinelaEnfurecido;
   const maxOverload = arch.overloadTime ?? 60;
 
   this.enemies.push({
@@ -151,7 +161,9 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
     antesX: x,
     antesZ: z,
     repulsionRing,
-    invulnerable: false,
+    invulnerable: pasiva,
+    pasiva,
+    esSubjefe: Boolean(subOk),
     scaledAtk,
     cadenceMult: esc.cadenceMult,
     phase: 1,
@@ -222,6 +234,12 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
 
   for (const e of this.enemies) {
     if (e.dead) continue;
+    if (e.pasiva) {
+      fijaPos(e);
+      e.spriteMesh.quaternion.copy(GROUNDED_BILLBOARD_Q);
+      if (e.silhouetteMesh) e.silhouetteMesh.quaternion.copy(e.spriteMesh.quaternion);
+      continue;
+    }
 
     // Brief weapon-swing lunge & sprite tilt when a boss executes a sword/weapon cleave
     let swingTiltZ = 0;

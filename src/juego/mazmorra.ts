@@ -12,6 +12,7 @@ import type { ActiveVfx } from './comun';
 import { golpeaBioma, interactuaBioma, updateBioma } from './biomas';
 import { golpeaHielo, updateClima } from './clima';
 import { despierta, updateTierras } from './tierras';
+import { subjefeDeZona } from '../data/subjefes';
 import { misionesSecundariasHechas, premiaMisionesSecundarias } from './misiones';
 import type { JuramentoGame } from '../main';
 
@@ -205,6 +206,14 @@ function abreCofre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   if (esCofrePrincipal(m, p)) g.ganaExperiencia(80);
   const recetaCofre = recetaDeCofre(m.zona, p.premio ?? 0);
   if (recetaCofre) descubreReceta(g, recetaCofre);
+  const sub = subjefeDeZona(m.zona);
+  if (sub) {
+    if (!g.progress.fragmentos[sub.fragmento]) {
+      g.progress.fragmentos[sub.fragmento] = true;
+      g.hud.toast(`Fragmento del sello: ${sub.nombre}`, 2.8);
+    }
+    if (sub.receta) descubreReceta(g, sub.receta);
+  }
   void saveProgress(g.snapshotProgress());
 }
 function enciende(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
@@ -299,7 +308,11 @@ export function interactuaMazmorra(this: JuramentoGame, x: number, z: number): b
   if (bioma) return di(...bioma);
   const no = (t: string) => (): void => { this.audio.uiSfx('cancel', 1, 'puerta_cerrada'); this.hud.toast(t, 2.4); };
   switch (q.tipo) {
-    case 'c': return di('Abrir el cofre', () => abreCofre(this, m, q));
+    case 'c': {
+      const sub = subjefeDeZona(m.zona);
+      if (sub && !this.progress.subjefesVencidos[sub.fragmento]) return di('Cofre sellado', no('El cofre solo se abre al vencer al subjefe de la sala.'));
+      return di('Abrir el cofre', () => abreCofre(this, m, q));
+    }
     case 'o': return di(`Despertar el tocón · ${q.anos} anillos`, () => despierta(this, m, q));
     case 'h': return di('Cofre preso en el hielo', no('El hielo es demasiado grueso para el acero. Una llama lo fundiría.'));
     case 'i': return di(m.plano.tema === 'sal' ? 'Girar la compuerta' : `Encender el ${m.plano.textos?.luz ?? 'cristal'}`, () => enciende(this, m, q));
