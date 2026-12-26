@@ -1,0 +1,35 @@
+# Decisiones del usuario (26-dic-2026)
+Diez decisiones, una a una. Nada se programa hasta tenerlas todas; después se reparte entre varios agentes.
+
+1. **Iconos de los menús:** variante 2, talla en plata. Solo en títulos de sección, elementos, estados y objetos (ver `tools/menus/ICONOS.md`).
+2. **Talador:** se quedan las poses nuevas (siega de abajo arriba). Nada que hacer.
+3. **Móvil/táctil:** se deja para después (pendiente: aro fuera de combate, botón de menú, cofre helado).
+4. **Pozo y primer custodio:** PENDIENTE EN IDEAS (ver abajo). No se programa con las demás hasta aprobar una propuesta.
+
+5. **Hoja de Vado:** Sela empieza solo con la Espada Mellada; la Hoja se compra o se forja (primera arma intermedia). Las partidas ya guardadas conservan lo que tengan.
+
+6. **Después del final:** partida nueva + más adelante (va a ideas). Mientras tanto el Altar se queda como está.
+
+7. **Vallas y muros bajos (Vado y Molino):** cortan el paso a Sela y a los enemigos; comprobar que ningún camino ni cofre quede cerrado.
+
+8. **Aspecto:** se quedan los tres ajustes. Añadir ruido (grano) y aberración cromática para dar antigüedad a la imagen, opcionales: se ponen y se quitan en Opciones. Enseñar muestras de intensidad antes de darlo por bueno.
+
+9. **Cenizas:** su color debe coincidir con el color principal de cada enemigo (rojo, azul, naranja...), en todos, no solo en los acólitos. Revisar además los sprites: el usuario ha visto colores que no coinciden. Enseñar lámina de enemigo + luz + cenizas antes de cambiar el arte.
+
+10. **Arte nuevo (las cuatro, con borrador antes de integrar):** caída de Sela; desplome de los custodios y capa del Rey Ciego; ala abierta de la Garza Vieja; báculo de Maren siempre en la misma mano. Además, pedido del usuario: **más variedad de jefes** y **NPC que patrullen un camino fijo** (posiciones fijas y animación de caminar, sin despiece).
+11. **Interfaz:** el usuario quiere volver a hablar de su refinamiento antes de programar los menús.
+
+## Ideas pendientes
+### Primer tramo del juego: explorar antes del primer custodio
+Palabras del usuario:
+> El primer centinela debería de ser un enemigo que no deberías de poder vencer hasta llegar a un nivel considerable. Primero hay que darle chance al jugador de que explore. Entonces que la misión principal eventualmente te lleve a derrotar a tu primer custodio para que obtengas la primera arma celestial. Pero antes de eso vas a poder comprar y craftear, encontrar recetas y después craftear otras armas que son como intermedias. Debe de haber gates o subjefes con más vida de lo normal para custodiar esas recetas o esas recompensas. Quizá haya que agregar más cuartos para hacer eso más largo, pero la primera misión debería de ser el primer gate, que es derrotar al primer custodio. Lo más fácil pues sí es abrir el pozo, pero también abrir el pozo es algo opcional, así que debería de haber otra forma de abrir el pozo. Y no sé, recomiéndame algo que tenga sentido.
+
+Recomendación de Claude (sin aprobar):
+- El Centinela duerme bajo el Pozo Sellado; vencerlo es la primera gran puerta y da la primera arma celestial. Se ve desde el principio, pero pega y aguanta demasiado para un nivel bajo: el juego avisa del nivel recomendado, no lo prohíbe.
+- Dos formas de abrir el sello: (a) forzarlo con la palma, gratis y desde el minuto cero, pero el Centinela despierta entero y furioso; (b) reunir tres fragmentos de sello que guardan tres subjefes en las primeras zonas, y entonces despierta debilitado. Así el camino es opcional y explorar tiene premio.
+- Cada subjefe custodia además una receta de arma intermedia, con más vida de lo normal y una sala propia al fondo de una mazmorra ampliada.
+- Encaja con las reglas ya pedidas: nivel general de Sela, forja por recetas descubiertas y materiales con ficha de dónde encontrarlos.
+- Siguiente paso: propuesta con mapa de progreso, niveles por zona, subjefes y recetas, antes de programar.
+
+### Partida nueva + (elegida por el usuario para más adelante)
+Al terminar se desbloquea empezar de nuevo conservando armas y nivel, con enemigos más duros. Depende del nivel general de Sela. Por definir: qué se conserva y si trae novedades.
