@@ -143,7 +143,7 @@ export const guardaOpciones = (id, l) => escribeJson(FICHA(id), { id, opciones: 
 export const segundos = (s, nota) => (s.tipo === 'voz' ? 0 : Math.round(Math.max(0.5, Math.min(s.tipo === 'musica' ? 90 : 30, s.pedido.segundos * lee(nota).dura)) * 10) / 10);
 
 /** Que se va a pedir, con que voz, cuenta y precio. fuente: libres | hispanas (solo voces); la voz ya elegida en el reparto manda */
-export function plan(s, { nota = '', fuente = 'libres', personajes, elegida, cuantas = VERSIONES } = {}) {
+export function plan(s, { nota = '', fuente = 'libres', personajes, elegida, cuantas = s.tipo === 'musica' && segundos(s, nota) > 20 ? 1 : VERSIONES } = {}) {
   if (s.tipo !== 'voz') { const seg = segundos(s, nota); return { cuenta: 'pago', seg, creditos: Math.ceil(cuantas * seg * COSTE[s.tipo]), piezas: Array.from({ length: cuantas }, (_, i) => ({ i })) }; }
   const p = personajes[s.pedido.personaje], ya = opciones(s.id).filter((o) => o.voz && (o.voz.fuente ?? 'libres') === fuente).length, usa = elegida && !s.id.startsWith('reparto_') ? elegida : null;
   const tono = lee(nota).voz.length ? `[${[...lee(nota).voz].join(', ')}]` : p.tono, texto = `${tono} ${s.pedido.texto}`, f = usa?.fuente ?? fuente, lista = p[f];
