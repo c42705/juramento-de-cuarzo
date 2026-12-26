@@ -82,3 +82,5 @@ Garza Blanca del Salar: dibujo aprobado (`arte/subjefes/1_garza_blanca.jpg`).
 «Las dos, según el golpe»: la 2 (de espaldas) si la derrota un golpe pesado de un custodio; la 1 (de rodillas) en el resto.
 ### Desplome de los custodios (26-12)
 Aprobado (0,6 s, de perfil a rodilla), corrigiendo el trozo suelto bajo Maren y las armas que atraviesan el suelo.
+### Dibujos de los seis subjefes (26-12)
+Aprobados los seis (el Juez, tal como salió, con calavera y corona). Falta enseñarlos en movimiento antes de meterlos en el juego.
