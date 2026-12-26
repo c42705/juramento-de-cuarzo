@@ -22,6 +22,8 @@ interface BurstParticle {
  * Pooled GPU-friendly 3D particle system + dynamic spell flash light.
  * Zero per-frame allocations and constant light count (no WebGL shader recompiles).
  */
+const _col = new THREE.Color();
+
 export class ParticleVfxSystem {
   private readonly maxParticles = 380;
   private particles: BurstParticle[] = [];
@@ -195,7 +197,7 @@ export class ParticleVfxSystem {
       forma?: Forma;
     }
   ): void {
-    const col = new THREE.Color(colorHex);
+    const col = _col.setHex(colorHex);
     const forma = FORMA[opts?.forma ?? formaDe(colorHex)];
     this.geo.getAttribute('aForma').needsUpdate = true;
     const speed = opts?.speed ?? 4.2;
@@ -229,7 +231,7 @@ export class ParticleVfxSystem {
   }
 
   ringBurst(x: number, y: number, z: number, radius: number, colorHex: number, count = 24): void {
-    const col = new THREE.Color(colorHex);
+    const col = _col.setHex(colorHex);
     const forma = FORMA[formaDe(colorHex)];
     this.geo.getAttribute('aForma').needsUpdate = true;
     let spawned = 0;

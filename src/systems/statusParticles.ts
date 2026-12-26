@@ -166,12 +166,14 @@ export function loadStatusParticleTextures(loader: THREE.TextureLoader): StatusP
   flameFlipbook.magFilter = THREE.NearestFilter;
   flameFlipbook.minFilter = THREE.NearestFilter;
   flameFlipbook.generateMipmaps = false;
+  flameFlipbook.userData.shared = true;
 
   const spark = loader.load('assets/sprites/vfx/particle_status_spark.png');
   spark.colorSpace = THREE.SRGBColorSpace;
   spark.magFilter = THREE.NearestFilter;
   spark.minFilter = THREE.NearestFilter;
   spark.generateMipmaps = false;
+  spark.userData.shared = true;
 
   return { flameFlipbook, spark };
 }

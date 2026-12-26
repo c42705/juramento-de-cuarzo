@@ -42,20 +42,39 @@ const FRAG = `
   }
 `;
 const geo = new THREE.PlaneGeometry(1, 1);
+const pool: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>[] = [];
 
-export function creaProyectil(element: ElementType, color: number, vx: number, vz: number, tam: number, camara: THREE.Quaternion, forma: Forma = POR_ELEMENTO[element]): THREE.Mesh {
+function nuevoProyectil(): THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial> {
   const mat = new THREE.ShaderMaterial({
     vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: FRAG,
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
-    uniforms: { uT: { value: Math.random() * 9 }, uForma: { value: NUM[forma] }, uPix: { value: Math.max(16, Math.round(tam / 0.04)) }, uColor: { value: new THREE.Color(color) } },
+    uniforms: { uT: { value: 0 }, uForma: { value: 0 }, uPix: { value: 32 }, uColor: { value: new THREE.Color() } },
   });
   const m = new THREE.Mesh(geo, mat);
+  m.renderOrder = 38;
+  return m;
+}
+
+export function liberaProyectil(m: THREE.Object3D): boolean {
+  const mat = (m as THREE.Mesh).material as THREE.ShaderMaterial | undefined;
+  if (!mat?.uniforms?.uForma) return false;
+  if (pool.length < 32) pool.push(m as THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>);
+  else mat.dispose();
+  return true;
+}
+
+export function creaProyectil(element: ElementType, color: number, vx: number, vz: number, tam: number, camara: THREE.Quaternion, forma: Forma = POR_ELEMENTO[element]): THREE.Mesh {
+  const m = pool.pop() ?? nuevoProyectil();
+  const u = m.material.uniforms;
+  u.uT.value = Math.random() * 9;
+  u.uForma.value = NUM[forma];
+  u.uPix.value = Math.max(16, Math.round(tam / 0.04));
+  (u.uColor.value as THREE.Color).setHex(color);
   m.quaternion.copy(camara);
   m.rotateZ(Math.atan2(-vz * 0.75, vx)); // el fondo se ve encogido desde arriba
   m.scale.setScalar(tam);
-  m.renderOrder = 38;
   return m;
 }

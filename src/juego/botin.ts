@@ -5,15 +5,35 @@ import { RAREZAS } from '../systems/lootTable';
 import { saveProgress } from '../systems/storage';
 import type { ArmorId, AccessoryId, PendingBossDrop, WeaponId, ZoneId } from '../types';
 import { nombreConRareza, precio, rarezaBotin } from '../ui/objetos';
-import { warningTexture } from '../world/scenery';
+import { disposeObject, warningTexture } from '../world/scenery';
 import { GROUNDED_BILLBOARD_Q } from './comun';
 import type { JuramentoGame } from '../main';
+
+const COIN_GEO = new THREE.CylinderGeometry(0.24, 0.24, 0.065, 16);
+COIN_GEO.rotateX(Math.PI / 2);
+COIN_GEO.userData.shared = true;
+const COIN_MAT = new THREE.MeshStandardMaterial({
+  color: 0xe6b554,
+  emissive: 0x6b430e,
+  emissiveIntensity: 0.55,
+  metalness: 0.75,
+  roughness: 0.28,
+});
+COIN_MAT.userData.shared = true;
+const COIN_RING_GEO = new THREE.RingGeometry(0.18, 0.36, 18);
+COIN_RING_GEO.userData.shared = true;
+const DROP_UNIT_PLANE = new THREE.PlaneGeometry(1, 1);
+DROP_UNIT_PLANE.userData.shared = true;
+const DROP_RING_GEO = new THREE.CircleGeometry(0.66, 32);
+DROP_RING_GEO.userData.shared = true;
 
 /** Monedas, objetos sueltos y trofeos de los custodios */
 
 export function rebuildBossDropsForZone(this: JuramentoGame, zoneId: ZoneId): void {
   while (this.bossDropsGroup.children.length > 0) {
-    this.bossDropsGroup.remove(this.bossDropsGroup.children[0]);
+    const ch = this.bossDropsGroup.children[0];
+    this.bossDropsGroup.remove(ch);
+    disposeObject(ch);
   }
   this.liveBossDrops = [];
   this.clearCoinPickups();
@@ -26,7 +46,9 @@ export function rebuildBossDropsForZone(this: JuramentoGame, zoneId: ZoneId): vo
 
 export function clearCoinPickups(this: JuramentoGame): void {
   while (this.coinPickupsGroup.children.length > 0) {
-    this.coinPickupsGroup.remove(this.coinPickupsGroup.children[0]);
+    const ch = this.coinPickupsGroup.children[0];
+    this.coinPickupsGroup.remove(ch);
+    disposeObject(ch);
   }
   this.liveCoinPickups = [];
 }
@@ -60,22 +82,12 @@ export function spawnCoinPickup(this: JuramentoGame,
   g.position.set(startX, 0, startZ);
 
   // Gleaming bronze-and-gold physical coin disc
-  const coinGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.065, 16);
-  coinGeo.rotateX(Math.PI / 2);
-  const coinMat = new THREE.MeshStandardMaterial({
-    color: 0xe6b554,
-    emissive: 0x6b430e,
-    emissiveIntensity: 0.55,
-    metalness: 0.75,
-    roughness: 0.28,
-  });
-  const coinMesh = new THREE.Mesh(coinGeo, coinMat);
+  const coinMesh = new THREE.Mesh(COIN_GEO, COIN_MAT);
   coinMesh.position.y = 0.34;
   coinMesh.renderOrder = 13;
   g.add(coinMesh);
 
   // Warm golden ground ring so coins stand out cleanly on dark stone/ash floors
-  const ringGeo = new THREE.RingGeometry(0.18, 0.36, 18);
   const ringMat = new THREE.MeshBasicMaterial({
     color: 0xffd56e,
     transparent: true,
@@ -84,7 +96,7 @@ export function spawnCoinPickup(this: JuramentoGame,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
-  const glowRing = new THREE.Mesh(ringGeo, ringMat);
+  const glowRing = new THREE.Mesh(COIN_RING_GEO, ringMat);
   glowRing.rotation.x = -Math.PI / 2;
   glowRing.position.y = 0.055;
   glowRing.renderOrder = 5;
@@ -130,6 +142,7 @@ export function updateCoinPickups(this: JuramentoGame, dt: number): void {
       c.coinMesh.position.y = 0.34 + t * 0.65;
       if (t >= 1) {
         this.coinPickupsGroup.remove(c.group);
+        disposeObject(c.group);
         this.liveCoinPickups.splice(i, 1);
       }
       continue;
@@ -183,6 +196,7 @@ export function getOrLoadIconTexture(this: JuramentoGame, path: string): THREE.T
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.magFilter = THREE.LinearFilter;
     tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.userData.shared = true;
     this.spriteTexCache.set(path, tex);
   }
   return tex;
@@ -266,7 +280,8 @@ export function spawnBossDropMesh(this: JuramentoGame, drop: PendingBossDrop): v
     side: THREE.DoubleSide,
     depthWrite: false,
   });
-  const sprite = new THREE.Mesh(new THREE.PlaneGeometry(spriteSize, spriteSize), spriteMat);
+  const sprite = new THREE.Mesh(DROP_UNIT_PLANE, spriteMat);
+  sprite.scale.set(spriteSize, spriteSize, 1);
   sprite.position.y = 0.68;
   sprite.quaternion.copy(GROUNDED_BILLBOARD_Q);
   sprite.renderOrder = 14;
@@ -299,14 +314,15 @@ export function spawnBossDropMesh(this: JuramentoGame, drop: PendingBossDrop): v
         }
       `,
   });
-  const glowDisc = new THREE.Mesh(new THREE.PlaneGeometry(isMajorRelic ? 5.2 : 3.8, isMajorRelic ? 5.2 : 3.8), glowMat);
+  const glowSize = isMajorRelic ? 5.2 : 3.8;
+  const glowDisc = new THREE.Mesh(DROP_UNIT_PLANE, glowMat);
+  glowDisc.scale.set(glowSize, glowSize, 1);
   glowDisc.rotation.x = -Math.PI / 2;
   glowDisc.position.y = 0.055;
   glowDisc.renderOrder = 4;
   g.add(glowDisc);
 
   // Expanding rarity-colored floor ring (expands outward a few meters and resets smoothly)
-  const ringGeo = new THREE.CircleGeometry(0.66, 32);
   const ringMat = new THREE.MeshBasicMaterial({
     map: warningTexture(),
     color,
@@ -316,7 +332,7 @@ export function spawnBossDropMesh(this: JuramentoGame, drop: PendingBossDrop): v
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
-  const ring = new THREE.Mesh(ringGeo, ringMat);
+  const ring = new THREE.Mesh(DROP_RING_GEO, ringMat);
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = 0.062;
   ring.renderOrder = 5;
@@ -382,7 +398,9 @@ export function collectBossDrop(this: JuramentoGame, drop: PendingBossDrop): voi
   }
   const liveIdx = this.liveBossDrops.findIndex((d) => d.drop.id === drop.id);
   if (liveIdx >= 0) {
-    this.bossDropsGroup.remove(this.liveBossDrops[liveIdx].group);
+    const grp = this.liveBossDrops[liveIdx].group;
+    this.bossDropsGroup.remove(grp);
+    disposeObject(grp);
     this.liveBossDrops.splice(liveIdx, 1);
   }
 

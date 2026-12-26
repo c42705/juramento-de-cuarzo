@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bordillo, Laminas } from './interiores';
 import { FORMA, daForma } from '../../systems/formas';
 import { warningTexture } from '../scenery';
@@ -85,67 +86,74 @@ export function altoSello(o: Obra): void {
   for (const [n, x, z] of [['cascote', -13.6, -14.8], ['libros', 9.2, 15.4], ['urna', -9.6, 13], ['velas', 7.4, 13], ['cascote', 14.2, 9.6], ['cascote', -14.6, 3.6]] as const) lam.pie(n, x, z);
   lam.cierra();
 
-  // Glowing icy-blue quartz vein materials for Alto Sello final boss atmosphere
-  const quartzVeinMat = new THREE.MeshStandardMaterial({
-    color: 0x8ceeff,
-    emissive: 0x2ba8d8,
-    emissiveIntensity: 1.15,
-    roughness: 0.22,
-    metalness: 0.18,
-  });
-  const quartzShardMat = new THREE.MeshStandardMaterial({
-    color: 0xbaf6ff,
-    emissive: 0x3ec8f2,
-    emissiveIntensity: 1.35,
-    roughness: 0.16,
-    metalness: 0.25,
-    transparent: true,
-    opacity: 0.9,
-  });
+  // Glowing icy-blue quartz vein materials for Alto Sello final boss atmosphere (reutilizados en esc.mats)
+  let quartzVeinMat = esc.mats._altoVein as THREE.MeshStandardMaterial | undefined;
+  if (!quartzVeinMat) {
+    quartzVeinMat = new THREE.MeshStandardMaterial({
+      color: 0x8ceeff,
+      emissive: 0x2ba8d8,
+      emissiveIntensity: 1.15,
+      roughness: 0.22,
+      metalness: 0.18,
+    });
+    quartzVeinMat.userData.shared = true;
+    esc.mats._altoVein = quartzVeinMat;
+  }
+  let quartzShardMat = esc.mats._altoShard as THREE.MeshStandardMaterial | undefined;
+  if (!quartzShardMat) {
+    quartzShardMat = new THREE.MeshStandardMaterial({
+      color: 0xbaf6ff,
+      emissive: 0x3ec8f2,
+      emissiveIntensity: 1.35,
+      roughness: 0.16,
+      metalness: 0.25,
+      transparent: true,
+      opacity: 0.9,
+    });
+    quartzShardMat.userData.shared = true;
+    esc.mats._altoShard = quartzShardMat;
+  }
+
+  // Geometrias agrupadas para reducir ~98 draw calls estaticos a 3 mallas identicas
+  const colWallGeos: THREE.BufferGeometry[] = [];
+  const veinGeos: THREE.BufferGeometry[] = [];
+  const shardGeos: THREE.BufferGeometry[] = [];
+  const _m = new THREE.Matrix4();
+  const _q = new THREE.Quaternion();
+  const _e = new THREE.Euler();
+  const _p = new THREE.Vector3();
+  const _s = new THREE.Vector3(1, 1, 1);
 
   // Helper: Grand stone column overgrown with creeping icy-blue quartz veins & shards
   const addQuartzOvergrownColumn = (cx: number, cz: number, height = 5.4, radius = 0.72) => {
-    const colGroup = new THREE.Group();
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(radius * 1.18, radius * 1.26, 0.55, 10), wallMat);
-    base.position.y = 0.275;
-    base.castShadow = true;
-    base.receiveShadow = true;
-    colGroup.add(base);
+    const baseG = new THREE.CylinderGeometry(radius * 1.18, radius * 1.26, 0.55, 10);
+    baseG.translate(cx, 0.275, cz);
+    colWallGeos.push(baseG);
 
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.92, radius, height, 10), wallMat);
-    shaft.position.y = height * 0.5 + 0.35;
-    shaft.castShadow = true;
-    shaft.receiveShadow = true;
-    colGroup.add(shaft);
+    const shaftG = new THREE.CylinderGeometry(radius * 0.92, radius, height, 10);
+    shaftG.translate(cx, height * 0.5 + 0.35, cz);
+    colWallGeos.push(shaftG);
 
     // Creeping vertical & diagonal quartz veins climbing the column
     for (let v = 0; v < 4; v++) {
       const ang = (v * Math.PI) / 2 + (cx * 0.17 + cz * 0.13);
       const veinH = height * (0.48 + (v % 2) * 0.28);
-      const vein = new THREE.Mesh(new THREE.BoxGeometry(0.13, veinH, 0.16), quartzVeinMat);
-      vein.position.set(
-        Math.cos(ang) * (radius * 0.95),
-        0.55 + veinH * 0.45,
-        Math.sin(ang) * (radius * 0.95)
-      );
-      vein.rotation.y = -ang;
-      vein.rotation.z = (v % 2 === 0 ? 1 : -1) * 0.14;
-      colGroup.add(vein);
+      const veinG = new THREE.BoxGeometry(0.13, veinH, 0.16);
+      _e.set(0, -ang, (v % 2 === 0 ? 1 : -1) * 0.14);
+      _q.setFromEuler(_e);
+      _p.set(cx + Math.cos(ang) * (radius * 0.95), 0.55 + veinH * 0.45, cz + Math.sin(ang) * (radius * 0.95));
+      veinG.applyMatrix4(_m.compose(_p, _q, _s));
+      veinGeos.push(veinG);
 
       // Jutting crystal cluster at base & mid-column
-      const shard = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.92, 5), quartzShardMat);
-      shard.position.set(
-        Math.cos(ang + 0.35) * (radius * 1.05),
-        0.65 + (v % 3) * 0.95,
-        Math.sin(ang + 0.35) * (radius * 1.05)
-      );
-      shard.rotation.z = Math.cos(ang) * 0.55;
-      shard.rotation.x = Math.sin(ang) * 0.55;
-      colGroup.add(shard);
+      const shardG = new THREE.ConeGeometry(0.22, 0.92, 5);
+      _e.set(Math.sin(ang) * 0.55, 0, Math.cos(ang) * 0.55);
+      _q.setFromEuler(_e);
+      _p.set(cx + Math.cos(ang + 0.35) * (radius * 1.05), 0.65 + (v % 3) * 0.95, cz + Math.sin(ang + 0.35) * (radius * 1.05));
+      shardG.applyMatrix4(_m.compose(_p, _q, _s));
+      shardGeos.push(shardG);
     }
 
-    colGroup.position.set(cx, 0, cz);
-    group.add(colGroup);
     colliders.push({ x: cx, z: cz, r: radius * 1.15 });
   };
 
@@ -191,17 +199,39 @@ export function altoSello(o: Obra): void {
     [3.4, -10.4, 4.6, 0.18, -0.24],
   ];
   for (const [vx, vz, vLen, vWid, vRot] of floorVeins) {
-    const veinStrip = new THREE.Mesh(new THREE.BoxGeometry(vLen, 0.06, vWid), quartzVeinMat);
-    veinStrip.position.set(vx, 0.16, vz);
-    veinStrip.rotation.y = vRot;
-    group.add(veinStrip);
+    const veinG = new THREE.BoxGeometry(vLen, 0.06, vWid);
+    _e.set(0, vRot, 0);
+    _q.setFromEuler(_e);
+    _p.set(vx, 0.16, vz);
+    veinG.applyMatrix4(_m.compose(_p, _q, _s));
+    veinGeos.push(veinG);
 
     // Small crystalline shard emerging along the floor vein
-    const fShard = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.68, 5), quartzShardMat);
-    fShard.position.set(vx + Math.cos(vRot) * (vLen * 0.32), 0.36, vz - Math.sin(vRot) * (vLen * 0.32));
-    fShard.rotation.z = 0.28;
-    fShard.rotation.y = vRot;
-    group.add(fShard);
+    const fShardG = new THREE.ConeGeometry(0.18, 0.68, 5);
+    _e.set(0, vRot, 0.28);
+    _q.setFromEuler(_e);
+    _p.set(vx + Math.cos(vRot) * (vLen * 0.32), 0.36, vz - Math.sin(vRot) * (vLen * 0.32));
+    fShardG.applyMatrix4(_m.compose(_p, _q, _s));
+    shardGeos.push(fShardG);
+  }
+
+  const colMerged = mergeGeometries(colWallGeos);
+  for (const g of colWallGeos) g.dispose();
+  if (colMerged) {
+    const colMesh = new THREE.Mesh(colMerged, wallMat);
+    colMesh.castShadow = true;
+    colMesh.receiveShadow = true;
+    group.add(colMesh);
+  }
+  const veinMerged = mergeGeometries(veinGeos);
+  for (const g of veinGeos) g.dispose();
+  if (veinMerged) {
+    group.add(new THREE.Mesh(veinMerged, quartzVeinMat));
+  }
+  const shardMerged = mergeGeometries(shardGeos);
+  for (const g of shardGeos) g.dispose();
+  if (shardMerged) {
+    group.add(new THREE.Mesh(shardMerged, quartzShardMat));
   }
 
   // Floating icy-blue quartz dust particles throughout the Alto Sello sanctuary

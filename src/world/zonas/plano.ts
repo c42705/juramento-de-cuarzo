@@ -91,9 +91,13 @@ const techos = new Map<Tema, THREE.Material>();
 const brillos = new Map<string, THREE.MeshBasicMaterial>();
 let oro: THREE.Material | undefined;
 const negroHueco = new THREE.MeshBasicMaterial({ color: 0x0a0c12 });
+negroHueco.userData.shared = true;
 
 function llave(): THREE.Group {
-  oro ??= new THREE.MeshStandardMaterial({ color: 0xffd46a, emissive: 0xd08a20, emissiveIntensity: 0.7, roughness: 0.3, metalness: 0.4 });
+  if (!oro) {
+    oro = new THREE.MeshStandardMaterial({ color: 0xffd46a, emissive: 0xd08a20, emissiveIntensity: 0.7, roughness: 0.3, metalness: 0.4 });
+    oro.userData.shared = true;
+  }
   const g = new THREE.Group(), pon = (q: THREE.BufferGeometry, x: number, y: number): void => { const m = new THREE.Mesh(q, oro); m.position.set(x, y, 0); m.castShadow = m.userData.own = true; g.add(m); };
   pon(new THREE.TorusGeometry(0.2, 0.065, 8, 6), 0, 0.42);
   pon(new THREE.BoxGeometry(0.1, 0.62, 0.1), 0, -0.05);
@@ -153,7 +157,11 @@ export function levantaPlano(o: Obra, entrada: [number, number], viste?: (m: Maz
   if (ropa) ropa.muros(); else {
   losa(-L - F, -L - F, L + F, 1 - L, ALTO - 0.03); losa(-L - F, L - 1, L + F, L + F, ALTO - 0.03); losa(-L - F, -L, 1 - L, L, ALTO - 0.03); losa(L - 1, -L, L + F, L, ALTO - 0.03);
   let mt = techos.get(plano.tema);
-  if (!mt) techos.set(plano.tema, (mt = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })));
+  if (!mt) {
+    mt = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
+    mt.userData.shared = true;
+    techos.set(plano.tema, mt);
+  }
   const gt = new THREE.BufferGeometry();
   gt.setAttribute('position', new THREE.Float32BufferAttribute(techo, 3));
   gt.setAttribute('color', new THREE.Float32BufferAttribute(tonos, 3));
@@ -240,7 +248,11 @@ export function levantaPlano(o: Obra, entrada: [number, number], viste?: (m: Maz
       case 'B': {
         // la base queda en el suelo; lo que sube y baja son los cristales
         let lb = brillos.get(q);
-        if (!lb) brillos.set(q, (lb = new THREE.MeshBasicMaterial({ color: COLOR_BARRERA[q], transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending })));
+        if (!lb) {
+          lb = new THREE.MeshBasicMaterial({ color: COLOR_BARRERA[q], transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending });
+          lb.userData.shared = true;
+          brillos.set(q, lb);
+        }
         for (const [a, b] of celdas) {
           for (const s of [-0.9, 0.9]) { deco.bloque('hierro', 1.9, 0.07, 0.1, centro(a), 0.035, centro(b) + s); deco.bloque('hierro', 0.1, 0.07, 1.9, centro(a) + s, 0.035, centro(b)); }
           const luz = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7), lb);

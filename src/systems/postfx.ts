@@ -3,7 +3,6 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 /**
  * Enhanced HD-2D Tilt-Shift Depth of Field (dual-ring 17-tap bokeh disc blur) + warm cinematic vignette.
@@ -87,6 +86,8 @@ const TiltShiftDOFShader = {
       col *= vig;
 
       gl_FragColor = vec4(col, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
     }
   `,
 };
@@ -119,12 +120,10 @@ export function createPostFx(
   composer.addPass(bloomPass);
 
   const dofPass = new ShaderPass(TiltShiftDOFShader);
+  dofPass.material.toneMapped = true;
   dofPass.uniforms.uResolution.value.set(width, height);
   dofPass.uniforms.uFocusY.value = 0.48;
   composer.addPass(dofPass);
-
-  const outputPass = new OutputPass();
-  composer.addPass(outputPass);
 
   const setDofIntensity = (percent: number): void => {
     const p = Math.max(0, Math.min(200, percent));

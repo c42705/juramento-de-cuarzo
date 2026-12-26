@@ -158,6 +158,7 @@ export const CONTACT_SHADOW_MAT = new THREE.ShaderMaterial({
     }
   `,
 });
+CONTACT_SHADOW_MAT.userData.shared = true;
 
 export function createContactShadow(radius = 0.72): THREE.Mesh {
   const geo = new THREE.PlaneGeometry(radius * 2.15, radius * 1.62);

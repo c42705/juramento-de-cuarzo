@@ -51,10 +51,15 @@ export function buildZone(
   const esc = textures.scenery, piel = esc.piel;
   /** en los estilos de pixel la textura va a escala real: metros que ocupa un lado */
   const lado = (n: string): number => (piel ? piel.tam[n] * piel.px : 1);
-  const wallMat = new THREE.MeshStandardMaterial({
-    map: piel ? makeTiledTex(esc.map.muro, 1, 1) : makeTiledTex(textures.stoneWall, 2, 2),
-    roughness: 0.88,
-  });
+  const wallKey = `_wall_${piel?.id ?? ''}`;
+  let wallMat = esc.mats[wallKey] as THREE.MeshStandardMaterial | undefined;
+  if (!wallMat) {
+    const tex = piel ? makeTiledTex(esc.map.muro, 1, 1) : makeTiledTex(textures.stoneWall, 2, 2);
+    tex.userData.shared = true;
+    wallMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.88 });
+    wallMat.userData.shared = true;
+    esc.mats[wallKey] = wallMat;
+  }
 
   // Expanded map bounds (~60% larger in each axis = ~2.5x playable area!)
   const bounds = { minX: -22, maxX: 22, minZ: -22, maxZ: 22 };
@@ -83,6 +88,28 @@ export function buildZone(
     // caras en orden x, x, y, y, z, z: cuatro vertices cada una
     const { width: w, height: h, depth: d } = o.geometry.parameters, uv = o.geometry.attributes.uv;
     for (let i = 0; i < uv.count; i++) { const c = i >> 3; uv.setXY(i, (uv.getX(i) * (c === 0 ? d : w)) / n, (uv.getY(i) * (c === 1 ? d : h)) / n); }
+  });
+
+  // Congela matrices de la geometria estatica del escenario (excluyendo objetos animados y piezas moviles de mazmorra)
+  const din = new Set<THREE.Object3D>();
+  const marcaDin = (obj?: THREE.Object3D) => {
+    if (!obj) return;
+    obj.traverse((c) => din.add(c));
+    for (let p = obj.parent; p && p !== group; p = p.parent) din.add(p);
+  };
+  for (const a of animatedObjects) marcaDin(a.mesh);
+  if (o.mazmorra) {
+    for (const p of o.mazmorra.piezas) { marcaDin(p.g); marcaDin(p.parte); }
+    for (const v of o.mazmorra.vias) marcaDin(v.carro);
+    for (const t of o.mazmorra.telas) marcaDin(t);
+    for (const b of o.mazmorra.brotes) { marcaDin(b.g); marcaDin(b.aro); }
+  }
+  group.updateMatrixWorld(true);
+  group.traverse((obj) => {
+    if (obj !== group && !din.has(obj)) {
+      obj.matrixAutoUpdate = false;
+      obj.updateMatrix();
+    }
   });
 
   return {

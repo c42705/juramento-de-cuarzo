@@ -296,6 +296,13 @@ export class Scenery {
       s.models[n] = g;
     }
     s.build();
+    // Marca los recursos persistentes de Scenery para que disposeObject nunca los libere al cambiar de zona
+    s.noise.userData.shared = true;
+    for (const t of Object.values(s.map)) t.userData.shared = true;
+    for (const t of Object.values(s.nor)) t.userData.shared = true;
+    for (const g of Object.values(s.models)) g.userData.shared = true;
+    for (const g of Object.values(s.geos)) g.userData.shared = true;
+    for (const m of Object.values(s.mats)) m.userData.shared = true;
     return s;
   }
 
@@ -465,6 +472,7 @@ export class Scenery {
         totalEmissiveRadiance *= vColor.rgb * vColor.rgb * (0.65 + 1.5 * rim); totalEmissiveRadiance += vec3(0.75) * rim * rim * vColor.r;`);
     };
     mat.customProgramCacheKey = () => 'cristal';
+    mat.userData.shared = true;
     this.crystals.set(color, (m = mat));
     return m;
   }
@@ -769,13 +777,29 @@ export class Deco {
   /** Cierra la zona: suelo, mallas agrupadas y matas */
   finish(grass = 0, look: { dry?: number; tint?: number; range?: number } = {}): void {
     for (const [k, e] of this.inst) {
-      const im = new THREE.InstancedMesh(e.geo, e.mat, e.m.length);
-      e.m.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, e.c[i]); });
-      im.castShadow = e.shadow;
-      im.receiveShadow = true;
-      im.name = k;
-      im.computeBoundingSphere();
-      this.group.add(im);
+      const idxCnt = e.geo.index ? e.geo.index.count : (e.geo.attributes.position?.count ?? 0);
+      const trisPerInst = Math.floor(idxCnt / 3);
+      // Modelos pesados (farol 20k, barril 11k, roca/piedra 8-10k tris) repartidos en instancias sueltas para permitir frustum culling en camara y sombra
+      if (trisPerInst >= 2000 && e.m.length > 1) {
+        for (let i = 0; i < e.m.length; i++) {
+          const im = new THREE.InstancedMesh(e.geo, e.mat, 1);
+          im.setMatrixAt(0, e.m[i]);
+          im.setColorAt(0, e.c[i]);
+          im.castShadow = e.shadow;
+          im.receiveShadow = true;
+          im.name = k;
+          im.computeBoundingSphere();
+          this.group.add(im);
+        }
+      } else {
+        const im = new THREE.InstancedMesh(e.geo, e.mat, e.m.length);
+        e.m.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, e.c[i]); });
+        im.castShadow = e.shadow;
+        im.receiveShadow = true;
+        im.name = k;
+        im.computeBoundingSphere();
+        this.group.add(im);
+      }
     }
     for (const [k, l] of this.solids) {
       const g = mergeGeometries(l.map((q) => { for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(n)) q.deleteAttribute(n); return q; }))!;
@@ -787,7 +811,7 @@ export class Deco {
     }
     if (this.spec && this.mask) {
       this.group.add(this.groundMesh(this.spec, this.mask));
-      if (grass) this.group.add(this.grassMesh(grass, this.mask, look));
+      if (grass) this.grassChunks(grass, this.mask, look);
     }
   }
 
@@ -795,54 +819,85 @@ export class Deco {
     const size = mask.size;
     const tm = new THREE.CanvasTexture(mask.canvas);
     tm.flipY = false;
-    const mat = new THREE.MeshStandardMaterial({ color: sp.tint ?? 0xffffff, roughness: sp.rough ?? 0.93, metalness: 0 });
     const piel = this.s.piel;
-    const blank = this.s.nor.tierra ?? planaNormal(), P = (sp.paneles ?? 2).toFixed(2);
-    mat.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, {
-        uMask: { value: tm }, uNoise: { value: this.s.noise }, uSize: { value: size }, uScale: { value: new THREE.Vector3(...(piel ? [sp.base, sp.mid, sp.path].map((n) => 1 / (piel.tam[n] * piel.px)) : [sp.base, sp.mid, sp.path].map((n, i) => (this.s.bioma[n] ? 1 / this.s.bioma[n] : sp.scale[i])))) }, uGlow: { value: sp.glow ?? 0 }, uWet: sceneryUniforms.uWet,
+    const blank = this.s.nor.tierra ?? planaNormal();
+    const scaleArr = piel
+      ? [sp.base, sp.mid, sp.path].map((n) => 1 / (piel.tam[n] * piel.px))
+      : [sp.base, sp.mid, sp.path].map((n, i) => (this.s.bioma[n] ? 1 / this.s.bioma[n] : sp.scale[i]));
+    const key = `_ground_${piel?.id ?? ''}`;
+    let mat = this.s.mats[key] as THREE.MeshStandardMaterial | undefined;
+    if (!mat) {
+      mat = new THREE.MeshStandardMaterial({ color: sp.tint ?? 0xffffff, roughness: sp.rough ?? 0.93, metalness: 0 });
+      const u = {
+        uMask: { value: tm }, uNoise: { value: this.s.noise }, uSize: { value: size }, uScale: { value: new THREE.Vector3(scaleArr[0], scaleArr[1], scaleArr[2]) }, uGlow: { value: sp.glow ?? 0 }, uWet: sceneryUniforms.uWet,
+        uHierba: { value: sp.base === 'hierba' ? 1.0 : 0.0 }, uPaneles: { value: sp.paneles ?? 0.0 }, uFirme: { value: sp.firme ?? -1.0 },
         tA: { value: this.s.map[sp.base] }, tB: { value: this.s.map[sp.mid] }, tC: { value: this.s.map[sp.path] },
         nA: { value: this.s.nor[sp.base] ?? blank }, nC: { value: this.s.nor[sp.path] ?? blank },
-      });
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = (modelMatrix * vec4(position, 1.0)).xz;');
-      sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', `#include <common>
-          varying vec2 vW; uniform sampler2D uNoise, uMask, tA, tB, tC, nA, nC; uniform float uSize, uGlow, uWet; uniform vec3 uScale;
-          float gC, gD, gPud; vec3 gGlow;`)
-        .replace('#include <map_fragment>', `
-          ${piel ? `vec2 vWr = vW; vec2 vW = (floor(vWr / ${piel.px.toFixed(4)}) + 0.5) * ${piel.px.toFixed(4)};` : ''}
-          vec4 q1 = texture2D(uNoise, vW * 0.0281), q2 = texture2D(uNoise, vW * 0.1156 + 0.3), q3 = texture2D(uNoise, vW * 0.0068 + 0.1); float n1 = q1.x, n2 = q2.x, n3 = q3.x;
-          vec2 mu = (vW + (q1.xy - 0.5) * 0.9 + (q2.xy - 0.5) * 0.3) / uSize + 0.5;
-          vec3 mk = texture2D(uMask, mu).rgb; float ao = texture2D(uMask, vW / uSize + 0.5).b;
-          vec3 cA = texture2D(tA, vW * uScale.x).rgb;
-          cA = mix(cA, texture2D(tA, vec2(-vW.y, vW.x) * uScale.x * ${piel ? '1.0' : '0.73'} + ${piel ? '0.5' : '0.37'}).rgb, ${piel ? 'step(0.5, ' : 'smoothstep(0.35, 0.65, '}q3.z * 0.6 + q1.z * 0.4) * ${sp.base === 'hierba' ? '1.0' : '0.0'});
-          ${sp.paneles ? `vec2 pc = floor(vW / ${P}), pf = vW - pc * ${P}; float ph = fract(sin(dot(pc, vec2(12.9898, 78.233))) * 43758.5453), pg = fract(ph * 57.31), pk = fract(ph * 91.7);
-          vec2 pu = (ph < 0.5 ? vW : vec2(-vW.y, vW.x)) * uScale.x + floor(vec2(pg, pk) * 16.0) / 16.0, gx = dFdx(${piel ? 'vWr' : 'vW'}) * uScale.x, gy = dFdy(${piel ? 'vWr' : 'vW'}) * uScale.x;
-          cA = textureGrad(tA, pu, gx, gy).rgb;` : ''}
-          vec3 cB = texture2D(tB, vW * uScale.y).rgb, cC = texture2D(tC, vW * uScale.z).rgb;
-          ${sp.paneles ? `// pannos: tono propio, alguno gastado, junta oscura y canto iluminado al norte y al oeste
-          cA *= 0.88 + 0.24 * pk + (mod(pc.x + pc.y, 2.0) - 0.5) * 0.07; if (pg > 0.84) cA = mix(cA, cB, ${piel ? 'step(0.56, n2)' : 'smoothstep(0.48, 0.62, n2)'});
-          vec2 pe = min(pf, ${P} - pf); float pj = min(pe.x, pe.y); cA *= pj < 0.036 ? 0.42 : min(pf.x, pf.y) < 0.075 ? 1.22 : 1.0;` : ''}
-          float hC = dot(cC, vec3(0.6)), hA = dot(cA, vec3(1.0));
-          gD = smoothstep(0.36, 0.62, mk.g + (n2 - 0.5) * 0.35 - (hA - 0.25) * 0.5);
-          ${sp.firme !== undefined ? 'gD = smoothstep(0.58, 0.74, mk.g + (n2 - 0.5) * 0.22);' : ''}
-          gC = smoothstep(0.40, 0.56, mk.r + (clamp(hC * 2.4, 0.0, 1.0) - 0.5) * 0.42);
-          ${piel ? `// bordes de pixel: cada cuadro es de un material u otro, con la trama clasica en la frontera
-          vec2 bp = mod(floor(vWr / ${piel.px.toFixed(4)}), 4.0); float bay = (mod(bp.x * 2.0 + bp.y * 3.0, 4.0) + 4.0 * mod(bp.x + bp.y * 2.0, 4.0) + 0.5) / 16.0 - 0.5;
-          gD = step(0.5, gD + bay * 0.5); gC = step(0.5, gC + bay * 0.2); n3 = floor(n3 * 6.0 + bay * 0.8 + 0.5) / 6.0; n1 = 0.5; ao = floor(ao * 6.0 + bay * 0.9 + 0.5) / 6.0;` : ''}
-          vec3 col = mix(mix(cA, cB, gD), cC, gC);
-          col *= mix(0.74, 1.2, n3) * mix(0.93, 1.07, n1); col = mix(col, col * vec3(1.1, 1.0, 0.86), q3.y * 0.8);
-          col *= 1.0 - 0.62 * ao;
-          gPud = uWet * smoothstep(0.52, 0.72, mix(q3.w, q1.w, 0.45) + (0.4 - hC) * 0.35); col *= 1.0 - 0.38 * uWet - 0.14 * gPud;
-          gGlow = uGlow * smoothstep(0.10, 0.42, cA.b - cA.r) * cA * (1.0 - gC) * (1.0 - gD) * (0.55 + 0.9 * n3);
-          diffuseColor.rgb *= col;`)
-        .replace('#include <roughnessmap_fragment>', `float roughnessFactor = mix(roughness, roughness * 0.86, gC); ${sp.firme !== undefined ? `roughnessFactor = mix(roughnessFactor, ${sp.firme.toFixed(2)}, gD * (1.0 - gC));` : ''} roughnessFactor = mix(roughnessFactor, 0.5, uWet * 0.6); roughnessFactor = mix(roughnessFactor, 0.12, gPud);`)
-        .replace('#include <normal_fragment_maps>', `
-          vec3 tn = mix((texture2D(nA, ${piel ? '(floor(vW / PX) + 0.5) * PX'.replaceAll('PX', piel.px.toFixed(4)) : 'vW'} * uScale.x).xyz * 2.0 - 1.0) * vec3(0.8, 0.8, 1.0), (texture2D(nC, ${piel ? '(floor(vW / PX) + 0.5) * PX'.replaceAll('PX', piel.px.toFixed(4)) : 'vW'} * uScale.z).xyz * 2.0 - 1.0) * vec3(1.15, 1.15, 1.0), gC);
-          tn.xy *= 1.0 - 0.9 * gPud; normal = normalize((viewMatrix * vec4(normalize(vec3(tn.x, tn.z, -tn.y)), 0.0)).xyz);`)
-        .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += gGlow;');
-    };
-    mat.customProgramCacheKey = () => `suelo_${sp.base === 'hierba'}_${piel?.id ?? ''}_${sp.paneles ?? 0}_${sp.firme ?? ''}`;
+      };
+      mat.userData.u = u;
+      mat.userData.shared = true;
+      mat.onBeforeCompile = (sh) => {
+        Object.assign(sh.uniforms, u);
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = (modelMatrix * vec4(position, 1.0)).xz;');
+        sh.fragmentShader = sh.fragmentShader
+          .replace('#include <common>', `#include <common>
+            varying vec2 vW; uniform sampler2D uNoise, uMask, tA, tB, tC, nA, nC; uniform float uSize, uGlow, uWet, uHierba, uPaneles, uFirme; uniform vec3 uScale;
+            float gC, gD, gPud; vec3 gGlow;`)
+          .replace('#include <map_fragment>', `
+            ${piel ? `vec2 vWr = vW; vec2 vW = (floor(vWr / ${piel.px.toFixed(4)}) + 0.5) * ${piel.px.toFixed(4)};` : ''}
+            vec4 q1 = texture2D(uNoise, vW * 0.0281), q2 = texture2D(uNoise, vW * 0.1156 + 0.3), q3 = texture2D(uNoise, vW * 0.0068 + 0.1); float n1 = q1.x, n2 = q2.x, n3 = q3.x;
+            vec2 mu = (vW + (q1.xy - 0.5) * 0.9 + (q2.xy - 0.5) * 0.3) / uSize + 0.5;
+            vec3 mk = texture2D(uMask, mu).rgb; float ao = texture2D(uMask, vW / uSize + 0.5).b;
+            vec3 cA = texture2D(tA, vW * uScale.x).rgb;
+            if (uHierba > 0.5) {
+              cA = mix(cA, texture2D(tA, vec2(-vW.y, vW.x) * uScale.x * ${piel ? '1.0' : '0.73'} + ${piel ? '0.5' : '0.37'}).rgb, ${piel ? 'step(0.5, ' : 'smoothstep(0.35, 0.65, '}q3.z * 0.6 + q1.z * 0.4));
+            }
+            vec3 cB = texture2D(tB, vW * uScale.y).rgb, cC = texture2D(tC, vW * uScale.z).rgb;
+            if (uPaneles > 0.0) {
+              vec2 pc = floor(vW / uPaneles), pf = vW - pc * uPaneles; float ph = fract(sin(dot(pc, vec2(12.9898, 78.233))) * 43758.5453), pg = fract(ph * 57.31), pk = fract(ph * 91.7);
+              vec2 pu = (ph < 0.5 ? vW : vec2(-vW.y, vW.x)) * uScale.x + floor(vec2(pg, pk) * 16.0) / 16.0, gx = dFdx(${piel ? 'vWr' : 'vW'}) * uScale.x, gy = dFdy(${piel ? 'vWr' : 'vW'}) * uScale.x;
+              cA = textureGrad(tA, pu, gx, gy).rgb;
+              // pannos: tono propio, alguno gastado, junta oscura y canto iluminado al norte y al oeste
+              cA *= 0.88 + 0.24 * pk + (mod(pc.x + pc.y, 2.0) - 0.5) * 0.07; if (pg > 0.84) cA = mix(cA, cB, ${piel ? 'step(0.56, n2)' : 'smoothstep(0.48, 0.62, n2)'});
+              vec2 pe = min(pf, uPaneles - pf); float pj = min(pe.x, pe.y); cA *= pj < 0.036 ? 0.42 : min(pf.x, pf.y) < 0.075 ? 1.22 : 1.0;
+            }
+            float hC = dot(cC, vec3(0.6)), hA = dot(cA, vec3(1.0));
+            gD = uFirme >= 0.0 ? smoothstep(0.58, 0.74, mk.g + (n2 - 0.5) * 0.22) : smoothstep(0.36, 0.62, mk.g + (n2 - 0.5) * 0.35 - (hA - 0.25) * 0.5);
+            gC = smoothstep(0.40, 0.56, mk.r + (clamp(hC * 2.4, 0.0, 1.0) - 0.5) * 0.42);
+            ${piel ? `// bordes de pixel: cada cuadro es de un material u otro, con la trama clasica en la frontera
+            vec2 bp = mod(floor(vWr / ${piel.px.toFixed(4)}), 4.0); float bay = (mod(bp.x * 2.0 + bp.y * 3.0, 4.0) + 4.0 * mod(bp.x + bp.y * 2.0, 4.0) + 0.5) / 16.0 - 0.5;
+            gD = step(0.5, gD + bay * 0.5); gC = step(0.5, gC + bay * 0.2); n3 = floor(n3 * 6.0 + bay * 0.8 + 0.5) / 6.0; n1 = 0.5; ao = floor(ao * 6.0 + bay * 0.9 + 0.5) / 6.0;` : ''}
+            vec3 col = mix(mix(cA, cB, gD), cC, gC);
+            col *= mix(0.74, 1.2, n3) * mix(0.93, 1.07, n1); col = mix(col, col * vec3(1.1, 1.0, 0.86), q3.y * 0.8);
+            col *= 1.0 - 0.62 * ao;
+            gPud = uWet * smoothstep(0.52, 0.72, mix(q3.w, q1.w, 0.45) + (0.4 - hC) * 0.35); col *= 1.0 - 0.38 * uWet - 0.14 * gPud;
+            gGlow = uGlow * smoothstep(0.10, 0.42, cA.b - cA.r) * cA * (1.0 - gC) * (1.0 - gD) * (0.55 + 0.9 * n3);
+            diffuseColor.rgb *= col;`)
+          .replace('#include <roughnessmap_fragment>', `float roughnessFactor = mix(roughness, roughness * 0.86, gC); if (uFirme >= 0.0) roughnessFactor = mix(roughnessFactor, uFirme, gD * (1.0 - gC)); roughnessFactor = mix(roughnessFactor, 0.5, uWet * 0.6); roughnessFactor = mix(roughnessFactor, 0.12, gPud);`)
+          .replace('#include <normal_fragment_maps>', `
+            vec3 tn = mix((texture2D(nA, ${piel ? '(floor(vW / PX) + 0.5) * PX'.replaceAll('PX', piel.px.toFixed(4)) : 'vW'} * uScale.x).xyz * 2.0 - 1.0) * vec3(0.8, 0.8, 1.0), (texture2D(nC, ${piel ? '(floor(vW / PX) + 0.5) * PX'.replaceAll('PX', piel.px.toFixed(4)) : 'vW'} * uScale.z).xyz * 2.0 - 1.0) * vec3(1.15, 1.15, 1.0), gC);
+            tn.xy *= 1.0 - 0.9 * gPud; normal = normalize((viewMatrix * vec4(normalize(vec3(tn.x, tn.z, -tn.y)), 0.0)).xyz);`)
+          .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += gGlow;');
+      };
+      mat.customProgramCacheKey = () => `suelo_${piel?.id ?? ''}`;
+      this.s.mats[key] = mat;
+    } else {
+      mat.color.setHex(sp.tint ?? 0xffffff);
+      mat.roughness = sp.rough ?? 0.93;
+      const u = mat.userData.u as Record<string, { value: unknown }>;
+      u.uMask.value = tm;
+      u.uSize.value = size;
+      (u.uScale.value as THREE.Vector3).set(scaleArr[0], scaleArr[1], scaleArr[2]);
+      u.uGlow.value = sp.glow ?? 0;
+      u.uHierba.value = sp.base === 'hierba' ? 1.0 : 0.0;
+      u.uPaneles.value = sp.paneles ?? 0.0;
+      u.uFirme.value = sp.firme ?? -1.0;
+      u.tA.value = this.s.map[sp.base];
+      u.tB.value = this.s.map[sp.mid];
+      u.tC.value = this.s.map[sp.path];
+      u.nA.value = this.s.nor[sp.base] ?? blank;
+      u.nC.value = this.s.nor[sp.path] ?? blank;
+    }
     const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
     m.rotation.x = -Math.PI / 2;
     m.receiveShadow = true;
@@ -851,12 +906,14 @@ export class Deco {
     return m;
   }
 
-  private grassMesh(want: number, mask: MaskPainter, look: { dry?: number; tint?: number; range?: number }): THREE.InstancedMesh {
+  /** Reparte las matas en una rejilla 4x4 con frustum culling (misma semilla y mismas matas, ~70% menos triangulos fuera de camara) */
+  private grassChunks(want: number, mask: MaskPainter, look: { dry?: number; tint?: number; range?: number }): void {
     const at = mask.read();
     const R = look.range ?? 27;
     const r = seeded(5);
     const pos: number[] = [];
     const clump = (x: number, z: number): number => Math.sin(x * 0.61 + 1.3) * Math.cos(z * 0.53) + Math.sin(x * 0.23 - z * 0.31 + 2) * 0.8;
+    const blk = this.blocked, blkN = blk.length;
     for (let i = 0; i < want * 5 && pos.length < want * 5; i++) {
       const x = (r() * 2 - 1) * R;
       const z = (r() * 2 - 1) * R;
@@ -865,36 +922,58 @@ export class Deco {
       if (p > 0.12 && r() > 0.012) continue;
       if (d > 0.75 && r() > 0.16) continue;
       if (clump(x, z) < -0.35 + r() * 0.9 - (edge ? 0.7 : 0) - (s > 0.15 ? 0.8 : 0)) continue;
-      if (this.blocked.some(([bx, bz, br]) => (bx - x) ** 2 + (bz - z) ** 2 < br * br)) continue;
+      let hit = false;
+      for (let b = 0; b < blkN; b++) {
+        const o = blk[b], dx = o[0] - x, dz = o[1] - z;
+        if (dx * dx + dz * dz < o[2] * o[2]) { hit = true; break; }
+      }
+      if (hit) continue;
       const k = r();
       const cell = k < (look.dry ?? 0.05) ? 5 : k > 0.955 ? 6 + (r() < 0.5 ? 0 : 1) : Math.floor(r() * 5);
       pos.push(x, z, cell, p > 0.12 ? 0.32 : 0.55 + r() * 0.42, r());
     }
     const n = pos.length / 5;
-    const g = new THREE.PlaneGeometry(1, 1, 1, 3);
-    g.translate(0, 0.5, 0);
-    const cells = new Float32Array(n * 2);
-    const im = new THREE.InstancedMesh(g, this.grassMat(), n);
+    if (!n) return;
+    const GRID = 4;
+    const buckets: number[][] = Array.from({ length: GRID * GRID }, () => []);
+    const span = R * 2;
+    for (let i = 0; i < n; i++) {
+      const i5 = i * 5;
+      const gx = Math.max(0, Math.min(GRID - 1, Math.floor(((pos[i5] + R) / span) * GRID)));
+      const gz = Math.max(0, Math.min(GRID - 1, Math.floor(((pos[i5 + 1] + R) / span) * GRID)));
+      buckets[gz * GRID + gx].push(i5);
+    }
+    const mat = this.grassMat();
     const c = new THREE.Color();
     const t = new THREE.Color(look.tint ?? 0xffffff);
-    for (let i = 0; i < n; i++) {
-      const [x, z, cell, h, k] = pos.slice(i * 5, i * 5 + 5);
-      this.tmp.position.set(x, -0.02, z);
-      this.tmp.rotation.set(-0.3, (k - 0.5) * 0.5, 0);
-      this.tmp.scale.set(h * (k > 0.5 ? 1.2 : -1.2), h, h);
-      this.tmp.updateMatrix();
-      im.setMatrixAt(i, this.tmp.matrix);
-      const q = 0.8 + k * 0.45;
-      im.setColorAt(i, c.setRGB(q * (1.42 + 0.22 * Math.sin(x * 0.4)), q * 1.6, q * 1.15).multiply(t));
-      cells[i * 2] = cell % 4;
-      cells[i * 2 + 1] = 1 - Math.floor(cell / 4);
+    for (let b = 0; b < buckets.length; b++) {
+      const list = buckets[b];
+      const bn = list.length;
+      if (!bn) continue;
+      const g = new THREE.PlaneGeometry(1, 1, 1, 3);
+      g.translate(0, 0.5, 0);
+      const cells = new Float32Array(bn * 2);
+      const im = new THREE.InstancedMesh(g, mat, bn);
+      for (let j = 0; j < bn; j++) {
+        const i5 = list[j], x = pos[i5], z = pos[i5 + 1], cell = pos[i5 + 2], h = pos[i5 + 3], k = pos[i5 + 4];
+        this.tmp.position.set(x, -0.02, z);
+        this.tmp.rotation.set(-0.3, (k - 0.5) * 0.5, 0);
+        this.tmp.scale.set(h * (k > 0.5 ? 1.2 : -1.2), h, h);
+        this.tmp.updateMatrix();
+        im.setMatrixAt(j, this.tmp.matrix);
+        const q = 0.8 + k * 0.45;
+        im.setColorAt(j, c.setRGB(q * (1.42 + 0.22 * Math.sin(x * 0.4)), q * 1.6, q * 1.15).multiply(t));
+        cells[j * 2] = cell % 4;
+        cells[j * 2 + 1] = 1 - Math.floor(cell / 4);
+      }
+      g.setAttribute('aCell', new THREE.InstancedBufferAttribute(cells, 2));
+      im.receiveShadow = true;
+      im.computeBoundingSphere();
+      if (im.boundingSphere) im.boundingSphere.radius += 1.0; // margen para el viento
+      im.userData.own = true;
+      im.name = 'matas';
+      this.group.add(im);
     }
-    g.setAttribute('aCell', new THREE.InstancedBufferAttribute(cells, 2));
-    im.receiveShadow = true;
-    im.frustumCulled = false;
-    im.userData.own = true;
-    im.name = 'matas';
-    return im;
   }
   private grassMat(): THREE.Material {
     if (this.s.mats.mata) return this.s.mats.mata;
@@ -918,30 +997,64 @@ export class Deco {
         .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= mix(0.62, 1.12, vH);')
         .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
     };
+    m.userData.shared = true;
     return (this.s.mats.mata = m);
   }
 }
 
-/** Libera solo lo que pertenece a la zona; lo compartido se reutiliza */
-export function disposeZoneGroup(group: THREE.Group): void {
-  group.traverse((o) => {
-    if (o instanceof THREE.InstancedMesh) {
-      if (o.userData.own) o.geometry.dispose();
-      o.dispose();
-    } else if (o instanceof THREE.Mesh && o.userData.own) {
-      o.geometry.dispose();
-      if (o.userData.tex) {
-        (o.userData.tex as THREE.Texture).dispose();
-        (o.material as THREE.Material).dispose();
-      }
+function disposeMaterial(m: THREE.Material): void {
+  if (m.userData?.shared) return;
+  const anyM = m as unknown as Record<string, unknown>;
+  for (const k of ['map', 'normalMap', 'emissiveMap', 'alphaMap', 'roughnessMap', 'metalnessMap']) {
+    const t = anyM[k] as THREE.Texture | null | undefined;
+    if (t && !t.userData?.shared) t.dispose();
+  }
+  const u = (m as THREE.ShaderMaterial).uniforms;
+  if (u) {
+    for (const v of Object.values(u)) {
+      const val = v?.value as THREE.Texture | null | undefined;
+      if (val && (val as THREE.Texture).isTexture && !val.userData?.shared) val.dispose();
     }
+  }
+  m.dispose();
+}
+
+/** Libera geometrias, materiales y texturas propias de un subarbol sin tocar recursos marcados con userData.shared */
+export function disposeObject(root: THREE.Object3D): void {
+  const mats = new Set<THREE.Material>();
+  const geos = new Set<THREE.BufferGeometry>();
+  root.traverse((o) => {
+    if (o instanceof THREE.InstancedMesh) {
+      if (o.geometry && !o.geometry.userData?.shared) geos.add(o.geometry);
+      o.dispose();
+    } else if ((o as THREE.Mesh).geometry) {
+      const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry;
+      if (!g.userData?.shared) geos.add(g);
+    }
+    const mat = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+    if (Array.isArray(mat)) {
+      for (const m of mat) if (m) mats.add(m);
+    } else if (mat) {
+      mats.add(mat);
+    }
+    const tex = o.userData?.tex as THREE.Texture | undefined;
+    if (tex && !tex.userData?.shared) tex.dispose();
   });
+  const extra = root.userData?.extraMats as THREE.Material[] | undefined;
+  if (extra) for (const m of extra) mats.add(m);
+  for (const g of geos) g.dispose();
+  for (const m of mats) disposeMaterial(m);
+}
+
+/** Libera solo lo que pertenece a la zona; lo compartido (userData.shared) se reutiliza */
+export function disposeZoneGroup(group: THREE.Group): void {
+  disposeObject(group);
 }
 
 let plana: THREE.DataTexture | undefined;
 /** normal lisa para los estilos que llevan el relieve dibujado */
 function planaNormal(): THREE.DataTexture {
-  if (!plana) { plana = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1); plana.wrapS = plana.wrapT = THREE.RepeatWrapping; plana.needsUpdate = true; }
+  if (!plana) { plana = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1); plana.wrapS = plana.wrapT = THREE.RepeatWrapping; plana.needsUpdate = true; plana.userData.shared = true; }
   return plana;
 }
 
@@ -981,6 +1094,7 @@ export function warningTexture(): THREE.CanvasTexture {
   ringTex = new THREE.CanvasTexture(cv);
   ringTex.colorSpace = THREE.SRGBColorSpace;
   ringTex.anisotropy = 4;
+  ringTex.userData.shared = true;
   return ringTex;
 }
 

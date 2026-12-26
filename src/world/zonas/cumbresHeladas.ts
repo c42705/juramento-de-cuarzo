@@ -38,7 +38,7 @@ export function cumbresHeladas(o: Obra): void {
 
   levantaPlano(o, [0, 17], (m: Mazmorra): Ropa => {
     const lado = esc.bioma.pared_monte, monte = cubierta(o, 'pared_monte', 'nieve16', { vertexColors: true, color: 0xb4bed6 }, 0.7, 0xe2ebff), piedra = mate(o, 'pared_monte', { flatShading: true, color: 0xaab4cc });
-    const hielo = new THREE.MeshStandardMaterial({ map: esc.map.hielo, color: 0xc8ecff, emissive: 0x2c6ea0, emissiveIntensity: 0.4, roughness: 0.12, transparent: true, opacity: 0.72 });
+    const hielo = mate(o, 'hielo', { color: 0xc8ecff, emissive: 0x2c6ea0, emissiveIntensity: 0.4, roughness: 0.12, transparent: true, opacity: 0.72 });
     const tela = (x: number, z: number, y: number, w: number, h: number, map: string, color = 0xffffff): void => {
       const g = new THREE.PlaneGeometry(w, h, 2, 6); g.translate(0, h / 2, 0);
       const q = pon(o, g, mate(o, map, { side: THREE.DoubleSide, alphaTest: 0.5, color })); q.position.set(x, y, z);
@@ -147,7 +147,7 @@ export function cumbresHeladas(o: Obra): void {
         }
       },
       cierra: () => {
-        const G = junta(muro.map((g) => cajaUv(g, 64 * 0.0348))); pon(o, G, new THREE.MeshStandardMaterial({ map: esc.map.muro, color: 0xb8c4dc, roughness: 0.9 }));
+        const G = junta(muro.map((g) => cajaUv(g, 64 * 0.0348))); pon(o, G, mate(o, 'muro', { color: 0xb8c4dc, roughness: 0.9 }));
         const R = junta(piedras); pon(o, R, piedra);
         pon(o, junta([capa(G, 0.09, 0.9), capa(R, 0.06, 0.74)]), nieve);
         pon(o, cajaUv(junta(madera), 1.67), esc.mats.madera); if (hierro.length) pon(o, junta(hierro), esc.mats.hierro);

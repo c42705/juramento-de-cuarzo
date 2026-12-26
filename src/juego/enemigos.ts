@@ -250,23 +250,25 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
     if (e.temple) e.temple = Math.max(0, e.temple - dt);
 
     // Status ticks + billboarded status particles sync
-    for (const st of [...e.statuses]) {
-      if (!e.statuses.includes(st)) continue; // la quemadura puede cerrar una fase y dejarlo sin estados a mitad de la vuelta
-      const decayMult = st.type === 'burn' && this.weather === 'lluvia' && !e.arch.isBoss ? 2.5 : 1.0;
-      st.remaining -= dt * decayMult;
-      if (st.type === 'burn') {
-        st.tickTimer = (st.tickTimer ?? 1) - dt;
-        if (st.tickTimer <= 0) {
-          st.tickTimer = 1.0;
-          const burnDmg = Math.max(4, Math.round(0.35 * this.getStats().atk));
-          this.damageEnemy(e, burnDmg, 'fire', undefined, true);
-          e.statusParticles?.triggerTickBurst('burn', e.arch.isBoss ? 10 : 6);
-          if (e.arch.isBoss) {
-            this.hud.pulseBossStatus('burn');
+    if (e.statuses.length > 0) {
+      for (const st of [...e.statuses]) {
+        if (!e.statuses.includes(st)) continue; // la quemadura puede cerrar una fase y dejarlo sin estados a mitad de la vuelta
+        const decayMult = st.type === 'burn' && this.weather === 'lluvia' && !e.arch.isBoss ? 2.5 : 1.0;
+        st.remaining -= dt * decayMult;
+        if (st.type === 'burn') {
+          st.tickTimer = (st.tickTimer ?? 1) - dt;
+          if (st.tickTimer <= 0) {
+            st.tickTimer = 1.0;
+            const burnDmg = Math.max(4, Math.round(0.35 * this.getStats().atk));
+            this.damageEnemy(e, burnDmg, 'fire', undefined, true);
+            e.statusParticles?.triggerTickBurst('burn', e.arch.isBoss ? 10 : 6);
+            if (e.arch.isBoss) {
+              this.hud.pulseBossStatus('burn');
+            }
           }
         }
+        if (st.remaining <= 0) e.statuses = e.statuses.filter((s) => s !== st);
       }
-      if (st.remaining <= 0) e.statuses = e.statuses.filter((s) => s !== st);
     }
     if (e.dead) {
       if (e.statusParticles) {

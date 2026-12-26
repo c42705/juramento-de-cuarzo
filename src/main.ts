@@ -15,11 +15,12 @@ import type { PendingBossDrop, PersistentProgress, ScreenMode, StatusInstance, W
 import { GameHUD } from './ui/hud';
 import type { Pulso } from './data/combos';
 import { LegendVfx } from './systems/legendVfx';
+import { creaProyectil, liberaProyectil } from './systems/proyectiles';
 import { ComboGuia } from './ui/comboGuia';
 import { BotonArte } from './ui/botonArte';
 import { inputProfile } from './systems/inputProfile';
 import type { BuiltZone, SharedTextures } from './world/zones';
-import { Scenery } from './world/scenery';
+import { Scenery, disposeObject, warningTexture } from './world/scenery';
 import { type ActiveVfx, type DashAfterimage, type QuestMarkerEntry, GROUNDED_BILLBOARD_Q } from './juego/comun';
 import * as escena from './juego/escena';
 import * as misiones from './juego/misiones';
@@ -432,23 +433,53 @@ export class JuramentoGame {
     this.bindInputs();
     this.registerWindowGame();
 
-    // Warm up composer & shaders once before enabling Start button
-    // Los efectos guardados tambien se compilan ahora: si no, el primer remate da un tiron
+    // Precalentado de texturas y shaders criticos antes de mostrar el boton de inicio (evita tirones en primer golpe/conjuro/derrota/clima)
+    this.renderer.initTexture(this.statusParticleTextures.flameFlipbook);
+    this.renderer.initTexture(this.statusParticleTextures.spark);
+    this.renderer.initTexture(warningTexture());
+
     const ocultos: THREE.Object3D[] = [];
-    for (const g of [this.impactVfx.group, this.magia.group, this.escudo.mesh]) g.traverse((o) => {
+    for (const g of [this.impactVfx.group, this.magia.group, this.escudo.mesh, this.rainLines, this.playerStatusParticles.group]) g.traverse((o) => {
       if (!o.visible) {
         o.visible = true;
         ocultos.push(o);
       }
     });
-    // y un enemigo de cada clase, para que el primero que aparezca no congele la imagen
+    // Proyectil, anillo y un enemigo de cada clase + un custodio para compilar todos sus shaders antes de empezar
     const { x: jx, z: jz } = this.playerGroup.position, hay = this.enemies.length;
-    for (const k of ['sabueso', 'errante', 'acolito'] as const) this.spawnEnemy('calienta', k, jx, jz);
+    const tmpCal: THREE.Mesh[] = [];
+    const proy = creaProyectil('fire', 0xff6820, 1, 0, 1.6, this.camera.quaternion);
+    proy.position.set(jx, 0.9, jz);
+    this.scene.add(proy);
+    tmpCal.push(proy);
+    const aroCal = new THREE.Mesh(
+      new THREE.CircleGeometry(1, 16),
+      new THREE.MeshBasicMaterial({ map: warningTexture(), blending: THREE.AdditiveBlending, color: 0x72e0ee, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false })
+    );
+    aroCal.position.set(jx, 0.3, jz);
+    this.scene.add(aroCal);
+    tmpCal.push(aroCal);
+    for (const k of ['sabueso', 'errante', 'acolito', 'centinela'] as const) this.spawnEnemy('calienta', k, jx, jz);
     this.postfx.composer.render();
+    this.renderer.getContext().finish();
+    for (const m of tmpCal) {
+      this.scene.remove(m);
+      if (m === proy) liberaProyectil(m);
+      else {
+        m.geometry.dispose();
+        (m.material as THREE.Material).dispose();
+      }
+    }
+    // Mantener vivos 2 materiales de referencia (brilloCristal y anillo) evita que Three.js borre el programa WebGL al salir de una zona sin enemigos
     for (const e of this.enemies.splice(hay)) {
+      if (e.arch.kind === 'errante' || e.arch.kind === 'centinela') {
+        (e.spriteMesh.material as THREE.Material).userData.shared = true;
+        (e.silhouetteMesh?.material as THREE.Material | undefined) && ((e.silhouetteMesh!.material as THREE.Material).userData.shared = true);
+      }
       e.statusParticles?.dispose();
       e.bicho?.rig.dispose();
       this.scene.remove(e.group);
+      disposeObject(e.group);
     }
     for (const o of ocultos) o.visible = false;
     this.hud.setReady(loaded.hasSave);
@@ -457,27 +488,39 @@ export class JuramentoGame {
     requestAnimationFrame((t) => this.loop(t));
   }
 
-  getStageSize(): { w: number; h: number } {
+  stageW = 0;
+  stageH = 0;
+  measureStageSize(): { w: number; h: number } {
     const stageEl = document.getElementById('viewport-16x9');
     if (stageEl) {
       const rect = stageEl.getBoundingClientRect();
       if (rect.width >= 2 && rect.height >= 2) {
-        return { w: Math.round(rect.width), h: Math.round(rect.height) };
+        this.stageW = Math.round(rect.width);
+        this.stageH = Math.round(rect.height);
+        return { w: this.stageW, h: this.stageH };
       }
     }
     const vw = Math.max(1, window.innerWidth);
     const vh = Math.max(1, window.innerHeight);
     const w = Math.min(vw, (vh * 16) / 9);
     const h = Math.min(vh, (vw * 9) / 16);
-    return { w: Math.max(1, Math.round(w)), h: Math.max(1, Math.round(h)) };
+    this.stageW = Math.max(1, Math.round(w));
+    this.stageH = Math.max(1, Math.round(h));
+    return { w: this.stageW, h: this.stageH };
+  }
+
+  getStageSize(): { w: number; h: number } {
+    if (this.stageW >= 2 && this.stageH >= 2) return { w: this.stageW, h: this.stageH };
+    return this.measureStageSize();
   }
 
   initRenderer(): void {
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
-      antialias: true,
+      antialias: false, // EffectComposer renderiza a un RenderTarget sin MSAA; evitar MSAA en el backbuffer ahorra VRAM y resolve
       powerPreference: 'high-performance',
     });
+    this.renderer.debug.checkShaderErrors = false;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const { w, h } = this.getStageSize();
     this.renderer.setPixelRatio(dpr);
@@ -508,7 +551,7 @@ export class JuramentoGame {
   }
 
   onResize(): void {
-    const { w, h } = this.getStageSize();
+    const { w, h } = this.measureStageSize();
     this.camera.aspect = 16 / 9;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);

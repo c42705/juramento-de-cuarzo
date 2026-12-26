@@ -6,8 +6,14 @@ import { playerEconomy } from '../systems/economy';
 import { saveProgress } from '../systems/storage';
 import type { EndingId } from '../types';
 import { evaluateGateUnlocked } from '../world/mapData';
+import { disposeObject } from '../world/scenery';
 import type { QuestMarkerEntry } from './comun';
 import type { JuramentoGame } from '../main';
+
+const MARKER_DIAMOND_GEO = new THREE.OctahedronGeometry(0.26, 0);
+MARKER_DIAMOND_GEO.userData.shared = true;
+const MARKER_RING_GEO = new THREE.TorusGeometry(0.38, 0.04, 8, 20);
+MARKER_RING_GEO.userData.shared = true;
 
 /** Misiones, dialogos e interaccion con el mundo */
 
@@ -34,13 +40,13 @@ export function createFloatingQuestMarker(this: JuramentoGame, x: number, y: num
     roughness: 0.15,
     metalness: 0.2,
   });
-  const diamond = new THREE.Mesh(new THREE.OctahedronGeometry(0.26 * scale, 0), mat);
-  diamond.scale.set(0.85, 1.45, 0.85);
+  const diamond = new THREE.Mesh(MARKER_DIAMOND_GEO, mat);
+  diamond.scale.set(0.85 * scale, 1.45 * scale, 0.85 * scale);
   g.add(diamond);
 
   if (prioritized) {
     const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(0.38, 0.04, 8, 20),
+      MARKER_RING_GEO,
       new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.9 })
     );
     ring.rotation.x = Math.PI / 2;
@@ -54,7 +60,9 @@ export function createFloatingQuestMarker(this: JuramentoGame, x: number, y: num
 
 export function refreshQuestMarkers(this: JuramentoGame): void {
   while (this.questMarkersGroup.children.length > 0) {
-    this.questMarkersGroup.remove(this.questMarkersGroup.children[0]);
+    const ch = this.questMarkersGroup.children[0];
+    this.questMarkersGroup.remove(ch);
+    disposeObject(ch);
   }
   this.questMarkers = [];
   if (!this.currentZone) return;

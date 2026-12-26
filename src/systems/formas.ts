@@ -39,6 +39,7 @@ export const ATLAS_FORMAS = (() => {
   const t = new THREE.DataTexture(d, N * L, L);
   t.magFilter = t.minFilter = THREE.NearestFilter;
   t.needsUpdate = true;
+  t.userData.shared = true;
   return t;
 })();
 

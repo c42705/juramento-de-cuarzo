@@ -5,6 +5,7 @@ import { cenizaDe } from '../systems/jefeRig';
 import { BICHOS } from '../data/bichosVistas';
 import type { StatusType } from '../types';
 import type { Elemento } from '../data/combos';
+import { disposeObject } from '../world/scenery';
 import type { JuramentoGame } from '../main';
 
 /** Enemigos comunes con huesos: que ataque eligen, como lo avisan y que hace al caer. Poses en data/bichosLibreto.ts */
@@ -50,6 +51,8 @@ const TONO: Record<string, number> = { acolito: 0xff6a4a, errante: 0x7ff0e6, sab
 /** lo que brota del suelo: cuarzo, cuarzo morado de las minas, raices del bosque o sal */
 const PUA: Record<string, number> = { minero: 0x7a68ff, capataz: 0x7a68ff, lenador: 0x7a5232, talador: 0x7a5232, garza: 0xff9cc4, garza_vieja: 0xff9cc4 };
 let brillo: THREE.Texture | null = null;
+const HALO_GEO = new THREE.PlaneGeometry(2.6, 2.6).rotateX(-Math.PI / 2);
+HALO_GEO.userData.shared = true;
 function halo(color: number): THREE.Mesh {
   if (!brillo) {
     const c = document.createElement('canvas'), g = c.getContext('2d')!;
@@ -58,8 +61,9 @@ function halo(color: number): THREE.Mesh {
     d.addColorStop(0, 'rgba(255,255,255,1)'); d.addColorStop(0.4, 'rgba(255,255,255,.35)'); d.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = d; g.fillRect(0, 0, 64, 64);
     brillo = new THREE.CanvasTexture(c);
+    brillo.userData.shared = true;
   }
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: brillo, color, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const m = new THREE.Mesh(HALO_GEO, new THREE.MeshBasicMaterial({ map: brillo, color, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending }));
   m.renderOrder = 9;
   return m;
 }
@@ -297,6 +301,7 @@ function agonizaBicho(j: JuramentoGame, e: LiveEnemy, dt: number): void {
   if (k >= 1 && !e.brote) {
     j.scene.remove(e.group);
     b.rig.dispose();
+    disposeObject(e.group);
     e.agonia = undefined;
   }
 }

@@ -7,29 +7,57 @@ import type { Obra } from './comun';
 export const azar = (s: number): (() => number) => () => { s = (s * 16807) % 2147483647; return (s & 0xfffffff) / 0x10000000; };
 export const V3 = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
 const PX = 0.0348;
-export const mate = (o: Obra, map: string, p: THREE.MeshStandardMaterialParameters = {}): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ map: o.esc.map[map], roughness: 0.92, ...p });
+export const mate = (o: Obra, map: string, p: THREE.MeshStandardMaterialParameters = {}): THREE.MeshStandardMaterial => {
+  const k = `_m_${map}_${p.color ?? ''}_${p.roughness ?? ''}_${p.flatShading ? 1 : 0}_${p.vertexColors ? 1 : 0}_${p.side ?? ''}_${p.alphaTest ?? ''}_${p.transparent ? 1 : 0}_${p.opacity ?? ''}_${p.emissive ?? ''}_${p.emissiveIntensity ?? ''}_${p.emissiveMap ? p.emissiveMap.id : ''}`;
+  let m = o.esc.mats[k] as THREE.MeshStandardMaterial | undefined;
+  if (!m) {
+    m = new THREE.MeshStandardMaterial({ map: o.esc.map[map], roughness: 0.92, ...p });
+    m.userData.shared = true;
+    o.esc.mats[k] = m;
+  }
+  return m;
+};
 export function pon(o: Obra, g: THREE.BufferGeometry, m: THREE.Material, sombra = true): THREE.Mesh {
   const q = new THREE.Mesh(g, m); q.castShadow = sombra; q.receiveShadow = true; q.userData.own = true; o.group.add(q); return q;
 }
 
 interface Tubo { p: number[]; u: number[]; i: number[] }
+const _A = new THREE.Vector3(), _B = new THREE.Vector3(), _C = new THREE.Vector3(), _N = new THREE.Vector3(), _M = new THREE.Vector3();
+
 /** Rama: tubo que se afina y se tuerce; devuelve por donde pasa para colgarle otras */
 function tubo(t: Tubo, r: () => number, a: THREE.Vector3, dir: THREE.Vector3, largo: number, r0: number, r1: number, tuerce: number, lados = 8, tramos = 6): THREE.Vector3[] {
   const d = dir.clone().normalize(), c = a.clone(), eje: THREE.Vector3[] = [], b0 = t.p.length / 3, giros = Math.max(1, Math.round((6.283 * r0) / (64 * PX)));
+  const invLados = 1 / lados, step = largo / tramos, uvStep = step / (96 * PX);
   let v = r() * 3;
   for (let k = 0; k <= tramos; k++) {
-    const s = k / tramos, rad = r0 + (r1 - r0) * Math.pow(s, 0.8), x = V3(0, 1, 0).cross(d), X = (x.lengthSq() < 0.01 ? V3(1, 0, 0) : x).normalize(), Y = d.clone().cross(X).normalize();
+    const s = k / tramos, rad = r0 + (r1 - r0) * Math.pow(s, 0.8);
+    // X = normalize(cross((0,1,0), d)) = normalize((d.z, 0, -d.x))
+    let Xx = d.z, Xy = 0, Xz = -d.x;
+    const xLen2 = Xx * Xx + Xz * Xz;
+    if (xLen2 < 0.01) { Xx = 1; Xy = 0; Xz = 0; }
+    else { const il = 1 / Math.sqrt(xLen2); Xx *= il; Xz *= il; }
+    // Y = normalize(cross(d, X))
+    let Yx = d.y * Xz - d.z * Xy, Yy = d.z * Xx - d.x * Xz, Yz = d.x * Xy - d.y * Xx;
+    const yIl = 1 / Math.hypot(Yx, Yy, Yz); Yx *= yIl; Yy *= yIl; Yz *= yIl;
+    const punta = k === tramos && r1 > 0.08;
     for (let j = 0; j <= lados; j++) {
-      const q = (j / lados) * Math.PI * 2, bul = 1 + 0.1 * Math.sin(q * 3 + r0 * 40) + (k === tramos && r1 > 0.08 ? 0 : 0);
-      const y = k === tramos && r1 > 0.08 ? Math.sin(q * 2 + r0 * 90) * rad * 0.8 : 0; // punta astillada
-      t.p.push(...c.clone().addScaledVector(X, Math.cos(q) * rad * bul).addScaledVector(Y, Math.sin(q) * rad * bul).addScaledVector(d, y).toArray()); t.u.push((j / lados) * giros, v);
+      const q = j * invLados * Math.PI * 2, cq = Math.cos(q), sq = Math.sin(q);
+      const bul = (1 + 0.1 * Math.sin(q * 3 + r0 * 40)) * rad;
+      const y = punta ? Math.sin(q * 2 + r0 * 90) * rad * 0.8 : 0;
+      const fx = cq * bul, fy = sq * bul;
+      t.p.push(c.x + Xx * fx + Yx * fy + d.x * y, c.y + Xy * fx + Yy * fy + d.y * y, c.z + Xz * fx + Yz * fy + d.z * y);
+      t.u.push(j * invLados * giros, v);
     }
     eje.push(c.clone());
-    c.addScaledVector(d, largo / tramos); v += largo / tramos / (96 * PX);
-    d.add(V3((r() - 0.5) * tuerce, (r() - 0.35) * tuerce * 0.6, (r() - 0.5) * tuerce)).normalize();
+    c.x += d.x * step; c.y += d.y * step; c.z += d.z * step;
+    v += uvStep;
+    d.x += (r() - 0.5) * tuerce; d.y += (r() - 0.35) * tuerce * 0.6; d.z += (r() - 0.5) * tuerce;
+    d.normalize();
   }
   for (let k = 0; k < tramos; k++) for (let j = 0; j < lados; j++) { const m = b0 + k * (lados + 1) + j, n = m + lados + 1; t.i.push(m, m + 1, n, m + 1, n + 1, n); }
-  const f = b0 + tramos * (lados + 1), cen = t.p.length / 3; t.p.push(...eje[tramos].toArray()); t.u.push(0.5, v); for (let j = 0; j < lados; j++) t.i.push(f + j, f + j + 1, cen);
+  const f = b0 + tramos * (lados + 1), cen = t.p.length / 3, last = eje[tramos];
+  t.p.push(last.x, last.y, last.z); t.u.push(0.5, v);
+  for (let j = 0; j < lados; j++) t.i.push(f + j, f + j + 1, cen);
   return eje;
 }
 const cierra = (t: Tubo): THREE.BufferGeometry => {
@@ -72,30 +100,76 @@ export function tronco(x: number, z: number, largo: number, rad: number, giro: n
 /** Uv a escala real segun hacia donde mira cada cara */
 export function cajaUv(g0: THREE.BufferGeometry, lado: number): THREE.BufferGeometry {
   const g = g0.index ? g0.toNonIndexed() : g0; g.computeVertexNormals();
-  const p = g.attributes.position, n = g.attributes.normal, u: number[] = [];
-  for (let i = 0; i < p.count; i++) { const a = Math.abs(n.getX(i)), b = Math.abs(n.getY(i)), c = Math.abs(n.getZ(i)); u.push(...(b >= a && b >= c ? [p.getX(i), p.getZ(i)] : a > c ? [p.getZ(i), p.getY(i)] : [p.getX(i), p.getY(i)]).map((q) => q / lado)); }
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); return g;
+  const p = g.attributes.position.array, n = g.attributes.normal.array, cnt = g.attributes.position.count, inv = 1 / lado;
+  const u = new Float32Array(cnt * 2);
+  for (let i = 0, i3 = 0, i2 = 0; i < cnt; i++, i3 += 3, i2 += 2) {
+    const a = Math.abs(n[i3]), b = Math.abs(n[i3 + 1]), c = Math.abs(n[i3 + 2]);
+    if (b >= a && b >= c) { u[i2] = p[i3] * inv; u[i2 + 1] = p[i3 + 2] * inv; }
+    else if (a > c) { u[i2] = p[i3 + 2] * inv; u[i2 + 1] = p[i3 + 1] * inv; }
+    else { u[i2] = p[i3] * inv; u[i2 + 1] = p[i3 + 1] * inv; }
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); return g;
 }
 /** Roca tallada a golpes: esfera recortada por planos */
 export function roca(x: number, z: number, r: number, alto: number, semilla: number, cortes = 13, hunde = 0.18): THREE.BufferGeometry {
-  const a = azar(semilla * 977 + 5), g = new THREE.IcosahedronGeometry(1, 4), p = g.attributes.position as THREE.BufferAttribute, v = V3(0, 0, 0);
-  const pl = Array.from({ length: cortes }, () => ({ n: V3(a() * 2 - 1, a() * 1.5 - 0.35, a() * 2 - 1).normalize(), d: 0.62 + a() * 0.3 }));
-  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); for (const q of pl) { const s = v.dot(q.n) - q.d; if (s > 0) v.addScaledVector(q.n, -s); } p.setXYZ(i, v.x * r + x, Math.max(-0.1, (v.y + 0.7 - hunde) * alto), v.z * r * 0.85 + z); }
+  const a = azar(semilla * 977 + 5), g = new THREE.IcosahedronGeometry(1, 4), p = g.attributes.position as THREE.BufferAttribute, arr = p.array as Float32Array;
+  const pl = new Float32Array(cortes * 4);
+  for (let k = 0; k < cortes; k++) {
+    let nx = a() * 2 - 1, ny = a() * 1.5 - 0.35, nz = a() * 2 - 1;
+    const il = 1 / Math.hypot(nx, ny, nz);
+    pl[k * 4] = nx * il; pl[k * 4 + 1] = ny * il; pl[k * 4 + 2] = nz * il; pl[k * 4 + 3] = 0.62 + a() * 0.3;
+  }
+  const rz = r * 0.85, baseY = 0.7 - hunde;
+  for (let i = 0, i3 = 0; i < p.count; i++, i3 += 3) {
+    let vx = arr[i3], vy = arr[i3 + 1], vz = arr[i3 + 2];
+    for (let k = 0, k4 = 0; k < cortes; k++, k4 += 4) {
+      const nx = pl[k4], ny = pl[k4 + 1], nz = pl[k4 + 2], s = vx * nx + vy * ny + vz * nz - pl[k4 + 3];
+      if (s > 0) { vx -= nx * s; vy -= ny * s; vz -= nz * s; }
+    }
+    const yOut = (vy + baseY) * alto;
+    arr[i3] = vx * r + x; arr[i3 + 1] = yOut < -0.1 ? -0.1 : yOut; arr[i3 + 2] = vz * rz + z;
+  }
   return cajaUv(g, 64 * PX);
 }
 /** Capa que se posa sobre lo que mira hacia arriba: nieve o costra de sal */
 export function capa(g: THREE.BufferGeometry, grosor = 0.07, corte = 0.62, lado = 144 * PX): THREE.BufferGeometry {
-  const q = g.index ? g.toNonIndexed() : g, p = q.attributes.position, o: number[] = [], A = V3(0, 0, 0), B = V3(0, 0, 0), C = V3(0, 0, 0);
+  const q = g.index ? g.toNonIndexed() : g, p = q.attributes.position, o: number[] = [];
   for (let i = 0; i < p.count; i += 3) {
-    A.fromBufferAttribute(p, i); B.fromBufferAttribute(p, i + 1); C.fromBufferAttribute(p, i + 2);
-    const n = B.clone().sub(A).cross(C.clone().sub(A)).normalize(); if (n.y < corte) continue;
-    const m = A.clone().add(B).add(C).divideScalar(3);
-    for (const k of [A, B, C]) { k.sub(m).multiplyScalar(1.1).add(m); o.push(k.x, k.y + grosor, k.z); }
-    for (const [a, b] of [[A, B], [B, C], [C, A]]) for (const [k, h] of [[a, 0], [b, 0], [b, 1], [a, 0], [b, 1], [a, 1]] as Array<[THREE.Vector3, number]>) o.push(k.x, k.y + (h ? grosor : -0.03), k.z);
+    _A.fromBufferAttribute(p, i); _B.fromBufferAttribute(p, i + 1); _C.fromBufferAttribute(p, i + 2);
+    _N.subVectors(_B, _A).cross(_M.subVectors(_C, _A)).normalize();
+    if (_N.y < corte) continue;
+    const mx = (_A.x + _B.x + _C.x) / 3, my = (_A.y + _B.y + _C.y) / 3, mz = (_A.z + _B.z + _C.z) / 3;
+    const ax = mx + (_A.x - mx) * 1.1, ay = my + (_A.y - my) * 1.1, az = mz + (_A.z - mz) * 1.1;
+    const bx = mx + (_B.x - mx) * 1.1, by = my + (_B.y - my) * 1.1, bz = mz + (_B.z - mz) * 1.1;
+    const cx = mx + (_C.x - mx) * 1.1, cy = my + (_C.y - my) * 1.1, cz = mz + (_C.z - mz) * 1.1;
+    o.push(ax, ay + grosor, az, bx, by + grosor, bz, cx, cy + grosor, cz);
+    o.push(ax, ay - 0.03, az, bx, by - 0.03, bz, bx, by + grosor, bz, ax, ay - 0.03, az, bx, by + grosor, bz, ax, ay + grosor, az);
+    o.push(bx, by - 0.03, bz, cx, cy - 0.03, cz, cx, cy + grosor, cz, bx, by - 0.03, bz, cx, cy + grosor, cz, bx, by + grosor, bz);
+    o.push(cx, cy - 0.03, cz, ax, ay - 0.03, az, ax, ay + grosor, az, cx, cy - 0.03, cz, ax, ay + grosor, az, cx, cy + grosor, cz);
   }
   const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.Float32BufferAttribute(o, 3)); return cajaUv(r, lado);
 }
 export const junta = (l: THREE.BufferGeometry[]): THREE.BufferGeometry => mergeGeometries(l.map((g) => { const q = g.index ? g.toNonIndexed() : g; for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(n)) q.deleteAttribute(n); return q; }))!;
+/** Agrupa geometrias en celdas espaciales 3x3 para que el frustum culling descarte lo que esta fuera de camara */
+export function ponCeldas(o: Obra, geos: THREE.BufferGeometry[], m: THREE.Material, sombra = true, conSuaves = false): void {
+  if (!geos.length) return;
+  const GRID = 3, R = 26, span = R * 2;
+  const buckets: THREE.BufferGeometry[][] = Array.from({ length: GRID * GRID }, () => []);
+  for (const g of geos) {
+    g.computeBoundingBox();
+    const bb = g.boundingBox!;
+    const cx = (bb.min.x + bb.max.x) * 0.5, cz = (bb.min.z + bb.max.z) * 0.5;
+    const gx = Math.max(0, Math.min(GRID - 1, Math.floor(((cx + R) / span) * GRID)));
+    const gz = Math.max(0, Math.min(GRID - 1, Math.floor(((cz + R) / span) * GRID)));
+    buckets[gz * GRID + gx].push(g);
+  }
+  for (const b of buckets) {
+    if (!b.length) continue;
+    const merged = junta(b);
+    for (const g of b) g.dispose();
+    pon(o, conSuaves ? suaves(merged) : merged, m, sombra);
+  }
+}
 export function caja(w: number, h: number, d: number, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0): THREE.BufferGeometry {
   const g = new THREE.BoxGeometry(w, h, d); g.applyMatrix4(new THREE.Matrix4().compose(V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V3(1, 1, 1))); return g;
 }
@@ -117,26 +191,44 @@ export interface Relieve { alto: number; /** altura junto al paso que queda al n
 export function macizo(libre: (c: number, r: number) => boolean, casillas: number, casilla: number, q: Relieve): THREE.BufferGeometry {
   const S = 0.5, F = 9, L = (casillas * casilla) / 2, N = Math.round((L + F) * 2 / S), a = azar(q.semilla), ru = q.rugoso ?? 1, W = N + 1;
   const H = new Float32Array(W * W), D = new Float32Array(W * W), V = new Uint8Array(W * W), X = new Float32Array(W * W), Z = new Float32Array(W * W);
-  const ab: Array<[number, number]> = []; for (let r = 0; r < casillas; r++) for (let c = 0; c < casillas; c++) if (libre(c, r)) ab.push([c * casilla - L, r * casilla - L]);
-  const ond = (x: number, z: number): number => Math.sin(x * 0.9 + z * 0.5 + q.semilla) * 0.5 + Math.sin(x * 0.37 - z * 0.71 + 2) * 0.5;
-  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
-    const x = i * S - L - F, z = j * S - L - F, k = j * W + i; let d = 99, lim = 99, sur = 0;
-    for (const [cx, cz] of ab) {
-      const vx = x - Math.max(cx, Math.min(cx + casilla, x)), vz = z - Math.max(cz, Math.min(cz + casilla, z)); if (vx > 6 || vx < -6 || vz > 7 || vz < -7) continue;
-      const e = Math.hypot(vx, vz); if (e < d) { d = e; sur = vz; }
-      const t = q.bajo + (vz > 0.01 ? vz * 0.85 + Math.abs(vx) * 2.4 : e * 3.4); if (t < lim) lim = t;
+  const grid = new Uint8Array(casillas * casillas);
+  for (let r = 0; r < casillas; r++) for (let c = 0; c < casillas; c++) if (libre(c, r)) grid[r * casillas + c] = 1;
+  const invC = 1 / casilla, sube = q.sube ?? 0, apaga = q.apaga ?? 1, surK = q.sur ?? 0.4;
+  for (let j = 0; j <= N; j++) {
+    const z = j * S - L - F;
+    const r0 = Math.max(0, Math.floor((z - 7 + L) * invC) - 1), r1 = Math.min(casillas - 1, Math.floor((z + 7 + L) * invC));
+    for (let i = 0; i <= N; i++) {
+      const x = i * S - L - F, k = j * W + i; let d = 99, lim = 99, sur = 0;
+      const c0 = Math.max(0, Math.floor((x - 6 + L) * invC) - 1), c1 = Math.min(casillas - 1, Math.floor((x + 6 + L) * invC));
+      for (let rr = r0; rr <= r1; rr++) {
+        const cz = rr * casilla - L, vz = z - Math.max(cz, Math.min(cz + casilla, z));
+        if (vz > 7 || vz < -7) continue;
+        const rowOff = rr * casillas;
+        for (let cc = c0; cc <= c1; cc++) {
+          if (!grid[rowOff + cc]) continue;
+          const cx = cc * casilla - L, vx = x - Math.max(cx, Math.min(cx + casilla, x));
+          if (vx > 6 || vx < -6) continue;
+          const e = Math.hypot(vx, vz); if (e < d) { d = e; sur = vz; }
+          const t = q.bajo + (vz > 0.01 ? vz * 0.85 + Math.abs(vx) * 2.4 : e * 3.4); if (t < lim) lim = t;
+        }
+      }
+      // el pie de la pared entra y sale: sin aristas de casilla
+      if (d < 1.2) d = Math.max(0, d - 0.42 * (0.5 + 0.5 * Math.sin(x * 1.7 + q.semilla) * Math.cos(z * 1.45 - q.semilla * 0.6)) * ru);
+      const t1 = a() - 0.5, t2 = a() - 0.5, t3 = a() - 0.5; D[k] = d; V[k] = sur > 0.3 && d > 0.3 ? 1 : 0;
+      X[k] = x + (d > 0.01 ? t1 * 0.34 * ru : 0); Z[k] = z + (d > 0.01 ? t2 * 0.34 * ru : 0);
+      const ond = Math.sin(x * 0.9 + z * 0.5 + q.semilla) * 0.5 + Math.sin(x * 0.37 - z * 0.71 + 2) * 0.5;
+      H[k] = d < 0.01 ? -0.25 : Math.min(q.alto + (sur < 0 ? d : d * 0.12) * sube + ond * 0.9 * ru, lim) * (d < 0.3 ? 0.55 : 1) + t3 * 0.32 * ru * Math.min(1, d);
     }
-    // el pie de la pared entra y sale: sin aristas de casilla
-    if (d < 1.2) d = Math.max(0, d - 0.42 * (0.5 + 0.5 * Math.sin(x * 1.7 + q.semilla) * Math.cos(z * 1.45 - q.semilla * 0.6)) * ru);
-    const t1 = a() - 0.5, t2 = a() - 0.5, t3 = a() - 0.5; D[k] = d; V[k] = sur > 0.3 && d > 0.3 ? 1 : 0;
-    X[k] = x + (d > 0.01 ? t1 * 0.34 * ru : 0); Z[k] = z + (d > 0.01 ? t2 * 0.34 * ru : 0);
-    H[k] = d < 0.01 ? -0.25 : Math.min(q.alto + (sur < 0 ? d : d * 0.12) * (q.sube ?? 0) + ond(x, z) * 0.9 * ru, lim) * (d < 0.3 ? 0.55 : 1) + t3 * 0.32 * ru * Math.min(1, d);
   }
-  const p: number[] = [], c: number[] = [], tono = (k: number): number => { const t = Math.max(0, Math.min(1, (D[k] - 0.9) / 3.6)) * (q.apaga ?? 1); return (1 - 0.94 * t * (2 - t)) * (H[k] < 0 ? 0.42 : D[k] > 0.3 && D[k] < 0.8 ? 1.16 : 1) * (V[k] ? q.sur ?? 0.4 : 1); };
-  const tri = (...v: number[]): void => { for (const k of v) { p.push(X[k], H[k], Z[k]); const t = tono(k); c.push(t, t, t); } };
+  const p: number[] = [], c: number[] = [], tono = (k: number): number => { const t = Math.max(0, Math.min(1, (D[k] - 0.9) / 3.6)) * apaga; return (1 - 0.94 * t * (2 - t)) * (H[k] < 0 ? 0.42 : D[k] > 0.3 && D[k] < 0.8 ? 1.16 : 1) * (V[k] ? surK : 1); };
+  const tri = (k0: number, k1: number, k2: number, k3: number, k4: number, k5: number): void => {
+    const t0 = tono(k0), t1 = tono(k1), t2 = tono(k2), t3 = tono(k3), t4 = tono(k4), t5 = tono(k5);
+    p.push(X[k0], H[k0], Z[k0], X[k1], H[k1], Z[k1], X[k2], H[k2], Z[k2], X[k3], H[k3], Z[k3], X[k4], H[k4], Z[k4], X[k5], H[k5], Z[k5]);
+    c.push(t0, t0, t0, t1, t1, t1, t2, t2, t2, t3, t3, t3, t4, t4, t4, t5, t5, t5);
+  };
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const k = j * W + i, m = Math.min(D[k], D[k + 1], D[k + W], D[k + W + 1]), M = Math.max(D[k], D[k + 1], D[k + W], D[k + W + 1]); if (M < 0.01) continue;
-    if (m > 5.2 && (q.apaga ?? 1) === 1) continue; // alli ya es todo negro: lo cubre la tapa
+    if (m > 5.2 && apaga === 1) continue; // alli ya es todo negro: lo cubre la tapa
     if ((i + j) % 2) tri(k, k + W, k + 1, k + 1, k + W, k + W + 1); else tri(k, k + W, k + W + 1, k, k + W + 1, k + 1);
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
@@ -144,27 +236,58 @@ export function macizo(libre: (c: number, r: number) => boolean, casillas: numbe
 }
 /** Normal suavizada por vertice, para que lo que se posa encima no se parta en triangulos */
 export function suaves(g: THREE.BufferGeometry): THREE.BufferGeometry {
-  const p = g.attributes.position, n = g.attributes.normal, S = new Map<string, THREE.Vector3>(), id = (i: number): string => `${Math.round(p.getX(i) * 50)},${Math.round(p.getY(i) * 50)},${Math.round(p.getZ(i) * 50)}`, v = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) { const k = id(i), q = S.get(k); if (q) q.add(V3(n.getX(i), n.getY(i), n.getZ(i))); else S.set(k, V3(n.getX(i), n.getY(i), n.getZ(i))); }
-  for (const q of S.values()) q.normalize();
-  for (let i = 0; i < p.count; i++) S.get(id(i))!.toArray(v, i * 3);
+  const pa = g.attributes.position.array, na = g.attributes.normal.array, cnt = g.attributes.position.count;
+  const idxMap = new Int32Array(cnt), S = new Map<number, number>();
+  let sx = new Float32Array(Math.max(1024, cnt)), sy = new Float32Array(sx.length), sz = new Float32Array(sx.length), uniq = 0;
+  for (let i = 0, i3 = 0; i < cnt; i++, i3 += 3) {
+    const k = ((Math.round(pa[i3] * 50) + 4096) * 8192 + (Math.round(pa[i3 + 1] * 50) + 4096)) * 8192 + (Math.round(pa[i3 + 2] * 50) + 4096);
+    let slot = S.get(k);
+    if (slot === undefined) {
+      slot = uniq++;
+      if (slot >= sx.length) {
+        const nx = new Float32Array(sx.length * 2), ny = new Float32Array(sx.length * 2), nz = new Float32Array(sx.length * 2);
+        nx.set(sx); ny.set(sy); nz.set(sz); sx = nx; sy = ny; sz = nz;
+      }
+      S.set(k, slot);
+    }
+    sx[slot] += na[i3]; sy[slot] += na[i3 + 1]; sz[slot] += na[i3 + 2];
+    idxMap[i] = slot;
+  }
+  for (let i = 0; i < uniq; i++) {
+    const l = Math.hypot(sx[i], sy[i], sz[i]);
+    if (l > 0) { const il = 1 / l; sx[i] *= il; sy[i] *= il; sz[i] *= il; }
+  }
+  const v = new Float32Array(cnt * 3);
+  for (let i = 0, i3 = 0; i < cnt; i++, i3 += 3) {
+    const slot = idxMap[i];
+    v[i3] = sx[slot]; v[i3 + 1] = sy[slot]; v[i3 + 2] = sz[slot];
+  }
   g.setAttribute('suave', new THREE.BufferAttribute(v, 3)); return g;
 }
 /** Roca con algo posado encima (nieve, sal, ceniza): la mezcla se decide pixel a pixel, con el borde comido por el dibujo de la roca. Pide suaves() */
 export function cubierta(o: Obra, roca: string, encima: string, p: THREE.MeshStandardMaterialParameters, corte: number, tinte: number): THREE.MeshStandardMaterial {
-  const m = mate(o, roca, { flatShading: true, ...p }), t = new THREE.Color(tinte);
+  const k = `_cub_${roca}_${encima}_${p.color ?? ''}_${p.vertexColors ? 1 : 0}_${corte}_${tinte}`;
+  let m = o.esc.mats[k] as THREE.MeshStandardMaterial | undefined;
+  if (m) return m;
+  m = new THREE.MeshStandardMaterial({ map: o.esc.map[roca], roughness: 0.92, flatShading: true, ...p });
+  m.userData.shared = true;
+  const t = new THREE.Color(tinte), esc = o.esc.bioma[encima];
   m.onBeforeCompile = (sh) => {
     sh.uniforms.encima = { value: o.esc.map[encima] };
+    sh.uniforms.uEscala = { value: esc };
+    sh.uniforms.uCorte = { value: corte };
+    sh.uniforms.uTinte = { value: t };
     sh.vertexShader = 'attribute vec3 suave; varying vec3 vSuave; varying float vArriba; varying vec3 vSitio;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSuave = normalMatrix * suave; vArriba = suave.y; vSitio = position;');
-    sh.fragmentShader = 'uniform sampler2D encima; varying vec3 vSuave; varying float vArriba; varying vec3 vSitio;\n' + sh.fragmentShader
+    sh.fragmentShader = 'uniform sampler2D encima; uniform float uEscala, uCorte; uniform vec3 uTinte; varying vec3 vSuave; varying float vArriba; varying vec3 vSitio;\n' + sh.fragmentShader
       .replace('#include <map_fragment>', `#include <map_fragment>
-        vec3 cae = texture2D(encima, vSitio.xz / ${o.esc.bioma[encima].toFixed(3)}).rgb;
+        vec3 cae = texture2D(encima, vSitio.xz / uEscala).rgb;
         float mancha = dot(diffuseColor.rgb, vec3(0.6)) + 0.25 * sin(vSitio.x * 2.3 + vSitio.z * 1.1) * sin(vSitio.z * 1.9);
-        float posa = smoothstep(${corte.toFixed(2)}, ${(corte + 0.05).toFixed(2)}, vArriba + (mancha - 0.3) * 0.3);
-        diffuseColor.rgb = mix(diffuseColor.rgb, cae * vec3(${t.r.toFixed(3)}, ${t.g.toFixed(3)}, ${t.b.toFixed(3)}), posa);`)
+        float posa = smoothstep(uCorte, uCorte + 0.05, vArriba + (mancha - 0.3) * 0.3);
+        diffuseColor.rgb = mix(diffuseColor.rgb, cae * uTinte, posa);`)
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(mix(normal, normalize(vSuave), posa * 0.85));');
   };
-  m.customProgramCacheKey = () => `cubierta${corte}${tinte}${encima}`;
+  m.customProgramCacheKey = () => 'cubierta';
+  o.esc.mats[k] = m;
   return m;
 }
 /** Fracturas largas y sin repeticion sobre un lago helado: salen de los puntos dados y se ramifican */
@@ -196,7 +319,7 @@ export function laminas(o: Obra, map: string, l: Array<[number, number, number, 
 let redonda: THREE.Texture | undefined;
 /** Motas redondas: polvo, copos, chispas */
 export function motas(o: Obra, n: number, color: number, tam: number, opacidad = 0.85, r = azar(77)): THREE.Points {
-  if (!redonda) { const c = document.createElement('canvas'); c.width = c.height = 32; const k = c.getContext('2d')!, q = k.createRadialGradient(16, 16, 1, 16, 16, 15); q.addColorStop(0, '#fff'); q.addColorStop(0.45, 'rgba(255,255,255,.9)'); q.addColorStop(1, 'rgba(255,255,255,0)'); k.fillStyle = q; k.fillRect(0, 0, 32, 32); redonda = new THREE.CanvasTexture(c); }
+  if (!redonda) { const c = document.createElement('canvas'); c.width = c.height = 32; const k = c.getContext('2d')!, q = k.createRadialGradient(16, 16, 1, 16, 16, 15); q.addColorStop(0, '#fff'); q.addColorStop(0.45, 'rgba(255,255,255,.9)'); q.addColorStop(1, 'rgba(255,255,255,0)'); k.fillStyle = q; k.fillRect(0, 0, 32, 32); redonda = new THREE.CanvasTexture(c); redonda.userData.shared = true; }
   const P = new Float32Array(n * 3); for (let i = 0; i < n; i++) { P[i * 3] = (r() - 0.5) * 30; P[i * 3 + 1] = r() * 8; P[i * 3 + 2] = (r() - 0.5) * 30; }
   const m = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(P, 3)), new THREE.PointsMaterial({ color, size: tam, map: redonda, transparent: true, opacity: opacidad, depthWrite: false }));
   m.frustumCulled = false; m.userData.own = true; o.group.add(m); return m;

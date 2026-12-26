@@ -11,7 +11,8 @@ import type { ZoneId } from '../types';
 import { MAP_ROOMS } from '../world/mapData';
 import { createProceduralPropTextures } from '../world/proceduralTextures';
 import { buildZone, type BuiltZone } from '../world/zones';
-import { Scenery, disposeZoneGroup, addRimLight } from '../world/scenery';
+import { Scenery, disposeObject, disposeZoneGroup, addRimLight } from '../world/scenery';
+import { liberaProyectil } from '../systems/proyectiles';
 import { SPRITE_BOTTOM_PAD, GROUNDED_BILLBOARD_Q, createGroundedSpriteGeometry, createContactShadow, createOcclusionSilhouetteMaterial, acercaProfundidad } from './comun';
 import { sesionMaz } from './mazmorra';
 import type { JuramentoGame } from '../main';
@@ -139,6 +140,7 @@ export async function loadCoreAssets(this: JuramentoGame): Promise<void> {
     this.loadTexture('assets/textures/tex_moss.png'),
   ]);
   const props = createProceduralPropTextures();
+  for (const t of [cobble, grass, sima, stoneWall, pineFoliage, pineBark, bushFoliage, moss, ...Object.values(props)]) t.userData.shared = true;
   const scenery = await this.cargaEscenario(this.estilo, sima, pineBark);
   this.textures = { cobble, grass, sima, stoneWall, pineFoliage, pineBark, bushFoliage, moss, props, scenery };
   await this.rig.equip(this.progress.equippedArmor, this.progress.equippedWeapon);
@@ -160,6 +162,7 @@ export async function loadCoreAssets(this: JuramentoGame): Promise<void> {
   await Promise.all(
     spritePaths.map(async (p) => {
       const tex = await this.loadTexture(p, true);
+      tex.userData.shared = true;
       this.spriteTexCache.set(p, tex);
     })
   );
@@ -315,7 +318,10 @@ export function montaDecorado(this: JuramentoGame, zoneId: ZoneId): BuiltZone {
 }
 
 export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, spawnZ: number): void {
-  for (const npc of this.npcMeshes) this.scene.remove(npc);
+  for (const npc of this.npcMeshes) {
+    this.scene.remove(npc);
+    disposeObject(npc);
+  }
   this.npcMeshes = [];
   this.arenaNpcMeshes = [];
   this.npcSprites = [];
@@ -324,11 +330,18 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
     e.statusParticles?.dispose();
     this.scene.remove(e.group);
     e.bicho?.rig.dispose();
+    disposeObject(e.group);
   }
   this.enemies = [];
-  for (const v of this.vfxList) this.vfxGroup.remove(v.mesh);
+  for (const v of this.vfxList) {
+    this.vfxGroup.remove(v.mesh);
+    if (!liberaProyectil(v.mesh)) disposeObject(v.mesh);
+  }
   this.vfxList = [];
-  for (const a of this.dashAfterimages) this.vfxGroup.remove(a.mesh);
+  for (const a of this.dashAfterimages) {
+    this.vfxGroup.remove(a.mesh);
+    disposeObject(a.mesh);
+  }
   this.dashAfterimages = [];
 
   this.progress.zone = zoneId;

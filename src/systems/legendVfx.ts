@@ -94,6 +94,7 @@ export class LegendVfx {
   private sig = 0;
   private sigPico = 0;
   private aura = 0;
+  private motasSucias = false;
   /** Al romperse un pico: esquirlas */
   alRomper?: (x: number, y: number, z: number, color: number) => void;
 
@@ -150,6 +151,7 @@ export class LegendVfx {
     this.dato.set([tipo, 0, tipo === 4 ? tam * 2 : tam, tipo === 4 ? Math.atan2(vy - vz * 0.7, vx) : Math.random() * 10], i * 4);
     this.c.setHex(color);
     this.col.set([this.c.r, this.c.g, this.c.b], i * 3);
+    this.motasSucias = true;
   }
 
   /** Motas del elemento con direccion preferente */
@@ -274,9 +276,11 @@ export class LegendVfx {
   }
 
   update(dt: number): void {
+    let hayMotas = false;
     for (let i = 0; i < MOTAS; i++) {
       const m = this.motas[i];
       if (m.vida <= 0) continue;
+      hayMotas = true;
       m.t += dt;
       if (m.t >= m.vida) { m.vida = 0; this.dato[i * 4 + 1] = 1; continue; }
       const f = Math.exp(-m.freno * dt);
@@ -286,7 +290,14 @@ export class LegendVfx {
       this.pos[i * 3] = m.x; this.pos[i * 3 + 1] = m.y; this.pos[i * 3 + 2] = m.z;
       this.dato[i * 4 + 1] = m.t / m.vida;
     }
-    for (const n of ['position', 'aDato', 'aColor']) this.geo.attributes[n].needsUpdate = true;
+    if (hayMotas || this.motasSucias) {
+      this.geo.attributes.position.needsUpdate = true;
+      this.geo.attributes.aDato.needsUpdate = true;
+      if (this.motasSucias) {
+        this.geo.attributes.aColor.needsUpdate = true;
+        this.motasSucias = false;
+      }
+    }
     for (const p of this.piezas) {
       if (p.vida <= 0) continue;
       if (p.espera > 0) { p.espera -= dt; p.m.visible = p.espera <= 0; continue; }

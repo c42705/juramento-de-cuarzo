@@ -82,6 +82,8 @@ interface Shard {
 
 const FX_MAX = 30;
 const SHARD_MAX = 72;
+const _cTmp = new THREE.Color();
+const _cWhite = new THREE.Color(0xffffff);
 
 export class ImpactVfx {
   readonly group = new THREE.Group();
@@ -190,7 +192,6 @@ export class ImpactVfx {
   }
 
   shatter(x: number, y: number, z: number, dx: number, dz: number, n: number, color: number): void {
-    const c = new THREE.Color();
     for (let i = 0; i < n; i++) {
       const k = this.nextShard;
       this.nextShard = (this.nextShard + 1) % SHARD_MAX;
@@ -204,7 +205,7 @@ export class ImpactVfx {
       s.s = 0.5 + Math.random() * 1.1;
       s.t = 0;
       s.life = 0.7 + Math.random() * 0.8;
-      this.shardMesh.setColorAt(k, c.setHex(color).lerp(new THREE.Color(0xffffff), Math.random() * 0.55));
+      this.shardMesh.setColorAt(k, _cTmp.setHex(color).lerp(_cWhite, Math.random() * 0.55));
     }
     if (this.shardMesh.instanceColor) this.shardMesh.instanceColor.needsUpdate = true;
   }

@@ -11,6 +11,17 @@ import { BOSS_TALLA, GROUNDED_BILLBOARD_Q, COLOR_DESPERTAR, uAcerca } from './co
 import type { JuramentoGame } from '../main';
 
 /** Un paso de simulacion y la tormenta de cuarzo */
+const _cBase = new THREE.Color();
+const _cNight = new THREE.Color();
+const _cDusk = new THREE.Color();
+const _cCur = new THREE.Color();
+const _cSkyNight = new THREE.Color(0x6f8fd0);
+const _cSkyDusk = new THREE.Color(0xa86448);
+const _cSunNight = new THREE.Color(0x9dbcf5);
+const _cSunDusk = new THREE.Color(0xff8e4c);
+const _cFogNight = new THREE.Color(0x141e33);
+const _cFogDusk = new THREE.Color(0x281b1a);
+void _cNight; void _cDusk;
 
 export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   if (this.paused) return;
@@ -41,7 +52,6 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
       this.vfxGroup.remove(ghost.mesh);
       (ghost.mesh.material as THREE.MeshBasicMaterial).map?.dispose();
       (ghost.mesh.material as THREE.MeshBasicMaterial).dispose();
-      ghost.mesh.geometry.dispose();
       this.dashAfterimages.splice(i, 1);
     } else {
       (ghost.mesh.material as THREE.MeshBasicMaterial).opacity = (ghost.life / ghost.maxLife) * 0.58;
@@ -519,26 +529,20 @@ export function updateQuartzStorm(this: JuramentoGame, dt: number): void {
     }
 
     if (!zm.isNight) {
-      const baseSky = new THREE.Color(this.currentZone.ambientSky);
-      const nightSky = new THREE.Color(0x6f8fd0);
-      const duskSky = new THREE.Color(0xa86448);
-      const curSky = nightSky.clone().lerp(baseSky, dayFactor).lerp(duskSky, duskFactor * 0.55);
-      this.hemiLight.color.copy(curSky);
+      _cBase.setHex(this.currentZone.ambientSky);
+      _cCur.copy(_cSkyNight).lerp(_cBase, dayFactor).lerp(_cSkyDusk, duskFactor * 0.55);
+      this.hemiLight.color.copy(_cCur);
       this.hemiLight.intensity = THREE.MathUtils.lerp(1.25, this.currentZone.ambientIntensity, dayFactor); // luna clara: de noche se tiene que ver a Sela
 
-      const baseSun = new THREE.Color(this.currentZone.sunColor);
-      const nightMoon = new THREE.Color(0x9dbcf5);
-      const duskSun = new THREE.Color(0xff8e4c);
-      const curSun = nightMoon.clone().lerp(baseSun, dayFactor).lerp(duskSun, duskFactor * 0.65);
-      this.dirLight.color.copy(curSun);
+      _cBase.setHex(this.currentZone.sunColor);
+      _cCur.copy(_cSunNight).lerp(_cBase, dayFactor).lerp(_cSunDusk, duskFactor * 0.65);
+      this.dirLight.color.copy(_cCur);
       this.dirLight.intensity = THREE.MathUtils.lerp(1.45, this.currentZone.sunIntensity, dayFactor);
 
-      const baseFog = new THREE.Color(this.currentZone.fogColor);
-      const nightFog = new THREE.Color(0x141e33);
-      const duskFog = new THREE.Color(0x281b1a);
-      const curFog = nightFog.clone().lerp(baseFog, dayFactor).lerp(duskFog, duskFactor * 0.45);
-      this.fog.color.copy(curFog);
-      (this.scene.background as THREE.Color).copy(curFog);
+      _cBase.setHex(this.currentZone.fogColor);
+      _cCur.copy(_cFogNight).lerp(_cBase, dayFactor).lerp(_cFogDusk, duskFactor * 0.45);
+      this.fog.color.copy(_cCur);
+      (this.scene.background as THREE.Color).copy(_cCur);
 
       // Lanterns & torches burn brighter at dusk and night
       this.lanternNightMult = THREE.MathUtils.lerp(1.48, 0.72, dayFactor);
@@ -591,14 +595,16 @@ export function updateQuartzStorm(this: JuramentoGame, dt: number): void {
 
   // Animate airborne particles for clear dust / drifting ash / quartz storm
   const pos = this.stormPoints.geometry.getAttribute('position') as THREE.BufferAttribute;
-  const windSpeed = this.weather === 'tormenta' ? 6.8 : this.weather === 'ceniza' ? 2.2 : 0.9;
-  const fallSpeed = this.weather === 'ceniza' ? 0.65 : 0.4;
-  for (let i = 0; i < pos.count; i++) {
-    let x = pos.getX(i) + windSpeed * dt;
-    let y = pos.getY(i) - fallSpeed * dt;
+  const pArr = pos.array as Float32Array;
+  const dxWind = (this.weather === 'tormenta' ? 6.8 : this.weather === 'ceniza' ? 2.2 : 0.9) * dt;
+  const dyFall = (this.weather === 'ceniza' ? 0.65 : 0.4) * dt;
+  for (let i = 0, len = pos.count * 3; i < len; i += 3) {
+    let x = pArr[i] + dxWind;
+    let y = pArr[i + 1] - dyFall;
     if (x > 22) x = -22;
     if (y < 0.2) y = 6.2;
-    pos.setXY(i, x, y);
+    pArr[i] = x;
+    pArr[i + 1] = y;
   }
   pos.needsUpdate = true;
 
@@ -626,19 +632,23 @@ export function updateQuartzStorm(this: JuramentoGame, dt: number): void {
   this.rainLines.visible = rMat.opacity > 0.01;
   if (this.rainLines.visible) {
     const rPos = this.rainLines.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const rArr = rPos.array as Float32Array;
     const rainVx = -2.4 * dt;
     const rainVy = -13.8 * dt;
-    for (let i = 0; i < rPos.count; i += 2) {
-      let rx = rPos.getX(i) + rainVx;
-      let ry = rPos.getY(i) + rainVy;
-      const rz = rPos.getZ(i);
+    for (let i = 0, len = rPos.count * 3; i < len; i += 6) {
+      let rx = rArr[i] + rainVx;
+      let ry = rArr[i + 1] + rainVy;
+      const rz = rArr[i + 2];
       if (rx < -21) rx += 42;
       if (ry < 0.15) {
         ry = 8.4 + Math.random() * 1.4;
         rx = (Math.random() - 0.5) * 42;
       }
-      rPos.setXYZ(i, rx, ry, rz);
-      rPos.setXYZ(i + 1, rx - 0.14, ry - 0.56, rz);
+      rArr[i] = rx;
+      rArr[i + 1] = ry;
+      rArr[i + 3] = rx - 0.14;
+      rArr[i + 4] = ry - 0.56;
+      rArr[i + 5] = rz;
     }
     rPos.needsUpdate = true;
   }

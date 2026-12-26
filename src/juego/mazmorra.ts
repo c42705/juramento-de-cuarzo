@@ -296,20 +296,21 @@ export function updateMazmorra(this: JuramentoGame, dt: number): void {
   const m = this.currentZone?.mazmorra, S = this.mazSesion, pos = this.playerGroup.position;
   if (!m) return;
   S.reloj += dt;
-  const u = S.ult.get('sela') ?? [pos.x, pos.z], [sx, sz] = marcha(m, u[0], u[1], pos.x, pos.z, 0.42);
+  let u = S.ult.get('sela');
+  const [sx, sz] = marcha(m, u ? u[0] : pos.x, u ? u[1] : pos.z, pos.x, pos.z, 0.42);
   pos.x = sx;
   pos.z = sz;
-  S.ult.set('sela', [sx, sz]);
+  if (u) { u[0] = sx; u[1] = sz; } else S.ult.set('sela', [sx, sz]);
   for (const e of this.enemies) {
     if (e.dead) continue;
-    const a = S.ult.get(e.id) ?? [e.x, e.z];
-    const [x, z] = marcha(m, a[0], a[1], e.x, e.z, 0.42);
+    const a = S.ult.get(e.id);
+    const [x, z] = marcha(m, a ? a[0] : e.x, a ? a[1] : e.z, e.x, e.z, 0.42);
     if (x !== e.x || z !== e.z) {
       e.x = x;
       e.z = z;
       e.group.position.set(x, e.group.position.y, z);
     }
-    S.ult.set(e.id, [x, z]);
+    if (a) { a[0] = x; a[1] = z; } else S.ult.set(e.id, [x, z]);
   }
 
   let cristales = 0, encendidos = 0;

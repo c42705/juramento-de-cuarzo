@@ -1,21 +1,27 @@
 import * as THREE from 'three';
-import { creaProyectil, type Forma } from '../systems/proyectiles';
+import { creaProyectil, liberaProyectil, type Forma } from '../systems/proyectiles';
 import { RIG_W, RIG_H, RIG_M_POR_PX, RIG_PAD } from '../systems/selaRig';
 import type { ElementType } from '../types';
 import { elementoDe } from '../data/combos';
-import { warningTexture } from '../world/scenery';
+import { disposeObject, warningTexture } from '../world/scenery';
 import { type ActiveVfx, BOSS_CUERPO, GROUNDED_BILLBOARD_Q, createGroundedSpriteGeometry } from './comun';
 import type { JuramentoGame } from '../main';
+
+const DASH_GEO = createGroundedSpriteGeometry(RIG_W * RIG_M_POR_PX, RIG_H * RIG_M_POR_PX, RIG_PAD);
+DASH_GEO.userData.shared = true;
+const RING_GEO = new THREE.CircleGeometry(1, 40);
+RING_GEO.rotateX(-Math.PI / 2);
+RING_GEO.userData.shared = true;
+const _projV = new THREE.Vector3();
 
 /** Efectos sueltos: tajos, anillos, proyectiles, estelas y numeros flotantes */
 
 export function projectToScreen(this: JuramentoGame, x: number, y: number, z: number): { sx: number; sy: number } | null {
-  const v = new THREE.Vector3(x, y, z);
-  v.project(this.camera);
-  if (v.z > 1) return null;
+  _projV.set(x, y, z).project(this.camera);
+  if (_projV.z > 1) return null;
   const { w, h } = this.getStageSize();
-  const sx = (v.x * 0.5 + 0.5) * w;
-  const sy = (-v.y * 0.5 + 0.5) * h;
+  const sx = (_projV.x * 0.5 + 0.5) * w;
+  const sy = (-_projV.y * 0.5 + 0.5) * h;
   return { sx, sy };
 }
 
@@ -41,10 +47,7 @@ export function spawnDashAfterimage(this: JuramentoGame): void {
     side: THREE.DoubleSide,
     depthWrite: false,
   });
-  const ghost = new THREE.Mesh(
-    createGroundedSpriteGeometry(RIG_W * RIG_M_POR_PX, RIG_H * RIG_M_POR_PX, RIG_PAD),
-    mat
-  );
+  const ghost = new THREE.Mesh(DASH_GEO, mat);
   ghost.position.set(this.playerGroup.position.x, 0.04, this.playerGroup.position.z);
   ghost.quaternion.copy(GROUNDED_BILLBOARD_Q);
   this.vfxGroup.add(ghost);
@@ -69,33 +72,8 @@ export function spawnSlashVfx(this: JuramentoGame,
     remate?: number;
   }
 ): void {
-  const slashGroup = new THREE.Group();
-  const outerGeo = new THREE.RingGeometry(radius * 0.82, radius, 24, 1, 0, Math.PI * 1.18);
-  outerGeo.rotateX(-Math.PI / 2);
-  const outerMat = new THREE.MeshBasicMaterial({
-    color,
-    transparent: true,
-    opacity: 0.3,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
-  slashGroup.add(new THREE.Mesh(outerGeo, outerMat));
-
-  const coreGeo = new THREE.RingGeometry(radius * 0.9, radius * 0.95, 24, 1, 0.06, Math.PI * 1.04);
-  coreGeo.rotateX(-Math.PI / 2);
-  const coreMat = new THREE.MeshBasicMaterial({
-    color: opts?.coreHex ?? 0xffffff,
-    transparent: true,
-    opacity: 0.84,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  });
-  const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-  coreMesh.position.y = 0.05;
-  slashGroup.add(coreMesh);
-
-  // El tajo visible lo dibuja ImpactVfx; esto queda solo como zona de golpe
+  // El tajo visible lo dibuja ImpactVfx; esto queda solo como posicion de la zona de golpe
+  const slashGroup = new THREE.Object3D();
   slashGroup.visible = false;
   slashGroup.position.set(x, 0.85, z);
   slashGroup.rotation.y = Math.atan2(this.playerFacing.x, this.playerFacing.y) - Math.PI * 0.55;
@@ -145,8 +123,6 @@ export function spawnRingVfx(this: JuramentoGame,
   secondaryStatus?: ActiveVfx['secondaryStatus'],
   ignoresDefRatio?: number
 ): void {
-  const geo = new THREE.CircleGeometry(radius, 40);
-  geo.rotateX(-Math.PI / 2);
   const mat = new THREE.MeshBasicMaterial({
     map: warningTexture(),
     blending: THREE.AdditiveBlending,
@@ -156,7 +132,8 @@ export function spawnRingVfx(this: JuramentoGame,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
-  const mesh = new THREE.Mesh(geo, mat);
+  const mesh = new THREE.Mesh(RING_GEO, mat);
+  mesh.scale.setScalar(radius * 0.35);
   mesh.position.set(x, 0.35, z);
   this.vfxGroup.add(mesh);
 
@@ -282,7 +259,7 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
     v.mesh.position.z += v.vz * dt;
     if (v.expand) {
       const progress = 1 - v.life / v.maxLife;
-      v.mesh.scale.setScalar(0.35 + progress * 0.9);
+      v.mesh.scale.setScalar(v.radius * (0.35 + progress * 0.9));
     } else if (v.vx !== 0 || v.vz !== 0) {
       const u = ((v.mesh as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms;
       if (u?.uForma) u.uT.value += dt;
@@ -340,8 +317,7 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
 
     if (v.life <= 0) {
       this.vfxGroup.remove(v.mesh);
-      const mat = (v.mesh as THREE.Mesh).material as THREE.ShaderMaterial | undefined;
-      if (mat?.uniforms?.uForma) mat.dispose();
+      if (!liberaProyectil(v.mesh)) disposeObject(v.mesh);
       this.vfxList.splice(i, 1);
     }
   }

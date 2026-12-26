@@ -3,6 +3,7 @@ import { hasStatus, type LiveEnemy } from '../systems/combat';
 import type { BossClip } from '../data/jefesLibreto';
 import { atlasJefe, cenizaDe } from '../systems/jefeRig';
 import { BOSS_TALLA, BOSS_CUERPO, colorJefe, COLOR_DESPERTAR } from './comun';
+import { disposeObject } from '../world/scenery';
 import type { JuramentoGame } from '../main';
 
 /** Cuerpo articulado de los custodios: cambio de fase, brillo y derrota en ceniza */
@@ -107,6 +108,7 @@ export function agoniza(this: JuramentoGame, e: LiveEnemy, dt: number): void {
   if (e.shadowMesh) e.shadowMesh.scale.setScalar((e.talla / 3.6) * Math.max(0, 1 - c * 1.05));
   if (t > RINDE + DURA + 0.3) {
     this.scene.remove(e.group);
+    disposeObject(e.group);
     e.agonia = undefined;
   }
 }

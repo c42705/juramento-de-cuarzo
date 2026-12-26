@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CASILLA, LADO, PLANOS } from '../../data/mazmorras';
 import { createCrystalSpire, createPortalBeacon, type Obra } from './comun';
-import { alturas, arbol, azar, caja, cajaUv, candil, cubierta, junta, macizo, mate, motas, pieDeMuro, pon, raices, roca, suaves, tronco } from './piezas';
+import { alturas, arbol, azar, caja, cajaUv, candil, cubierta, junta, macizo, mate, motas, pieDeMuro, pon, ponCeldas, raices, roca, suaves, tronco } from './piezas';
 import { centro, levantaPlano, type Mazmorra, type Ropa } from './plano';
 
 /** Bosque Petrificado: claros entre arboles de piedra, tierra rota donde brotan raices y el Arbol Padre. Reglas en src/juego/tierras.ts */
@@ -122,8 +122,8 @@ export function bosquePetrificado(o: Obra): void {
         }
       },
       cierra: () => {
-        pon(o, junta(troncos), corteza); pon(o, junta(cortes), corte);
-        pon(o, suaves(junta(piedras)), cubierta(o, 'pared_raiz', 'ceniza', { color: 0xb8aeb2 }, 0.78, 0xc8c0c6));
+        ponCeldas(o, troncos, corteza); pon(o, junta(cortes), corte);
+        ponCeldas(o, piedras, cubierta(o, 'pared_raiz', 'ceniza', { color: 0xb8aeb2 }, 0.78, 0xc8c0c6), true, true);
         pon(o, cajaUv(junta(madera), 1.67), esc.mats.madera); pon(o, junta(hierro), new THREE.MeshStandardMaterial({ color: 0x8a8480, roughness: 0.45, metalness: 0.6 }));
       },
     };
