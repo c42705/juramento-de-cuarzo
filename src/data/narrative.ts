@@ -82,6 +82,22 @@ export const ZONE_META: Record<ZoneId, ZoneMeta> = {
     isNight: true,
     hasQuartzStorm: true,
   },
+  bosque_petrificado: {
+    id: 'bosque_petrificado',
+    name: 'Bosque Petrificado',
+    subtitle: 'Arboleda de Piedra · Ceniza y Ámbar',
+    isSettlement: false,
+    isNight: false,
+    hasQuartzStorm: false,
+  },
+  marisma_sal: {
+    id: 'marisma_sal',
+    name: 'Marisma de Sal',
+    subtitle: 'Salinas Viejas · Costra y Marea',
+    isSettlement: false,
+    isNight: false,
+    hasQuartzStorm: false,
+  },
   cumbres_heladas: {
     id: 'cumbres_heladas',
     name: 'Cumbres Heladas',
@@ -224,6 +240,44 @@ export const DIALOGUES: Record<string, DialogueNode> = {
     choices: [
       { label: 'Apartarse del brocal.' },
     ],
+  },
+
+  // Bosque Petrificado y Marisma de Sal
+  bosque_anillos: {
+    id: 'bosque_anillos',
+    speaker: 'Marca en la corteza',
+    side: 'right',
+    portrait: 'assets/ui/portrait_sela.png',
+    expression: 'solemne',
+    text: '«El Árbol Padre solo atiende a quien sabe esperar. Despierta a sus hijos por edad: primero el que menos años cuenta, al final el que más. Si te equivocas, las raíces te lo dirán».',
+    choices: [{ label: 'Contar los anillos.' }],
+  },
+  bosque_raices: {
+    id: 'bosque_raices',
+    speaker: 'Hacha clavada',
+    side: 'right',
+    portrait: 'assets/ui/portrait_sela.png',
+    expression: 'solemne',
+    text: '«No te pares en la tierra rota. Lo que hay debajo oye los pasos».',
+    choices: [{ label: 'Seguir andando.' }],
+  },
+  marisma_compuertas: {
+    id: 'marisma_compuertas',
+    speaker: 'Tablón del salinero',
+    side: 'right',
+    portrait: 'assets/ui/portrait_sela.png',
+    expression: 'solemne',
+    text: '«Dos compuertas, la del norte y la del sur. Con las dos abiertas se vacía la balsa grande, y con ella vuelve mi barca. Lo que llevaba dentro, para quien la encuentre».',
+    choices: [{ label: 'Buscar las compuertas.' }],
+  },
+  marisma_costra: {
+    id: 'marisma_costra',
+    speaker: 'Tablón torcido',
+    side: 'right',
+    portrait: 'assets/ui/portrait_sela.png',
+    expression: 'solemne',
+    text: '«Donde la sal cruje, no te detengas: aguanta un paso, no dos. Lo de abajo quema».',
+    choices: [{ label: 'Pisar con cuidado.' }],
   },
 
   // Cumbres Heladas

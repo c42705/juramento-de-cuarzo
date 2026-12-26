@@ -11,7 +11,10 @@ import type { AccessoryId, StatusType, ZoneId } from '../types';
  *   t  cristal alterno: cambia que barreras estan alzadas; A alzadas al entrar, B bajadas
  *   ^  trampa que brota a ratos            1-9  enemigos
  *   =  via (solo dibujo)  v  vagoneta que se empuja  X  tapon que solo rompe la vagoneta
- *   ~  suelo del lugar: hielo que resbala en las cumbres
+ *   ~  suelo del lugar: hielo que resbala en las cumbres, agua que frena en la marisma
+ *   %  tierra rota del bosque: las raices brotan donde se para Sela
+ *   q  costra de sal: aguanta un paso
+ *   o  tocon: se despiertan por edad (anillos)
  *   h  cofre metido en hielo: solo lo libera el fuego
  *   l  farol que se apaga  V  roca que se abre con todos los faroles l apagados
  *   s  mueble del lugar, estorba: sarcofago en la cripta, banco en la capilla, atril en el claustro
@@ -19,7 +22,7 @@ import type { AccessoryId, StatusType, ZoneId } from '../types';
  */
 export const LADO = 22;
 export const CASILLA = 2;
-export type Tema = 'brasa' | 'escarcha' | 'cuarzo' | 'mina' | 'cumbre';
+export type Tema = 'brasa' | 'escarcha' | 'cuarzo' | 'mina' | 'cumbre' | 'bosque' | 'sal';
 export interface Premio { item?: string; cantidad?: number; accesorio?: AccessoryId; monedas?: number }
 export interface Plano {
   tema: Tema;
@@ -30,6 +33,8 @@ export interface Plano {
   trampa: { estado: StatusType; ciclo: number };
   /** como se llama lo que se enciende (i) y que dice la reja (S), si no son cristales */
   textos?: { luz: string; luces: string; reja: string; pista: string; abre: string };
+  /** anillos de cada tocon (o), en el orden en que se leen */
+  anillos?: number[];
   /** rafagas que empujan: segundos entre una y otra */
   viento?: number;
 }
@@ -130,6 +135,71 @@ export const PLANOS: Partial<Record<ZoneId, Plano>> = {
     enemigos: { 1: { kind: 'acolito_inquisidor' }, 2: { kind: 'sabueso_tormenta' }, 3: { kind: 'errante_ceniza' } },
     cofres: [{ item: 'vein_core', cantidad: 1, monedas: 80 }, { item: 'potion_major', cantidad: 2 }],
     trampa: { estado: 'marked', ciclo: 3.0 },
+  },
+  // Tres tocones por orden de edad abren el tronco del Arbol Padre, al sur. En medio, tierra rota donde brotan raices
+  bosque_petrificado: {
+    tema: 'bosque',
+    mapa: [
+      '######################',
+      '##########..##########',
+      '########......########',
+      '######....1.....######',
+      '#####..o.........#####',
+      '#####...###..##...####',
+      '####...####..###...###',
+      '###...####....###..c##',
+      '##..2..##..p...##...##',
+      '##.....b.%%%%...#..%%#',
+      '##.......%%%%%..x..%%#',
+      '###...##.%%c%%..###.##',
+      '####.###..%%%..####..#',
+      '####..###....####..3.#',
+      '#####..###..###...o.##',
+      '##c.%%..##..##....####',
+      '##..%%%..#..#..s...###',
+      '###..o.............###',
+      '######...#SS#...######',
+      '#########....#########',
+      '#########.c..#########',
+      '######################',
+    ],
+    enemigos: { 1: { kind: 'sabueso' }, 2: { kind: 'errante_ceniza' }, 3: { kind: 'acolito' } },
+    cofres: [{ item: 'potion_major', cantidad: 1, monedas: 40 }, { item: 'elemental_catalyst', cantidad: 1, monedas: 60 }, { monedas: 90 }, { accesorio: 'acc.amber_heart', monedas: 50 }],
+    trampa: { estado: 'stagger', ciclo: 3 },
+    anillos: [5, 3, 8],
+    textos: { luz: 'tocón', luces: 'tocones', reja: 'Raíces del Árbol Padre', pista: 'Las raíces no ceden. Hay tres tocones con luz dentro, y cada uno tiene su edad.', abre: 'El Árbol Padre reconoce a sus hijos: las raíces se apartan' },
+  },
+  // Dos compuertas vacian la balsa donde se hundio la barca. La costra fina solo aguanta un paso
+  marisma_sal: {
+    tema: 'sal',
+    mapa: [
+      '######################',
+      '######################',
+      '###...####....########',
+      '###.i..##..c...####..#',
+      '###....qqq....####.c.#',
+      '####..####~~..###..~~#',
+      '#####.###~~~~..##.~~~#',
+      '###...##~~~~~...1.~~##',
+      '##..2..=====~.......##',
+      '##..s..~~~~~~..p.....#',
+      '##.....~~~~~.........#',
+      '###....####..........#',
+      '###.p..###..3...s....#',
+      '####...##..##.....####',
+      '#####.###.####qq######',
+      '####..SSSSS###qq######',
+      '####..SSSSSSS#qq.#####',
+      '####..SSSSSSSS...#####',
+      '#####.SSScSSSS..######',
+      '######SSSSSS..i..#####',
+      '#########....#########',
+      '######################',
+    ],
+    enemigos: { 1: { kind: 'errante' }, 2: { kind: 'sabueso' }, 3: { kind: 'errante' } },
+    cofres: [{ monedas: 45 }, { item: 'potion_minor', cantidad: 2, monedas: 25 }, { accesorio: 'acc.salt_shell', monedas: 40 }],
+    trampa: { estado: 'burn', ciclo: 3 },
+    textos: { luz: 'compuerta', luces: 'compuertas', reja: 'Balsa honda', pista: 'Demasiado honda. Si las dos compuertas estuvieran abiertas, se vaciaría.', abre: 'La balsa se vacía: asoma una barca en el fondo' },
   },
   // Tres braseros abren el santuario del norte: uno en la cornisa del oeste, otro en medio del lago helado y otro en el mirador del sureste
   cumbres_heladas: {

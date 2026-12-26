@@ -213,4 +213,9 @@ export function vadoCeniza(o: Obra): void {
     label: 'Hacia Prados de Ceniza',
   });
   group.add(createPortalBeacon(0, -19.2, 0x72e0ee));
+  portals.push(
+    { x: 0, z: 19.4, radius: 2.2, targetZone: 'bosque_petrificado', targetX: 0, targetZ: -16.4, label: 'Hacia el Bosque Petrificado', gateId: 'gate.petrified_forest', lockedReason: 'Una raíz de piedra cierra el camino. Tiembla al compás del Centinela: véncelo y cederá.' },
+    { x: -19.4, z: 3.2, radius: 2.2, targetZone: 'marisma_sal', targetX: 14.8, targetZ: 0, label: 'Hacia la Marisma de Sal' }
+  );
+  group.add(createPortalBeacon(0, 19.4, 0xffb060), createPortalBeacon(-19.4, 3.2, 0xffb8c8));
 }

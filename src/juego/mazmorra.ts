@@ -8,6 +8,7 @@ import { APAGADO, casilla, centro, COLOR_BARRERA, type Mazmorra, type PiezaMaz }
 import type { ActiveVfx } from './comun';
 import { golpeaBioma, interactuaBioma, updateBioma } from './biomas';
 import { golpeaHielo, updateClima } from './clima';
+import { despierta, updateTierras } from './tierras';
 import type { JuramentoGame } from '../main';
 
 /** Reglas de las mazmorras: choques, puertas, llaves, cristales, bloques que se rompen y trampas */
@@ -21,10 +22,14 @@ export interface SesionMaz {
   /** pasos hasta Sela por casilla, para que los enemigos rodeen los muros */
   pasos: Int16Array;
   desde: number;
+  /** segundos seguidos sobre tierra rota */
+  pisa?: number;
 }
 export const sesionMaz = (): SesionMaz => ({ rotos: new Set(), alterna: false, reloj: 0, ult: new Map(), pasos: new Int16Array(LADO * LADO), desde: -1 });
 
 const COLOR_POLVO = 0xb7a78f;
+/** braseros y compuertas llevan su propio aspecto: no son cristales */
+const propia = (p: PiezaMaz): boolean => Boolean(p.parte?.userData.llama || p.parte?.userData.volante);
 const LADOS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const medio = (s: number): number => (s === 1 ? 1 : 0.5);
 const hacia = (p: PiezaMaz, x: number, z: number): number => Math.min(...p.celdas.map(([c, r]) => Math.hypot(Math.max(0, Math.abs(x - centro(c)) - 1), Math.max(0, Math.abs(z - centro(r)) - 1))));
@@ -97,7 +102,7 @@ export function rumboMazmorra(this: JuramentoGame, e: LiveEnemy): { dx: number; 
 
 const clave = (m: Mazmorra, p: PiezaMaz): string => `${m.zona}:${p.id}`;
 function ocupa(m: Mazmorra, p: PiezaMaz): void {
-  const s = p.tipo === '^' || p.tipo === 'k' ? 0 : 'citl'.includes(p.tipo) ? 2 : p.hecha ? 0 : p.tipo === 'b' || p.tipo === 'v' ? 2 : 1;
+  const s = '^kq'.includes(p.tipo) ? 0 : 'citlo'.includes(p.tipo) ? 2 : p.hecha ? 0 : p.tipo === 'b' || p.tipo === 'v' ? 2 : 1;
   for (const [c, r] of p.celdas) m.solido[r * LADO + c] = s;
 }
 const llaves = (g: JuramentoGame, m: Mazmorra): number => m.piezas.reduce((n, p) => n + (p.hecha ? (p.tipo === 'k' ? 1 : p.tipo === 'D' ? -1 : 0) : 0), 0);
@@ -132,13 +137,15 @@ export function empiezaMazmorra(this: JuramentoGame): void {
   const tapon = Boolean(m.piezas.find((p) => p.tipo === 'X')?.hecha);
   for (const p of m.piezas) if (p.tipo === 'v') { p.hecha = tapon; ocupa(m, p); }
   for (const w of m.vias) if (w.tipo === 'empuje' && tapon) { w.fase = 'fin'; w.carro.visible = false; }
+  const padre = Boolean(m.piezas.find((p) => p.tipo === 'S')?.hecha);
+  for (const p of m.piezas) if (p.tipo === 'o') p.hecha = padre;
   pintaAlterno(this, m);
   for (const p of m.piezas) {
     p.anim = p.hecha ? 1 : 0;
     if (p.hecha && 'xbkVXv'.includes(p.tipo)) p.g.visible = false;
     if (p.hecha && p.tipo === 'l') p.parte!.visible = false;
     if (p.hecha && p.tipo === 'h') { p.tipo = 'c'; p.hielo!.visible = false; }
-    if (p.hecha && p.tipo === 'i' && !p.parte!.userData.llama) (p.parte as THREE.Mesh).material = this.textures.scenery.crystalMaterial(m.color);
+    if (p.hecha && p.tipo === 'i' && !propia(p)) (p.parte as THREE.Mesh).material = this.textures.scenery.crystalMaterial(m.color);
   }
 }
 /** Coloca a Sela al llegar; una partida guardada antes de estos muros podria caer dentro de uno */
@@ -194,10 +201,10 @@ function enciende(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
     return;
   }
   marca(g, m, p);
-  if (!p.parte!.userData.llama) (p.parte as THREE.Mesh).material = g.textures.scenery.crystalMaterial(m.color);
+  if (!propia(p)) (p.parte as THREE.Mesh).material = g.textures.scenery.crystalMaterial(m.color);
   else g.audio.sfx('heal', { volume: 0.5, rate: 0.6 });
   const T = m.plano.textos, faltan = m.piezas.filter((q) => q.tipo === 'i' && !q.hecha).length;
-  if (faltan) g.hud.toast(faltan === 1 ? `Falta un ${T?.luz ?? 'cristal'} por encender` : `Faltan ${faltan} ${T?.luces ?? 'cristales'} por encender`, 2.2);
+  if (faltan) g.hud.toast(m.plano.tema === 'sal' ? 'El agua empieza a moverse. Falta la otra compuerta' : faltan === 1 ? `Falta un ${T?.luz ?? 'cristal'} por encender` : `Faltan ${faltan} ${T?.luces ?? 'cristales'} por encender`, 2.2);
 }
 function abre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz, aviso: string): void {
   marca(g, m, p);
@@ -213,13 +220,14 @@ export function golpeaMazmorra(this: JuramentoGame, v: ActiveVfx): void {
   if (!m) return;
   const x = v.mesh.position.x, z = v.mesh.position.z, s = this.playerGroup.position;
   for (const p of m.piezas) {
-    if (!'xbitlvh'.includes(p.tipo) || (p.hecha && p.tipo !== 't') || v.hitIds.has(p.id)) continue;
+    if (!'xbitlvho'.includes(p.tipo) || (p.hecha && p.tipo !== 't') || v.hitIds.has(p.id)) continue;
     const h = p.tipo === 'x' ? 1 : 0.5, d = Math.hypot(Math.max(0, Math.abs(x - p.x) - h), Math.max(0, Math.abs(z - p.z) - h));
     if (d > v.radius * 0.8) continue;
     // el tajo puede nacer ya dentro del bloque: entonces manda la vista desde Sela
     if (!this.lineaLibre(...(v.vx || v.vz ? ([x, z] as const) : ([s.x, s.z] as const)), p.x, p.z, false, p)) continue;
     v.hitIds.add(p.id);
     if (p.tipo === 'i' || p.tipo === 't') { enciende(this, m, p); continue; }
+    if (p.tipo === 'o') { despierta(this, m, p); continue; }
     if (p.tipo === 'h') { golpeaHielo(this, p, v.element); continue; }
     if (golpeaBioma(this, m, p)) continue;
     const lado = p.x >= s.x ? 1 : -1;
@@ -260,7 +268,7 @@ export function interactuaMazmorra(this: JuramentoGame, x: number, z: number): b
   if (!m) return false;
   let p: PiezaMaz | undefined, best = 1.5;
   for (const q of m.piezas) {
-    if (!'cDSWitlvXh'.includes(q.tipo) || (q.hecha && q.tipo !== 't')) continue;
+    if (!'cDSWitlvXho'.includes(q.tipo) || (q.hecha && q.tipo !== 't')) continue;
     const d = hacia(q, x, z);
     if (d < best) { best = d; p = q; }
   }
@@ -272,8 +280,9 @@ export function interactuaMazmorra(this: JuramentoGame, x: number, z: number): b
   const no = (t: string) => (): void => { this.audio.uiSfx('cancel'); this.hud.toast(t, 2.4); };
   switch (q.tipo) {
     case 'c': return di('Abrir el cofre', () => abreCofre(this, m, q));
+    case 'o': return di(`Despertar el tocón · ${q.anos} anillos`, () => despierta(this, m, q));
     case 'h': return di('Cofre preso en el hielo', no('El hielo es demasiado grueso para el acero. Una llama lo fundiría.'));
-    case 'i': return di(`Encender el ${m.plano.textos?.luz ?? 'cristal'}`, () => enciende(this, m, q));
+    case 'i': return di(m.plano.tema === 'sal' ? 'Girar la compuerta' : `Encender el ${m.plano.textos?.luz ?? 'cristal'}`, () => enciende(this, m, q));
     case 't': return di('Golpear el cristal: cambia las barreras', () => enciende(this, m, q));
     case 'D': return llaves(this, m) > 0 ? di('Abrir con la llave', () => abre(this, m, q, 'La puerta se hunde en la piedra')) : di('Puerta cerrada · falta la llave', no('Hace falta una llave. Tiene que estar en esta mazmorra.'));
     case 'S': return di(m.plano.textos?.reja ?? 'Reja sellada · enciende los cristales', no(m.plano.textos?.pista ?? 'La reja responde a los cristales de las alas. Golpéalos para encenderlos.'));
@@ -303,7 +312,7 @@ export function updateMazmorra(this: JuramentoGame, dt: number): void {
   }
 
   let cristales = 0, encendidos = 0;
-  for (const p of m.piezas) if (p.tipo === 'i') { cristales++; if (p.hecha) encendidos++; }
+  for (const p of m.piezas) if (p.tipo === 'i' || p.tipo === 'o') { cristales++; if (p.hecha) encendidos++; }
   for (const p of m.piezas) {
     p.espera = Math.max(0, p.espera - dt);
     const cerca = Math.abs(p.x - sx) < 15 && Math.abs(p.z - sz) < 13;
@@ -340,7 +349,8 @@ export function updateMazmorra(this: JuramentoGame, dt: number): void {
         p.parte!.rotation.x = -1.9 * (1 - (1 - p.anim) ** 3);
         break;
       case 'i': case 't':
-        if (p.parte!.userData.llama) break;
+        if (p.parte!.userData.volante) { p.anim += ((p.hecha ? 1 : 0) - p.anim) * Math.min(1, dt * 1.4); p.parte!.rotation.z = p.anim * 7; }
+        if (propia(p)) break;
         p.parte!.position.y = 1.45 + Math.sin(S.reloj * 2 + p.x) * 0.07;
         p.parte!.rotation.y = S.reloj * (p.tipo === 't' || p.hecha ? 1.4 : 0.25) + (p.espera > 0 ? p.espera * 9 : 0);
         break;
@@ -367,6 +377,7 @@ export function updateMazmorra(this: JuramentoGame, dt: number): void {
   }
   updateBioma(this, m, dt, sx, sz);
   updateClima(this, m, dt, sx, sz);
+  updateTierras(this, m, dt, sx, sz);
   this.mazGuardas ||= this.enemies.some((e) => !e.dead && m.guardas.has(e.id));
 
   // las tres luces siguen a los faroles mas cercanos: se apagan, se mudan y vuelven a encender

@@ -6,7 +6,7 @@ import { ALTO, ALTO2, visteInterior } from './interiores';
 import { createCrystalSpire, createLanternPillar, type Obra } from './comun';
 
 /** Levanta una mazmorra a partir de su plano de letras (src/data/mazmorras.ts). Las reglas viven en src/juego/mazmorra.ts */
-export type TipoPieza = 'h' | 'l' | 'V' | 'v' | 'X' | 'x' | 'b' | 'D' | 'S' | 'W' | 'A' | 'B' | 'k' | 'c' | 'i' | 't' | '^';
+export type TipoPieza = 'o' | 'q' | 'h' | 'l' | 'V' | 'v' | 'X' | 'x' | 'b' | 'D' | 'S' | 'W' | 'A' | 'B' | 'k' | 'c' | 'i' | 't' | '^';
 export interface PiezaMaz {
   id: string;
   tipo: TipoPieza;
@@ -23,6 +23,8 @@ export interface PiezaMaz {
   parte?: THREE.Object3D;
   brillo?: THREE.MeshBasicMaterial;
   premio?: number;
+  /** anillos de un tocon */
+  anos?: number;
   /** lo que desaparece al fundirse */
   hielo?: THREE.Object3D;
 }
@@ -40,6 +42,10 @@ export interface Mazmorra {
   viento?: { reloj: number; fase: 'calma' | 'aviso' | 'sopla'; dir: 1 | -1; f: number };
   caida?: Caida;
   telas: THREE.Mesh[];
+  /** raices que salen de la tierra rota */
+  brotes: Array<{ g: THREE.Group; aro: THREE.Mesh; t: number }>;
+  /** textura del agua, para que corra */
+  agua?: THREE.Texture;
   color: number;
   luz: number;
   entrada: [number, number];
@@ -78,6 +84,8 @@ const TEMA: Record<Tema, { color: number; techo: number; luz: number }> = {
   cuarzo: { color: 0xc87aff, techo: 0x130f1b, luz: 17 },
   mina: { color: 0xffa648, techo: 0x07080d, luz: 24 },
   cumbre: { color: 0xff9a40, techo: 0x9fb4d4, luz: 11 },
+  bosque: { color: 0xffa24a, techo: 0x3a3436, luz: 15 },
+  sal: { color: 0xffb070, techo: 0xb8a4a4, luz: 12 },
 };
 const techos = new Map<Tema, THREE.Material>();
 const brillos = new Map<string, THREE.MeshBasicMaterial>();
@@ -97,7 +105,7 @@ function llave(): THREE.Group {
 export function levantaPlano(o: Obra, entrada: [number, number], viste?: (m: Mazmorra) => Ropa): void {
   const plano = PLANOS[o.zoneId]!, M = plano.mapa, { deco, group, textures: { scenery } } = o, T = TEMA[plano.tema];
   const en = (c: number, r: number): string => M[r]?.[c] ?? '#', muro = (c: number, r: number): boolean => en(c, r) === '#';
-  const m: Mazmorra = { zona: o.zoneId, plano, solido: new Uint8Array(LADO * LADO), piezas: [], guardas: new Set(), faroles: [], vias: [], telas: [], viento: plano.viento ? { reloj: 0, fase: 'calma', dir: 1, f: 0 } : undefined, color: T.color, luz: T.luz, entrada };
+  const m: Mazmorra = { zona: o.zoneId, plano, solido: new Uint8Array(LADO * LADO), piezas: [], guardas: new Set(), faroles: [], vias: [], telas: [], brotes: [], viento: plano.viento ? { reloj: 0, fase: 'calma', dir: 1, f: 0 } : undefined, color: T.color, luz: T.luz, entrada };
   o.mazmorra = m;
   const ropa = viste?.(m);
 
@@ -161,7 +169,7 @@ export function levantaPlano(o: Obra, entrada: [number, number], viste?: (m: Maz
   let cofre = 0;
   for (let r = 0; r < LADO; r++) for (let c = 0; c < LADO; c++) {
     const q = en(c, r), x = centro(c), z = centro(r);
-    if (q === '#' || q === '.' || q === '=' || q === '~' || visto.has(r * LADO + c)) continue;
+    if (q === '#' || q === '.' || q === '=' || q === '~' || q === '%' || visto.has(r * LADO + c)) continue;
     if (q === 'p') {
       const f = ropa?.farol(x, z);
       if (!ropa) group.add(createLanternPillar(x, z, deco, T.color, !interior!.pilar(x, z)));

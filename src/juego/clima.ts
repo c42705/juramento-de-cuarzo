@@ -38,6 +38,7 @@ export function updateClima(g: JuramentoGame, m: Mazmorra, dt: number, sx: numbe
     }
   }
   const f = v ? v.f * v.dir : 0;
+  if (m.agua) { m.agua.offset.x = (t * 0.012) % 1; m.agua.offset.y = (t * 0.007) % 1; }
   if (m.caida) {
     // los copos viven en una caja que acompana a Sela
     const { points, vel, alto } = m.caida, p = points.geometry.attributes.position as THREE.BufferAttribute, a = p.array as Float32Array;
@@ -67,6 +68,15 @@ export function updateClima(g: JuramentoGame, m: Mazmorra, dt: number, sx: numbe
     p.parte.children.forEach((c, i) => { c.scale.set(1, k * (0.82 + 0.3 * Math.sin(t * (9 + i * 2.3) + i * 2) + 0.12 * Math.sin(t * 23 + i)), 1); c.rotation.z = Math.sin(t * 6 + i) * 0.12 - f * 0.7; });
     if (Math.random() < dt * 5 && Math.hypot(p.x - sx, p.z - sz) < 14) g.vfxParticles.burst(p.x, 1.7, p.z, 0xffa040, 1, { speed: 0.5, upward: 1.7, gravity: -0.8, life: 0.9, spread: 0.2 });
   }
+}
+
+/** Frena a Sela: agua de la marisma y costra ya rota */
+export function lastre(g: JuramentoGame, x: number, z: number): number {
+  const m = g.currentZone?.mazmorra;
+  if (!m || m.plano.tema !== 'sal') return 1;
+  const q = letra(m, x, z);
+  if (q === '~') return 0.58;
+  return q === 'q' && m.piezas.some((p) => p.tipo === 'q' && p.golpes === 2 && p.celdas[0][0] === casilla(x) && p.celdas[0][1] === casilla(z)) ? 0.45 : 1;
 }
 
 /** El fuego funde el hielo de un cofre; el acero, no */

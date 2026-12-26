@@ -49,6 +49,18 @@ export function arbol(x: number, z: number, alto: number, semilla: number, grues
   for (let k = 0; k < n; k++) { a += 2.1 + r() * 0.8; const q = eje[Math.min(8, (roto ? 4 : 3) + Math.floor((k / n) * 6))]; rama(q, V3(Math.cos(a), 0.5 + r() * 0.5, Math.sin(a) * 0.9), alto * (0.3 + r() * 0.16), grueso * 0.36, 2); }
   return cierra(t);
 }
+/** Racimo de raices que salen de la tierra y se curvan hacia dentro */
+export function raices(semilla: number, n = 6, radio = 0.75, alto = 1.5): THREE.BufferGeometry {
+  const r = azar(semilla * 613 + 3), t: Tubo = { p: [], u: [], i: [] };
+  for (let k = 0; k < n; k++) { const a = (k / n) * 6.283 + r() * 0.6, d = radio * (0.7 + r() * 0.4); tubo(t, r, V3(Math.cos(a) * d, -0.3, Math.sin(a) * d), V3(-Math.cos(a) * 0.35, 1, -Math.sin(a) * 0.35), alto * (0.7 + r() * 0.5), 0.19, 0.015, 0.5, 6, 6); }
+  return cierra(t);
+}
+/** Altura del relieve en un punto (para plantar cosas encima) */
+export function alturas(g: THREE.BufferGeometry): (x: number, z: number) => number {
+  const p = g.attributes.position, H = new Map<number, number>(), id = (x: number, z: number): number => Math.round(x) * 1000 + Math.round(z);
+  for (let i = 0; i < p.count; i++) { const k = id(p.getX(i), p.getZ(i)); H.set(k, Math.max(H.get(k) ?? -1, p.getY(i))); }
+  return (x, z) => H.get(id(x, z)) ?? 0;
+}
 /** Tronco tumbado; devuelve corteza y los dos cortes */
 export function tronco(x: number, z: number, largo: number, rad: number, giro: number, semilla: number): { corteza: THREE.BufferGeometry; cortes: THREE.BufferGeometry[] } {
   const r = azar(semilla * 331 + 7), t: Tubo = { p: [], u: [], i: [] }, d = V3(Math.cos(giro), 0, Math.sin(giro)), a = V3(x, rad * 0.82, z).addScaledVector(d, -largo / 2);

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CASILLA, LADO, PLANOS } from '../../data/mazmorras';
 import { createCrystalSpire, createPortalBeacon, type Obra } from './comun';
-import { azar, caja, cajaUv, capa, charco, cubierta, fracturas, junta, laminas, macizo, mate, motas, pieDeMuro, pon, roca, suaves } from './piezas';
+import { alturas, azar, caja, cajaUv, capa, charco, cubierta, fracturas, junta, laminas, macizo, mate, motas, pieDeMuro, pon, roca, suaves } from './piezas';
 import { centro, levantaPlano, type Mazmorra, type Ropa } from './plano';
 
 /** Cumbres Heladas: cornisas nevadas, el lago que resbala y el santuario que solo abren tres fuegos. Reglas en src/juego/clima.ts */
@@ -63,9 +63,7 @@ export function cumbresHeladas(o: Obra): void {
     };
     return {
       muros: () => {
-        const g = macizo(libre, LADO, CASILLA, { alto: 2.9, bajo: 0.85, semilla: 29, lado, sube: 0.42, apaga: 0, sur: 0.86 }), p = g.attributes.position, S = 1, H = new Map<number, number>();
-        for (let i = 0; i < p.count; i++) { const k = Math.round(p.getX(i) / S) * 1000 + Math.round(p.getZ(i) / S); H.set(k, Math.max(H.get(k) ?? -1, p.getY(i))); }
-        const alto = (x: number, z: number): number => H.get(Math.round(x / S) * 1000 + Math.round(z / S)) ?? 0;
+        const g = macizo(libre, LADO, CASILLA, { alto: 2.9, bajo: 0.85, semilla: 29, lado, sube: 0.42, apaga: 0, sur: 0.86 }), alto = alturas(g);
         pon(o, suaves(g), monte);
         // pinos donde no tapan el paso: detras de ellos solo puede haber mas monte
         for (let f = -3; f < LADO + 3; f++) for (let c = -3; c < LADO + 3; c++) {

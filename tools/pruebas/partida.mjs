@@ -75,9 +75,11 @@ try {
   const S = `RB.g.progress`;
   await paso('anciano', `RB.junto('vado_elder')||(RB.usa(),RB.habla('Ábreme paso','abrir'))`, `game.state.screen=='playing'`);
   await paso('pozo', `RB.junto('vado_well')||(RB.usa(),RB.habla('Apoyar la palma'))`, `${S}.wellOpened`);
+  await paso('Bosque aun cerrado', `(()=>{const p=RB.g.currentZone.portals.find(p=>p.targetZone=='bosque_petrificado');return p&&p.gateId=='gate.petrified_forest'?'':'sin puerta'})()`);
   await paso('altar del Centinela', `RB.junto('vado_altar_custodian')||(RB.usa(),RB.habla('Despertar'))`, `!!RB.g.getActiveBoss()||RB.g.enemies.some(e=>e.arch.kind=='centinela')`);
   await paso('Centinela', `RB.jefe('centinela')`, `${S}.inventory.quartz_key>0&&${S}.unlockedWeapons.includes('weapon.sun_edge')`);
   await ev(`game.equipa('weapon.sun_edge','armor.sentinel_cuirass')`);
+  await paso('al Bosque, a la Marisma y vuelta', `RB.portal('bosque_petrificado')||RB.portal('vado_ceniza')||RB.portal('marisma_sal')||RB.portal('vado_ceniza')`);
   await paso('a Prados', `RB.portal('prados_ceniza')`);
   if (ruta != 'ignorar') {
     await paso('a Molino', `RB.portal('sendero_molino')`);

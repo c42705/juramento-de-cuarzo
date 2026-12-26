@@ -1,4 +1,4 @@
-import { agarre } from './clima';
+import { agarre, lastre } from './clima';
 import * as THREE from 'three';
 import { ZONE_META } from '../data/narrative';
 import { hasStatus } from '../systems/combat';
@@ -252,6 +252,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
 
   const stats = this.getStats();
   let speed = stats.spd * hasteMult;
+  speed *= lastre(this, this.playerGroup.position.x, this.playerGroup.position.z);
   if (this.blockActive) speed *= 0.42;
   if (hasStatus(this.playerStatuses, 'chill')) speed *= 0.7;
   if (hasStatus(this.playerStatuses, 'frozen')) speed = 0;

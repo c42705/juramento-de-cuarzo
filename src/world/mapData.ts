@@ -33,6 +33,8 @@ export function evaluateGateUnlocked(gateId: GateId, progress: PersistentProgres
       );
     case 'gate.sima_descent':
       return (progress.inventory.quartz_key ?? 0) > 0;
+    case 'gate.petrified_forest':
+      return progress.bossesDefeated.centinela;
     case 'gate.quartz_mines':
       return progress.bossesDefeated.maren;
     case 'gate.alto_sello_ascent':
@@ -107,6 +109,21 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         target_room_id: 'prados_ceniza',
         target_door_id: 'prados_sur',
         is_locked: false,
+      },
+      {
+        door_id: 'vado_oeste',
+        local_pos: { x: -74, y: 160 },
+        target_room_id: 'marisma_sal',
+        target_door_id: 'marisma_este',
+        is_locked: false,
+      },
+      {
+        door_id: 'vado_sur',
+        local_pos: { x: 0, y: 198 },
+        target_room_id: 'bosque_petrificado',
+        target_door_id: 'bosque_norte',
+        is_locked: true,
+        gateId: 'gate.petrified_forest',
       },
     ],
     fast_travel_points: [
@@ -516,6 +533,84 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
     ],
   },
 
+  bosque_petrificado: {
+    id: 'bosque_petrificado',
+    name: 'Bosque Petrificado',
+    subtitle: 'Arboleda de Piedra · Ceniza y Ámbar',
+    lore: 'La resonancia secó los árboles en una sola noche. Por dentro, la savia sigue encendida.',
+    center: { x: 0, y: 250 },
+    accentColor: '#ffb060',
+    polygon_points: [
+      { x: -74, y: 226 },
+      { x: -30, y: 213 },
+      { x: 34, y: 212 },
+      { x: 78, y: 230 },
+      { x: 84, y: 256 },
+      { x: 52, y: 280 },
+      { x: -14, y: 286 },
+      { x: -66, y: 272 },
+    ],
+    doors: [
+      {
+        door_id: 'bosque_norte',
+        local_pos: { x: 2, y: 212 },
+        target_room_id: 'vado_ceniza',
+        target_door_id: 'vado_sur',
+        is_locked: false,
+      },
+    ],
+    fast_travel_points: [
+      {
+        poi_id: 'poi_bosque_claro',
+        local_pos: { x: 0, y: 250 },
+        spawnX: 0,
+        spawnZ: -15,
+        title: 'Claro del Norte',
+        description: 'Entrada al bosque de piedra, al sur de Vado Ceniza.',
+        unlocked: false,
+      },
+    ],
+  },
+
+  marisma_sal: {
+    id: 'marisma_sal',
+    name: 'Marisma de Sal',
+    subtitle: 'Salinas Viejas · Costra y Marea',
+    lore: 'Cuando el río dejó de llegar al mar, la sal se quedó con todo: los muelles, las barcas y los nombres.',
+    center: { x: -186, y: 160 },
+    accentColor: '#ffb8c8',
+    polygon_points: [
+      { x: -258, y: 146 },
+      { x: -222, y: 120 },
+      { x: -160, y: 116 },
+      { x: -122, y: 134 },
+      { x: -112, y: 162 },
+      { x: -136, y: 192 },
+      { x: -200, y: 204 },
+      { x: -250, y: 186 },
+    ],
+    doors: [
+      {
+        door_id: 'marisma_este',
+        local_pos: { x: -112, y: 161 },
+        target_room_id: 'vado_ceniza',
+        target_door_id: 'vado_oeste',
+        is_locked: false,
+      },
+    ],
+    fast_travel_points: [
+      {
+        poi_id: 'poi_marisma_muelle',
+        local_pos: { x: -186, y: 160 },
+        spawnX: 15,
+        spawnZ: 0,
+        title: 'Muelle del Salinero',
+        description: 'Orilla de la marisma, al oeste de Vado Ceniza.',
+        unlocked: false,
+      },
+    ],
+  },
+
   cumbres_heladas: {
     id: 'cumbres_heladas',
     name: 'Cumbres Heladas',
@@ -607,6 +702,8 @@ export const MAP_ROOM_IDS: ZoneId[] = [
   'claustro_juicio',
   'minas_cuarzo',
   'cumbres_heladas',
+  'bosque_petrificado',
+  'marisma_sal',
 ];
 
 export function isDoorLocked(door: MapDoorData, progress: PersistentProgress): boolean {

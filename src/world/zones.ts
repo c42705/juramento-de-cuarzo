@@ -12,6 +12,8 @@ import { capillaEscarcha } from './zonas/capillaEscarcha';
 import { claustroJuicio } from './zonas/claustroJuicio';
 import { minasCuarzo } from './zonas/minasCuarzo';
 import { cumbresHeladas } from './zonas/cumbresHeladas';
+import { bosquePetrificado } from './zonas/bosquePetrificado';
+import { marismaSal } from './zonas/marismaSal';
 export type { ZonePortal, ZoneInteractable, EnemySpawn, ColliderCircle, ZoneQuartzDust, BuiltZone, SharedTextures } from './zonas/comun';
 
 /** Cada zona vive en su archivo de zonas/ */
@@ -27,6 +29,8 @@ export const ZONAS: Record<ZoneId, (o: Obra) => void> = {
   claustro_juicio: claustroJuicio,
   minas_cuarzo: minasCuarzo,
   cumbres_heladas: cumbresHeladas,
+  bosque_petrificado: bosquePetrificado,
+  marisma_sal: marismaSal,
 };
 
 export function buildZone(

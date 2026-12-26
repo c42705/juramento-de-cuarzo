@@ -21,10 +21,13 @@ export type ZoneId =
   | 'capilla_escarcha'
   | 'claustro_juicio'
   | 'minas_cuarzo'
-  | 'cumbres_heladas';
+  | 'cumbres_heladas'
+  | 'bosque_petrificado'
+  | 'marisma_sal';
 
 export type GateId =
   | 'gate.quartz_mines'
+  | 'gate.petrified_forest'
   | 'gate.ash_crypt'
   | 'gate.frost_chapel'
   | 'gate.judgment_cloister'
@@ -50,7 +53,7 @@ export type ArmorId =
   | 'armor.sentinel_cuirass'
   | 'armor.frost_mantle'
   | 'armor.eternal_regalia';
-export type AccessoryId = 'acc.none' | 'acc.ember_ring' | 'acc.swift_boots' | 'acc.miner_lamp' | 'acc.summit_bell';
+export type AccessoryId = 'acc.none' | 'acc.ember_ring' | 'acc.swift_boots' | 'acc.miner_lamp' | 'acc.summit_bell' | 'acc.amber_heart' | 'acc.salt_shell';
 
 export type SpellId =
   | 'ember'

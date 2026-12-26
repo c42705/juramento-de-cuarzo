@@ -127,7 +127,7 @@ export class Map25DView {
 
     // Free movement fallback clamped to map bounds
     this.cursorMap.x = Math.max(-285, Math.min(285, this.cursorMap.x + dx * 42));
-    this.cursorMap.y = Math.max(-245, Math.min(220, this.cursorMap.y + dy * 42));
+    this.cursorMap.y = Math.max(-245, Math.min(290, this.cursorMap.y + dy * 42));
     this.cb.onUiSfx('move');
     this.updateSelectionFromCursor(true);
     this.render();
@@ -139,7 +139,7 @@ export class Map25DView {
     if (Math.abs(ax) < 0.2 && Math.abs(ay) < 0.2) return;
     const speed = 220;
     this.cursorMap.x = Math.max(-285, Math.min(285, this.cursorMap.x + ax * speed * dt));
-    this.cursorMap.y = Math.max(-245, Math.min(220, this.cursorMap.y + ay * speed * dt));
+    this.cursorMap.y = Math.max(-245, Math.min(290, this.cursorMap.y + ay * speed * dt));
     this.applySoftMagneticSnap(dt);
     this.updateSelectionFromCursor(true);
     this.render();
@@ -204,7 +204,7 @@ export class Map25DView {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     // 2.5D tilted orthographic plane: gentle rotation + vertical foreshortening + isometric skew
-    const baseScale = Math.min(w / 650, h / 460);
+    const baseScale = Math.min(w / 650, h / 505);
     const angle = -0.11; // subtle 6.3° tabletop angle
     const cosA = Math.cos(angle);
     const sinA = Math.sin(angle);
@@ -213,7 +213,7 @@ export class Map25DView {
     const skewX = baseScale * 0.14;  // 2.5D plane skew
 
     this.cx = w * 0.5;
-    this.cy = h * 0.54;
+    this.cy = h * 0.475;
     this.matA = cosA * scaleX;
     this.matB = -sinA * scaleX + skewX;
     this.matC = sinA * scaleY;
@@ -421,7 +421,7 @@ export class Map25DView {
     ctx.lineWidth = 1;
     for (let gx = -280; gx <= 280; gx += 70) {
       const p1 = this.mapToScreen({ x: gx, y: -250 });
-      const p2 = this.mapToScreen({ x: gx, y: 220 });
+      const p2 = this.mapToScreen({ x: gx, y: 290 });
       ctx.beginPath();
       ctx.moveTo(p1.x, p1.y);
       ctx.lineTo(p2.x, p2.y);

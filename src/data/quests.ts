@@ -163,6 +163,39 @@ export const QUESTS: QuestDef[] = [
       p.ownedEquipment.includes('acc.swift_boots'),
   },
   {
+    id: 'sq_forest',
+    type: 'side',
+    title: 'Los Años del Bosque',
+    shortObjective: 'Despierta los tres tocones del Bosque Petrificado (sur de Vado Ceniza)',
+    nextStep: (p) =>
+      p.zone === 'bosque_petrificado'
+        ? p.mazmorras.includes('bosque_petrificado:S10_18')
+          ? 'El Árbol Padre se ha abierto: entra en su tronco, al sur del bosque.'
+          : 'Cuenta los anillos de los tres tocones y despiértalos del más joven al más viejo.'
+        : 'Sal por el camino del sur de Vado Ceniza hasta el Bosque Petrificado.',
+    description:
+      'Al caer el Centinela, la raíz que cerraba el [[q:sq_forest:camino del sur]] se partió. Detrás hay un bosque de piedra y, en su centro, el [[q:sq_forest:Árbol Padre]].',
+    targetZone: 'bosque_petrificado',
+    isAvailable: (p) => p.bossesDefeated.centinela,
+    isCompleted: (p) => p.mazmorras.includes('bosque_petrificado:c10_20'),
+  },
+  {
+    id: 'sq_marsh',
+    type: 'side',
+    title: 'La Barca del Salinero',
+    shortObjective: 'Vacía la balsa grande de la Marisma de Sal (oeste de Vado Ceniza)',
+    nextStep: (p) => {
+      if (p.zone !== 'marisma_sal') return 'Sal por el camino del oeste de Vado Ceniza hasta la Marisma de Sal.';
+      const n = ['i4_3', 'i14_19'].filter((k) => p.mazmorras.includes(`marisma_sal:${k}`)).length;
+      return n < 2 ? `Abre las compuertas del norte y del sur (${n}/2). La costra fina no aguanta parada.` : 'La balsa está vacía: registra la barca encallada.';
+    },
+    description:
+      'Un salinero perdió su barca en la [[q:sq_marsh:Marisma de Sal]]. Sigue en el fondo de la balsa grande, y sus [[q:sq_marsh:compuertas]] aún giran.',
+    targetZone: 'marisma_sal',
+    isAvailable: (p) => (p.discoveredRooms ?? []).includes('prados_ceniza'),
+    isCompleted: (p) => p.mazmorras.includes('marisma_sal:c9_18'),
+  },
+  {
     id: 'sq_peaks',
     type: 'side',
     title: 'Tres Fuegos en la Cumbre',
