@@ -47,7 +47,16 @@ export const LUZ_BICHO: Record<string, number> = { errante: 0.24, sabueso: 0.42,
 /** farol y magia de cada orden de acolitos */
 const ORDEN: Record<string, { el: Elemento; luz: number }> = { vigia_escarcha: { el: 'escarcha', luz: 0x6fc8ff }, acolito_inquisidor: { el: 'noche', luz: 0xb070ff } };
 const ordenDe = (kind: string): { el: Elemento; luz: number } => ORDEN[kind] ?? { el: 'fuego', luz: 0xff5a3a };
-const TONO: Record<string, number> = { acolito: 0xff6a4a, errante: 0x7ff0e6, sabueso: 0x7ff0e6, minero: 0x9a8cff, capataz: 0x9a8cff, guardian: 0x9fe8ff, lenador: 0xffa04a, talador: 0xffa04a, garza: 0xffa8cc, garza_vieja: 0xffa8cc };
+/** Color principal del sprite por variante para el borde al deshacerse y las cenizas */
+const TONO: Record<string, number> = {
+  errante: 0x7ff0e6, errante_ceniza: 0xff9a52,
+  sabueso: 0x7ff0e6, sabueso_tormenta: 0x7be0ff,
+  acolito: 0xff5a3a, vigia_escarcha: 0x6fc8ff, acolito_inquisidor: 0xb070ff,
+  minero: 0x9a8cff, capataz: 0x9a8cff,
+  guardian: 0x9fe8ff,
+  lenador: 0xffa04a, talador: 0xffa04a,
+  garza: 0xffa8cc, garza_vieja: 0xffa8cc,
+};
 /** lo que brota del suelo: cuarzo, cuarzo morado de las minas, raices del bosque o sal */
 const PUA: Record<string, number> = { minero: 0x7a68ff, capataz: 0x7a68ff, lenador: 0x7a5232, talador: 0x7a5232, garza: 0xff9cc4, garza_vieja: 0xff9cc4 };
 let brillo: THREE.Texture | null = null;
@@ -291,8 +300,8 @@ export function mataBicho(this: JuramentoGame, e: LiveEnemy, haciaX: number): vo
 
 /** Se desploma y el viento se lo lleva, mas deprisa que a un custodio */
 function agonizaBicho(j: JuramentoGame, e: LiveEnemy, dt: number): void {
-  const b = e.bicho!, antes = e.agonia!, t = (e.agonia = antes + dt), k = Math.max(0, Math.min(1, (t - 0.95) / 1.25)), mat = e.spriteMesh.material as THREE.MeshStandardMaterial, cz = cenizaDe(mat), f = figuraBicho(e.arch.kind)!;
-  if (antes === 0) { cz.viento.value = e.x >= j.playerGroup.position.x ? 1 : -1; cz.color.value.setHex(f === 'acolito' ? ordenDe(e.arch.kind).luz : TONO[f]); }
+  const b = e.bicho!, antes = e.agonia!, t = (e.agonia = antes + dt), k = Math.max(0, Math.min(1, (t - 0.95) / 1.25)), mat = e.spriteMesh.material as THREE.MeshStandardMaterial, cz = cenizaDe(mat), f = figuraBicho(e.arch.kind)!, tono = TONO[e.arch.kind] ?? TONO[f];
+  if (antes === 0) { cz.viento.value = e.x >= j.playerGroup.position.x ? 1 : -1; cz.color.value.setHex(tono); }
   cz.t.value = k;
   // el empujon del ultimo golpe
   if (Math.abs(e.kbVx) + Math.abs(e.kbVz) > 0.05) {
@@ -311,7 +320,7 @@ function agonizaBicho(j: JuramentoGame, e: LiveEnemy, dt: number): void {
   if (k > 0 && k < 0.85) {
     e.brasas = Math.min(4, (e.brasas ?? 0) + dt * 55);
     const l = f === 'sabueso' ? ['lomo', 'cabeza', 'raiz', 'musloA'] : ['torso', 'cabeza', 'raiz', 'musloA'];
-    while (e.brasas > 1) { e.brasas--; const p = b.rig.punto(l[Math.floor(Math.random() * 4)]); j.magia.ceniza(e.x + p.x * e.talla, 0.08 + (p.y + Math.random() * 0.15) * e.talla, e.z + 0.1, cz.viento.value, TONO[f], 'centinela'); }
+    while (e.brasas > 1) { e.brasas--; const p = b.rig.punto(l[Math.floor(Math.random() * 4)]); j.magia.ceniza(e.x + p.x * e.talla, 0.08 + (p.y + Math.random() * 0.15) * e.talla, e.z + 0.1, cz.viento.value, tono, 'centinela'); }
   }
   if (e.shadowMesh) e.shadowMesh.scale.setScalar(Math.max(0.01, 1 - k));
   if (b.luz) (b.luz.material as THREE.MeshBasicMaterial).opacity = 0.4 * (1 - k);

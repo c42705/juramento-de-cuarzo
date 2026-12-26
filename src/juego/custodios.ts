@@ -64,10 +64,17 @@ export function recarga(this: JuramentoGame, e: LiveEnemy, dt: number, col: numb
   return f;
 }
 
+/** Color principal del sprite de cada custodio por fase (y furia de Maren) para su borde y cenizas */
+const cenizaJefe = (e: LiveEnemy): number =>
+  e.arch.kind === 'centinela' ? [0xffc64a, 0xff7a38, 0xff5a36][e.phase - 1]
+  : e.arch.kind === 'maren' ? (e.furia ? 0xb45cff : e.phase === 3 ? 0xd8f6ff : 0x7fe0f4)
+  : e.arch.kind === 'rey_ciego' ? [0xff4a52, 0xff3040, 0xffb43c][e.phase - 1]
+  : colorJefe(e) ?? 0xffb347;
+
 /** Un custodio vencido sigue en escena: rodilla en tierra, se carga de luz, se vuelve ceniza y el viento se la lleva. */
 export function agoniza(this: JuramentoGame, e: LiveEnemy, dt: number): void {
   if (e.agonia === undefined || !e.rig) return;
-  const antes = e.agonia, mat = e.spriteMesh.material as THREE.MeshStandardMaterial, col = colorJefe(e) ?? 0xffb347, cz = cenizaDe(mat);
+  const antes = e.agonia, mat = e.spriteMesh.material as THREE.MeshStandardMaterial, col = cenizaJefe(e), cz = cenizaDe(mat);
   const RINDE = 1.7, DURA = 3.1; // se rinde; tarda en deshacerse
   e.agonia += dt;
   const t = e.agonia, k = Math.max(0, Math.min(1, (t - RINDE - 0.15) / DURA)), c = k > 0 ? 0.12 + 0.88 * k * (0.45 + 0.55 * k) : 0;

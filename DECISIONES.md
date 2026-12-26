@@ -51,3 +51,7 @@ El usuario, ante las tres opciones: «Combina la 1 y la 3 para hacerlo más inte
 ### Próxima versión de prueba
 No publicar otra copia hasta que buena parte del trabajo esté completa (usuario, 26-dic). Debe llevar: pantalla blanca, combos en su marco, colores, NPC, menús con talla de plata y lo que se apruebe del primer tramo.
 - **Alcance:** el plan completo antes de la próxima prueba (niveles, hechizos por arma, recetas, seis subjefes, seis armas intermedias, todas las salas, barrera de Vega y atajo del Pozo). Diseño de subjefes y armas: con visto bueno del usuario.
+- **Seis subjefes: aprobados** («Se oyen bien, pero recuerda mandar como imágenes de referencia de los otros para que sigan la misma línea gráfica»). Todo dibujo nuevo se pide adjuntando láminas de los enemigos existentes. Cada dibujo lo aprueba el usuario antes de entrar en el juego.
+
+### Colores: qué se encontró
+Cenizas y borde ya van por variante y por fase (24 comprobadas). Incoherencias dentro de los dibujos, con propuesta: `docs/colores_incoherencias.png` (pendiente de que el usuario elija).

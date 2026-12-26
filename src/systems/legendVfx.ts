@@ -9,6 +9,7 @@ const COL: Record<Elemento, [number, number]> = {
   acero: [0xdfe6ee, 0xffffff], fuego: [0xff6a14, 0xffd873], escarcha: [0x4fd2ff, 0xeafcff], noche: [0x9a3cff, 0xf0c8ff], cuarzo: [0x6fe9f5, 0xffffff],
 };
 const MOTAS = 760;
+const BLANCO = new THREE.Color(0xffffff);
 
 const MV = `
   attribute vec4 aDato; attribute vec3 aColor; varying vec4 vD; varying vec3 vC; uniform float uAlto;
@@ -172,8 +173,8 @@ export class LegendVfx {
     const R = Math.random, v = 1.6 + R() * 3.4, k = R(), F = (f: Forma): number => 10 + FORMA[f];
     let tipo = F('ceniza'), tam = 0.13 + R() * R() * 0.26, c = [0x575254, 0x79736f, 0x9d9690, 0xc4bcb4][Math.floor(R() * 4)];
     if (k < 0.34) {
-      if (quien === 'maren') { tipo = F(k < 0.22 ? 'pluma' : 'copo'); c = k < 0.22 ? 0xa9c6de : 0x8fd6f5; tam = k < 0.22 ? 0.26 + R() * 0.24 : 0.16 + R() * 0.14; }
-      else if (quien === 'rey_ciego') { tipo = F(k < 0.24 ? 'brasa' : 'chispa'); c = k < 0.24 ? 0xff5a2a : 0xffd873; tam = 0.16 + R() * 0.18; }
+      if (quien === 'maren') { tipo = F(k < 0.22 ? 'pluma' : 'copo'); c = k < 0.22 ? this.c.setHex(color).lerp(BLANCO, 0.32).getHex() : color; tam = k < 0.22 ? 0.26 + R() * 0.24 : 0.16 + R() * 0.14; }
+      else if (quien === 'rey_ciego') { tipo = F(k < 0.24 ? 'brasa' : 'chispa'); c = k < 0.24 ? color : this.c.setHex(color).lerp(BLANCO, 0.4).getHex(); tam = 0.16 + R() * 0.18; }
       else { tipo = F(k < 0.26 ? 'esquirla' : 'brasa'); c = color; tam = 0.18 + R() * 0.22; }
     }
     this.mota(tipo, x, y, z + (R() - 0.4) * 0.5, viento * v, 0.25 + R() * 1.1, (R() - 0.5) * 0.9, tam, 1.2 + R() * 1.6, c, -0.35, -0.25, 1.6);
