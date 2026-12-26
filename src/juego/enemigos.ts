@@ -365,7 +365,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
           this.vesteJefe(e);
           e.rig?.rugido(destino === 3 ? 1.2 : 1.5);
           e.cooldown = destino === 3 ? 1.3 : 1.6;
-          this.audio.playBossPhaseBgm(destino);
+          this.audio.playBossPhaseBgm(destino, e.arch.kind);
           this.audio.suena('jefe_fase', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('boss_phase'));
           if (destino === 3 && isCustodianKind(e.arch.kind)) this.audio.playCustodianVoice(e.arch.kind, 'phase3', 3);
           this.shakeTimer = 0.45;

@@ -2,7 +2,7 @@ import { createAudio } from '@pillowfort/web-kit/audio';
 import { BANCOS } from '../data/bancosSonido';
 import type { EndingId } from '../types';
 
-export type BgmTrack = 'pueblo' | 'title' | 'vado' | 'boss' | 'custodian' | 'custodian_p3';
+export type BgmTrack = 'pueblo' | 'title' | 'vado' | 'boss' | 'custodian' | 'custodian_p3' | 'rey_ciego_final';
 export type CustodianKind = 'centinela' | 'maren' | 'rey_ciego';
 export type CustodianVoiceCue = 'awake' | 'phase2' | 'phase3' | 'attack' | 'hurt' | 'death';
 
@@ -127,6 +127,7 @@ export class GameAudio {
       bgm_boss: 'assets/audio/bgm_boss.mp3',
       bgm_custodian: 'assets/audio/bgm_custodian_epic.mp3',
       bgm_custodian_p3: 'assets/audio/bgm_custodian_phase3.mp3',
+      bgm_rey_ciego_final: 'assets/audio/bgm_rey_ciego_final.mp3',
       slash: 'assets/audio/sfx_slash.wav',
       hit: 'assets/audio/sfx_hit.wav',
       crit: 'assets/audio/sfx_crit.wav',
@@ -608,6 +609,8 @@ export class GameAudio {
     const key =
       track === 'title'
         ? 'bgm_title'
+        : track === 'rey_ciego_final'
+        ? 'bgm_rey_ciego_final'
         : track === 'custodian_p3'
         ? 'bgm_custodian_p3'
         : track === 'custodian'
@@ -623,9 +626,9 @@ export class GameAudio {
     });
   }
 
-  playBossPhaseBgm(phase: 1 | 2 | 3): void {
+  playBossPhaseBgm(phase: 1 | 2 | 3, jefe?: string): void {
     if (phase === 3) {
-      this.playBgm('custodian_p3', 1450);
+      this.playBgm(jefe === 'rey_ciego' ? 'rey_ciego_final' : 'custodian_p3', 1450);
     } else if (phase === 2) {
       this.playBgm('custodian', 1450);
     } else {

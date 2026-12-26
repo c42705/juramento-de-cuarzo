@@ -1,14 +1,14 @@
 {
- "hecho": "2026-12-26T23:07:36.711Z",
+ "hecho": "2026-12-26T23:20:37.334Z",
  "total": {
   "fichas": 197,
-  "archivos": 56,
-  "enElJuego": 50,
+  "archivos": 57,
+  "enElJuego": 51,
   "sintetizados": 1,
   "sinUso": 2,
   "prestados": 61,
   "mudos": 25,
-  "porVenir": 49,
+  "porVenir": 48,
   "cinematicas": 4,
   "reparto": 5
  },
@@ -5178,7 +5178,7 @@
    "cuando": [
     {
      "cuando": "Se carga, pero no suena nunca: el juego usa «Aceptar» en su lugar",
-     "donde": "src/systems/audio.ts:873"
+     "donde": "src/systems/audio.ts:876"
     }
    ],
    "critica": {
@@ -5212,7 +5212,7 @@
    "cuando": [
     {
      "cuando": "Se carga, pero no suena nunca: lo sustituyeron los tajos nuevos",
-     "donde": "src/systems/audio.ts:130"
+     "donde": "src/systems/audio.ts:131"
     }
    ],
    "critica": {
@@ -5250,7 +5250,7 @@
     },
     {
      "cuando": "Cómo se fabrica",
-     "donde": "src/systems/audio.ts:972"
+     "donde": "src/systems/audio.ts:975"
     }
    ],
    "critica": null,
@@ -5717,7 +5717,7 @@
    "cuando": [
     {
      "cuando": "Pelea contra un custodio",
-     "donde": "src/systems/audio.ts:632"
+     "donde": "src/systems/audio.ts:635"
     }
    ],
    "critica": null,
@@ -5748,7 +5748,7 @@
    "cuando": [
     {
      "cuando": "El custodio pasa a la segunda fase",
-     "donde": "src/systems/audio.ts:630"
+     "donde": "src/systems/audio.ts:633"
     }
    ],
    "critica": null,
@@ -5779,7 +5779,7 @@
    "cuando": [
     {
      "cuando": "El custodio pasa a la última fase",
-     "donde": "src/systems/audio.ts:628"
+     "donde": null
     }
    ],
    "critica": null,
@@ -5796,13 +5796,20 @@
    "id": "mus_rey_final",
    "nombre": "Música: Rey Ciego, última fase",
    "categoria": "musica",
-   "estado": "porvenir",
+   "estado": "juego",
    "tipo": "musica",
-   "urgencia": 1,
-   "hoy": null,
+   "urgencia": 3,
+   "hoy": {
+    "ruta": "assets/audio/bgm_rey_ciego_final.mp3",
+    "velocidad": 1,
+    "prestado": false,
+    "duracion": 114.547,
+    "volumen": -13.2,
+    "pico": -2.3
+   },
    "cuando": [
     {
-     "cuando": "Última fase del Rey Ciego. Hoy suena la misma que en los otros custodios. Se genera con tools/sonido/rey.mjs, partiendo de la música del título",
+     "cuando": "Última fase del Rey Ciego. Se genera con tools/sonido/rey.mjs, partiendo de la música del título",
      "donde": null
     }
    ],
@@ -6129,7 +6136,7 @@
    "cuando": [
     {
      "cuando": "Prueba de voces. Lee el arranque del final «Romper»",
-     "donde": "src/systems/audio.ts:645"
+     "donde": "src/systems/audio.ts:648"
     }
    ],
    "critica": null,
@@ -6559,7 +6566,7 @@
    "cuando": [
     {
      "cuando": "Final «Sellar». El guion aún se está revisando",
-     "donde": "src/systems/audio.ts:647"
+     "donde": "src/systems/audio.ts:650"
     }
    ],
    "critica": {
@@ -6593,7 +6600,7 @@
    "cuando": [
     {
      "cuando": "Final «Ceniza». El guion aún se está revisando",
-     "donde": "src/systems/audio.ts:648"
+     "donde": "src/systems/audio.ts:651"
     }
    ],
    "critica": {

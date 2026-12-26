@@ -3487,7 +3487,22 @@
    ],
    "mezcla": null,
    "fecha": "2026-12-26T23:03:05.542Z"
+  },
+  "mus_rey_final": {
+   "decision": "usar",
+   "opcion": 1,
+   "nota": "",
+   "historial": [
+    {
+     "fecha": "2026-12-26T23:11:43.449Z",
+     "decision": "usar",
+     "opcion": 1,
+     "nota": ""
+    }
+   ],
+   "mezcla": null,
+   "fecha": "2026-12-26T23:11:43.449Z"
   }
  },
- "actualizado": "2026-12-26T23:03:05.542Z"
+ "actualizado": "2026-12-26T23:11:43.449Z"
 }
