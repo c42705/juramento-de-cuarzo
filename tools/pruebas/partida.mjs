@@ -19,7 +19,8 @@ function robot() {
   const camino = (x, z) => { // rejilla de medio metro con los mismos choques que el juego
     const b = g.currentZone.bounds, C = g.currentZone.colliders, s = .5, W = Math.ceil((b.maxX - b.minX) / s) + 1, H = Math.ceil((b.maxZ - b.minZ) / s) + 1, px = (i) => b.minX + i % W * s, pz = (i) => b.minZ + (i / W | 0) * s;
     const id = (a, c) => Math.max(0, Math.min(W - 1, Math.round((a - b.minX) / s))) + W * Math.max(0, Math.min(H - 1, Math.round((c - b.minZ) / s)));
-    const libre = (i) => C.every((c) => Math.hypot(px(i) - c.x, pz(i) - c.z) > c.r + .47), a = id(P().x, P().z), v = new Map([[a, -1]]), q = [a]; let mejor = a, dm = 1e9;
+    const M = g.currentZone.mazmorra?.solido, muro = (x, z) => { if (!M) return false; for (let r = Math.floor(z / 2 + 11) - 1, R = r + 2; r <= R; r++) for (let c = Math.floor(x / 2 + 11) - 1, F = c + 2; c <= F; c++) { const q = r < 0 || c < 0 || r > 21 || c > 21 ? 1 : M[r * 22 + c], h = q === 1 ? 1 : .5; if (q && Math.hypot(Math.max(0, Math.abs(x - (c - 10.5) * 2) - h), Math.max(0, Math.abs(z - (r - 10.5) * 2) - h)) < .45) return true; } return false; };
+    const libre = (i) => !muro(px(i), pz(i)) && C.every((c) => Math.hypot(px(i) - c.x, pz(i) - c.z) > c.r + .47), a = id(P().x, P().z), v = new Map([[a, -1]]), q = [a]; let mejor = a, dm = 1e9;
     for (const k of q) { const d = Math.hypot(px(k) - x, pz(k) - z); if (d < dm) { dm = d; mejor = k; } if (d < .4) break; for (const [u, t] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const i = k % W + u, j = (k / W | 0) + t, n = j * W + i; if (i >= 0 && j >= 0 && i < W && j < H && !v.has(n) && libre(n)) { v.set(n, k); q.push(n); } } }
     const r = []; for (let k = mejor; k !== -1; k = v.get(k)) r.unshift([px(k), pz(k)]); return { r, falta: dm };
   };
@@ -92,7 +93,7 @@ try {
   }
   await paso('a la Cripta y vuelta', `RB.portal('cripta_ceniza')||RB.portal('prados_ceniza')`);
   await paso('a Vega', `RB.portal('vega_cuarzo')`);
-  await paso('al Claustro y vuelta', `RB.portal('claustro_juicio')||RB.portal('vega_cuarzo')`);
+  await paso('al Claustro, a las Cumbres y vuelta', `RB.portal('claustro_juicio')||RB.portal('cumbres_heladas')||RB.portal('claustro_juicio')||RB.portal('vega_cuarzo')`);
   await paso('a la Sima', `RB.portal('sima_cuarzo')`);
   if (ruta == 'rechazar') { // muere de verdad y sigue
     await paso('muerte', `(()=>{const g=RB.g;for(let i=0;i<4000&&g.screen=='playing';i++){g.progress.inventory.resurrection_ember=0;g.progress.hp=Math.min(g.progress.hp,3);const e=g.enemies.filter(e=>!e.dead).sort((a,b)=>Math.hypot(a.x-RB.P().x,a.z-RB.P().z)-Math.hypot(b.x-RB.P().x,b.z-RB.P().z))[0];if(e&&i%30==0)RB.ir(e.x,e.z,1.6);RB.sim(.1)}return g.screen})()`, `game.state.screen=='gameover'`);

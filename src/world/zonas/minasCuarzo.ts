@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CASILLA, LADO, PLANOS } from '../../data/mazmorras';
 import { createCrystalSpire, createPortalBeacon, type Obra } from './comun';
-import { azar, caja, cajaUv, capa, junta, macizo, mate, pon, roca, V3 } from './piezas';
+import { azar, caja, cajaUv, candil, capa, junta, macizo, mate, motas, pieDeMuro, pon, roca, V3 } from './piezas';
 import { centro, levantaPlano, type Mazmorra, type PiezaMaz, type Ropa, type Via } from './plano';
 
 /** Minas de Cuarzo: galerias en roca viva, vias con vagonetas y el salon de la geoda. Reglas en src/juego/biomas.ts */
@@ -63,6 +63,7 @@ export function minasCuarzo(o: Obra): void {
   deco.ground({
     base: 'mina', mid: 'mina2', path: 'grava', scale: [0.2, 0.3, 0.3], glow: 0.35, rough: 0.75,
     paint: (m) => {
+      pieDeMuro(m, (c, f) => (M[f]?.[c] ?? '#') !== '#', LADO, CASILLA);
       m.road(NORTE.map((p) => [p.x, p.z]), 1.8, 0.8);
       m.road([[9, 1], [-14, 1]], 1.8, 0.8);
       m.road(RAMAL.map((p) => [p.x, p.z]), 1.7, 0.7);
@@ -111,7 +112,7 @@ export function minasCuarzo(o: Obra): void {
         }
         pon(o, junta(R), piedra);
         for (const [x, z, q, c] of [[-14.6, -14.8, 1.1, CIAN], [-3.2, -14.8, 1.3, VIOLETA], [10.4, -15, 1, CIAN], [-15.2, -8.4, 0.7, CIAN], [-8.6, -6, 1.25, CIAN], [8.8, -5.2, 0.9, VIOLETA], [-12.8, -3.2, 0.7, VIOLETA], [-18.9, 0.4, 1.1, CIAN], [-10.8, 5.6, 1.2, VIOLETA], [8.4, 5.4, 0.8, CIAN], [-6.4, 9.4, 0.9, CIAN], [6.6, 8.8, 0.7, CIAN], [-3, 12.6, 0.75, VIOLETA], [-2.9, 17.4, 0.8, CIAN], [3, 14.6, 0.9, CIAN], [13, -6.8, 1, VIOLETA], [20.2, 9.4, 0.9, CIAN], [20.6, 15.6, 1.1, VIOLETA], [12.6, 17, 0.8, CIAN]]) cristal(x, z, q, c);
-        for (const [x, z, c] of [[-8, -4.8, CIAN], [-3.2, -13.4, VIOLETA], [-14, -13.6, CIAN], [-10, 4.8, VIOLETA], [-17.6, 1, CIAN], [13.4, -5.4, VIOLETA], [16, 15.4, VIOLETA], [-1.6, 14, CIAN]]) m.faroles.push({ x, z, color: c });
+        for (const [x, z, c] of [[-8, -4.8, CIAN], [-3.2, -13.4, VIOLETA], [-14, -13.6, CIAN], [-10, 4.8, VIOLETA], [-17.6, 1, CIAN], [13.4, -5.4, VIOLETA], [16, 15.4, VIOLETA], [-1.6, 14, CIAN]]) m.faroles.push({ x, z, color: c, k: 0.36 });
         marco(0, 13, false); marco(-12, -6.6, false); marco(4, -6.4, false); marco(-18.3, -13, true, 3.2); marco(15.7, -13, true, 3.2);
         const recta = (p: THREE.Vector3[]): THREE.Curve<THREE.Vector3> => new THREE.LineCurve3(p[0], p[1]);
         via(recta([V3(-19.5, 0, -13), V3(16.8, 0, -13)])); via(recta([V3(9, 0, 1), V3(-14.2, 0, 1)])); via(new THREE.CatmullRomCurve3(RAMAL));
@@ -124,11 +125,11 @@ export function minasCuarzo(o: Obra): void {
         };
         nueva('paso', NORTE); nueva('empuje', OESTE);
       },
-      farol: (x, z) => deco.lamp(x, z),
+      farol: (x, z) => { group.add(candil(o, x, z, x > 0 ? -1 : 1).g); deco.sombra(x, z, 0.45); return { x: x + (x > 0 ? -0.7 : 0.7), z: z + 0.5 }; },
       mueble: (c, f) => {
         const x = centro(c), z = centro(f);
-        if (f === 12) { geoda(o, x, z, 1.55); deco.sombra(x, z, 1.7); m.faroles.push({ x: x - 0.6, z: z + 1.4, color: 0xd08aff }); return; }
-        if (f > 16) { cristal(x, z, 1.15, VIOLETA); cristal(x - 0.7, z + 0.6, 0.6, 0xff9ae0); m.faroles.push({ x: x - 1, z: z + 0.6, color: 0xff9ae0 }); return; }
+        if (f === 12) { geoda(o, x, z, 1.55); deco.sombra(x, z, 1.7); m.faroles.push({ x: x - 0.6, z: z + 1.4, color: 0xd08aff, k: 0.6 }); return; }
+        if (f > 16) { cristal(x, z, 1.15, VIOLETA); cristal(x - 0.7, z + 0.6, 0.6, 0xff9ae0); m.faroles.push({ x: x - 1, z: z + 0.6, color: 0xff9ae0, k: 0.5 }); return; }
         roto.push(roca(x, z + 0.1, 0.92, 1.25, c * 7, 13, 0.1), roca(x + 0.55, z + 0.62, 0.42, 0.5, c * 3, 9, 0.2));
         deco.sombra(x, z, 1);
         cristal(x - 0.5, z + 0.65, 0.42, c % 2 ? CIAN : VIOLETA);
@@ -138,8 +139,7 @@ export function minasCuarzo(o: Obra): void {
         const hijo = (x: number, y: number, z: number, k: number, col: number): void => { const q = createCrystalSpire(0, 0, col, esc, k); q.position.set(x, y, z); q.rotation.set(0, x * 5, x * 0.4); p.g.add(q); };
         switch (p.tipo) {
           case 'l':
-            p.g = deco.pieza(p.x, p.z, (d) => d.lamp(0, 0));
-            p.parte = p.g.children.find((q) => (q as THREE.Mesh).material === esc.mats.luz)!;
+            { const q = candil(o, p.x, p.z, p.x > 14 ? -1 : 1); p.g = q.g; p.parte = q.luz; group.add(q.g); deco.sombra(p.x, p.z, 0.45); }
             m.faroles.push({ x: p.x, z: p.z, de: p });
             return true;
           case 'v':
@@ -170,6 +170,16 @@ export function minasCuarzo(o: Obra): void {
         return false;
       },
       cierra: () => {
+        // lo que dejo la cuadrilla: picos, una carretilla volcada y montones de esquirlas
+        const pico = (x: number, z: number, a: number, cae: number): void => {
+          const M = new THREE.Matrix4().compose(V3(x, 0.02, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, a, cae, 'YXZ')), V3(1, 1, 1));
+          madera.push(caja(0.07, 1.15, 0.07, 0, 0.57, 0).applyMatrix4(M)); for (const s of [-1, 1]) hierro.push(caja(0.42, 0.09, 0.08, s * 0.2, 1.07, 0, 0, 0, s * -0.3).applyMatrix4(M));
+        };
+        pico(-15.2, -11.9, 0.3, 0.42); pico(-14.6, -11.8, 0.5, 0.55); pico(6.3, -2.2, -0.4, -0.5); pico(-5.3, 5.9, 0.2, 0.45); pico(15.2, 6.2, 0.6, 0.5);
+        { const M = new THREE.Matrix4().compose(V3(9.2, 0.42, 5.1), new THREE.Quaternion().setFromEuler(new THREE.Euler(1.15, 0.5, 0.1)), V3(1, 1, 1)), rueda = new THREE.TorusGeometry(0.24, 0.05, 6, 14); rueda.rotateY(Math.PI / 2); rueda.translate(0, -0.12, 0.86);
+          for (const q of [caja(0.8, 0.07, 1.05, 0, 0, 0), caja(0.07, 0.4, 1.05, 0.42, 0.18, 0, 0, 0, -0.25), caja(0.07, 0.4, 1.05, -0.42, 0.18, 0, 0, 0, 0.25), caja(0.84, 0.4, 0.07, 0, 0.18, 0.54, 0.25), caja(0.06, 0.06, 2.1, 0.3, -0.06, -0.4), caja(0.06, 0.06, 2.1, -0.3, -0.06, -0.4)]) madera.push(q.applyMatrix4(M));
+          hierro.push(rueda.applyMatrix4(M)); deco.sombra(9.2, 5.1, 0.9); o.colliders.push({ x: 9.2, z: 5.1, r: 0.55 }); }
+        for (const [x, z] of [[8.1, 5.6], [-13.6, -11.7], [6.9, -1.7]] as const) { for (let i = 0; i < 4; i++) cristal(x + (r() - 0.5) * 0.7, z + (r() - 0.5) * 0.4, 0.16 + r() * 0.12, i % 3 ? CIAN : VIOLETA, 0); roto.push(roca(x, z - 0.1, 0.4, 0.22, Math.round(x * 9 + z), 9, 0.3)); }
         pon(o, cajaUv(junta(madera), 1.67), esc.mats.madera);
         pon(o, junta(hierro), new THREE.MeshStandardMaterial({ color: 0x7a6a64, roughness: 0.45, metalness: 0.5 }));
         const G = junta(roto); pon(o, G, piedra); pon(o, capa(G, 0.02, 0.9, lado), piedra, false);
@@ -187,12 +197,8 @@ export function minasCuarzo(o: Obra): void {
   }
 
   // polvo de cuarzo en el aire
-  const N = 150, P = new Float32Array(N * 3), baseY = new Float32Array(N), phases = new Float32Array(N), speeds = new Float32Array(N);
-  for (let i = 0; i < N; i++) { P[i * 3] = (r() - 0.5) * 40; P[i * 3 + 2] = (r() - 0.5) * 40; baseY[i] = 0.5 + r() * 2.4; phases[i] = r() * 6.28; speeds[i] = 0.3 + r() * 0.6; }
-  const points = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(P, 3)), new THREE.PointsMaterial({ color: 0x9fe6ff, size: 0.055, transparent: true, opacity: 0.7, depthWrite: false }));
-  points.frustumCulled = false;
-  points.userData.own = true;
-  group.add(points);
+  const N = 150, points = motas(o, N, 0x9fe6ff, 0.09, 0.75, r), P = points.geometry.attributes.position, baseY = new Float32Array(N), phases = new Float32Array(N), speeds = new Float32Array(N);
+  for (let i = 0; i < N; i++) { P.setX(i, (r() - 0.5) * 40); P.setZ(i, (r() - 0.5) * 40); baseY[i] = 0.5 + r() * 2.4; phases[i] = r() * 6.28; speeds[i] = 0.3 + r() * 0.6; }
   o.quartzDust = { points, baseY, phases, speeds };
 
   portals.push({ x: 0, z: 19.5, radius: 2.2, targetZone: 'sima_cuarzo', targetX: 0, targetZ: -16.4, label: 'Volver a la Sima de Cuarzo' });

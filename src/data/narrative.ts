@@ -82,6 +82,14 @@ export const ZONE_META: Record<ZoneId, ZoneMeta> = {
     isNight: true,
     hasQuartzStorm: true,
   },
+  cumbres_heladas: {
+    id: 'cumbres_heladas',
+    name: 'Cumbres Heladas',
+    subtitle: 'Santuario Alto · Hielo y Ventisca',
+    isSettlement: false,
+    isNight: false,
+    hasQuartzStorm: false,
+  },
   minas_cuarzo: {
     id: 'minas_cuarzo',
     name: 'Minas de Cuarzo',
@@ -216,6 +224,26 @@ export const DIALOGUES: Record<string, DialogueNode> = {
     choices: [
       { label: 'Apartarse del brocal.' },
     ],
+  },
+
+  // Cumbres Heladas
+  cumbres_losa: {
+    id: 'cumbres_losa',
+    speaker: 'Losa del camino',
+    side: 'right',
+    portrait: 'assets/ui/portrait_sela.png',
+    expression: 'solemne',
+    text: '«Tres fuegos para tres vigilias: el de la cornisa, el del lago y el del peregrino. Mientras ardan los tres, la puerta no conocerá el hielo. Si sopla el viento, arrímate a la roca».',
+    choices: [{ label: 'Seguir subiendo.' }],
+  },
+  cumbres_lago: {
+    id: 'cumbres_lago',
+    speaker: 'Sela',
+    side: 'left',
+    portrait: 'assets/ui/portrait_sela.png',
+    expression: 'cauteloso',
+    text: 'Hay algo ahí dentro, en el bloque del centro. El hielo es demasiado grueso para el acero… pero no para una llama.',
+    choices: [{ label: 'Volver al lago.' }],
   },
 
   // Minas de Cuarzo

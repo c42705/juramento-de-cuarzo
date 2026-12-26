@@ -6,7 +6,7 @@ import { ALTO, ALTO2, visteInterior } from './interiores';
 import { createCrystalSpire, createLanternPillar, type Obra } from './comun';
 
 /** Levanta una mazmorra a partir de su plano de letras (src/data/mazmorras.ts). Las reglas viven en src/juego/mazmorra.ts */
-export type TipoPieza = 'l' | 'V' | 'v' | 'X' | 'x' | 'b' | 'D' | 'S' | 'W' | 'A' | 'B' | 'k' | 'c' | 'i' | 't' | '^';
+export type TipoPieza = 'h' | 'l' | 'V' | 'v' | 'X' | 'x' | 'b' | 'D' | 'S' | 'W' | 'A' | 'B' | 'k' | 'c' | 'i' | 't' | '^';
 export interface PiezaMaz {
   id: string;
   tipo: TipoPieza;
@@ -23,7 +23,11 @@ export interface PiezaMaz {
   parte?: THREE.Object3D;
   brillo?: THREE.MeshBasicMaterial;
   premio?: number;
+  /** lo que desaparece al fundirse */
+  hielo?: THREE.Object3D;
 }
+/** Copos o polvo que caen alrededor de Sela */
+export interface Caida { points: THREE.Points; vel: Float32Array; alto: number }
 export interface Mazmorra {
   zona: ZoneId;
   plano: Plano;
@@ -31,8 +35,11 @@ export interface Mazmorra {
   solido: Uint8Array;
   piezas: PiezaMaz[];
   guardas: Set<string>;
-  faroles: Array<{ x: number; z: number; color?: number; /** se apaga cuando esta pieza este hecha */ de?: PiezaMaz }>;
+  faroles: Array<{ x: number; z: number; color?: number; /** fuerza: los cristales alumbran menos que un farol */ k?: number; /** se apaga cuando esta pieza este hecha */ de?: PiezaMaz; /** solo alumbra con esta pieza hecha */ con?: PiezaMaz }>;
   vias: Via[];
+  viento?: { reloj: number; fase: 'calma' | 'aviso' | 'sopla'; dir: 1 | -1; f: number };
+  caida?: Caida;
+  telas: THREE.Mesh[];
   color: number;
   luz: number;
   entrada: [number, number];
@@ -54,7 +61,8 @@ export interface Via {
 /** Como se viste un bioma: sustituye a los muros de silleria y a los muebles de interior */
 export interface Ropa {
   muros(): void;
-  farol(x: number, z: number): void;
+  /** lo monta y dice donde y cuanto alumbra, si no es justo encima */
+  farol(x: number, z: number): { x?: number; z?: number; k?: number } | void;
   mueble(c: number, r: number): void;
   /** monta una pieza a su manera; false deja la de siempre */
   pieza(p: PiezaMaz, c: number, r: number): boolean;
@@ -69,10 +77,12 @@ const TEMA: Record<Tema, { color: number; techo: number; luz: number }> = {
   escarcha: { color: 0x6ce8ff, techo: 0x0d141d, luz: 16 },
   cuarzo: { color: 0xc87aff, techo: 0x130f1b, luz: 17 },
   mina: { color: 0xffa648, techo: 0x07080d, luz: 24 },
+  cumbre: { color: 0xff9a40, techo: 0x9fb4d4, luz: 11 },
 };
 const techos = new Map<Tema, THREE.Material>();
 const brillos = new Map<string, THREE.MeshBasicMaterial>();
 let oro: THREE.Material | undefined;
+const negroHueco = new THREE.MeshBasicMaterial({ color: 0x0a0c12 });
 
 function llave(): THREE.Group {
   oro ??= new THREE.MeshStandardMaterial({ color: 0xffd46a, emissive: 0xd08a20, emissiveIntensity: 0.7, roughness: 0.3, metalness: 0.4 });
@@ -87,7 +97,7 @@ function llave(): THREE.Group {
 export function levantaPlano(o: Obra, entrada: [number, number], viste?: (m: Mazmorra) => Ropa): void {
   const plano = PLANOS[o.zoneId]!, M = plano.mapa, { deco, group, textures: { scenery } } = o, T = TEMA[plano.tema];
   const en = (c: number, r: number): string => M[r]?.[c] ?? '#', muro = (c: number, r: number): boolean => en(c, r) === '#';
-  const m: Mazmorra = { zona: o.zoneId, plano, solido: new Uint8Array(LADO * LADO), piezas: [], guardas: new Set(), faroles: [], vias: [], color: T.color, luz: T.luz, entrada };
+  const m: Mazmorra = { zona: o.zoneId, plano, solido: new Uint8Array(LADO * LADO), piezas: [], guardas: new Set(), faroles: [], vias: [], telas: [], viento: plano.viento ? { reloj: 0, fase: 'calma', dir: 1, f: 0 } : undefined, color: T.color, luz: T.luz, entrada };
   o.mazmorra = m;
   const ropa = viste?.(m);
 
@@ -151,11 +161,12 @@ export function levantaPlano(o: Obra, entrada: [number, number], viste?: (m: Maz
   let cofre = 0;
   for (let r = 0; r < LADO; r++) for (let c = 0; c < LADO; c++) {
     const q = en(c, r), x = centro(c), z = centro(r);
-    if (q === '#' || q === '.' || q === '=' || visto.has(r * LADO + c)) continue;
+    if (q === '#' || q === '.' || q === '=' || q === '~' || visto.has(r * LADO + c)) continue;
     if (q === 'p') {
-      if (ropa) ropa.farol(x, z); else group.add(createLanternPillar(x, z, deco, T.color, !interior!.pilar(x, z)));
+      const f = ropa?.farol(x, z);
+      if (!ropa) group.add(createLanternPillar(x, z, deco, T.color, !interior!.pilar(x, z)));
       m.solido[r * LADO + c] = 2;
-      m.faroles.push({ x, z });
+      m.faroles.push({ x, z, ...f });
       continue;
     }
     if (q === 's') {
@@ -183,7 +194,7 @@ export function levantaPlano(o: Obra, entrada: [number, number], viste?: (m: Maz
     const arma = (f: (d: Deco) => void): void => { p.g = deco.pieza(cx, cz, f); };
     // el paso va de lado a lado (este-oeste) si hay muro al norte y al sur de la puerta
     const lateral = muro(c, r - 1), ancho = (lateral ? Math.max(...zs) - Math.min(...zs) : Math.max(...xs) - Math.min(...xs)) + 2, liso = (d: Deco, mat: 'puerta' | 'hierro' | 'muro' | 'madera', l: number, h: number, e: number, a: number, y: number, k = 0): void => (lateral ? d.bloque(mat, e, h, l, k, y, a) : d.bloque(mat, l, h, e, a, y, k));
-    if (ropa?.pieza(p, c, r)) { m.piezas.push(p); continue; }
+    if (q !== 'h' && ropa?.pieza(p, c, r)) { m.piezas.push(p); continue; }
     switch (q) {
       case 'x':
         arma((d) => {
@@ -240,6 +251,7 @@ export function levantaPlano(o: Obra, entrada: [number, number], viste?: (m: Maz
         p.parte.position.y = 1;
         p.g.add(p.parte);
         break;
+      case 'h':
       case 'c': {
         p.premio = cofre++;
         arma((d) => {
@@ -256,6 +268,7 @@ export function levantaPlano(o: Obra, entrada: [number, number], viste?: (m: Maz
         cierre.position.set(0, 0.5, -0.38);
         p.g.add(cierre);
         p.parte = cierre;
+        if (q === 'h') ropa?.pieza(p, c, r);
         break;
       }
       case 'i':
@@ -264,6 +277,7 @@ export function levantaPlano(o: Obra, entrada: [number, number], viste?: (m: Maz
         p.parte = cristal(q === 'i' ? APAGADO : COLOR_BARRERA.A, 0.6, 1.45);
         break;
       case '^': {
+        { const hueco = new THREE.Mesh(new THREE.PlaneGeometry(1.86, 1.86), negroHueco); hueco.rotation.x = -Math.PI / 2; hueco.position.set(cx, 0.018, cz); hueco.userData.own = true; group.add(hueco); }
         arma((d) => { for (let i = -2; i <= 2; i++) d.bloque('hierro', 1.7, 0.06, 0.12, 0, 0.05, i * 0.36); for (const a of [-0.85, 0.85]) d.bloque('hierro', 0.12, 0.08, 1.8, a, 0.05, 0); });
         p.brillo = new THREE.MeshBasicMaterial({ color: T.color, transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending });
         const luz = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7), p.brillo);
@@ -281,5 +295,5 @@ export function levantaPlano(o: Obra, entrada: [number, number], viste?: (m: Maz
   }
   (ropa ?? interior!).cierra?.();
   const cerca = [...m.faroles].sort((a, b) => Math.hypot(a.x - entrada[0], a.z - entrada[1]) - Math.hypot(b.x - entrada[0], b.z - entrada[1]));
-  for (const f of cerca.slice(0, 3)) o.lanternPositions.push({ x: f.x, y: 2.6, z: f.z, color: f.color ?? T.color, intensity: T.luz });
+  for (const f of cerca.slice(0, 3)) o.lanternPositions.push({ x: f.x, y: 2.6, z: f.z, color: f.color ?? T.color, intensity: T.luz * (f.k ?? 1) });
 }

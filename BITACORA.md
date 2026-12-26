@@ -99,7 +99,7 @@ El usuario pidió estas cuatro cosas mientras revisa los guiones de los finales.
 1. [x] Partida completa y enemigos: recorrer el juego de principio a fin y corregir lo que falle; después, borrador de Sabueso, Errante y Acólito con huesos, avisos y ataques nuevos (enseñarlo antes de integrarlo).
 2. [x] Interiores de mazmorras: paredes, columnas y objetos propios para Cripta, Capilla, Claustro y Alto Sello; bordillos, escalones y losas sin repetición.
 3. [x] Pulir a Sela en combate: ataques de frente y de espaldas, vista de tres cuartos en diagonal, arte del arma en mando y pantalla táctil.
-4. [ ] Biomas nuevos (elegidos los cuatro, en este orden): [x] Minas de Cuarzo · [ ] Cumbres Heladas · [ ] Bosque Petrificado · [ ] Marisma de Sal. Después: dibujos de sus cuatro rivales, enseñados antes de integrarlos.
+4. [ ] Biomas nuevos (elegidos los cuatro, en este orden): [x] Minas de Cuarzo · [x] Cumbres Heladas · [ ] Bosque Petrificado · [ ] Marisma de Sal. Después: dibujos de sus cuatro rivales, enseñados antes de integrarlos.
 
 Aparte: cabeza de Sela en 3D (desde el 26-12-2026 a las 14:00) y, cuando cierre los guiones, finales más largos con voces de ElevenLabs.
 Del usuario: guiones, claves de ElevenLabs, jugar para opinar de dificultad y daño, y dónde guardar una copia.
@@ -183,3 +183,16 @@ Del usuario: guiones, claves de ElevenLabs, jugar para opinar de dificultad y da
 - Texturas de los cuatro biomas: `python3 tools/mundo/biomas.py` (se dibujan una vez y salen para todos los estilos).
 - Pruebas: `juego.mjs minas` (vagonetas, tapón, faroles, veta) y `juego.mjs mapa`. El robot de `partida.mjs` a veces moría contra el Rey Ciego, también en versiones anteriores: ahora se cura antes.
 - Enemigos provisionales: los de siempre. El Minero Cristalizado necesita dibujo propio.
+
+## Cumbres Heladas (25-dic-2026)
+- Se sube por el norte del Claustro del Juicio (sin puerta). Plano en `src/data/mazmorras.ts`, decorado en `src/world/zonas/cumbresHeladas.ts`, reglas en `src/juego/clima.ts`.
+- Hielo (`~`): Sela resbala (0,13 de agarre). Viento: cada 9 s avisa 1,5 s y sopla 2,8 s hacia un lado; pegada a la roca no empuja, y con el escudo empuja un tercio.
+- Tres braseros (`i`) abren la puerta de hielo del santuario (`S`): accesorio nuevo, Campana de la cumbre. Cofre helado (`h`): solo lo libera el fuego (Chispa). Misión «Tres Fuegos en la Cumbre».
+- `cubierta()` (`piezas.ts`) mezcla nieve sobre roca píxel a píxel; `fracturas()` dibuja grietas sin repetición. Sirven para sal y ceniza.
+- `partida.mjs`: el robot ya ve los muros de las mazmorras y visita las Cumbres.
+
+## Crítica visual con Gemini (25-dic-2026)
+- Pedida por el usuario. Se pasan capturas de antes y después; se acepta lo que se confirma mirando la imagen.
+- Aceptado: quitar el dibujo de adoquín de mina, hielo y sal; menos motas cian; faroles de aceite en postes de madera en vez de farolas de ciudad; rejillas con hueco oscuro; sombra al pie de los muros; muros del sur apagados; cristales menos quemados; nieve en sombra azul; juntas oscuras; pinos bien puestos; estandartes fuera de la roca.
+- Rechazado: quitar el desenfoque de cámara (es el estilo elegido) y el «abismo» de las Minas (no existe; era un muro mal leído).
+- Pendiente de valorar: suavizar la silueta de Sela tras los muros (afecta a todo el juego).

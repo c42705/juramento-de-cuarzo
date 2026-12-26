@@ -33,6 +33,19 @@ def dist(N, p):
     return np.take_along_axis(d, i[:1], 0)[0], np.take_along_axis(d, i[1:], 0)[0], i[0]
 def punto(a, x, y, c): a[int(y) % a.shape[0], int(x) % a.shape[1]] = c
 
+def grietas(N, r, n, largo, giro=.12, ramas=.012):
+    """fracturas que caminan, se quiebran y se ramifican; se repite sin costura"""
+    m = np.zeros((N, N), bool); cola = [(*(r.random(2) * N), r.random() * 6.28, largo) for _ in range(n)]
+    while cola:
+        x, y, an, l = cola.pop()
+        while l > 0:
+            m[int(y) % N, int(x) % N] = True; x += np.cos(an) * .8; y += np.sin(an) * .8; an += r.normal() * giro + (r.normal() * .9 if r.random() < .05 else 0); l -= .8
+            if r.random() < ramas and l > 8: cola.append((x, y, an + (.7 + .5 * r.random()) * (1 if r.random() < .5 else -1), l * .5))
+    return m
+def tuerce(a, w, f):
+    """desplaza el dibujo con un ruido: rompe los bordes rectos"""
+    N = a.shape[0]; y, x = np.mgrid[0:N, 0:N]; return a[(y + (w - .5) * f).astype(int) % N, (x + (np.roll(w, N // 3, 1) - .5) * f).astype(int) % N]
+
 def pared(r, n, base, motas, vetas):
     """roca a la vista: estratos inclinados, lajas partidas y motas de mineral"""
     N = 96; y, x = np.mgrid[0:N, 0:N]; w = fbm(N, r, 4); e = ((y + 9 * w + 1.3 * np.sin(x / N * 6.283)) / N * 6) % 1; d1, d2, i, _ = celdas(N, 30, r); k = d2 - d1
@@ -57,19 +70,21 @@ def petrificado(r):
     N = 144; d1, d2, i, p = celdas(N, 26, r, .9); a = tonos(fbm(N, r) * .7, gama((78, 70, 72), 5, .3), .5); y, x = np.mgrid[0:N, 0:N] # rodajas de tronco petrificado
     for j, (cx, cy) in enumerate(p):
         dx = (x - cx + N / 2) % N - N / 2; dy = (y - cy + N / 2) % N - N / 2; an = np.arctan2(dy, dx); ex = r.random(3); rad = 13.6 + 1.6 * np.sin(an * 3 + ex[0] * 6) + np.sin(an * 5 + ex[1] * 6); q = np.hypot(dx, dy) / rad; m = (q < 1) & (d2 - d1 > 1.6)
-        an_ = (np.sin(q * rad * 1.75 + np.sin(an * 2 + ex[2] * 6) * .9) * .5 + .5); col = gama([(178, 150, 116), (166, 134, 104), (158, 146, 134), (184, 146, 98)][r.integers(4)], 6, .3); t = tonos(np.clip(.36 + .42 * an_ - .2 * q + .1 * (dy < 0), 0, .99), col, .15)
-        t[q > .86] *= .66; t[(q > .74) & (q <= .86) & (dy < 0)] *= 1.15; t[q < .14] = (232, 160, 70); t[np.abs(((an - ex[0] * 6) + 3.14) % 6.283 - 3.14) < .07] *= .6; a[m] = t[m]
+        an_ = (np.sin(q * rad * 1.75 + np.sin(an * 2 + ex[2] * 6) * .9) * .5 + .5); col = gama([(128, 112, 98), (118, 102, 90), (122, 116, 112), (140, 116, 88)][r.integers(4)], 6, .22); t = tonos(np.clip(.36 + .42 * an_ - .2 * q + .1 * (dy < 0), 0, .99), col, .15)
+        t[q > .86] *= .66; t[(q > .74) & (q <= .86) & (dy < 0)] *= 1.15; t[q < (.13 if j % 5 == 0 else 0)] = (206, 140, 66); t[np.abs(((an - ex[0] * 6) + 3.14) % 6.283 - 3.14) < .07] *= .6; a[m] = t[m]
     sale('rodajas', a)
     h, w = 96, 64; s = np.stack([ruido(64, 16, r)[:, i % 64] for i in range(64)], 1); y, x = np.mgrid[0:h, 0:w]; v = np.sin(x / w * 6.283 * 6 + .55 * np.sin(y / h * 6.283 * 2) + .5 * np.sin(y / h * 6.283 * 5 + 2) + 1.6 * np.sin(x / w * 6.283)) * .5 + .5 # corteza vertical
     t = np.clip(v * .7 + .25 * np.tile(fbm(32, r), (3, 2)) , 0, .99); a = tonos(t, gama((198, 190, 184), 7, .36), .35); a[(np.sin(y / h * 6.283 * 5 + np.floor(x / 5) * 2.1) > .93) & (v > .3)] *= .68
-    e = np.zeros((h, w, 3)); g = v < .1; k = np.tile(fbm(32, r, 3), (3, 2)) > .57; e[g & k] = (255, 158, 60); e[(np.roll(g, 1, 1) | np.roll(g, -1, 1)) & k & ~g] = (120, 52, 14); a[g & k] = (250, 190, 110); sale('corteza', a); sale('corteza_luz', e)
+    e = np.zeros((h, w, 3)); g = v < .1; k = np.tile(fbm(32, r, 3), (3, 2)) > .64; e[g & k] = (196, 112, 40); e[(np.roll(g, 1, 1) | np.roll(g, -1, 1)) & k & ~g] = (84, 36, 10); a[g & k] = (214, 146, 76); sale('corteza', a); sale('corteza_luz', e)
     N = 96; y, x = np.mgrid[0:N, 0:N] - N / 2 + .5; an = np.arctan2(y, x); q = np.hypot(x, y) / 46; a = tonos(np.clip(.5 + .3 * np.sin(q * 44 + 1.2 * np.sin(an * 3)) - .1 * q, 0, .99), gama((186, 156, 118), 7, .34), .2); a[q > .9] = (96, 88, 88); e = np.zeros((N, N, 3)); n = q + .022 * np.sin(an * 3 + 1) + .016 * np.sin(an * 7) # corte
-    for lim, c, l in((.3, (255, 196, 110), (190, 100, 30)), (.2, (255, 226, 160), (255, 170, 70))): a[n < lim] = c; e[n < lim] = l
+    for lim, c, l in((.3, (226, 164, 88), (120, 62, 18)), (.2, (240, 190, 118), (176, 104, 40))): a[n < lim] = c; e[n < lim] = l
     gr = (np.abs(np.sin(an * 2.5 + .4)) < .05) & (q > .2) & (q < .85); a[gr] = (255, 176, 84); e[gr] = (210, 110, 36); sale('corte', a); sale('corte_luz', e)
 
 def marisma(r):
-    N = 144; d1, d2, i, p = celdas(N, 42, r, .8); k = d2 - d1; f = .56 + .16 * (fbm(N, r, 6) - .5) + .1 * r.random(42)[i]; a = tonos(np.clip(f + .16, 0, .99), gama((216, 206, 212), 7, .2, 1.3), .5) # costra en poligonos
-    a[k < 3.2] = (250, 246, 242); a[k < 1.2] = (206, 188, 192); s = (np.roll(k, -1, 0) < 1.2) & (k >= 1.2); a[s] = (255, 255, 252); o = (np.roll(k, 2, 0) < 1.2) & (k > 3.2); a[o] = (190, 178, 190)
+    N = 144; d1, d2, i, p = celdas(N, 15, r, .8); w = fbm(N, r, 7); k = tuerce(d2 - d1, w, 17); i = tuerce(i, w, 17); f = .5 + .5 * (fbm(N, r, 5) - .5) + .2 * (r.random(15)[i] - .5) + .1 * (r.random((N, N)) - .5) # costra en placas rotas
+    a = tonos(np.clip(f, 0, .99), gama((198, 187, 182), 7, .24, 1.2), .5); an = 1.4 + 5.5 * np.clip(fbm(N, r, 6) - .32, 0, 1)
+    b = k < an; a[b] = tonos(np.clip(.3 + .5 * fbm(N, r, 14), 0, .99), gama((232, 224, 216), 5, .14, 1.1), .5)[b]; o = np.roll(b, 2, 0) & ~b; a[o] *= .82; c = k < .75; a[c] = (150, 132, 130)
+    e = np.clip((fbm(N, r, 4) - .58) * 5, 0, 1)[..., None] * .5; a = a * (1 - e) + np.array((176, 146, 142)) * e # calvas de barro
     for _ in range(60): x, y = r.random(2) * N; punto(a, x, y, (255, 255, 255)); punto(a, x + 1, y, (214, 226, 236))
     sale('sal', a)
     N = 96; a = tonos(fbm(N, r, 5) * .85 + .12 * r.random((N, N)), gama((168, 132, 128), 6, .26), .5); m = fbm(N, r, 7) > .58; a[m] = tonos(fbm(N, r, 9), gama((226, 210, 208), 4, .16), .4)[m]; sale('salmuera', a)
@@ -85,26 +100,45 @@ def marisma(r):
                 for q in(0, 1):
                     X = int(x0 + cu) + q; Y = int(h - 1 - al) + t
                     if 0 <= X < w and 0 <= Y < h: a[Y, X] = (*((236, 220, 214) if q == 0 else (178, 140, 132)), 255)
-    b = a[-9:]; b[(b[..., 3] > 0) & (r.random(b.shape[:2]) < .7)] = (244, 238, 236, 255); sale('juncos', a)
+    b = a[-13:]; b[..., :3] *= np.linspace(.95, .42, 13)[:, None, None]; sale('juncos', a) # el pie, mojado y oscuro
 
 def minas(r):
-    N = 144; d1, d2, i, p = celdas(N, 60, r); k = d2 - d1; f = .42 + .3 * (r.random(60)[i] - .5) + .35 * (fbm(N, r, 8) - .5); a = tonos(np.clip(f, 0, .99), gama((78, 80, 92), 7, .42), .5); g = k < 1.3; a[g] *= .5; a[np.roll(g, 1, 0) & ~g] *= 1.28
-    for _ in range(26): # esquirlas de cuarzo en el suelo
+    N = 144; w = fbm(N, r, 4); a = tonos(np.clip(.4 + .5 * (w - .5) + .22 * (fbm(N, r, 12) - .5) + .1 * (r.random((N, N)) - .5), 0, .99), gama((74, 75, 86), 7, .4), .45) # roca pisada
+    for _ in range(170): # golpes de pico
+        x, y = r.random(2) * N; an = .5 + r.normal() * .35 + (1.6 if r.random() < .3 else 0)
+        for t in range(r.integers(2, 6)): X, Y = x + np.cos(an) * t, y + np.sin(an) * t; punto(a, X, Y, a[int(Y) % N, int(X) % N] * .66); punto(a, X, Y + 1, a[int(Y + 1) % N, int(X) % N] * 1.2)
+    g = grietas(N, r, 7, 60, .16); a[g] *= .5; a[np.roll(g, 1, 0) & ~g] *= 1.25
+    for _ in range(46): # cascotes con su sombra
+        x, y = r.random(2) * N; q = 1 + r.random() * 1.9; c = np.array((112, 112, 124), float) * (.75 + .4 * r.random())
+        for dy in range(-3, 5):
+            for dx in range(-3, 4):
+                d = np.hypot(dx, dy * 1.2); X, Y = x + dx, y + dy
+                if d < q: punto(a, X, Y, c * (1.2 if dy < 0 else .8))
+                elif np.hypot(dx - .6, dy * 1.2 - 1.4) < q: punto(a, X, Y, a[int(Y) % N, int(X) % N] * .6)
+    for _ in range(5): # esquirlas de cuarzo en el suelo
         x, y = r.random(2) * N; l = r.integers(2, 5)
-        for t in range(l): punto(a, x + t * .6, y - t, (120, 226, 250)); punto(a, x + t * .6 + 1, y - t, (52, 120, 170))
+        for t in range(l): punto(a, x + t * .6, y - t, (84, 150, 176)); punto(a, x + t * .6 + 1, y - t, (46, 84, 116))
     sale('mina', a)
     N = 96; d1, d2, i, p = celdas(N, 170, r); a = tonos(np.clip(.7 - d1 * .1 + .4 * (r.random(170)[i] - .5), 0, .99), gama((104, 94, 88), 6, .42), .2); a[d2 - d1 < .8] = (44, 40, 44); sale('grava', a)
     pared(r, 'pared_mina', (84, 88, 104), [(96, 214, 240), (164, 130, 240)], 1)
     a = tonos(fbm(96, r, 5) * .8 + .15 * r.random((96, 96)), gama((66, 60, 62), 6, .36), .5); sale('mina2', a)
 
 def cumbres(r):
-    N = 144; y, x = np.mgrid[0:N, 0:N]; w = fbm(N, r, 3); f = .62 + .17 * np.sin((y / N * 5 + x / N * 2) * 6.283 + 7 * w) + .3 * (fbm(N, r, 6) - .5); a = tonos(np.clip(f, 0, .99), gama((206, 218, 236), 7, .2, 1.4), .55)
+    pared(np.random.default_rng(12), 'pared_monte', (122, 130, 150), [], 0)
+    N = 144; y, x = np.mgrid[0:N, 0:N]; w = fbm(N, r, 3); f = .62 + .17 * np.sin((y / N * 5 + x / N * 2) * 6.283 + 7 * w) + .3 * (fbm(N, r, 6) - .5); a = tonos(np.clip(f, 0, .99), gama((184, 200, 226), 7, .27, 1.4), .55)
     for _ in range(46): xx, yy = r.random(2) * N; punto(a, xx, yy, (255, 255, 255)); punto(a, xx, yy + 1, (176, 196, 226))
     sale('nieve16', a)
-    N = 144; f = .5 + .5 * (fbm(N, r, 3) - .5) * 1.6; a = tonos(np.clip(f, 0, .99), gama((126, 176, 206), 6, .32), .4); d1, d2, i, p = celdas(N, 13, r); k = d2 - d1; j = k + 2.4 * (fbm(N, r, 12) - .5) # hielo con grietas
-    a[j < 1.] = (232, 246, 252); a[(np.roll(j, 1, 0) < 1.) & (j >= 1.)] = (84, 130, 168); br = np.sin((x + y) / N * 6.283 * 3 + 4 * fbm(N, r, 3)) > .93; a[br] = a[br] * .5 + 120; sale('hielo', a)
+    N = 144; w = fbm(N, r, 3); a = tonos(np.clip(.5 + 1.5 * (w - .5) + .1 * (fbm(N, r, 9) - .5), 0, .99), gama((98, 150, 184), 8, .42), .6) # hielo: hondo, con fracturas finas
+    for n, l, c, s in ((3, 40, .3, .1),):
+        g = grietas(N, r, n, l, s, .012); q = np.array((226, 243, 250), float)
+        for k, v in ((0, 1.), (1, .42), (2, .18)): h = np.roll(g, k, 0); a[h] = a[h] * (1 - v * c) + q * v * c # el plano roto se ve un poco por debajo
+        h = np.roll(g, -1, 0) & ~g; a[h] *= .8
+    for _ in range(9): # racimos de burbujas atrapadas
+        x, y = r.random(2) * N
+        for _ in range(r.integers(4, 11)): X, Y = x + r.normal() * 4, y + r.normal() * 6; punto(a, X, Y, a[int(Y) % N, int(X) % N] * .5 + 116)
+    e = np.clip((fbm(N, r, 5) - .6) * 5, 0, 1)[..., None] * .6; a = a * (1 - e) + np.array((214, 228, 240)) * e; sale('hielo', a) # escarcha barrida
     d1, d2, i, p = celdas(N, 26, r, .9); k = d2 - d1; a = tonos(np.clip(.45 + .4 * (r.random(26)[i] - .5) + .3 * (fbm(N, r, 8) - .5), 0, .99), gama((112, 118, 134), 6, .36), .4); a[(k > 1.6) & (np.roll(k, 1, 0) <= 1.6)] = (168, 176, 194) # losas con nieve en las juntas
-    n = (k < 1.6 + 3.4 * fbm(N, r, 7)) | (fbm(N, r, 6) > .66); a[n] = tonos(fbm(N, r, 6) * .4 + .55, gama((210, 222, 238), 6, .16, 1.4), .5)[n]; a[(~n) & np.roll(n, 1, 0)] = (76, 82, 102); sale('losa_nieve', a)
+    j = k < 1.9; a[j] = (52, 58, 78); n = (j & (fbm(N, r, 5) > .56)) | (fbm(N, r, 6) > .655); a[n] = tonos(fbm(N, r, 6) * .4 + .55, gama((210, 222, 238), 6, .16, 1.4), .5)[n]; a[(~n) & np.roll(n, 1, 0)] = (76, 82, 102); sale('losa_nieve', a)
     for v in range(3): # los pinos de siempre, cargados de nieve
         q = np.asarray(Image.open(f'{R}/assets/world/pieles/b/pino{v}.png').convert('RGBA')).astype(float); h, w = q.shape[:2]; al = q[..., 3] > 0; L = q[..., :3].mean(2); m = np.zeros((h, w), bool); f = fbm(256, r, 20)[:h, :w] if h <= 256 and w <= 256 else r.random((h, w))
         lo = np.quantile(L[al], .5); m = al & (L + 26 * (f - .5) > lo); up = al & ~np.roll(al, 1, 0) | al & ~np.roll(al, 2, 0) | al & ~np.roll(al, 3, 0); m |= up; m &= np.arange(h)[:, None] < h * .93

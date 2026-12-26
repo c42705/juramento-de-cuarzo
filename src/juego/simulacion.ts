@@ -1,3 +1,4 @@
+import { agarre } from './clima';
 import * as THREE from 'three';
 import { ZONE_META } from '../data/narrative';
 import { hasStatus } from '../systems/combat';
@@ -277,7 +278,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
     }
   }
 
-  const len = Math.hypot(mx, mz);
+  const len = Math.hypot(mx, mz), suelo = agarre(this, this.playerGroup.position.x, this.playerGroup.position.z);
   let nx = this.playerGroup.position.x;
   let nz = this.playerGroup.position.z;
 
@@ -291,9 +292,9 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
     else {
       // frenazo al invertir la marcha: polvo y derrape
       if (this.velSela.x * mx + this.velSela.y * mz < -2.5) this.impactVfx.dust(nx, nz, Math.sign(this.velSela.x) || 1, 3);
-      this.velSela.lerp(this.tmpVel.set(mx * speed, mz * speed), 1 - Math.exp(-15 * dt));
+      this.velSela.lerp(this.tmpVel.set(mx * speed, mz * speed), 1 - Math.exp(-15 * suelo * dt));
     }
-  } else this.velSela.multiplyScalar(Math.exp(-20 * dt));
+  } else this.velSela.multiplyScalar(Math.exp(-20 * suelo * (suelo < 1 ? 0.6 : 1) * dt));
   if (this.velSela.lengthSq() < 0.02) this.velSela.set(0, 0);
   nx += this.velSela.x * dt;
   nz += this.velSela.y * dt;

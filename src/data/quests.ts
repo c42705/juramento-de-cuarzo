@@ -163,13 +163,29 @@ export const QUESTS: QuestDef[] = [
       p.ownedEquipment.includes('acc.swift_boots'),
   },
   {
+    id: 'sq_peaks',
+    type: 'side',
+    title: 'Tres Fuegos en la Cumbre',
+    shortObjective: 'Enciende los tres braseros de las Cumbres Heladas (norte del Claustro)',
+    nextStep: (p) => {
+      if (p.zone !== 'cumbres_heladas') return p.zone === 'claustro_juicio' ? 'Sube por la escalera del norte del Claustro hasta las Cumbres Heladas.' : 'Ve al Claustro del Juicio (este de Vega) y toma la escalera del norte.';
+      const n = ['i4_7', 'i16_11', 'i15_18'].filter((k) => p.mazmorras.includes(`cumbres_heladas:${k}`)).length;
+      return n < 3 ? `Enciende los braseros de la cornisa, el lago y el peregrino (${n}/3). Cuando sople el viento, arrímate a la roca.` : 'La puerta del santuario ya no tiene hielo: entra al norte de la plaza.';
+    },
+    description:
+      'En las [[q:sq_peaks:Cumbres Heladas]] queda un santuario cerrado por el hielo. Según la losa del camino, sus [[q:sq_peaks:tres braseros]] mantenían la puerta abierta.',
+    targetZone: 'cumbres_heladas',
+    isAvailable: (p) => (p.discoveredRooms ?? []).includes('claustro_juicio'),
+    isCompleted: (p) => p.mazmorras.includes('cumbres_heladas:c10_2'),
+  },
+  {
     id: 'sq_mines',
     type: 'side',
     title: 'La Veta que Canta',
     shortObjective: 'Encuentra la veta oculta de las Minas de Cuarzo (norte de la Sima)',
     nextStep: (p) =>
       p.zone === 'minas_cuarzo'
-        ? p.mazmorras.includes('minas_cuarzo:l17_9') && p.mazmorras.includes('minas_cuarzo:l17_14') && p.mazmorras.includes('minas_cuarzo:l18_16')
+        ? p.mazmorras.includes('minas_cuarzo:l17_9') && p.mazmorras.includes('minas_cuarzo:l18_14') && p.mazmorras.includes('minas_cuarzo:l18_16')
           ? 'La roca se ha abierto al sur del salón de la geoda: recoge lo que guardaba la veta.'
           : 'Consigue la llave de la galería norte, entra en el salón de la geoda y apaga sus tres faroles.'
         : p.zone === 'sima_cuarzo'

@@ -20,7 +20,8 @@ export type ZoneId =
   | 'cripta_ceniza'
   | 'capilla_escarcha'
   | 'claustro_juicio'
-  | 'minas_cuarzo';
+  | 'minas_cuarzo'
+  | 'cumbres_heladas';
 
 export type GateId =
   | 'gate.quartz_mines'
@@ -49,7 +50,7 @@ export type ArmorId =
   | 'armor.sentinel_cuirass'
   | 'armor.frost_mantle'
   | 'armor.eternal_regalia';
-export type AccessoryId = 'acc.none' | 'acc.ember_ring' | 'acc.swift_boots' | 'acc.miner_lamp';
+export type AccessoryId = 'acc.none' | 'acc.ember_ring' | 'acc.swift_boots' | 'acc.miner_lamp' | 'acc.summit_bell';
 
 export type SpellId =
   | 'ember'

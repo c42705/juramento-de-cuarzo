@@ -30,5 +30,15 @@ export function claustroJuicio(o: Obra): void {
     targetZ: 0,
     label: 'Volver a Vega de Cuarzo',
   });
+  portals.push({
+    x: -10,
+    z: -19.5,
+    radius: 2,
+    targetZone: 'cumbres_heladas',
+    targetX: 0.5,
+    targetZ: 16.5,
+    label: 'Subir a las Cumbres Heladas',
+  });
   group.add(createPortalBeacon(-19.5, 0, 0xc87aff));
+  group.add(createPortalBeacon(-10, -19.5, 0xa8dcff));
 }

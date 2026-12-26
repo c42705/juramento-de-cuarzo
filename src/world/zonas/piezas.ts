@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { MaskPainter } from '../scenery';
 import type { Obra } from './comun';
 
 /** Piezas de los biomas: relieve de roca, ramas, rocas irregulares, capas de nieve o sal y laminas. Texturas: tools/mundo/biomas.py */
@@ -99,25 +100,27 @@ export function charco(x: number, z: number, rx: number, rz: number, semilla: nu
   g.computeVertexNormals(); return g;
 }
 
-export interface Relieve { alto: number; /** altura junto al paso que queda al norte: mas alta lo taparia */ bajo: number; semilla: number; /** metros de textura */ lado: number; rugoso?: number; /** 0: no se apaga lejos del camino */ apaga?: number }
+export interface Relieve { alto: number; /** altura junto al paso que queda al norte: mas alta lo taparia */ bajo: number; semilla: number; /** metros de textura */ lado: number; rugoso?: number; /** cuanto sube por metro al alejarse */ sube?: number; /** 0: no se apaga lejos del camino */ apaga?: number; /** luz que le queda a lo alto de los muros que hay entre el camino y la camara */ sur?: number }
 /** Levanta roca donde no se puede pasar. Baja hacia la camara para no tapar el camino, y se oscurece al alejarse de el */
 export function macizo(libre: (c: number, r: number) => boolean, casillas: number, casilla: number, q: Relieve): THREE.BufferGeometry {
   const S = 0.5, F = 9, L = (casillas * casilla) / 2, N = Math.round((L + F) * 2 / S), a = azar(q.semilla), ru = q.rugoso ?? 1, W = N + 1;
-  const H = new Float32Array(W * W), D = new Float32Array(W * W), X = new Float32Array(W * W), Z = new Float32Array(W * W);
+  const H = new Float32Array(W * W), D = new Float32Array(W * W), V = new Uint8Array(W * W), X = new Float32Array(W * W), Z = new Float32Array(W * W);
   const ab: Array<[number, number]> = []; for (let r = 0; r < casillas; r++) for (let c = 0; c < casillas; c++) if (libre(c, r)) ab.push([c * casilla - L, r * casilla - L]);
   const ond = (x: number, z: number): number => Math.sin(x * 0.9 + z * 0.5 + q.semilla) * 0.5 + Math.sin(x * 0.37 - z * 0.71 + 2) * 0.5;
   for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
-    const x = i * S - L - F, z = j * S - L - F, k = j * W + i; let d = 99, lim = 99;
+    const x = i * S - L - F, z = j * S - L - F, k = j * W + i; let d = 99, lim = 99, sur = 0;
     for (const [cx, cz] of ab) {
       const vx = x - Math.max(cx, Math.min(cx + casilla, x)), vz = z - Math.max(cz, Math.min(cz + casilla, z)); if (vx > 6 || vx < -6 || vz > 7 || vz < -7) continue;
-      const e = Math.hypot(vx, vz); if (e < d) d = e;
+      const e = Math.hypot(vx, vz); if (e < d) { d = e; sur = vz; }
       const t = q.bajo + (vz > 0.01 ? vz * 0.85 + Math.abs(vx) * 2.4 : e * 3.4); if (t < lim) lim = t;
     }
-    const t1 = a() - 0.5, t2 = a() - 0.5, t3 = a() - 0.5; D[k] = d;
+    // el pie de la pared entra y sale: sin aristas de casilla
+    if (d < 1.2) d = Math.max(0, d - 0.42 * (0.5 + 0.5 * Math.sin(x * 1.7 + q.semilla) * Math.cos(z * 1.45 - q.semilla * 0.6)) * ru);
+    const t1 = a() - 0.5, t2 = a() - 0.5, t3 = a() - 0.5; D[k] = d; V[k] = sur > 0.3 && d > 0.3 ? 1 : 0;
     X[k] = x + (d > 0.01 ? t1 * 0.34 * ru : 0); Z[k] = z + (d > 0.01 ? t2 * 0.34 * ru : 0);
-    H[k] = d < 0.01 ? -0.25 : Math.min(q.alto + ond(x, z) * 0.9 * ru, lim) * (d < 0.3 ? 0.55 : 1) + t3 * 0.32 * ru * Math.min(1, d);
+    H[k] = d < 0.01 ? -0.25 : Math.min(q.alto + (sur < 0 ? d : d * 0.12) * (q.sube ?? 0) + ond(x, z) * 0.9 * ru, lim) * (d < 0.3 ? 0.55 : 1) + t3 * 0.32 * ru * Math.min(1, d);
   }
-  const p: number[] = [], c: number[] = [], tono = (k: number): number => { const t = Math.max(0, Math.min(1, (D[k] - 0.9) / 3.6)) * (q.apaga ?? 1); return (1 - 0.94 * t * (2 - t)) * (H[k] < 0 ? 0.5 : 1); };
+  const p: number[] = [], c: number[] = [], tono = (k: number): number => { const t = Math.max(0, Math.min(1, (D[k] - 0.9) / 3.6)) * (q.apaga ?? 1); return (1 - 0.94 * t * (2 - t)) * (H[k] < 0 ? 0.42 : D[k] > 0.3 && D[k] < 0.8 ? 1.16 : 1) * (V[k] ? q.sur ?? 0.4 : 1); };
   const tri = (...v: number[]): void => { for (const k of v) { p.push(X[k], H[k], Z[k]); const t = tono(k); c.push(t, t, t); } };
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const k = j * W + i, m = Math.min(D[k], D[k + 1], D[k + W], D[k + W + 1]), M = Math.max(D[k], D[k + 1], D[k + W], D[k + W + 1]); if (M < 0.01) continue;
@@ -126,4 +129,79 @@ export function macizo(libre: (c: number, r: number) => boolean, casillas: numbe
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
   return cajaUv(g, q.lado);
+}
+/** Normal suavizada por vertice, para que lo que se posa encima no se parta en triangulos */
+export function suaves(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const p = g.attributes.position, n = g.attributes.normal, S = new Map<string, THREE.Vector3>(), id = (i: number): string => `${Math.round(p.getX(i) * 50)},${Math.round(p.getY(i) * 50)},${Math.round(p.getZ(i) * 50)}`, v = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) { const k = id(i), q = S.get(k); if (q) q.add(V3(n.getX(i), n.getY(i), n.getZ(i))); else S.set(k, V3(n.getX(i), n.getY(i), n.getZ(i))); }
+  for (const q of S.values()) q.normalize();
+  for (let i = 0; i < p.count; i++) S.get(id(i))!.toArray(v, i * 3);
+  g.setAttribute('suave', new THREE.BufferAttribute(v, 3)); return g;
+}
+/** Roca con algo posado encima (nieve, sal, ceniza): la mezcla se decide pixel a pixel, con el borde comido por el dibujo de la roca. Pide suaves() */
+export function cubierta(o: Obra, roca: string, encima: string, p: THREE.MeshStandardMaterialParameters, corte: number, tinte: number): THREE.MeshStandardMaterial {
+  const m = mate(o, roca, { flatShading: true, ...p }), t = new THREE.Color(tinte);
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.encima = { value: o.esc.map[encima] };
+    sh.vertexShader = 'attribute vec3 suave; varying vec3 vSuave; varying float vArriba; varying vec3 vSitio;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSuave = normalMatrix * suave; vArriba = suave.y; vSitio = position;');
+    sh.fragmentShader = 'uniform sampler2D encima; varying vec3 vSuave; varying float vArriba; varying vec3 vSitio;\n' + sh.fragmentShader
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        vec3 cae = texture2D(encima, vSitio.xz / ${o.esc.bioma[encima].toFixed(3)}).rgb;
+        float mancha = dot(diffuseColor.rgb, vec3(0.6)) + 0.25 * sin(vSitio.x * 2.3 + vSitio.z * 1.1) * sin(vSitio.z * 1.9);
+        float posa = smoothstep(${corte.toFixed(2)}, ${(corte + 0.05).toFixed(2)}, vArriba + (mancha - 0.3) * 0.3);
+        diffuseColor.rgb = mix(diffuseColor.rgb, cae * vec3(${t.r.toFixed(3)}, ${t.g.toFixed(3)}, ${t.b.toFixed(3)}), posa);`)
+      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(mix(normal, normalize(vSuave), posa * 0.85));');
+  };
+  m.customProgramCacheKey = () => `cubierta${corte}${tinte}${encima}`;
+  return m;
+}
+/** Fracturas largas y sin repeticion sobre un lago helado: salen de los puntos dados y se ramifican */
+export function fracturas(origen: Array<[number, number, number]>, dentro: (x: number, z: number) => boolean, semilla: number, y = 0.026): THREE.BufferGeometry {
+  const r = azar(semilla), p: number[] = [], cola = origen.map(([x, z, a]) => ({ x, z, a, l: 6 + r() * 5, w: 0.034 }));
+  while (cola.length && p.length < 60000) {
+    const q = cola.pop()!; let { x, z, a, w } = q;
+    for (let s = 0; s < q.l; s += 0.42) {
+      const b = a + (r() - 0.5) * 0.5 + (r() < 0.16 ? (r() - 0.5) * 1.5 : 0), nx = x + Math.cos(b) * 0.42, nz = z + Math.sin(b) * 0.42, w1 = Math.max(0.011, w * 0.955);
+      if (!dentro(nx, nz)) break;
+      const [ax, az] = [-Math.sin(b), Math.cos(b)], c = [[x + ax * w, z + az * w], [x - ax * w, z - az * w], [nx - ax * w1, nz - az * w1], [nx + ax * w1, nz + az * w1]];
+      for (const k of [0, 2, 1, 0, 3, 2]) p.push(c[k][0], y, c[k][1]);
+      if (r() < 0.1 && w > 0.014) cola.push({ x: nx, z: nz, a: b + (0.6 + r() * 0.7) * (r() < 0.5 ? 1 : -1), l: (q.l - s) * 0.6, w: w1 * 0.62 });
+      x = nx; z = nz; a = b * 0.75 + q.a * 0.25; w = w1;
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g;
+}
+/** Varias laminas del mismo dibujo en una sola malla: [x, z, ancho en metros (negativo: en espejo), y] */
+export function laminas(o: Obra, map: string, l: Array<[number, number, number, number?]>, pie = 0.4): THREE.Mesh | null {
+  if (!l.length) return null;
+  const im = o.esc.map[map].image as { width: number; height: number }, gs = l.map(([x, z, w, y]) => {
+    const a = Math.abs(w), h = (a * im.height) / im.width, g = new THREE.PlaneGeometry(a, h * 1.098, 1, 1), uv = g.attributes.uv; if (w < 0) for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i));
+    g.translate(0, h * 0.549, 0); g.rotateX(-0.36); g.translate(x, y ?? 0, z + pie);
+    const n = g.attributes.normal as THREE.BufferAttribute; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0.25, 0.75, 0.6); return g;
+  });
+  return pon(o, junta(gs), new THREE.MeshLambertMaterial({ map: o.esc.map[map], alphaTest: 0.5, side: THREE.DoubleSide }));
+}
+let redonda: THREE.Texture | undefined;
+/** Motas redondas: polvo, copos, chispas */
+export function motas(o: Obra, n: number, color: number, tam: number, opacidad = 0.85, r = azar(77)): THREE.Points {
+  if (!redonda) { const c = document.createElement('canvas'); c.width = c.height = 32; const k = c.getContext('2d')!, q = k.createRadialGradient(16, 16, 1, 16, 16, 15); q.addColorStop(0, '#fff'); q.addColorStop(0.45, 'rgba(255,255,255,.9)'); q.addColorStop(1, 'rgba(255,255,255,0)'); k.fillStyle = q; k.fillRect(0, 0, 32, 32); redonda = new THREE.CanvasTexture(c); }
+  const P = new Float32Array(n * 3); for (let i = 0; i < n; i++) { P[i * 3] = (r() - 0.5) * 30; P[i * 3 + 1] = r() * 8; P[i * 3 + 2] = (r() - 0.5) * 30; }
+  const m = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(P, 3)), new THREE.PointsMaterial({ color, size: tam, map: redonda, transparent: true, opacity: opacidad, depthWrite: false }));
+  m.frustumCulled = false; m.userData.own = true; o.group.add(m); return m;
+}
+/** Oscurece el suelo al pie de las paredes, para que se lea donde acaba el paso */
+export function pieDeMuro(m: MaskPainter, libre: (c: number, r: number) => boolean, casillas: number, casilla: number, k = 0.75): void {
+  const c0 = (i: number): number => (i - casillas / 2 + 0.5) * casilla;
+  for (let r = 0; r < casillas; r++) for (let c = 0; c < casillas; c++) if (!libre(c, r)) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (libre(c + a, r + b)) for (const t of [-0.5, 0.5]) m.shade(c0(c) + a * 0.95 + (a ? 0 : t), c0(r) + b * 0.95 + (b ? 0 : t), 1, k);
+}
+/** Poste con un farol de aceite colgado del brazo. luz es lo que brilla (para apagarlo) */
+export function candil(o: Obra, x: number, z: number, lado: 1 | -1 = 1, alto = 2.5): { g: THREE.Group; luz: THREE.Mesh } {
+  const g = new THREE.Group(), mete = (q: THREE.BufferGeometry, m: THREE.Material): THREE.Mesh => { const k = new THREE.Mesh(q, m); k.castShadow = k.receiveShadow = k.userData.own = true; g.add(k); return k; };
+  const palo = new THREE.CylinderGeometry(0.085, 0.125, alto, 7); palo.translate(0, alto / 2, 0); palo.rotateZ(lado * 0.035);
+  mete(cajaUv(junta([palo, caja(0.95, 0.12, 0.12, lado * 0.34, alto - 0.2, 0), caja(0.09, 0.62, 0.09, lado * 0.3, alto - 0.46, 0, 0, 0, lado * -0.75)]), 1.67), o.esc.mats.madera);
+  const X = lado * 0.7, Y = alto - 0.72, techo = new THREE.CylinderGeometry(0.05, 0.2, 0.15, 6), base = new THREE.CylinderGeometry(0.16, 0.17, 0.06, 6), asa = new THREE.TorusGeometry(0.09, 0.018, 5, 10), llama = new THREE.CylinderGeometry(0.105, 0.12, 0.26, 6);
+  techo.translate(X, Y + 0.21, 0); base.translate(X, Y - 0.16, 0); asa.translate(X, Y + 0.34, 0); llama.translate(X, Y, 0);
+  mete(junta([techo, base, asa, ...[0, 1, 2].map((i) => caja(0.022, 0.32, 0.022, X + Math.cos(i * 2.1 + 0.5) * 0.14, Y + 0.02, Math.sin(i * 2.1 + 0.5) * 0.14))]), o.esc.mats.hierro);
+  const luz = mete(llama, o.esc.mats.luz); luz.castShadow = false;
+  g.position.set(x, 0, z); return { g, luz };
 }

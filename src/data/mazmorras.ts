@@ -11,13 +11,15 @@ import type { AccessoryId, StatusType, ZoneId } from '../types';
  *   t  cristal alterno: cambia que barreras estan alzadas; A alzadas al entrar, B bajadas
  *   ^  trampa que brota a ratos            1-9  enemigos
  *   =  via (solo dibujo)  v  vagoneta que se empuja  X  tapon que solo rompe la vagoneta
+ *   ~  suelo del lugar: hielo que resbala en las cumbres
+ *   h  cofre metido en hielo: solo lo libera el fuego
  *   l  farol que se apaga  V  roca que se abre con todos los faroles l apagados
  *   s  mueble del lugar, estorba: sarcofago en la cripta, banco en la capilla, atril en el claustro
  * Tras tocar un plano: node tools/pruebas/mazmorras.mjs comprueba que se puede terminar y que nadie queda encerrado.
  */
 export const LADO = 22;
 export const CASILLA = 2;
-export type Tema = 'brasa' | 'escarcha' | 'cuarzo' | 'mina';
+export type Tema = 'brasa' | 'escarcha' | 'cuarzo' | 'mina' | 'cumbre';
 export interface Premio { item?: string; cantidad?: number; accesorio?: AccessoryId; monedas?: number }
 export interface Plano {
   tema: Tema;
@@ -26,6 +28,10 @@ export interface Plano {
   /** en orden de lectura del plano: de arriba abajo y de izquierda a derecha */
   cofres: Premio[];
   trampa: { estado: StatusType; ciclo: number };
+  /** como se llama lo que se enciende (i) y que dice la reja (S), si no son cristales */
+  textos?: { luz: string; luces: string; reja: string; pista: string; abre: string };
+  /** rafagas que empujan: segundos entre una y otra */
+  viento?: number;
 }
 
 export const PLANOS: Partial<Record<ZoneId, Plano>> = {
@@ -99,7 +105,7 @@ export const PLANOS: Partial<Record<ZoneId, Plano>> = {
     tema: 'cuarzo',
     mapa: [
       '######################',
-      '######################',
+      '#####..###############',
       '####......A.......####',
       '####.p....A......p####',
       '####b.....A....b..####',
@@ -125,6 +131,39 @@ export const PLANOS: Partial<Record<ZoneId, Plano>> = {
     cofres: [{ item: 'vein_core', cantidad: 1, monedas: 80 }, { item: 'potion_major', cantidad: 2 }],
     trampa: { estado: 'marked', ciclo: 3.0 },
   },
+  // Tres braseros abren el santuario del norte: uno en la cornisa del oeste, otro en medio del lago helado y otro en el mirador del sureste
+  cumbres_heladas: {
+    tema: 'cumbre',
+    mapa: [
+      '######################',
+      '######################',
+      '########..c...########',
+      '########......########',
+      '########......########',
+      '##########SS##########',
+      '###.b.####..####.c.###',
+      '##s.i..#......#.....##',
+      '##............~~~~..##',
+      '##..1..#..p..~~~~~~.##',
+      '###...##.....~~~~~~^##',
+      '####..##..2..~~~i~~.##',
+      '####..##.....~~h~~~^##',
+      '####^.###....~~~~~..##',
+      '####.^####....~~~..###',
+      '####..####.....3.s####',
+      '####...........#######',
+      '#####s..##..##...#####',
+      '#####b.c##..##.i.#####',
+      '##########..##########',
+      '##########..##########',
+      '######################',
+    ],
+    enemigos: { 1: { kind: 'vigia_escarcha' }, 2: { kind: 'acolito' }, 3: { kind: 'errante' } },
+    cofres: [{ accesorio: 'acc.summit_bell', monedas: 60 }, { item: 'potion_major', cantidad: 1, monedas: 40 }, { item: 'elemental_catalyst', cantidad: 2, monedas: 80 }, { item: 'resurrection_ember', cantidad: 1 }],
+    trampa: { estado: 'chill', ciclo: 3.2 },
+    textos: { luz: 'brasero', luces: 'braseros', reja: 'Puerta helada · faltan fuegos', pista: 'El hielo no cede. La losa del camino hablaba de tres fuegos.', abre: 'Los tres fuegos arden: el hielo de la puerta se deshace' },
+    viento: 9,
+  },
   // Llave al fondo de la galeria por donde pasan las vagonetas; al este, el salon de la geoda; al oeste, la camara tras el tapon
   minas_cuarzo: {
     tema: 'mina',
@@ -143,7 +182,7 @@ export const PLANOS: Partial<Record<ZoneId, Plano>> = {
       '#...X=========v=D....#',
       '#c..#....4......D..s.#',
       '#####...........#^..^#',
-      '######b...p....##l..5#',
+      '######b...p....##.l.5#',
       '########......###....#',
       '#########....####bl..#',
       '##########..#######V##',

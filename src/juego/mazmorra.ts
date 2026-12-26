@@ -7,6 +7,7 @@ import { saveProgress } from '../systems/storage';
 import { APAGADO, casilla, centro, COLOR_BARRERA, type Mazmorra, type PiezaMaz } from '../world/zonas/plano';
 import type { ActiveVfx } from './comun';
 import { golpeaBioma, interactuaBioma, updateBioma } from './biomas';
+import { golpeaHielo, updateClima } from './clima';
 import type { JuramentoGame } from '../main';
 
 /** Reglas de las mazmorras: choques, puertas, llaves, cristales, bloques que se rompen y trampas */
@@ -136,7 +137,8 @@ export function empiezaMazmorra(this: JuramentoGame): void {
     p.anim = p.hecha ? 1 : 0;
     if (p.hecha && 'xbkVXv'.includes(p.tipo)) p.g.visible = false;
     if (p.hecha && p.tipo === 'l') p.parte!.visible = false;
-    if (p.hecha && p.tipo === 'i') (p.parte as THREE.Mesh).material = this.textures.scenery.crystalMaterial(m.color);
+    if (p.hecha && p.tipo === 'h') { p.tipo = 'c'; p.hielo!.visible = false; }
+    if (p.hecha && p.tipo === 'i' && !p.parte!.userData.llama) (p.parte as THREE.Mesh).material = this.textures.scenery.crystalMaterial(m.color);
   }
 }
 /** Coloca a Sela al llegar; una partida guardada antes de estos muros podria caer dentro de uno */
@@ -192,9 +194,10 @@ function enciende(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
     return;
   }
   marca(g, m, p);
-  (p.parte as THREE.Mesh).material = g.textures.scenery.crystalMaterial(m.color);
-  const faltan = m.piezas.filter((q) => q.tipo === 'i' && !q.hecha).length;
-  if (faltan) g.hud.toast(faltan === 1 ? 'Falta un cristal por encender' : `Faltan ${faltan} cristales por encender`, 2.2);
+  if (!p.parte!.userData.llama) (p.parte as THREE.Mesh).material = g.textures.scenery.crystalMaterial(m.color);
+  else g.audio.sfx('heal', { volume: 0.5, rate: 0.6 });
+  const T = m.plano.textos, faltan = m.piezas.filter((q) => q.tipo === 'i' && !q.hecha).length;
+  if (faltan) g.hud.toast(faltan === 1 ? `Falta un ${T?.luz ?? 'cristal'} por encender` : `Faltan ${faltan} ${T?.luces ?? 'cristales'} por encender`, 2.2);
 }
 function abre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz, aviso: string): void {
   marca(g, m, p);
@@ -210,13 +213,14 @@ export function golpeaMazmorra(this: JuramentoGame, v: ActiveVfx): void {
   if (!m) return;
   const x = v.mesh.position.x, z = v.mesh.position.z, s = this.playerGroup.position;
   for (const p of m.piezas) {
-    if (!'xbitlv'.includes(p.tipo) || (p.hecha && p.tipo !== 't') || v.hitIds.has(p.id)) continue;
+    if (!'xbitlvh'.includes(p.tipo) || (p.hecha && p.tipo !== 't') || v.hitIds.has(p.id)) continue;
     const h = p.tipo === 'x' ? 1 : 0.5, d = Math.hypot(Math.max(0, Math.abs(x - p.x) - h), Math.max(0, Math.abs(z - p.z) - h));
     if (d > v.radius * 0.8) continue;
     // el tajo puede nacer ya dentro del bloque: entonces manda la vista desde Sela
     if (!this.lineaLibre(...(v.vx || v.vz ? ([x, z] as const) : ([s.x, s.z] as const)), p.x, p.z, false, p)) continue;
     v.hitIds.add(p.id);
     if (p.tipo === 'i' || p.tipo === 't') { enciende(this, m, p); continue; }
+    if (p.tipo === 'h') { golpeaHielo(this, p, v.element); continue; }
     if (golpeaBioma(this, m, p)) continue;
     const lado = p.x >= s.x ? 1 : -1;
     p.golpes += v.remate || (v.carga ?? 0) >= 20 ? 2 : 1;
@@ -256,7 +260,7 @@ export function interactuaMazmorra(this: JuramentoGame, x: number, z: number): b
   if (!m) return false;
   let p: PiezaMaz | undefined, best = 1.5;
   for (const q of m.piezas) {
-    if (!'cDSWitlvX'.includes(q.tipo) || (q.hecha && q.tipo !== 't')) continue;
+    if (!'cDSWitlvXh'.includes(q.tipo) || (q.hecha && q.tipo !== 't')) continue;
     const d = hacia(q, x, z);
     if (d < best) { best = d; p = q; }
   }
@@ -268,10 +272,11 @@ export function interactuaMazmorra(this: JuramentoGame, x: number, z: number): b
   const no = (t: string) => (): void => { this.audio.uiSfx('cancel'); this.hud.toast(t, 2.4); };
   switch (q.tipo) {
     case 'c': return di('Abrir el cofre', () => abreCofre(this, m, q));
-    case 'i': return di('Encender el cristal', () => enciende(this, m, q));
+    case 'h': return di('Cofre preso en el hielo', no('El hielo es demasiado grueso para el acero. Una llama lo fundiría.'));
+    case 'i': return di(`Encender el ${m.plano.textos?.luz ?? 'cristal'}`, () => enciende(this, m, q));
     case 't': return di('Golpear el cristal: cambia las barreras', () => enciende(this, m, q));
     case 'D': return llaves(this, m) > 0 ? di('Abrir con la llave', () => abre(this, m, q, 'La puerta se hunde en la piedra')) : di('Puerta cerrada · falta la llave', no('Hace falta una llave. Tiene que estar en esta mazmorra.'));
-    case 'S': return di('Reja sellada · enciende los cristales', no('La reja responde a los cristales de las alas. Golpéalos para encenderlos.'));
+    case 'S': return di(m.plano.textos?.reja ?? 'Reja sellada · enciende los cristales', no(m.plano.textos?.pista ?? 'La reja responde a los cristales de las alas. Golpéalos para encenderlos.'));
     default: return di('Reja de los guardianes', no('Se abrirá cuando caigan los guardianes de esta sala.'));
   }
 }
@@ -313,7 +318,7 @@ export function updateMazmorra(this: JuramentoGame, dt: number): void {
         p.g.position.y = -k * (alterna ? 1.08 : 2.7); // las barreras bajadas dejan asomar la punta
         p.g.visible = alterna || p.anim < 0.999;
         if (p.anim > 0 && p.anim < 1 && vel < 2) p.g.position.x = p.x + Math.sin(S.reloj * 60) * 0.02;
-        if (p.tipo === 'S' && !p.hecha && cristales && encendidos === cristales) abre(this, m, p, 'Los cristales responden: la reja se abre');
+        if (p.tipo === 'S' && !p.hecha && cristales && encendidos === cristales) abre(this, m, p, m.plano.textos?.abre ?? 'Los cristales responden: la reja se abre');
         if (p.tipo === 'W' && !p.hecha && this.mazGuardas && !this.enemies.some((e) => !e.dead && m.guardas.has(e.id))) abre(this, m, p, 'Los guardianes han caído: la reja se abre');
         break;
       }
@@ -335,6 +340,7 @@ export function updateMazmorra(this: JuramentoGame, dt: number): void {
         p.parte!.rotation.x = -1.9 * (1 - (1 - p.anim) ** 3);
         break;
       case 'i': case 't':
+        if (p.parte!.userData.llama) break;
         p.parte!.position.y = 1.45 + Math.sin(S.reloj * 2 + p.x) * 0.07;
         p.parte!.rotation.y = S.reloj * (p.tipo === 't' || p.hecha ? 1.4 : 0.25) + (p.espera > 0 ? p.espera * 9 : 0);
         break;
@@ -347,9 +353,9 @@ export function updateMazmorra(this: JuramentoGame, dt: number): void {
           p.golpes = 1;
           if (cerca) {
             if (m.plano.tema === 'brasa') this.magia.columna(p.x, p.z, 2.3, 0, false);
-            else for (const [a, b] of [[-0.45, 0.25], [0.45, 0.3], [0, -0.35]]) this.magia.pico(p.x + a, p.z + b, 1.15, a, m.plano.tema === 'escarcha' ? 'escarcha' : 'noche', 0, 0.55);
+            else for (const [a, b] of [[-0.45, 0.25], [0.45, 0.3], [0, -0.35]]) this.magia.pico(p.x + a, p.z + b, 1.15, a, 'escarcha cumbre'.includes(m.plano.tema) ? 'escarcha' : 'noche', 0, 0.55);
           }
-          for (const e of this.enemies) if (!e.dead && Math.abs(e.x - p.x) < 1 && Math.abs(e.z - p.z) < 1) this.damageEnemy(e, 16, m.plano.tema === 'brasa' ? 'fire' : m.plano.tema === 'escarcha' ? 'frost' : 'night');
+          for (const e of this.enemies) if (!e.dead && Math.abs(e.x - p.x) < 1 && Math.abs(e.z - p.z) < 1) this.damageEnemy(e, 16, m.plano.tema === 'brasa' ? 'fire' : 'escarcha cumbre'.includes(m.plano.tema) ? 'frost' : 'night');
         }
         if (p.golpes === 1 && t < brota + 0.35 && Math.abs(sx - p.x) < 0.95 && Math.abs(sz - p.z) < 0.95) {
           p.golpes = 2;
@@ -360,13 +366,14 @@ export function updateMazmorra(this: JuramentoGame, dt: number): void {
     }
   }
   updateBioma(this, m, dt, sx, sz);
+  updateClima(this, m, dt, sx, sz);
   this.mazGuardas ||= this.enemies.some((e) => !e.dead && m.guardas.has(e.id));
 
   // las tres luces siguen a los faroles mas cercanos: se apagan, se mudan y vuelven a encender
-  const F = m.faroles.filter((f) => !f.de?.hecha).sort((a, b) => Math.hypot(a.x - sx, a.z - sz) - Math.hypot(b.x - sx, b.z - sz)).slice(0, this.pooledLights.length);
+  const F = m.faroles.filter((f) => !f.de?.hecha && (!f.con || f.con.hecha)).sort((a, b) => Math.hypot(a.x - sx, a.z - sz) - Math.hypot(b.x - sx, b.z - sz)).slice(0, this.pooledLights.length);
   this.pooledLights.forEach((l, i) => {
-    const mia = F.some((f) => f.x === l.position.x && f.z === l.position.z), b = this.baseLightIntensities;
-    b[i] = mia ? Math.min(m.luz, (b[i] ?? 0) + dt * 40) : Math.max(0, (b[i] ?? 0) - dt * 40);
+    const mia = F.find((f) => f.x === l.position.x && f.z === l.position.z), b = this.baseLightIntensities;
+    b[i] = mia ? Math.min(m.luz * (mia.k ?? 1), (b[i] ?? 0) + dt * 40) : Math.max(0, (b[i] ?? 0) - dt * 40);
     if (mia || b[i] > 0) return;
     const f = F.find((q) => !this.pooledLights.some((o) => o.position.x === q.x && o.position.z === q.z));
     if (f) { l.position.set(f.x, 2.6, f.z); l.color.setHex(f.color ?? m.color); }

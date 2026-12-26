@@ -495,6 +495,13 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         target_door_id: 'vega_este',
         is_locked: false,
       },
+      {
+        door_id: 'claustro_norte',
+        local_pos: { x: 172, y: -119 },
+        target_room_id: 'cumbres_heladas',
+        target_door_id: 'cumbres_sur',
+        is_locked: false,
+      },
     ],
     fast_travel_points: [
       {
@@ -504,6 +511,45 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         spawnZ: 0,
         title: 'Atrio Inquisitorial',
         description: 'Claustro de élite al este de Vega de Cuarzo.',
+        unlocked: false,
+      },
+    ],
+  },
+
+  cumbres_heladas: {
+    id: 'cumbres_heladas',
+    name: 'Cumbres Heladas',
+    subtitle: 'Santuario Alto · Hielo y Ventisca',
+    lore: 'El santuario más alto de la comarca. Los pendones siguen en pie; los monjes, no.',
+    center: { x: 186, y: -188 },
+    accentColor: '#a8dcff',
+    polygon_points: [
+      { x: 118, y: -200 },
+      { x: 150, y: -230 },
+      { x: 206, y: -236 },
+      { x: 252, y: -210 },
+      { x: 258, y: -178 },
+      { x: 222, y: -154 },
+      { x: 170, y: -148 },
+      { x: 126, y: -166 },
+    ],
+    doors: [
+      {
+        door_id: 'cumbres_sur',
+        local_pos: { x: 176, y: -149 },
+        target_room_id: 'claustro_juicio',
+        target_door_id: 'claustro_norte',
+        is_locked: false,
+      },
+    ],
+    fast_travel_points: [
+      {
+        poi_id: 'poi_cumbres_senda',
+        local_pos: { x: 186, y: -186 },
+        spawnX: 0.5,
+        spawnZ: 14.5,
+        title: 'Senda del Peregrino',
+        description: 'Subida al santuario, al norte del Claustro del Juicio.',
         unlocked: false,
       },
     ],
@@ -560,6 +606,7 @@ export const MAP_ROOM_IDS: ZoneId[] = [
   'capilla_escarcha',
   'claustro_juicio',
   'minas_cuarzo',
+  'cumbres_heladas',
 ];
 
 export function isDoorLocked(door: MapDoorData, progress: PersistentProgress): boolean {

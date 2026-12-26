@@ -157,6 +157,8 @@ export interface GroundSpec {
   size?: number;
   /** lado en metros de los pannos de losas: cada uno gira y desplaza la textura para que no se repita */
   paneles?: number;
+  /** la capa intermedia entra solo por la mascara, sin mirar lo clara que es la base (hielo sobre nieve, agua sobre sal); valor = su rugosidad */
+  firme?: number;
   tint?: number;
   glow?: number;
   rough?: number;
@@ -823,6 +825,7 @@ export class Deco {
           vec2 pe = min(pf, ${P} - pf); float pj = min(pe.x, pe.y); cA *= pj < 0.036 ? 0.42 : min(pf.x, pf.y) < 0.075 ? 1.22 : 1.0;` : ''}
           float hC = dot(cC, vec3(0.6)), hA = dot(cA, vec3(1.0));
           gD = smoothstep(0.36, 0.62, mk.g + (n2 - 0.5) * 0.35 - (hA - 0.25) * 0.5);
+          ${sp.firme !== undefined ? 'gD = smoothstep(0.58, 0.74, mk.g + (n2 - 0.5) * 0.22);' : ''}
           gC = smoothstep(0.40, 0.56, mk.r + (clamp(hC * 2.4, 0.0, 1.0) - 0.5) * 0.42);
           ${piel ? `// bordes de pixel: cada cuadro es de un material u otro, con la trama clasica en la frontera
           vec2 bp = mod(floor(vWr / ${piel.px.toFixed(4)}), 4.0); float bay = (mod(bp.x * 2.0 + bp.y * 3.0, 4.0) + 4.0 * mod(bp.x + bp.y * 2.0, 4.0) + 0.5) / 16.0 - 0.5;
@@ -833,13 +836,13 @@ export class Deco {
           gPud = uWet * smoothstep(0.52, 0.72, mix(q3.w, q1.w, 0.45) + (0.4 - hC) * 0.35); col *= 1.0 - 0.38 * uWet - 0.14 * gPud;
           gGlow = uGlow * smoothstep(0.10, 0.42, cA.b - cA.r) * cA * (1.0 - gC) * (1.0 - gD) * (0.55 + 0.9 * n3);
           diffuseColor.rgb *= col;`)
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, roughness * 0.86, gC); roughnessFactor = mix(roughnessFactor, 0.5, uWet * 0.6); roughnessFactor = mix(roughnessFactor, 0.12, gPud);')
+        .replace('#include <roughnessmap_fragment>', `float roughnessFactor = mix(roughness, roughness * 0.86, gC); ${sp.firme !== undefined ? `roughnessFactor = mix(roughnessFactor, ${sp.firme.toFixed(2)}, gD * (1.0 - gC));` : ''} roughnessFactor = mix(roughnessFactor, 0.5, uWet * 0.6); roughnessFactor = mix(roughnessFactor, 0.12, gPud);`)
         .replace('#include <normal_fragment_maps>', `
           vec3 tn = mix((texture2D(nA, ${piel ? '(floor(vW / PX) + 0.5) * PX'.replaceAll('PX', piel.px.toFixed(4)) : 'vW'} * uScale.x).xyz * 2.0 - 1.0) * vec3(0.8, 0.8, 1.0), (texture2D(nC, ${piel ? '(floor(vW / PX) + 0.5) * PX'.replaceAll('PX', piel.px.toFixed(4)) : 'vW'} * uScale.z).xyz * 2.0 - 1.0) * vec3(1.15, 1.15, 1.0), gC);
           tn.xy *= 1.0 - 0.9 * gPud; normal = normalize((viewMatrix * vec4(normalize(vec3(tn.x, tn.z, -tn.y)), 0.0)).xyz);`)
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += gGlow;');
     };
-    mat.customProgramCacheKey = () => `suelo_${sp.base === 'hierba'}_${piel?.id ?? ''}_${sp.paneles ?? 0}`;
+    mat.customProgramCacheKey = () => `suelo_${sp.base === 'hierba'}_${piel?.id ?? ''}_${sp.paneles ?? 0}_${sp.firme ?? ''}`;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
     m.rotation.x = -Math.PI / 2;
     m.receiveShadow = true;

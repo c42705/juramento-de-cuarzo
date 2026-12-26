@@ -16,6 +16,7 @@ const VALID_ZONES: ZoneId[] = [
   'capilla_escarcha',
   'claustro_juicio',
   'minas_cuarzo',
+  'cumbres_heladas',
 ];
 
 export function createDefaultProgress(): PersistentProgress {
