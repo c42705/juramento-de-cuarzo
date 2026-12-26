@@ -14,6 +14,7 @@ import { saveProgress } from '../systems/storage';
 import type { EndingId, PersistentProgress } from '../types';
 import { evaluateGateUnlocked } from '../world/mapData';
 import { disposeObject } from '../world/scenery';
+import type { ZoneInteractable } from '../world/zonas/comun';
 import type { QuestMarkerEntry } from './comun';
 import type { JuramentoGame } from '../main';
 
@@ -289,6 +290,28 @@ export function handleDialogueChoice(this: JuramentoGame, choiceIndex: number): 
   }
 }
 
+/** Cofre de una zona exterior: mismo premio, sonido y brillo que los de mazmorra */
+function abreCofreSuelto(g: JuramentoGame, inter: ZoneInteractable): void {
+  const c = inter.cofre!;
+  if (g.progress.mazmorras.includes(c.clave)) return;
+  g.progress.mazmorras.push(c.clave);
+  g.progress.inventory[c.item] = (g.progress.inventory[c.item] ?? 0) + c.cantidad;
+  g.progress.score += 120;
+  inter.label = 'Cofre vacío';
+  g.hud.enqueueAcquisitionPopup(buildItemAcquisitionPayload(c.item));
+  g.audio.suena('cofre', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('heal'));
+  g.impactVfx.ring(inter.x, inter.z, 2.6, 0xffd46a);
+  g.vfxParticles.burst(inter.x, 0.8, inter.z, 0xffd46a, 22, { speed: 2.4, upward: 3.2, gravity: 5, life: 0.8, spread: 0.4 });
+  const tapa = c.tapa, t0 = performance.now();
+  const gira = (): void => {
+    const k = Math.min(1, (performance.now() - t0) / 500);
+    if (tapa) tapa.rotation.x = -1.9 * (1 - (1 - k) ** 3);
+    if (k < 1) requestAnimationFrame(gira);
+  };
+  gira();
+  void saveProgress(g.snapshotProgress());
+}
+
 export function summonFirstCustodianAtAltar(this: JuramentoGame): void {
   if (this.enemies.some((e) => e.arch.kind === 'centinela' && !e.dead)) return;
   this.spawnEnemy('boss_centinela_vado', 'centinela', 0, -7.2);
@@ -355,6 +378,8 @@ export function updateProximityPrompts(this: JuramentoGame): void {
           } else {
             this.hud.toast('Ya llevas Colmillo de Escarcha en tu equipo.', 1.8);
           }
+        } else if (inter.cofre) {
+          abreCofreSuelto(this, inter);
         } else if (inter.dialogueId) {
           this.openDialogue(inter.dialogueId, inter.spritePath ? inter.id : undefined);
         }

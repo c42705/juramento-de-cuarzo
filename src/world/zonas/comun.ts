@@ -29,6 +29,8 @@ export interface ZoneInteractable {
   label: string;
   dialogueId?: string;
   chestWeapon?: 'weapon.frost_fang';
+  /** Cofre suelto de una zona exterior; se recuerda en progress.mazmorras como 'zona:id' */
+  cofre?: { item: string; cantidad: number; clave: string; tapa?: THREE.Object3D };
   spritePath?: string;
   spriteScale?: number;
   isArenaNpc?: boolean;

@@ -1,7 +1,8 @@
 import { createPortalBeacon, type Obra } from './comun';
+import { armaCofre } from './plano';
 
 export function pradosCeniza(o: Obra): void {
-  const { group, portals, enemySpawns, colliders, lanternPositions, deco } = o;
+  const { group, portals, interactables, progress, enemySpawns, colliders, lanternPositions, deco } = o;
   // Meadow 1: Prados de Ceniza (expansive misty meadow with crossroads, pine groves, wild shrubs & boulders)
   o.fogColor = 0x1a2024;
   o.fogDensity = 0.015;
@@ -98,4 +99,12 @@ export function pradosCeniza(o: Obra): void {
   group.add(createPortalBeacon(0, -19.6, 0xf29544));
   group.add(createPortalBeacon(19.6, 0, 0xd6b67c));
   group.add(createPortalBeacon(-19.6, 0, 0xff7838));
+
+  // Primer Perno agrietado: un cofre apartado del camino, entre los pinos del oeste
+  const clave = 'prados_ceniza:cofre_perno', abierto = progress.mazmorras.includes(clave), { g, tapa } = armaCofre(deco, -17.4, 7.6);
+  g.rotation.y = 0.5;
+  group.add(g);
+  if (abierto) tapa.rotation.x = -1.9;
+  colliders.push({ x: -17.4, z: 7.6, r: 0.75 });
+  interactables.push({ id: 'cofre_perno', x: -17.4, z: 7.6, radius: 2.1, label: abierto ? 'Cofre vacío' : 'Abrir el cofre', cofre: { item: 'cracked_bolt', cantidad: 1, clave, tapa } });
 }

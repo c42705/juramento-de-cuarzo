@@ -98,6 +98,7 @@ export function buildZone(
     for (let p = obj.parent; p && p !== group; p = p.parent) din.add(p);
   };
   for (const a of animatedObjects) marcaDin(a.mesh);
+  for (const i of interactables) marcaDin(i.cofre?.tapa);
   if (o.mazmorra) {
     for (const p of o.mazmorra.piezas) { marcaDin(p.g); marcaDin(p.parte); }
     for (const v of o.mazmorra.vias) marcaDin(v.carro);

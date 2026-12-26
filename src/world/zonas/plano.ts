@@ -106,6 +106,23 @@ function llave(): THREE.Group {
   return g;
 }
 
+/** El cofre de siempre: caja fija y tapa que gira por detras (abierta: rotation.x = -1.9) */
+export function armaCofre(deco: Deco, x: number, z: number): { g: THREE.Group; tapa: THREE.Group } {
+  const g = deco.pieza(x, z, (d) => {
+    d.bloque('madera', 1.15, 0.5, 0.72, 0, 0.25, 0);
+    for (const a of [-0.45, 0.45]) d.bloque('hierro', 0.1, 0.54, 0.78, a, 0.27, 0);
+  });
+  const tapa = new THREE.Group();
+  tapa.add(deco.pieza(0, 0, (d) => {
+    d.bloque('madera', 1.18, 0.26, 0.76, 0, 0.13, 0.38);
+    for (const a of [-0.45, 0.45]) d.bloque('hierro', 0.12, 0.3, 0.82, a, 0.14, 0.38);
+    d.bloque('luz', 0.18, 0.2, 0.08, 0, 0.02, 0.8);
+  }));
+  tapa.position.set(0, 0.5, -0.38);
+  g.add(tapa);
+  return { g, tapa };
+}
+
 export function levantaPlano(o: Obra, entrada: [number, number], viste?: (m: Mazmorra) => Ropa): void {
   const plano = PLANOS[o.zoneId]!, M = plano.mapa, { deco, group, textures: { scenery } } = o, T = TEMA[plano.tema];
   const en = (c: number, r: number): string => M[r]?.[c] ?? '#', muro = (c: number, r: number): boolean => en(c, r) === '#';
@@ -274,20 +291,9 @@ export function levantaPlano(o: Obra, entrada: [number, number], viste?: (m: Maz
       case 'h':
       case 'c': {
         p.premio = cofre++;
-        arma((d) => {
-          d.bloque('madera', 1.15, 0.5, 0.72, 0, 0.25, 0);
-          for (const a of [-0.45, 0.45]) d.bloque('hierro', 0.1, 0.54, 0.78, a, 0.27, 0);
-        });
-        const cierre = new THREE.Group();
-        const lid = deco.pieza(0, 0, (d) => {
-          d.bloque('madera', 1.18, 0.26, 0.76, 0, 0.13, 0.38);
-          for (const a of [-0.45, 0.45]) d.bloque('hierro', 0.12, 0.3, 0.82, a, 0.14, 0.38);
-          d.bloque('luz', 0.18, 0.2, 0.08, 0, 0.02, 0.8);
-        });
-        cierre.add(lid);
-        cierre.position.set(0, 0.5, -0.38);
-        p.g.add(cierre);
-        p.parte = cierre;
+        const armado = armaCofre(deco, cx, cz);
+        p.g = armado.g;
+        p.parte = armado.tapa;
         if (q === 'h') ropa?.pieza(p, c, r);
         break;
       }
