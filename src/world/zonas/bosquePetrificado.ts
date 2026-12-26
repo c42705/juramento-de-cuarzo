@@ -22,11 +22,11 @@ export function bosquePetrificado(o: Obra): void {
   deco.ground({
     base: 'ceniza', mid: 'ceniza2', path: 'rodajas', scale: [0.2, 0.3, 0.2], rough: 0.9, tint: 0xeae4e8,
     paint: (m) => {
-      pieDeMuro(m, libre, LADO, CASILLA, 0.7);
-      m.road([[0, -21], [0.4, -15], [0, -13]], 1.7, 0.4);
-      m.road([[-1, -12.4], [-6, -11.4], [-8.4, -8], [-9.6, -4], [-10, 1]], 1.4, 0.4);
-      m.road([[2.6, -12.4], [8, -11], [10.6, -7]], 1.4, 0.4);
-      m.road([[-8, 13.6], [0, 13.4], [8, 13]], 1.5, 0.4); m.disc(0, 13.4, 2.1, 0.5);
+      pieDeMuro(m, libre, LADO, CASILLA, 1);
+      m.road([[0, -21], [0.4, -15], [0, -13]], 1.7, 0);
+      m.road([[-1, -12.4], [-6, -11.4], [-8.4, -8], [-9.6, -4], [-10, 1]], 1.4, 0);
+      m.road([[2.6, -12.4], [8, -11], [10.6, -7]], 1.4, 0);
+      m.road([[-8, 13.6], [0, 13.4], [8, 13]], 1.5, 0); m.disc(0, 13.4, 2.1, 0);
       for (const [x, z] of [[-3.4, 16.4], [3.4, 16.4], [-3.6, 19], [3.6, 19], [0, 20.8], [0, 17.6]]) m.shade(x, z, 2.2, 0.45);
       for (let f = 0; f < LADO; f++) for (let c = 0; c < LADO; c++) if (M[f][c] === '%' || (M[f][c] === 'c' && M[f][c - 1] === '%')) m.dirt(centro(c), centro(f), 2.4, 1);
     },
@@ -43,7 +43,7 @@ export function bosquePetrificado(o: Obra): void {
       muros: () => {
         const hueco = (c: number, f: number): boolean => libre(c, f) || (centro(c) / 5.6) ** 2 + ((centro(f) - 18) / 4.9) ** 2 < 1; // el Arbol Padre hace de pared: sin roca dentro
         const g = macizo(hueco, LADO, CASILLA, { alto: 1.25, bajo: 0.42, rugoso: 0.8, semilla: 7, lado: esc.bioma.pared_raiz, sube: 0.2, apaga: 0.45, sur: 0.7 }), alto = alturas(g);
-        pon(o, suaves(g), cubierta(o, 'pared_raiz', 'ceniza', { vertexColors: true, color: 0xe2dce4 }, 0.6, 0xd8d0d6));
+        pon(o, suaves(g), cubierta(o, 'pared_raiz', 'ceniza', { vertexColors: true, color: 0x8f8490 }, 0.66, 0xd8d0d6));
         // arboles sobre los ribazos: enteros donde no tapan un claro, partidos donde si
         const tocones: Array<[number, number]> = []; for (let f = 0; f < LADO; f++) for (let c = 0; c < LADO; c++) if (M[f][c] === 'o') tocones.push([centro(c), centro(f)]);
         let n = 0;
@@ -55,7 +55,7 @@ export function bosquePetrificado(o: Obra): void {
           if (Math.hypot(x, z - 18) < 7 || tocones.some(([a, b]) => Math.hypot(x - a, z - b) < 3)) continue;
           if (!tapa && u < 0.5) { const q = arbol(x, z, 5.6 + r() * 2.8, 60 + ++n, 0.42 + r() * 0.2); q.translate(0, y, 0); troncos.push(q); }
           else if (u > 0.82) { const q = arbol(x, z, 1.3 + r() * 1.1, 160 + ++n, 0.34 + r() * 0.12, true); q.translate(0, y, 0); troncos.push(q); }
-          else if (u > 0.68 && cerca === 1) ambar(x, z, 0.34 + r() * 0.34, y);
+          else if (u > 0.68 && cerca === 1) ambar(x, z, tapa ? 0.24 + r() * 0.12 : 0.34 + r() * 0.34, y);
         }
         let k = 0;
         for (let f = 0; f < LADO; f++) for (let c = 0; c < LADO; c++) if (!libre(c, f)) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {

@@ -71,7 +71,7 @@ def petrificado(r):
     N = 144; d1, d2, i, p = celdas(N, 26, r, .9); a = tonos(fbm(N, r) * .7, gama((78, 70, 72), 5, .3), .5); y, x = np.mgrid[0:N, 0:N] # rodajas de tronco petrificado
     for j, (cx, cy) in enumerate(p):
         dx = (x - cx + N / 2) % N - N / 2; dy = (y - cy + N / 2) % N - N / 2; an = np.arctan2(dy, dx); ex = r.random(3); rad = 13.6 + 1.6 * np.sin(an * 3 + ex[0] * 6) + np.sin(an * 5 + ex[1] * 6); q = np.hypot(dx, dy) / rad; m = (q < 1) & (d2 - d1 > 1.6)
-        an_ = (np.sin(q * rad * 1.75 + np.sin(an * 2 + ex[2] * 6) * .9) * .5 + .5); col = gama([(176, 146, 108), (156, 130, 104), (158, 150, 142), (192, 150, 96)][r.integers(4)], 6, .22); t = tonos(np.clip(.36 + .42 * an_ - .2 * q + .1 * (dy < 0), 0, .99), col, .15)
+        an_ = (np.sin(q * rad * 1.75 + np.sin(an * 2 + ex[2] * 6) * .9) * .5 + .5); col = gama([(156, 128, 94), (140, 116, 92), (138, 130, 124), (170, 132, 84)][r.integers(4)], 6, .22); t = tonos(np.clip(.36 + .42 * an_ - .2 * q + .1 * (dy < 0), 0, .99), col, .15)
         t[q > .86] *= .66; t[(q > .74) & (q <= .86) & (dy < 0)] *= 1.15; t[q < (.13 if j % 5 == 0 else 0)] = (206, 140, 66); t[np.abs(((an - ex[0] * 6) + 3.14) % 6.283 - 3.14) < .07] *= .6; a[m] = t[m]
     sale('rodajas', a)
     h, w = 96, 64; s = np.stack([ruido(64, 16, r)[:, i % 64] for i in range(64)], 1); y, x = np.mgrid[0:h, 0:w]; v = np.sin(x / w * 6.283 * 6 + .55 * np.sin(y / h * 6.283 * 2) + .5 * np.sin(y / h * 6.283 * 5 + 2) + 1.6 * np.sin(x / w * 6.283)) * .5 + .5 # corteza vertical
@@ -82,7 +82,7 @@ def petrificado(r):
     gr = (np.abs(np.sin(an * 2.5 + .4)) < .05) & (q > .2) & (q < .85); a[gr] = (255, 176, 84); e[gr] = (210, 110, 36); sale('corte', a); sale('corte_luz', e)
 
 def marisma(r):
-    pared(np.random.default_rng(21), 'pared_sal', (208, 197, 191), [], 0, 1)
+    pared(np.random.default_rng(21), 'pared_sal', (204, 192, 187), [], 0, .4)
     N = 144; d1, d2, i, p = celdas(N, 15, r, .8); w = fbm(N, r, 7); k = tuerce(d2 - d1, w, 17); i = tuerce(i, w, 17); f = .5 + .5 * (fbm(N, r, 5) - .5) + .2 * (r.random(15)[i] - .5) + .1 * (r.random((N, N)) - .5) # costra en placas rotas
     a = tonos(np.clip(f, 0, .99), gama((198, 187, 182), 7, .24, 1.2), .5); an = 1.4 + 5.5 * np.clip(fbm(N, r, 6) - .32, 0, 1)
     b = k < an; a[b] = tonos(np.clip(.3 + .5 * fbm(N, r, 14), 0, .99), gama((232, 224, 216), 5, .14, 1.1), .5)[b]; o = np.roll(b, 2, 0) & ~b; a[o] *= .82; c = k < .75; a[c] = (150, 132, 130)

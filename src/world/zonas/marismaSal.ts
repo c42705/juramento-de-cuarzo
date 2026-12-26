@@ -36,12 +36,13 @@ export function marismaSal(o: Obra): void {
   deco.ground({
     base: 'sal', mid: 'agua', path: 'salmuera', scale: [0.2, 0.2, 0.3], rough: 0.8, firme: 0.12, tint: 0xf0ecec,
     paint: (m) => {
-      pieDeMuro(m, libre, LADO, CASILLA, 0.7);
+      pieDeMuro(m, libre, LADO, CASILLA, 1);
       m.road([[21, 0.4], [14, 0], [8, -1.6], [5, -3]], 1.6, 0); m.road([[-7, -5], [-12, -4], [-14, -9], [-13, -14]], 1.4, 0); m.road([[8, 3], [7.4, 6], [8, 13], [8, 16.6]], 1.5, 0);
       m.disc(-14, -14.4, 1.8, 0); m.disc(7.4, 16.6, 1.7, 0);
       for (let f = 0; f < LADO; f++) for (let c = 0; c < LADO; c++) {
         const x = centro(c), z = centro(f);
         if (agua(c, f)) m.dirt(x, z, 2.5, 1);
+        if (agua(c, f) && [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => agua(c + a, f + b))) m.shade(x, z, 2.1, 0.5); // mas hondo en medio
         if (en(c, f) === 'S' || (en(c, f) === 'c' && en(c - 1, f) === 'S')) m.disc(x, z, 1.5, 0); // el fondo de la balsa es barro
         // franja mojada en la orilla
         for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if ((agua(c, f) || en(c, f) === 'S') && libre(c + a, f + b) && !agua(c + a, f + b) && en(c + a, f + b) !== 'S') m.shade(x + a * 1.2, z + b * 1.2, 1, 0.5);
@@ -59,7 +60,7 @@ export function marismaSal(o: Obra): void {
     return {
       muros: () => {
         const g = macizo(libre, LADO, CASILLA, { alto: 1.05, bajo: 0.36, rugoso: 0.75, semilla: 13, lado: esc.bioma.pared_sal, sube: 0.16, apaga: 0.25, sur: 0.8 }), alto = alturas(g);
-        pon(o, suaves(g), cubierta(o, 'pared_sal', 'sal', { vertexColors: true, color: 0xe2d8d6 }, 0.64, 0xe4dad8));
+        pon(o, suaves(g), cubierta(o, 'pared_sal', 'sal', { vertexColors: true, color: 0xa89a9c }, 0.68, 0xe4dad8));
         // agujas de sal sobre los ribazos y juncos en las orillas
         let n = 0;
         for (let f = -1; f < LADO + 1; f++) for (let c = -1; c < LADO + 1; c++) {
@@ -107,12 +108,12 @@ export function marismaSal(o: Obra): void {
             const j = (x: number, z: number): number => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5; return (s - Math.floor(s) - 0.5) * 0.9; }, P: number[] = [];
             const e: Array<[number, number]> = [[j(p.x, p.z - 1), -1], [1, j(p.x + 1, p.z)], [j(p.x, p.z + 1), 1], [-1, j(p.x - 1, p.z)]], n: [number, number] = [j(p.x, p.z) * 0.8, j(p.z, p.x) * 0.8], q: Array<[number, number]> = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
             for (let i = 0; i < 4; i++) {
-              const l = [q[i], e[i], n, e[(i + 3) % 4]], mx = l.reduce((a, k) => a + k[0], 0) / 4, mz = l.reduce((a, k) => a + k[1], 0) / 4, y = 0.09 + 0.05 * Math.abs(j(mx, mz + p.x)), v = l.map(([a, b]) => [mx + (a - mx) * 0.94, mz + (b - mz) * 0.94]).map(([a, b]) => [a + 0.42 * j(Math.round((p.x + a) * 2) / 2, Math.round((p.z + b) * 2) / 2 + 9), b + 0.42 * j(Math.round((p.z + b) * 2) / 2 + 5, Math.round((p.x + a) * 2) / 2)]);
+              const l = [q[i], e[i], n, e[(i + 3) % 4]], mx = l.reduce((a, k) => a + k[0], 0) / 4, mz = l.reduce((a, k) => a + k[1], 0) / 4, y = 0.05 + 0.035 * Math.abs(j(mx, mz + p.x)), v = l.map(([a, b]) => [mx + (a - mx) * 0.94, mz + (b - mz) * 0.94]).map(([a, b]) => [a + 0.42 * j(Math.round((p.x + a) * 2) / 2, Math.round((p.z + b) * 2) / 2 + 9), b + 0.42 * j(Math.round((p.z + b) * 2) / 2 + 5, Math.round((p.x + a) * 2) / 2)]);
               for (const [a, b, d] of [[0, 2, 1], [0, 3, 2]]) for (const k of [a, b, d]) P.push(v[k][0], y + (k === i ? 0.03 : 0), v[k][1]);
               for (let k = 0; k < 4; k++) { const A = v[k], B = v[(k + 1) % 4]; P.push(A[0], y, A[1], B[0], y, B[1], A[0], 0, A[1], B[0], y, B[1], B[0], 0, B[1], A[0], 0, A[1]); }
             }
             const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-            mete(cajaUv(G, esc.bioma.sal * 0.6), mate(o, 'sal', { color: 0xd2ecf4, roughness: 0.55, side: THREE.DoubleSide })); return true;
+            mete(cajaUv(G, esc.bioma.sal * 0.6), mate(o, 'sal', { color: 0xc8f0fc, roughness: 0.4, side: THREE.DoubleSide })); return true;
           }
           case 'S': { // el agua de la balsa: al abrir las dos compuertas, baja
             group.add(p.g); const L: THREE.BufferGeometry[] = [];
@@ -134,7 +135,7 @@ export function marismaSal(o: Obra): void {
       cierra: () => {
         const B = barca().applyMatrix4(new THREE.Matrix4().compose(V3(-3, 0.02, 15.2), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.12, 0.12, 0.05)), V3(1.25, 1.2, 1.35)));
         const W = junta([B, cajaUv(junta(madera), 1.67)]); pon(o, W, vieja);
-        for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283; sal.push(roca(-3 + Math.cos(a) * 3.1, 15.2 + Math.sin(a) * 1.55, 0.3 + r() * 0.3, 0.22 + r() * 0.16, 850 + i, 8, 0.35)); } // la sal se acumulo contra el casco
+        for (const [g0, cuantas] of [[2.5, 6], [3.5, 3], [0.5, 5], [5.1, 4]]) for (let i = 0; i < cuantas; i++) { const a = g0 + (r() - 0.5) * 0.9, k = 1 + r() * 0.22, t = 0.16 + r() ** 2 * 0.52; sal.push(roca(-3 + Math.cos(a) * 3.05 * k, 15.2 + Math.sin(a) * 1.5 * k, t, t * 0.62, 850 + i + Math.round(g0 * 9), 8, 0.35)); } // la sal se acumulo contra el casco
         for (const x of [-5, -3, -1]) deco.sombra(x, 15.3, 1.2); for (const [x, z] of [[-5, 15], [-1, 15.2]]) o.colliders.push({ x, z, r: 0.8 });
         pon(o, junta(hierro), esc.mats.hierro);
         pon(o, suaves(junta(pilares.map((g) => cajaUv(g, esc.bioma.pared_sal)))), cubierta(o, 'pared_sal', 'sal', { color: 0xe0d6d2 }, 0.8, 0xe8dedc)); pon(o, junta(sal), blanca); pon(o, junta(montones.map((g) => cajaUv(g, esc.bioma.sal * 0.5))), mate(o, 'sal', { color: 0xfffaf8, roughness: 0.7 }));
@@ -149,6 +150,6 @@ export function marismaSal(o: Obra): void {
   }
   const N = 120, points = motas(o, N, 0xffe8e0, 0.06, 0.55, r), vel = new Float32Array(N); for (let i = 0; i < N; i++) vel[i] = 0.12 + r() * 0.2;
   o.mazmorra!.caida = { points, vel, alto: 6 };
-  portals.push({ x: 18, z: 0, radius: 2.2, targetZone: 'vado_ceniza', targetX: -16, targetZ: 3.2, label: 'Volver a Vado Ceniza' });
+  portals.push({ x: 18, z: 0, radius: 2.2, targetZone: 'vado_ceniza', targetX: -15.4, targetZ: 3.2, label: 'Volver a Vado Ceniza' });
   group.add(createPortalBeacon(18, 0, 0x72e0ee));
 }

@@ -99,7 +99,7 @@ El usuario pidió estas cuatro cosas mientras revisa los guiones de los finales.
 1. [x] Partida completa y enemigos: recorrer el juego de principio a fin y corregir lo que falle; después, borrador de Sabueso, Errante y Acólito con huesos, avisos y ataques nuevos (enseñarlo antes de integrarlo).
 2. [x] Interiores de mazmorras: paredes, columnas y objetos propios para Cripta, Capilla, Claustro y Alto Sello; bordillos, escalones y losas sin repetición.
 3. [x] Pulir a Sela en combate: ataques de frente y de espaldas, vista de tres cuartos en diagonal, arte del arma en mando y pantalla táctil.
-4. [ ] Biomas nuevos (elegidos los cuatro, en este orden): [x] Minas de Cuarzo · [x] Cumbres Heladas · [ ] Bosque Petrificado · [ ] Marisma de Sal. Después: dibujos de sus cuatro rivales, enseñados antes de integrarlos.
+4. [ ] Biomas nuevos (elegidos los cuatro, en este orden): [x] Minas de Cuarzo · [x] Cumbres Heladas · [x] Bosque Petrificado · [x] Marisma de Sal. Después: dibujos de sus cuatro rivales, enseñados antes de integrarlos.
 
 Aparte: cabeza de Sela en 3D (desde el 26-12-2026 a las 14:00) y, cuando cierre los guiones, finales más largos con voces de ElevenLabs.
 Del usuario: guiones, claves de ElevenLabs, jugar para opinar de dificultad y daño, y dónde guardar una copia.
@@ -196,3 +196,20 @@ Del usuario: guiones, claves de ElevenLabs, jugar para opinar de dificultad y da
 - Aceptado: quitar el dibujo de adoquín de mina, hielo y sal; menos motas cian; faroles de aceite en postes de madera en vez de farolas de ciudad; rejillas con hueco oscuro; sombra al pie de los muros; muros del sur apagados; cristales menos quemados; nieve en sombra azul; juntas oscuras; pinos bien puestos; estandartes fuera de la roca.
 - Rechazado: quitar el desenfoque de cámara (es el estilo elegido) y el «abismo» de las Minas (no existe; era un muro mal leído).
 - Pendiente de valorar: suavizar la silueta de Sela tras los muros (afecta a todo el juego).
+- Bosque y Marisma, dos rondas. Aceptado: taludes más oscuros que el suelo, trampa con grietas de ámbar que no se repiten en el camino, Árbol Padre sin roca dentro, barro sin manchas repetidas, balsa honda más oscura que el agua que se pisa, costra azulada y fina, montones de sal en las eras. Rechazado: quitar las rodajas de tronco (identidad del bosque) y suavizar bordes en píxel. El «orbe huérfano» de las Cumbres era la Chispa en vuelo.
+
+## Bosque Petrificado y Marisma de Sal (25-dic-2026)
+- Los dos salen de Vado Ceniza: Bosque al sur (`gate.petrified_forest`, tras el Centinela) y Marisma al oeste (abierta). Reglas en `src/juego/tierras.ts`; `lastre()` en `clima.ts`.
+- Bosque: tierra rota (`%`) donde brotan raíces bajo quien se para (también hieren a los enemigos); tocones (`o`) que se despiertan de menos a más anillos (3, 5, 8) y abren el Árbol Padre (`S`): Corazón de ámbar. Misión «Los Años del Bosque».
+- Marisma: agua (`~`) que frena, costra (`q`) que aguanta un paso y se rehace, dos compuertas (`i`) que vacían la balsa (`S`): Caracola del salinero. Misión «La Barca del Salinero».
+- La casa suroeste de Vado se movió: tapaba el portal de la Marisma.
+- `juego.mjs` termina con `RESULTADO modo: n bien, m fallos` y sale con código 1 si algo falla o el probador se rompe (antes un probador roto parecía un aprobado).
+
+## Referencias de la industria (25-dic-2026)
+Siete capturas del usuario (Final Fantasy Resonance y Octopath Traveler 0) con un documento escrito para otro proyecto (Mazmorra Infinita). Ya tenemos: pausa al golpear, acercamiento de cámara, esquirlas que rebotan, diálogo con dos retratos y texto progresivo. Nos falta, por orden de provecho:
+1. Ruptura visible: la postura (`staggerGauge`) ya existe, pero en enemigos corrientes no se ve. Escudo con número, casillas de debilidad «?» que se descubren y momento ROTURA.
+2. Deformación de la imagen y separación de color, breves, solo en roturas y remates (`postfx.ts`).
+3. Fundido corto al cambiar de zona (hoy es un corte seco).
+4. Minimapa por zona; en las mazmorras sale del plano de `mazmorras.ts`.
+5. Ayudas ilustradas de una página, una por mecánica.
+6. Interiores de casas en maqueta abierta; mapa de fondo en el menú.

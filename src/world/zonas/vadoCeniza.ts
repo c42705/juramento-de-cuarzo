@@ -83,12 +83,12 @@ export function vadoCeniza(o: Obra): void {
 
   // Casas de entramado alrededor de la plaza, con barriles y cajas
   for (const [hx, hz, w, d, ry, gable] of [
-    [-14.8, -7.6, 5.6, 4.6, 0.12, 1], [14.9, -8.2, 5.8, 4.6, -0.12, 0], [-15.4, 8.6, 5.2, 4.4, 0.3, 0], [15.6, 8.4, 5.2, 4.4, -0.3, 1],
+    [-14.8, -7.6, 5.6, 4.6, 0.12, 1], [14.9, -8.2, 5.8, 4.6, -0.12, 0], [-14.4, 11, 5.2, 4.4, 0.12, 0], [15.6, 8.4, 5.2, 4.4, -0.3, 1],
   ]) {
     deco.house(hx, hz, w, d, ry, gable === 1);
     for (const e of [-1, 1]) colliders.push({ x: hx + Math.cos(ry) * e * w * 0.24, z: hz - Math.sin(ry) * e * w * 0.24, r: d * 0.56 });
   }
-  for (const [x, z] of [[-10.7, -4.6], [-11.6, -4.2], [10.9, -2.6], [11.0, -5.0], [-11.4, 5.4]]) {
+  for (const [x, z] of [[-10.7, -4.6], [-11.6, -4.2], [10.9, -2.6], [11.0, -5.0], [-11, 8.4]]) {
     deco.barrel(x, z);
     colliders.push({ x, z, r: 0.5 });
   }
@@ -215,7 +215,7 @@ export function vadoCeniza(o: Obra): void {
   group.add(createPortalBeacon(0, -19.2, 0x72e0ee));
   portals.push(
     { x: 0, z: 19.4, radius: 2.2, targetZone: 'bosque_petrificado', targetX: 0, targetZ: -16.4, label: 'Hacia el Bosque Petrificado', gateId: 'gate.petrified_forest', lockedReason: 'Una raíz de piedra cierra el camino. Tiembla al compás del Centinela: véncelo y cederá.' },
-    { x: -19.4, z: 3.2, radius: 2.2, targetZone: 'marisma_sal', targetX: 14.8, targetZ: 0, label: 'Hacia la Marisma de Sal' }
+    { x: -18.6, z: 3.2, radius: 2.2, targetZone: 'marisma_sal', targetX: 14.8, targetZ: 0, label: 'Hacia la Marisma de Sal' }
   );
-  group.add(createPortalBeacon(0, 19.4, 0xffb060), createPortalBeacon(-19.4, 3.2, 0xffb8c8));
+  group.add(createPortalBeacon(0, 19.4, 0xffb060), createPortalBeacon(-18.6, 3.2, 0xffb8c8));
 }
