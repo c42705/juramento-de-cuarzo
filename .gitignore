@@ -6,3 +6,10 @@ node_modules/
 .pruebas/
 cine/borradores/
 __pycache__/
+# claves y ajustes personales: nunca al repositorio
+.env
+.env.*
+*.env
+*.pem
+*.key
+.claude/
