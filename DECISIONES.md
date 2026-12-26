@@ -96,3 +96,5 @@ Pedido: épica, con la música del título, violines, guitarras de rock y cantos
 Garza Blanca del Salar: aprobada tal cual («Sí, así»), con picotazo, aletazo y picado. Lista para integrar.
 Mastín de Brasas: aprobado tal cual («Sí, así»), con mordisco, embestida y aullido. Listo para integrar.
 Confesor del Péndulo: aprobado tal cual («Sí, así»), con péndulo largo, barrido y golpe al suelo. Listo para integrar.
+### Sonidos de subjefes y música de zonas (26-12)
+Elegidos en el tablero: los 36 sonidos de los seis subjefes (las tres versiones de cada uno, al azar o en capas) y la música de las once zonas. Música ya en bucle y con el mismo volumen; falta conectarla (`.pruebas/dia/musica_zonas.py`) cuando OpenCode 12 termine.
