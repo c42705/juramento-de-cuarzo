@@ -205,6 +205,10 @@ Del usuario: guiones, claves de ElevenLabs, jugar para opinar de dificultad y da
 - La casa suroeste de Vado se movió: tapaba el portal de la Marisma.
 - `juego.mjs` termina con `RESULTADO modo: n bien, m fallos` y sale con código 1 si algo falla o el probador se rompe (antes un probador roto parecía un aprobado).
 
+## Rivales de los biomas (25-dic-2026)
+- Borrador en `prueba/rivales.jpg`; dibujos en `.pruebas/rivales/` (Minero A y B y Guardián B a 1024; Leñador A a 709; Leñador B y Garza A y B a 425, capturas del chat de Gemini, que ya no existe). Falta el Guardián A.
+- Propuesta: las cuatro B. No se integran sin el visto bueno del usuario. Después: cortarlos con `tools/jefes/bichos.py`, poses y golpes propios, y sustituir a los enemigos prestados en `mazmorras.ts`.
+
 ## Referencias de la industria (25-dic-2026)
 Siete capturas del usuario (Final Fantasy Resonance y Octopath Traveler 0) con un documento escrito para otro proyecto (Mazmorra Infinita). Ya tenemos: pausa al golpear, acercamiento de cámara, esquirlas que rebotan, diálogo con dos retratos y texto progresivo. Nos falta, por orden de provecho:
 1. Ruptura visible: la postura (`staggerGauge`) ya existe, pero en enemigos corrientes no se ve. Escudo con número, casillas de debilidad «?» que se descubren y momento ROTURA.
