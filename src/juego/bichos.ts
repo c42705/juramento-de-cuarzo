@@ -50,7 +50,7 @@ const ordenDe = (kind: string): { el: Elemento; luz: number } => ORDEN[kind] ?? 
 /** Color principal del sprite por variante para el borde al deshacerse y las cenizas */
 const TONO: Record<string, number> = {
   errante: 0x7ff0e6, errante_ceniza: 0xff9a52,
-  sabueso: 0x7ff0e6, sabueso_tormenta: 0x7be0ff,
+  sabueso: 0xff8c42, sabueso_tormenta: 0x5cc4ff,
   acolito: 0xff5a3a, vigia_escarcha: 0x6fc8ff, acolito_inquisidor: 0xb070ff,
   minero: 0x9a8cff, capataz: 0x9a8cff,
   guardian: 0x9fe8ff,

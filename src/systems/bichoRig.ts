@@ -9,7 +9,7 @@ import { LIBRO, type Clip, type LibroBicho, type Pose } from '../data/bichosLibr
  */
 export const ATLAS_BICHO = 'assets/jefes/bichos.webp';
 const RUTA: Record<string, string> = { errante_ceniza: 'errante', vigia_escarcha: 'acolito', sabueso_tormenta: 'sabueso', acolito_inquisidor: 'acolito' };
-export const figuraBicho = (kind: string): string | null => (kind in BICHOS ? kind : RUTA[kind] ?? null);
+export const figuraBicho = (kind: string): string | null => (RUTA[kind] ?? (kind in BICHOS ? kind : null));
 
 interface Pieza { hueso: number; blanda: boolean; v0: number; n: number }
 const G = 6;
@@ -54,9 +54,9 @@ export class BichoRig {
   avance = 0;
 
   constructor(kind: string) {
-    const k = figuraBicho(kind)!;
-    const v = (this.v = BICHOS[k]);
-    this.lib = LIBRO[k];
+    const f = figuraBicho(kind)!;
+    const v = (this.v = BICHOS[kind] ?? BICHOS[f]);
+    this.lib = LIBRO[f];
     this.sentido = v.mira;
     const X = (x: number): number => ((x - v.huesos.raiz[1]) * v.mira) / v.alto, Y = (y: number): number => (v.suelo - y) / v.alto;
     const mete = (h: string): void => {

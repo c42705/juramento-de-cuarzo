@@ -58,6 +58,61 @@ V['acolito']=dict(mira=1,suelo=233,alto=190,raiz=(120,140),huesos=dict(torso=('r
   ('brazoB',0,'74,104 98,102 98,116 90,124 86,130 78,126 69,120 70,110'),
   ('homB',0,'78,92 88,76 99,66 110,68 116,82 119,92 118,105 108,101 109,120 102,116 94,108 74,108 76,98'),
   ('cabeza',0,'108,68 115,60 115,49 128,42 143,45 149,60 151,78 148,90 138,96 124,96 116,90 111,78')])
+def _hsv(rgb):
+    r,g,b=rgb[...,0]/255.,rgb[...,1]/255.,rgb[...,2]/255.; mx=np.maximum(np.maximum(r,g),b); mn=np.minimum(np.minimum(r,g),b); d=mx-mn
+    s=np.where(mx>1e-6,d/np.maximum(mx,1e-6),0.); h=np.zeros_like(mx); ok=d>1e-6
+    h=np.where(ok&(mx==r),(60.*((g-b)/np.where(ok,d,1.)))%360.,h)
+    h=np.where(ok&(mx==g)&(mx!=r),(60.*((b-r)/np.where(ok,d,1.))+120.)%360.,h)
+    h=np.where(ok&(mx==b)&(mx!=r)&(mx!=g),(60.*((r-g)/np.where(ok,d,1.))+240.)%360.,h)
+    return h,s,mx
+def _rgb(h,s,v):
+    h=h%360.; c=v*s; x=c*(1.-np.abs((h/60.)%2.-1.)); m=v-c; z=np.zeros_like(h)
+    r=np.select([h<60,h<120,h<180,h<240,h<300],[c,x,z,z,x],c)
+    g=np.select([h<60,h<120,h<180,h<240,h<300],[x,c,c,x,z],z)
+    b=np.select([h<60,h<120,h<180,h<240,h<300],[z,z,x,c,c],x)
+    return np.stack([(r+m)*255.,(g+m)*255.,(b+m)*255.],-1)
+def _paso(a,b,x): t=np.clip((x-a)/(b-a),0.,1.); return t*t*(3.-2.*t)
+_AC_NEUTRO={'piernaA','piernaB','manoB','cabeza','cadena'}
+_ER_NEUTRO={'arma','piernaA','piernaB','musloA','musloB','manoB','brazoB'}
+def _acolito_var(im,hueso,tono,es,ev):
+    """Rota solo la tunica carmesi y el brillo del farol; conserva piel, bronce, cuero y acero."""
+    out=im.copy()
+    if hueso in _AC_NEUTRO: return out
+    rgb=im[...,:3].astype(np.float32); h,s,v=_hsv(rgb); hs=np.where(h>180.,h-360.,h)
+    if hueso=='farol':
+        w=np.maximum(_paso(-45,-25,hs)*(1.-_paso(10,18,hs))*_paso(.16,.28,s),_paso(.62,.78,v)*(1.-_paso(10,20,hs))*_paso(.08,.18,s))
+    else:
+        w=np.maximum(_paso(-45,-28,hs)*(1.-_paso(2,11,hs))*_paso(.16,.28,s),_paso(-20,-5,hs)*(1.-_paso(9,15,hs))*_paso(.38,.50,s))
+    w*=_paso(.08,.14,v)*(im[...,3]>20)
+    if w.max()<1e-3: return out
+    nh=(tono+np.clip(hs*.45,-10.,10.))%360.; q=_rgb(nh,np.clip(s*es,0.,1.),np.clip(v*ev,0.,1.))
+    out[...,:3]=rgb*(1.-w[...,None])+q*w[...,None]; return out
+def _errante_ceniza(im,hueso):
+    """Cristales cian a naranja-brasa y tunica fria ahumada; piel, madera, cuero y acero sin tocar."""
+    out=im.copy()
+    if hueso in _ER_NEUTRO: return out
+    rgb=im[...,:3].astype(np.float32); h,s,v=_hsv(rgb); op=im[...,3]>20
+    mc=_paso(140,160,h)*(1.-_paso(205,228,h))*np.maximum(_paso(.20,.34,s)*_paso(.18,.32,v),_paso(.08,.18,s)*_paso(.65,.80,v))*op
+    mt=_paso(160,180,h)*(1.-_paso(250,275,h))*(1.-mc)*(1.-_paso(.35,.50,v))*op
+    if mc.max()<1e-3 and mt.max()<1e-3: return out
+    nh=7.+28.*np.clip((v-.24)/.74,0.,1.); ns=np.clip(s*(1.30-.30*_paso(.75,.98,v)),0.,.96)
+    res=rgb*(1.-mt[...,None])+_rgb(h,s*.22,v*.86)*mt[...,None]
+    out[...,:3]=res*(1.-mc[...,None])+_rgb(nh,ns,np.clip(v*1.02,0.,1.))*mc[...,None]; return out
+def _sabueso_var(im,hueso,tormenta):
+    """Cristales y ojos del sabueso: brasa incandescente (fuego) o azul electrico (tormenta); pelaje y boca intactos."""
+    out=im.copy(); rgb=im[...,:3].astype(np.float32); h,s,v=_hsv(rgb)
+    w=_paso(140,160,h)*(1.-_paso(208,232,h))*np.maximum(_paso(.14,.26,s)*_paso(.14,.26,v),_paso(.06,.14,s)*_paso(.62,.78,v))*(im[...,3]>20)
+    if w.max()<1e-3: return out
+    t=np.clip((v-.22)/.74,0.,1.)
+    if tormenta: nh,ns,nv=224.-22.*t,np.clip(s*(1.42-.35*_paso(.80,.98,v)),0.,.95),np.clip(v*1.04,0.,1.)
+    else: nh,ns,nv=8.+27.*t,np.clip(s*(1.38-.32*_paso(.76,.98,v)),0.,.96),np.clip(v*1.02,0.,1.)
+    out[...,:3]=rgb*(1.-w[...,None])+_rgb(nh,ns,nv)*w[...,None]; return out
+VARIANTES={
+    'vigia_escarcha':('acolito',lambda im,h:_acolito_var(im,h,200.,1.15,1.08)),
+    'acolito_inquisidor':('acolito',lambda im,h:_acolito_var(im,h,266.,1.18,1.02)),
+    'errante_ceniza':('errante',_errante_ceniza),
+    'sabueso_tormenta':('sabueso',lambda im,h:_sabueso_var(im,h,True)),
+}
 def x2(a):
     """Scale2x: agranda sin emborronar los bordes del pixel"""
     p=np.pad(a,((1,1),(1,1),(0,0)),'edge'); e=p[1:-1,1:-1]; b,d,f,h=p[:-2,1:-1],p[1:-1,:-2],p[1:-1,2:],p[2:,1:-1]; q=lambda u,v:(np.abs(u.astype(int)-v).max(-1)<10)[...,None]
@@ -68,16 +123,32 @@ def main():
     IM={k:(np.asarray(Image.open(f'arte/rivales/recorte/{k}.png').convert('RGBA')) if k in rivales.V else x2(np.asarray(Image.open(f'assets/sprites/enemy_{k}.png').convert('RGBA')))).astype(np.float32) for k in todo}
     for v in rivales.V.values(): v['reparte']=1
     with Pool(4) as pool: PZ=dict(zip(todo,pool.map(hoja._hilo,[(v,[IM[k]]) for k,v in todo.items()],chunksize=1)))
+    base_ims={}
     for k,v in todo.items():
-        im=IM[k]; P=PZ[k]; lst=[]
+        im=IM[k]; P=PZ[k]; lst=[]; base_ims[k]=[]
         for i,q in enumerate(v['piezas']):
             if len(q)>3 and 'piel' in q[3]:   # solo carne y cristal, sin la tela que hay detras
                 a=P[i][6][0]; r,g,b_=a[...,0],a[...,1],a[...,2]; ok=(a[...,3]>40)&(((r>b_+14)&(r>84))|((g>r+18)&(g>70))); ok=crece(~crece(~crece(ok,3),2),0); a[...,3]*=ok
-        for i,(h,b,x,y,w,al,ims) in enumerate(P): todas.append((f'{k}{i}',ims[0])); lst.append([f'{k}{i}',h,b,round(float(x),1),round(float(y),1),round(float(w),1),round(float(al),1)])
+        for i,(h,b,x,y,w,al,ims) in enumerate(P):
+            orig=ims[0]; base_ims[k].append(orig)
+            pieza=_sabueso_var(orig,h,False) if k=='sabueso' else orig
+            todas.append((f'{k}{i}',pieza)); lst.append([f'{k}{i}',h,b,round(float(x),1),round(float(y),1),round(float(w),1),round(float(al),1)])
         D[k]=dict(mira=v['mira'],suelo=v['suelo'],alto=v['alto'],huesos={'raiz':[None,*v['raiz']],**{a:list(b) for a,b in v['huesos'].items()}},pies=[[q.split(':')[0],*map(float,q.split(':')[1].split(','))] for q in v['pies']],piezas=lst,**{q:v[q] for q in ('agarre','punta','espejo') if q in v})
         cub=np.zeros(im.shape[:2],bool)
         for q in v['piezas']: cub|=hoja.poli(im.shape[:2],q[2])
         print(k,len(P),'piezas; pixeles sin cubrir',int(((im[...,3]>60)&~cub).sum()//4))
+    # Variantes con entrada propia: solo empaquetan las piezas que cambian de color respecto a su base
+    for vk,(bk,fn) in VARIANTES.items():
+        v=todo[bk]; P=PZ[bk]; lst=[]; nuevas=0
+        for i,(h,b,x,y,w,al,_) in enumerate(P):
+            orig=base_ims[bk][i]; ref=dict(todas)[f'{bk}{i}']; var=fn(orig,h)
+            m=(var[...,3]>8)|(ref[...,3]>8)
+            if m.any() and np.abs(var[m,:3]-ref[m,:3]).max()>1.5:
+                clave=f'{vk}{i}'; todas.append((clave,var)); nuevas+=1
+            else: clave=f'{bk}{i}'
+            lst.append([clave,h,b,round(float(x),1),round(float(y),1),round(float(w),1),round(float(al),1)])
+        D[vk]=dict(mira=v['mira'],suelo=v['suelo'],alto=v['alto'],huesos={'raiz':[None,*v['raiz']],**{a:list(b) for a,b in v['huesos'].items()}},pies=[[q.split(':')[0],*map(float,q.split(':')[1].split(','))] for q in v['pies']],piezas=lst,**{q:v[q] for q in ('agarre','punta','espejo') if q in v})
+        print(vk,f'{nuevas}/{len(P)} piezas nuevas (resto reutilizadas de {bk})')
     AW=2048; X=Y=2; alto=0; pos={}
     for k,im in sorted(todas,key=lambda q:-q[1].shape[0]):
         h,w=im.shape[:2]
@@ -87,7 +158,7 @@ def main():
     for k,im in todas: X,Y,w,h=pos[k]; m=im[...,3]>1; at[Y:Y+h,X:X+w]=im; at[Y:Y+h,X:X+w,:3]=rellena(im[...,:3],m,crece(m,3))[0]
     A=Image.fromarray(at.clip(0,255).astype('uint8'),'RGBA'); A.save('assets/jefes/bichos.webp',lossless=True,exact=True,method=5)
     for k,d in D.items():
-        S=Image.new('RGB',(1500,560),(120,120,140)); cx=[10,10]; f=0; mx=0
+        S=Image.new('RGB',(1500,560),(120,120,140))
         for p in d['piezas']: n=p.pop(0); p+=[*pos[n]]
         for h,b,x,y,w,al,X,Y,pw,ph in d['piezas']: I=A.crop((X,Y,X+pw,Y+ph)); S.paste(I,(round((x-30)*2),round((y-25)*2)),I)
         x0,y0,fila=440,8,0

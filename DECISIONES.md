@@ -77,3 +77,4 @@ Garza Blanca del Salar: dibujo aprobado (`arte/subjefes/1_garza_blanca.jpg`).
 ### Música de zonas (26-12, verbatim)
 «de la musica de areas dejalas para los pueblos, se escuchan bien, pero ya no hay creditos para generarlas todas, se iran haciendo con el tiempo, por ahora re-usa las que hay. ya termine con los sonidos por hoy»
 → Las cuatro tomas de exploración suenan encadenadas en Vado Ceniza y Alto Sello; el resto de zonas sigue con la de siempre hasta que haya créditos.
+### Colores: los siete aprobados tras ver el antes y después, y dentro del juego (26-12).

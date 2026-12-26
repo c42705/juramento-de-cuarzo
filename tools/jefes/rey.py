@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw
 from mate import Z,crece,difum,mate,alfa
 D='referencias/rey_ciego/'
 esp=lambda s,c:' '.join('_' if q=='_' else '%g,%s'%(2*c-float(q.split(',')[0]),q.split(',')[1]) for q in s.split())
-V1={}; V={}; ME=dict(metal=1)
+V1={}; V={}; ME=dict(metal=1); MC=dict(metal=1,cabeza=1)
 V1['frente']=dict(suelo=541,alto=368,raiz=(204,338),huesos=dict(torso=('raiz',204,326),cabeza=('torso',200,226),venda=('cabeza',224,192),homA=('torso',162,240),brazoA=('torso',152,254),manoA=('brazoA',146,290),arma=('manoA',92,304),homB=('torso',240,238),brazoB=('torso',258,252),manoB=('brazoB',272,308),punoB=('manoB',264,358),
   tasA=('raiz',168,336),tasB=('raiz',234,344),falda=('raiz',196,346),faldaT=('raiz',210,340),capa=('torso',250,290),musloA=('raiz',174,364),piernaA=('musloA',170,424),pieA=('piernaA',168,504),musloB=('raiz',230,366),piernaB=('musloB',238,428),pieB=('piernaB',250,510)),
  piezas=[('capa',1,'238,290 280,300 290,340 306,372 322,396 333,428 331,450 322,466 304,496 298,480 300,440 290,440 276,410 262,392 252,380 240,340'),
@@ -96,7 +96,7 @@ V['vertical']=dict(suelo=665,alto=236,raiz=(450,572),huesos=dict(torso=('raiz',4
   ('musloA',0,'392,604 400,592 426,578 434,592 424,608 400,614',ME),('pieA',0,'364,658 380,650 390,642 408,644 406,652 392,658 368,661',ME),('piernaA',0,'388,606 398,596 412,606 410,640 408,648 390,648 392,630',ME),
   ('musloB',0,'456,592 484,590 500,606 504,622 490,626 470,612',ME),('pieB',0,'510,654 526,646 534,660 528,668 516,666',ME),('piernaB',0,'478,616 498,608 508,622 516,636 526,646 524,654 512,656 502,644 490,630',ME),
   ('falda',1,'432,566 460,568 462,594 468,612 456,616 454,630 440,618 434,604 430,590'),('tasA',0,'424,568 432,576 420,588 402,592 404,582',ME),('tasB',0,'462,566 480,562 494,590 478,592 464,580',ME),('raiz',0,'428,552 470,552 474,570 430,574',ME),
-  ('torso',0,'422,512 440,506 448,512 458,506 476,512 480,530 474,546 470,562 430,562 424,546 418,530',ME),('cabeza',0,'424,484 436,474 448,468 462,474 472,484 470,500 458,504 448,510 440,504 428,500'),
+  ('torso',0,'422,512 440,506 448,512 458,506 476,512 480,530 474,546 470,562 430,562 424,546 418,530',ME),('cabeza',0,'424,484 436,474 448,468 462,474 472,484 470,500 458,504 448,510 440,504 428,500',MC),
   ('brazos',0,'444,440 454,440 456,456 470,464 498,476 500,492 504,500 498,516 478,520 468,510 474,490 480,482 460,470 448,472 432,472 418,484 426,500 430,516 412,520 402,500 400,480 400,468 424,456 444,446',ME)]))
 V['ataque']=dict(voltea=1,suelo=668,alto=250,raiz=(718,574),huesos=dict(torso=('raiz',718,566),cabeza=('torso',724,514),venda=('cabeza',710,488),homB=('torso',688,522),brazoB=('torso',688,538),manoB=('torso',696,558),homA=('torso',742,520),arma=('manoB',752,564),capa=('torso',676,528),falda=('raiz',710,576),faldaT=('raiz',686,584),
   musloB=('raiz',696,580),piernaB=('musloB',660,612),pieB=('piernaB',632,654),musloA=('raiz',736,582),piernaA=('musloA',750,610),pieA=('piernaA',750,652),**hs(716,520)),
@@ -147,4 +147,13 @@ def tinta(vista,op,L):
     if len(L)==2: return L
     a=L[0]
     if not op.get('metal'): return [a,a]
-    luz,ramp=ORO; c=a[...,:3]; l=c.max(2); q=np.stack([np.interp(l,luz,ramp[:,i]) for i in range(3)],-1); k=1-np.clip((l-185)/40,0,1)*np.clip((c[...,0]-c[...,1]-70)/40,0,1); return [a,np.dstack([c*(1-k[...,None])+q*k[...,None],a[...,3]])]
+    luz,ramp=ORO; c=a[...,:3]; l=c.max(2); q=np.stack([np.interp(l,luz,ramp[:,i]) for i in range(3)],-1)
+    k=1-np.clip((l-185)/40,0,1)*np.clip((c[...,0]-c[...,1]-70)/40,0,1)
+    if op.get('cabeza'):
+        # En la cabeza vertical conserva venda neutra y rostro/mandibula; tine a oro la corona y placas carmesi
+        H,W=a.shape[:2]; yy,xx=np.mgrid[:H,:W]; yn=yy/max(1,H-1)
+        zona_corona=np.clip((0.56-yn)/0.14,0,1)
+        carmesi=np.clip((c[...,0]-c[...,1]-14)/18,0,1)
+        lateral=np.clip((np.abs(xx-W*.5)/(W*.5)-0.42)/0.18,0,1)
+        k*=np.maximum(zona_corona,lateral)*carmesi
+    return [a,np.dstack([c*(1-k[...,None])+q*k[...,None],a[...,3]])]
