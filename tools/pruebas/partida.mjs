@@ -111,7 +111,7 @@ try {
   await paso('a Alto Sello', `RB.portal('alto_sello')`);
   await paso('altar aun cerrado', `RB.g.currentZone.interactables.find(i=>i.id=='mother_altar').dialogueId`, `RB.g.currentZone.interactables.find(i=>i.id=='mother_altar').dialogueId=='altar_locked'`);
   await paso('Rey Ciego', `RB.jefe('rey_ciego')`, `RB.g.currentZone.interactables.find(i=>i.id=='mother_altar').dialogueId=='altar_ready'`);
-  if (ruta == 'pagar') await paso('mercader', `RB.portal('vega_cuarzo')||RB.portal('prados_ceniza')||RB.portal('vado_ceniza')||RB.junto('vado_merchant')||(RB.usa(),RB.habla('Muéstrame'),RB.sim(.3),RB.toca('Enter'),RB.sim(.3),RB.toca('Escape'),RB.avisos(),'')||RB.portal('prados_ceniza')||RB.portal('vega_cuarzo')||RB.portal('alto_sello')`, `game.state.screen=='playing'`);
+  if (ruta == 'pagar') await paso('mercader', `RB.portal('vega_cuarzo')||RB.portal('prados_ceniza')||RB.portal('vado_ceniza')||RB.junto('vado_merchant')||(RB.usa(),RB.habla('Muéstrame'),RB.sim(.3),RB.toca('Enter'),RB.sim(.3),RB.avisos(),RB.toca('Escape'),RB.sim(.2),'')||RB.portal('prados_ceniza')||RB.portal('vega_cuarzo')||RB.portal('alto_sello')`, `game.state.screen=='playing'`);
   await paso('altar del Cristal Madre', `RB.junto('mother_altar')||(RB.usa(),RB.habla('Apoyar la palma'))`, `game.state.screen=='ending'&&${S}.endingReached=='${{ pagar: 'ending_shatter', rechazar: 'ending_seal', ignorar: 'ending_ash' }[ruta]}'`);
   for (let i = 0; i < 3; i++) { await ev('RB.sim(9)'); await foto(); }
   console.log('RESUMEN', ruta, 'fallos', fallos, 'en', ((Date.now() - t0) / 1000).toFixed(0), 's', await ev('JSON.stringify(RB.D)'), 'misiones', await ev(`JSON.stringify([${S}.coins,${S}.score,${S}.unlockedWeapons.length,${S}.ownedEquipment.length])`));

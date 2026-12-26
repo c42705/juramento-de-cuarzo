@@ -75,11 +75,16 @@ export type EndingId = 'ending_shatter' | 'ending_seal' | 'ending_ash';
 
 export type WeatherType = 'despejado' | 'ceniza' | 'lluvia' | 'tormenta';
 
+/** 0 = No, 1 = Suave, 2 = Medio, 3 = Fuerte */
+export type PostFxLevel = 0 | 1 | 2 | 3;
+
 export interface UserSettings {
   worldStyle: import('./data/estilos').EstiloMundo;
   fontScale: number; // Percentage 50..400
   cameraDistance: number; // Percentage 65..150 (100 = default 45° diorama distance)
   dofIntensity: number; // Percentage 0..200 (120 = cinematic HD-2D tilt-shift DOF)
+  filmGrain: PostFxLevel;
+  chromaticAberration: PostFxLevel;
   timeScale: number; // 0.5 | 1 | 2 | 4 (1x = 5 real minutes per full 24h in-game day)
   musicVolume: number; // Percentage 0..100 for BGM / music channel
   voiceVolume: number; // Percentage 0..100 for voices & dialogue channel
@@ -318,6 +323,8 @@ export interface GameHandle {
     fontScale: number;
     cameraDistance: number;
     dofIntensity: number;
+    filmGrain: PostFxLevel;
+    chromaticAberration: PostFxLevel;
     audioMuted: boolean;
     musicVolume: number;
     voiceVolume: number;
@@ -357,6 +364,8 @@ export interface GameHandle {
   setFontScale(percent: number): void;
   setCameraDistance(percent: number): void;
   setDofIntensity(percent: number): void;
+  setFilmGrain(level: number): void;
+  setChromaticAberration(level: number): void;
   setTimeScale(scale: number): void;
   setWorldTime(hours: number): void;
   setMusicVolume(percent: number): void;

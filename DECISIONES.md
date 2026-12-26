@@ -33,3 +33,16 @@ Recomendación de Claude (sin aprobar):
 
 ### Partida nueva + (elegida por el usuario para más adelante)
 Al terminar se desbloquea empezar de nuevo conservando armas y nivel, con enemigos más duros. Depende del nivel general de Sela. Por definir: qué se conserva y si trae novedades.
+
+### Habilidades atadas al arma y al nivel de Sela
+Contexto: el usuario ve que las habilidades no corresponden con la espada (hoy van fijas por número de equipo, `DE_SERIE` en `src/systems/equipos.ts`, sin mirar el arma). Palabras del usuario:
+> Creo que una espada nueva debería de darte acceso a hechizos nuevos, pocos al principio, y conforme aumentas de nivel desbloqueas más habilidades y entonces ya puedes utilizar una arma ya adquirida con nuevas. Como ya creciste tú internamente de nivel, ahora tiene sentido que sabes aprovechar mejor las armas que ya tienes, entonces todo va atado al nivel.
+
+Por definir con una tabla (arma × nivel × hechizo) que apruebe el usuario. No está claro aún si los hechizos de cada arma son de su mismo elemento.
+Menús: se quedan como en `prueba/menus4` hasta la segunda versión de prueba.
+**Decidido:** cada arma usa solo sus propios hechizos; lo aprendido no se pasa a otras. La cura (Costura de Luz) va con todas. Al subir Sela de nivel se abren más, también en armas antiguas. Tabla borrador en `docs/habilidades_por_arma.md`: niveles y reparto aún ajustables.
+
+### Pozo y Centinela: combinación elegida
+El usuario, ante las tres opciones: «Combina la 1 y la 3 para hacerlo más interesante.» Cómo lo combina Claude (pendiente de que lo confirme al ver el plan):
+- El Centinela espera en Vega de Cuarzo, tras una barrera. Tres subjefes guardan un fragmento del sello y una receta cada uno; con los tres se abre limpia y sale normal.
+- El Pozo de Vado es un pasaje opcional que lleva directo a él: se fuerza con la palma y tres Astillas de Cristal, desde el principio, y entonces sale enfurecido y con más vida.

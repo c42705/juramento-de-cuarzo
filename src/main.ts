@@ -6,12 +6,12 @@ import { GameAudio } from './systems/audio';
 import type { LiveEnemy } from './systems/combat';
 import { playerEconomy } from './systems/economy';
 import { createPostFx, type PostFxRig } from './systems/postfx';
-import { bindAutoSave, clampCameraDistance, clampDofIntensity, clampFontScale, clampMusicVolume, clampSfxVolume, clampTimeScale, clampUiSfxVolume, clampVoiceVolume, clearProgress, createDefaultProgress, loadProgress, loadSettings, saveSettings } from './systems/storage';
+import { bindAutoSave, clampCameraDistance, clampDofIntensity, clampFontScale, clampMusicVolume, clampPostFxLevel, clampSfxVolume, clampTimeScale, clampUiSfxVolume, clampVoiceVolume, clearProgress, createDefaultProgress, loadProgress, loadSettings, saveSettings } from './systems/storage';
 import { StatusParticleRig, type StatusParticleTextures } from './systems/statusParticles';
 import { ESTILO_INICIAL, type EstiloMundo } from './data/estilos';
 import { ParticleVfxSystem } from './systems/vfx';
 import { ShieldVfx } from './systems/shieldVfx';
-import type { PendingBossDrop, PersistentProgress, ScreenMode, StatusInstance, WeatherType } from './types';
+import type { PendingBossDrop, PersistentProgress, PostFxLevel, ScreenMode, StatusInstance, WeatherType } from './types';
 import { GameHUD } from './ui/hud';
 import type { Pulso } from './data/combos';
 import { LegendVfx } from './systems/legendVfx';
@@ -195,6 +195,8 @@ export class JuramentoGame {
   gpNavCooldown = 0;
   cameraDistancePercent = 100;
   dofIntensityPercent = 120;
+  filmGrainLevel: PostFxLevel = 0;
+  chromaticAberrationLevel: PostFxLevel = 0;
   musicVolumePercent = 75;
   voiceVolumePercent = 90;
   uiSfxEnabled = true;
@@ -209,6 +211,8 @@ export class JuramentoGame {
       fontScale: this.hud.getFontScale(),
       cameraDistance: this.cameraDistancePercent,
       dofIntensity: this.dofIntensityPercent,
+      filmGrain: this.filmGrainLevel,
+      chromaticAberration: this.chromaticAberrationLevel,
       worldStyle: this.estilo,
       timeScale: this.timeScale,
       musicVolume: this.musicVolumePercent,
@@ -334,6 +338,20 @@ export class JuramentoGame {
         this.hud.applyDofIntensity(clamped);
         this.persistSettings();
       },
+      onFilmGrainChange: (level) => {
+        const clamped = clampPostFxLevel(level);
+        this.filmGrainLevel = clamped;
+        this.postfx.setFilmGrain(clamped);
+        this.hud.applyFilmGrain(clamped);
+        this.persistSettings();
+      },
+      onChromaticAberrationChange: (level) => {
+        const clamped = clampPostFxLevel(level);
+        this.chromaticAberrationLevel = clamped;
+        this.postfx.setChromaticAberration(clamped);
+        this.hud.applyChromaticAberration(clamped);
+        this.persistSettings();
+      },
       onWorldStyleChange: (estilo) => void this.cambiaEstilo(estilo),
       onTimeScaleChange: (scale) => {
         const clamped = clampTimeScale(scale);
@@ -398,6 +416,8 @@ export class JuramentoGame {
     inputProfile.loadBindings(settings.inputBindings);
     this.cameraDistancePercent = settings.cameraDistance;
     this.dofIntensityPercent = settings.dofIntensity;
+    this.filmGrainLevel = settings.filmGrain;
+    this.chromaticAberrationLevel = settings.chromaticAberration;
     this.estilo = settings.worldStyle;
     this.hud.applyWorldStyle(this.estilo);
     this.timeScale = settings.timeScale;
@@ -413,9 +433,13 @@ export class JuramentoGame {
     this.audio.setUiSfxVolume(settings.uiSfxVolume);
     this.audio.setSfxVolume(settings.sfxVolume);
     this.postfx.setDofIntensity(settings.dofIntensity);
+    this.postfx.setFilmGrain(settings.filmGrain);
+    this.postfx.setChromaticAberration(settings.chromaticAberration);
     this.hud.applyFontScale(settings.fontScale);
     this.hud.applyCameraDistance(settings.cameraDistance);
     this.hud.applyDofIntensity(settings.dofIntensity);
+    this.hud.applyFilmGrain(settings.filmGrain);
+    this.hud.applyChromaticAberration(settings.chromaticAberration);
     this.hud.applyTimeScale(settings.timeScale);
     this.hud.applyMusicVolume(settings.musicVolume);
     this.hud.applyVoiceVolume(settings.voiceVolume);
@@ -722,6 +746,7 @@ export class JuramentoGame {
     this.stepSimulation(dt);
     // con la calidad bajada, las sombras se rehacen un cuadro si y otro no
     this.renderer.shadowMap.autoUpdate = this.calidad >= 1 || (this.cuadro = !this.cuadro);
+    this.postfx.advanceGrain(time * 0.001);
     this.postfx.composer.render();
   }
 }

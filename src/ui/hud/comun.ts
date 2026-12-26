@@ -1,5 +1,5 @@
 import type { EstiloMundo } from '../../data/estilos';
-import type { ArmorId, AccessoryId, EndingId, ItemRarity, MenuTabId, SpellId, StatusInstance, WeaponId, WeatherType, ZoneId } from '../../types';
+import type { ArmorId, AccessoryId, EndingId, ItemRarity, MenuTabId, PostFxLevel, SpellId, StatusInstance, WeaponId, WeatherType, ZoneId } from '../../types';
 
 /** Tipos y listas que comparten las piezas de la interfaz */
 
@@ -59,6 +59,8 @@ export interface HudCallbacks {
   onFontScaleChange: (percent: number) => void;
   onCameraDistanceChange: (percent: number) => void;
   onDofIntensityChange: (percent: number) => void;
+  onFilmGrainChange: (level: PostFxLevel) => void;
+  onChromaticAberrationChange: (level: PostFxLevel) => void;
   onWorldStyleChange: (estilo: EstiloMundo) => void;
   onTimeScaleChange: (scale: number) => void;
   onInputBindingsSaved: () => void;

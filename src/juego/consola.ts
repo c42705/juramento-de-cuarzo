@@ -3,7 +3,7 @@ import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload, buildWea
 import { getActiveMainQuest, getActiveSideQuest, getPrioritizedQuest } from '../data/quests';
 import { applyStatus, computeScoreDifficultyScaling, hasStatus } from '../systems/combat';
 import { calculateEquipmentIP } from '../systems/progression';
-import { clampCameraDistance, clampDofIntensity, clampFontScale, clampMusicVolume, clampSfxVolume, clampTimeScale, clampUiSfxVolume, clampVoiceVolume } from '../systems/storage';
+import { clampCameraDistance, clampDofIntensity, clampFontScale, clampMusicVolume, clampPostFxLevel, clampSfxVolume, clampTimeScale, clampUiSfxVolume, clampVoiceVolume } from '../systems/storage';
 import type { EstiloMundo } from '../data/estilos';
 import type { ArmorId, AccessoryId, EndingId, MenuTabId, StatusType, WeaponId, ZoneId } from '../types';
 import { inputProfile, type GameActionId, type PsButtonId } from '../systems/inputProfile';
@@ -62,6 +62,8 @@ export function registerWindowGame(this: JuramentoGame): void {
         fontScale: self.hud.getFontScale(),
         cameraDistance: self.cameraDistancePercent,
         dofIntensity: self.dofIntensityPercent,
+        filmGrain: self.filmGrainLevel,
+        chromaticAberration: self.chromaticAberrationLevel,
         audioMuted: self.audio.isMuted(),
         musicVolume: self.musicVolumePercent,
         voiceVolume: self.voiceVolumePercent,
@@ -179,6 +181,20 @@ export function registerWindowGame(this: JuramentoGame): void {
       self.dofIntensityPercent = clamped;
       self.postfx.setDofIntensity(clamped);
       self.hud.applyDofIntensity(clamped);
+      self.persistSettings();
+    },
+    setFilmGrain(level: number) {
+      const clamped = clampPostFxLevel(level);
+      self.filmGrainLevel = clamped;
+      self.postfx.setFilmGrain(clamped);
+      self.hud.applyFilmGrain(clamped);
+      self.persistSettings();
+    },
+    setChromaticAberration(level: number) {
+      const clamped = clampPostFxLevel(level);
+      self.chromaticAberrationLevel = clamped;
+      self.postfx.setChromaticAberration(clamped);
+      self.hud.applyChromaticAberration(clamped);
       self.persistSettings();
     },
     setTimeScale(scale: number) {

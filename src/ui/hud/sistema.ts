@@ -1,6 +1,8 @@
 import { ESTILOS } from '../../data/estilos';
+import { POSTFX_NIVELES } from '../../systems/postfx';
 import { psGlyph, uiIcon } from '../glyphs';
 import { inputProfile } from '../../systems/inputProfile';
+import type { PostFxLevel } from '../../types';
 import type { GameHUD } from '../hud';
 
 /** Pestana Sistema: controles, estilo del mundo, camara, sonido */
@@ -10,7 +12,48 @@ export function buildSystemTab(this: GameHUD): void {
   const presets = [50, 75, 100, 125, 150, 200, 300, 400];
   const camPresets = [65, 80, 100, 120, 145];
   const dofPresets = [0, 60, 100, 150, 200];
+  const postFxPresets: PostFxLevel[] = [0, 1, 2, 3];
+  const grainLevel: PostFxLevel = this.filmGrainLevel ?? 0;
+  const chromaLevel: PostFxLevel = this.chromaticAberrationLevel ?? 0;
   const timeScalePresets = [0.5, 1, 2, 4];
+
+  if (!this.menuInspector.dataset.postfxBound) {
+    this.menuInspector.dataset.postfxBound = '1';
+    this.menuInspector.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement | null;
+      const gb = t?.closest<HTMLButtonElement>('[data-grain-preset]');
+      if (gb) {
+        const lv = Number(gb.dataset.grainPreset) as PostFxLevel;
+        if (Number.isFinite(lv)) {
+          this.cb.onFilmGrainChange(lv);
+          this.refreshMenuView();
+        }
+        return;
+      }
+      const cb = t?.closest<HTMLButtonElement>('[data-chroma-preset]');
+      if (cb) {
+        const lv = Number(cb.dataset.chromaPreset) as PostFxLevel;
+        if (Number.isFinite(lv)) {
+          this.cb.onChromaticAberrationChange(lv);
+          this.refreshMenuView();
+        }
+      }
+    });
+    this.menuInspector.addEventListener('input', (e) => {
+      const t = e.target as HTMLInputElement | null;
+      if (t?.id === 'grain-slider') {
+        const lv = Number(t.value) as PostFxLevel;
+        this.cb.onFilmGrainChange(lv);
+        const badge = this.menuList.querySelector('.rpg-item-card.selected .rpg-card-badge');
+        if (badge) badge.textContent = POSTFX_NIVELES[lv];
+      } else if (t?.id === 'chroma-slider') {
+        const lv = Number(t.value) as PostFxLevel;
+        this.cb.onChromaticAberrationChange(lv);
+        const badge = this.menuList.querySelector('.rpg-item-card.selected .rpg-card-badge');
+        if (badge) badge.textContent = POSTFX_NIVELES[lv];
+      }
+    });
+  }
 
   this.menuEntries = [
     {
@@ -160,6 +203,106 @@ export function buildSystemTab(this: GameHUD): void {
               </div>
             </div>
             <p class="insp-lore">Intensifica el desenfoque cinematográfico de primer y último plano manteniendo a Sela siempre nítida.</p>
+          `),
+    },
+    {
+      id: 'sys_grain',
+      name: 'Grano',
+      sub: 'Ruido fílmico monocromo en movimiento (No / Suave / Medio / Fuerte)',
+      badge: POSTFX_NIVELES[grainLevel],
+      primaryLabel: 'Restablecer No',
+      onPrimary: () => {
+        this.cb.onFilmGrainChange(0);
+        this.refreshMenuView();
+      },
+      onLeft: () => {
+        this.cb.onFilmGrainChange(Math.max(0, grainLevel - 1) as PostFxLevel);
+        this.refreshMenuView();
+      },
+      onRight: () => {
+        this.cb.onFilmGrainChange(Math.min(3, grainLevel + 1) as PostFxLevel);
+        this.refreshMenuView();
+      },
+      triangleLabel: 'No',
+      onTriangle: () => {
+        this.cb.onFilmGrainChange(0);
+        this.refreshMenuView();
+      },
+      renderInspector: () =>
+        this.wrapInspector(`
+            <div class="insp-header">
+              <div class="insp-icon-box">${uiIcon('eye', '36px')}</div>
+              <div class="insp-title-block">
+                <h3 class="insp-name">Grano</h3>
+                <div class="insp-type">Textura fílmica monocroma · No a Fuerte</div>
+              </div>
+            </div>
+            <div class="settings-slider-wrap">
+              <div class="settings-slider-header">
+                <span>Intensidad del grano</span>
+                <span id="grain-readout" class="settings-value-pill">${POSTFX_NIVELES[grainLevel]}</span>
+              </div>
+              <input id="grain-slider" class="rpg-range" type="range" min="0" max="3" step="1" value="${grainLevel}">
+              <div class="settings-presets">
+                ${postFxPresets
+                .map(
+                  (lv) =>
+                    `<button class="preset-chip ${grainLevel === lv ? 'active' : ''}" data-grain-preset="${lv}" type="button">${POSTFX_NIVELES[lv]}</button>`
+                )
+                .join('')}
+              </div>
+            </div>
+            <p class="insp-lore">Añade grano monocromo en movimiento para dar aire antiguo a la imagen sin ensuciar los negros.</p>
+          `),
+    },
+    {
+      id: 'sys_chroma',
+      name: 'Aberración cromática',
+      sub: 'Desfase óptico en los bordes (No / Suave / Medio / Fuerte)',
+      badge: POSTFX_NIVELES[chromaLevel],
+      primaryLabel: 'Restablecer No',
+      onPrimary: () => {
+        this.cb.onChromaticAberrationChange(0);
+        this.refreshMenuView();
+      },
+      onLeft: () => {
+        this.cb.onChromaticAberrationChange(Math.max(0, chromaLevel - 1) as PostFxLevel);
+        this.refreshMenuView();
+      },
+      onRight: () => {
+        this.cb.onChromaticAberrationChange(Math.min(3, chromaLevel + 1) as PostFxLevel);
+        this.refreshMenuView();
+      },
+      triangleLabel: 'No',
+      onTriangle: () => {
+        this.cb.onChromaticAberrationChange(0);
+        this.refreshMenuView();
+      },
+      renderInspector: () =>
+        this.wrapInspector(`
+            <div class="insp-header">
+              <div class="insp-icon-box">${uiIcon('eye', '36px')}</div>
+              <div class="insp-title-block">
+                <h3 class="insp-name">Aberración cromática</h3>
+                <div class="insp-type">Lente antigua radial · No a Fuerte</div>
+              </div>
+            </div>
+            <div class="settings-slider-wrap">
+              <div class="settings-slider-header">
+                <span>Intensidad óptica</span>
+                <span id="chroma-readout" class="settings-value-pill">${POSTFX_NIVELES[chromaLevel]}</span>
+              </div>
+              <input id="chroma-slider" class="rpg-range" type="range" min="0" max="3" step="1" value="${chromaLevel}">
+              <div class="settings-presets">
+                ${postFxPresets
+                .map(
+                  (lv) =>
+                    `<button class="preset-chip ${chromaLevel === lv ? 'active' : ''}" data-chroma-preset="${lv}" type="button">${POSTFX_NIVELES[lv]}</button>`
+                )
+                .join('')}
+              </div>
+            </div>
+            <p class="insp-lore">Separa suavemente los canales de color hacia los bordes de la pantalla manteniendo a Sela siempre nítida.</p>
           `),
     },
     {

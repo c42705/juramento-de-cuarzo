@@ -2,7 +2,7 @@ import { ESTILO_INICIAL, estiloValido, type EstiloMundo } from '../data/estilos'
 import { EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
 import { SPELLS } from '../data/spells';
 import { deleteState, loadState, saveState } from '@pillowfort/web-kit/platform';
-import type { AccessoryId, ArmorId, PersistentProgress, SpellId, UserSettings, WeaponId, ZoneId } from '../types';
+import type { AccessoryId, ArmorId, PersistentProgress, PostFxLevel, SpellId, UserSettings, WeaponId, ZoneId } from '../types';
 import { leeEquipos } from './equipos';
 
 const SAVE_KEY = 'juramento_cuarzo_save_v1';
@@ -36,7 +36,7 @@ export function createDefaultProgress(): PersistentProgress {
     coins: 0,
     score: 0,
     equippedWeapon: 'weapon.cracked_sword',
-    unlockedWeapons: ['weapon.cracked_sword', 'weapon.vado_blade'],
+    unlockedWeapons: ['weapon.cracked_sword'],
     equippedArmor: 'armor.marked_rags',
     equippedAccessory: 'acc.none',
     ownedEquipment: ['armor.marked_rags', 'acc.none'],
@@ -267,6 +267,11 @@ export function clampDofIntensity(percent: number): number {
   return Math.max(0, Math.min(200, Math.round(percent)));
 }
 
+export function clampPostFxLevel(level: number): PostFxLevel {
+  if (!Number.isFinite(level)) return 0;
+  return Math.max(0, Math.min(3, Math.round(level))) as PostFxLevel;
+}
+
 export function clampTimeScale(scale: number): number {
   const valid = [0.5, 1, 2, 4];
   if (!Number.isFinite(scale)) return 1;
@@ -310,6 +315,8 @@ export async function loadSettings(): Promise<UserSettings> {
       fontScale: clampFontScale(raw?.fontScale ?? 100),
       cameraDistance: clampCameraDistance(raw?.cameraDistance ?? 100),
       dofIntensity: clampDofIntensity(raw?.dofIntensity ?? 120),
+      filmGrain: clampPostFxLevel(raw?.filmGrain ?? 0),
+      chromaticAberration: clampPostFxLevel(raw?.chromaticAberration ?? 0),
       worldStyle: estiloValido(raw?.worldStyle),
       timeScale: clampTimeScale(raw?.timeScale ?? 1),
       musicVolume: clampMusicVolume(raw?.musicVolume ?? 75),
@@ -325,6 +332,8 @@ export async function loadSettings(): Promise<UserSettings> {
       fontScale: 100,
       cameraDistance: 100,
       dofIntensity: 120,
+      filmGrain: 0,
+      chromaticAberration: 0,
       worldStyle: ESTILO_INICIAL,
       timeScale: 1,
       musicVolume: 75,
@@ -342,6 +351,8 @@ export async function saveSettings(settings: UserSettings): Promise<void> {
       fontScale: clampFontScale(settings.fontScale),
       cameraDistance: clampCameraDistance(settings.cameraDistance),
       dofIntensity: clampDofIntensity(settings.dofIntensity),
+      filmGrain: clampPostFxLevel(settings.filmGrain),
+      chromaticAberration: clampPostFxLevel(settings.chromaticAberration),
       worldStyle: estiloValido(settings.worldStyle),
       timeScale: clampTimeScale(settings.timeScale),
       musicVolume: clampMusicVolume(settings.musicVolume),

@@ -1,6 +1,15 @@
 import { ESTILOS, type EstiloMundo } from '../../data/estilos';
-import { clampCameraDistance, clampDofIntensity, clampFontScale, clampMusicVolume, clampSfxVolume, clampTimeScale, clampUiSfxVolume, clampVoiceVolume } from '../../systems/storage';
+import { POSTFX_NIVELES } from '../../systems/postfx';
+import { clampCameraDistance, clampDofIntensity, clampFontScale, clampMusicVolume, clampPostFxLevel, clampSfxVolume, clampTimeScale, clampUiSfxVolume, clampVoiceVolume } from '../../systems/storage';
+import type { PostFxLevel } from '../../types';
 import type { GameHUD } from '../hud';
+
+declare module '../hud' {
+  interface GameHUD {
+    filmGrainLevel?: PostFxLevel;
+    chromaticAberrationLevel?: PostFxLevel;
+  }
+}
 
 /** Valores de los ajustes y su lectura en pantalla */
 
@@ -57,6 +66,38 @@ export function saltaEstilo(this: GameHUD, d: number): void {
 
 export function getDofIntensity(this: GameHUD): number {
   return this.dofIntensityPercent;
+}
+
+export function applyFilmGrain(this: GameHUD, level: PostFxLevel): void {
+  const clamped = clampPostFxLevel(level);
+  this.filmGrainLevel = clamped;
+  const readout = document.getElementById('grain-readout');
+  if (readout) readout.textContent = POSTFX_NIVELES[clamped];
+  const slider = document.getElementById('grain-slider') as HTMLInputElement | null;
+  if (slider) slider.value = String(clamped);
+  this.menuInspector.querySelectorAll<HTMLButtonElement>('[data-grain-preset]').forEach((b) => {
+    b.classList.toggle('active', Number(b.dataset.grainPreset) === clamped);
+  });
+}
+
+export function getFilmGrain(this: GameHUD): PostFxLevel {
+  return this.filmGrainLevel ?? 0;
+}
+
+export function applyChromaticAberration(this: GameHUD, level: PostFxLevel): void {
+  const clamped = clampPostFxLevel(level);
+  this.chromaticAberrationLevel = clamped;
+  const readout = document.getElementById('chroma-readout');
+  if (readout) readout.textContent = POSTFX_NIVELES[clamped];
+  const slider = document.getElementById('chroma-slider') as HTMLInputElement | null;
+  if (slider) slider.value = String(clamped);
+  this.menuInspector.querySelectorAll<HTMLButtonElement>('[data-chroma-preset]').forEach((b) => {
+    b.classList.toggle('active', Number(b.dataset.chromaPreset) === clamped);
+  });
+}
+
+export function getChromaticAberration(this: GameHUD): PostFxLevel {
+  return this.chromaticAberrationLevel ?? 0;
 }
 
 export function applyTimeScale(this: GameHUD, scale: number): void {

@@ -3,11 +3,15 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import type { PostFxLevel } from '../types';
+
+export const POSTFX_NIVELES = ['No', 'Suave', 'Medio', 'Fuerte'] as const;
+const CHROMA_VALS = [0.0, 0.0018, 0.0036, 0.0064] as const;
+const GRAIN_VALS = [0.0, 0.045, 0.095, 0.17] as const;
 
 /**
- * Enhanced HD-2D Tilt-Shift Depth of Field (dual-ring 9-tap bokeh disc blur) + warm cinematic vignette.
- * Blurs the far top and near bottom bands of the isometric viewport while keeping
- * Sela's focal band razor-sharp, scaling dramatically with the user's DOF intensity setting.
+ * Enhanced HD-2D Tilt-Shift Depth of Field (dual-ring 9-tap bokeh disc blur) + warm cinematic vignette,
+ * con aberracion cromatica radial y grano monocromo opcionales en la misma pasada.
  */
 const TiltShiftDOFShader = {
   uniforms: {
@@ -18,6 +22,9 @@ const TiltShiftDOFShader = {
     uBlurStrength: { value: 5.4 },
     uVignette: { value: 0.36 },
     uStormTint: { value: 0.0 },
+    uChroma: { value: 0.0 },
+    uGrain: { value: 0.0 },
+    uGrainSeed: { value: new THREE.Vector2(0, 0) },
   },
   vertexShader: /* glsl */ `
     varying vec2 vUv;
@@ -34,6 +41,18 @@ const TiltShiftDOFShader = {
     uniform float uBlurStrength;
     uniform float uVignette;
     uniform float uStormTint;
+    #ifdef USE_CHROMA
+    uniform float uChroma;
+    #endif
+    #ifdef USE_GRAIN
+    uniform float uGrain;
+    uniform vec2 uGrainSeed;
+    float grainHash(vec2 p) {
+      vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+      p3 += dot(p3, p3.yzx + 33.33);
+      return fract((p3.x + p3.y) * p3.z);
+    }
+    #endif
     varying vec2 vUv;
 
     void main() {
@@ -60,6 +79,29 @@ const TiltShiftDOFShader = {
         col = sum.rgb;
       }
 
+      #ifdef USE_CHROMA
+        // Aberracion radial: nula en la zona central de Sela y creciente hacia bordes y esquinas
+        vec2 delta = vUv - vec2(0.5, uFocusY);
+        float distC = length(delta);
+        float edge = smoothstep(0.14, 0.68, distC);
+        float radial = edge * edge;
+        if (radial > 0.0005) {
+          vec2 shift = (delta / max(distC, 0.0001)) * (radial * uChroma);
+          vec2 uvR = clamp(vUv + shift, vec2(0.001), vec2(0.999));
+          vec2 uvB = clamp(vUv - shift, vec2(0.001), vec2(0.999));
+          if (coc < 0.05) {
+            col.r = texture2D(tDiffuse, uvR).r;
+            col.b = texture2D(tDiffuse, uvB).b;
+          } else {
+            vec2 bOff = (1.0 / max(uResolution, vec2(1.0))) * coc * vec2(0.42, 0.32);
+            col.r = 0.5 * (texture2D(tDiffuse, clamp(uvR + bOff, vec2(0.001), vec2(0.999))).r
+                         + texture2D(tDiffuse, clamp(uvR - bOff, vec2(0.001), vec2(0.999))).r);
+            col.b = 0.5 * (texture2D(tDiffuse, clamp(uvB + bOff, vec2(0.001), vec2(0.999))).b
+                         + texture2D(tDiffuse, clamp(uvB - bOff, vec2(0.001), vec2(0.999))).b);
+          }
+        }
+      #endif
+
       // Subtle quartz storm crystalline haze tint
       if (uStormTint > 0.001) {
         col = mix(col, col * vec3(0.74, 0.98, 1.14) + vec3(0.012, 0.028, 0.04), uStormTint * 0.85); // enfria sin velar: los negros siguen negros
@@ -73,6 +115,17 @@ const TiltShiftDOFShader = {
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
+
+      #ifdef USE_GRAIN
+        // Grano monocromo animado con mascara de luminancia: cero en negros profundos
+        float luma = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
+        float mask = smoothstep(0.025, 0.20, luma) * (1.0 - 0.35 * smoothstep(0.75, 1.0, luma));
+        if (mask > 0.001) {
+          vec2 gp = floor(gl_FragCoord.xy) + uGrainSeed;
+          float n = (grainHash(gp) + grainHash(gp + vec2(17.0, 31.0))) - 1.0;
+          gl_FragColor.rgb = clamp(gl_FragColor.rgb + vec3(n * uGrain * mask), 0.0, 1.0);
+        }
+      #endif
     }
   `,
 };
@@ -82,6 +135,9 @@ export interface PostFxRig {
   dofPass: ShaderPass;
   bloomPass: UnrealBloomPass;
   setDofIntensity: (percent: number) => void;
+  setFilmGrain: (level: PostFxLevel) => void;
+  setChromaticAberration: (level: PostFxLevel) => void;
+  advanceGrain: (timeSec: number) => void;
   resize: (width: number, height: number) => void;
 }
 
@@ -110,6 +166,23 @@ export function createPostFx(
   dofPass.uniforms.uFocusY.value = 0.48;
   composer.addPass(dofPass);
 
+  let grainOn = false;
+  let chromaOn = false;
+  let lastGrainTick = -1;
+
+  const setDefine = (key: string, on: boolean): void => {
+    const defs = dofPass.material.defines as Record<string, unknown>;
+    if (on) {
+      if (!(key in defs)) {
+        defs[key] = 1;
+        dofPass.material.needsUpdate = true;
+      }
+    } else if (key in defs) {
+      delete defs[key];
+      dofPass.material.needsUpdate = true;
+    }
+  };
+
   const setDofIntensity = (percent: number): void => {
     const p = Math.max(0, Math.min(200, percent));
     const norm = p / 100; // 0.0 .. 2.0
@@ -119,6 +192,38 @@ export function createPostFx(
     dofPass.uniforms.uFocusBand.value = Math.max(0.11, 0.23 - norm * 0.055);
   };
 
+  const setFilmGrain = (level: PostFxLevel): void => {
+    const idx = Math.max(0, Math.min(3, Math.round(level))) as PostFxLevel;
+    dofPass.uniforms.uGrain.value = GRAIN_VALS[idx];
+    const nextOn = idx > 0;
+    if (nextOn !== grainOn) {
+      grainOn = nextOn;
+      setDefine('USE_GRAIN', grainOn);
+    }
+  };
+
+  const setChromaticAberration = (level: PostFxLevel): void => {
+    const idx = Math.max(0, Math.min(3, Math.round(level))) as PostFxLevel;
+    dofPass.uniforms.uChroma.value = CHROMA_VALS[idx];
+    const nextOn = idx > 0;
+    if (nextOn !== chromaOn) {
+      chromaOn = nextOn;
+      setDefine('USE_CHROMA', chromaOn);
+    }
+  };
+
+  const advanceGrain = (timeSec: number): void => {
+    if (!grainOn) return;
+    // Cadencia cinematografica de 24 fps para el movimiento del grano
+    const tick = Math.floor(timeSec * 24);
+    if (tick === lastGrainTick) return;
+    lastGrainTick = tick;
+    dofPass.uniforms.uGrainSeed.value.set(
+      ((tick * 0.754877666) % 1) * 512,
+      ((tick * 0.569840291) % 1) * 512
+    );
+  };
+
   setDofIntensity(120);
 
   return {
@@ -126,6 +231,9 @@ export function createPostFx(
     dofPass,
     bloomPass,
     setDofIntensity,
+    setFilmGrain,
+    setChromaticAberration,
+    advanceGrain,
     resize(w: number, h: number) {
       composer.setSize(w, h);
       bloomPass.resolution.set(Math.max(1, Math.floor(w * 0.5)), Math.max(1, Math.floor(h * 0.5)));

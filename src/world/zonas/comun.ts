@@ -48,6 +48,26 @@ export interface ColliderCircle {
   r: number;
 }
 
+/** Encadena colisionadores circulares a lo largo de un muro o valla (mismo eje que deco.wall / deco.fence) */
+export function colisionaTramo(
+  colliders: ColliderCircle[],
+  x: number,
+  z: number,
+  len: number,
+  ry: number,
+  r: number,
+  rExtremo = r
+): void {
+  const paso = Math.max(0.45, Math.min(0.75, r * 2.2));
+  const n = Math.max(1, Math.ceil(len / paso));
+  const c = Math.cos(ry);
+  const s = -Math.sin(ry);
+  for (let i = 0; i <= n; i++) {
+    const t = -len / 2 + (len * i) / n;
+    colliders.push({ x: x + c * t, z: z + s * t, r: i === 0 || i === n ? rExtremo : r });
+  }
+}
+
 export interface ZoneQuartzDust {
   points: THREE.Points;
   baseY: Float32Array;

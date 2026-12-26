@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { warningTexture } from '../scenery';
-import { makeTiledTex, stoneTop, createCrystalSpire, createPortalBeacon, type Obra } from './comun';
+import { makeTiledTex, stoneTop, createCrystalSpire, createPortalBeacon, colisionaTramo, type Obra } from './comun';
 
 export function vadoCeniza(o: Obra): void {
   const { textures, progress, group, portals, interactables, colliders, lanternPositions, animatedObjects, deco, esc, piel, lado } = o;
@@ -86,7 +86,7 @@ export function vadoCeniza(o: Obra): void {
     [-14.8, -7.6, 5.6, 4.6, 0.12, 1], [14.9, -8.2, 5.8, 4.6, -0.12, 0], [-14.4, 11, 5.2, 4.4, 0.12, 0], [15.6, 8.4, 5.2, 4.4, -0.3, 1],
   ]) {
     deco.house(hx, hz, w, d, ry, gable === 1);
-    for (const e of [-1, 1]) colliders.push({ x: hx + Math.cos(ry) * e * w * 0.24, z: hz - Math.sin(ry) * e * w * 0.24, r: d * 0.56 });
+    for (const e of [-1, 1]) colliders.push({ x: hx + Math.cos(ry) * e * w * 0.24, z: hz - Math.sin(ry) * e * w * 0.24, r: d * 0.54 });
   }
   for (const [x, z] of [[-10.7, -4.6], [-11.6, -4.2], [10.9, -2.6], [11.0, -5.0], [-11, 8.4]]) {
     deco.barrel(x, z);
@@ -98,10 +98,12 @@ export function vadoCeniza(o: Obra): void {
   }
   deco.crate(11.35, -3.75, 0.25, 0.75, 1.15);
   // Fences, Pine groves, Wild Bushes & Mossy Boulders
-  deco.wall(-12.5, -14.8, 12.5);
-  deco.wall(12.5, -14.8, 12.5);
-  deco.wall(-12.5, 14.8, 12.5);
-  deco.wall(12.5, 14.8, 12.5);
+  for (const [wx, wz, wl] of [
+    [-12.5, -14.8, 12.5], [12.5, -14.8, 12.5], [-12.5, 14.8, 12.5], [12.5, 14.8, 12.5],
+  ]) {
+    deco.wall(wx, wz, wl);
+    colisionaTramo(colliders, wx, wz, wl, 0, 0.3, 0.42);
+  }
   for (const [tx, tz, sc] of [
     [-18.8, -12.5, 1.25], [-17.4, -1.6, 1.3], [-19.6, 12.5, 1.2], [-10.8, 12.2, 1.1],
     [19.2, -12.4, 1.25], [17.6, -1.8, 1.25], [19.8, 12.4, 1.15], [10.6, 12.6, 1.1],

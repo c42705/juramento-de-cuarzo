@@ -1,4 +1,4 @@
-import { createCrystalSpire, createPortalBeacon, type Obra } from './comun';
+import { createCrystalSpire, createPortalBeacon, colisionaTramo, type Obra } from './comun';
 
 export function senderoMolino(o: Obra): void {
   const { textures, progress, group, portals, interactables, enemySpawns, colliders, lanternPositions, animatedObjects, deco } = o;
@@ -24,8 +24,13 @@ export function senderoMolino(o: Obra): void {
       lanternPositions.push({ x: lx, y: 2.5, z: lz, color: 0xffa840, intensity: 14 });
     }
   }
-  deco.fence(3.2, -10.8, 11.5, Math.PI / 2);
-  deco.fence(3.2, 10.8, 11.5, Math.PI / 2);
+  for (const [fx, fz, fl, ry] of [
+    [3.2, -10.8, 11.5, Math.PI / 2],
+    [3.2, 10.8, 11.5, Math.PI / 2],
+  ]) {
+    deco.fence(fx, fz, fl, ry);
+    colisionaTramo(colliders, fx, fz, fl, ry, 0.22);
+  }
 
   for (const [tx, tz, sc] of [
     [-13.5, -12.5, 1.35], [-11.0, 13.0, 1.25], [13.5, -12.0, 1.3], [14.0, 12.2, 1.35],
