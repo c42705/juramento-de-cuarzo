@@ -47,3 +47,6 @@ El usuario, ante las tres opciones: «Combina la 1 y la 3 para hacerlo más inte
 - El Centinela espera en Vega de Cuarzo, tras una barrera. Tres subjefes guardan un fragmento del sello y una receta cada uno; con los tres se abre limpia y sale normal.
 - El Pozo de Vado es un pasaje opcional que lleva directo a él: se fuerza con la palma y tres Astillas de Cristal, desde el principio, y entonces sale enfurecido y con más vida.
 - **Muro del Centinela (decidido):** casi imposible, pero se puede. Vida y daño fijos, castigo desde 3 niveles por debajo y aviso de nivel recomendado.
+
+### Próxima versión de prueba
+No publicar otra copia hasta que buena parte del trabajo esté completa (usuario, 26-dic). Debe llevar: pantalla blanca, combos en su marco, colores, NPC, menús con talla de plata y lo que se apruebe del primer tramo.
