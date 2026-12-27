@@ -55,13 +55,14 @@ try {
       game.nivel(1);p.hp=p.maxHp;
       const antes={level:p.level,xp:p.xp,maxHp:p.maxHp,hp:p.hp};
       const orig=g.audio.sfx;const sfx=[];g.audio.sfx=function(k,...a){sfx.push(k);return orig.call(this,k,...a)};
+      const suena=g.audio.suena;g.audio.suena=function(k,...a){sfx.push(k);return suena.call(this,k,...a)};
       const subidos=g.ganaExperiencia(80+125+170+10);
-      g.audio.sfx=orig;
+      g.audio.sfx=orig;g.audio.suena=suena;
       return JSON.stringify({antes,subidos,level:p.level,xp:p.xp,maxHp:p.maxHp,hp:p.hp,toast:g.hud.toastEl.textContent,toastVisible:g.hud.toastEl.classList.contains('visible'),sfx});
     })()`);
     ok('subida multiple de 3 niveles', r.subidos === 3 && r.level === 4 && r.xp === 10, JSON.stringify({ subidos: r.subidos, level: r.level, xp: r.xp }));
     ok('subir nivel sube vida maxima y actual igual', r.maxHp === 141 && r.hp === 141 && r.hp - r.antes.hp === r.maxHp - r.antes.maxHp, JSON.stringify({ antes: r.antes, maxHp: r.maxHp, hp: r.hp }));
-    ok('aviso exacto Nivel N · hechizo y sonido heal', r.toast === 'Nivel 4 · Chispa' && r.toastVisible, JSON.stringify({ toast: r.toast, sfx: r.sfx }));
+    ok('aviso exacto Nivel N · hechizo y su sonido', r.toast === 'Nivel 4 · Chispa' && r.toastVisible && r.sfx.some((k) => ['heal', 'curacion', 'nivel'].includes(k)), JSON.stringify({ toast: r.toast, sfx: r.sfx }));
   }
 
   // 4. Vida maxima, ATK, MAG y DEF exactos a nivel 1, 11 y 26 con y sin armadura
