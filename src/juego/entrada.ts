@@ -1,3 +1,4 @@
+import { aperturaActiva } from '../ui/apertura';
 import { inputProfile } from '../systems/inputProfile';
 import type { JuramentoGame } from '../main';
 
@@ -389,6 +390,7 @@ export function pollGamepad(this: JuramentoGame, dt: number): { gx: number; gz: 
   if (!pads) return { gx, gz };
   const pad = pads.find((p) => p !== null);
   if (!pad) return { gx, gz };
+  if (aperturaActiva()) { this.prevGamepadButtons = pad.buttons.map((b) => b.pressed); return { gx, gz }; }
 
   const ax = pad.axes[0] ?? 0;
   const ay = pad.axes[1] ?? 0;

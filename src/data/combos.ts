@@ -88,4 +88,4 @@ export const LEGENDARIAS: Record<string, Legendaria> = {
   'weapon.frost_fang': { elemento: 'escarcha', estado: 'chill', dura: 4, aviso: '¡ESCARCHA!', remate: '¡FRACTURA!', arte: 'Invierno de la Sima', arteTexto: 'Un bosque de hielo congela lo que toca', color: 0x58dcff, claro: 0xe6fbff },
   'weapon.night_verdict': { elemento: 'noche', estado: 'marked', dura: 7, aviso: '¡MARCADO!', remate: '¡VEREDICTO!', arte: 'Juicio Nocturno', arteTexto: 'Cruza al rival y seis cortes caen después', color: 0xa24dff, claro: 0xecc6ff },
 };
-export const elementoDe = (w: string): Elemento => LEGENDARIAS[w]?.elemento ?? (w === 'weapon.quartz_dagger' ? 'cuarzo' : 'acero');
+export const elementoDe = (w: string): Elemento => LEGENDARIAS[w]?.elemento ?? (w === 'weapon.quartz_dagger' || w === 'weapon.quartz_estoc' ? 'cuarzo' : 'acero');

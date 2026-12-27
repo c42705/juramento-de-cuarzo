@@ -6,11 +6,12 @@ import { loadStatusParticleTextures, StatusParticleRig } from '../systems/status
 import { daForma } from '../systems/formas';
 import type { EstiloMundo } from '../data/estilos';
 import { atlasesJefe } from '../systems/jefeRig';
-import { ATLAS_BICHO } from '../systems/bichoRig';
+import { ATLAS_BICHO, ATLAS_SUBJEFE } from '../systems/bichoRig';
 import type { ZoneId } from '../types';
 import type { MusicaZona } from '../systems/audio';
 import { NIVEL_ZONA } from '../systems/nivel';
 import { MAP_ROOMS } from '../world/mapData';
+import { subjefeDeZona } from '../data/subjefes';
 import { createProceduralPropTextures } from '../world/proceduralTextures';
 import { buildZone, type BuiltZone } from '../world/zones';
 import { Scenery, disposeObject, disposeZoneGroup, addRimLight } from '../world/scenery';
@@ -344,6 +345,23 @@ export function montaDecorado(this: JuramentoGame, zoneId: ZoneId): BuiltZone {
   return built;
 }
 
+/** El atlas de los subjefes solo vive mientras se esta en su sala */
+export function cargaAtlasSubjefes(this: JuramentoGame): THREE.Texture {
+  let tex = this.spriteTexCache.get(ATLAS_SUBJEFE);
+  if (!tex) {
+    tex = this.texLoader.load(ATLAS_SUBJEFE, (t) => { t.colorSpace = THREE.SRGBColorSpace; });
+    tex.colorSpace = THREE.SRGBColorSpace;
+    this.spriteTexCache.set(ATLAS_SUBJEFE, tex);
+  }
+  return tex;
+}
+function liberaAtlasSubjefes(this: JuramentoGame): void {
+  const tex = this.spriteTexCache.get(ATLAS_SUBJEFE);
+  if (!tex) return;
+  this.spriteTexCache.delete(ATLAS_SUBJEFE);
+  tex.dispose();
+}
+
 export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, spawnZ: number): void {
   this.limpiaNpcs();
   this.audio.stopCustodianPhaseVoice();
@@ -354,6 +372,7 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
     disposeObject(e.group);
   }
   this.enemies = [];
+  liberaAtlasSubjefes.call(this);
   for (const v of this.vfxList) {
     this.vfxGroup.remove(v.mesh);
     if (!liberaProyectil(v.mesh)) disposeObject(v.mesh);
@@ -394,6 +413,9 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
 
   // Spawn NPCs
   this.creaNpcs(built);
+
+  // El atlas de subjefes se carga solo al entrar en su sala
+  if (subjefeDeZona(zoneId)) cargaAtlasSubjefes.call(this);
 
   // Spawn enemies & bosses
   for (const sp of built.enemySpawns) {

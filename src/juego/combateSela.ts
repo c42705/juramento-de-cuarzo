@@ -153,6 +153,7 @@ export function getWeaponElementalAdvantage(this: JuramentoGame): {
         label: 'Penumbra · Siguiente golpe aplica Marcado y -1 ATB',
       };
     case 'weapon.quartz_dagger':
+    case 'weapon.quartz_estoc':
       return {
         element: 'crystal',
         status: 'stagger',

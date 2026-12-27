@@ -3,8 +3,9 @@ import { isCustodianKind } from '../systems/audio';
 import { applyStatus, ENEMY_ARCHETYPES, hasStatus, type LiveEnemy } from '../systems/combat';
 import { ATK_CUSTODIO, escalaNivel, NIVEL_CUSTODIO, nivelDeZona, VIDA_CUSTODIO } from '../systems/nivel';
 import { subjefeDeZona } from '../data/subjefes';
+import { ZONE_META } from '../data/narrative';
 import { StatusParticleRig } from '../systems/statusParticles';
-import { ATLAS_BICHO, figuraBicho } from '../systems/bichoRig';
+import { ATLAS_BICHO, ATLAS_SUBJEFE, esSubjefeBicho, figuraBicho } from '../systems/bichoRig';
 import { creaBicho, LUZ_BICHO } from './bichos';
 import { atlasJefe, brilloCristal, creaRig } from '../systems/jefeRig';
 import type { ElementType, StatusType } from '../types';
@@ -17,13 +18,13 @@ import type { JuramentoGame } from '../main';
 export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof ENEMY_ARCHETYPES, x: number, z: number): void {
   const zonaActual = this.currentZone?.id ?? this.progress.zone;
   const sub = id.startsWith('calienta') ? undefined : subjefeDeZona(zonaActual);
-  const subOk = sub && sub.sustituto === kind ? sub : undefined;
+  const subOk = sub && sub.id === kind ? sub : undefined;
   const archBase = ENEMY_ARCHETYPES[kind];
-  const arch = subOk ? { ...archBase, name: subOk.nombre, enemyTier: 3 as const } : archBase;
+  const arch = subOk ? { ...archBase, name: subOk.nombre, enemyTier: 3 as const, scale: subOk.escala, custodianTitle: ZONE_META[subOk.zona].subtitle } : archBase;
   const rig = arch.isBoss ? creaRig(arch.kind) : undefined;
   const g = new THREE.Group();
   const bicho = rig ? null : creaBicho(arch.kind, arch.scale, g);
-  const tex = this.spriteTexCache.get(rig ? atlasJefe(arch.kind, 1) : bicho ? ATLAS_BICHO : arch.spritePath);
+  const tex = this.spriteTexCache.get(rig ? atlasJefe(arch.kind, 1) : bicho ? (esSubjefeBicho(arch.kind) ? ATLAS_SUBJEFE : ATLAS_BICHO) : arch.spritePath);
   const pad = SPRITE_BOTTOM_PAD[arch.spritePath] ?? 0.06;
   const mat = new THREE.MeshStandardMaterial({
     map: tex ?? null,
@@ -216,6 +217,10 @@ export function getActiveBoss(this: JuramentoGame): LiveEnemy | null {
   return this.enemies.find((e) => e.arch.isBoss && !e.dead && !e.pasiva) ?? null;
 }
 
+export function getActiveSubjefe(this: JuramentoGame): LiveEnemy | null {
+  return this.enemies.find((e) => e.esSubjefe && !e.dead && !e.pasiva) ?? null;
+}
+
 export function updateEnemies(this: JuramentoGame, dt: number): void {
   const px = this.playerGroup.position.x;
   const pz = this.playerGroup.position.z;
@@ -274,13 +279,18 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
 
     if (e.temple) e.temple = Math.max(0, e.temple - dt);
 
+    // La escarcha apaga las brasas del Mastin durante 6 s
+    if (e.sinQuemadura && e.sinQuemadura > 0) {
+      e.sinQuemadura = Math.max(0, e.sinQuemadura - dt);
+      if (e.statuses.some((st) => st.type === 'burn')) e.statuses = e.statuses.filter((st) => st.type !== 'burn');
+    }
     // Status ticks + billboarded status particles sync
     if (e.statuses.length > 0) {
       for (const st of [...e.statuses]) {
         if (!e.statuses.includes(st)) continue; // la quemadura puede cerrar una fase y dejarlo sin estados a mitad de la vuelta
         const decayMult = st.type === 'burn' && this.weather === 'lluvia' && !e.arch.isBoss ? 2.5 : 1.0;
         st.remaining -= dt * decayMult;
-        if (st.type === 'burn') {
+        if (st.type === 'burn' && !(e.sinQuemadura && e.sinQuemadura > 0)) {
           st.tickTimer = (st.tickTimer ?? 1) - dt;
           if (st.tickTimer <= 0) {
             st.tickTimer = 1.0;

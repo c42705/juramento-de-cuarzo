@@ -32,7 +32,14 @@ try {
     ok(`${zona}: musica de la ultima fase`, m === espera, m);
     await w(1500);
   }
-  for (const [zona, espera] of [['prados_ceniza', 'prados'], ['cripta_ceniza', 'cripta'], ['camara_horno', 'cripta'], ['balsa_hundida', 'marisma'], ['abside_coro', 'capilla'], ['cumbres_heladas', 'cumbres'], ['vado_ceniza', 'pueblo']]) {
+  // Salas de los subjefes: tema de jefe mientras vive y, al vencerlo, el de la zona
+  for (const [zona, espera] of [['camara_horno', 'cripta'], ['balsa_hundida', 'marisma'], ['abside_coro', 'capilla']]) {
+    await ev(`game.teleport('${zona}')`); await w(400); const viva = await ev('game.interno.audio.currentBgm');
+    await ev(`(()=>{const g=game.interno;for(const e of [...g.enemies])if(!e.dead)g.damageEnemy(e,99999,'physical')})()`);
+    let m = ''; for (let i = 0; i < 40 && m !== espera; i++) { await ev('game.restoreHealth()'); await ev('game.sim(.25)'); m = await ev('game.interno.audio.currentBgm'); }
+    ok(`${zona}: tema de jefe en la pelea y el suyo al vencer`, viva === 'boss' && m === espera, viva + ' -> ' + m);
+  }
+  for (const [zona, espera] of [['prados_ceniza', 'prados'], ['cripta_ceniza', 'cripta'], ['cumbres_heladas', 'cumbres'], ['vado_ceniza', 'pueblo']]) {
     await ev(`game.teleport('${zona}')`); await w(400);
     const m = await ev('game.interno.audio.currentBgm'), hay = espera === 'pueblo' || await ev(`fetch(new URL('/assets/audio/bgm_${espera}.mp3', location.href), { method: 'HEAD' }).then((r) => r.ok)`);
     ok(`${zona}: su musica`, m === espera && hay, m);

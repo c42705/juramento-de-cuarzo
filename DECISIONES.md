@@ -108,3 +108,8 @@ Elegidos en el tablero: los 36 sonidos de los seis subjefes (las tres versiones 
 - Del documento de guiones: el Cristal Madre habla; el reflejo de Maren aparece; el Anciano repite su primera frase para cerrar el círculo; narrador con voz humana; acento de Sela, México.
 - **Entrar en la Capilla sin haber decidido el peaje:** lo elige el jugador, con dos vías: (a) pagar a plazos: el recaudador deja pasar con una señal y apunta la deuda en el Libro; (b) la grieta lateral, que se rompe con un golpe fuerte y deja el peaje pendiente. Si la deuda nunca se salda, Final III.
 - **Armas de los tres primeros subjefes:** dibujos B (sable de ala), A (mandoble de colmillos) y A (estoque de incensario). Números, hechizos y forja delegados: `docs/armas_subjefes.md`.
+
+## Peaje del Molino: 1.500 monedas (26-12, noche; sustituye a las 15.000)
+- «déjalo en 1500 y quizá unos monstruos o jefes tiran un poco más, que se base también en la venta de materiales y equipo».
+- El peaje sube de 150 a **1.500**. Los jefes, subjefes y algunos monstruos sueltan algo más. La cuenta incluye vender materiales y equipo.
+- Falta medir cuánto reúne una partida que lo explora todo, y programarlo junto con los finales nuevos.

@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { applyStatus, hasStatus, type LiveEnemy } from '../systems/combat';
-import { BichoRig, figuraBicho } from '../systems/bichoRig';
+import { BichoRig, esSubjefeBicho, figuraBicho, vistaBicho } from '../systems/bichoRig';
 import { cenizaDe } from '../systems/jefeRig';
-import { BICHOS } from '../data/bichosVistas';
+import { getStatusDurationDefault } from '../systems/progression';
 import type { StatusType } from '../types';
 import type { Elemento } from '../data/combos';
 import { disposeObject } from '../world/scenery';
@@ -42,8 +42,39 @@ const LEJOS: Record<string, Record<string, Ataque>> = {
 };
 for (const [v, c] of [['capataz', 'minero'], ['talador', 'lenador'], ['garza_vieja', 'garza']]) { CERCA[v] = CERCA[c]; LEJOS[v] = LEJOS[c]; } // el veterano pelea como el corriente
 const CORO = 9; // hasta donde se oye el aullido
+
+/** Ataques de los subjefes: aviso y zona de dano del documento, con los clips aprobados */
+type ZonaSub = 'cono' | 'semicirculo' | 'circulo' | 'anillo' | 'franja' | 'aullido';
+interface AtaqueSub {
+  cerca?: boolean; lejos?: boolean; min: number; max: number;
+  aviso: number; dano: number; zona: ZonaSub;
+  radio?: number; angulo?: number; ancho?: number;
+  espera?: number; peso?: number; imparable?: boolean; empuja?: number;
+}
+const SUB_ATAQUES: Record<string, Record<string, AtaqueSub>> = {
+  garza_blanca: {
+    picotazo: { cerca: true, min: 0, max: 0.3, aviso: 0.55, dano: 1, zona: 'cono', radio: 3.6, angulo: Math.PI / 5, peso: 0.65 },
+    aletazo: { cerca: true, min: 0, max: 0, aviso: 0.75, dano: 1, zona: 'semicirculo', radio: 3.6, empuja: 8, peso: 0.35 },
+    picado: { lejos: true, min: -2.8, max: 5, aviso: 1.05, dano: 1, zona: 'circulo', radio: 1.15, espera: 5.5 },
+  },
+  mastin_brasas: {
+    mordisco: { cerca: true, min: 0, max: 0.1, aviso: 0.5, dano: 1, zona: 'cono', radio: 2.45, angulo: Math.PI / 3, peso: 1 },
+    embestida: { lejos: true, min: -1.65, max: 4.5, aviso: 0.85, dano: 1, zona: 'franja', ancho: 1.15, imparable: true, espera: 7, peso: 0.55 },
+    aullido: { lejos: true, min: 0, max: 9, aviso: 1.1, dano: 0, zona: 'aullido', espera: 11, peso: 0.45 },
+  },
+  confesor_pendulo: {
+    pendulo: { cerca: true, min: 0, max: 0.4, aviso: 0.7, dano: 1, zona: 'semicirculo', radio: 4.2, peso: 0.55 },
+    barrido: { cerca: true, min: 0, max: 0.2, aviso: 0.65, dano: 1, zona: 'anillo', radio: 3.2, peso: 0.45 },
+    golpe_suelo: { lejos: true, min: -2.55, max: 4.5, aviso: 0.85, dano: 1, zona: 'franja', ancho: 1.15, imparable: true, espera: 6 },
+  },
+};
+const SUB_SON: Record<string, { aviso: string; paso: string; golpe: Record<string, string>; muere: string }> = {
+  garza_blanca: { aviso: 'gblanca_aviso', paso: 'gblanca_paso', golpe: { picotazo: 'gblanca_pico', aletazo: 'gblanca_ala', picado: 'gblanca_clavada' }, muere: 'gblanca_muere' },
+  mastin_brasas: { aviso: 'mastin_aviso', paso: 'mastin_paso', golpe: { mordisco: 'mastin_mordisco', embestida: 'mastin_embestida', aullido: 'mastin_aullido' }, muere: 'mastin_muere' },
+  confesor_pendulo: { aviso: 'confesor_aviso', paso: 'confesor_paso', golpe: { pendulo: 'confesor_voleo', barrido: 'confesor_voleo', golpe_suelo: 'confesor_suelo' }, muere: 'confesor_muere' },
+};
 /** luz propia para que se lean sobre el suelo: los oscuros llevan mas */
-export const LUZ_BICHO: Record<string, number> = { errante: 0.24, sabueso: 0.42, acolito: 0.42, minero: 0.34, capataz: 0.34, guardian: 0.26, lenador: 0.24, talador: 0.24, garza: 0.2, garza_vieja: 0.2 };
+export const LUZ_BICHO: Record<string, number> = { errante: 0.24, sabueso: 0.42, acolito: 0.42, minero: 0.34, capataz: 0.34, guardian: 0.26, lenador: 0.24, talador: 0.24, garza: 0.2, garza_vieja: 0.2, garza_blanca: 0.2, mastin_brasas: 0.42, confesor_pendulo: 0.42 };
 /** farol y magia de cada orden de acolitos */
 const ORDEN: Record<string, { el: Elemento; luz: number }> = { vigia_escarcha: { el: 'escarcha', luz: 0x6fc8ff }, acolito_inquisidor: { el: 'noche', luz: 0xb070ff } };
 const ordenDe = (kind: string): { el: Elemento; luz: number } => ORDEN[kind] ?? { el: 'fuego', luz: 0xff5a3a };
@@ -56,9 +87,10 @@ const TONO: Record<string, number> = {
   guardian: 0x9fe8ff,
   lenador: 0xffa04a, talador: 0xffa04a,
   garza: 0xffa8cc, garza_vieja: 0xffa8cc,
+  garza_blanca: 0xffa8cc, mastin_brasas: 0xff8c42, confesor_pendulo: 0x6fc8ff,
 };
 /** lo que brota del suelo: cuarzo, cuarzo morado de las minas, raices del bosque o sal */
-const PUA: Record<string, number> = { minero: 0x7a68ff, capataz: 0x7a68ff, lenador: 0x7a5232, talador: 0x7a5232, garza: 0xff9cc4, garza_vieja: 0xff9cc4 };
+const PUA: Record<string, number> = { minero: 0x7a68ff, capataz: 0x7a68ff, lenador: 0x7a5232, talador: 0x7a5232, garza: 0xff9cc4, garza_vieja: 0xff9cc4, garza_blanca: 0xff9cc4 };
 let brillo: THREE.Texture | null = null;
 const HALO_GEO = new THREE.PlaneGeometry(2.6, 2.6).rotateX(-Math.PI / 2);
 HALO_GEO.userData.shared = true;
@@ -82,7 +114,7 @@ export function creaBicho(kind: string, escala: number, grupo: THREE.Group): { r
   if (!f) return null;
   const luz = f === 'acolito' ? halo(ordenDe(kind).luz) : undefined; // el farol alumbra el suelo sin costar una luz de verdad
   if (luz) grupo.add(luz);
-  return { rig: new BichoRig(kind), talla: (escala * BICHOS[f].alto) / 256, luz };
+  return { rig: new BichoRig(kind), talla: (escala * vistaBicho(f).alto) / 256, luz };
 }
 
 /** Id del sonido propio de cada rival comun al soltar su golpe */
@@ -101,6 +133,7 @@ function idAtaque(f: string, qid: string): string {
 export function eligeAtaqueBicho(this: JuramentoGame, e: LiveEnemy, dist: number, tapado: boolean): boolean {
   const b = e.bicho;
   if (!b || dist > e.arch.aggroRange) return false;
+  if (esSubjefeBicho(e.arch.kind)) return eligeAtaqueSubjefe.call(this, e, dist, tapado);
   const f = figuraBicho(e.arch.kind)!, alcance = e.arch.attackRange, px = this.playerGroup.position.x, pz = this.playerGroup.position.z;
   let id = '', a: Ataque | undefined;
   if (dist <= alcance + 0.25 && e.cooldown <= 0) {
@@ -133,23 +166,57 @@ export function eligeAtaqueBicho(this: JuramentoGame, e: LiveEnemy, dist: number
   return true;
 }
 
+function eligeAtaqueSubjefe(this: JuramentoGame, e: LiveEnemy, dist: number, tapado: boolean): boolean {
+  const b = e.bicho!, kind = e.arch.kind, Q = SUB_ATAQUES[kind], son = SUB_SON[kind], f = figuraBicho(kind)!, alcance = e.arch.attackRange;
+  if (!b || !Q || !son || dist > e.arch.aggroRange) return false;
+  const px = this.playerGroup.position.x, pz = this.playerGroup.position.z;
+  let id = '', a: AtaqueSub | undefined;
+  const escoge = (l: [string, AtaqueSub][]): void => {
+    if (!l.length) return;
+    let r = Math.random() * l.reduce((n, [, q]) => n + (q.peso ?? 1), 0);
+    for (const [k, q] of l) if (!a && (r -= q.peso ?? 1) <= 0) { id = k; a = q; }
+    if (!a) { [id, a] = l[l.length - 1]; }
+  };
+  if (dist <= alcance + 0.25 && e.cooldown <= 0) escoge(Object.entries(Q).filter(([, q]) => q.cerca && dist <= alcance + q.max));
+  else if (!tapado && e.specialCooldown <= 0 && e.cooldown <= 0.5 && this.turnoBicho <= 0) escoge(Object.entries(Q).filter(([, q]) => q.lejos && dist >= alcance + q.min && dist <= alcance + q.max));
+  if (!a) return false;
+  const lejos = Boolean(a.lejos), dx = px - e.x, dz = pz - e.z, d = Math.max(0.001, Math.hypot(dx, dz)), dirX = dx / d, dirZ = dz / d;
+  e.telegraphType = 'melee';
+  e.unblockableTelegraph = Boolean(a.imparable);
+  e.telegraph = a.aviso;
+  let tx = px, tz = pz;
+  if (id === 'embestida') { tx = px - dirX * 0.85; tz = pz - dirZ * 0.85; }
+  else if (id === 'golpe_suelo') { tx = e.x + dirX * (alcance + 1); tz = e.z + dirZ * (alcance + 1); }
+  e.ataque = { id, dur: e.telegraph, x0: e.x, z0: e.z, tx, tz, soltado: false, dirX, dirZ };
+  if (!e.musicaSubjefe) { e.musicaSubjefe = true; this.audio.playBossPhaseBgm(1); }
+  this.audio.suena(son.aviso, { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 });
+  if (lejos) { e.specialCooldown = (a.espera ?? 6) * e.cadenceMult * (0.85 + Math.random() * 0.4); this.turnoBicho = 1.1; }
+  const mat = e.telegraphRing.material as THREE.MeshBasicMaterial;
+  mat.color.setHex(e.unblockableTelegraph ? 0xff1e2d : a.zona === 'aullido' ? 0x7fe8e0 : 0xd94a4a);
+  b.rig.preparar(id, Math.max(0.15, e.telegraph - b.rig.lib.clips[id].pega));
+  return true;
+}
+
 /** Contraataque animado tras un parry de un enemigo comun */
 export function contraataqueBicho(this: JuramentoGame, e: LiveEnemy): void {
   const b = e.bicho;
   if (!b) return;
   const f = figuraBicho(e.arch.kind);
-  const id = f ? Object.keys(CERCA[f] ?? {})[0] : '';
+  const id = esSubjefeBicho(e.arch.kind) ? Object.entries(SUB_ATAQUES[e.arch.kind] ?? {}).find(([, q]) => q.cerca)?.[0] ?? '' : f ? Object.keys(CERCA[f] ?? {})[0] : '';
   if (!id) return;
+  const dx = this.playerGroup.position.x - e.x, dz = this.playerGroup.position.z - e.z, d = Math.max(0.001, Math.hypot(dx, dz));
   e.telegraph = 0.62;
   e.telegraphType = 'melee';
   e.unblockableTelegraph = false;
-  e.ataque = { id, dur: 0.62, x0: e.x, z0: e.z, tx: this.playerGroup.position.x, tz: this.playerGroup.position.z, soltado: false };
+  if (esSubjefeBicho(e.arch.kind)) e.ultimoAtaque = id;
+  e.ataque = { id, dur: 0.62, x0: e.x, z0: e.z, tx: this.playerGroup.position.x, tz: this.playerGroup.position.z, soltado: false, dirX: dx / d, dirZ: dz / d };
   (e.telegraphRing.material as THREE.MeshBasicMaterial).color.setHex(0xffb84c);
   b.rig.preparar(id, Math.max(0.15, 0.62 - b.rig.lib.clips[id].pega));
 }
 
 /** Marca en el suelo y movimiento mientras avisa. El aviso se cierra justo en el impacto. */
 export function avisaBicho(this: JuramentoGame, e: LiveEnemy, dt: number): void {
+  if (esSubjefeBicho(e.arch.kind)) { avisaSubjefe.call(this, e, dt); return; }
   const b = e.bicho!, q = e.ataque!, f = figuraBicho(e.arch.kind)!, a = LEJOS[f][q.id] ?? CERCA[f][q.id], pega = b.rig.lib.clips[q.id].pega, anillo = e.telegraphRing, R = e.arch.attackRange;
   if (!q.soltado && e.telegraph <= pega) {
     q.soltado = true;
@@ -182,15 +249,158 @@ export function avisaBicho(this: JuramentoGame, e: LiveEnemy, dt: number): void 
   if (q.id === 'conjuro' && Math.random() < dt * 34) { const p = b.rig.punto('farol'); this.magia.acude(e.x + p.x * e.talla, p.y * e.talla, e.z, 1.1, ordenDe(e.arch.kind).luz, 'centinela'); }
 }
 
+function avisaSubjefe(this: JuramentoGame, e: LiveEnemy, dt: number): void {
+  const b = e.bicho!, q = e.ataque!, Q = SUB_ATAQUES[e.arch.kind], a = Q[q.id], pega = b.rig.lib.clips[q.id].pega, anillo = e.telegraphRing, R = e.arch.attackRange;
+  if (!a) return;
+  if (!q.soltado && e.telegraph <= pega) {
+    q.soltado = true;
+    b.rig.soltar(q.id === 'picado' || q.id === 'embestida' ? 0 : undefined);
+    if (q.id === 'picado' || q.id === 'embestida') this.impactVfx.dust(e.x, e.z, q.tx >= e.x ? -1 : 1, 6);
+  }
+  if (q.id === 'picado' || q.id === 'embestida') {
+    if (q.soltado) {
+      const k = Math.min(1, 1 - Math.max(0, e.telegraph) / pega);
+      e.x = q.x0 + (q.tx - q.x0) * k;
+      e.z = q.z0 + (q.tz - q.z0) * k;
+      e.group.position.set(e.x, 0, e.z);
+      if (q.id === 'embestida' && Math.random() < dt * 40) this.impactVfx.dust(e.x, e.z, q.tx >= e.x ? -1 : 1, 1);
+    } else { q.x0 = e.x; q.z0 = e.z; }
+  }
+  if (q.id === 'picado') {
+    anillo.position.set(q.tx - e.x, 0.06, q.tz - e.z);
+    anillo.rotation.y = 0;
+    anillo.scale.setScalar((a.radio ?? 1.15) / R);
+  } else if (a.zona === 'franja') {
+    const lx = q.tx - q.x0, lz = q.tz - q.z0, l = Math.max(0.01, Math.hypot(lx, lz));
+    anillo.position.set((q.x0 + q.tx) / 2 - e.x, 0.06, (q.z0 + q.tz) / 2 - e.z);
+    anillo.rotation.y = -Math.atan2(lz, lx);
+    anillo.scale.set(l / 2 / R, 1, (a.ancho ?? 1.15) / R);
+  } else if (a.zona === 'aullido') {
+    anillo.position.set(0, 0.06, 0);
+    anillo.rotation.y = 0;
+    anillo.scale.setScalar(0.8);
+  } else {
+    anillo.position.set(0, 0.06, 0);
+    anillo.rotation.y = 0;
+    anillo.scale.setScalar((a.radio ?? R) / R);
+  }
+}
+
 function recoge(e: LiveEnemy): void {
   e.ataque = undefined;
   e.telegraphRing.position.set(0, 0.06, 0);
   e.telegraphRing.rotation.y = 0;
   e.telegraphRing.scale.setScalar(1);
 }
+function golpeaSubjefe(this: JuramentoGame, e: LiveEnemy, dist: number, estado: StatusType | undefined): void {
+  const b = e.bicho!, q = e.ataque!, kind = e.arch.kind, Q = SUB_ATAQUES[kind], a = Q?.[q.id], son = SUB_SON[kind];
+  if (!b || !q || !a || !son) return;
+  const V = this.impactVfx, m = this.magia, pp = this.playerGroup.position, R = Math.random, lado = b.rig.mira, z = e.z + 0.15;
+  const x0 = q.x0, z0 = q.z0, dirX = q.dirX ?? (lado >= 0 ? 1 : -1), dirZ = q.dirZ ?? 0;
+  const px = pp.x, pz = pp.z;
+  const empuja = (v: number): void => { const d = Math.max(0.2, Math.hypot(pp.x - e.x, pp.z - e.z)); if (this.playerRecoilTimer > 0 || this.invulnTimer > 0) { this.playerKbVx += ((pp.x - e.x) / d) * v; this.playerKbVz += ((pp.z - e.z) / d) * v; } };
+  const enZona = (): boolean => {
+    if (a.zona === 'aullido') return false;
+    if (a.zona === 'circulo') return Math.hypot(px - q.tx, pz - q.tz) <= (a.radio ?? 1.15) + 0.25;
+    if (a.zona === 'anillo') return Math.hypot(px - e.x, pz - e.z) <= (a.radio ?? 1) + 0.25;
+    if (a.zona === 'franja') {
+      const sx = q.tx - x0, sz = q.tz - z0, l2 = sx * sx + sz * sz;
+      if (l2 < 1e-3) return Math.hypot(px - x0, pz - z0) <= (a.ancho ?? 1) + 0.25;
+      const t = Math.max(0, Math.min(1, ((px - x0) * sx + (pz - z0) * sz) / l2));
+      return Math.hypot(px - (x0 + sx * t), pz - (z0 + sz * t)) <= (a.ancho ?? 1) + 0.25;
+    }
+    const dx = px - x0, dz = pz - z0, d = Math.hypot(dx, dz), radio = (a.radio ?? e.arch.attackRange) + 0.25;
+    if (d > radio) return false;
+    if (d < 1e-3) return true;
+    if (a.zona === 'semicirculo') return (dx * dirX + dz * dirZ) / d >= 0;
+    return (dx * dirX + dz * dirZ) / d >= Math.cos(a.angulo ?? Math.PI / 4);
+  };
+  const pega = (): void => this.damagePlayer(e.scaledAtk * a.dano, estado, e.x, e.z, e, Boolean(a.imparable));
+  const id = q.id;
+  e.ultimoAtaque = id;
+  e.unblockableTelegraph = false;
+  e.cooldown = e.arch.attackCooldown * e.cadenceMult * (hasStatus(e.statuses, 'haste') ? 0.78 : 1);
+  const golpeSon = son.golpe[id];
+  if (golpeSon) this.audio.suena(golpeSon, { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 });
+  recoge(e);
+  if (id === 'picado' || id === 'embestida') {
+    e.x = q.tx; e.z = q.tz; e.antesX = e.x; e.antesZ = e.z; e.group.position.set(e.x, 0, e.z);
+  }
+  const p = b.rig.punto(kind === 'mastin_brasas' ? 'boca' : 'punta'), qx = e.x + p.x * e.talla, qy = 0.04 + p.y * e.talla;
+  if (id === 'picado') {
+    const col = PUA[kind] ?? 0x9ff0e6;
+    V.ring(e.x, e.z, (a.radio ?? 1.15) * 2.1, col);
+    for (const s of [-1, 1]) V.dust(e.x, e.z, s, 6);
+    m.soltar('cuarzo', e.x, 0.3, z, 14, 0, 1.6, 1.7, 0.5);
+    for (let i = 0; i < 4; i++) { const g = R() * 6.283; m.pico(e.x + Math.cos(g) * 0.6, e.z + Math.sin(g) * 0.45, 0.45 + R() * 0.35, Math.cos(g), 'cuarzo', 0.02 * i, 0.6, col); }
+    this.shakeTimer = Math.max(this.shakeTimer, 0.16);
+    const mz = this.currentZone?.mazmorra;
+    const crust = mz?.piezas.find((pz2) => pz2.tipo === 'q' && Math.abs(pz2.x - e.x) < 1 && Math.abs(pz2.z - e.z) < 1);
+    if (crust) {
+      crust.golpes = 2; crust.g.visible = false; crust.espera = 0;
+      V.shatter(e.x, 0.2, e.z, lado, 0.3, 12, 0xf0e2dc);
+      applyStatus(e.statuses, 'stagger', 3.0);
+      e.staggerGauge = 100;
+      b.rig.cancelar();
+    }
+    if (enZona()) pega();
+  } else if (id === 'aletazo') {
+    V.crescent(e.x + lado * 0.4, 1, z, lado, 1.6, -1.2, 1.2, 0xe6eef4, 0.4);
+    for (const s of [-0.5, 0, 0.5]) V.dust(e.x + lado * 0.8, e.z + s, lado, 5);
+    if (enZona()) { pega(); empuja(a.empuja ?? 8); }
+  } else if (id === 'picotazo') {
+    V.crescent(qx - lado * 0.35, qy, z, lado, 0.7, -0.5, 0.5, 0xffd8e6, 0.3);
+    V.shatter(qx, qy, z, lado * 0.6, 0.2, 5, 0xffb6d2);
+    if (enZona()) pega();
+  } else if (id === 'mordisco') {
+    V.crescent(qx + lado * 0.1, qy, z, lado, 0.7, -1.1, 1.1, 0xbff6ff);
+    m.soltar('cuarzo', qx, qy, z, 6, lado * 0.6, 0.6);
+    if (enZona()) pega();
+  } else if (id === 'embestida') {
+    V.ring(e.x + lado * 0.6, e.z, 2.4, 0xffa64a);
+    V.crescent(e.x + lado * 0.5, 1, z, lado, 1.2, -0.9, 0.9, 0xd8f4ff);
+    m.soltar('fuego', e.x + lado * 0.8, 1, z, 16, lado * 0.8, 0.8, 1.5, 0.4);
+    for (const s of [-1, 1]) V.dust(e.x + lado * 0.4, e.z, s, 5);
+    this.shakeTimer = Math.max(this.shakeTimer, 0.14);
+    if (enZona()) { pega(); empuja(7); }
+  } else if (id === 'aullido') {
+    e.aulla = 0;
+    // nunca mas de cuatro sabuesos vivos a la vez
+    const vivos = this.enemies.filter((o) => !o.dead && o.arch.kind === 'sabueso').length;
+    for (let i = 0; i < Math.min(2, 4 - vivos); i++) {
+      const [fx, fz] = this.sueloLibre(e.x + (i === 0 ? -1.8 : 1.8), e.z + (i === 0 ? 0.8 : -0.8));
+      this.spawnEnemy(`aullido_${e.id}_${i}_${Math.floor(R() * 1e6)}`, 'sabueso', fx, fz);
+      const o = this.enemies[this.enemies.length - 1];
+      if (o) { o.hp = o.maxHp = 25; o.cooldown = 0.6; }
+    }
+    applyStatus(e.statuses, 'haste', 5);
+    for (const o of this.enemies) if (!o.dead && !o.arch.isBoss && Math.hypot(o.x - e.x, o.z - e.z) < CORO) applyStatus(o.statuses, 'haste', 5);
+  } else if (id === 'pendulo') {
+    V.crescent(e.x + lado * 0.5, 1.2, z, lado, 1.8, -1.3, 1.3, 0x9ee8ff, 0.4);
+    for (const s of [-0.6, 0, 0.6]) V.dust(e.x + lado * 0.8, e.z + s, lado, 4);
+    m.soltar('escarcha', qx, 0.6, z, 18, lado * 0.8, 1.4, 1.8, 0.5);
+    if (enZona()) pega();
+  } else if (id === 'barrido') {
+    V.crescent(e.x + lado * 0.15, 0.95, z, lado, 1.8, -2.2, 1.5, 0xbfefff, 0.45);
+    for (const s of [-0.9, 0, 0.9]) V.dust(e.x + s, e.z, lado, 4);
+    m.soltar('escarcha', qx, 0.25, z, 14, lado * 0.4, 0.4, 1.2, 0.5);
+    if (enZona()) pega();
+  } else if (id === 'golpe_suelo') {
+    const cx = e.x + dirX * (e.arch.attackRange + 1) * 0.55, cz = e.z + dirZ * (e.arch.attackRange + 1) * 0.55;
+    V.crescent(cx, 1.1, z, lado, 1.6, 1.4, -0.75, 0x9ee8ff);
+    V.ring(cx, cz, 2.2, 0x9ee8ff);
+    V.shatter(cx, 0.2, cz, lado, 0, 12, 0xbfefff);
+    for (const s of [-0.8, 0, 0.8]) m.pico(cx + s * 0.6, cz, 1.35 + R() * 0.4, dirX, 'escarcha', 0.02 * (s + 1), 0.6, 0xbfefff);
+    m.soltar('escarcha', cx, 0.4, cz, 18, dirX * 0.4, 1.4, 1.8, 0.5);
+    for (const s of [-1, 1]) V.dust(cx, cz, s, 5);
+    this.shakeTimer = Math.max(this.shakeTimer, 0.18);
+    if (enZona()) pega();
+  }
+}
 
 /** El impacto */
 export function golpeaBicho(this: JuramentoGame, e: LiveEnemy, dist: number, estado: StatusType | undefined): void {
+  if (esSubjefeBicho(e.arch.kind)) { golpeaSubjefe.call(this, e, dist, estado); return; }
   const b = e.bicho!, q = e.ataque!, f = figuraBicho(e.arch.kind)!, a = LEJOS[f][q.id] ?? CERCA[f][q.id], rojo = e.unblockableTelegraph, V = this.impactVfx, m = this.magia;
   const lado = b.rig.mira, z = e.z + 0.15, p = b.rig.punto(f === 'sabueso' ? 'boca' : 'punta'), qx = e.x + p.x * e.talla, qy = 0.04 + p.y * e.talla, pp = this.playerGroup.position, R = Math.random, { el, luz } = ordenDe(e.arch.kind);
   const empuja = (v: number): void => { const d = Math.max(0.2, Math.hypot(pp.x - e.x, pp.z - e.z)); if (this.playerRecoilTimer > 0 || this.invulnTimer > 0) { this.playerKbVx += ((pp.x - e.x) / d) * v; this.playerKbVz += ((pp.z - e.z) / d) * v; } };
@@ -258,12 +468,23 @@ export function golpeaBicho(this: JuramentoGame, e: LiveEnemy, dist: number, est
   }
 }
 
-/** Golpear al que aulla le corta la llamada */
-export function cortaAullido(this: JuramentoGame, e: LiveEnemy): void {
+/** Golpear al que aulla le corta la llamada; al Mastin, si es un golpe fuerte, lo tambalea */
+export function cortaAullido(this: JuramentoGame, e: LiveEnemy, fuerte = false): void {
   if (e.ataque?.id !== 'aullido' || e.telegraph <= 0) return;
   e.telegraph = 0;
   e.cooldown = Math.max(e.cooldown, 0.9);
   (e.telegraphRing.material as THREE.MeshBasicMaterial).opacity = 0;
+  if (e.arch.kind === 'mastin_brasas') {
+    e.ataque = undefined;
+    e.telegraphRing.position.set(0, 0.06, 0);
+    e.telegraphRing.rotation.y = 0;
+    e.telegraphRing.scale.setScalar(1);
+    e.bicho?.rig.cancelar();
+    if (fuerte) {
+      applyStatus(e.statuses, 'stagger', getStatusDurationDefault('stagger'));
+      e.staggerGauge = 100;
+    }
+  }
 }
 
 /** Los cristales corren por el suelo y golpean cuando llegan a Sela, no antes */
@@ -305,7 +526,9 @@ export function paraEscudo(this: JuramentoGame, e: LiveEnemy, dano: number, fueg
 }
 
 export function mataBicho(this: JuramentoGame, e: LiveEnemy, haciaX: number): void {
-  this.audio.suena('rival_muerte');
+  const son = SUB_SON[e.arch.kind]?.muere;
+  if (son) this.audio.suena(son, { volume: 0.85, rate: 1, jitter: 0.06, minGapMs: 40 });
+  else this.audio.suena('rival_muerte');
   const b = e.bicho!;
   e.agonia = 0;
   recoge(e);
@@ -337,7 +560,7 @@ function agonizaBicho(j: JuramentoGame, e: LiveEnemy, dt: number): void {
   if (k > 0.4) e.spriteMesh.castShadow = false;
   if (k > 0 && k < 0.85) {
     e.brasas = Math.min(4, (e.brasas ?? 0) + dt * 55);
-    const l = f === 'sabueso' ? ['lomo', 'cabeza', 'raiz', 'musloA'] : ['torso', 'cabeza', 'raiz', 'musloA'];
+    const l = f === 'sabueso' || f === 'mastin_brasas' ? ['lomo', 'cabeza', 'raiz', 'musloA'] : ['torso', 'cabeza', 'raiz', 'musloA'];
     while (e.brasas > 1) { e.brasas--; const p = b.rig.punto(l[Math.floor(Math.random() * 4)]); j.magia.ceniza(e.x + p.x * e.talla, 0.08 + (p.y + Math.random() * 0.15) * e.talla, e.z + 0.1, cz.viento.value, tono, 'centinela'); }
   }
   if (e.shadowMesh) e.shadowMesh.scale.setScalar(Math.max(0.01, 1 - k));
@@ -363,6 +586,12 @@ export function updateBichos(this: JuramentoGame, dt: number): void {
     const metros = Math.hypot(e.x - e.antesX, e.z - e.antesZ), dx = pp.x - e.x, d = Math.hypot(dx, pp.z - e.z), helado = hasStatus(e.statuses, 'frozen');
     e.antesX = e.x;
     e.antesZ = e.z;
+    const sonSub = SUB_SON[e.arch.kind];
+    if (sonSub && !helado && !hasStatus(e.statuses, 'stagger') && !e.ataque && metros > 0) {
+      e.pasoAcum = (e.pasoAcum ?? 0) + metros;
+      const paso = b.rig.lib.zancada / 2;
+      if (e.pasoAcum >= paso) { e.pasoAcum -= paso; this.audio.suena(sonSub.paso, { volume: 0.55, rate: 1, jitter: 0.06, minGapMs: 40 }); }
+    }
     if (e.aulla !== undefined) {
       const n = Math.floor(e.aulla / 0.2);
       e.aulla += dt;

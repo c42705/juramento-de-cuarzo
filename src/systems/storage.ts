@@ -217,6 +217,9 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
     const discoveredRecipes = recetasRaw
       ? Array.from(new Set(recetasRaw.filter((id): id is string => typeof id === 'string' && recetasValidas.has(id))))
       : recetasHeredadas(unlockedWeapons, ownedEq, mazmorras, unlockedWeapons.includes('weapon.frost_fang'));
+    // Partidas de antes de las armas de los subjefes: quien ya tiene un fragmento recibe su receta
+    for (const [frag, receta] of [['garza', 'craft_salt_saber_t2'], ['mastin', 'craft_ash_greatsword_t2'], ['confesor', 'craft_quartz_estoc_t3']] as const)
+      if (fragmentos[frag] && !discoveredRecipes.includes(receta)) discoveredRecipes.push(receta);
     const merged: PersistentProgress = {
       ...def,
       ...raw,

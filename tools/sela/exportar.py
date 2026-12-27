@@ -71,7 +71,7 @@ A['caidaAtras']=[
  D(G,pel=v(-4,39),lean=-82,hd=-18,hR=v(-20,2),sw=179,hL=v(8,7),fR=v(16,-3),fL=v(33,-2),tR=-68,tL=-76,kR=1,kL=1,w=-.18,head='head',suelo_clip=1,cdir=-1,fby=39,fdx=-10,frol=-82,fpR=32,fpL=20,fhR=(-18,-2),fhL=(14,2),fsw=174,fsw_len=.86),
  D(G,pel=v(-4,39.5),lean=-84,hd=-20,hR=v(-21,1),sw=178,hL=v(6,6),fR=v(18,-3),fL=v(35,-2),tR=-72,tL=-80,kR=1,kL=1,w=-.18,head='head',suelo_clip=1,cdir=-1,fby=39,fdx=-10,frol=-84,fpR=34,fpL=22,fhR=(-18,-2),fhL=(14,2),fsw=175,fsw_len=.86)]
 # arma: icono, giro para dejarla horizontal, largo desde la mano, donde se agarra (fraccion), grosor
-ARM=dict(mellada=('cracked_sword',-45,57,.14,.84),vado=('vado_blade',-45,60,.12,.95),daga=('quartz_dagger',-45,45,.15,.72),alba=('sun_edge',45,62,.13,.72),escarcha=('frost_fang',-45,60,.12,.86),nocturno=('night_verdict',-45,64,.13,1.))
+ARM=dict(mellada=('cracked_sword',-45,57,.14,.84),vado=('vado_blade',-45,60,.12,.95),daga=('quartz_dagger',-45,45,.15,.72),alba=('sun_edge',45,62,.13,.72),escarcha=('frost_fang',-45,60,.12,.86),nocturno=('night_verdict',-45,64,.13,1.),sable=('salt_saber',-45,61,.13,.95),mandoble=('ash_greatsword',-45,67,.17,1.05),estoque=('quartz_estoc',-45,65,.13,.9))
 def carga(n):
     f,a,l,gr,th=ARM[n]; i=Image.open(IC+f+'.png').convert('RGBA').rotate(a,expand=True,resample=Image.BICUBIC); i=i.crop(i.getbbox()); q=np.asarray(i).astype(float); return q,l/(q.shape[1]*(1-gr)),q.shape[1]*gr,th
 def arma(q,sc,gx,th,h,ang,f=1.): # f: largo aparente, por perspectiva

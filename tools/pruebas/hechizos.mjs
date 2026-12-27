@@ -12,6 +12,9 @@ const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${
 const TABLA = {
   'weapon.cracked_sword': [['guard_break', 0], ['ember', 3], ['whirl', 9]],
   'weapon.vado_blade': [['whirl', 0], ['storm_lash', 7], ['guard_break', 12]],
+  'weapon.salt_saber': [['storm_lash', 0], ['whirl', 9], ['shock_burst', 15]],
+  'weapon.ash_greatsword': [['guard_break', 0], ['inferno_wave', 11], ['whirl', 15]],
+  'weapon.quartz_estoc': [['shock_burst', 0], ['frost_ring', 13], ['crystal_judgment', 18]],
   'weapon.quartz_dagger': [['storm_lash', 0], ['shock_burst', 13], ['crystal_judgment', 20]],
   'weapon.sun_edge': [['ember', 0], ['inferno_wave', 14], ['guard_break', 20]],
   'weapon.frost_fang': [['frost_ring', 0], ['ice_wall', 20], ['shock_burst', 24]],
@@ -158,10 +161,10 @@ try {
       game.sim(1/60);
       return JSON.stringify({level:p.level,sp:p.equippedSpells})})()`);
     ok('nivel 1 recien empezado deja los huecos cerrados vacios', antes.level === 1 && antes.sp.length === 4 && antes.sp.includes(null) && !antes.sp.includes('ember'), antes);
-    const r = await J(`(()=>{const g=game.interno,p=g.progress;const orig=g.audio.sfx;const sfx=[];g.audio.sfx=function(k,...a){sfx.push(k);return orig.call(this,k,...a)};
-      const subidos=g.ganaExperiencia(80+125);g.audio.sfx=orig;
+    const r = await J(`(()=>{const g=game.interno,p=g.progress;const orig=g.audio.sfx;const sfx=[];g.audio.sfx=function(k,...a){sfx.push(k);return orig.call(this,k,...a)};const suena=g.audio.suena;g.audio.suena=function(k,...a){sfx.push(k);return suena.call(this,k,...a)};
+      const subidos=g.ganaExperiencia(80+125);g.audio.sfx=orig;g.audio.suena=suena;
       return JSON.stringify({subidos,level:p.level,sp:p.equippedSpells,ord:p.ordenHechizos['weapon.cracked_sword'],toast:g.hud.toastEl.textContent,visible:g.hud.toastEl.classList.contains('visible'),sfx})})()`);
-    ok('subir a nivel 3 abre Chispa, rellena el hueco y avisa "Nivel 3 · Chispa"', r.subidos === 2 && r.level === 3 && r.sp.includes('ember') && r.sp.filter(Boolean).length === 3 && r.sp.length === 4 && JSON.stringify(r.sp) === JSON.stringify(r.ord) && r.toast === 'Nivel 3 · Chispa' && r.visible && r.sfx.includes('heal'), r);
+    ok('subir a nivel 3 abre Chispa, rellena el hueco y avisa "Nivel 3 · Chispa"', r.subidos === 2 && r.level === 3 && r.sp.includes('ember') && r.sp.filter(Boolean).length === 3 && r.sp.length === 4 && JSON.stringify(r.sp) === JSON.stringify(r.ord) && r.toast === 'Nivel 3 · Chispa' && r.visible && r.sfx.some((k) => ['heal', 'curacion', 'nivel'].includes(k)), r);
   }
 
   // 8. Capturas: aro a nivel 1 con la Espada Mellada y pestana Habilidades en el mismo caso

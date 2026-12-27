@@ -1,7 +1,7 @@
 """Exporta Sela para el juego: assets/sela/*.png (cuadros recortados) + src/data/selaAnim.ts. 'ver RUTA' = lamina de revision."""
 import sys,os; sys.argv,ARG=[sys.argv[0]],sys.argv[1:]
 from exportar import *; import vistas; from vistas import vista as vv; from golpes import LAT,cuadro
-PRO=B+'/../../'; ID=dict(mellada='cracked_sword',vado='vado_blade',daga='quartz_dagger',alba='sun_edge',escarcha='frost_fang',nocturno='night_verdict'); IA=dict(harapos='marked_rags',abrigo='worn_coat',chaleco='ash_vest',centinela='sentinel_cuirass',escarcha='frost_mantle',regia='eternal_regalia')
+PRO=B+'/../../'; ID=dict(mellada='cracked_sword',vado='vado_blade',daga='quartz_dagger',alba='sun_edge',escarcha='frost_fang',nocturno='night_verdict',sable='salt_saber',mandoble='ash_greatsword',estoque='quartz_estoc'); IA=dict(harapos='marked_rags',abrigo='worn_coat',chaleco='ash_vest',centinela='sentinel_cuirass',escarcha='frost_mantle',regia='eternal_regalia')
 F=[(n,i,p) for n,l in A.items() for i,p in enumerate(l)]; AN={n:list(x) for n,x in an.items()}
 for v_ in'SN':
     for k,n in(('idle',8),('walk',12),('run',12)): AN[k+v_]=[len(F),n]; F+=[(k+v_,i,dict(v=v_,k=k,t=i/n)) for i in range(n)]

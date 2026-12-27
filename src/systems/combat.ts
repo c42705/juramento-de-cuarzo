@@ -21,6 +21,9 @@ export type EnemyKind =
   | 'talador'
   | 'garza'
   | 'garza_vieja'
+  | 'garza_blanca'
+  | 'mastin_brasas'
+  | 'confesor_pendulo'
   | 'centinela'
   | 'maren'
   | 'rey_ciego';
@@ -403,6 +406,79 @@ export const ENEMY_ARCHETYPES: Record<EnemyKind, EnemyArchetype> = {
     parryChance: 0.18,
     parryCooldownBase: 7.5,
   },
+  garza_blanca: {
+    kind: 'garza_blanca',
+    name: 'Garza Blanca del Salar',
+    spritePath: 'assets/sprites/enemy_errante.png',
+    scale: 3.6,
+    maxHp: 4800,
+    atk: 15,
+    speed: 3.0,
+    attackRange: 2.8,
+    aggroRange: 11,
+    attackCooldown: 1.5,
+    telegraphTime: 0.48,
+    element: 'physical',
+    weakness: 'lightning',
+    weaknessLabel: 'Tormenta',
+    lootTier: 'elite',
+    enemyTier: 3,
+    coins: 9,
+    score: 240,
+    isBoss: false,
+    isElite: true,
+    parryChance: 0.18,
+    parryCooldownBase: 7.5,
+  },
+  mastin_brasas: {
+    kind: 'mastin_brasas',
+    name: 'Mastín de Brasas',
+    spritePath: 'assets/sprites/enemy_sabueso.png',
+    scale: 3.1,
+    maxHp: 5400,
+    atk: 17,
+    speed: 3.6,
+    attackRange: 1.65,
+    aggroRange: 9.5,
+    attackCooldown: 1.45,
+    telegraphTime: 0.45,
+    element: 'fire',
+    weakness: 'frost',
+    weaknessLabel: 'Escarcha',
+    lootTier: 'elite',
+    enemyTier: 3,
+    coins: 10,
+    score: 270,
+    isBoss: false,
+    isElite: true,
+    inflictsStatus: 'burn',
+    parryChance: 0.18,
+    parryCooldownBase: 8.2,
+  },
+  confesor_pendulo: {
+    kind: 'confesor_pendulo',
+    name: 'Confesor del Péndulo',
+    spritePath: 'assets/sprites/enemy_acolito.png',
+    scale: 3.3,
+    maxHp: 6000,
+    atk: 19,
+    speed: 2.85,
+    attackRange: 2.55,
+    aggroRange: 11,
+    attackCooldown: 1.65,
+    telegraphTime: 0.52,
+    element: 'frost',
+    weakness: 'fire',
+    weaknessLabel: 'Fuego',
+    lootTier: 'elite',
+    enemyTier: 3,
+    coins: 10,
+    score: 280,
+    isBoss: false,
+    isElite: true,
+    parryChance: 0.36,
+    parryCooldownBase: 5.2,
+  },
   centinela: {
     kind: 'centinela',
     name: 'Centinela de Cuarzo',
@@ -503,7 +579,7 @@ export interface LiveEnemy {
   rig?: JefeRig;
   /** Solo enemigos corrientes: esqueleto y halo del farol; ataque que avisa, cristales que corren y aullido en curso */
   bicho?: { rig: BichoRig; luz?: THREE.Mesh };
-  ataque?: { id: string; dur: number; x0: number; z0: number; tx: number; tz: number; soltado: boolean };
+  ataque?: { id: string; dur: number; x0: number; z0: number; tx: number; tz: number; soltado: boolean; dirX?: number; dirZ?: number };
   brote?: { x0: number; z0: number; tx: number; tz: number; t: number; n: number; dado: boolean };
   aulla?: number;
   /** chispas pendientes de soltar en la fase III */
@@ -513,8 +589,16 @@ export interface LiveEnemy {
   cargaArma?: number;
   /** segundos desde la derrota de un custodio (sigue en escena mientras se desmorona) */
   agonia?: number;
-  /** subjefe provisional de una sala del primer tramo */
+  /** subjefe de una sala del primer tramo */
   esSubjefe?: boolean;
+  /** mastin: segundos sin quemadura tras apagar sus brasas con escarcha */
+  sinQuemadura?: number;
+  /** ya sono la musica de jefes al entrar en combate */
+  musicaSubjefe?: boolean;
+  /** metros andados desde el ultimo paso sonoro */
+  pasoAcum?: number;
+  /** ultimo ataque resuelto de un subjefe (para el truco del parry) */
+  ultimoAtaque?: string;
   /** custodio encerrado tras la barrera: espera sin atacar ni recibir dano */
   pasiva?: boolean;
   rigEspera?: { clip: BossClip; t: number; dur: number };

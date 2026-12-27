@@ -48,6 +48,9 @@ export type WeaponId =
   | 'weapon.cracked_sword'
   | 'weapon.vado_blade'
   | 'weapon.quartz_dagger'
+  | 'weapon.salt_saber'
+  | 'weapon.ash_greatsword'
+  | 'weapon.quartz_estoc'
   | 'weapon.sun_edge'
   | 'weapon.frost_fang'
   | 'weapon.night_verdict';

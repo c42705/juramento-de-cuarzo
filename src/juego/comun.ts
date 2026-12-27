@@ -34,6 +34,27 @@ export const WEAPON_VFX_PROFILES: Record<WeaponId, WeaponVfxProfile> = {
     particleCount: 16,
     sfxKind: 'crystal',
   },
+  'weapon.salt_saber': {
+    outerHex: 0xdfe6ea,
+    coreHex: 0xffffff,
+    sparkHex: 0xf2c9d2,
+    particleCount: 13,
+    sfxKind: 'swish',
+  },
+  'weapon.ash_greatsword': {
+    outerHex: 0x8a8580,
+    coreHex: 0xe8e2dc,
+    sparkHex: 0xe0622c,
+    particleCount: 13,
+    sfxKind: 'swoosh',
+  },
+  'weapon.quartz_estoc': {
+    outerHex: 0xe6eef0,
+    coreHex: 0xffffff,
+    sparkHex: 0xffffff,
+    particleCount: 16,
+    sfxKind: 'crystal',
+  },
   'weapon.sun_edge': {
     outerHex: 0xff7820,
     coreHex: 0xfff0a0,

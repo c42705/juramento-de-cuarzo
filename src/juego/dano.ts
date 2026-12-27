@@ -36,6 +36,7 @@ export function damageEnemy(this: JuramentoGame,
   }
 ): void {
   if (enemy.dead) return;
+  const esMastin = enemy.arch.kind === 'mastin_brasas';
   if (enemy.invulnerable) {
     if (!isDot) {
       this.audio.suena('bloqueo', { volume: 0.55, rate: 1.35, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('block', { volume: 0.55, rate: 1.35 }));
@@ -109,6 +110,9 @@ export function damageEnemy(this: JuramentoGame,
 
   // 5-Element Wheel Multiplier Matrix
   let elemMult = getElementalMultiplier(element, enemy.arch.element);
+  if (enemy.esSubjefe && enemy.arch.weakness === element) {
+    elemMult = Math.max(elemMult, 1.5);
+  }
   if (elemMult === 1.0 && (enemy.arch.weakness === element || (enemy.arch.kind === 'rey_ciego' && element === 'crystal'))) {
     elemMult = 1.5;
   }
@@ -118,11 +122,17 @@ export function damageEnemy(this: JuramentoGame,
   if (!isDot && element === 'fire' && hasStatus(enemy.statuses, 'frozen')) {
     meltedFrozen = true;
     enemy.statuses = enemy.statuses.filter((s) => s.type !== 'frozen');
-    applyStatus(enemy.statuses, 'burn', getStatusDurationDefault('burn'));
+    if (!(esMastin && (enemy.sinQuemadura ?? 0) > 0)) applyStatus(enemy.statuses, 'burn', getStatusDurationDefault('burn'));
     elemMult = Math.max(elemMult, 1.5);
     this.spawnWorldFloatingText(enemy.x, enemy.arch.isBoss ? 3.3 : 2.15, enemy.z, '¡DERRETIDO!', 'weak');
   }
 
+  // El Mastin ardiendo pierde la quemadura 6 s al recibir escarcha
+  if (esMastin && element === 'frost' && hasStatus(enemy.statuses, 'burn')) {
+    enemy.statuses = enemy.statuses.filter((s) => s.type !== 'burn');
+    enemy.sinQuemadura = 6;
+  }
+  const sinQuemaduraMastin = esMastin && (enemy.sinQuemadura ?? 0) > 0;
   let mult = elemMult;
   const isWeak = elemMult > 1.05;
 
@@ -158,10 +168,18 @@ export function damageEnemy(this: JuramentoGame,
   if (duro) mult *= elementoDe(this.progress.equippedWeapon) === 'acero' ? 0.9 : 0.6;
   const finalDmg = Math.max(4, Math.round(baseDmg * mult * castigoNivel(enemy.nivel, this.progress.level).hecho));
   enemy.hp -= finalDmg;
+  if (enemy.esSubjefe && !enemy.musicaSubjefe && enemy.hp > 0) {
+    enemy.musicaSubjefe = true;
+    this.audio.playBossPhaseBgm(1);
+  }
   enemy.flashTimer = isDot ? 0.14 : 0.18;
   enemy.flashColor = isDot ? 0xff7a28 : 0xffffff;
   if (!isDot) {
-    this.progress.atb = Math.min(this.maxAtb, this.progress.atb + 0.18);
+    const arma = this.progress.equippedWeapon, debil = Boolean(opts?.carga && opts.carga < 17 && !opts.remate);
+    let atb = 0.18 * (arma === 'weapon.salt_saber' && debil ? 1.15 : 1);
+    // Estoque: un remate devuelve energia una vez, aunque alcance a varios
+    if (arma === 'weapon.quartz_estoc' && opts?.remate && this.ecoEstoque <= 0) { atb += 0.4; this.ecoEstoque = 0.6; }
+    this.progress.atb = Math.min(this.maxAtb, this.progress.atb + atb);
   }
 
   // Floating damage numbers with clear critical / weakness / resist distinction
@@ -182,10 +200,11 @@ export function damageEnemy(this: JuramentoGame,
   const kd = Math.max(0.001, Math.hypot(kdx, kdz));
   const kbDirX = kdx / kd;
   const kbDirZ = kdz / kd;
+  const fuerte = Boolean(opts?.breaksParry || opts?.remate || (opts?.carga ?? 0) >= 20 || status === 'stagger' || (element === 'frost' && status === 'chill'));
   if (!isDot) {
     enemy.rig?.herir(kbDirX, isCrit ? 1.2 : 0.65);
     enemy.bicho?.rig.herir(kbDirX, isCrit ? 1.3 : 0.8);
-    this.cortaAullido(enemy);
+    this.cortaAullido(enemy, fuerte);
     const kbForce = (enemy.rig ? [4.4, 1.8, 0.8][enemy.phase - 1] : 9.6) * (isCrit ? 1.35 : 1.0);
     enemy.kbVx += kbDirX * kbForce;
     enemy.kbVz += kbDirZ * kbForce;
@@ -195,13 +214,13 @@ export function damageEnemy(this: JuramentoGame,
   const lightningFireBoost =
     !isDot && element === 'lightning' && (enemy.arch.element === 'fire' || hasStatus(enemy.statuses, 'burn'));
 
-  if (status && !meltedFrozen) {
+  if (status && !meltedFrozen && !(sinQuemaduraMastin && status === 'burn')) {
     applyStatus(enemy.statuses, status, getStatusDurationDefault(status));
     if (status === 'stagger') {
       enemy.staggerGauge = 100;
     }
   }
-  if (opts?.secondaryStatus) {
+  if (opts?.secondaryStatus && !(sinQuemaduraMastin && opts.secondaryStatus === 'burn')) {
     applyStatus(enemy.statuses, opts.secondaryStatus, getStatusDurationDefault(opts.secondaryStatus));
     if (opts.secondaryStatus === 'stagger') {
       enemy.staggerGauge = 100;
@@ -212,7 +231,7 @@ export function damageEnemy(this: JuramentoGame,
   if (temple) enemy.statuses = enemy.statuses.filter((s) => s.type !== 'stagger' && s.type !== 'frozen');
   if (!temple && !status && !isDot && !hasStatus(enemy.statuses, 'stagger')) {
     const basePosture = (isWeak ? 18 : isCrit ? 14 : 9) * (opts?.carga && opts.carga < 12 ? 0.5 : 1) + (opts?.breaksParry ? 9 : 0) + (opts?.remate ? 8 + opts.remate * 6 : 0);
-    const postureGain = (lightningFireBoost ? basePosture * 2 : basePosture) * (duro ? 0.6 : 1);
+    const postureGain = (lightningFireBoost ? basePosture * 2 : basePosture) * (duro ? 0.6 : 1) * (this.progress.equippedWeapon === 'weapon.ash_greatsword' && opts?.carga ? 1.35 : 1);
     enemy.staggerGauge = Math.min(100, enemy.staggerGauge + postureGain);
     if (enemy.staggerGauge >= 100) {
       applyStatus(enemy.statuses, 'stagger', getStatusDurationDefault('stagger'));
@@ -468,6 +487,7 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
   if (enemy.esSubjefe && subCaido) {
     this.progress.subjefesVencidos[subCaido.fragmento] = true;
     this.hud.toast(`${subCaido.nombre} derrotado`, 2.4);
+    this.audio.playBgm(musicaDeZona(zoneId), 1600);
   }
   const xp = enemy.esSubjefe
     ? 250
@@ -549,6 +569,11 @@ export function damagePlayer(this: JuramentoGame,
     this.spawnWorldFloatingText(px, 1.9, pz, '¡PARRY PERFECTO!', 'parry');
     if (attacker && !attacker.dead) {
       applyStatus(attacker.statuses, 'stagger', 3.0);
+      if (attacker.arch.kind === 'confesor_pendulo' && attacker.ultimoAtaque === 'pendulo') {
+        attacker.staggerGauge = 100;
+        attacker.bicho?.rig.cancelar();
+        this.audio.suena('confesor_rebote', { volume: 0.9, rate: 1, jitter: 0.04, minGapMs: 40 }, () => this.audio.sfx('block', { volume: 0.9 }));
+      }
       if (isCustodianKind(attacker.arch.kind)) {
         this.audio.playCustodianVoice(attacker.arch.kind, 'hurt', attacker.phase);
       }

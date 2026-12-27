@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { aperturaActiva, reproduceApertura } from './ui/apertura';
 import { SelaRig } from './systems/selaRig';
 import { ImpactVfx } from './systems/impactVfx';
 import { setTouchControls } from '@pillowfort/web-kit/platform';
@@ -154,6 +155,8 @@ export class JuramentoGame {
   chargeTime = 0;
   comboResetTimer = 0;
   hitComboCount = 0;
+  /** Espera entre devoluciones de ATB del Estoque */
+  ecoEstoque = 0;
   hitComboTimer = 0;
   readonly hitComboMaxTime = 4.2;
   attackCooldown = 0;
@@ -242,7 +245,7 @@ export class JuramentoGame {
     this.scene.add(this.coinPickupsGroup);
 
     this.hud = new GameHUD({
-      onStartNew: () => void this.startGame(true),
+      onStartNew: () => { if (this.textures && !this.startingGame && !aperturaActiva()) void reproduceApertura().then(() => this.startGame(true)); },
       onContinue: () => void this.startGame(false),
       onOpenTitleOptions: () => {
         this.audio.uiSfx('confirm', 1.0, 'menu_abrir');

@@ -118,9 +118,9 @@ try {
 
   // --- Tres salas de subjefe ---
   const salas = [
-    { zona: 'balsa_hundida', padre: 'marisma_sal', frag: 'garza', nombre: 'Garza Blanca del Salar', hp: 320, atk: 15, foto: 'balsa_hundida', pieza: 'q' },
-    { zona: 'camara_horno', padre: 'cripta_ceniza', frag: 'mastin', nombre: 'Mastín de Brasas', hp: 420, atk: 17, foto: 'camara_horno', pieza: 'c' },
-    { zona: 'abside_coro', padre: 'capilla_escarcha', frag: 'confesor', nombre: 'Confesor del Péndulo', hp: 520, atk: 19, foto: 'abside_coro', pieza: 'p' },
+    { zona: 'balsa_hundida', padre: 'marisma_sal', frag: 'garza', nombre: 'Garza Blanca del Salar', hp: 4800, atk: 15, foto: 'balsa_hundida', pieza: 'q' },
+    { zona: 'camara_horno', padre: 'cripta_ceniza', frag: 'mastin', nombre: 'Mastín de Brasas', hp: 5400, atk: 17, foto: 'camara_horno', pieza: 'c' },
+    { zona: 'abside_coro', padre: 'capilla_escarcha', frag: 'confesor', nombre: 'Confesor del Péndulo', hp: 6000, atk: 19, foto: 'abside_coro', pieza: 'p' },
   ];
   for (const s of salas) {
     const ent = await J(`(()=>{const g=game.interno,p=g.progress;

@@ -144,6 +144,41 @@ export const CRAFT_RECIPES: CraftRecipeDef[] = [
     description: 'Suelas reforzadas con esquirlas ligeras para ganar movilidad en combate (VEL +2).',
   },
 
+  // Armas de los tres primeros subjefes: docs/armas_subjefes.md
+  {
+    id: 'craft_salt_saber_t2',
+    name: 'Forjar Sable Salino',
+    tier: ProgressionTier.T2_CUARZO,
+    resultKind: 'weapon',
+    resultId: 'weapon.salt_saber' as WeaponId,
+    requiredMaterials: { quartz_dust: 6, elemental_catalyst: 1, cracked_bolt: 2 },
+    coinCost: 90,
+    icon: 'assets/icons/weapon_salt_saber.png',
+    description: 'Sable ligero de la marisma: sus golpes débiles cargan más ATB.',
+  },
+  {
+    id: 'craft_ash_greatsword_t2',
+    name: 'Forjar Mandoble de Ceniza',
+    tier: ProgressionTier.T2_CUARZO,
+    resultKind: 'weapon',
+    resultId: 'weapon.ash_greatsword' as WeaponId,
+    requiredMaterials: { quartz_dust: 8, elemental_catalyst: 2, cracked_bolt: 4 },
+    coinCost: 130,
+    icon: 'assets/icons/weapon_ash_greatsword.png',
+    description: 'Hoja ancha de hierro negro: rompe antes la postura.',
+  },
+  {
+    id: 'craft_quartz_estoc_t3',
+    name: 'Forjar Estoque de Cuarzo Puro',
+    tier: ProgressionTier.T3_ESQUIRLA,
+    resultKind: 'weapon',
+    resultId: 'weapon.quartz_estoc' as WeaponId,
+    requiredMaterials: { quartz_dust: 8, elemental_catalyst: 3, vein_core: 1 },
+    coinCost: 180,
+    icon: 'assets/icons/weapon_quartz_estoc.png',
+    description: 'Aguja de cuarzo sin color: sus remates devuelven ATB.',
+  },
+
   // Tier 4 (Veta Antigua) — 12 base, 4 cat, 2 core, 280 monedas
   {
     id: 'craft_vein_elixir_pack_t4',

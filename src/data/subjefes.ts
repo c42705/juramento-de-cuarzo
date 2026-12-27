@@ -1,7 +1,6 @@
-import type { EnemyKind } from '../systems/combat';
 import type { ZoneId } from '../types';
 
-/** Subjefes del primer tramo. Sustitutos provisionales hasta que llegue su animacion. */
+/** Subjefes del primer tramo. Vida ajustada con el robot para que la pelea dure 1,5-2,5 minutos. */
 export interface SubjefeDef {
   id: string;
   nombre: string;
@@ -9,7 +8,7 @@ export interface SubjefeDef {
   nivel: number;
   vida: number;
   ataque: number;
-  sustituto: EnemyKind;
+  escala: number;
   fragmento: 'garza' | 'mastin' | 'confesor';
   /** id de CRAFT_RECIPES; null si la receta aun no existe en el juego */
   receta: string | null;
@@ -21,33 +20,33 @@ export const SUBJEFES: SubjefeDef[] = [
     nombre: 'Garza Blanca del Salar',
     zona: 'balsa_hundida',
     nivel: 6,
-    vida: 320,
+    vida: 4800,
     ataque: 15,
-    sustituto: 'garza_vieja',
+    escala: 3.6,
     fragmento: 'garza',
-    receta: 'craft_crystal_splinter_t2',
+    receta: 'craft_salt_saber_t2',
   },
   {
     id: 'mastin_brasas',
     nombre: 'Mastín de Brasas',
     zona: 'camara_horno',
     nivel: 8,
-    vida: 420,
+    vida: 5400,
     ataque: 17,
-    sustituto: 'sabueso',
+    escala: 3.1,
     fragmento: 'mastin',
-    receta: 'craft_ash_vest_t2',
+    receta: 'craft_ash_greatsword_t2',
   },
   {
     id: 'confesor_pendulo',
     nombre: 'Confesor del Péndulo',
     zona: 'abside_coro',
     nivel: 10,
-    vida: 520,
+    vida: 6000,
     ataque: 19,
-    sustituto: 'acolito_inquisidor',
+    escala: 3.3,
     fragmento: 'confesor',
-    receta: 'craft_ember_ring_t3',
+    receta: 'craft_quartz_estoc_t3',
   },
 ];
 

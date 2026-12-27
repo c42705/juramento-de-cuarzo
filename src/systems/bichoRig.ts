@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { ATLAS_BICHOS, BICHOS, type VistaBicho } from '../data/bichosVistas';
+import { ATLAS_SUBJEFES, SUBJEFES as VISTAS_SUBJEFES } from '../data/subjefesVistas';
 import { LIBRO, type Clip, type LibroBicho, type Pose } from '../data/bichosLibreto';
+import { LIBRO as LIBRO_SUBJEFES } from '../data/subjefesLibreto';
 
 /**
  * Enemigo comun con huesos, cortado de su propio dibujo (tools/jefes/bichos.py). Poses y ataques en data/bichosLibreto.ts.
@@ -8,8 +10,11 @@ import { LIBRO, type Clip, type LibroBicho, type Pose } from '../data/bichosLibr
  * La figura mide 1 de alto, con los pies en y = 0. Los huesos colgantes (cola, capa, cadena) llevan muelle y peso.
  */
 export const ATLAS_BICHO = 'assets/jefes/bichos.webp';
+export const ATLAS_SUBJEFE = 'assets/jefes/subjefes.webp';
 const RUTA: Record<string, string> = { errante_ceniza: 'errante', vigia_escarcha: 'acolito', sabueso_tormenta: 'sabueso', acolito_inquisidor: 'acolito' };
-export const figuraBicho = (kind: string): string | null => (RUTA[kind] ?? (kind in BICHOS ? kind : null));
+export const figuraBicho = (kind: string): string | null => (RUTA[kind] ?? (kind in BICHOS ? kind : kind in VISTAS_SUBJEFES ? kind : null));
+export const esSubjefeBicho = (kind: string): boolean => kind in VISTAS_SUBJEFES;
+export const vistaBicho = (kind: string): VistaBicho => { const f = figuraBicho(kind)!; return VISTAS_SUBJEFES[kind] ?? BICHOS[kind] ?? BICHOS[f]; };
 
 interface Pieza { hueso: number; blanda: boolean; v0: number; n: number }
 const G = 6;
@@ -54,9 +59,10 @@ export class BichoRig {
   avance = 0;
 
   constructor(kind: string) {
-    const f = figuraBicho(kind)!;
-    const v = (this.v = BICHOS[kind] ?? BICHOS[f]);
-    this.lib = LIBRO[f];
+    const f = figuraBicho(kind)!, sub = esSubjefeBicho(kind);
+    const v = (this.v = sub ? VISTAS_SUBJEFES[f] : BICHOS[kind] ?? BICHOS[f]);
+    this.lib = sub ? LIBRO_SUBJEFES[f] : LIBRO[f];
+    const atlas = sub ? ATLAS_SUBJEFES : ATLAS_BICHOS;
     this.sentido = v.mira;
     const X = (x: number): number => ((x - v.huesos.raiz[1]) * v.mira) / v.alto, Y = (y: number): number => (v.suelo - y) / v.alto;
     const mete = (h: string): void => {
@@ -85,7 +91,7 @@ export class BichoRig {
         const px = X(ox), py = Y(oy);
         rest.push(px, py);
         lejos = Math.max(lejos, Math.hypot(px - this.hx[b], py - this.hy[b]));
-        uv.push((ax + (aw * i) / g) / ATLAS_BICHOS[0], 1 - (ay + (ah * j) / g) / ATLAS_BICHOS[1]);
+        uv.push((ax + (aw * i) / g) / atlas[0], 1 - (ay + (ah * j) / g) / atlas[1]);
       }
       const inv = (v.mira < 0) !== Boolean(eje);
       for (let j = 0; j < g; j++) for (let i = 0; i < g; i++) {

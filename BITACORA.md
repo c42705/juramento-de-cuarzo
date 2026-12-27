@@ -284,3 +284,9 @@ De un reel de Egor (vasilev.yegor), «The Disney Secret to Juicy, Satisfying Ani
 - [ ] Guion: lo escribe el usuario. No empezar el rodaje sin él.
 - [ ] Rodaje en `juramento-cinematicas`, con la Sela 3D.
 - [ ] Hueco en el juego: justo después de iniciar una partida nueva, un vídeo provisional de unos 5 s (vale cualquiera de prueba), que se pueda saltar; después empieza el juego. El definitivo solo sustituye el archivo.
+
+## 26-12, noche: corte de prueba 2
+- Dentro: Garza Blanca, Mastín de Brasas y Confesor del Péndulo con sus tres ataques, sonidos y tema de jefe; Sable Salino, Mandoble de Ceniza y Estoque de Cuarzo Puro (cofre del subjefe → receta → forja); vídeo provisional de apertura (`assets/video/apertura.mp4`, se salta con cualquier botón; se cambia sustituyendo el archivo).
+- El Mastín nunca tiene más de cuatro sabuesos vivos. Las partidas guardadas con fragmentos reciben las recetas nuevas.
+- Pruebas nuevas: `tools/pruebas/armas.mjs` y `subjefes.mjs`.
+- Fuera: finales nuevos y peaje de 1.500, NPC, seis salas y tres subjefes.

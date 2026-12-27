@@ -219,6 +219,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   }
 
   // Left-edge active combo counter decay & damage bonus HUD
+  this.ecoEstoque = Math.max(0, this.ecoEstoque - dt);
   if (this.hitComboTimer > 0) {
     this.hitComboTimer = Math.max(0, this.hitComboTimer - rawDt);
     if (this.hitComboTimer <= 0) {
@@ -436,7 +437,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
     sx = (Math.random() - 0.5) * 0.36;
     sz = (Math.random() - 0.5) * 0.36;
   }
-  const liveBoss = this.getActiveBoss() ?? this.enemies.find((e) => e.agonia !== undefined && e.agonia < 4.9) ?? null;
+  const liveBoss = this.getActiveBoss() ?? this.getActiveSubjefe() ?? this.enemies.find((e) => e.agonia !== undefined && e.agonia < 4.9) ?? null;
 
   // Dynamic boss battle camera: smoothly frame both Sela and the active Custodian/boss
   // (zooming in when close for intense action, zooming out when far) while preserving fixed 45° angle!
