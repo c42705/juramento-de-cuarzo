@@ -449,8 +449,12 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   if (liveBoss) {
     const bossSep = Math.hypot(liveBoss.x - px, liveBoss.z - pz);
     const phaseScale = 1 + (liveBoss.talla - BOSS_TALLA[0]) * 0.42;
-    targetFocusX = px + (liveBoss.x - px) * 0.42;
-    targetFocusZ = pz + (liveBoss.z - pz) * 0.42;
+    // de lejos la camara es de Sela; el encuadre de los dos entra poco a poco al acercarse al jefe
+    // si el jefe queda por debajo de Sela aguanta algo mas: hacia abajo se ve menos suelo
+    const debajo = Math.max(0, Math.min(1, (liveBoss.z - pz) / 7));
+    const lejos = Math.max(0, Math.min(1, (bossSep - 6.5 - debajo * 3) / 6)), junto = 1 - lejos * lejos * (3 - 2 * lejos);
+    targetFocusX = px + (liveBoss.x - px) * 0.42 * junto;
+    targetFocusZ = pz + (liveBoss.z - pz) * (0.42 + debajo * 0.16) * junto;
     const closeDist = camDist * 0.84;
     const farDist = camDist * 1.44;
     // Scale smoothly from close-up (<=3.0m) to wide framing (>=15.5m) with phase headroom
@@ -460,8 +464,8 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
       farDist * aspectBoost,
       (closeDist + (farDist - closeDist) * tSep) * aspectBoost
     ) + (phaseScale - 1.0) * (liveBoss.arch.kind === 'maren' ? 3.3 : 2.9); // las alas piden mas aire
-    targetFocusZ -= (phaseScale - 1.0) * 1.15;
-    targetAlza = Math.max(0, liveBoss.talla - BOSS_TALLA[0]) * 0.5 + liveBoss.aire * 0.3; // sube la mirada con el gigante
+    targetFocusZ -= (phaseScale - 1.0) * 1.15 * junto;
+    targetAlza = (Math.max(0, liveBoss.talla - BOSS_TALLA[0]) * 0.5 + liveBoss.aire * 0.3) * junto; // sube la mirada con el gigante
   }
 
   const camLerp = Math.min(1, rawDt * (liveBoss ? 5.2 : 7.5));
@@ -470,6 +474,12 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   this.smoothCamDist += (targetCamDist - this.smoothCamDist) * Math.min(1, rawDt * 4.5);
 
   this.camAlza += (targetAlza - this.camAlza) * Math.min(1, rawDt * 3);
+  if (liveBoss) {
+    // pase lo que pase con el jefe, Sela no sale de la zona segura de la pantalla (abajo hay menos suelo a la vista que arriba)
+    const c = this.smoothCamDist, mx = c * 0.5 * Math.min(1, this.camera.aspect / 1.78), abajo = Math.max(0.6, c * 0.29 - this.camAlza), arriba = c * 0.42;
+    this.camFocusX = Math.max(px - mx, Math.min(px + mx, this.camFocusX));
+    this.camFocusZ = Math.max(pz - abajo, Math.min(pz + arriba, this.camFocusZ));
+  }
   const desiredCamX = this.camFocusX + sx;
   const cerca3 = this.smoothCamDist * (1 - 0.13 * Math.sin(Math.min(1, this.zoomGolpe) * 1.5708));
   const desiredCamY = 0.85 + this.camAlza + cerca3;
