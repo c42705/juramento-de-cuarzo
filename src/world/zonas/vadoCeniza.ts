@@ -175,8 +175,12 @@ export function vadoCeniza(o: Obra): void {
       x: -5.8,
       z: -1.2,
       radius: 3.1,
-      label: progress.bossesDefeated.centinela ? 'Examinar Pozo de Cuarzo' : 'Forzar Pozo Sellado (3 Astillas de cristal)',
-      dialogueId: progress.bossesDefeated.centinela ? 'vado_well_open' : 'vado_well_sealed',
+      label: (progress.inventory.quartz_key ?? 0) > 0
+        ? 'Bajar por el Pozo con la Llave de cuarzo'
+        : progress.bossesDefeated.centinela ? 'Examinar el Pozo' : 'Examinar el Pozo Sellado',
+      dialogueId: (progress.inventory.quartz_key ?? 0) > 0
+        ? 'vado_well_key'
+        : progress.bossesDefeated.centinela ? 'vado_well_open' : 'vado_well_sealed',
     },
     {
       id: 'vado_elder',

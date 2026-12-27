@@ -78,7 +78,7 @@ try {
   await paso('anciano', `RB.junto('vado_elder')||(RB.usa(),RB.habla('Ábreme paso','abrir'))`, `game.state.screen=='playing'`);
   await paso('Bosque aun cerrado', `(()=>{const p=RB.g.currentZone.portals.find(p=>p.targetZone=='bosque_petrificado');return p&&p.gateId=='gate.petrified_forest'?'':'sin puerta'})()`);
   await paso('barrera de Vega con los 3 fragmentos', `(()=>{${S}.fragmentos={garza:true,mastin:true,confesor:true}; return RB.portal('prados_ceniza')||RB.portal('vega_cuarzo')||RB.junto('vega_barrera_0')||(RB.usa(),'')})()`, `${S}.barreraVegaAbierta && RB.g.currentZone.id=='vega_cuarzo'`);
-  await paso('Centinela', `RB.jefe('centinela')`, `${S}.inventory.quartz_key>0&&${S}.unlockedWeapons.includes('weapon.sun_edge')`);
+  await paso('Centinela', `RB.jefe('centinela')`, `!${S}.inventory.quartz_key&&${S}.unlockedWeapons.includes('weapon.sun_edge')`);
   await ev(`game.equipa('weapon.sun_edge','armor.sentinel_cuirass')`);
   await paso('al Bosque, a la Marisma y vuelta', `RB.portal('prados_ceniza')||RB.portal('vado_ceniza')||RB.portal('bosque_petrificado')||RB.portal('vado_ceniza')||RB.portal('marisma_sal')||RB.portal('vado_ceniza')`);
   await paso('a Prados', `RB.portal('prados_ceniza')`);
@@ -97,7 +97,9 @@ try {
   await paso('a la Cripta y vuelta', `RB.portal('cripta_ceniza')||RB.portal('prados_ceniza')`);
   await paso('a Vega', `RB.portal('vega_cuarzo')`);
   await paso('al Claustro, a las Cumbres y vuelta', `RB.portal('claustro_juicio')||RB.portal('cumbres_heladas')||RB.portal('claustro_juicio')||RB.portal('vega_cuarzo')`);
-  await paso('a la Sima', `RB.portal('sima_cuarzo')`);
+  await paso('la Sima aun cerrada desde Vega', `(()=>{const p=RB.g.currentZone.portals.find(p=>p.targetZone=='sima_cuarzo');return p&&p.gateId=='gate.sima_descent'&&!(RB.g.progress.discoveredRooms??[]).includes('sima_cuarzo')?'':'sin puerta'})()`);
+  await paso('llave en el cofre del molino', `RB.portal('prados_ceniza')||RB.portal('sendero_molino')||RB.junto('cofre_llave')||(RB.usa(),RB.sim(.4),RB.avisos(),'')`, `${S}.inventory.quartz_key==1`);
+  await paso('por el Pozo a la Sima', `RB.portal('prados_ceniza')||RB.portal('vado_ceniza')||RB.junto('vado_well')||(RB.usa(),RB.habla('Bajar por el Pozo'),'')`, `RB.g.currentZone.id=='sima_cuarzo'&&!${S}.pozoForzado&&${S}.wellOpened`);
   if (ruta == 'rechazar') { // muere de verdad y sigue
     await paso('muerte', `(()=>{const g=RB.g;for(let i=0;i<4000&&g.screen=='playing';i++){g.progress.inventory.resurrection_ember=0;g.progress.hp=Math.min(g.progress.hp,3);const e=g.enemies.filter(e=>!e.dead).sort((a,b)=>Math.hypot(a.x-RB.P().x,a.z-RB.P().z)-Math.hypot(b.x-RB.P().x,b.z-RB.P().z))[0];if(e&&i%30==0)RB.ir(e.x,e.z,1.6);RB.sim(.1)}return g.screen})()`, `game.state.screen=='gameover'`);
     await paso('levantarse', `(RB.sim(1.5),RB.toca('Enter'),RB.sim(.5),game.state.screen+' '+RB.g.currentZone.id)`, `game.state.screen=='playing'&&${S}.inventory.quartz_key>0`);

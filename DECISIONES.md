@@ -117,3 +117,4 @@ Elegidos en el tablero: los 36 sonidos de los seis subjefes (las tres versiones 
 ## Guion narrativo del usuario (26-12, noche)
 La carpeta `docs/Alto-Sello-Abbess-Narrative-Script/` manda sobre historia, diálogos, objetos, progresión y finales. Resumen, cambios y choques pendientes en `docs/HISTORIA.md`; textos finales en `docs/guion_textos.json`. La columna «Qué vale» del Anexo cierra la tabla de diferencias del glosario.
 - **El Pozo, dos usos (confirmado: «Si, que funcione así»):** con la llave baja a Maren; forzado con tres Astillas, lleva ante el Centinela enfurecido. El Final I pide no haberlo forzado nunca.
+- **Peaje en dos pagos:** 150 en el molino y **1.500 en el rito del altar** (solo Final I). Sustituye a «el peaje sube a 1.500».

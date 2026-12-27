@@ -104,6 +104,33 @@ try {
   const trasCon = await J(`(()=>{const g=game.interno,p=g.progress;const b=g.enemies.find(e=>e.arch.kind==='centinela');return JSON.stringify({astro:p.inventory.crystal_splinter,zona:g.currentZone.id,enf:p.centinelaEnfurecido,hp:b?.maxHp,atk:b?.scaledAtk,activo:Boolean(g.getActiveBoss())});})()`);
   ve(trasCon.astro === 0 && trasCon.zona === 'vega_cuarzo' && trasCon.enf && trasCon.hp === 2660 && trasCon.atk === 30 && trasCon.activo, 'guardar y recargar conserva Centinela enfurecido', trasCon);
 
+  // --- El Pozo tiene dos usos: la llave baja a la Sima y no cuenta como forzarlo ---
+  const forz = await J(`(()=>{const p=game.interno.progress;return JSON.stringify({f:p.pozoForzado});})()`);
+  ve(forz.f === true, 'forzar el Pozo queda anotado y se guarda', forz);
+  const previo = await J(`(()=>{const g=game.interno;window.PREVIO=JSON.stringify(g.snapshotProgress());return JSON.stringify({ok:PREVIO.length>100});})()`);
+  ve(previo.ok, 'copia de la partida antes de probar la llave', previo);
+  const llave = await J(`(()=>{const g=game.interno,p=g.progress;
+    p.bossesDefeated.centinela=false; p.bossesDefeated.maren=false; p.centinelaEnfurecido=false; p.barreraVegaAbierta=false; p.wellOpened=false; p.pozoForzado=false;
+    p.inventory.quartz_key=0; p.inventory.crystal_splinter=5; p.discoveredRooms=(p.discoveredRooms??[]).filter(r=>r!=='sima_cuarzo'); p.mazmorras=p.mazmorras.filter(c=>c!=='sendero_molino:cofre_llave');
+    const usa=(id)=>{const i=g.currentZone.interactables.find(i=>i.id===id);g.playerGroup.position.set(i.x,0,i.z);g.updateProximityPrompts();const l=g.nearestInteractLabel;g.triggerInteract();return l;};
+    const cruza=(z)=>{const q=g.currentZone.portals.find(q=>q.targetZone===z);g.playerGroup.position.set(q.x,0,q.z);g.updateProximityPrompts();return g.nearestInteractLabel;};
+    g.loadZone('vega_cuarzo',0,12); const vegaAntes=cruza('sima_cuarzo'), claustro=cruza('claustro_juicio');
+    g.loadZone('sendero_molino',-10,-6); const cofre=usa('cofre_llave'), key=p.inventory.quartz_key; const otra=usa('cofre_llave'), key2=p.inventory.quartz_key;
+    g.screen='playing'; g.loadZone('vega_cuarzo',0,12); const claustroLlave=cruza('claustro_juicio');
+    g.loadZone('vado_ceniza',-5.8,1); const pozo=usa('vado_well'), nodo=g.activeDialogueId; g.handleDialogueChoice(0);
+    const zona=g.currentZone.id, maren=!!g.enemies.find(e=>e.arch.kind==='maren'), sube=cruza('vado_ceniza');
+    const r={vegaAntes,claustro,cofre,key,otra,key2,claustroLlave,pozo,nodo,zona,maren,sube,ast:p.inventory.crystal_splinter,f:p.pozoForzado,enf:p.centinelaEnfurecido,well:p.wellOpened};
+    g.screen='playing'; g.loadZone('vega_cuarzo',0,12); r.vegaDespues=cruza('sima_cuarzo');
+    p.inventory.crystal_shard_main=1; g.loadZone('vega_cuarzo',0,12); r.altoSinCentinela=cruza('alto_sello'); p.inventory.crystal_shard_main=0;
+    return JSON.stringify(r);})()`);
+  ve(/^Sellado/.test(llave.vegaAntes) && /^Sellado/.test(llave.claustro), 'sin bajar antes, Sima y Claustro cerrados desde Vega', llave);
+  ve(/cofre/.test(llave.cofre) && llave.key === 1 && llave.key2 === 1 && llave.otra === 'Cofre vacío', 'el cofre del molino da la llave una sola vez', llave);
+  ve(/^Sellado/.test(llave.claustroLlave) && /^Sellado/.test(llave.altoSinCentinela), 'la llave no salta el Claustro ni la Esquirla salta al Centinela', llave);
+  ve(llave.nodo === 'vado_well_key' && llave.zona === 'sima_cuarzo' && llave.maren && llave.ast === 5 && !llave.f && !llave.enf && llave.well, 'con la llave se baja hasta Maren sin gastar astillas ni forzar', llave);
+  ve(/Subir por el Pozo/.test(llave.sube) && /Descender/.test(llave.vegaDespues), 'se puede volver por el Pozo y el portón de Vega queda abierto', llave);
+  await J(`(()=>{const g=game.interno;Object.assign(g.progress,JSON.parse(PREVIO));g.screen='playing';g.loadZone('vega_cuarzo',0,5.2);return JSON.stringify({})})()`);
+  await guarda(); await carga('#btn-continue'); // cierra el aviso de la llave, que pausa el juego
+
   // --- Muerte y vuelta a empezar ---
   const muerte = await J(`(()=>{const g=game.interno,p=g.progress;
     p.inventory.resurrection_ember=0; p.hp=1; g.invulnTimer=0;

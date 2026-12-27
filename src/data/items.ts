@@ -505,9 +505,9 @@ export const ITEMS: Record<string, ItemDef> = {
     rarity: 'LEGENDARY',
     popupCategory: 'Objeto Clave',
     icon: 'assets/icons/item_quartz_key.png',
-    description: 'Llave labrada en la veta del Centinela. Abre el descenso hacia la Sima y el paso a Alto Sello.',
+    description: 'Llave que abre el sello del pozo de Vado Ceniza. El anciano la escondió en el cofre del molino por remordimiento, y no es una llave, es una deuda que cambia de mano.',
     nextAction:
-      'Has obtenido [[gold:la Llave de cuarzo]]; ahora puedes viajar hacia [[gold:Vega de Cuarzo]] y abrir el descenso a [[gold:La Sima de Cuarzo]] por el portal oeste para enfrentar a [[gold:Maren, Nodriza de la Sima]].',
+      'Has obtenido [[gold:la Llave de cuarzo]]; vuelve a [[gold:Vado Ceniza]] y abre con ella el [[gold:Pozo Sellado]] para bajar a [[gold:La Sima de Cuarzo]].',
     nextActionQuestType: 'main',
     price: 0,
     sellPrice: 0,

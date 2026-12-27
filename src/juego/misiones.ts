@@ -171,6 +171,8 @@ export function openDialogue(this: JuramentoGame, nodeId: string, npcId?: string
   const recAltar =
     nodeId === 'vado_well_sealed' || nodeId === 'vado_well_confirm'
       ? NIVEL_CUSTODIO.centinela
+      : nodeId === 'vado_well_key'
+      ? NIVEL_CUSTODIO.maren
       : nodeId === 'altar_locked' || nodeId === 'altar_ready'
       ? NIVEL_CUSTODIO.rey_ciego
       : undefined;
@@ -211,6 +213,7 @@ export function handleDialogueChoice(this: JuramentoGame, choiceIndex: number): 
     p.inventory.crystal_splinter = tengo - 3;
     p.centinelaEnfurecido = true;
     p.wellOpened = true;
+    p.pozoForzado = true;
     p.score += 150;
     p.journalNotes.push(
       'Pozo de Vado forzado: La astilla de tu palma respondió a la veta y el Centinela despertó enfurecido en Vega de Cuarzo.'
@@ -218,6 +221,15 @@ export function handleDialogueChoice(this: JuramentoGame, choiceIndex: number): 
     this.closeDialogue();
     this.hud.toast('El Pozo te arrastra al ruedo de Vega · Centinela enfurecido', 3.2);
     this.loadZone('vega_cuarzo', 0, 5.2);
+    return;
+  }
+
+  if (choice.action === 'descend_well') {
+    if ((this.progress.inventory.quartz_key ?? 0) < 1) return;
+    if (!this.progress.wellOpened) this.progress.score += 150;
+    this.progress.wellOpened = true;
+    this.closeDialogue();
+    this.loadZone('sima_cuarzo', 0, 16);
     return;
   }
 

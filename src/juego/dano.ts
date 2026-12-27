@@ -413,10 +413,10 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
       zone: zoneId,
       x: dropX,
       z: dropZ,
-      label: 'Recoger · Reliquia del Centinela (Llave de cuarzo y Coraza)',
+      label: 'Recoger · Reliquia del Centinela (Filo del Alba y Coraza)',
       colorHex: 0xffb347,
-      iconPath: ITEMS.quartz_key.icon,
-      itemIds: ['quartz_key'],
+      iconPath: 'assets/icons/weapon_sun_edge.png',
+      itemIds: [],
       weaponId: 'weapon.sun_edge',
       armorId: 'armor.sentinel_cuirass',
     };
@@ -425,7 +425,7 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
       this.spawnBossDropMesh(drop);
     }
     this.progress.journalNotes.push(
-      'Centinela de Cuarzo derrotado: La primera vigilia ha cedido. Recoge su reliquia luminosa en el suelo para reclamar la Llave de cuarzo, Filo del Alba y la Coraza del Centinela.'
+      'Centinela de Cuarzo derrotado: La primera vigilia ha cedido. Recoge su reliquia luminosa en el suelo para reclamar Filo del Alba y la Coraza del Centinela.'
     );
     this.hud.toast('¡Centinela derrotado! Recoge su reliquia brillante en el suelo', 3.8);
     this.audio.playCustodianVoice('centinela', 'death', enemy.phase);

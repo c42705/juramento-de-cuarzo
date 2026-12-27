@@ -46,7 +46,7 @@ Textos finales, clave por clave: `docs/guion_textos.json` (146).
 ## Agujeros y choques por resolver
 Los decide el usuario, de uno en uno.
 1. **El Pozo. Decidido (26-12):** con la llave de cuarzo baja a la Sima, hasta Maren. Forzado sin llave, con la palma y tres Astillas, lanza a Sela ante el Centinela enfurecido. El Final I exige no haberlo forzado nunca; abrirlo con la llave no cuenta.
-2. **Peaje y Final I.** El Anexo separa 150 en el molino y 15.000 en el rito. La última decisión es 1.500, sin decir si sustituye a uno o a los dos. Además el Anexo pide menos cosas para el Final I que `DECISIONES.md`.
+2. **Peaje. Decidido (26-12):** 150 monedas a Ordo en el molino, como dicen los textos, y 1.500 en el rito del altar para el Final I. Los requisitos del Final I siguen siendo los de `DECISIONES.md`, más la Esquirla que añade el Anexo.
 3. **Pagar sin cumplir el resto.** Está decidido que dé el Final III, pero su epílogo empieza «No pagaste ni te negaste». Hace falta una variante.
 4. **Los párpados del Rey Ciego.** El Anexo dice que «abrió los párpados» hace tres inviernos. Su juramento es no haberlos cerrado nunca.
 5. **La confesión del molino.** En el acto I, el Anciano nombra a Maren y a la niña, y Sela responde como quien ya lo sabe. Adelanta parte del giro que la biblia guarda para el final.
@@ -62,9 +62,8 @@ Los decide el usuario, de uno en uno.
 - **D. Lugares y enemigos:** maizal y molino, cueva, abadía, Páramo, Brutos y Hostigadores. Piden dibujo aprobado.
 - **E. Finales:** epílogos, revelación de la Abadesa y requisitos del Final I.
 
-## Estado (26-12, 20:20)
-Hecho: lectura completa, tabla de cambios y textos reunidos. **Nada de esto está aún en el juego.**
+## Estado (26-12, noche)
+**En el juego:** los dos usos del Pozo; la llave en un cofre del Sendero del Molino (sitio provisional hasta que exista el molino de Basto, aún sin la confesión del Anciano delante); sello de hace 20 años; se vuelve de la Sima por el Pozo. Claustro y Capilla ya no se abren con la llave: piden vencer al Centinela (la Capilla, o resolver el peaje). Alto Sello pide la Esquirla y vencer al Centinela.
+`pozoForzado` guarda si se forzó, para el Final I. En partidas antiguas cuenta como forzado si el Pozo ya estaba abierto.
+**Falta:** pago de 1.500 en el rito, botines de Maren y del Rey Ciego, Esquirla de la Abadesa y el resto de los choques.
 El análisis narrativo lo hace Claude en persona; no se delega (petición del usuario).
-Siguiente: programar el Pozo y la llave, y preguntar los demás choques de uno en uno, empezando por el peaje.
-Ojo al mover la llave: hoy su posesión abre también la Sima, el Claustro y la Capilla (`src/world/mapData.ts`), y la Esquirla abre Alto Sello.
-El bloque A se puede hacer sin esperar respuestas.

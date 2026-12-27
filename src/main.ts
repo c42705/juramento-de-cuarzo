@@ -673,7 +673,7 @@ export class JuramentoGame {
         } else {
           this.audio.uiSfx('confirm');
         }
-        this.audio.playBgm(this.hasActiveBoss() ? 'boss' : escena.musicaDeZona(this.progress.zone));
+        this.audio.playBgm(this.hasActiveBoss() || this.getActiveSubjefe() ? 'boss' : escena.musicaDeZona(this.progress.zone));
       });
 
       if (reset) {

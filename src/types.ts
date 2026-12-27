@@ -292,6 +292,8 @@ export interface PersistentProgress {
   /** recetas aprendidas (ids de CRAFT_RECIPES) */
   discoveredRecipes: string[];
   wellOpened: boolean;
+  /** Forzó el Pozo sin la llave: cierra para siempre el Final I */
+  pozoForzado: boolean;
   millToll: MillTollChoice;
   bossesDefeated: {
     centinela: boolean;

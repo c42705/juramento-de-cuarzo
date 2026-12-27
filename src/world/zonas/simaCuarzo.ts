@@ -66,6 +66,16 @@ export function simaCuarzo(o: Obra): void {
     gateId: 'gate.quartz_mines',
     lockedReason: 'El latido de Maren sella el derrumbe. Vence a la Nodriza para abrir las Minas.',
   });
+  portals.push({
+    x: 0,
+    z: 19.5,
+    radius: 2.2,
+    targetZone: 'vado_ceniza',
+    targetX: -5.8,
+    targetZ: 2.6,
+    label: 'Subir por el Pozo a Vado Ceniza',
+  });
+  group.add(createPortalBeacon(0, 19.5, 0x72e0ee));
   group.add(createPortalBeacon(19.5, 0, 0x72e0ee));
   group.add(createPortalBeacon(0, -19.5, 0x58c8f0));
 }

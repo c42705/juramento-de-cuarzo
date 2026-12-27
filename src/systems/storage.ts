@@ -64,6 +64,7 @@ export function createDefaultProgress(): PersistentProgress {
     },
     discoveredRecipes: [...RECETAS_INICIALES],
     wellOpened: false,
+    pozoForzado: false,
     millToll: 'unresolved',
     bossesDefeated: {
       centinela: false,
@@ -245,6 +246,8 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
       fragmentos,
       subjefesVencidos,
       barreraVegaAbierta: Boolean(raw.barreraVegaAbierta) || bossesDefeated.centinela,
+      // antes de la llave del molino, el Pozo solo se abria a la fuerza
+      pozoForzado: Boolean(raw.pozoForzado ?? raw.wellOpened),
       centinelaEnfurecido: Boolean(raw.centinelaEnfurecido) && !bossesDefeated.centinela,
       pendingBossDrops: pendingDrops,
       journalNotes:

@@ -442,7 +442,7 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
   this.rebuildBossDropsForZone(zoneId);
 
   if (this.screen === 'playing') {
-    if (this.hasActiveBoss()) {
+    if (this.hasActiveBoss() || this.getActiveSubjefe()) {
       this.audio.playBossPhaseBgm(1);
     } else {
       this.audio.playBgm(musicaDeZona(zoneId), 1200);

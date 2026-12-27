@@ -22,17 +22,17 @@ export const QUESTS: QuestDef[] = [
     id: 'mq_well',
     type: 'main',
     title: 'El Pozo de Vado Ceniza',
-    shortObjective: 'Reúne los fragmentos o fuerza el Pozo Sellado',
+    shortObjective: 'Abre el Pozo con la Llave de cuarzo, o fuérzalo',
     nextStep: (p) =>
-      p.zone === 'vado_ceniza'
-        ? 'Habla con el Anciano y pulsa E en el Pozo Sellado (lado oeste) para forzarlo con 3 Astillas de cristal, o busca los fragmentos en Marisma, Cripta y Capilla.'
-        : 'Regresa a Vado Ceniza o reúne los fragmentos de los subjefes y abre la barrera de Vega de Cuarzo.',
+      (p.inventory.quartz_key ?? 0) > 0
+        ? 'Usa la Llave de cuarzo en el Pozo de Vado Ceniza (lado oeste de la plaza) para bajar a La Sima.'
+        : 'Busca la Llave de cuarzo en el cofre del molino, en el Sendero del Molino. Sin ella, el Pozo solo se fuerza con 3 Astillas de cristal, y lleva ante el Centinela enfurecido.',
     description:
-      'Habla con el [[q:mq_well:Anciano de Vado Ceniza]]. El [[q:mq_well:Pozo Sellado]] es un atajo que lleva al ruedo de Vega; los tres fragmentos abren limpia la barrera del [[q:mq_centinela:Centinela de Cuarzo]].',
+      'La llave del cofre del molino abre el mecanismo del [[q:mq_well:pozo]]; la boca antigua de la Sima guarda lo que se enterró hace veinte años.',
     targetZone: 'vado_ceniza',
     targetInteractableId: 'vado_well',
     isAvailable: () => true,
-    isCompleted: (p) => p.bossesDefeated.centinela || p.barreraVegaAbierta || p.centinelaEnfurecido,
+    isCompleted: (p) => p.wellOpened || p.bossesDefeated.maren || (p.discoveredRooms ?? []).includes('sima_cuarzo'),
   },
   {
     id: 'mq_centinela',
@@ -44,7 +44,7 @@ export const QUESTS: QuestDef[] = [
         ? 'Abre la barrera con los tres fragmentos o cruza el Pozo Sellado, y derrota al Centinela de Cuarzo en el ruedo.'
         : 'Avanza al norte por Prados de Ceniza hasta Vega de Cuarzo o usa el Pozo Sellado de Vado Ceniza.',
     description:
-      'El [[q:mq_centinela:Centinela de Cuarzo]] aguarda en [[q:mq_centinela:Vega de Cuarzo]] tras una barrera de tres huecos. Su caída te otorgará Filo del Alba y la [[q:mq_centinela:Llave de cuarzo]].',
+      'El [[q:mq_centinela:Centinela de Cuarzo]] aguarda en [[q:mq_centinela:Vega de Cuarzo]] tras una barrera de tres huecos. Su caída te otorgará Filo del Alba.',
     targetZone: 'vega_cuarzo',
     targetBossKind: 'centinela',
     isAvailable: () => true,
@@ -54,18 +54,18 @@ export const QUESTS: QuestDef[] = [
     id: 'mq_maren',
     type: 'main',
     title: 'Segundo Custodio · Maren de la Sima',
-    shortObjective: 'Desciende a La Sima de Cuarzo (oeste de Vega) y derrota a Maren',
+    shortObjective: 'Baja a La Sima de Cuarzo por el Pozo y derrota a Maren',
     nextStep: (p) =>
       p.zone === 'sima_cuarzo'
         ? 'Avanza hacia el centro de La Sima de Cuarzo y derrota a Maren (equipa Filo del Alba o usa Ascua).'
-        : p.zone === 'vega_cuarzo'
-        ? 'Cruza el portal azul al oeste de Vega de Cuarzo para entrar en La Sima de Cuarzo.'
-        : 'Viaja o camina hacia Vega de Cuarzo y toma el portal del oeste rumbo a La Sima de Cuarzo.',
+        : (p.inventory.quartz_key ?? 0) > 0
+        ? 'Baja por el Pozo de Vado Ceniza con la Llave de cuarzo.'
+        : 'Busca la Llave de cuarzo en el cofre del molino, en el Sendero del Molino.',
     description:
-      'Cruza al oeste desde Vega de Cuarzo hacia [[q:mq_maren:La Sima de Cuarzo]] y derrota a [[q:mq_maren:Maren, Nodriza de la Sima]] para reclamar la Esquirla del Sello.',
+      'Baja por el Pozo de Vado Ceniza a [[q:mq_maren:La Sima de Cuarzo]] y derrota a [[q:mq_maren:Maren, Nodriza de la Sima]] para reclamar la Esquirla del Sello.',
     targetZone: 'sima_cuarzo',
     targetBossKind: 'maren',
-    isAvailable: (p) => p.bossesDefeated.centinela || p.bossesDefeated.maren,
+    isAvailable: (p) => p.bossesDefeated.centinela || p.bossesDefeated.maren || (p.inventory.quartz_key ?? 0) > 0,
     isCompleted: (p) => p.bossesDefeated.maren,
   },
   {
@@ -83,7 +83,7 @@ export const QUESTS: QuestDef[] = [
       'Asciende al norte de Vega de Cuarzo hacia [[q:mq_rey_ciego:Alto Sello]] y vence a [[q:mq_rey_ciego:El Rey Ciego]] frente al altar.',
     targetZone: 'alto_sello',
     targetBossKind: 'rey_ciego',
-    isAvailable: (p) => p.bossesDefeated.maren || p.bossesDefeated.rey_ciego,
+    isAvailable: (p) => (p.bossesDefeated.maren && p.bossesDefeated.centinela) || p.bossesDefeated.rey_ciego,
     isCompleted: (p) => p.bossesDefeated.rey_ciego,
   },
   {

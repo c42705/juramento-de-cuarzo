@@ -114,8 +114,7 @@ export function vegaCuarzo(o: Obra): void {
       targetZ: 0,
       label: 'Descender a La Sima de Cuarzo',
       gateId: 'gate.sima_descent',
-      requiresKeyItem: 'quartz_key',
-      lockedReason: 'El descenso a La Sima está sellado. Recoge la Llave de cuarzo del Primer Custodio.',
+      lockedReason: 'Este portón se abre desde dentro. A la Sima se baja por el Pozo de Vado Ceniza.',
     },
     {
       x: 19.6,
@@ -126,8 +125,7 @@ export function vegaCuarzo(o: Obra): void {
       targetZ: 0,
       label: 'Cruzar al Claustro del Juicio',
       gateId: 'gate.judgment_cloister',
-      requiresKeyItem: 'quartz_key',
-      lockedReason: 'Portón Inquisitorial sellado. Requiere Llave de cuarzo o Esquirla del Sello.',
+      lockedReason: 'Portón Inquisitorial sellado. Vence al Centinela de Cuarzo o trae la Esquirla del Sello.',
     },
     {
       x: 0,
@@ -138,8 +136,10 @@ export function vegaCuarzo(o: Obra): void {
       targetZ: 16.5,
       label: 'Ascender a Alto Sello',
       gateId: 'gate.alto_sello_ascent',
-      requiresKeyItem: 'crystal_shard_main',
-      lockedReason: 'El sello de Alto Sello rechaza tu paso. Recoge la Esquirla del Sello en La Sima.',
+      requiresKeyItem: (progress.inventory.crystal_shard_main ?? 0) > 0 ? undefined : 'crystal_shard_main',
+      lockedReason: (progress.inventory.crystal_shard_main ?? 0) > 0
+        ? 'El sello de Alto Sello rechaza tu paso. Queda el Centinela de Cuarzo por vencer.'
+        : 'El sello de Alto Sello rechaza tu paso. Recoge la Esquirla del Sello en La Sima.',
     }
   );
   group.add(createPortalBeacon(0, 19.6, 0x72e0ee));

@@ -355,7 +355,7 @@ try {
 
   // 1. Vado Ceniza: Anciano, Pozo, Centinela, 2do equipo
   await paso('anciano y barrera de Vega', `(()=>{${S}.fragmentos={garza:true,mastin:true,confesor:true};return RC.junto('vado_elder')||(RC.usa(),RC.habla('Ábreme paso','abrir'),RC.portal('prados_ceniza')||RC.portal('vega_cuarzo')||RC.junto('vega_barrera_0')||(RC.usa(),''))})()`, `${S}.barreraVegaAbierta && RC.g.currentZone.id=='vega_cuarzo'`);
-  await paso('vencer Centinela', `RC.jefe('centinela')`, `${S}.bossesDefeated.centinela&&${S}.inventory.quartz_key>0&&${S}.equipos.length>=2`);
+  await paso('vencer Centinela', `RC.jefe('centinela')`, `${S}.bossesDefeated.centinela&&!${S}.inventory.quartz_key&&${S}.equipos.length>=2`);
   await paso('cambiar al 2do equipo con entrada real', `(()=>{const a=${S}.equipoActivo;RC.act.equipoSig();return ${S}.equipoActivo!==a?'ok eq '+${S}.equipoActivo:'NO cambio equipo'})()`);
 
   // 2. Tienda (comprar objeto, comprar equipo para sq_vado_merchant, vender material) + Forja
@@ -513,7 +513,7 @@ try {
 
   // 8. Sima -> morir y continuar -> volver por viaje rapido -> Maren -> 3 equipos
   await paso('entrar a Sima, morir de verdad y continuar', `(()=>{
-    const e=RC.portal('sima_cuarzo'); if(e) return e;
+    const e=RC.portal('prados_ceniza')||RC.portal('sendero_molino')||RC.junto('cofre_llave')||(RC.usa(),RC.sim(.4),RC.avisos(),RC.portal('prados_ceniza'))||RC.portal('vado_ceniza')||RC.junto('vado_well')||(RC.usa(),RC.habla('Bajar por el Pozo'),''); if(e) return e; if(RC.g.currentZone.id!=='sima_cuarzo') return 'NO bajo a la Sima';
     const g=RC.g; g.progress.inventory.resurrection_ember=0; g.progress.hp=2;
     for(let i=0;i<2400&&g.screen==='playing';i++){
       const b=g.enemies.find(e=>!e.dead);

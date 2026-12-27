@@ -1,0 +1,124 @@
+diff --git a/src/juego/bichos.ts b/src/juego/bichos.ts
+index ebcc056..cf216e8 100644
+--- a/src/juego/bichos.ts
++++ b/src/juego/bichos.ts
+@@ -48,7 +48,7 @@ type ZonaSub = 'cono' | 'semicirculo' | 'circulo' | 'anillo' | 'franja' | 'aulli
+ interface AtaqueSub {
+   cerca?: boolean; lejos?: boolean; min: number; max: number;
+   aviso: number; dano: number; zona: ZonaSub;
+-  radio?: number; angulo?: number; ancho?: number;
++  radio?: number; radioMin?: number; angulo?: number; ancho?: number;
+   espera?: number; peso?: number; imparable?: boolean; empuja?: number;
+ }
+ const SUB_ATAQUES: Record<string, Record<string, AtaqueSub>> = {
+@@ -63,9 +63,9 @@ const SUB_ATAQUES: Record<string, Record<string, AtaqueSub>> = {
+     aullido: { lejos: true, min: 0, max: 9, aviso: 1.1, dano: 0, zona: 'aullido', espera: 11, peso: 0.45 },
+   },
+   confesor_pendulo: {
+-    pendulo: { cerca: true, min: 0, max: 0.4, aviso: 0.7, dano: 1, zona: 'semicirculo', radio: 4.2, peso: 0.55 },
+-    barrido: { cerca: true, min: 0, max: 0.2, aviso: 0.65, dano: 1, zona: 'anillo', radio: 3.2, peso: 0.45 },
+-    golpe_suelo: { lejos: true, min: -2.55, max: 4.5, aviso: 0.85, dano: 1, zona: 'franja', ancho: 1.15, imparable: true, espera: 6 },
++    pendulo: { cerca: true, min: 0, max: 0.4, aviso: 0.65, dano: 1, zona: 'semicirculo', radio: 4.2, peso: 0.55 },
++    barrido: { cerca: true, min: 0, max: 3.5, aviso: 1.0, dano: 1, zona: 'anillo', radio: 6, radioMin: 2.5, peso: 0.45 },
++    golpe_suelo: { lejos: true, min: -2.55, max: 4.5, aviso: 0.8, dano: 1, zona: 'franja', ancho: 1.15, imparable: true, espera: 6 },
+   },
+ };
+ const SUB_SON: Record<string, { aviso: string; paso: string; golpe: Record<string, string>; muere: string }> = {
+@@ -177,7 +177,8 @@ function eligeAtaqueSubjefe(this: JuramentoGame, e: LiveEnemy, dist: number, tap
+     for (const [k, q] of l) if (!a && (r -= q.peso ?? 1) <= 0) { id = k; a = q; }
+     if (!a) { [id, a] = l[l.length - 1]; }
+   };
+-  if (dist <= alcance + 0.25 && e.cooldown <= 0) escoge(Object.entries(Q).filter(([, q]) => q.cerca && dist <= alcance + q.max));
++  const cerca = Object.entries(Q).filter(([, q]) => q.cerca && dist <= alcance + q.max);
++  if (e.cooldown <= 0 && cerca.length) escoge(cerca);
+   else if (!tapado && e.specialCooldown <= 0 && e.cooldown <= 0.5 && this.turnoBicho <= 0) escoge(Object.entries(Q).filter(([, q]) => q.lejos && dist >= alcance + q.min && dist <= alcance + q.max));
+   if (!a) return false;
+   const lejos = Boolean(a.lejos), dx = px - e.x, dz = pz - e.z, d = Math.max(0.001, Math.hypot(dx, dz)), dirX = dx / d, dirZ = dz / d;
+@@ -302,7 +303,7 @@ function golpeaSubjefe(this: JuramentoGame, e: LiveEnemy, dist: number, estado:
+   const enZona = (): boolean => {
+     if (a.zona === 'aullido') return false;
+     if (a.zona === 'circulo') return Math.hypot(px - q.tx, pz - q.tz) <= (a.radio ?? 1.15) + 0.25;
+-    if (a.zona === 'anillo') return Math.hypot(px - e.x, pz - e.z) <= (a.radio ?? 1) + 0.25;
++    if (a.zona === 'anillo') { const d = Math.hypot(px - e.x, pz - e.z); return d >= (a.radioMin ?? 0) - 0.25 && d <= (a.radio ?? 1) + 0.25; }
+     if (a.zona === 'franja') {
+       const sx = q.tx - x0, sz = q.tz - z0, l2 = sx * sx + sz * sz;
+       if (l2 < 1e-3) return Math.hypot(px - x0, pz - z0) <= (a.ancho ?? 1) + 0.25;
+diff --git a/src/juego/escena.ts b/src/juego/escena.ts
+index b6fd9ea..143144a 100644
+--- a/src/juego/escena.ts
++++ b/src/juego/escena.ts
+@@ -442,7 +442,7 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
+   this.rebuildBossDropsForZone(zoneId);
+ 
+   if (this.screen === 'playing') {
+-    if (this.hasActiveBoss()) {
++    if (this.hasActiveBoss() || this.getActiveSubjefe()) {
+       this.audio.playBossPhaseBgm(1);
+     } else {
+       this.audio.playBgm(musicaDeZona(zoneId), 1200);
+diff --git a/src/main.ts b/src/main.ts
+index 6c91a86..c8b5585 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -673,7 +673,7 @@ export class JuramentoGame {
+         } else {
+           this.audio.uiSfx('confirm');
+         }
+-        this.audio.playBgm(this.hasActiveBoss() ? 'boss' : escena.musicaDeZona(this.progress.zone));
++        this.audio.playBgm(this.hasActiveBoss() || this.getActiveSubjefe() ? 'boss' : escena.musicaDeZona(this.progress.zone));
+       });
+ 
+       if (reset) {
+diff --git a/tools/pruebas/subjefes.mjs b/tools/pruebas/subjefes.mjs
+index aa3059e..2114506 100644
+--- a/tools/pruebas/subjefes.mjs
++++ b/tools/pruebas/subjefes.mjs
+@@ -50,7 +50,7 @@ try {
+   const salas = [
+     { zona: 'balsa_hundida', padre: 'marisma_sal', kind: 'garza_blanca', nombre: 'Garza Blanca del Salar', frag: 'garza', nivel: 6, hp: 4800, atk: 15, escala: 3.6, bgm: 'marisma', prefijo: 'gblanca', ataques: ['picotazo', 'aletazo', 'picado'], avisos: { picotazo: 0.55, aletazo: 0.75, picado: 1.05 }, impares: ['embestida', 'golpe_suelo'], slug: 'garza' },
+     { zona: 'camara_horno', padre: 'cripta_ceniza', kind: 'mastin_brasas', nombre: 'Mastín de Brasas', frag: 'mastin', nivel: 8, hp: 5400, atk: 17, escala: 3.1, bgm: 'cripta', prefijo: 'mastin', ataques: ['mordisco', 'embestida', 'aullido'], avisos: { mordisco: 0.5, embestida: 0.85, aullido: 1.1 }, impares: ['embestida', 'golpe_suelo'], slug: 'mastin' },
+-    { zona: 'abside_coro', padre: 'capilla_escarcha', kind: 'confesor_pendulo', nombre: 'Confesor del Péndulo', frag: 'confesor', nivel: 10, hp: 6000, atk: 19, escala: 3.3, bgm: 'capilla', prefijo: 'confesor', ataques: ['pendulo', 'barrido', 'golpe_suelo'], avisos: { pendulo: 0.7, barrido: 0.65, golpe_suelo: 0.85 }, impares: ['embestida', 'golpe_suelo'], slug: 'confesor' },
++    { zona: 'abside_coro', padre: 'capilla_escarcha', kind: 'confesor_pendulo', nombre: 'Confesor del Péndulo', frag: 'confesor', nivel: 10, hp: 6000, atk: 19, escala: 3.3, bgm: 'capilla', prefijo: 'confesor', ataques: ['pendulo', 'barrido', 'golpe_suelo'], avisos: { pendulo: 0.65, barrido: 1.0, golpe_suelo: 0.8 }, impares: ['embestida', 'golpe_suelo'], slug: 'confesor' },
+   ];
+   // objetivos (posicion del jugador al lanzar) para forzar cada ataque y prueba de zona
+   const plan = {
+@@ -66,7 +66,7 @@ try {
+     },
+     confesor_pendulo: {
+       pendulo: { bx: 0, bz: 0, px: 2.2, pz: 0, rnd: 0, out: [-2.5, 0], mover: true },
+-      barrido: { bx: 0, bz: 0, px: 2.2, pz: 0, rnd: 0.999, out: [4.2, 0], mover: true },
++      barrido: { bx: 0, bz: 0, px: 3.5, pz: 0, rnd: 0.999, out: [1.5, 0], mover: true },
+       golpe_suelo: { bx: 0, bz: 0, px: 3.2, pz: 0, rnd: 0, out: [0, 3], mover: true },
+     },
+   };
+@@ -79,10 +79,10 @@ try {
+   for (const s of salas) {
+     const antes = await J(`(()=>{const g=game.interno;return JSON.stringify({atlas:g.spriteTexCache.has('${ATLAS}'),bgm:g.audio.currentBgm})})()`);
+     const r = await J(`(()=>{const g=game.interno; const e=SJ.entra('${s.zona}'); game.sim(1/60); return JSON.stringify({hay:Boolean(e),kind:e?.arch.kind,nombre:e?.arch.name,hp:e?.maxHp,atk:e?.scaledAtk,nivel:e?.nivel,escala:e?.arch.scale,talla:+e?.talla?.toFixed(3),rig:Boolean(e?.bicho?.rig),sub:Boolean(e?.esSubjefe),atlas:g.spriteTexCache.has('${ATLAS}'),bgm:g.audio.currentBgm,hud:document.getElementById('boss-hud').classList.contains('visible'),hudName:document.getElementById('boss-hud-name').textContent});})()`);
+-    ve(!antes.atlas && r.hay && r.sub && r.kind === s.kind && r.nombre === s.nombre && r.hp === s.hp && r.atk === s.atk && r.nivel === s.nivel && r.escala === s.escala && r.rig && r.atlas && r.bgm === s.bgm && r.hud && r.hudName === s.nombre, `${s.nombre}: aparece con su vida, ataque, nivel, escala, barra y musica de zona`, r);
++    ve(!antes.atlas && r.hay && r.sub && r.kind === s.kind && r.nombre === s.nombre && r.hp === s.hp && r.atk === s.atk && r.nivel === s.nivel && r.escala === s.escala && r.rig && r.atlas && r.bgm === 'boss' && r.hud && r.hudName === s.nombre, `${s.nombre}: aparece con su vida, ataque, nivel, escala, barra y musica de zona`, r);
+ 
+     // HUD visible con su nombre y musica de jefe al entrar en combate
+-    await ev(`(()=>{const g=game.interno,e=SJ.e; SJ.pon(e,0,0); SJ.player(2.2,0); game.sim(.12); return 1})()`);
++    await ev(`(()=>{const g=game.interno,e=SJ.e; SJ.pon(e,0,0); SJ.player(2.2,0); g.damageEnemy(e,1,'physical'); game.sim(.2); return 1})()`);
+     const hud = await J(`(()=>{const g=game.interno;return JSON.stringify({visible:document.getElementById('boss-hud').classList.contains('visible'),name:document.getElementById('boss-hud-name').textContent,bgm:g.audio.currentBgm})})()`);
+     ve(hud.visible && hud.name === s.nombre && hud.bgm === 'boss', `${s.nombre}: barra de vida con nombre y musica de jefes en la pelea`, hud);
+ 
+@@ -94,7 +94,7 @@ try {
+     let sueloMin = 9;
+     for (const atk of s.ataques) {
+       const q = plan[s.kind][atk];
+-      const ini = await J(`(()=>{const g=game.interno,e=SJ.e; SJ.limpia(); SJ.pon(e,${q.bx},${q.bz}); const id=SJ.pide(e,'${atk}',${q.px},${q.pz},${q.rnd},${atk === 'picado' || atk === 'embestida' || atk === 'golpe_suelo' ? 0 : 0}); return JSON.stringify({id,dur:e.ataque?.dur??0,telegraph:+e.telegraph.toFixed(3),son:window.SON.slice(),e:{x:e.x,z:e.z}});})()`);
++      const ini = await J(`(()=>{const g=game.interno,e=SJ.e; SJ.limpia(); SJ.pon(e,${q.bx},${q.bz}); const id=SJ.pide(e,'${atk}',${q.px},${q.pz},${q.rnd},${atk === 'picado' || atk === 'embestida' || atk === 'aullido' || atk === 'golpe_suelo' ? 0.2 : 0}); return JSON.stringify({id,dur:e.ataque?.dur??0,telegraph:+e.telegraph.toFixed(3),son:window.SON.slice(),e:{x:e.x,z:e.z}});})()`);
+       const aviOk = ini.id === atk && Math.abs(ini.dur - s.avisos[atk]) < 1e-6 && ini.son.includes(`${s.prefijo}_aviso`);
+       const dentro = await J(`(()=>{const e=SJ.e; window.SON.length=0; return JSON.stringify(SJ.corre(e,${q.px},${q.pz}));})()`);
+       const hit = dentro.hits[0];
+@@ -108,7 +108,7 @@ try {
+         ve(aviOk && zonaOk && sonOk, `${s.nombre} ${atk}: aviso ${s.avisos[atk]}s, un golpe a los ${hit?.t ?? '-'}s${unimp ? ' imparable' : ''}`, { ini, hit, hits: dentro.hits.length, son: sonOk, minY: dentro.minY });
+         if (q.out) {
+           // repetir el ataque apartando a Sela de la zona en cuanto arranca
+-          const fuera = await J(`(()=>{const g=game.interno,e=SJ.e; SJ.limpia(); SJ.pon(e,${q.bx},${q.bz}); const id=SJ.pide(e,'${atk}',${q.px},${q.pz},${q.rnd},0); const r=SJ.corre(e,${q.px},${q.pz},{moverA:[${q.out[0]},${q.out[1]}],desde:0.02}); return JSON.stringify({id,...r});})()`);
++          const fuera = await J(`(()=>{const g=game.interno,e=SJ.e; SJ.limpia(); SJ.pon(e,${q.bx},${q.bz}); const id=SJ.pide(e,'${atk}',${q.px},${q.pz},${q.rnd},${atk === 'picado' || atk === 'embestida' || atk === 'aullido' || atk === 'golpe_suelo' ? 0.2 : 0}); const r=SJ.corre(e,${q.px},${q.pz},{moverA:[${q.out[0]},${q.out[1]}],desde:0.02}); return JSON.stringify({id,...r});})()`);
+           ve(fuera.id === atk && fuera.hits.length === 0, `${s.nombre} ${atk}: fuera de su zona no dana`, { id: fuera.id, hits: fuera.hits.length });
+           sueloMin = Math.min(sueloMin, fuera.minY);
+         }

@@ -1,4 +1,5 @@
 import { createCrystalSpire, createPortalBeacon, colisionaTramo, type Obra } from './comun';
+import { armaCofre } from './plano';
 
 export function senderoMolino(o: Obra): void {
   const { textures, progress, group, portals, interactables, enemySpawns, colliders, lanternPositions, animatedObjects, deco } = o;
@@ -111,9 +112,22 @@ export function senderoMolino(o: Obra): void {
       label: 'Entrar a Capilla de la Escarcha',
       gateId: 'gate.frost_chapel',
       requiresKeyItem: 'seal_pass',
-      lockedReason: 'Capilla sellada. Obtén el Salvoconducto del Sello en el Peaje o la Llave de cuarzo.',
+      lockedReason: 'Capilla sellada. Resuelve antes el Peaje del Molino.',
     }
   );
+  // Cofre del molino: la Llave de cuarzo que escondio el Anciano. Sitio provisional hasta que exista el molino de Basto
+  const clave = 'sendero_molino:cofre_llave', kx = -10.5, kz = -9.6;
+  const abierto = progress.mazmorras.includes(clave) || (progress.inventory.quartz_key ?? 0) > 0;
+  const { g, tapa } = armaCofre(deco, kx, kz);
+  g.rotation.y = 0.35;
+  group.add(g);
+  if (abierto) tapa.rotation.x = -1.9;
+  colliders.push({ x: kx, z: kz, r: 0.75 });
+  interactables.push({
+    id: 'cofre_llave', x: kx, z: kz, radius: 2.1, label: abierto ? 'Cofre vacío' : 'Abrir el cofre del molino',
+    cofre: abierto ? undefined : { item: 'quartz_key', cantidad: 1, clave, tapa },
+  });
+
   group.add(createPortalBeacon(-19.5, 0, 0x72e0ee));
   group.add(createPortalBeacon(0, 19.5, 0x6ee8ff));
 }

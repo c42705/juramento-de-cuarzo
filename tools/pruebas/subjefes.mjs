@@ -79,7 +79,7 @@ try {
   for (const s of salas) {
     const antes = await J(`(()=>{const g=game.interno;return JSON.stringify({atlas:g.spriteTexCache.has('${ATLAS}'),bgm:g.audio.currentBgm})})()`);
     const r = await J(`(()=>{const g=game.interno; const e=SJ.entra('${s.zona}'); game.sim(1/60); return JSON.stringify({hay:Boolean(e),kind:e?.arch.kind,nombre:e?.arch.name,hp:e?.maxHp,atk:e?.scaledAtk,nivel:e?.nivel,escala:e?.arch.scale,talla:+e?.talla?.toFixed(3),rig:Boolean(e?.bicho?.rig),sub:Boolean(e?.esSubjefe),atlas:g.spriteTexCache.has('${ATLAS}'),bgm:g.audio.currentBgm,hud:document.getElementById('boss-hud').classList.contains('visible'),hudName:document.getElementById('boss-hud-name').textContent});})()`);
-    ve(!antes.atlas && r.hay && r.sub && r.kind === s.kind && r.nombre === s.nombre && r.hp === s.hp && r.atk === s.atk && r.nivel === s.nivel && r.escala === s.escala && r.rig && r.atlas && r.bgm === s.bgm && r.hud && r.hudName === s.nombre, `${s.nombre}: aparece con su vida, ataque, nivel, escala, barra y musica de zona`, r);
+    ve(!antes.atlas && r.hay && r.sub && r.kind === s.kind && r.nombre === s.nombre && r.hp === s.hp && r.atk === s.atk && r.nivel === s.nivel && r.escala === s.escala && r.rig && r.atlas && r.bgm === 'boss' && r.hud && r.hudName === s.nombre, `${s.nombre}: aparece con su vida, ataque, nivel, escala, barra y musica de zona`, r);
 
     // HUD visible con su nombre y musica de jefe al entrar en combate
     await ev(`(()=>{const g=game.interno,e=SJ.e; SJ.pon(e,0,0); SJ.player(2.2,0); game.sim(.12); return 1})()`);

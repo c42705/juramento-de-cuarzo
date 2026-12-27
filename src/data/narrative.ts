@@ -149,14 +149,14 @@ export const DIALOGUES: Record<string, DialogueNode> = {
     portrait: 'assets/ui/portrait_elder.png',
     npcPortrait: 'assets/ui/portrait_elder.png',
     expression: 'solemne',
-    text: 'No esperaba ver a nadie cruzar Vado Ceniza con esta ceniza. La Iglesia selló el [[q:mq_well:Pozo Sellado]] hace tres inviernos; el [[q:mq_centinela:Centinela de Cuarzo]] espera en Vega de Cuarzo, tras una barrera de tres huecos.',
+    text: 'No esperaba ver a nadie cruzar Vado Ceniza con esta ceniza. La Iglesia selló el [[q:mq_well:Pozo Sellado]] hace veinte años; el [[q:mq_centinela:Centinela de Cuarzo]] espera en Vega de Cuarzo, tras una barrera de tres huecos.',
     lines: [
       {
         speaker: 'Anciano de Vado Ceniza',
         side: 'right',
         portrait: 'assets/ui/portrait_elder.png',
         expression: 'solemne',
-        text: 'No esperaba ver a nadie cruzar Vado Ceniza con esta ceniza. La Iglesia selló el [[q:mq_well:Pozo Sellado]] hace tres inviernos.',
+        text: 'No esperaba ver a nadie cruzar Vado Ceniza con esta ceniza. La Iglesia selló el [[q:mq_well:Pozo Sellado]] hace veinte años.',
       },
       {
         speaker: 'Sela',
@@ -199,7 +199,7 @@ export const DIALOGUES: Record<string, DialogueNode> = {
     portrait: 'assets/ui/portrait_elder.png',
     npcPortrait: 'assets/ui/portrait_elder.png',
     expression: 'serio',
-    text: 'Tres custodios sostienen la vigilia: el [[q:mq_centinela:Centinela de Cuarzo]] en [[q:mq_centinela:Vega de Cuarzo]], [[q:mq_maren:Maren, Nodriza de la Sima]] en [[q:mq_maren:La Sima de Cuarzo]] y [[q:mq_rey_ciego:El Rey Ciego]] en [[q:mq_rey_ciego:Alto Sello]]. Derrota al primero para obtener la [[q:mq_centinela:Llave de cuarzo]].',
+    text: 'Tres custodios sostienen la vigilia: el [[q:mq_centinela:Centinela de Cuarzo]] en [[q:mq_centinela:Vega de Cuarzo]], [[q:mq_maren:Maren, Nodriza de la Sima]] en [[q:mq_maren:La Sima de Cuarzo]] y [[q:mq_rey_ciego:El Rey Ciego]] en [[q:mq_rey_ciego:Alto Sello]]. La llave de cuarzo la escondí en el cofre del molino. No fue para guardarla de la Iglesia; fue para no tenerla en casa.',
     lines: [
       {
         speaker: 'Anciano de Vado Ceniza',
@@ -220,7 +220,7 @@ export const DIALOGUES: Record<string, DialogueNode> = {
         side: 'right',
         portrait: 'assets/ui/portrait_elder.png',
         expression: 'inquieto',
-        text: 'Derrota primero al [[q:mq_centinela:Centinela de Cuarzo]] en [[q:mq_centinela:Vega de Cuarzo]] para obtener la [[q:mq_centinela:Llave de cuarzo]].',
+        text: 'La llave de cuarzo la escondí en el cofre del molino. No fue para guardarla de la Iglesia; fue para no tenerla en casa.',
       },
     ],
     choices: [
@@ -266,13 +266,25 @@ export const DIALOGUES: Record<string, DialogueNode> = {
       { label: 'Retirar la mano por ahora.' },
     ],
   },
+  vado_well_key: {
+    id: 'vado_well_key',
+    speaker: 'Sela',
+    side: 'left',
+    portrait: 'assets/ui/portrait_sela.png',
+    expression: 'serio',
+    text: 'La Llave de cuarzo encaja en el sello. Debajo se abre [[q:mq_maren:La Sima de Cuarzo]]. Nivel recomendado: 18.',
+    choices: [
+      { label: 'Bajar por el Pozo.', action: 'descend_well' },
+      { label: 'Aún no.' },
+    ],
+  },
   vado_well_open: {
     id: 'vado_well_open',
     speaker: 'Sela',
     side: 'left',
     portrait: 'assets/ui/portrait_sela.png',
     expression: 'solemne',
-    text: 'El Pozo se ha forzado. El cristal resuena hacia [[q:mq_centinela:Vega de Cuarzo]], donde el [[q:mq_centinela:Centinela de Cuarzo]] aguarda tras la barrera.',
+    text: 'El sello del Pozo sigue en su sitio. Hace falta la Llave de cuarzo, escondida en el cofre del molino.',
     choices: [
       { label: 'Apartarse del brocal.' },
     ],
@@ -579,7 +591,7 @@ export const DIALOGUES: Record<string, DialogueNode> = {
     side: 'left',
     portrait: 'assets/ui/portrait_sela.png',
     expression: 'solemne',
-    text: 'El cuarzo del altar reposa en silencio. La primera vigilia ha cedido; cruza los Prados hacia el norte para descender a [[q:mq_maren:La Sima de Cuarzo]] o subir a [[q:mq_rey_ciego:Alto Sello]].',
+    text: 'El cuarzo del altar reposa en silencio. La primera vigilia ha cedido; quedan [[q:mq_maren:La Sima de Cuarzo]], bajo el Pozo, y [[q:mq_rey_ciego:Alto Sello]], al norte de Vega.',
     choices: [{ label: 'Seguir adelante.' }],
   },
 
@@ -715,14 +727,17 @@ export const ENDINGS: Record<EndingId, EndingText> = {
 };
 
 export function getCurrentObjective(p: PersistentProgress): string {
-  if (!p.bossesDefeated.centinela) {
+  const sinLlave = (p.inventory.quartz_key ?? 0) < 1;
+  if (!p.bossesDefeated.centinela && (sinLlave || p.bossesDefeated.maren)) {
     if (!p.barreraVegaAbierta && !p.centinelaEnfurecido) {
       return 'Reúne los tres fragmentos (Marisma, Cripta y Capilla) y abre la barrera de Vega de Cuarzo, o fuerza el Pozo Sellado de Vado Ceniza.';
     }
     return 'Derrota al Centinela de Cuarzo en Vega de Cuarzo.';
   }
   if (!p.bossesDefeated.maren) {
-    return 'Desciende a La Sima de Cuarzo (oeste de Vega de Cuarzo) y derrota a Maren.';
+    return sinLlave
+      ? 'Busca la Llave de cuarzo en el cofre del molino, en el Sendero del Molino.'
+      : 'Baja a La Sima de Cuarzo por el Pozo de Vado Ceniza y derrota a Maren.';
   }
   if (!p.bossesDefeated.rey_ciego) {
     return 'Sube a Alto Sello (norte de Vega de Cuarzo) y derrota a El Rey Ciego.';

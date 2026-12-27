@@ -25,21 +25,22 @@ export function evaluateGateUnlocked(gateId: GateId, progress: PersistentProgres
         (progress.inventory.seal_pass ?? 0) > 0 ||
         progress.millToll === 'paid' ||
         progress.millToll === 'refused' ||
-        (progress.inventory.quartz_key ?? 0) > 0
+        progress.bossesDefeated.centinela
       );
     case 'gate.judgment_cloister':
       return (
-        (progress.inventory.quartz_key ?? 0) > 0 ||
+        progress.bossesDefeated.centinela ||
         (progress.inventory.crystal_shard_main ?? 0) > 0
       );
     case 'gate.sima_descent':
-      return (progress.inventory.quartz_key ?? 0) > 0;
+      // el porton de Vega se abre desde dentro, tras bajar por el Pozo
+      return progress.bossesDefeated.maren || (progress.discoveredRooms ?? []).includes('sima_cuarzo');
     case 'gate.petrified_forest':
       return progress.bossesDefeated.centinela;
     case 'gate.quartz_mines':
       return progress.bossesDefeated.maren;
     case 'gate.alto_sello_ascent':
-      return (progress.inventory.crystal_shard_main ?? 0) > 0;
+      return (progress.inventory.crystal_shard_main ?? 0) > 0 && progress.bossesDefeated.centinela;
     case 'gate.sala_balsa':
       return Boolean(progress.subjefesVencidos?.garza);
     case 'gate.sala_horno':
@@ -291,8 +292,7 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         target_door_id: 'sima_este',
         is_locked: true,
         gateId: 'gate.sima_descent',
-        requiresKeyItem: 'quartz_key',
-        lockedReason: 'Sellado (gate.sima_descent): requiere Llave de cuarzo del Primer Custodio.',
+        lockedReason: 'Se abre desde dentro: baja antes por el Pozo de Vado Ceniza.',
       },
       {
         door_id: 'vega_este',
@@ -301,8 +301,7 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         target_door_id: 'claustro_oeste',
         is_locked: true,
         gateId: 'gate.judgment_cloister',
-        requiresKeyItem: 'quartz_key',
-        lockedReason: 'Sellado (gate.judgment_cloister): requiere Llave de cuarzo o Esquirla del Sello.',
+        lockedReason: 'Sellado: vence al Centinela de Cuarzo o trae la Esquirla del Sello.',
       },
       {
         door_id: 'vega_norte',
