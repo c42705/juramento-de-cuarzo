@@ -45,7 +45,7 @@ Textos finales, clave por clave: `docs/guion_textos.json` (146).
 
 ## Agujeros y choques por resolver
 Los decide el usuario, de uno en uno.
-1. **El Pozo.** El canon lo abre con la llave y baja a Maren. Ya estaba aprobado como atajo hacia el Centinela con tres Astillas.
+1. **El Pozo. Decidido (26-12):** con la llave de cuarzo baja a la Sima, hasta Maren. Forzado sin llave, con la palma y tres Astillas, lanza a Sela ante el Centinela enfurecido. El Final I exige no haberlo forzado nunca; abrirlo con la llave no cuenta.
 2. **Peaje y Final I.** El Anexo separa 150 en el molino y 15.000 en el rito. La última decisión es 1.500, sin decir si sustituye a uno o a los dos. Además el Anexo pide menos cosas para el Final I que `DECISIONES.md`.
 3. **Pagar sin cumplir el resto.** Está decidido que dé el Final III, pero su epílogo empieza «No pagaste ni te negaste». Hace falta una variante.
 4. **Los párpados del Rey Ciego.** El Anexo dice que «abrió los párpados» hace tres inviernos. Su juramento es no haberlos cerrado nunca.
@@ -65,6 +65,6 @@ Los decide el usuario, de uno en uno.
 ## Estado (26-12, 20:20)
 Hecho: lectura completa, tabla de cambios y textos reunidos. **Nada de esto está aún en el juego.**
 El análisis narrativo lo hace Claude en persona; no se delega (petición del usuario).
-Siguiente: preguntar los choques de uno en uno, empezando por el Pozo. Propuesta: con la llave baja a Maren; forzarlo sin llave, con tres Astillas, lanza a Sela ante el Centinela enfurecido. Así valen las dos versiones, y la condición del Final I pasa a ser «no haberlo forzado».
+Siguiente: programar el Pozo y la llave, y preguntar los demás choques de uno en uno, empezando por el peaje.
 Ojo al mover la llave: hoy su posesión abre también la Sima, el Claustro y la Capilla (`src/world/mapData.ts`), y la Esquirla abre Alto Sello.
 El bloque A se puede hacer sin esperar respuestas.
