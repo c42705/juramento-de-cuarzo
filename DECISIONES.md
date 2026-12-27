@@ -118,3 +118,5 @@ Elegidos en el tablero: los 36 sonidos de los seis subjefes (las tres versiones 
 La carpeta `docs/Alto-Sello-Abbess-Narrative-Script/` manda sobre historia, diálogos, objetos, progresión y finales. Resumen, cambios y choques pendientes en `docs/HISTORIA.md`; textos finales en `docs/guion_textos.json`. La columna «Qué vale» del Anexo cierra la tabla de diferencias del glosario.
 - **El Pozo, dos usos (confirmado: «Si, que funcione así»):** con la llave baja a Maren; forzado con tres Astillas, lleva ante el Centinela enfurecido. El Final I pide no haberlo forzado nunca.
 - **Peaje en dos pagos:** 150 en el molino y **1.500 en el rito del altar** (solo Final I). Sustituye a «el peaje sube a 1.500».
+- **Final III, dos aperturas:** el epílogo del usuario para quien no decidió, y otra primera frase para quien pagó sin completar el rito.
+  Aprobada: «Pagaste el peaje y creíste que bastaba. Tienes una línea en el Libro del Sello, pero ningún pacto en la Sima. Sela, que vino a cobrar, no tiene casa a la que volver.»

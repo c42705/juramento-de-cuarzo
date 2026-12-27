@@ -2,7 +2,7 @@
 
 Resumen de trabajo del guion del usuario (`docs/Alto-Sello-Abbess-Narrative-Script/`, 26-12-2026). Si algo del juego o de otro documento lo contradice, manda esto.
 Orden de autoridad: decisiones de `DECISIONES.md` posteriores > Anexo Narrativo > correcciones (04 y 06) > diálogos (01, 02, 03) > biblia (00).
-Textos finales, clave por clave: `docs/guion_textos.json` (146).
+Textos finales, clave por clave: `docs/guion_textos.json` (147).
 
 ## La historia en corto
 - El **Cristal Madre**, bajo el altar de Alto Sello, recuerda nombres; su sueño convierte el mundo en cuarzo. Lo contiene una vigilia: el **Juramento de los Ojos Abiertos**, sostenido por tres custodios que fueron personas.
@@ -47,7 +47,7 @@ Textos finales, clave por clave: `docs/guion_textos.json` (146).
 Los decide el usuario, de uno en uno.
 1. **El Pozo. Decidido (26-12):** con la llave de cuarzo baja a la Sima, hasta Maren. Forzado sin llave, con la palma y tres Astillas, lanza a Sela ante el Centinela enfurecido. El Final I exige no haberlo forzado nunca; abrirlo con la llave no cuenta.
 2. **Peaje. Decidido (26-12):** 150 monedas a Ordo en el molino, como dicen los textos, y 1.500 en el rito del altar para el Final I. Los requisitos del Final I siguen siendo los de `DECISIONES.md`, más la Esquirla que añade el Anexo.
-3. **Pagar sin cumplir el resto.** Está decidido que dé el Final III, pero su epílogo empieza «No pagaste ni te negaste». Hace falta una variante.
+3. **Final III. Decidido (26-12):** quien no decidió lee el epílogo tal cual; quien pagó y no completó el rito lee otra primera frase. Aprobada la apertura A: clave `ending.ending_ash.epilogue_paid`.
 4. **Los párpados del Rey Ciego.** El Anexo dice que «abrió los párpados» hace tres inviernos. Su juramento es no haberlos cerrado nunca.
 5. **La confesión del molino.** En el acto I, el Anciano nombra a Maren y a la niña, y Sela responde como quien ya lo sabe. Adelanta parte del giro que la biblia guarda para el final.
 6. **Acento.** Los guiones están en español de España («me criasteis», «me debéis»). Sela tendrá voz de México.
