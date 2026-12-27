@@ -479,7 +479,7 @@ export const ITEMS: Record<string, ItemDef> = {
     category: 'material',
     tier: 2,
     rarity: 'RARE',
-    icon: 'assets/icons/item_crystal_splinter.png',
+    icon: 'assets/icons/item_elemental_catalyst.png',
     description: 'Esencia mineral condensada de hostigadores y élites. Requerido para las forjas avanzadas o vendido al 90 % de su valor.',
     price: 0,
     baseValue: 105,
