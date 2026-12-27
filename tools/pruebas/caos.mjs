@@ -1,13 +1,15 @@
 // Pasada de orden caotico con semilla fija (al menos 5 semillas, 10 min simulados = 600 s cada una).
 // Vigila excepciones, avisos de consola, NaN, posicion fuera del mapa, controles bloqueados >10 s y enemigos encajados.
 // Uso: PAGINA=.pruebas/fija.html node --experimental-websocket tools/pruebas/caos.mjs [semillas=101,202,303,404,505] [segundos=600]
+import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas', w = (ms) => new Promise((r) => setTimeout(r, ms));
 const semillas = (process.argv[2] || '101,202,303,404,505').split(',').map(Number);
 const DUR = +(process.argv[3] || 600);
-const PW = 8500 + process.pid % 200, PD = PW + 300, perfil = `${O}/perfil${process.pid}`; fs.mkdirSync(perfil, { recursive: true });
+const PW = 8500 + process.pid % 200, PD = PW + 300, perfil = crearPerfil();
 const srv = spawn('python3', ['-I', '-m', 'http.server', PW, '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });
 const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, '--window-size=1280,807', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', 'about:blank'], { stdio: 'ignore' });
+registrarNavegador(ch);
 
 function correCaos(seed, durSeg) {
   // PRNG determinista mulberry32
@@ -272,4 +274,4 @@ try {
     for (const l of nuevosLogs) console.log('      [consola]', l);
   }
   console.log(`RESUMEN caos (${semillas.length} semillas x ${DUR} s): ${totalFallos} fallos en ${((Date.now() - t0) / 1000).toFixed(0)} s`);
-} catch (e) { totalFallos++; console.log('ERROR', e.message); } finally { ch.kill(); srv.kill(); await w(400); fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5 }); process.exit(totalFallos ? 1 : 0); }
+} catch (e) { totalFallos++; console.log('ERROR', e.message); } finally { ch.kill(); srv.kill(); await w(400); limpiarPerfil(); process.exit(totalFallos ? 1 : 0); }

@@ -9,11 +9,13 @@
 //   node --experimental-websocket tools/pruebas/juego.mjs sela                  diagonales, guardia, bloqueo y parry
 //   node --experimental-websocket tools/pruebas/juego.mjs golpes [d,dd,f,arte] cada golpe hacia ROSA=S,N,...; rosa: clip en ocho direcciones; mando: R2 y boton tactil; proyectiles: formas
 //   node --experimental-websocket tools/pruebas/juego.mjs pelea [zona:x:z:tecla] graba un combate en .pruebas/<zona>/ con golpes, fuerte y esquiva
+import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas', [modo = 'zonas', arg] = process.argv.slice(2), w = (ms) => new Promise((r) => setTimeout(r, ms));
-const PW = 8700 + process.pid % 200, PD = PW + 300, perfil = `${O}/perfil${process.pid}`; fs.mkdirSync(perfil, { recursive: true });
+const PW = 8700 + process.pid % 200, PD = PW + 300, perfil = crearPerfil();
 const srv = spawn('python3', ['-I', '-m', 'http.server', PW, '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });
 const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, '--window-size=1600,987', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', ...(process.env.LIBRE ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : []), '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', 'about:blank'], { stdio: 'ignore' });
+registrarNavegador(ch);
 let id = 0, onFrame; const pend = {}, logs = [];
 // recuento: un probador roto no puede parecer un aprobado
 let bien = 0, mal = 0, roto = ''; const dice = console.log; console.log = (...a) => { if (a[0] === ' bien ') bien++; else if (a[0] === ' FALLO') mal++; dice(...a); };
@@ -306,4 +308,4 @@ try {
     console.log(Z, 'fotogramas', n, 'segundos', (T.at(-1) - T[0]).toFixed(1), 'combo', mx, 'vida jefe', j0, '->', await ev('game.state.activeBoss?.hp'));
     fs.writeFileSync(`${dir}/lista.txt`, T.map((t, i) => `file '${String(i).padStart(4, '0')}.jpg'\nduration ${((T[i + 1] ?? t + 0.03) - t).toFixed(4)}`).join('\n'));
   }
-} catch (e) { roto = e.message; } finally { console.log = dice; console.log('errores del juego:', JSON.stringify(logs.slice(0, 4))); console.log(`RESULTADO ${modo}: ${bien} bien, ${mal} fallos${roto ? `, FALLO DEL PROBADOR: ${roto}` : ''}`); ch.kill(); srv.kill(); await w(400); fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5 }); process.exit(roto || mal || logs.length ? 1 : 0); }
+} catch (e) { roto = e.message; } finally { console.log = dice; console.log('errores del juego:', JSON.stringify(logs.slice(0, 4))); console.log(`RESULTADO ${modo}: ${bien} bien, ${mal} fallos${roto ? `, FALLO DEL PROBADOR: ${roto}` : ''}`); ch.kill(); srv.kill(); await w(400); limpiarPerfil(); process.exit(roto || mal || logs.length ? 1 : 0); }

@@ -1,10 +1,12 @@
 // Menus: teclado, mando y raton; tienda y menu completos; textos y foco a 1920x1080, 1280x720, 960x540 y letra al 130 %
 // Uso: node --experimental-websocket tools/pruebas/menus.mjs
+import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas', w = (ms) => new Promise((r) => setTimeout(r, ms));
-const PW = 9200 + process.pid % 200, PD = PW + 300, perfil = `${O}/perfil${process.pid}`; fs.mkdirSync(perfil, { recursive: true });
+const PW = 9200 + process.pid % 200, PD = PW + 300, perfil = crearPerfil();
 const srv = spawn('python3', ['-I', '-m', 'http.server', PW, '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });
 const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, '--window-size=1920,1167', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', 'about:blank'], { stdio: 'ignore' });
+registrarNavegador(ch);
 let id = 0, fallos = 0; const pend = {}, logs = [];
 const ve = (ok, q, x = '') => { if (!ok) fallos++; console.log(ok ? ' bien ' : ' FALLO', q, typeof x === 'string' ? x : JSON.stringify(x)); };
 try {
@@ -172,4 +174,4 @@ try {
   }
   ve(!logs.length, 'sin errores de consola', [...new Set(logs)].slice(0, 4));
   console.log(`RESUMEN menus: ${fallos} fallos · errores consola:`, JSON.stringify([...new Set(logs)].slice(0, 4)));
-} catch (e) { fallos++; console.log('ERROR', e.message); } finally { ch.kill(); srv.kill(); await w(400); fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5 }); process.exit(fallos || logs.length ? 1 : 0); }
+} catch (e) { fallos++; console.log('ERROR', e.message); } finally { ch.kill(); srv.kill(); await w(400); limpiarPerfil(); process.exit(fallos || logs.length ? 1 : 0); }

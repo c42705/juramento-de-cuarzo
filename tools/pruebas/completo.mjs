@@ -2,11 +2,13 @@
 // cubre las 4 zonas nuevas y sus misiones secundarias, las 3 mazmorras clasicas, tienda, forja,
 // los 3 equipos, viaje rapido, morir y continuar, guardar/recargar en mitad de cada tramo y final + creditos.
 // Uso: PAGINA=.pruebas/fija.html node --experimental-websocket tools/pruebas/completo.mjs teclado|mando
+import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas', modo = process.argv[2] || 'teclado', w = (ms) => new Promise((r) => setTimeout(r, ms));
-const PW = 8400 + process.pid % 200, PD = PW + 300, perfil = `${O}/perfil${process.pid}`; fs.mkdirSync(perfil, { recursive: true });
+const PW = 8400 + process.pid % 200, PD = PW + 300, perfil = crearPerfil();
 const srv = spawn('python3', ['-I', '-m', 'http.server', PW, '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });
 const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, '--window-size=1280,807', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', 'about:blank'], { stdio: 'ignore' });
+registrarNavegador(ch);
 
 function instalaRobot(modo) {
   const g = game.interno, P = () => g.playerGroup.position;
@@ -595,4 +597,4 @@ try {
   })()`);
 
   console.log(`RESUMEN completo [${modo}]: ${fallos} fallos en ${((Date.now() - t0) / 1000).toFixed(0)} s · errores consola:`, JSON.stringify([...new Set(logs)].slice(0, 6)));
-} catch (e) { fallos++; console.log('ERROR', e.message); } finally { ch.kill(); srv.kill(); await w(400); fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5 }); process.exit(fallos || logs.length ? 1 : 0); }
+} catch (e) { fallos++; console.log('ERROR', e.message); } finally { ch.kill(); srv.kill(); await w(400); limpiarPerfil(); process.exit(fallos || logs.length ? 1 : 0); }

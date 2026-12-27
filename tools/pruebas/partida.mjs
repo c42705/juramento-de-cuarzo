@@ -1,11 +1,13 @@
 // Un robot juega la historia entera con teclas reales, de la partida nueva al final. Fotos en .pruebas/partida_<ruta>_N.jpg
 //   node --experimental-websocket tools/pruebas/partida.mjs pagar|rechazar|ignorar
 // pagar -> Juramento Roto (mide la caza de monedas y visita al mercader) · rechazar -> sello (y muerte a mitad) · ignorar -> ceniza (y recarga a mitad)
+import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas', ruta = process.argv[2] || 'pagar', w = (ms) => new Promise((r) => setTimeout(r, ms));
-const PW = 8300 + process.pid % 300, PD = PW + 400, perfil = `${O}/perfil${process.pid}`; fs.mkdirSync(perfil, { recursive: true });
+const PW = 8300 + process.pid % 300, PD = PW + 400, perfil = crearPerfil();
 const srv = spawn('python3', ['-I', '-m', 'http.server', PW, '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });
 const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, '--window-size=1280,807', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', 'about:blank'], { stdio: 'ignore' });
+registrarNavegador(ch);
 
 // ---- lo que se ejecuta dentro de la pagina ----
 function robot() {
@@ -118,4 +120,4 @@ try {
   await paso('altar del Cristal Madre', `RB.junto('mother_altar')||(RB.usa(),RB.habla('Apoyar la palma'))`, `game.state.screen=='ending'&&game.interno.hud.rushAbierto&&${S}.endingReached=='${{ pagar: 'ending_shatter', rechazar: 'ending_seal', ignorar: 'ending_ash' }[ruta]}'`);
   for (let i = 0; i < 3; i++) { await ev('RB.sim(9)'); await foto(); }
   console.log('RESUMEN', ruta, 'fallos', fallos, 'en', ((Date.now() - t0) / 1000).toFixed(0), 's', await ev('JSON.stringify(RB.D)'), 'misiones', await ev(`JSON.stringify([${S}.coins,${S}.score,${S}.unlockedWeapons.length,${S}.ownedEquipment.length])`));
-} catch (e) { console.log('ERROR', e.message); } finally { console.log('errores del juego:', JSON.stringify([...new Set(logs)].slice(0, 6))); ch.kill(); srv.kill(); await w(400); fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5 }); process.exit(); }
+} catch (e) { console.log('ERROR', e.message); } finally { console.log('errores del juego:', JSON.stringify([...new Set(logs)].slice(0, 6))); ch.kill(); srv.kill(); await w(400); limpiarPerfil(); process.exit(); }

@@ -1,5 +1,6 @@
 // Hoja de contacto de Sela: node tools/pruebas/sela.mjs [filtro] [celda] -> .pruebas/sela/hoja_<filtro>.png
 // Filtros: todo (por defecto: resumen), quieta, andar, correr, combos, combosS, combosN, armas, acciones, o pares accion[:dir[:arma[:armadura]]]
+import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
 import { buildSync } from 'esbuild';
 import { mkdirSync, rmSync, readFileSync, existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
@@ -152,22 +153,23 @@ const srv = http.createServer((req, res) => {
 
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));
 const { port } = srv.address();
-const n = process.pid;
+const n = process.pid, perfil = crearPerfil();
 const sal = `${P}/hoja_${filtro.replace(/[^a-zA-Z0-9]+/g, '_')}.png`;
 const W = 9 * (+cel) + 10, H = FILAS.length * Math.round((+cel) * 0.85) + 90;
 try {
   await new Promise((ok, mal) => {
     const ch = spawn('timeout', [
       '50', 'google-chrome', '--headless=new', '--no-first-run',
-      `--user-data-dir=${P}/perfil${n}`, '--ignore-gpu-blocklist', '--use-angle=gl',
+      `--user-data-dir=${perfil}`, '--ignore-gpu-blocklist', '--use-angle=gl',
       `--window-size=${W},${H}`, '--virtual-time-budget=6000',
       `--screenshot=${sal}`, `http://127.0.0.1:${port}/sela.html`,
     ], { stdio: 'ignore' });
+    registrarNavegador(ch);
     ch.on('exit', (c) => (c === 0 ? ok() : mal(new Error(`chrome salio con ${c}`))));
     ch.on('error', mal);
   });
 } finally {
   srv.close();
-  rmSync(`${P}/perfil${n}`, { recursive: true, force: true, maxRetries: 4 });
+  limpiarPerfil();
 }
 console.log(sal);

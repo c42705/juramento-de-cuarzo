@@ -1,10 +1,12 @@
 // Fotos de los menús del juego a 1600x900, mismo estado que prueba/menus4
+import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), OUT = R + '/.pruebas/dia/menus', O = R + '/.pruebas', w = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(OUT, { recursive: true });
-const PW = 9400 + process.pid % 200, PD = PW + 300, perfil = `${O}/perfil${process.pid}`; fs.mkdirSync(perfil, { recursive: true });
+const PW = 9400 + process.pid % 200, PD = PW + 300, perfil = crearPerfil();
 const srv = spawn('python3', ['-I', '-m', 'http.server', PW, '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });
 const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, '--window-size=1600,987', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', 'about:blank'], { stdio: 'ignore' });
+registrarNavegador(ch);
 let id = 0; const pend = {}, logs = [];
 try {
   let t; for (let i = 0; i < 100 && !t; i++) { await w(200); try { t = (await (await globalThis.fetch(`http://127.0.0.1:${PD}/json`)).json()).find((x) => x.type == 'page'); } catch {} }
@@ -38,4 +40,4 @@ try {
   await ev(`(()=>{const g=game.interno;g.closeMenu(false);g.openShop('shop_vado');const h=g.hud;h.shopTab='buy';const i=h.shopEntries.findIndex(e=>e.id==='antidote');h.shopSelectedIdx=Math.max(0,i);h.refreshShopView();return 1})()`);
   await foto('tienda_1_buy_talla_1600.jpg');
   console.log('avisos', JSON.stringify([...new Set(logs)].slice(0, 8)));
-} finally { ch.kill(); srv.kill(); await w(400); fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5 }); }
+} finally { ch.kill(); srv.kill(); await w(400); limpiarPerfil(); }

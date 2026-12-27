@@ -13,6 +13,7 @@
 //   --fotos=dir                Captura vistas fijas deterministas en dir
 //   --compara=dirA,dirB        Compara PNGs de dirA y dirB pixel a pixel
 //   --perfil=escena            Perfila CPU (CDP Profiler) en una escena concreta
+import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
 import { spawn } from 'child_process';
 import fs from 'fs';
 import path from 'path';
@@ -246,8 +247,7 @@ if (args.compara) {
 async function conSesion(fn, opts = {}) {
   const pw = 8750 + ((process.pid + Math.floor(Math.random() * 150)) % 180);
   const pd = pw + 300;
-  const perfil = path.join(O, `perfil_fluidez_${process.pid}_${Date.now()}`);
-  fs.mkdirSync(perfil, { recursive: true });
+  const perfil = crearPerfil();
   const srv = spawn('python3', ['-I', '-m', 'http.server', String(pw), '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });
   const chromeArgs = [
     '--headless=new',
@@ -264,6 +264,7 @@ async function conSesion(fn, opts = {}) {
     'about:blank',
   ];
   const ch = spawn('google-chrome', chromeArgs, { stdio: 'ignore' });
+registrarNavegador(ch);
   let id = 0;
   const pend = {};
   const errores = [];
@@ -449,7 +450,7 @@ async function conSesion(fn, opts = {}) {
     try { ch.kill('SIGKILL'); } catch {}
     try { srv.kill('SIGKILL'); } catch {}
     await w(150);
-    fs.rmSync(perfil, { recursive: true, force: true });
+    limpiarPerfil();
   }
 }
 

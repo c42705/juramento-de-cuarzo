@@ -1,11 +1,13 @@
 // Boss Rush: cuando se abre, los seis en orden, que no toca la partida, caida, reintento, resultados y salida.
 // Uso: PAGINA=.pruebas/lead.html node --experimental-websocket tools/pruebas/bossrush.mjs   (fotos en .pruebas/dia/oc/rush_*.png)
+import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas', OC = O + '/dia/oc', w = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(OC, { recursive: true });
-const PW = 9500 + process.pid % 200, PD = PW + 300, perfil = `${O}/perfil${process.pid}`; fs.mkdirSync(perfil, { recursive: true });
+const PW = 9500 + process.pid % 200, PD = PW + 300, perfil = crearPerfil();
 const srv = spawn('python3', ['-I', '-m', 'http.server', PW, '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });
 const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, '--window-size=1280,807', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', 'about:blank'], { stdio: 'ignore' });
+registrarNavegador(ch);
 let id = 0, bien = 0, mal = 0, roto = ''; const pend = {}, logs = [];
 const ve = (ok, que, dato = '') => { ok ? bien++ : mal++; console.log(ok ? ' bien ' : ' FALLO', que, typeof dato == 'string' ? dato : JSON.stringify(dato)); };
 try {
@@ -87,5 +89,5 @@ try {
 } catch (e) { roto = e.stack; } finally {
   console.log('errores del juego:', JSON.stringify([...new Set(logs)].slice(0, 6)));
   console.log(`RESULTADO: ${bien} bien, ${mal} fallos${roto ? ', FALLO DEL PROBADOR: ' + roto : ''}`);
-  ch.kill(); srv.kill(); await w(400); fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5 }); process.exit(roto || mal || logs.length ? 1 : 0);
+  ch.kill(); srv.kill(); await w(400); limpiarPerfil(); process.exit(roto || mal || logs.length ? 1 : 0);
 }

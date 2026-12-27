@@ -2,10 +2,12 @@
 //   node --experimental-websocket tools/pruebas/demo.mjs lista            recorre los 3 custodios y guarda los recursos usados en tools/prueba/lista.json
 //   node --experimental-websocket tools/pruebas/demo.mjs exhibe [seg]     deja correr la exhibicion y graba fotogramas, estado y fps
 //   node --experimental-websocket tools/pruebas/demo.mjs combos [jefe:fase:arma:combo,...]  fotos de cada combo
+import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
-const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas/' + (process.env.SALIDA || 'demo'), [modo = 'exhibe', arg] = process.argv.slice(2), w = (ms) => new Promise((r) => setTimeout(r, ms)), PD = 9100 + process.pid % 300, perfil = `${R}/.pruebas/perfil${process.pid}`;
-fs.rmSync(O + '/' + modo, { recursive: true, force: true }); fs.mkdirSync(O + '/' + modo, { recursive: true }); fs.mkdirSync(perfil, { recursive: true });
+const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas/' + (process.env.SALIDA || 'demo'), [modo = 'exhibe', arg] = process.argv.slice(2), w = (ms) => new Promise((r) => setTimeout(r, ms)), PD = 9100 + process.pid % 300, perfil = crearPerfil();
+fs.rmSync(O + '/' + modo, { recursive: true, force: true }); fs.mkdirSync(O + '/' + modo, { recursive: true });
 const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, '--window-size=1600,987', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', 'about:blank'], { stdio: 'ignore' });
+registrarNavegador(ch);
 let id = 0, onF; const pend = {}, logs = [];
 try {
   let t; for (let i = 0; i < 50 && !t; i++) { await w(200); try { t = (await (await globalThis.fetch(`http://127.0.0.1:${PD}/json`)).json()).find((x) => x.type == 'page'); } catch {} }
@@ -79,4 +81,4 @@ try {
     while (Date.now() - t0 < 1000 * (arg || 100)) { await w(3000); const f = await ev('window.__f'); const e = JSON.parse(await ev('JSON.stringify({fu:game.debugBoss(0)?.furia,b:game.debugBoss(0),j:PRUEBA.E.jefe,p:game.state.player,c:game.state.cadena,h:game.state.comboHits})')); console.log(((Date.now() - t0) / 1000).toFixed(0) + 's', 'cuadro', n, 'fps', ((f - a) / 3).toFixed(0), 'jefe', e.j, e.b ? `f${e.b.fase}${e.fu ? ' FURIA' : ''} vida ${e.b.vida.toFixed(2)} ${e.b.transicion} ${e.b.estados} carga ${e.b.carga}` : 'derrotado', 'golpes', e.h); a = f; }
     await c('Page.stopScreencast');
   }
-} catch (e) { console.log('ERROR', e.message); } finally { console.log('errores:', JSON.stringify([...new Set(logs)].slice(0, 6), null, 1)); ch.kill(); await w(500); fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5 }); process.exit(); }
+} catch (e) { console.log('ERROR', e.message); } finally { console.log('errores:', JSON.stringify([...new Set(logs)].slice(0, 6), null, 1)); ch.kill(); await w(500); limpiarPerfil(); process.exit(); }

@@ -1,10 +1,12 @@
 // Prueba de niveles, rarezas y precios con moneda en tienda, forja, objetos, equipo, atributos y botin.
 //   node tools/pruebas/objetos.mjs        capturas en .pruebas/objetos/<ancho>_*.png
+import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas/objetos', w = (ms) => new Promise((r) => setTimeout(r, ms));
-const PW = 9300 + process.pid % 200, PD = PW + 300, perfil = `${R}/.pruebas/perfil${process.pid}`; fs.mkdirSync(perfil, { recursive: true });
+const PW = 9300 + process.pid % 200, PD = PW + 300, perfil = crearPerfil();
 const srv = spawn('python3', ['-I', '-m', 'http.server', PW, '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });
 const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, '--window-size=1920,1167', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', 'about:blank'], { stdio: 'ignore' });
+registrarNavegador(ch);
 let id = 0, bien = 0, mal = 0, roto = ''; const pend = {}, logs = [];
 const ve = (ok, que, dato = '') => { ok ? bien++ : mal++; console.log(ok ? ' bien ' : ' FALLO', que, typeof dato == 'string' ? dato : JSON.stringify(dato)); };
 try {
@@ -78,4 +80,4 @@ try {
   // objetos rapidos en combate y mensaje de cofre
   await ev(`(()=>{const g=game.interno;g.spawnEnemy('q1','sabueso',g.playerGroup.position.x-4,4);g.hud.aro.bolsa=true})()`); await w(500); await foto('combate_objetos'); ve(await ev(`document.querySelectorAll('#aro .b.objeto[style*="--rareza"]').length`) > 0 && !(await ev(`OJ.mira('body')`)), 'objetos rapidos con el color de su rareza y pantalla de juego limpia', await ev(`OJ.mira('body')`));
   for (const f of ['moneda', 'moneda_grande', 'moneda_monton']) ve(await ev(`new Promise(r=>{const i=new Image();i.onload=()=>r(i.width>0);i.onerror=()=>r(false);i.src='assets/ui/${f}.png'})`), f + '.png carga');
-} catch (e) { roto = e.stack; } finally { console.log('errores del juego:', JSON.stringify([...new Set(logs)].slice(0, 6))); console.log(`RESULTADO: ${bien} bien, ${mal} fallos${roto ? ', FALLO DEL PROBADOR: ' + roto : ''}`); ch.kill(); srv.kill(); await w(400); fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5 }); process.exit(roto || mal || logs.length ? 1 : 0); }
+} catch (e) { roto = e.stack; } finally { console.log('errores del juego:', JSON.stringify([...new Set(logs)].slice(0, 6))); console.log(`RESULTADO: ${bien} bien, ${mal} fallos${roto ? ', FALLO DEL PROBADOR: ' + roto : ''}`); ch.kill(); srv.kill(); await w(400); limpiarPerfil(); process.exit(roto || mal || logs.length ? 1 : 0); }

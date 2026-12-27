@@ -1,6 +1,7 @@
 // Prueba de bancos de sonido: banco vacio = igual que antes; banco inyectado = azar/capas/mudo/ambiente/archivo que falta;
 // y aplica.mjs en ensayo con una copia de decisiones que tiene mezclas. Un Chrome propio con --mute-audio, menos de un minuto.
 //   node tools/pruebas/fija.mjs && PAGINA=.pruebas/fija.html node --experimental-websocket tools/pruebas/sonidos.mjs
+import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
 import { spawn, execFileSync } from 'child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import path from 'path';
@@ -43,10 +44,10 @@ function pruebaAplica() {
 }
 
 // ---------- 2) juego en Chrome propio con --mute-audio ----------
-const PW = 8700 + process.pid % 150, PD = PW + 300, perfil = `${O}/perfil_sonido${process.pid}`;
-mkdirSync(perfil, { recursive: true });
+const PW = 8700 + process.pid % 150, PD = PW + 300, perfil = crearPerfil();
 const srv = spawn('python3', ['-I', '-m', 'http.server', PW, '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });
 const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, '--window-size=1280,807', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', 'about:blank'], { stdio: 'ignore' });
+registrarNavegador(ch);
 let id = 0; const pend = {}, logs = [];
 try {
   let t; for (let i = 0; i < 80 && !t; i++) { await w(200); try { t = (await (await globalThis.fetch(`http://127.0.0.1:${PD}/json`)).json()).find((x) => x.type == 'page'); } catch {} }
@@ -156,7 +157,7 @@ try {
   pruebaAplica();
 } finally {
   ch.kill(); srv.kill(); await w(500);
-  rmSync(perfil, { recursive: true, force: true });
+  limpiarPerfil();
 }
 console.log(fallos ? `${fallos} fallos` : 'sonidos correctos');
 process.exit(fallos ? 1 : 0);

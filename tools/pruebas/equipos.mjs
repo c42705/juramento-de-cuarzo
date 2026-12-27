@@ -1,11 +1,13 @@
 // Los tres equipos en una pelea de verdad, cuadro a cuadro: reglas comprobadas y video corto.
 //   node tools/pruebas/fija.mjs && node --experimental-websocket tools/pruebas/equipos.mjs [cuadros/s=20]   ->  prueba/equipos.mp4 y prueba/equipos_cerca.mp4
 //   SOLO=6.2,9 delante: solo una foto en cada uno de esos segundos; REGLAS=1: solo las comprobaciones
+import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
 import { spawn, execFileSync } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), D = R + (process.env.REGLAS ? '/.pruebas/reglas' : '/.pruebas/equipos'), Q = +(process.argv[2] ?? 20), w = (ms) => new Promise((r) => setTimeout(r, ms)), SOLO = process.env.SOLO?.split(',').map(Number);
-const PW = 8700 + process.pid % 200, PD = PW + 300, perfil = `${R}/.pruebas/perfil${process.pid}`; fs.mkdirSync(perfil, { recursive: true }); fs.rmSync(D, { recursive: true, force: true }); fs.mkdirSync(D);
+const PW = 8700 + process.pid % 200, PD = PW + 300, perfil = crearPerfil(); fs.rmSync(D, { recursive: true, force: true }); fs.mkdirSync(D);
 const srv = spawn('python3', ['-I', '-m', 'http.server', PW, '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });
 const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, '--window-size=1600,987', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', 'about:blank'], { stdio: 'ignore' });
+registrarNavegador(ch);
 // t = segundo; j = lo que se pulsa; r = rotulo de debajo, que no es parte del juego
 const G = [
   { t: 0, r: 'Arma de fuego: su aro está lleno, cuatro cargas' }, { t: 0.9, j: 'golpe("d")' }, { t: 1.35, j: 'golpe("d")' }, { t: 1.8, j: 'golpe("f")' },
@@ -70,7 +72,7 @@ try {
     await ev(`V.paso(${1 / Q})`); if (!SOLO) await foto(`${D}/${String(n++).padStart(4, '0')}.jpg`); else if (SOLO.some((s) => Math.abs(s - i / Q) < 0.5 / Q)) await foto(`${D}/s_${(i / Q).toFixed(2)}.jpg`);
   }
   console.log('cuadros', n, 'segundos', (Date.now() - t0) / 1000);
-} catch (e) { if (e) throw e; } finally { console.log('avisos', [...new Set(logs)]); ch.kill(); srv.kill(); await w(500); fs.rmSync(perfil, { recursive: true, force: true }); }
+} catch (e) { if (e) throw e; } finally { console.log('avisos', [...new Set(logs)]); ch.kill(); srv.kill(); await w(500); limpiarPerfil(); }
 if (!SOLO && !process.env.REGLAS) {
   const v = (filtro, crf, sale) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(Q), '-i', `${D}/%04d.jpg`, '-filter_complex', filtro, '-map', '[o]', '-c:v', 'libx264', '-crf', String(crf), '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', `${R}/prueba/${sale}`]);
   v('[0]scale=1000:600:flags=lanczos[o]', 27, 'equipos.mp4');

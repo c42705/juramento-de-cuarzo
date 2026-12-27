@@ -2,12 +2,14 @@
 // memoria del atlas y capturas reales de la pelea.
 // Uso: node tools/pruebas/fija.mjs && PAGINA=.pruebas/fija.html node --experimental-websocket tools/pruebas/subjefes.mjs
 // Capturas: .pruebas/dia/salas/pelea_{garza,mastin,confesor}_{aviso,golpe,aturdido}.png
+import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas', SAL = O + '/dia/salas', w = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(SAL, { recursive: true });
-const PW = 9750 + process.pid % 150, PD = PW + 300, perfil = `${O}/perfil${process.pid}`; fs.mkdirSync(perfil, { recursive: true });
+const PW = 9750 + process.pid % 150, PD = PW + 300, perfil = crearPerfil();
 const srv = spawn('python3', ['-I', '-m', 'http.server', PW, '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });
 const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, '--window-size=1280,807', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', 'about:blank'], { stdio: 'ignore' });
+registrarNavegador(ch);
 let id = 0, bien = 0, mal = 0, roto = ''; const pend = {}, logs = [];
 const ve = (ok, que, dato = '') => { ok ? bien++ : mal++; console.log(ok ? ' bien ' : ' FALLO', que, typeof dato == 'string' ? dato : JSON.stringify(dato)); };
 const ATLAS = 'assets/jefes/subjefes.webp';
@@ -171,5 +173,5 @@ try {
   console.log(`RESULTADO SUBJEFES: ${bien} bien, ${mal} fallos`);
 } catch (e) { roto = e.stack; console.log('ERROR', e.message); } finally {
   if (roto) console.log(roto.split('\n').slice(0, 4).join('\n'));
-  ch.kill(); srv.kill(); await w(400); fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5 }); process.exit(roto || mal || logs.length ? 1 : 0);
+  ch.kill(); srv.kill(); await w(400); limpiarPerfil(); process.exit(roto || mal || logs.length ? 1 : 0);
 }

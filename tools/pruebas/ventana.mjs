@@ -1,10 +1,12 @@
 // Tamaños de ventana (el HUD no se sale del marco ni se pisa) y pérdida de la gráfica.
 // Uso: PAGINA=.pruebas/fija.html node --experimental-websocket tools/pruebas/ventana.mjs [carpeta de fotos]
+import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas', w = (ms) => new Promise((r) => setTimeout(r, ms)), F = process.argv[2];
-const PW = 8600 + process.pid % 200, PD = PW + 300, perfil = `${O}/perfil${process.pid}`; fs.mkdirSync(perfil, { recursive: true }); if (F) fs.mkdirSync(F, { recursive: true });
+const PW = 8600 + process.pid % 200, PD = PW + 300, perfil = crearPerfil(); if (F) fs.mkdirSync(F, { recursive: true });
 const srv = spawn('python3', ['-I', '-m', 'http.server', PW, '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });
 const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, '--window-size=1280,807', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', 'about:blank'], { stdio: 'ignore' });
+registrarNavegador(ch);
 let id = 0, fallos = 0; const pend = {}, logs = [];
 try {
   let t; for (let i = 0; i < 60 && !t; i++) { await w(200); try { t = (await (await globalThis.fetch(`http://127.0.0.1:${PD}/json`)).json()).find((x) => x.type == 'page'); } catch {} }
@@ -37,5 +39,5 @@ try {
     await w(1200); ok('si no vuelve, recarga y sigue la partida', !!r?.startsWith('[0,"playing"'), r); await foto('g_recarga');
   }
   console.log('RESUMEN ventana fallos', fallos, 'errores', JSON.stringify(logs)); ws.close();
-} finally { ch.kill(); srv.kill(); }
+} finally { ch.kill(); srv.kill(); limpiarPerfil(); }
 process.exit(fallos ? 1 : 0);

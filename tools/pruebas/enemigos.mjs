@@ -1,8 +1,10 @@
 // Graba prueba/enemigos.html cuadro a cuadro.  node --experimental-websocket tools/pruebas/enemigos.mjs <sabueso|errante|acolito> [hoja|video|botones]  -> .pruebas/bichos/<quien>.(jpg|mp4)
+import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
 import { spawn, execFileSync } from 'child_process'; import fs from 'fs'; import path from 'path';
-const R = path.resolve(import.meta.dirname, '../..'), [quien = 'sabueso', modo = 'hoja'] = process.argv.slice(2), O = `${R}/.pruebas/bichos/f_${quien}`, w = (ms) => new Promise((r) => setTimeout(r, ms)), PD = 9400 + process.pid % 300, perfil = `${R}/.pruebas/perfil${process.pid}`, V = modo === 'video';
-fs.rmSync(O, { recursive: true, force: true }); fs.mkdirSync(O, { recursive: true }); fs.mkdirSync(perfil, { recursive: true });
+const R = path.resolve(import.meta.dirname, '../..'), [quien = 'sabueso', modo = 'hoja'] = process.argv.slice(2), O = `${R}/.pruebas/bichos/f_${quien}`, w = (ms) => new Promise((r) => setTimeout(r, ms)), PD = 9400 + process.pid % 300, perfil = crearPerfil(), V = modo === 'video';
+fs.rmSync(O, { recursive: true, force: true }); fs.mkdirSync(O, { recursive: true });
 const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, `--window-size=${V ? '1280,807' : '640,447'}`, '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', 'about:blank'], { stdio: 'ignore' });
+registrarNavegador(ch);
 let id = 0; const pend = {}, logs = [];
 try {
   let t; for (let i = 0; i < 50 && !t; i++) { await w(200); try { t = (await (await globalThis.fetch(`http://127.0.0.1:${PD}/json`)).json()).find((x) => x.type == 'page'); } catch {} }
@@ -26,5 +28,5 @@ try {
   }
   fs.writeFileSync(`${O}/filas.json`, JSON.stringify(filas)); console.log(quien, n, JSON.stringify(filas), 'errores', JSON.stringify(logs));
   if (V) execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', '30', '-i', `${O}/%04d.jpg`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-vf', 'crop=trunc(iw/2)*2:trunc(ih/2)*2', `${R}/.pruebas/bichos/${quien}.mp4`]);
-} catch (e) { if (e !== 0) { console.log(e); process.exitCode = 1; } } finally { ch.kill(); await w(500); fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5 }); }
+} catch (e) { if (e !== 0) { console.log(e); process.exitCode = 1; } } finally { ch.kill(); await w(500); limpiarPerfil(); }
 process.exit();

@@ -1,12 +1,14 @@
 // Armas de los subjefes 1 a 3 (forja, pasivas, hoja en la mano) y cinematica de apertura:
 //   node --experimental-websocket tools/pruebas/armas.mjs
 // Usa un Chrome propio y deja capturas en .pruebas/dia/oc/.
+import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas', D = O + '/dia/oc', w = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(D, { recursive: true });
-const PW = 9100 + (process.pid % 200), PD = PW + 300, perfil = `${O}/perfil${process.pid}`; fs.mkdirSync(perfil, { recursive: true });
+const PW = 9100 + (process.pid % 200), PD = PW + 300, perfil = crearPerfil();
 const srv = spawn('python3', ['-I', '-m', 'http.server', PW, '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });
 const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, '--window-size=1600,960', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', 'about:blank'], { stdio: 'ignore' });
+registrarNavegador(ch);
 
 let id = 0, fallos = 0; const pend = {}, logs = [];
 try {
@@ -56,4 +58,4 @@ try {
   ok('Estoque: el remate devuelve 0,4 una sola vez aunque alcance a tres', Math.abs(e1.atb - e0.atb - 0.4) < 0.01 && Math.abs(e2.atb - 3 * e0.atb - 0.4) < 0.01, { e0, e1, e2 });
 
   console.log(`RESUMEN armas: ${fallos} fallos · errores consola:`, JSON.stringify([...new Set(logs)].slice(0, 6)));
-} catch (e) { fallos++; console.log('ERROR', e.message); } finally { ch.kill(); srv.kill(); await w(400); fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5 }); process.exit(fallos || logs.length ? 1 : 0); }
+} catch (e) { fallos++; console.log('ERROR', e.message); } finally { ch.kill(); srv.kill(); await w(400); limpiarPerfil(); process.exit(fallos || logs.length ? 1 : 0); }
