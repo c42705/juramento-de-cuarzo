@@ -1,4 +1,5 @@
 import { tonoRival } from './bichos';
+import { RADIO_ASCUA } from '../systems/ascuaVfx';
 import { muestraLogoDerrota } from '../ui/hud/logos';
 import * as THREE from 'three';
 import { ITEMS } from '../data/items';
@@ -16,7 +17,7 @@ import { elementoDe } from '../data/combos';
 import { NUM_ELEM } from '../systems/legendVfx';
 import { liberaProyectil } from '../systems/proyectiles';
 import { disposeObject } from '../world/scenery';
-import { WEAPON_VFX_PROFILES, type ActiveVfx } from './comun';
+import { WEAPON_VFX_PROFILES, type ActiveVfx, empujarDeColisionadores } from './comun';
 import { musicaDeZona } from './escena';
 import type { JuramentoGame } from '../main';
 
@@ -523,7 +524,68 @@ function reintentoDerrota(this: JuramentoGame): void {
 export function muestraDerrota(this: JuramentoGame): void {
   this.caidaMuerte = 0;
   this.derrotaPedida = false;
-  this.hud.showGameOver(true, () => reintentoDerrota.call(this));
+  const ascuas = this.progress.inventory.resurrection_ember ?? 0;
+  if (ascuas > 0) this.hud.showCaida(ascuas, () => renaceConAscua.call(this), () => reintentoDerrota.call(this));
+  else this.hud.showGameOver(true, () => reintentoDerrota.call(this));
+}
+
+/** Lo que dura la escena de la luz antes de devolver el mando, y el campo que queda despues */
+const RENACER_S = 2.7, CAMPO_S = 5;
+
+/** El jugador acepta el ascua: luz, plumas y estrellas; Sela se levanta con el 30 % de la vida y las barras de sus tres equipos llenas. */
+function renaceConAscua(this: JuramentoGame): void {
+  const p = this.progress;
+  if (this.screen !== 'gameover' || (p.inventory.resurrection_ember ?? 0) <= 0) return;
+  const deEspaldas = this.rig.busy === 'caidaAtras';
+  p.inventory.resurrection_ember -= 1;
+  this.resetCombatState(true);
+  p.hp = Math.max(1, Math.round(p.maxHp * 0.3));
+  p.atb = this.maxAtb;
+  for (const e of p.equipos) e.atb = this.maxAtb;
+  this.lastAtbSegment = this.maxAtb;
+  this.renacer = RENACER_S;
+  this.campoAscua = CAMPO_S;
+  this.rig.play(deEspaldas ? 'levantaAtras' : 'levanta');
+  this.ascua.empieza();
+  this.audio.suena('resurreccion', { volume: 1, rate: 1, minGapMs: 40 }, () => this.audio.sfx('heal'));
+  const o = this.playerGroup.position;
+  this.vfxParticles.flash(o.x, 2.4, o.z, 0xffe2a0, 34, 1.6);
+  void saveProgress(this.snapshotProgress());
+}
+
+/** Nadie cabe dentro del campo del ascua */
+function apartaRivales(g: JuramentoGame, dt: number): void {
+  const o = g.playerGroup.position;
+  for (const e of g.enemies) {
+    if (e.dead) continue;
+    const dx = e.x - o.x, dz = e.z - o.z, d = Math.hypot(dx, dz), falta = RADIO_ASCUA + 0.35 - d;
+    if (falta <= 0) continue;
+    const paso = Math.min(falta, dt * 11), nx = d > 0.05 ? dx / d : g.rig.side, nz = d > 0.05 ? dz / d : 0;
+    [e.x, e.z] = empujarDeColisionadores(g.currentZone, e.x + nx * paso, e.z + nz * paso, 0.4);
+    e.group.position.x = e.x;
+    e.group.position.z = e.z;
+  }
+}
+
+/** Escena de la resurreccion (el mundo parado) y, despues, campo de fuerza que aparta a los rivales. rawDt: segundos reales */
+export function tickAscua(this: JuramentoGame, rawDt: number): void {
+  if (this.renacer > 0) {
+    this.renacer -= rawDt;
+    this.rig.update(rawDt, 0, false);
+    this.impactVfx.update(rawDt);
+    if (this.renacer < RENACER_S - 1.2) apartaRivales(this, rawDt);
+    if (this.renacer <= 0) {
+      this.renacer = 0;
+      this.screen = 'playing';
+      this.updateTouchControls();
+      this.spawnWorldFloatingText(this.playerGroup.position.x, 2.2, this.playerGroup.position.z, `+${this.progress.hp}`, 'cura');
+    }
+  } else if (this.campoAscua > 0 && this.screen === 'playing' && !this.hud.isAcquisitionPopupOpen()) {
+    this.campoAscua = Math.max(0, this.campoAscua - rawDt);
+    this.invulnTimer = Math.max(this.invulnTimer, Math.min(0.1, this.campoAscua));
+    apartaRivales(this, rawDt);
+  } else if (this.screen !== 'playing') return; // en menus o dialogos el campo espera
+  this.ascua.update(rawDt, this.campoAscua);
 }
 
 export function damagePlayer(this: JuramentoGame,
@@ -677,14 +739,7 @@ export function damagePlayer(this: JuramentoGame,
   }
 
   if (this.progress.hp <= 0) {
-    // Auto-trigger Ascua de resurrección if owned!
-    if ((this.progress.inventory.resurrection_ember ?? 0) > 0) {
-      this.progress.inventory.resurrection_ember -= 1;
-      this.progress.hp = Math.round(this.progress.maxHp * 0.3);
-      this.invulnTimer = 1.6;
-      this.audio.suena('resurreccion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
-      this.hud.toast('Ascua de resurrección activada (30 % PV)', 2.6);
-    } else {
+    {
       // Golpe pesado de custodio (imparable, verdugo, tajo cargado, nova, pisoton o mas daño que su golpe normal): cae de espaldas
       const cust = Boolean(attacker && isCustodianKind(attacker.arch.kind));
       const fase = attacker?.phase ?? 1, multFase = fase === 3 ? 1.28 : fase === 2 ? 1.15 : 1;

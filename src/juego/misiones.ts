@@ -354,6 +354,15 @@ export function abreBarreraVega(this: JuramentoGame): void {
   void saveProgress(this.snapshotProgress());
 }
 
+/** Los letreros se reconocen por su rotulo: «Leer el tablon», «Mirar el lago»... */
+const LETRERO = /^(Leer|Mirar) /;
+
+/** ¿Hay un rival despierto a menos de `metros` de Sela? */
+export function rivalCerca(g: JuramentoGame, metros: number): boolean {
+  const o = g.playerGroup.position;
+  return g.enemies.some((e) => !e.dead && !e.pasiva && Math.hypot(e.x - o.x, e.z - o.z) <= metros);
+}
+
 export function updateProximityPrompts(this: JuramentoGame): void {
   this.nearestInteractLabel = null;
   this.nearestInteractAction = null;
@@ -375,8 +384,11 @@ export function updateProximityPrompts(this: JuramentoGame): void {
 
   // Check interactables first (skip arena NPCs and Vado plaza triggers during active boss battles)
   const bossActive = this.hasActiveBoss();
+  // Primero la batalla: con rivales cerca los letreros se apagan; y a espadazos, con uno encima, tampoco se charla ni se abren cofres
+  const batalla = bossActive || rivalCerca(this, 7.5), aEspadazos = this.comboResetTimer > 0 && rivalCerca(this, 3.5);
   for (const inter of this.currentZone.interactables) {
     if (bossActive && (inter.isArenaNpc || inter.id === 'vado_well' || inter.id === 'vado_altar_custodian')) continue;
+    if (aEspadazos || (batalla && LETRERO.test(inter.label))) continue;
     const dInter = Math.hypot(px - inter.x, pz - inter.z);
     // un NPC que pasea no tapa la salida: si Sela esta mas cerca del portal, manda el portal
     if (inter.spritePath && this.currentZone.portals.some((p) => { const d = Math.hypot(px - p.x, pz - p.z); return d <= p.radius && d < dInter; })) continue;

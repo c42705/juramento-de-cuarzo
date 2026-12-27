@@ -12,6 +12,7 @@ import { StatusParticleRig, type StatusParticleTextures } from './systems/status
 import { ESTILO_INICIAL, type EstiloMundo } from './data/estilos';
 import { NPC_PATRULLAN } from './data/npcPatrulla';
 import { ParticleVfxSystem } from './systems/vfx';
+import { AscuaVfx } from './systems/ascuaVfx';
 import { ShieldVfx } from './systems/shieldVfx';
 import type { PendingBossDrop, PersistentProgress, PostFxLevel, ScreenMode, StatusInstance, WeatherType } from './types';
 import { GameHUD } from './ui/hud';
@@ -136,6 +137,7 @@ export class JuramentoGame {
   selaSilMat!: THREE.ShaderMaterial;
   chargeRing!: THREE.Mesh;
   readonly escudo = new ShieldVfx();
+  readonly ascua = new AscuaVfx();
   playerDirRow = 0; // 0=S,1=SW,2=W,3=NW,4=N,5=NE,6=E,7=SE
   playerFacing = new THREE.Vector2(0, 1);
   walkAnimTime = 0;
@@ -184,6 +186,10 @@ export class JuramentoGame {
   caidaMuerte = 0;
   /** el jugador ya pidio volver a Vado Ceniza mientras caia */
   derrotaPedida = false;
+  /** segundos que quedan de la resurreccion por el ascua: el mundo espera */
+  renacer = 0;
+  /** segundos de campo de fuerza tras la resurreccion */
+  campoAscua = 0;
   playerStatuses: StatusInstance[] = [];
   lastAtbSegment = 1;
 
@@ -381,6 +387,7 @@ export class JuramentoGame {
       onUseItem: (id) => this.useInventoryItem(id),
       onAssignQuickItem: (id, slot) => this.assignQuickItem(id, slot),
       onEquipWeapon: (wid) => this.equipWeapon(wid),
+      onPonArma: (wid, hueco) => this.equipWeapon(wid, hueco),
       onEquipGear: (gid) => this.equipGear(gid),
       onAssignSpell: (sid, slot) => this.assignSpell(sid, slot),
       onCraftRecipe: (recipeId) => {

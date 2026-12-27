@@ -77,3 +77,20 @@
 /* En la tienda la cabecera y la subbarra no se encogen aunque la lista tenga muchas filas */
 .capa #shop-modal .rpg-left-col>.rpg-section-head,.capa #shop-modal .rpg-left-col>.rpg-subbar{flex-shrink:0}
 .cara{display:block}
+
+/* Los tres huecos de arma sobre la cabeza de Sela: el color del marco es la rareza */
+.rpg-stage-col{position:relative}
+#sela-armas{pointer-events:auto;position:absolute;top:1%;left:calc(50% + 2.6vh);transform:translateX(-50%);z-index:4;display:grid;grid-template-columns:repeat(3,78px);justify-content:center;gap:4px 12px}
+#sela-armas[hidden]{display:none}
+.hueco-arma{--c:var(--rareza,#6b6252);display:flex;flex-direction:column;align-items:center;gap:2px;padding:0;border:0;background:none;color:#c9c0ac;cursor:pointer;font:inherit;transition:transform .14s}
+.hueco-arma i{position:relative;display:grid;place-items:center;width:60px;height:60px;border:2px solid var(--c);border-radius:5px;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--c) 38%,#12151d),#0c0e14 82%);box-shadow:0 0 12px color-mix(in srgb,var(--c) 38%,transparent)}
+.hueco-arma img{width:86%;height:86%;object-fit:contain}
+.hueco-arma b{font:600 calc(13px*var(--ui-font-scale)) var(--serif,serif);line-height:1}
+.hueco-arma small{font-size:calc(12px*var(--ui-font-scale));line-height:1.1;min-height:1.1em;text-align:center;color:#d9b978}
+.hueco-arma.cerrado{cursor:default;opacity:.62}.hueco-arma.cerrado i{border-style:dashed;box-shadow:none;background:#0c0e14}.hueco-arma.cerrado small{color:#a79f8d}
+.hueco-arma.mirada{color:#fff3d6}
+.hueco-arma.foco,.hueco-arma.destino{transform:translateY(-3px) scale(1.1);color:#fff3d6}
+.hueco-arma.foco i,.hueco-arma.destino i{outline:2px solid #ffe7ae;outline-offset:3px;box-shadow:0 0 20px var(--c)}
+.hueco-arma.destino i{outline-style:dashed}
+#sela-armas.eligiendo .hueco-arma:not(.foco):not(.cerrado){opacity:.75}
+#sela-armas p{grid-column:1/-1;margin:2px -60px 0;min-height:1.3em;text-align:center;font-size:calc(14px*var(--ui-font-scale));color:#e9dfc6}

@@ -1,5 +1,5 @@
 import { abiertosDe } from '../data/hechizosArma';
-import { aplicaOrden, cambiaEquipo, ordenArma, ponArma } from '../systems/equipos';
+import { aplicaOrden, cambiaEquipo, ordenArma, ponArmaEn } from '../systems/equipos';
 import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
 import { canCraftRecipe, CRAFT_RECIPES } from '../data/recipes';
 import { descubreReceta } from './recetas';
@@ -165,9 +165,10 @@ export function eligeEquipo(this: JuramentoGame, i: number): void {
   this.hud.refreshMenuView();
 }
 
-export function equipWeapon(this: JuramentoGame, wid: WeaponId): void {
+/** hueco: cual de los tres equipos la lleva; sin el, el que Sela tiene en mano */
+export function equipWeapon(this: JuramentoGame, wid: WeaponId, hueco = this.progress.equipoActivo): void {
   if (!this.progress.unlockedWeapons.includes(wid)) return;
-  ponArma(this.progress, wid);
+  ponArmaEn(this.progress, wid, hueco);
   this.applyEquippedArmorSprite();
   playerEconomy.notifyEquipmentChanged('weapon', wid);
   this.audio.suena('equipar', { canal: 'interfaz', volume: 0.76, rate: 1, jitter: 0.015, minGapMs: 55 }, () => this.audio.sfx('ui'));

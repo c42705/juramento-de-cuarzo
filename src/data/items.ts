@@ -443,7 +443,7 @@ export const ITEMS: Record<string, ItemDef> = {
     tier: 3,
     rarity: 'EPIC',
     icon: 'assets/icons/item_resurrection_ember.png',
-    description: 'Reanima al caer en combate con el 30 % de los PV máximos. Exclusivo de batalla.',
+    description: 'Al caer en combate puedes gastarla para volver con el 30 % de los PV máximos, las barras ATB llenas y un campo de fuerza de 5 s. Exclusivo de batalla.',
     price: 110,
     baseValue: 110,
     sellPrice: 27,

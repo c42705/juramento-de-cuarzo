@@ -11,7 +11,7 @@ export const RIG_PAD = (SELA_CELDA.h - SELA_CELDA.oy) / SELA_CELDA.h;
 
 export type SelaAction =
   | 'atk1' | 'atk2' | 'atk3' | 'heavy' | 'cast' | 'dash' | 'hurt' | 'parry' | 'riposte' | 'encaja'
-  | 'cruz' | 'reves' | 'alza' | 'rafaga' | 'molinete' | 'martillo' | 'clavar' | 'arte' | 'caida' | 'caidaAtras';
+  | 'cruz' | 'reves' | 'alza' | 'rafaga' | 'molinete' | 'martillo' | 'clavar' | 'arte' | 'caida' | 'caidaAtras' | 'levanta' | 'levantaAtras';
 interface Extra {
   /** animacion de la que sale el cuadro, si no es la de la accion */
   de?: string;
@@ -58,6 +58,9 @@ const ACTIONS: Record<SelaAction, ActionDef> = {
   arte: { steps: [[0, 0.05], [1, 0.12], [2, 0.12], [3, 0.12], [4, 0.05], [5, 0.12], [6, 0.12], [7, 0.1], [8, 0.06]], hits: [4], cut: 7, speed: 1.0 },
   caida: { steps: [[0, 0.09], [1, 0.09], [2, 0.11], [3, 0.18], [4, 0.15], [5, 0.11], [6, 0.1], [7, 0.25]], hits: [], cut: 99, speed: 1.0, queda: true },
   caidaAtras: { steps: [[0, 0.08], [1, 0.09], [2, 0.13], [3, 0.1], [4, 0.1], [5, 0.09], [6, 0.25]], hits: [], cut: 99, speed: 1.0, queda: true },
+  // el ascua la levanta: la misma caida al reves, mas lenta
+  levanta: { de: 'caida', steps: [[7, 0.7], [6, 0.16], [5, 0.16], [4, 0.2], [3, 0.24], [2, 0.18], [1, 0.16], [0, 0.2]], hits: [], cut: 99, speed: 1.0 },
+  levantaAtras: { de: 'caidaAtras', steps: [[6, 0.7], [5, 0.18], [4, 0.2], [3, 0.22], [2, 0.24], [1, 0.18], [0, 0.22]], hits: [], cut: 99, speed: 1.0 },
 };
 
 /**

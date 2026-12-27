@@ -248,6 +248,9 @@ export function bindInputs(this: JuramentoGame): void {
         e.preventDefault();
         if (this.caidaMuerte > 0) this.derrotaPedida = true;
         else this.hud.confirmEndingAction();
+      } else if (this.screen === 'gameover' && /^(Arrow|Key[WASD]$|Tab)/.test(e.code)) {
+        e.preventDefault();
+        this.hud.mueveCaida();
       } else if (this.screen === 'ending') {
         if (e.code === 'Escape') {
           e.preventDefault();
@@ -535,6 +538,7 @@ export function pollGamepad(this: JuramentoGame, dt: number): { gx: number; gz: 
     }
   } else if (this.screen === 'ending' || this.screen === 'gameover') {
     if (justPressed(0)) { if (this.caidaMuerte > 0) this.derrotaPedida = true; else this.hud.confirmEndingAction(); } // Locked Cross
+    else if (this.screen === 'gameover' && (navX !== 0 || navY !== 0)) this.hud.mueveCaida();
     else if (this.screen === 'ending') {
       if (justPressed(1)) this.hud.cb.onReturnToTitleFromEnding?.(); // Circle -> Menu Principal
       else if (navX < 0) this.hud.prevEndingSlide();

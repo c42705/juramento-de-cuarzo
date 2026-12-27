@@ -14,6 +14,7 @@ import { psGlyph, uiIcon } from '../glyphs';
 import { bonos, cabeceraObjeto, colorRareza, comparaNivel, nivelPuesto, nombreConRareza, precio, rareza, teFaltan, type Ranura } from '../objetos';
 import { ELE, ESTADO, elemento, estado } from '../menuIconos';
 import { HACE, ROM, cargas } from './capa';
+import { huecoDe } from './huecos';
 import { inputProfile } from '../../systems/inputProfile';
 import { isDoorLocked, MAP_ROOM_IDS, MAP_ROOMS, type FogState } from '../../world/mapData';
 import { Map25DView, type MapSelectionState } from '../map25d';
@@ -49,17 +50,15 @@ export function buildEquipmentTab(this: GameHUD, p: PersistentProgress): void {
         <button class="rpg-slot-btn ${this.equipSubCat === 'accessory' ? 'active' : ''}" data-cat="accessory" type="button" title="Reliquias">${NOM.accessory}</button>
         ${psGlyph('r2')}
       </div>
-      ${this.equipSubCat === 'weapons' ? selectorEquipos(p) : ''}
     `;
   this.menuSubbar.querySelectorAll<HTMLButtonElement>('.rpg-slot-btn').forEach((b) => {
     b.addEventListener('click', () => {
+      this.sueltaHueco();
       this.equipSubCat = b.dataset.cat as EquipSubCat;
       this.menuSelectedIdx = 0;
       this.refreshMenuView();
     });
   });
-
-  escuchaSelector(this);
 
   const equippedSheet = getArmorSpriteSheet(p.equippedArmor);
   const entries: ListEntry[] = [];
@@ -67,7 +66,8 @@ export function buildEquipmentTab(this: GameHUD, p: PersistentProgress): void {
     for (const wid of p.unlockedWeapons) {
       const w = WEAPONS[wid];
       if (!w) continue;
-      const equipped = p.equippedWeapon === wid;
+      const hueco = huecoDe(p, wid), varios = p.equipos.length > 1;
+      const equipped = hueco >= 0, fija = equipped && !varios;
       const nivel = nivelArma(w);
       const cambio = equipped ? '' : comparaNivel(nivel, nivelPuesto(p, 'weapon'));
       entries.push({
@@ -75,14 +75,16 @@ export function buildEquipmentTab(this: GameHUD, p: PersistentProgress): void {
         name: w.name,
         rareza: w.rarity,
         sub: `${rareza(w.rarity)} · Nv. ${nivel} · ${bonos(w)}`,
-        badge: equipped ? 'Equipada' : cambio,
+        badge: equipped ? (varios ? `Hueco ${ROM[hueco]}` : 'Equipada') : cambio,
         badgeClass: equipped ? undefined : 'nivel',
         badgeGold: equipped,
         icon: w.icon,
         sortValue: poderArma(w),
-        primaryLabel: equipped ? 'Equipada' : 'Equipar',
-        primaryDisabled: equipped,
-        onPrimary: () => this.cb.onEquipWeapon(wid),
+        primaryLabel: fija ? 'Equipada' : equipped ? 'Cambiar de hueco' : 'Equipar',
+        primaryDisabled: fija,
+        onPrimary: () => this.subeAHuecos(wid),
+        triangleLabel: varios ? 'Elegir hueco' : undefined,
+        onTriangle: varios ? () => this.subeAHuecos() : undefined,
         renderInspector: () =>
           this.wrapInspector(`
               ${cabeceraObjeto(
@@ -100,8 +102,8 @@ export function buildEquipmentTab(this: GameHUD, p: PersistentProgress): void {
               <p class="insp-lore">${w.description}</p>
               <div class="insp-passive">${w.passive}</div>
               <div class="insp-actions">
-                <button class="rpg-action-btn" data-insp-primary type="button" ${equipped ? 'disabled' : ''}>
-                  ${psGlyph('cross')} ${equipped ? 'Equipada' : 'Equipar filo'}
+                <button class="rpg-action-btn" data-insp-primary type="button" ${fija ? 'disabled' : ''}>
+                  ${psGlyph('cross')} ${fija ? 'Equipada' : equipped ? 'Cambiar de hueco' : 'Equipar filo'}
                 </button>
               </div>
             `),

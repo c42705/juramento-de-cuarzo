@@ -72,6 +72,7 @@ export interface HudCallbacks {
   onUseItem: (itemId: string) => void;
   onAssignQuickItem: (itemId: string, slotIndex: number) => void;
   onEquipWeapon: (weaponId: WeaponId) => void;
+  onPonArma: (weaponId: WeaponId, hueco: number) => void;
   onEquipGear: (id: ArmorId | AccessoryId) => void;
   onAssignSpell: (spellId: SpellId, slotIndex: number) => void;
   onCraftRecipe: (recipeId: string) => void;

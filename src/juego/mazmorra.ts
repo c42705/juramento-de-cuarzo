@@ -13,7 +13,7 @@ import { golpeaBioma, interactuaBioma, updateBioma } from './biomas';
 import { golpeaHielo, updateClima } from './clima';
 import { despierta, updateTierras } from './tierras';
 import { subjefeDeZona } from '../data/subjefes';
-import { misionesSecundariasHechas, premiaMisionesSecundarias } from './misiones';
+import { misionesSecundariasHechas, premiaMisionesSecundarias, rivalCerca } from './misiones';
 import type { JuramentoGame } from '../main';
 
 /** Reglas de las mazmorras: choques, puertas, llaves, cristales, bloques que se rompen y trampas */
@@ -302,6 +302,7 @@ export function interactuaMazmorra(this: JuramentoGame, x: number, z: number): b
     if (d < best) { best = d; p = q; }
   }
   if (!p) return false;
+  if (p.tipo === 'c' && this.comboResetTimer > 0 && rivalCerca(this, 3.5)) return false; // atacando no se abre un cofre
   const q = p;
   const di = (rotulo: string, f: () => void): boolean => { this.nearestInteractLabel = rotulo; this.nearestInteractAction = f; return true; };
   const bioma = interactuaBioma(this, m, q);

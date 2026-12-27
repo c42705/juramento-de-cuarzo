@@ -55,7 +55,9 @@ try {
   // equipo: cambiar arma con Intro
   await ev(`${H}.setMenuTab('equipment')`); await w(100);
   const eqCambio = await ev(`(()=>{const h=${H},p=${S};const i=h.menuEntries.findIndex(e=>e.id==='weapon.frost_fang');h.menuSelectedIdx=i;h.renderMenuSelection();return i})()`);
-  await K('Enter', 'Enter', 13); await w(250);
+  await K('Enter', 'Enter', 13); await w(150);
+  if (await ev(`${H}.huecoFoco`) >= 0) await K('Enter', 'Enter', 13); // con varios huecos, el segundo Intro confirma el de la mano
+  await w(250);
   ve(await ev(`${S}.equippedWeapon`) === 'weapon.frost_fang', 'Intro equipa el arma elegida', await ev(`${S}.equippedWeapon`));
   // forja: M abre la ficha y Escape la cierra devolviendo foco
   await ev(`${H}.setMenuTab('craft')`); await w(100);
@@ -75,7 +77,7 @@ try {
   ve(await foco('#menu-modal'), 'foco visible tras el raton');
   await ev(`${H}.setMenuTab('equipment')`); await w(100);
   await ev(`(()=>{const h=${H};h.menuSelectedIdx=h.menuEntries.findIndex(e=>e.id==='weapon.vado_blade');h.renderMenuSelection()})()`);
-  ve(await pulsa('#menu-inspector [data-insp-primary]') && await ev(`${S}.equippedWeapon`) === 'weapon.vado_blade', 'raton: equipar desde la ficha');
+  ve(await pulsa('#menu-inspector [data-insp-primary]') && (await ev(`${H}.huecoFoco`) < 0 || await pulsa(`[data-hueco="${await ev(`${S}.equipoActivo`)}"]`)) && await ev(`${S}.equippedWeapon`) === 'weapon.vado_blade', 'raton: equipar desde la ficha');
   await K('Escape', 'Escape', 27); await w(150);
   ve(await ev(`${G}.screen`) === 'playing', 'Escape cierra el menu');
 

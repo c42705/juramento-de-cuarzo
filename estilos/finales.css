@@ -363,3 +363,12 @@
   .rpg-topbar { padding: max(8px, env(safe-area-inset-top)) 10px 0; gap: 6px; }
   .rpg-bottombar { padding: 8px 12px max(10px, env(safe-area-inset-bottom)); gap: 8px; }
 }
+
+/* Caida de Sela con ascuas: dos opciones */
+.caida-opciones { display: flex; flex-direction: column; gap: 10px; }
+.caida-opciones button { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 16px; text-align: left; opacity: 0.72; }
+.caida-opciones button.sel { opacity: 1; border-color: var(--bronze-bright); box-shadow: inset 0 0 0 1px var(--bronze-bright); }
+.caida-opciones img { width: 46px; height: 46px; object-fit: contain; }
+.caida-opciones span { display: flex; flex-direction: column; gap: 3px; }
+.caida-opciones small { font-weight: 400; opacity: 0.8; }
+.caida-pie { margin-top: 12px; display: flex; justify-content: flex-end; align-items: center; gap: 6px; }

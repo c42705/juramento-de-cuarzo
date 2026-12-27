@@ -10,7 +10,7 @@ import { sceneryUniforms } from '../world/scenery';
 import { casilla } from '../world/zonas/plano';
 import { BOSS_TALLA, GROUNDED_BILLBOARD_Q, COLOR_DESPERTAR, uAcerca, empujarDeColisionadores } from './comun';
 import type { JuramentoGame } from '../main';
-import { muestraDerrota } from './dano';
+import { muestraDerrota, tickAscua } from './dano';
 
 /** Un paso de simulacion y la tormenta de cuarzo */
 const _cBase = new THREE.Color();
@@ -53,10 +53,11 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
       const pedida = this.derrotaPedida;
       this.caidaMuerte = 0;
       this.derrotaPedida = false;
-      if (pedida) this.hud.confirmEndingAction();
+      if (pedida && !(this.progress.inventory.resurrection_ember > 0)) this.hud.confirmEndingAction();
       else muestraDerrota.call(this);
     }
   }
+  if (this.renacer > 0 || this.campoAscua > 0 || this.ascua.group.visible) tickAscua.call(this, rawDt);
   this.hud.tickToast(rawDt);
   this.hud.tickDialogue(rawDt);
   this.hud.tickMenuVisuals(rawDt);

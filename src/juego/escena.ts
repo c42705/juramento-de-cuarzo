@@ -278,6 +278,7 @@ export function buildPlayerRig(this: JuramentoGame): void {
   this.playerGroup.add(this.chargeRing);
 
   this.playerGroup.add(this.escudo.mesh);
+  this.playerGroup.add(this.ascua.group);
 
   this.scene.add(this.playerGroup);
   this.scene.add(this.impactVfx.group);

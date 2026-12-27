@@ -124,6 +124,22 @@ export function ponArma(p: PersistentProgress, arma: WeaponId): void {
   }
 }
 
+/** Pone un arma en un hueco concreto. Si ya iba en otro, los dos se intercambian. */
+export function ponArmaEn(p: PersistentProgress, arma: WeaponId, i: number): void {
+  const destino = p.equipos[i];
+  if (!destino || i === p.equipoActivo) { ponArma(p, arma); return; }
+  if (destino.arma === arma) return;
+  // la lleva en mano: a la mano pasa la del hueco, y ponArma deja aqui la que habia
+  if (p.equippedWeapon === arma) { ponArma(p, destino.arma); return; }
+  const otro = p.equipos.find((e, j) => j !== i && e.arma === arma);
+  if (otro) {
+    otro.arma = destino.arma;
+    otro.habilidades = ordenArma(p, otro.arma);
+  }
+  destino.arma = arma;
+  destino.habilidades = ordenArma(p, arma);
+}
+
 /** Recarga las barras en reserva; la activa la lleva el combate */
 export function recargaReserva(p: PersistentProgress, dt: number, ritmo: number): void {
   anotaEquipo(p);

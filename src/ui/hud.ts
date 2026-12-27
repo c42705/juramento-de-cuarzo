@@ -18,6 +18,7 @@ import * as pestanas from './hud/pestanas';
 import * as sistema from './hud/sistema';
 import * as tienda from './hud/tienda';
 import * as finales from './hud/finales';
+import * as huecos from './hud/huecos';
 import * as ficha from './hud/ficha';
 export type { EnvHudInfo, BossHudInfo, HudCallbacks } from './hud/comun';
 
@@ -163,6 +164,12 @@ export class GameHUD {
   journalSubCat: JournalSubCat = 'pending';
   sortMode: SortMode = 'default';
   menuSelectedIdx = 0;
+  /** hueco de arma con el cursor encima, o -1 si el cursor esta en la lista */
+  huecoFoco = -1;
+  /** hueco elegido que espera arma, o -1 */
+  huecoDestino = -1;
+  /** arma elegida que espera hueco */
+  armaPendiente: import('../types').WeaponId | null = null;
   menuEntries: ListEntry[] = [];
   skillAssignSlot = 0;
 
@@ -369,7 +376,8 @@ type T_pestanas = typeof pestanas;
 type T_sistema = typeof sistema;
 type T_tienda = typeof tienda;
 type T_finales = typeof finales;
+type T_huecos = typeof huecos;
 type T_ficha = typeof ficha;
-export interface GameHUD extends T_ajustes, T_avisos, T_combate, T_dialogos, T_menu, T_pestanas, T_sistema, T_tienda, T_finales, T_ficha {}
-Object.assign(GameHUD.prototype, ajustes, avisos, combate, dialogos, menu, pestanas, sistema, tienda, finales, ficha);
+export interface GameHUD extends T_ajustes, T_avisos, T_combate, T_dialogos, T_menu, T_pestanas, T_sistema, T_tienda, T_finales, T_ficha, T_huecos {}
+Object.assign(GameHUD.prototype, ajustes, avisos, combate, dialogos, menu, pestanas, sistema, tienda, finales, ficha, huecos);
 

@@ -187,6 +187,40 @@ export function showGameOver(this: GameHUD, visible: boolean, onRetry: () => voi
   document.getElementById('btn-retry-gameover')?.addEventListener('click', runRetry);
 }
 
+/** Sela ha caido y lleva ascuas: el jugador elige gastar una o aceptar la muerte. */
+export function showCaida(this: GameHUD, ascuas: number, alRenacer: () => void, alMorir: () => void): void {
+  this.endingModal.classList.add('visible');
+  this.endingCurrentId = null;
+  this.endingTitle.textContent = 'Sela ha muerto';
+  this.endingBody.innerHTML = `
+      <div class="caida-opciones">
+        <button class="rpg-action-btn sel" type="button"><img src="assets/icons/item_resurrection_ember.png" alt=""><span><b>Usar Ascua de resurrección</b><small>Te quedan ${ascuas}. Vuelves aquí mismo con el 30 % de la vida.</small></span></button>
+        <button class="rpg-action-btn" type="button"><span><b>Aceptar el destino y morir</b><small>Despiertas en Vado Ceniza.</small></span></button>
+      </div>
+      <div class="caida-pie">${inputProfile.get_glyph_for_action('menu_confirm')} Elegir</div>`;
+  const abierta = performance.now(), b = [...this.endingBody.querySelectorAll('button')], hechos = [alRenacer, alMorir];
+  const elige = (i: number): void => {
+    // un golpe que aun se estaba pulsando al caer no decide por el jugador
+    if (performance.now() - abierta < 500) return;
+    this.endingActionCb = null;
+    this.endingModal.classList.remove('visible');
+    hechos[i]();
+  };
+  b.forEach((x, i) => {
+    x.addEventListener('click', () => elige(i));
+    x.addEventListener('pointerenter', () => b.forEach((q) => q.classList.toggle('sel', q === x)));
+  });
+  this.endingActionCb = () => elige(b.findIndex((x) => x.classList.contains('sel')));
+}
+
+/** Cambia entre las dos opciones de la caida */
+export function mueveCaida(this: GameHUD): void {
+  const b = this.endingBody.querySelectorAll('.caida-opciones button');
+  if (!b.length || !this.endingModal.classList.contains('visible')) return;
+  b.forEach((x) => x.classList.toggle('sel'));
+  this.cb.onUiSfx('move');
+}
+
 export function confirmEndingAction(this: GameHUD): void {
   this.endingActionCb?.();
 }

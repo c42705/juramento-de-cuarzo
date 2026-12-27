@@ -4,7 +4,8 @@ import type { MenuTabId, PersistentProgress, SpellId } from '../../types';
 import { psGlyph, uiIcon } from '../glyphs';
 import { TITULOS, titulo as tituloIcono } from '../menuIconos';
 import { W as MW, H as MH } from '../muneco';
-import { adorna, comparaEquipo } from './capa';
+import { progresoDelHueco } from './huecos';
+import { adorna, comparaEquipo, ROM } from './capa';
 import { colorRareza } from '../objetos';
 import { inputProfile, type PsButtonId } from '../../systems/inputProfile';
 import { MENU_TAB_ORDER, MENU_TAB_TITLES, type EquipSubCat, type InvSubCat, type JournalSubCat, type SortMode, type ListEntry } from './comun';
@@ -63,7 +64,8 @@ export function visteSeleccion(this: GameHUD, e: { id: string } | undefined, tie
   if (!p) return;
   let [a, b, c] = [p.equippedArmor, p.equippedWeapon, p.equippedAccessory];
   if ((tienda || this.activeMenuTab === 'equipment') && e && !ITEMS[e.id] && (WEAPONS[e.id as keyof typeof WEAPONS] || EQUIPMENT[e.id as keyof typeof EQUIPMENT])) {
-    if (e.id.startsWith('weapon')) b = e.id as typeof b;
+    if (this.armaPendiente) b = this.armaPendiente;
+    else if (e.id.startsWith('weapon')) b = e.id as typeof b;
     else if (e.id.startsWith('armor')) a = e.id as typeof a;
     else c = e.id as typeof c;
   }
@@ -95,6 +97,11 @@ export function handleMenuCancel(this: GameHUD): boolean {
     this.cierraFicha();
     return true;
   }
+  if (this.activeMenuTab === 'equipment' && this.sueltaHueco()) {
+    this.cb.onUiSfx('cancel');
+    this.renderMenuSelection();
+    return true;
+  }
   if (this.isControlsDiagramActive()) {
     if (this.controllerDiagram.cancel()) {
       this.renderMenuSelection();
@@ -109,6 +116,7 @@ export function handleMenuCancel(this: GameHUD): boolean {
 }
 
 export function setMenuTab(this: GameHUD, tab: MenuTabId): void {
+  this.sueltaHueco();
   this.activeMenuTab = tab;
   if (tab === 'journal') {
     this.journalSubCat = 'pending';
@@ -126,6 +134,7 @@ export function cycleMenuTab(this: GameHUD, delta: number): void {
 
 export function cycleMenuSubCat(this: GameHUD, delta: number): void {
   if (this.activeMenuTab === 'equipment') {
+    this.sueltaHueco();
     const cats: EquipSubCat[] = ['weapons', 'armor', 'accessory'];
     const next = (cats.indexOf(this.equipSubCat) + delta + cats.length) % cats.length;
     this.equipSubCat = cats[next];
@@ -164,6 +173,15 @@ export function navigateMenu(this: GameHUD, delta: number): void {
     this.pasoMenu(delta * 5);
     return;
   }
+  if (this.huecoFoco >= 0) {
+    // abajo vuelve a la lista
+    if (delta > 0) this.handleMenuCancel();
+    return;
+  }
+  if (delta < 0 && this.menuSelectedIdx === 0 && this.activeMenuTab === 'equipment' && this.equipSubCat === 'weapons' && (this.lastProgress?.equipos.length ?? 0) > 1) {
+    this.subeAHuecos();
+    return;
+  }
   this.menuSelectedIdx =
     ((this.menuSelectedIdx + delta) % this.menuEntries.length + this.menuEntries.length) %
     this.menuEntries.length;
@@ -185,6 +203,10 @@ export function adjustMenuHorizontal(this: GameHUD, delta: number): void {
     this.pasoMenu(delta);
     return;
   }
+  if (this.huecoFoco >= 0) {
+    this.mueveHueco(delta);
+    return;
+  }
   const entry = this.menuEntries[this.menuSelectedIdx];
   if (entry && delta < 0 && entry.onLeft) entry.onLeft();
   else if (entry && delta > 0 && entry.onRight) entry.onRight();
@@ -199,6 +221,10 @@ export function confirmMenuPrimary(this: GameHUD): void {
   if (this.isControlsDiagramActive()) {
     this.controllerDiagram.confirm();
     this.renderMenuSelection();
+    return;
+  }
+  if (this.huecoFoco >= 0) {
+    this.eligeHueco(this.huecoFoco);
     return;
   }
   const entry = this.menuEntries[this.menuSelectedIdx];
@@ -256,6 +282,7 @@ export function showMenu(this: GameHUD,
     this.journalSubCat = 'pending';
     this.menuSelectedIdx = 0;
   }
+  if (!visible || tab) this.sueltaHueco();
   if (!visible) {
     if (this.fichaAbierta) this.cierraFicha(false);
     this.controlsDiagramFocused = false;
@@ -447,7 +474,7 @@ export function renderMenuSelection(this: GameHUD): void {
       i?.querySelector('.insp-icon-box')?.remove();
       i?.insertAdjacentHTML('beforebegin', `<img class="vista-zona" src="assets/ui/menus/zonas/${entry.targetZone}.jpg" alt="">`);
     }
-    if (this.activeMenuTab === 'equipment' && this.lastProgress) comparaEquipo(entry.id, this.menuInspector, this.lastProgress);
+    if (this.activeMenuTab === 'equipment' && this.lastProgress) comparaEquipo(entry.id, this.menuInspector, progresoDelHueco(this, this.lastProgress));
     if (this.activeMenuTab === 'inventory') {
       const l = [...this.menuInspector.querySelectorAll<HTMLElement>('[data-assign-quick-item]')];
       l.forEach((b, i) => (b.innerHTML = psGlyph(CARA[i])));
@@ -456,6 +483,7 @@ export function renderMenuSelection(this: GameHUD): void {
     adorna(this.menuInspector, entry.id);
   }
   this.visteSeleccion(entry);
+  this.pintaHuecos();
   this.renderMenuPrompts();
 }
 
@@ -710,6 +738,9 @@ export function renderMenuPrompts(this: GameHUD): void {
     parts.push(
       `<button class="rpg-prompt-btn" data-prompt="close" type="button">${inputProfile.get_glyph_for_action('menu_cancel')} Volver</button>`
     );
+  } else if (this.huecoFoco >= 0) {
+    parts.push(`<button class="rpg-prompt-btn" data-prompt="primary" type="button">${inputProfile.get_glyph_for_action('menu_confirm')} ${this.armaPendiente ? 'Poner aquí' : 'Cambiar esta arma'}</button>`);
+    parts.push(`<button class="rpg-prompt-btn" data-prompt="close" type="button">${inputProfile.get_glyph_for_action('menu_cancel')} Volver</button>`);
   } else {
     const entry = this.menuEntries[this.menuSelectedIdx];
     if (this.activeMenuTab === 'journal') {
@@ -725,7 +756,7 @@ export function renderMenuPrompts(this: GameHUD): void {
     }
     if (entry?.primaryLabel && !entry.primaryDisabled) {
       parts.push(
-        `<button class="rpg-prompt-btn" data-prompt="primary" type="button">${inputProfile.get_glyph_for_action('menu_confirm')} ${entry.primaryLabel}</button>`
+        `<button class="rpg-prompt-btn" data-prompt="primary" type="button">${inputProfile.get_glyph_for_action('menu_confirm')} ${this.huecoDestino >= 0 ? `Poner en el hueco ${ROM[this.huecoDestino]}` : entry.primaryLabel}</button>`
       );
     }
     parts.push(

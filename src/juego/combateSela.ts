@@ -63,6 +63,9 @@ export function resetCombatState(this: JuramentoGame, fullReset: boolean): void 
   this.shakeTimer = 0;
   this.zoomGolpe = 0;
   if (!fullReset) return;
+  this.renacer = 0;
+  this.campoAscua = 0;
+  this.ascua.apaga();
   this.playerStatuses = [];
   this.playerStatusParticles?.syncStatuses([]);
   this.deactivateShield(false);
