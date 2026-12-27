@@ -120,3 +120,4 @@ La carpeta `docs/Alto-Sello-Abbess-Narrative-Script/` manda sobre historia, diá
 - **Peaje en dos pagos:** 150 en el molino y **1.500 en el rito del altar** (solo Final I). Sustituye a «el peaje sube a 1.500».
 - **Final III, dos aperturas:** el epílogo del usuario para quien no decidió, y otra primera frase para quien pagó sin completar el rito.
   Aprobada: «Pagaste el peaje y creíste que bastaba. Tienes una línea en el Libro del Sello, pero ningún pacto en la Sima. Sela, que vino a cobrar, no tiene casa a la que volver.»
+- **Segundo despertar del Rey Ciego:** no abrió los párpados; se le agrietó el cristal de los ojos, siempre abiertos, brilló en carmesí y dictó su sentencia.

@@ -48,7 +48,7 @@ Los decide el usuario, de uno en uno.
 1. **El Pozo. Decidido (26-12):** con la llave de cuarzo baja a la Sima, hasta Maren. Forzado sin llave, con la palma y tres Astillas, lanza a Sela ante el Centinela enfurecido. El Final I exige no haberlo forzado nunca; abrirlo con la llave no cuenta.
 2. **Peaje. Decidido (26-12):** 150 monedas a Ordo en el molino, como dicen los textos, y 1.500 en el rito del altar para el Final I. Los requisitos del Final I siguen siendo los de `DECISIONES.md`, más la Esquirla que añade el Anexo.
 3. **Final III. Decidido (26-12):** quien no decidió lee el epílogo tal cual; quien pagó y no completó el rito lee otra primera frase. Aprobada la apertura A: clave `ending.ending_ash.epilogue_paid`.
-4. **Los párpados del Rey Ciego.** El Anexo dice que «abrió los párpados» hace tres inviernos. Su juramento es no haberlos cerrado nunca.
+4. **Los ojos del Rey Ciego. Decidido (26-12):** nunca los cerró. En el segundo despertar se le agrietó el cristal que los cubría, brilló en carmesí y dictó su sentencia. Sustituye a «abrió los párpados». Sirve para una escena.
 5. **La confesión del molino.** En el acto I, el Anciano nombra a Maren y a la niña, y Sela responde como quien ya lo sabe. Adelanta parte del giro que la biblia guarda para el final.
 6. **Acento.** Los guiones están en español de España («me criasteis», «me debéis»). Sela tendrá voz de México.
 7. **Veredicto Nocturno.** Si lo suelta el Rey Ciego, llega tras el último jefe y apenas se usa, salvo en Partida nueva +.
