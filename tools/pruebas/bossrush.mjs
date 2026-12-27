@@ -47,14 +47,14 @@ try {
   ve(await hasta(`g.rush&&g.screen==='playing'&&g.enemies.length===1`), 'empieza con un solo rival');
   const orden = ['garza_blanca', 'mastin_brasas', 'confesor_pendulo', 'centinela', 'maren', 'rey_ciego'];
   for (let i = 0; i < 6; i++) {
-    const e = await S(`const e=g.enemies.filter(e=>!e.dead);return JSON.stringify({n:e.length,kind:e[0]?.arch.kind,nivel:e[0]?.nivel,pasiva:!!e[0]?.pasiva,noc:!!e[0]?.nocturno,llena:p.hp===p.maxHp&&p.atb===4,zona:p.zone,d:+Math.hypot(e[0]?.x-g.playerGroup.position.x,e[0]?.z-g.playerGroup.position.z).toFixed(1),poc:p.inventory.potion_minor})`);
-    ve(e.n === 1 && e.kind === orden[i] && e.nivel >= 72 && !e.pasiva && !e.noc && e.llena && e.d < 14 && e.poc === (i ? 4 : 5), `combate ${i + 1}: ${orden[i]}, a la altura de Sela y ella entera`, e);
+    const e = await S(`const e=g.enemies.filter(e=>!e.dead);return JSON.stringify({n:e.length,kind:e[0]?.arch.kind,nivel:e[0]?.nivel,pasiva:!!e[0]?.pasiva,noc:!!e[0]?.nocturno,llena:p.hp===p.maxHp&&p.atb===4,zona:p.zone,d:+Math.hypot(e[0]?.x-g.playerGroup.position.x,e[0]?.z-g.playerGroup.position.z).toFixed(1),poc:p.inventory.potion_minor,sigue:${i}===0||p.score===777})`);
+    ve(e.n === 1 && e.kind === orden[i] && e.nivel >= 72 && !e.pasiva && !e.noc && e.llena && e.d < 14 && e.poc === (i ? 4 : 5) && e.sigue, `combate ${i + 1}: ${orden[i]}, a la altura de Sela y ella entera`, e);
     await S(`p.hp=p.maxHp=99999`); await sim(3); await w(500); await foto('rush_' + i);
     const pelea = await S(`const e=g.enemies.find(e=>!e.dead),o=g.playerGroup.position;return JSON.stringify({d:+Math.hypot(e.x-o.x,e.z-o.z).toFixed(1),t:+g.rush.t.toFixed(1),rot:g.hud.bossPhaseEl.textContent})`);
     ve(pelea.d < e.d || pelea.d < 4, `combate ${i + 1}: el jefe va a por ella`, pelea);
     if (i === 0) {
       ve(await S(`g.nearestInteractAction=null;g.loadZone;g.playerGroup.position.set(0,0,19);g.updateInteractions?.();game.sim(.02);return g.nearestInteractAction===null`), 'no se puede salir por las puertas');
-      await S(`p.inventory.potion_minor=4`);
+      await S(`p.inventory.potion_minor=4;p.equippedAccessory='acc.none';p.score=777`);
     }
     if (i === 1) { // cae y reintenta
       await S(`p.hp=1;g.invulnTimer=0;const e=g.enemies.find(e=>!e.dead);g.damagePlayer(9999,undefined,e.x,e.z,e,true)`);

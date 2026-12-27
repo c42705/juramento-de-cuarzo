@@ -168,3 +168,11 @@ A rehacer a la vez: curva de EXP, niveles de zona, niveles a los que se abre cad
 - **Cofres:** «aumentar el número de cofres con recompensas».
 - **Subjefes repetibles:** «Si regresas a áreas después de un tiempo durante la noche, sale una versión especial de ese subjefe con vida modificada y ataques nuevos, y quizá de otro color. […] no necesitas un nuevo sprite, solamente altera la iluminación, o agrégale efectos como de magia constante».
 - **Boss rush:** «agregar en el menú un modo que sea boss rush después de que te acabas el juego […] pelear con todos los jefes seguidos uno de otro, en orden.»
+
+## Noche del 27 de diciembre: hecho y cómo quedó
+- **Vídeo del tutorial: aprobado** («y el video queda aprobado»). La ventana sale sola con dos armas y se repite desde Sistema. El segundo hueco de arma se abre con la segunda arma (antes, al vencer al Centinela). **Provisional, sin aprobar:** el dibujo del muñeco.
+- **Niveles:** Sela hasta 99, Centinela 28, Maren 46, Rey Ciego 70, tope de daño 9.999. Las partidas viejas se convierten al abrirlas. Partida nueva + (enemigos hasta 120, 99.999) sigue para más adelante.
+- **Enemigos:** el doble, más veloces y con golpes más seguidos; uno más por zona cada dos jefes vencidos (tope 22 por zona), y todos ganan fuerza con cada uno.
+- **Cofres:** 31 sueltos en 13 zonas, con objeto y monedas.
+- **Subjefes de noche:** vuelven a su sala entre las 20 y las 5, un día del juego (5 minutos) después de caer. Ocho niveles más como mínimo, un 35 % más de vida y un ataque propio (Garza: lluvia de hielo que sigue a Sela; Mastín: cerco que se cierra; Confesor: aspa de fuego). Mismo dibujo con otra luz. Premio: un Núcleo de Veta y el doble de monedas. **Por aprobar:** colores (azul, morado, rojo) y el premio.
+- **Boss Rush:** en el menú al ver cualquier final. Seis jefes seguidos por nivel, a la altura de Sela como mínimo; vida y barras llenas en cada uno, objetos sin reponer, reloj por combate y mejor marca. No toca la partida. **Por decidir:** si da alguna recompensa.

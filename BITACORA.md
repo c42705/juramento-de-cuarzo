@@ -290,3 +290,9 @@ De un reel de Egor (vasilev.yegor), «The Disney Secret to Juicy, Satisfying Ani
 - El Mastín nunca tiene más de cuatro sabuesos vivos. Las partidas guardadas con fragmentos reciben las recetas nuevas.
 - Pruebas nuevas: `tools/pruebas/armas.mjs` y `subjefes.mjs`.
 - Fuera: finales nuevos y peaje de 1.500, NPC, seis salas y tres subjefes.
+
+## 27-12, noche: Prueba 4
+- Tutorial de armas: `src/ui/tutorial.ts`, `src/juego/practica.ts`, `assets/video/tutorial_armas.mp4`. Prueba `tutorial.mjs`.
+- Niveles hasta 99: `src/systems/nivel.ts`. Refuerzos de enemigos: `src/juego/refuerzos.ts`. Cofres: `src/world/zonas/cofresSueltos.ts`. Pruebas `nivel.mjs`, `enemigos.mjs`, `cofres.mjs`.
+- Subjefes de noche: `src/juego/nocturnos.ts` y `nocheEspecial` en `src/data/subjefes.ts`. Prueba `nocturnos.mjs`.
+- Boss Rush: `src/juego/bossRush.ts`; mientras dura, `pausaGuardado` impide guardar. Prueba `bossrush.mjs`.

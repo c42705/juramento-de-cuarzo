@@ -31,9 +31,8 @@ export interface Rush {
   tiempos: number[];
   /** segundos hasta el siguiente jefe; 0 mientras se pelea */
   respiro: number;
-  /** la partida de verdad, intacta, y como empieza Sela cada combate */
+  /** la partida de verdad, intacta */
   partida: PersistentProgress;
-  sela: PersistentProgress;
   /** bolsa con la que empezo cada combate: lo gastado no vuelve hasta salir del modo */
   bolsas: PersistentProgress['inventory'][];
   hayPartida: boolean;
@@ -65,18 +64,18 @@ export async function empiezaRush(g: JuramentoGame, hayPartida: boolean): Promis
     sela.centinelaEnfurecido = false;
     sela.barreraVegaAbierta = true;
     sela.pendingBossDrops = [];
-    g.rush = { i: 0, t: 0, tiempos: [], respiro: 0, partida: g.progress, sela, bolsas: [{ ...sela.inventory }], hayPartida };
+    g.rush = { i: 0, t: 0, tiempos: [], respiro: 0, partida: g.progress, bolsas: [{ ...sela.inventory }], hayPartida };
     g.hud.enRush = true;
     g.hud.showTitle(false);
-    entra(g);
+    entra(g, sela);
   } finally {
     g.startingGame = false;
   }
 }
 
 /** Entra en la sala del jefe que toca, con la vida y las barras llenas */
-function entra(g: JuramentoGame): void {
-  const r = g.rush!, paso = RUTA[r.i], p = structuredClone(r.sela);
+function entra(g: JuramentoGame, sela = g.progress): void {
+  const r = g.rush!, paso = RUTA[r.i], p = structuredClone(sela); // lo que se haya cambiado de equipo se conserva
   for (const s of SUBJEFES) p.subjefesVencidos[s.fragmento] = s.id !== paso.kind;
   p.bossesDefeated = { centinela: paso.kind !== 'centinela', maren: paso.kind !== 'maren', rey_ciego: paso.kind !== 'rey_ciego' };
   p.maxHp = vidaMaxima(p.level, EQUIPMENT[p.equippedArmor]?.hpBonus ?? 0, EQUIPMENT[p.equippedAccessory]?.hpBonus ?? 0);
