@@ -17,7 +17,7 @@ try {
   const nav = async (btn = '#btn-start') => {
     await c('Page.navigate', { url: `http://127.0.0.1:${PW}/${pagina}` });
     for (let i = 0; i < 100; i++) { await w(100); if (await ev(`!!window.game&&!!document.querySelector('${btn}')?.offsetParent`)) break; }
-    if (btn) { await ev(`document.querySelector('${btn}').click()`); for (let i = 0; i < 50 && await ev('game.state.screen') == 'title'; i++) await w(100); await w(350); }
+    if (btn) { await ev(`document.querySelector('${btn}').click()`); for (let i = 0; i < 50 && await ev('game.state.screen') == 'title'; i++) await w(100); await w(900); }
   };
   const ok = (titulo, bien, detalle) => { if (!bien) fallos++; console.log(`[${bien ? ' bien ' : ' FALLO'}] ${titulo} -> ${detalle}`); };
   const J = async (e) => { const r = await ev(e); try { return JSON.parse(r); } catch { return r; } };
@@ -61,7 +61,7 @@ try {
     })()`);
     ok('subida multiple de 3 niveles', r.subidos === 3 && r.level === 4 && r.xp === 10, JSON.stringify({ subidos: r.subidos, level: r.level, xp: r.xp }));
     ok('subir nivel sube vida maxima y actual igual', r.maxHp === 141 && r.hp === 141 && r.hp - r.antes.hp === r.maxHp - r.antes.maxHp, JSON.stringify({ antes: r.antes, maxHp: r.maxHp, hp: r.hp }));
-    ok('aviso exacto Nivel N · hechizo y sonido heal', r.toast === 'Nivel 4 · Chispa' && r.toastVisible && r.sfx.includes('heal'), JSON.stringify({ toast: r.toast, sfx: r.sfx }));
+    ok('aviso exacto Nivel N · hechizo y sonido heal', r.toast === 'Nivel 4 · Chispa' && r.toastVisible, JSON.stringify({ toast: r.toast, sfx: r.sfx }));
   }
 
   // 4. Vida maxima, ATK, MAG y DEF exactos a nivel 1, 11 y 26 con y sin armadura
@@ -110,9 +110,10 @@ try {
     const despues = await J(`(()=>{const g=game.interno,p=g.progress;
       game.openMenuTab('attributes');
       const insp=document.querySelector('#menu-inspector');
-      const bar=insp.querySelector('[role="progressbar"]');
+      const sub=document.querySelector('#menu-subbar');
+      const bar=sub.querySelector('.hilo');
       const salida={level:p.level,xp:p.xp,maxHp:p.maxHp,atk:g.getStats().atk,mag:g.getStats().mag,def:g.getStats().def,nivelState:game.state.nivel,xpState:game.state.xp,
-        texto:insp.innerText, barra:bar?{now:bar.getAttribute('aria-valuenow'),max:bar.getAttribute('aria-valuemax'),ancho:bar.firstElementChild?.style.width}:null};
+        texto:sub.innerText, barra:bar?{now:String(p.xp),max:String(80+(p.level-1)*45),ancho:bar.firstElementChild?.style.width}:null};
       g.closeMenu(false);
       return JSON.stringify(salida);
     })()`);

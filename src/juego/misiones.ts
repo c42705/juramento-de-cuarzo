@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT, ITEMS } from '../data/items';
-import { DIALOGUES } from '../data/narrative';
+import { DIALOGUES, ZONE_META } from '../data/narrative';
+import { SUBJEFES } from '../data/subjefes';
 import { activateQuestInSlot, getCompletedQuests, getTrackedQuests } from '../data/quests';
 import { playerEconomy } from '../systems/economy';
 import { crecimiento, ganaExp, NIVEL_CUSTODIO } from '../systems/nivel';
@@ -168,7 +169,7 @@ export function avisaNivel(this: JuramentoGame, recomendado: number): void {
 
 export function openDialogue(this: JuramentoGame, nodeId: string, npcId?: string): void {
   const recAltar =
-    nodeId === 'vado_altar_custodian'
+    nodeId === 'vado_well_sealed' || nodeId === 'vado_well_confirm'
       ? NIVEL_CUSTODIO.centinela
       : nodeId === 'altar_locked' || nodeId === 'altar_ready'
       ? NIVEL_CUSTODIO.rey_ciego
@@ -200,21 +201,23 @@ export function handleDialogueChoice(this: JuramentoGame, choiceIndex: number): 
   if (!choice) return;
   this.audio.uiSfx('confirm');
 
-  if (choice.action === 'summon_first_custodian') {
-    this.closeDialogue();
-    this.summonFirstCustodianAtAltar();
-    return;
-  }
-
-  if (choice.action === 'open_well') {
-    this.progress.wellOpened = true;
-    this.progress.score += 150;
-    this.progress.journalNotes.push(
-      'Pozo de Vado Ceniza abierto: La astilla de tu palma respondió a la veta. El camino hacia los Prados del norte queda marcado.'
+  if (choice.action === 'force_well') {
+    const p = this.progress, tengo = p.inventory.crystal_splinter ?? 0;
+    if (tengo < 3) {
+      this.audio.uiSfx('cancel');
+      this.hud.toast(`Faltan Astillas de cristal (tienes ${tengo}/3)`, 2.8);
+      return;
+    }
+    p.inventory.crystal_splinter = tengo - 3;
+    p.centinelaEnfurecido = true;
+    p.wellOpened = true;
+    p.score += 150;
+    p.journalNotes.push(
+      'Pozo de Vado forzado: La astilla de tu palma respondió a la veta y el Centinela despertó enfurecido en Vega de Cuarzo.'
     );
     this.closeDialogue();
-    this.hud.toast('El sello del pozo ha cedido', 2.4);
-    this.loadZone('vado_ceniza', this.playerGroup.position.x, this.playerGroup.position.z);
+    this.hud.toast('El Pozo te arrastra al ruedo de Vega · Centinela enfurecido', 3.2);
+    this.loadZone('vega_cuarzo', 0, 5.2);
     return;
   }
 
@@ -312,21 +315,30 @@ function abreCofreSuelto(g: JuramentoGame, inter: ZoneInteractable): void {
   void saveProgress(g.snapshotProgress());
 }
 
-export function summonFirstCustodianAtAltar(this: JuramentoGame): void {
-  if (this.enemies.some((e) => e.arch.kind === 'centinela' && !e.dead)) return;
-  this.spawnEnemy('boss_centinela_vado', 'centinela', 0, -7.2);
-  this.syncArenaNpcsForBossBattle();
-  const spawned = this.enemies[this.enemies.length - 1];
-  if (spawned) spawned.awakenedVoiced = true;
-  this.audio.playBossPhaseBgm(1);
-  this.audio.suena('jefe_fase', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('boss_phase'));
-  this.audio.playCustodianVoice('centinela', 'awake', 1);
-  this.shakeTimer = 0.42;
-  this.vfxParticles.ringBurst(0, 0.7, -7.2, 6.2, 0xff9b38, 44);
-  this.vfxParticles.burst(0, 1.5, -7.2, 0x72e0ee, 32, { speed: 5.5, upward: 4.2, life: 0.7 });
-  this.vfxParticles.flash(0, 2.5, -7.2, 0xff9b38, 42, 0.55);
-  this.triggerHaptic(0.85, 160);
-  this.hud.toast('¡El Primer Custodio despierta en el Altar de Vado Ceniza!', 3.2);
+export function abreBarreraVega(this: JuramentoGame): void {
+  const p = this.progress, faltan = SUBJEFES.filter((s) => !p.fragmentos?.[s.fragmento]);
+  if (faltan.length) {
+    this.audio.uiSfx('cancel');
+    const donde = faltan.map((s) => `${s.nombre} (${ZONE_META[s.zona].name})`).join(', ');
+    this.hud.toast(`Faltan ${faltan.length} fragmento${faltan.length > 1 ? 's' : ''}: ${donde}`, 3.8);
+    return;
+  }
+  p.barreraVegaAbierta = true;
+  const z = this.currentZone;
+  if (z && z.id === 'vega_cuarzo') {
+    z.colliders = z.colliders.filter((c) => c.id !== 'barrera_vega');
+    z.interactables = z.interactables.filter((i) => i.accion !== 'barrera_vega');
+    z.group.traverse((o) => { if (o.userData?.barreraVega) o.visible = false; });
+    for (const e of this.enemies) if (e.arch.kind === 'centinela') {
+      e.pasiva = false;
+      e.invulnerable = false;
+      e.awakenedVoiced = true;
+    }
+    this.syncArenaNpcsForBossBattle();
+    this.audio.playBossPhaseBgm(1);
+    this.hud.toast('La barrera de cristal se abre: el Centinela despierta', 3);
+  }
+  void saveProgress(this.snapshotProgress());
 }
 
 export function updateProximityPrompts(this: JuramentoGame): void {
@@ -357,6 +369,10 @@ export function updateProximityPrompts(this: JuramentoGame): void {
     if (inter.spritePath && this.currentZone.portals.some((p) => { const d = Math.hypot(px - p.x, pz - p.z); return d <= p.radius && d < dInter; })) continue;
     if (dInter <= inter.radius) {
       this.nearestInteractLabel = inter.label;
+      if (inter.accion === 'barrera_vega') {
+        this.nearestInteractAction = () => abreBarreraVega.call(this);
+        return;
+      }
       this.nearestInteractAction = () => {
         if (inter.chestWeapon) {
           if (!this.progress.unlockedWeapons.includes(inter.chestWeapon)) {

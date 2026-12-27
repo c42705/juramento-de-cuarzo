@@ -209,11 +209,11 @@ export function syncArenaNpcsForBossBattle(this: JuramentoGame): void {
 }
 
 export function hasActiveBoss(this: JuramentoGame): boolean {
-  return this.enemies.some((e) => e.arch.isBoss && !e.dead);
+  return this.enemies.some((e) => e.arch.isBoss && !e.dead && !e.pasiva);
 }
 
 export function getActiveBoss(this: JuramentoGame): LiveEnemy | null {
-  return this.enemies.find((e) => e.arch.isBoss && !e.dead) ?? null;
+  return this.enemies.find((e) => e.arch.isBoss && !e.dead && !e.pasiva) ?? null;
 }
 
 export function updateEnemies(this: JuramentoGame, dt: number): void {

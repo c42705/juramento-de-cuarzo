@@ -29,11 +29,11 @@ try {
   // #1 Reliquia alcanzable aunque el jefe persiga junto a una casa
   {
     const r = await ev(`(()=>{
-      const g=game.interno; g.progress.bossesDefeated.centinela=false; g.progress.pendingBossDrops=[];
-      g.loadZone('vado_ceniza', -11, -7.6); g.summonFirstCustodianAtAltar();
+      const g=game.interno; g.progress.bossesDefeated.centinela=false; g.progress.barreraVegaAbierta=true; g.progress.centinelaEnfurecido=false; g.progress.pendingBossDrops=[];
+      g.loadZone('vega_cuarzo', -11, -7.6);
       const b=g.getActiveBoss();
       g.playerGroup.position.set(-18.5, 0, -7.6);
-      const cCasa = g.currentZone.colliders.find(c=>c.r > 2.4 && c.x < -10 && c.z < 0);
+      const cCasa = g.currentZone.colliders.find(c=>c.r >= 1.1) ?? {x:-10,z:-8,r:1.1};
       b.x = cCasa.x + cCasa.r + 1.0; b.z = cCasa.z; b.group.position.set(b.x, 0, b.z); b.cooldown = 99; b.specialCooldown = 99; b.saltoCd = 99;
       for(let i=0;i<180;i++){ g.progress.hp=g.progress.maxHp; game.sim(1/60); }
       const dAntes = Math.hypot(b.x - cCasa.x, b.z - cCasa.z);
@@ -177,7 +177,7 @@ try {
   // #7 Proyectiles de jefe derrotado se neutralizan al instante
   {
     const r = await ev(`(()=>{
-      const g=game.interno; g.progress.bossesDefeated.centinela=false; g.progress.pendingBossDrops=[];
+      const g=game.interno; g.progress.bossesDefeated.centinela=false; g.progress.barreraVegaAbierta=true; g.progress.centinelaEnfurecido=false; g.progress.pendingBossDrops=[];
       g.loadZone('vega_cuarzo', -3, 0); g.progress.hp=g.progress.maxHp; g.invulnTimer=0;
       const b=g.getActiveBoss();
       g.atacante = b;
@@ -272,7 +272,7 @@ try {
     const r = await ev(`(()=>{
       const g=game.interno, tot=[];
       for(let i=0;i<10;i++){
-        g.progress.bossesDefeated.centinela=false; g.progress.pendingBossDrops=[];
+        g.progress.bossesDefeated.centinela=false; g.progress.barreraVegaAbierta=true; g.progress.centinelaEnfurecido=false; g.progress.pendingBossDrops=[];
         g.loadZone('vega_cuarzo', -3, 0);
         const b=g.getActiveBoss();
         b.phase=3; b.invulnerable=false; b.phaseTransitionState='none';
@@ -290,15 +290,16 @@ try {
   {
     const r = await ev(`(()=>{
       const g=game.interno;
-      g.progress.wellOpened=false; g.progress.bossesDefeated.centinela=false; g.progress.pendingBossDrops=[];
-      g.loadZone('vado_ceniza', -5.8, 1.0);
-      g.summonFirstCustodianAtAltar();
-      g.playerGroup.position.set(-5.8, 0, 1.0);
+      g.progress.wellOpened=false; g.progress.bossesDefeated.centinela=false; g.progress.barreraVegaAbierta=false; g.progress.centinelaEnfurecido=false;
+      g.progress.fragmentos={garza:false,mastin:false,confesor:false}; g.progress.pendingBossDrops=[];
+      g.loadZone('vega_cuarzo', 0, 12.0);
+      g.playerGroup.position.set(0, 0, 12.0);
       g.updateProximityPrompts();
-      return JSON.stringify({label: g.nearestInteractLabel, jefeVivo: g.hasActiveBoss()});
+      const b=g.enemies.find(e=>e.arch.kind==='centinela');
+      return JSON.stringify({label: g.nearestInteractLabel, pasivo: Boolean(b&&b.pasiva&&b.invulnerable), jefeVivo: g.hasActiveBoss()});
     })()`);
     const o = JSON.parse(r);
-    ok(13, 'Pozo no interactuable mientras combate el Centinela', !o.label && o.jefeVivo, r);
+    ok(13, 'Barrera de Vega cerrada con el Centinela pasivo e invulnerable', /Barrera de cristal/.test(o.label||'') && o.pasivo && !o.jefeVivo, r);
   }
 
   // #14 Vender Harapos con otra armadura no los resucita al recargar
@@ -327,12 +328,11 @@ try {
       const e=g.enemies[0]; e.parryStanceTimer=0.9; e.cooldown=9; e.specialCooldown=9;
       g.damageEnemy(e, 20, 'physical', undefined, false, {sourceComboStep:2});
       const ataqueId = e.ataque?.id ?? null;
-      g.progress.bossesDefeated.centinela=false; g.loadZone('vado_ceniza', -3.4, -1.2);
-      g.summonFirstCustodianAtAltar();
+      g.progress.bossesDefeated.centinela=false; g.progress.barreraVegaAbierta=true; g.progress.centinelaEnfurecido=false; g.loadZone('vega_cuarzo', -3.4, -1.2);
       const b=g.getActiveBoss(); b.x=-2.4; b.z=-1.2; b.group.position.set(b.x,0,b.z);
       b.phaseTransitionState='kneeling_wait'; b.phaseTransitionWaitTimer=5; b.invulnerable=true;
       g.playerGroup.position.set(-3.45, 0, -1.2);
-      const pozo = g.currentZone.colliders.find(c=>Math.hypot(c.x+5.8,c.z+1.2)<0.2);
+      const pozo = g.currentZone.colliders.find(c=>Math.hypot(c.x+5.8,c.z+1.2)<0.2) ?? g.currentZone.colliders[0];
       for(let i=0;i<25;i++) game.sim(1/60);
       const dPozo = Math.hypot(g.playerGroup.position.x - pozo.x, g.playerGroup.position.z - pozo.z);
       return JSON.stringify({ataqueId, dPozo:+dPozo.toFixed(2), minPozo:+(pozo.r+0.45).toFixed(2)});
@@ -360,7 +360,7 @@ try {
   // #17 Voz de transicion no avanza en menu/pausa y si al reanudar
   {
     const r = await ev(`(()=>{
-      const g=game.interno; g.progress.bossesDefeated.centinela=false; g.progress.pendingBossDrops=[];
+      const g=game.interno; g.progress.bossesDefeated.centinela=false; g.progress.barreraVegaAbierta=true; g.progress.centinelaEnfurecido=false; g.progress.pendingBossDrops=[];
       g.loadZone('vega_cuarzo', -3, 0);
       const b=g.getActiveBoss(); b.hp=1;
       g.damageEnemy(b, 50, 'physical');

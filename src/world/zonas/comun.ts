@@ -34,6 +34,7 @@ export interface ZoneInteractable {
   spritePath?: string;
   spriteScale?: number;
   isArenaNpc?: boolean;
+  accion?: string;
 }
 
 export interface EnemySpawn {
@@ -48,6 +49,7 @@ export interface ColliderCircle {
   x: number;
   z: number;
   r: number;
+  id?: string;
 }
 
 /** Encadena colisionadores circulares a lo largo de un muro o valla (mismo eje que deco.wall / deco.fence) */

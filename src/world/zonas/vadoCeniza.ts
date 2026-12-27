@@ -167,9 +167,7 @@ export function vadoCeniza(o: Obra): void {
       x: 0,
       z: -10.2,
       radius: 3.4,
-      label: progress.bossesDefeated.centinela
-        ? 'Altar de Vado Ceniza (Vigilia cumplida)'
-        : 'Altar de Vado Ceniza · Despertar al Primer Custodio',
+      label: progress.bossesDefeated.centinela ? 'Altar de Vado Ceniza (Vigilia cumplida)' : 'Altar de Vado Ceniza',
       dialogueId: progress.bossesDefeated.centinela ? 'vado_altar_cleared' : 'vado_altar_custodian',
     },
     {
@@ -177,8 +175,8 @@ export function vadoCeniza(o: Obra): void {
       x: -5.8,
       z: -1.2,
       radius: 3.1,
-      label: progress.wellOpened ? 'Examinar Pozo de Cuarzo' : 'Abrir Pozo Sellado',
-      dialogueId: progress.wellOpened ? 'vado_well_open' : 'vado_well_sealed',
+      label: progress.bossesDefeated.centinela ? 'Examinar Pozo de Cuarzo' : 'Forzar Pozo Sellado (3 Astillas de cristal)',
+      dialogueId: progress.bossesDefeated.centinela ? 'vado_well_open' : 'vado_well_sealed',
     },
     {
       id: 'vado_elder',

@@ -628,7 +628,7 @@ export function buildJournalTab(this: GameHUD, p: PersistentProgress): void {
 }
 
 export function buildMapTab(this: GameHUD, p: PersistentProgress): void {
-  const discoveredCount = (p.discoveredRooms ?? ['vado_ceniza']).length;
+  const discoveredCount = (p.discoveredRooms ?? ['vado_ceniza']).filter((id) => MAP_ROOM_IDS.includes(id)).length;
   this.menuSubbar.innerHTML = `
       <div class="rpg-subbar-label">
         Plano inclinado 2.5D · Regiones descubiertas: <strong>${discoveredCount} / ${MAP_ROOM_IDS.length}</strong> · Acceso: ${inputProfile.get_glyph_for_action('open_map')} / G

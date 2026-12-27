@@ -25,6 +25,8 @@ function barca(): THREE.BufferGeometry {
 export function vestirMarisma(o: Obra, m: Mazmorra): Ropa {
   const { group, deco, esc } = o, M = m.plano.mapa, r = azar(91), en = (c: number, f: number): string => M[f]?.[c] ?? '#', libre = (c: number, f: number): boolean => en(c, f) !== '#';
   const agua = (c: number, f: number): boolean => '~='.includes(en(c, f));
+  const madera: THREE.BufferGeometry[] = [], hierro: THREE.BufferGeometry[] = [], sal: THREE.BufferGeometry[] = [], montones: THREE.BufferGeometry[] = [], pilares: THREE.BufferGeometry[] = [], juncos: Array<[number, number, number, number]> = [];
+  const vieja = new THREE.MeshStandardMaterial({ map: esc.map.madera, color: 0x8a7468, roughness: 0.95, side: THREE.DoubleSide }), blanca = mate(o, 'sal', { color: 0xe2d8d4, roughness: 0.8 });
 
     const honda = (esc.map.agua as THREE.Texture).clone(); honda.needsUpdate = true; m.agua = honda;
     const cristal = (x: number, z: number, k: number, y = 0): void => { const q = createCrystalSpire(x, z, ROSA, esc, k); q.position.y = y; group.add(q); if (k > 0.5) m.faroles.push({ x, z: z + 0.8, color: ROSA, k: 0.5 }); };
@@ -144,8 +146,6 @@ export function marismaSal(o: Obra): void {
     },
   });
 
-  const madera: THREE.BufferGeometry[] = [], hierro: THREE.BufferGeometry[] = [], sal: THREE.BufferGeometry[] = [], montones: THREE.BufferGeometry[] = [], pilares: THREE.BufferGeometry[] = [], juncos: Array<[number, number, number, number]> = [];
-  const vieja = new THREE.MeshStandardMaterial({ map: esc.map.madera, color: 0x8a7468, roughness: 0.95, side: THREE.DoubleSide }), blanca = mate(o, 'sal', { color: 0xe2d8d4, roughness: 0.8 });
 
 
   levantaPlano(o, [15, 0], (m: Mazmorra): Ropa => vestirMarisma(o, m));

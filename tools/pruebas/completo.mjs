@@ -354,13 +354,14 @@ try {
   const S = 'RC.g.progress';
 
   // 1. Vado Ceniza: Anciano, Pozo, Centinela, 2do equipo
-  await paso('anciano y pozo', `RC.junto('vado_elder')||(RC.usa(),RC.habla('Ábreme paso','abrir'),RC.junto('vado_well')||(RC.usa(),RC.habla('Apoyar la palma')))`, `${S}.wellOpened`);
-  await paso('despertar y vencer Centinela', `RC.junto('vado_altar_custodian')||(RC.usa(),RC.habla('Despertar'),RC.jefe('centinela'))`, `${S}.bossesDefeated.centinela&&${S}.inventory.quartz_key>0&&${S}.equipos.length>=2`);
+  await paso('anciano y barrera de Vega', `(()=>{${S}.fragmentos={garza:true,mastin:true,confesor:true};return RC.junto('vado_elder')||(RC.usa(),RC.habla('Ábreme paso','abrir'),RC.portal('prados_ceniza')||RC.portal('vega_cuarzo')||RC.junto('vega_barrera_0')||(RC.usa(),''))})()`, `${S}.barreraVegaAbierta && RC.g.currentZone.id=='vega_cuarzo'`);
+  await paso('vencer Centinela', `RC.jefe('centinela')`, `${S}.bossesDefeated.centinela&&${S}.inventory.quartz_key>0&&${S}.equipos.length>=2`);
   await paso('cambiar al 2do equipo con entrada real', `(()=>{const a=${S}.equipoActivo;RC.act.equipoSig();return ${S}.equipoActivo!==a?'ok eq '+${S}.equipoActivo:'NO cambio equipo'})()`);
 
   // 2. Tienda (comprar objeto, comprar equipo para sq_vado_merchant, vender material) + Forja
   await paso('tienda de Vado (comprar y vender con entradas reales)', `(()=>{
     const g=RC.g;
+    if(g.currentZone.id!=='vado_ceniza'){ const e=RC.portal('prados_ceniza')||RC.portal('vado_ceniza'); if(e) return e; }
     // Completa saldo vendiendo nucleos de veta por la via real para sincronizar playerEconomy
     for(let i=0;i<3&&${S}.coins<220;i++){ ${S}.inventory.vein_core=(${S}.inventory.vein_core||0)+1; g.sellInShop('vein_core','item'); }
     const e=RC.junto('vado_merchant'); if(e) return e;

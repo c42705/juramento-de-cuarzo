@@ -380,6 +380,13 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
   if (enemy.arch.kind === 'centinela') {
     this.progress.bossesDefeated.centinela = true;
     this.progress.centinelaEnfurecido = false;
+    this.progress.barreraVegaAbierta = true;
+    const zv = this.currentZone;
+    if (zv && zv.id === 'vega_cuarzo') {
+      zv.colliders = zv.colliders.filter((c) => c.id !== 'barrera_vega');
+      zv.interactables = zv.interactables.filter((i) => i.accion !== 'barrera_vega');
+      zv.group.traverse((o) => { if (o.userData?.barreraVega) o.visible = false; });
+    }
     const drop: PendingBossDrop = {
       id: 'drop_centinela',
       custodian: 'centinela',
