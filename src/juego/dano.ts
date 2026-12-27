@@ -8,7 +8,7 @@ import { isCustodianKind } from '../systems/audio';
 import { applyStatus, hasStatus, type LiveEnemy } from '../systems/combat';
 import { rollEnemyCoinDrop } from '../systems/economy';
 import { ENEMY_LOOT_TABLES } from '../systems/lootTable';
-import { castigoNivel, EXP } from '../systems/nivel';
+import { aguante, DANO_MAX, golpeRival, potencia, EXP } from '../systems/nivel';
 import { subjefeDeZona } from '../data/subjefes';
 import { getElementalMultiplier, getStatusDurationDefault, hasAmplifyingStatus } from '../systems/progression';
 import { saveProgress } from '../systems/storage';
@@ -163,7 +163,7 @@ export function damageEnemy(this: JuramentoGame,
   // fase III: el cristal ya conoce las armas legendarias y las aguanta mejor
   const duro = enemy.arch.isBoss && enemy.phase === 3;
   if (duro) mult *= elementoDe(this.progress.equippedWeapon) === 'acero' ? 0.9 : 0.6;
-  const finalDmg = Math.max(4, Math.round(baseDmg * mult * castigoNivel(enemy.nivel, this.progress.level).hecho));
+  const finalDmg = Math.min(DANO_MAX, Math.max(4, Math.round(baseDmg * mult * potencia(this.progress.level))));
   enemy.hp -= finalDmg;
   if (enemy.esSubjefe && !enemy.musicaSubjefe && enemy.hp > 0) {
     enemy.musicaSubjefe = true;
@@ -371,7 +371,8 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
     }
   }
 
-  const droppedCoins = rollEnemyCoinDrop(enemy.arch.enemyTier, isMarked);
+  // los jefes sueltan una bolsa de verdad; los rivales de zonas altas, algo mas
+  const droppedCoins = enemy.arch.isBoss ? 100 + enemy.nivel : enemy.esSubjefe ? 60 + enemy.nivel : Math.round(rollEnemyCoinDrop(enemy.arch.enemyTier, isMarked) * (1 + enemy.nivel / 90));
   this.progress.score += enemy.arch.score;
 
   const zoneId = this.currentZone?.id ?? this.progress.zone;
@@ -654,11 +655,12 @@ export function damagePlayer(this: JuramentoGame,
   }
 
   // 2. Escudo de Cuarzo Skill (8s max + cooldown + poise drain; cannot block red/unblockable attacks!)
-  rawDmg *= attacker ? castigoNivel(attacker.nivel, this.progress.level).recibido : castigoRecibido ?? 1;
+  const golpe = attacker ? golpeRival(attacker.nivel, this.progress.level) : castigoRecibido;
+  rawDmg *= golpe ?? 1;
   const stats = this.getStats();
-  let dmg = Math.max(4, Math.round(rawDmg - stats.def * 0.65));
+  let dmg = Math.max(4, Math.round(rawDmg - stats.def * 0.65 * (golpe ? aguante(this.progress.level) : 1)));
   if (this.blockActive && !unblockable) {
-    const poiseDrain = attacker?.arch.isBoss || rawDmg >= 22 ? 34 : 20;
+    const poiseDrain = attacker?.arch.isBoss || danoBase >= 22 ? 34 : 20;
     this.shieldPoise = Math.max(0, this.shieldPoise - poiseDrain);
     dmg = Math.max(2, Math.round(dmg * 0.3));
     this.invulnTimer = 0.4;

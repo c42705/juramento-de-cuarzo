@@ -53,7 +53,7 @@ function robot() {
   const portal = (zona) => { const p = g.currentZone.portals.find((p) => p.targetZone === zona); if (!p) return 'sin portal a ' + zona; const a = ir(p.x, p.z, Math.max(.6, p.radius - .5)), l = usa(); sim(.4); avisos(); return g.currentZone.id === zona ? '' : `NO PASA a ${zona}: ${l} ${JSON.stringify(a)} en ${P().x.toFixed(1)},${P().z.toFixed(1)}`; };
   const junto = (id) => { const i = g.currentZone.interactables.find((i) => i.id === id); if (!i) return 'no existe ' + id; let a = ir(i.x, i.z, i.radius - .25); for (let k = 0; k < 6 && i.spritePath && Math.hypot(P().x - i.x, P().z - i.z) > i.radius - .1; k++) a = ir(i.x, i.z, i.radius - .25); return a.ok ? '' : `NO LLEGA a ${id} ${JSON.stringify(a)}`; };
   // Muro (TAREA 5): el robot sube a Sela al nivel recomendado justo antes de cada custodio.
-  const NIVEL_JEFE = { centinela: 11, maren: 18, rey_ciego: 27 };
+  const NIVEL_JEFE = { centinela: 28, maren: 46, rey_ciego: 70 };
   const jefe = (quien) => { if (NIVEL_JEFE[quien]) game.nivel(NIVEL_JEFE[quien]); const t0 = D.seg, b0 = D.alBorde; let F = {}, v = 0; for (; v < 40 && !g.progress.bossesDefeated[quien]; v++) { const b = g.getActiveBoss(); if (b) { const f = b.phase; const s = pelea(5); F[f] = (F[f] || 0) + s; if (!s) sim(.5); } else { const e = g.enemies.find((e) => e.arch.kind === quien && !e.dead); if (!e) return 'NO ESTA ' + quien; ir(e.x, e.z, 3); sim(.3); } }
     if (!g.progress.bossesDefeated[quien]) return `NO CAE ${quien} ` + JSON.stringify([F, g.getActiveBoss()?.hp, g.screen]);
     sim(6); const r = g.liveBossDrops.find((d) => d.drop.custodian === quien); if (!r) return 'SIN RELIQUIA de ' + quien; const a = ir(r.drop.x, r.drop.z, 1.8), l = usa(), n = avisos(); return `~${quien} cae en ${(D.seg - t0).toFixed(0)} s, por fase ${JSON.stringify(Object.fromEntries(Object.entries(F).map(([k, s]) => [k, Math.round(s)])))}, al borde ${D.alBorde - b0}; «${l}» avisos ${n}` + (g.liveBossDrops.some((d) => d.drop.custodian === quien) ? ' RELIQUIA SIN RECOGER ' + JSON.stringify(a) : ''); };
@@ -85,7 +85,7 @@ try {
   if (ruta != 'ignorar') {
     await paso('a Molino', `RB.portal('sendero_molino')`);
     if (ruta == 'pagar') { // caza hasta poder pagar el peaje, para medir cuanto cuesta el Final I
-      await paso('peaje sin dinero', `RB.junto('toll_collector')||(RB.usa(),RB.habla('150','Volver'))`, `${S}.millToll==null||${S}.millToll=='unresolved'||${S}.millToll=='none'`);
+      await ev(`game.monedas(Math.min(${S}.coins,20))`); await paso('peaje sin dinero', `RB.junto('toll_collector')||(RB.usa(),RB.habla('150','Volver'))`, `${S}.millToll==null||${S}.millToll=='unresolved'||${S}.millToll=='none'`);
       const b0 = await ev('RB.D.bajas'), s0 = await ev('RB.D.seg'); const m0 = await ev(`${S}.coins`); let v = 0; for (; v < 4 && await ev(`${S}.coins`) < 150; v++) await ev(`RB.caza()||RB.portal(RB.g.currentZone.id=='sendero_molino'?'prados_ceniza':'sendero_molino')`);
       if (await ev(`RB.g.currentZone.id`) != 'sendero_molino') await ev(`RB.portal('sendero_molino')`); const n = await ev('RB.D.bajas') - b0, m = await ev(`${S}.coins`); console.log('      caza:', n, 'enemigos comunes dan', m - m0, 'monedas en', Math.round(await ev('RB.D.seg') - s0), 's de pelea; llego con', m0, '. Se completan 150 a mano.'); await ev(`(()=>{for(let i=0;i<4&&${S}.coins<150;i++){${S}.inventory.vein_core=(${S}.inventory.vein_core||0)+1;RB.g.sellInShop('vein_core','item');RB.sim(.1)}})()`); console.log('      tras vender nucleos de veta:', await ev(`${S}.coins`));
     }

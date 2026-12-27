@@ -12,12 +12,12 @@ const igual = (a, b, msg) => {
   console.log((ok ? ' bien  ' : ' FALLO ') + msg + (ok ? '' : ` (esperado ${JSON.stringify(b)}, recibido ${JSON.stringify(a)})`));
 };
 
-igual(N.NIVEL_MAX, 30, 'NIVEL_MAX = 30');
-igual([1, 2, 5, 10, 20, 30].map(N.expParaSubir), [80, 125, 260, 485, 935, 1385], 'expParaSubir 80 + (nivel-1)*45');
+igual([N.NIVEL_MAX, N.NIVEL_RIVAL_MAX, N.DANO_MAX], [99, 120, 9999], 'topes 99, 120 y 9999');
+igual([1, 2, 5, 28, 46, 70, 98].map(N.expParaSubir), [45, 55, 84, 304, 477, 707, 975], 'expParaSubir crece sin saltos');
 
-// ganaExp: sumas, subidas multiples, tope 30 y entradas raras
+// ganaExp: sumas, subidas multiples, tope 99 y entradas raras
 let e = { level: 1, xp: 0 };
-igual(N.ganaExp(e, 80), 1, 'cruza el umbral exacto de 80');
+igual(N.ganaExp(e, 45), 1, 'cruza el umbral exacto de 45');
 igual(e, { level: 2, xp: 0 }, 'estado tras subir a 2');
 igual(N.ganaExp(e, 0), 0, 'exp 0 no sube');
 igual(e, { level: 2, xp: 0 }, 'exp 0 deja el estado igual');
@@ -25,72 +25,77 @@ igual(N.ganaExp(e, -50), 0, 'exp negativa no sube ni resta');
 igual(e, { level: 2, xp: 0 }, 'exp negativa deja el estado igual');
 igual(N.ganaExp(e, NaN), 0, 'exp NaN no sube ni envenena');
 igual(e, { level: 2, xp: 0 }, 'exp NaN deja el estado igual');
-igual(N.ganaExp(e, 124), 0, 'un punto antes del umbral de nivel 2 no sube');
-igual(e, { level: 2, xp: 124 }, 'xp acumulada sin subir');
+igual(N.ganaExp(e, 54), 0, 'un punto antes del umbral de nivel 2 no sube');
+igual(e, { level: 2, xp: 54 }, 'xp acumulada sin subir');
 igual(N.ganaExp(e, 1), 1, 'un punto mas si sube');
 igual(e, { level: 3, xp: 0 }, 'vuelve a 0 al cruzar');
 e = { level: 1, xp: 0 };
-igual(N.ganaExp(e, 80 + 125 + 170 + 10), 3, 'sube varios niveles de golpe y guarda sobrante');
+igual(N.ganaExp(e, 45 + 55 + 64 + 10), 3, 'sube varios niveles de golpe y guarda sobrante');
 igual(e, { level: 4, xp: 10 }, 'estado tras subida multiple');
 e = { level: 1, xp: 0 };
-igual(N.ganaExp(e, 1e9), 29, 'experiencia enorme sube hasta 29 veces desde nivel 1');
-igual(e, { level: 30, xp: 0 }, 'en nivel 30 xp queda en 0');
-igual(N.ganaExp(e, 99999), 0, 'en nivel 30 ya no sube mas');
-igual(e, { level: 30, xp: 0 }, 'en nivel 30 ignora exp');
+igual(N.ganaExp(e, 1e9), 98, 'experiencia enorme sube hasta 98 veces desde nivel 1');
+igual(e, { level: 99, xp: 0 }, 'en nivel 99 xp queda en 0');
+igual(N.ganaExp(e, 99999), 0, 'en nivel 99 ya no sube mas');
+igual(e, { level: 99, xp: 0 }, 'en nivel 99 ignora exp');
 
 // crecimiento: sumas sobre la base de nivel 1
-igual(N.crecimiento(1), { hp: 0, atk: 0, mag: 0, def: 0 }, 'nivel 1 sin bonos');
-igual(N.crecimiento(11), { hp: 70, atk: 10, mag: 10, def: 5 }, 'nivel 11: +70 PV, +10 ATK/MAG, +5 DEF');
-igual(N.crecimiento(20), { hp: 133, atk: 19, mag: 19, def: 9 }, 'nivel 20: +133 PV, +19 ATK/MAG, +9 DEF');
-igual(N.crecimiento(26), { hp: 175, atk: 25, mag: 25, def: 12 }, 'nivel 26: +175 PV, +25 ATK/MAG, +12 DEF');
-igual(N.crecimiento(26).hp + 120, 295, 'nivel 26 con base 120 da 295 PV');
+igual(N.crecimiento(1), { hp: 0, atk: 0, mag: 0, def: 0 }, 'nivel 1');
+igual(N.crecimiento(28), { hp: 189, atk: 10, mag: 10, def: 5 }, 'nivel 28');
+igual(N.crecimiento(46), { hp: 315, atk: 17, mag: 17, def: 8 }, 'nivel 46');
+igual(N.crecimiento(70), { hp: 483, atk: 26, mag: 26, def: 13 }, 'nivel 70');
+igual(N.crecimiento(99), { hp: 686, atk: 37, mag: 37, def: 18 }, 'nivel 99');
 
-// castigoNivel
-igual(N.castigoNivel(11, 11), { hecho: 1, recibido: 1 }, 'mismo nivel sin castigo');
-igual(N.castigoNivel(13, 11), { hecho: 1, recibido: 1 }, 'diferencia 2 sin castigo');
-igual(N.castigoNivel(14, 11), { hecho: 0.88, recibido: 1.12 }, 'diferencia 3: -12%/+12%');
-igual(N.castigoNivel(15, 11), { hecho: 0.76, recibido: 1.24 }, 'diferencia 4: -24%/+24%');
-igual(N.castigoNivel(18, 11), { hecho: 0.4, recibido: 1.6 }, 'diferencia 7: tope -60%/+60%');
-igual(N.castigoNivel(30, 11), { hecho: 0.4, recibido: 1.6 }, 'diferencia enorme: tope -60%/+60%');
-igual(N.castigoNivel(5, 11), { hecho: 1, recibido: 1 }, 'enemigo debil sin castigo');
+// potencia: x1 a nivel 1, x17 a nivel 70, sin saltos; aguante: x2 a nivel 70
+const red = (v) => +v.toFixed(3);
+igual([1, 28, 70, 99].map((n) => red(N.potencia(n))), [1, 3.03, 17, 55.923], 'potencia de 1, 28, 70 y 99');
+igual([1, 28, 70].map((n) => red(N.aguante(n))), [1, 1.616, 1.997], 'aguante de 1, 28 y 70');
+igual(Array.from({ length: 119 }, (_, i) => N.potencia(i + 2) > N.potencia(i + 1)).every(Boolean), true, 'potencia siempre sube, hasta 120');
+
+// golpeRival: igual nivel solo el aguante; +4,5 % por nivel desde 6 de diferencia, tope +60 %
+igual(red(N.golpeRival(28, 28) / N.aguante(28)), 1, 'mismo nivel sin castigo');
+igual(red(N.golpeRival(33, 28) / N.aguante(33)), 1, 'diferencia 5 sin castigo');
+igual(red(N.golpeRival(34, 28) / N.aguante(34)), 1.045, 'diferencia 6: +4,5 %');
+igual(red(N.golpeRival(28, 1) / N.aguante(28)), 1.6, 'diferencia 27: tope +60 %');
+igual(red(N.golpeRival(10, 40) / N.aguante(10)), 1, 'rival debil sin castigo');
 
 // avisoNivel
-igual(N.avisoNivel(11, 11), 'listo', 'al mismo nivel listo');
-igual(N.avisoNivel(11, 10), 'listo', 'falta 1 listo');
-igual(N.avisoNivel(11, 9), 'ambar', 'faltan 2 ambar');
-igual(N.avisoNivel(11, 8), 'ambar', 'faltan 3 ambar');
-igual(N.avisoNivel(11, 7), 'rojo', 'faltan 4 rojo');
-igual(N.avisoNivel(11, 1), 'rojo', 'faltan 10 rojo');
+igual([28, 24, 23, 19, 18, 1].map((n) => N.avisoNivel(28, n)), ['listo', 'listo', 'ambar', 'ambar', 'rojo', 'rojo'], 'aviso: ambar desde 5, rojo desde 10');
+
+// niveles de la escala antigua
+igual([1, 11, 18, 27, 30].map(N.deEscalaVieja), [1, 28, 46, 70, 78], 'una partida vieja conserva su sitio');
+
+// rivales comunes: suben con custodios y subjefes
+igual([N.nivelDeZona('prados_ceniza'), N.nivelDeZona('prados_ceniza', 1, 3), N.nivelDeZona('prados_ceniza', 2, 3), N.nivelDeZona('alto_sello', 1)], [9, 28, 44, 73], 'suelo de nivel de los rivales');
 
 // EXP y custodios
 igual(N.EXP, { T1: 20, T2: 40, T3: 75, custodios: { centinela: 500, maren: 900, rey_ciego: 1400 } }, 'EXP de T1/T2/T3 y custodios');
-igual(N.NIVEL_CUSTODIO, { centinela: 11, maren: 18, rey_ciego: 27 }, 'NIVEL_CUSTODIO 11/18/27');
+igual(N.NIVEL_CUSTODIO, { centinela: 28, maren: 46, rey_ciego: 70 }, 'NIVEL_CUSTODIO 28/46/70');
 
 // nivelInicial
 igual(N.nivelInicial(), 1, 'partida vieja sin custodios: 1');
 igual(N.nivelInicial({}), 1, 'objeto vacio: 1');
 igual(N.nivelInicial({ centinela: false, maren: false, rey_ciego: false }), 1, 'todos falsos: 1');
-igual(N.nivelInicial({ centinela: true }), 11, 'solo Centinela: 11');
-igual(N.nivelInicial({ centinela: true, maren: true }), 18, 'Centinela y Maren: 18');
-igual(N.nivelInicial({ centinela: true, maren: true, rey_ciego: true }), 27, 'los tres: 27');
-igual(N.nivelInicial({ centinela: true, rey_ciego: true }), 27, 'toma el custodio mayor');
+igual(N.nivelInicial({ centinela: true }), 28, 'solo Centinela: 28');
+igual(N.nivelInicial({ centinela: true, maren: true }), 46, 'Centinela y Maren: 46');
+igual(N.nivelInicial({ centinela: true, maren: true, rey_ciego: true }), 70, 'los tres: 70');
+igual(N.nivelInicial({ centinela: true, rey_ciego: true }), 70, 'toma el custodio mayor');
 
 // zonas reales: extraidas de src/types.ts y con rango de 5.3
 const tipos = readFileSync('src/types.ts', 'utf8');
 const union = tipos.match(/export type ZoneId =([\s\S]*?);/)[1];
 const zonas = [...union.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
-igual(zonas.length, 13, 'ZoneId real tiene 13 zonas');
+igual(zonas.length, 16, 'ZoneId real tiene 16 zonas');
 for (const z of zonas) {
   const r = N.NIVEL_ZONA[z];
-  igual(Array.isArray(r) && r.length === 2 && r[0] >= 1 && r[0] <= r[1] && r[1] <= 30, true, `zona real ${z} tiene nivel valido ${JSON.stringify(r)}`);
+  igual(Array.isArray(r) && r.length === 2 && r[0] >= 1 && r[0] <= r[1] && r[1] <= 99, true, `zona real ${z} tiene nivel valido ${JSON.stringify(r)}`);
 }
 igual(Object.keys(N.NIVEL_ZONA).sort(), [...zonas].sort(), 'NIVEL_ZONA no inventa ni olvida zonas');
-igual(N.NIVEL_ZONA.vado_ceniza, [1, 1], 'Vado Ceniza 1');
-igual(N.NIVEL_ZONA.marisma_sal, [5, 6], 'Marisma de Sal 5-6');
-igual(N.NIVEL_ZONA.capilla_escarcha, [9, 10], 'Capilla de la Escarcha 9-10');
-igual(N.NIVEL_ZONA.vega_cuarzo, [12, 13], 'Vega de Cuarzo 12-13');
-igual(N.NIVEL_ZONA.sima_cuarzo, [16, 18], 'Sima de Cuarzo 16-18');
-igual(N.NIVEL_ZONA.alto_sello, [26, 28], 'Alto Sello 26-28');
+igual(N.NIVEL_ZONA.vado_ceniza, [1, 1], 'Vado Ceniza 1-1');
+igual(N.NIVEL_ZONA.marisma_sal, [12, 14], 'Marisma de Sal 12-14');
+igual(N.NIVEL_ZONA.capilla_escarcha, [22, 25], 'Capilla de la Escarcha 22-25');
+igual(N.NIVEL_ZONA.vega_cuarzo, [30, 33], 'Vega de Cuarzo 30-33');
+igual(N.NIVEL_ZONA.sima_cuarzo, [41, 46], 'Sima de Cuarzo 41-46');
+igual(N.NIVEL_ZONA.alto_sello, [67, 73], 'Alto Sello 67-73');
 
 console.log(fallos === 0 ? 'OK: todas las comprobaciones pasan' : `FALLOS: ${fallos}`);
 process.exit(fallos ? 1 : 0);

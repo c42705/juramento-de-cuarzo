@@ -74,10 +74,10 @@ try {
     const b=g.enemies.find(e=>e.arch.kind==='centinela'), a=g.getActiveBoss();
     return JSON.stringify({label,abierta:p.barreraVegaAbierta,cols:g.currentZone.colliders.filter(c=>c.id==='barrera_vega').length,inter:g.currentZone.interactables.filter(i=>i.accion==='barrera_vega').length,pasiva:Boolean(b?.pasiva),inv:Boolean(b?.invulnerable),activo:Boolean(a),hp:b?.maxHp,atk:b?.scaledAtk});
   })()`);
-  ve(abre.abierta && abre.cols === 0 && abre.inter === 0 && !abre.pasiva && !abre.inv && abre.activo && abre.hp === 1900 && abre.atk === 26, 'con 3 fragmentos se abre y el Centinela sale normal', abre);
+  ve(abre.abierta && abre.cols === 0 && abre.inter === 0 && !abre.pasiva && !abre.inv && abre.activo && abre.hp === 5757 && abre.atk === 26, 'con 3 fragmentos se abre y el Centinela sale normal', abre);
   await guarda(); await carga('#btn-continue');
   const trasAbierta = await J(`(()=>{const g=game.interno,p=g.progress;g.loadZone('vega_cuarzo',0,12);const b=g.enemies.find(e=>e.arch.kind==='centinela');return JSON.stringify({abierta:p.barreraVegaAbierta,cols:g.currentZone.colliders.filter(c=>c.id==='barrera_vega').length,activo:Boolean(g.getActiveBoss()),hp:b?.maxHp,atk:b?.scaledAtk});})()`);
-  ve(trasAbierta.abierta && trasAbierta.cols === 0 && trasAbierta.activo && trasAbierta.hp === 1900 && trasAbierta.atk === 26, 'guardar y recargar conserva barrera abierta', trasAbierta);
+  ve(trasAbierta.abierta && trasAbierta.cols === 0 && trasAbierta.activo && trasAbierta.hp === 5757 && trasAbierta.atk === 26, 'guardar y recargar conserva barrera abierta', trasAbierta);
 
   // --- Pozo: sin astillas y con astillas ---
   const sinAst = await J(`(()=>{const g=game.interno,p=g.progress;
@@ -99,10 +99,10 @@ try {
     const b=g.enemies.find(e=>e.arch.kind==='centinela');
     return JSON.stringify({astro:p.inventory.crystal_splinter,zona:g.currentZone.id,enf:p.centinelaEnfurecido,well:p.wellOpened,dist:+Math.hypot(g.playerGroup.position.x,g.playerGroup.position.z).toFixed(2),hp:b?.maxHp,atk:b?.scaledAtk,pasiva:Boolean(b?.pasiva),activo:Boolean(g.getActiveBoss())});
   })()`);
-  ve(conAst.astro === 0 && conAst.zona === 'vega_cuarzo' && conAst.enf && conAst.well && conAst.dist < 9 && conAst.hp === 2660 && conAst.atk === 30 && !conAst.pasiva && conAst.activo, 'pozo con astillas gasta 3 y lleva al ruedo con Centinela enfurecido', conAst);
+  ve(conAst.astro === 0 && conAst.zona === 'vega_cuarzo' && conAst.enf && conAst.well && conAst.dist < 9 && conAst.hp === 8060 && conAst.atk === 30 && !conAst.pasiva && conAst.activo, 'pozo con astillas gasta 3 y lleva al ruedo con Centinela enfurecido', conAst);
   await guarda(); await carga('#btn-continue');
   const trasCon = await J(`(()=>{const g=game.interno,p=g.progress;const b=g.enemies.find(e=>e.arch.kind==='centinela');return JSON.stringify({astro:p.inventory.crystal_splinter,zona:g.currentZone.id,enf:p.centinelaEnfurecido,hp:b?.maxHp,atk:b?.scaledAtk,activo:Boolean(g.getActiveBoss())});})()`);
-  ve(trasCon.astro === 0 && trasCon.zona === 'vega_cuarzo' && trasCon.enf && trasCon.hp === 2660 && trasCon.atk === 30 && trasCon.activo, 'guardar y recargar conserva Centinela enfurecido', trasCon);
+  ve(trasCon.astro === 0 && trasCon.zona === 'vega_cuarzo' && trasCon.enf && trasCon.hp === 8060 && trasCon.atk === 30 && trasCon.activo, 'guardar y recargar conserva Centinela enfurecido', trasCon);
 
   // --- El Pozo tiene dos usos: la llave baja a la Sima y no cuenta como forzarlo ---
   const forz = await J(`(()=>{const p=game.interno.progress;return JSON.stringify({f:p.pozoForzado});})()`);
@@ -141,13 +141,13 @@ try {
     const b=g.enemies.find(e=>e.arch.kind==='centinela');
     return JSON.stringify({go,tras,normal:{hp:b?.maxHp,atk:b?.scaledAtk,pasiva:Boolean(b?.pasiva),activo:Boolean(g.getActiveBoss())}});
   })()`);
-  ve(muerte.go === 'gameover' && muerte.tras.zona === 'vado_ceniza' && !muerte.tras.enf && muerte.tras.astro === 0 && muerte.normal.hp === 1900 && muerte.normal.atk === 26 && muerte.normal.pasiva && !muerte.normal.activo, 'al morir el Centinela vuelve a la barrera y las astillas no se devuelven', muerte);
+  ve(muerte.go === 'gameover' && muerte.tras.zona === 'vado_ceniza' && !muerte.tras.enf && muerte.tras.astro === 0 && muerte.normal.hp === 5757 && muerte.normal.atk === 26 && muerte.normal.pasiva && !muerte.normal.activo, 'al morir el Centinela vuelve a la barrera y las astillas no se devuelven', muerte);
 
   // --- Tres salas de subjefe ---
   const salas = [
-    { zona: 'balsa_hundida', padre: 'marisma_sal', frag: 'garza', nombre: 'Garza Blanca del Salar', hp: 4800, atk: 15, foto: 'balsa_hundida', pieza: 'q' },
-    { zona: 'camara_horno', padre: 'cripta_ceniza', frag: 'mastin', nombre: 'Mastín de Brasas', hp: 5400, atk: 17, foto: 'camara_horno', pieza: 'c' },
-    { zona: 'abside_coro', padre: 'capilla_escarcha', frag: 'confesor', nombre: 'Confesor del Péndulo', hp: 6000, atk: 19, foto: 'abside_coro', pieza: 'p' },
+    { zona: 'balsa_hundida', padre: 'marisma_sal', frag: 'garza', nombre: 'Garza Blanca del Salar', hp: 8186, atk: 15, foto: 'balsa_hundida', pieza: 'q' },
+    { zona: 'camara_horno', padre: 'cripta_ceniza', frag: 'mastin', nombre: 'Mastín de Brasas', hp: 11782, atk: 17, foto: 'camara_horno', pieza: 'c' },
+    { zona: 'abside_coro', padre: 'capilla_escarcha', frag: 'confesor', nombre: 'Confesor del Péndulo', hp: 16074, atk: 19, foto: 'abside_coro', pieza: 'p' },
   ];
   for (const s of salas) {
     const ent = await J(`(()=>{const g=game.interno,p=g.progress;
@@ -171,11 +171,11 @@ try {
     const vence = await J(`(()=>{const g=game.interno,p=g.progress;
       game.nivel(1); p.xp=0;
       const m=g.currentZone.mazmorra, e=g.enemies.find(e=>e.esSubjefe);
-      g.damageEnemy(e,99999,'crystal'); for(let i=0;i<40;i++)game.sim(1/60);
+      e.hp=1;g.damageEnemy(e,99999,'crystal'); for(let i=0;i<40;i++)game.sim(1/60);
       const W=m.piezas.find(p=>p.tipo==='W');
       return JSON.stringify({muerto:Boolean(e.dead),ven:p.subjefesVencidos.${s.frag},nivel:p.level,xp:p.xp,W:Boolean(W&&W.hecha)});
     })()`);
-    ve(vence.muerto && vence.ven && vence.nivel === 3 && vence.xp === 45 && vence.W, `${s.nombre}: vence, da 250 EXP y abre la reja`, vence);
+    ve(vence.muerto && vence.ven && vence.nivel === 5 && vence.xp === 12 && vence.W, `${s.nombre}: vence, da 250 EXP y abre la reja`, vence);
     await w(200);
 
     const cofre = await J(`(()=>{const g=game.interno,p=g.progress,m=g.currentZone.mazmorra;

@@ -275,6 +275,8 @@ export interface PersistentProgress {
   coins: number;
   score: number;
   level: number;
+  /** Escala de niveles del guardado: 99 = la de hoy; sin ella, la antigua de 30 */
+  escala: 99;
   xp: number;
   equippedWeapon: WeaponId;
   unlockedWeapons: WeaponId[];
@@ -393,6 +395,7 @@ export interface GameHandle {
   danoJefe(frac: number): void;
   cargaAtb(): void;
   readonly interno: unknown;
+  monedas(n: number): void;
   teleport(zone: ZoneId, x?: number, z?: number): void;
   setFontScale(percent: number): void;
   setCameraDistance(percent: number): void;

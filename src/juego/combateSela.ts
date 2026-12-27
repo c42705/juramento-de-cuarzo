@@ -7,7 +7,7 @@ import { ZONE_META } from '../data/narrative';
 import { SPELLS } from '../data/spells';
 import { applyStatus, hasStatus, type LiveEnemy } from '../systems/combat';
 import { calculateAbilityEffect, ProgressionTier } from '../systems/progression';
-import { crecimiento } from '../systems/nivel';
+import { aguante, crecimiento } from '../systems/nivel';
 import type { ElementType } from '../types';
 import { COMBOS, CONTRA, FUGAZ, LEGENDARIAS, elementoDe, encadena, type Efecto, type Golpe, type Pulso } from '../data/combos';
 import { NUM_ELEM } from '../systems/legendVfx';
@@ -644,7 +644,7 @@ export function castSpellSlot(this: JuramentoGame, slotIndex: number): void {
   );
 
   if (spellId === 'mend') {
-    const heal = Math.max(30, scaledEffect);
+    const heal = Math.round(Math.max(30, scaledEffect) * aguante(this.progress.level));
     this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + heal);
     this.spawnWorldFloatingText(px, 2.2, pz, `+${heal}`, 'cura');
     this.playerStatuses = this.playerStatuses.filter((s) => s.type !== 'burn' && s.type !== 'chill');

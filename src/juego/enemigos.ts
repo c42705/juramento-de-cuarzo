@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { isCustodianKind } from '../systems/audio';
 import { applyStatus, ENEMY_ARCHETYPES, hasStatus, type LiveEnemy } from '../systems/combat';
-import { ATK_CUSTODIO, escalaNivel, NIVEL_CUSTODIO, nivelDeZona, VIDA_CUSTODIO } from '../systems/nivel';
+import { ATK_CUSTODIO, escalaNivel, NIVEL_CUSTODIO, nivelDeZona, potencia, VIDA_CUSTODIO } from '../systems/nivel';
+import { enfurece, vencidos } from './refuerzos';
 import { subjefeDeZona } from '../data/subjefes';
 import { ZONE_META } from '../data/narrative';
 import { StatusParticleRig } from '../systems/statusParticles';
@@ -19,7 +20,8 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
   const zonaActual = this.currentZone?.id ?? this.progress.zone;
   const sub = id.startsWith('calienta') ? undefined : subjefeDeZona(zonaActual);
   const subOk = sub && sub.id === kind ? sub : undefined;
-  const archBase = ENEMY_ARCHETYPES[kind];
+  const deSerie = ENEMY_ARCHETYPES[kind];
+  const archBase = deSerie.isBoss ? deSerie : enfurece(deSerie, vencidos(this.progress), Boolean(subOk));
   const arch = subOk ? { ...archBase, name: subOk.nombre, enemyTier: 3 as const, scale: subOk.escala, custodianTitle: ZONE_META[subOk.zona].subtitle } : archBase;
   const rig = arch.isBoss ? creaRig(arch.kind) : undefined;
   const g = new THREE.Group();
@@ -127,10 +129,10 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
   const zona = zonaActual;
   const nivel = subOk ? subOk.nivel : arch.isBoss
     ? NIVEL_CUSTODIO[arch.kind as keyof typeof NIVEL_CUSTODIO]
-    : nivelDeZona(zona);
+    : nivelDeZona(zona, Object.values(this.progress.bossesDefeated).filter(Boolean).length, Object.values(this.progress.subjefesVencidos).filter(Boolean).length);
   const esc = escalaNivel(nivel);
   const boss = arch.isBoss ? arch.kind as keyof typeof VIDA_CUSTODIO : null;
-  let maxHp = subOk ? subOk.vida : boss ? VIDA_CUSTODIO[boss] : Math.round(arch.maxHp * esc.hpMult);
+  let maxHp = Math.round((subOk ? subOk.vida : boss ? VIDA_CUSTODIO[boss] : arch.maxHp * esc.hpMult) * potencia(nivel));
   let scaledAtk = subOk ? subOk.ataque : boss ? ATK_CUSTODIO[boss] : Math.round(arch.atk * esc.dmgMult);
   if (arch.kind === 'centinela' && this.progress.centinelaEnfurecido) {
     maxHp = Math.round(maxHp * 1.4);

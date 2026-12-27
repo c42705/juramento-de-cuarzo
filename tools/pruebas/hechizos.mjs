@@ -10,15 +10,15 @@ const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${
 
 // Tabla de docs/habilidades_por_arma.md (la cura es comun a todas)
 const TABLA = {
-  'weapon.cracked_sword': [['guard_break', 0], ['ember', 3], ['whirl', 9]],
-  'weapon.vado_blade': [['whirl', 0], ['storm_lash', 7], ['guard_break', 12]],
-  'weapon.salt_saber': [['storm_lash', 0], ['whirl', 9], ['shock_burst', 15]],
-  'weapon.ash_greatsword': [['guard_break', 0], ['inferno_wave', 11], ['whirl', 15]],
-  'weapon.quartz_estoc': [['shock_burst', 0], ['frost_ring', 13], ['crystal_judgment', 18]],
-  'weapon.quartz_dagger': [['storm_lash', 0], ['shock_burst', 13], ['crystal_judgment', 20]],
-  'weapon.sun_edge': [['ember', 0], ['inferno_wave', 14], ['guard_break', 20]],
-  'weapon.frost_fang': [['frost_ring', 0], ['ice_wall', 20], ['shock_burst', 24]],
-  'weapon.night_verdict': [['night_veil', 0], ['abyssal_eclipse', 28], ['crystal_judgment', 30]],
+  'weapon.cracked_sword': [['guard_break', 0], ['ember', 6], ['whirl', 22]],
+  'weapon.vado_blade': [['whirl', 0], ['storm_lash', 17], ['guard_break', 30]],
+  'weapon.salt_saber': [['storm_lash', 0], ['whirl', 22], ['shock_burst', 38]],
+  'weapon.ash_greatsword': [['guard_break', 0], ['inferno_wave', 28], ['whirl', 38]],
+  'weapon.quartz_estoc': [['shock_burst', 0], ['frost_ring', 33], ['crystal_judgment', 46]],
+  'weapon.quartz_dagger': [['storm_lash', 0], ['shock_burst', 33], ['crystal_judgment', 51]],
+  'weapon.sun_edge': [['ember', 0], ['inferno_wave', 36], ['guard_break', 51]],
+  'weapon.frost_fang': [['frost_ring', 0], ['ice_wall', 51], ['shock_burst', 62]],
+  'weapon.night_verdict': [['night_veil', 0], ['abyssal_eclipse', 73], ['crystal_judgment', 78]],
 };
 const ARMAS = Object.keys(TABLA), todo = ['ember', 'frost_ring', 'mend', 'storm_lash', 'night_veil', 'inferno_wave', 'ice_wall', 'shock_burst', 'crystal_judgment', 'abyssal_eclipse', 'guard_break', 'whirl'];
 
@@ -44,8 +44,8 @@ try {
   await c('Runtime.enable'); await c('Page.enable'); await c('Page.addScriptToEvaluateOnNewDocument', { source: 'navigator.getGamepads=()=>[]' });
   await nav('#btn-start');
 
-  // 1. Cada arma a niveles 1, 11, 20 y 30 lleva exactamente los hechizos de la tabla
-  for (const arma of ARMAS) for (const lv of [1, 11, 20, 30]) {
+  // 1. Cada arma a niveles 1, 28, 51 y 99 lleva exactamente los hechizos de la tabla
+  for (const arma of ARMAS) for (const lv of [1, 28, 51, 99]) {
     const abiertos = ['mend', ...TABLA[arma].filter((h) => lv >= h[1]).map((h) => h[0])];
     const permitidos = ['mend', ...TABLA[arma].map((h) => h[0])];
     const r = await J(`(()=>{const g=game.interno,p=g.progress;g.screen='playing';g.closeMenu?.(false);
@@ -61,7 +61,7 @@ try {
   // 2. El orden elegido se conserva al cambiar de arma y volver
   {
     const r = await J(`(()=>{const g=game.interno,p=g.progress;g.screen='playing';g.closeMenu?.(false);
-      game.nivel(9);game.equipa('weapon.cracked_sword');
+      game.nivel(22);game.equipa('weapon.cracked_sword');
       const inicial=[...p.equippedSpells];
       g.assignSpell('mend',0);g.assignSpell('whirl',1);g.closeMenu(false);g.screen='playing';
       const elegido=[...p.equippedSpells], orden=[...p.ordenHechizos['weapon.cracked_sword']];
@@ -86,11 +86,11 @@ try {
     }
   }
 
-  // 4. Con teclado real y con mando se lanza cada hechizo abierto de las 6 armas (nivel 30)
+  // 4. Con teclado real y con mando se lanza cada hechizo abierto de las 6 armas (nivel 99)
   {
     let kbFallos = [], padFallos = [];
     for (const arma of ARMAS) {
-      await ev(`(()=>{const g=game.interno,p=g.progress;g.closeMenu?.(false);g.screen='playing';g.paused=false;game.nivel(30);game.equipa('${arma}');p.atb=4;g.progress.hp=g.progress.maxHp;g.hud.aro.bolsa=false;g.gamepadModifier='none';return true})()`);
+      await ev(`(()=>{const g=game.interno,p=g.progress;g.closeMenu?.(false);g.screen='playing';g.paused=false;game.nivel(99);game.equipa('${arma}');p.atb=4;g.progress.hp=g.progress.maxHp;g.hud.aro.bolsa=false;g.gamepadModifier='none';return true})()`);
       const slots = await J(`(()=>{const p=game.interno.progress;return JSON.stringify(p.equippedSpells.map((s,i)=>({i,s})))})()`);
       for (const { i, s } of slots) {
         if (!s) continue;
@@ -100,10 +100,10 @@ try {
         if (!(atb < 3.5)) kbFallos.push(`${arma}:${s}@${i}->${atb}`);
       }
     }
-    ok('teclado real 1-4 lanza los 24 hechizos abiertos de las 6 armas a nivel 30', kbFallos.length === 0, kbFallos);
+    ok('teclado real 1-4 lanza los 24 hechizos abiertos de las 6 armas a nivel 99', kbFallos.length === 0, kbFallos);
     await ev(`(()=>{const b=Array.from({length:18},()=>({pressed:false,value:0}));window.__HPAD={pad:{axes:[0,0,0,0],buttons:b,id:'hechizos',index:0,connected:true,mapping:'standard'},b};navigator.getGamepads=()=>[window.__HPAD.pad];const g=game.interno;g.prevGamepadButtons=[];return true})()`);
     for (const arma of ARMAS) {
-      await ev(`(()=>{const g=game.interno,p=g.progress;g.closeMenu?.(false);g.screen='playing';g.paused=false;game.nivel(30);game.equipa('${arma}');p.atb=4;g.progress.hp=g.progress.maxHp;g.hud.aro.bolsa=false;for(const q of window.__HPAD.b){q.pressed=false;q.value=0}g.prevGamepadButtons=[];game.sim(1/60);return true})()`);
+      await ev(`(()=>{const g=game.interno,p=g.progress;g.closeMenu?.(false);g.screen='playing';g.paused=false;game.nivel(99);game.equipa('${arma}');p.atb=4;g.progress.hp=g.progress.maxHp;g.hud.aro.bolsa=false;for(const q of window.__HPAD.b){q.pressed=false;q.value=0}g.prevGamepadButtons=[];game.sim(1/60);return true})()`);
       const slots = await J(`(()=>{const p=game.interno.progress;return JSON.stringify(p.equippedSpells.map((s,i)=>({i,s})))})()`);
       for (const { i, s } of slots) {
         if (!s) continue;
@@ -114,16 +114,16 @@ try {
         if (!(res.despues < 3.5)) padFallos.push(`${arma}:${s}@${i}->${res.despues}`);
       }
     }
-    ok('mando real (L1 + botones) lanza los 24 hechizos abiertos de las 6 armas a nivel 30', padFallos.length === 0, padFallos);
+    ok('mando real (L1 + botones) lanza los 24 hechizos abiertos de las 6 armas a nivel 99', padFallos.length === 0, padFallos);
     await ev(`(()=>{navigator.getGamepads=()=>[];game.interno.prevGamepadButtons=[];return true})()`);
   }
 
   // 5. Guardar y recargar conserva nivel, orden por arma y hechizos activos
   {
     const antes = await J(`(()=>{const g=game.interno,p=g.progress;g.screen='playing';g.closeMenu?.(false);
-      game.nivel(9);game.equipa('weapon.cracked_sword');
+      game.nivel(22);game.equipa('weapon.cracked_sword');
       g.assignSpell('mend',0);g.assignSpell('whirl',1);g.closeMenu(false);g.screen='playing';
-      game.equipa('weapon.sun_edge');game.nivel(20);
+      game.equipa('weapon.sun_edge');game.nivel(51);
       g.assignSpell('guard_break',0);g.assignSpell('mend',1);g.closeMenu(false);g.screen='playing';
       game.equipa('weapon.cracked_sword');
       g.assignSpell(p.equippedSpells[0],0);g.closeMenu(false);g.screen='playing';
@@ -138,7 +138,7 @@ try {
 
   // 6. Partida vieja con los 12 hechizos libres: se quitan los ajenos y entran los suyos
   {
-    const vieja = { level: 20, xp: 0, equippedWeapon: 'weapon.quartz_dagger', unlockedWeapons: ['weapon.cracked_sword', 'weapon.quartz_dagger'],
+    const vieja = { level: 51, escala: 99, xp: 0, equippedWeapon: 'weapon.quartz_dagger', unlockedWeapons: ['weapon.cracked_sword', 'weapon.quartz_dagger'],
       bossesDefeated: { centinela: true, maren: true, rey_ciego: false }, coins: 77,
       equippedSpells: todo,
       equipos: [{ arma: 'weapon.quartz_dagger', habilidades: [...todo].reverse(), atb: 2.5 }, { arma: 'weapon.falsisima', habilidades: todo, atb: 1 }], equipoActivo: 0 };
@@ -150,7 +150,7 @@ try {
         okSp:p.equippedSpells.length===4&&p.equippedSpells.every(s=>s&&propio.includes(s))&&propio.every(s=>p.equippedSpells.includes(s)),
         okEq:eq&&eq.arma==='weapon.quartz_dagger'&&Array.isArray(eq.habilidades)&&eq.habilidades.length===4&&eq.habilidades.every(s=>s&&propio.includes(s))&&propio.every(s=>eq.habilidades.includes(s)),
         okOrd:Array.isArray(p.ordenHechizos['weapon.quartz_dagger'])&&JSON.stringify(p.ordenHechizos['weapon.quartz_dagger'])===JSON.stringify(p.equippedSpells)})})()`);
-    ok('partida vieja con 12 hechizos libres carga sin error y solo deja los de su arma', r.level === 20 && r.arma === 'weapon.quartz_dagger' && r.coins === 77 && r.okSp && r.okEq && r.okOrd, r);
+    ok('partida vieja con 12 hechizos libres carga sin error y solo deja los de su arma', r.level === 51 && r.arma === 'weapon.quartz_dagger' && r.coins === 77 && r.okSp && r.okEq && r.okOrd, r);
   }
 
   // 7. Subir de nivel rellena el hueco recien abierto y el aviso dice Nivel N · hechizo
@@ -162,9 +162,9 @@ try {
       return JSON.stringify({level:p.level,sp:p.equippedSpells})})()`);
     ok('nivel 1 recien empezado deja los huecos cerrados vacios', antes.level === 1 && antes.sp.length === 4 && antes.sp.includes(null) && !antes.sp.includes('ember'), antes);
     const r = await J(`(()=>{const g=game.interno,p=g.progress;const orig=g.audio.sfx;const sfx=[];g.audio.sfx=function(k,...a){sfx.push(k);return orig.call(this,k,...a)};const suena=g.audio.suena;g.audio.suena=function(k,...a){sfx.push(k);return suena.call(this,k,...a)};
-      const subidos=g.ganaExperiencia(80+125);g.audio.sfx=orig;g.audio.suena=suena;
+      const subidos=g.ganaExperiencia(45+55+64+74+84);g.audio.sfx=orig;g.audio.suena=suena;
       return JSON.stringify({subidos,level:p.level,sp:p.equippedSpells,ord:p.ordenHechizos['weapon.cracked_sword'],toast:g.hud.toastEl.textContent,visible:g.hud.toastEl.classList.contains('visible'),sfx})})()`);
-    ok('subir a nivel 3 abre Chispa, rellena el hueco y avisa "Nivel 3 · Chispa"', r.subidos === 2 && r.level === 3 && r.sp.includes('ember') && r.sp.filter(Boolean).length === 3 && r.sp.length === 4 && JSON.stringify(r.sp) === JSON.stringify(r.ord) && r.toast === 'Nivel 3 · Chispa' && r.visible && r.sfx.some((k) => ['heal', 'curacion', 'nivel'].includes(k)), r);
+    ok('subir a nivel 6 abre Chispa, rellena el hueco y avisa "Nivel 6 · Chispa"', r.subidos === 5 && r.level === 6 && r.sp.includes('ember') && r.sp.filter(Boolean).length === 3 && r.sp.length === 4 && JSON.stringify(r.sp) === JSON.stringify(r.ord) && r.toast === 'Nivel 6 · Chispa' && r.visible && r.sfx.some((k) => ['heal', 'curacion', 'nivel'].includes(k)), r);
   }
 
   // 8. Capturas: aro a nivel 1 con la Espada Mellada y pestana Habilidades en el mismo caso
@@ -177,7 +177,7 @@ try {
     await w(350);
     const aro = await J(`(()=>{const g=game.interno;const nv=[...document.querySelectorAll('#aro .nv')].map(e=>e.textContent);
       return JSON.stringify({ver:document.querySelector('#aro').classList.contains('ver'),nv,no:document.querySelectorAll('#aro .b.no').length,bolsa:document.querySelectorAll('#aro .b.objeto').length})})()`);
-    ok('el aro a nivel 1 con la Espada Mellada ensena huecos vacios Nv. 3 y Nv. 9 apagados', aro.ver && JSON.stringify(aro.nv) === JSON.stringify(['Nv. 3', 'Nv. 9']) && aro.no === 2 && aro.bolsa === 0, aro);
+    ok('el aro a nivel 1 con la Espada Mellada ensena huecos vacios Nv. 6 y Nv. 22 apagados', aro.ver && JSON.stringify(aro.nv) === JSON.stringify(['Nv. 6', 'Nv. 22']) && aro.no === 2 && aro.bolsa === 0, aro);
     await foto('aro');
     await ev(`(()=>{const g=game.interno;g.openMenu('skills');return true})()`);
     await w(350);
@@ -185,7 +185,7 @@ try {
       const apagadas=cards.filter(c=>c.classList.contains('apagada')).map(c=>c.querySelector('.rpg-card-badge')?.textContent);
       const texto=document.querySelector('#menu-list').innerText;
       return JSON.stringify({nombres,apagadas,ajenos:['Anillo de Escarcha','Látigo de Tormenta','Velo Nocturno'].filter(n=>texto.includes(n))})})()`);
-    ok('Habilidades lista solo los hechizos de la Espada Mellada y los cerrados salen apagados con Nv. N', hab.nombres.length === 4 && hab.apagadas.includes('Nv. 3') && hab.apagadas.includes('Nv. 9') && hab.ajenos.length === 0, hab);
+    ok('Habilidades lista solo los hechizos de la Espada Mellada y los cerrados salen apagados con Nv. N', hab.nombres.length === 4 && hab.apagadas.includes('Nv. 6') && hab.apagadas.includes('Nv. 22') && hab.ajenos.length === 0, hab);
     await foto('habilidades');
   }
 

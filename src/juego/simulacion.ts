@@ -1,3 +1,4 @@
+import { aguante } from '../systems/nivel';
 import { preparaEquipos, RECARGA_ACTIVA, recargaReserva } from '../systems/equipos';
 import { agarre, lastre } from './clima';
 import * as THREE from 'three';
@@ -391,7 +392,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
       st.tickTimer = (st.tickTimer ?? 1) - dt;
       if (st.tickTimer <= 0) {
         st.tickTimer = 1.0;
-        this.progress.hp = Math.max(1, this.progress.hp - 5);
+        this.progress.hp = Math.max(1, this.progress.hp - Math.round(5 * aguante(this.progress.level)));
         this.audio.suena('quemadura');
         this.playerFlashTimer = 0.16;
         this.playerFlashColor = 0xff7a28;

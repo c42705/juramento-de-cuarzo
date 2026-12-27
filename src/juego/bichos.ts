@@ -1,3 +1,4 @@
+import { potencia } from '../systems/nivel';
 import * as THREE from 'three';
 import { applyStatus, hasStatus, type LiveEnemy } from '../systems/combat';
 import { BichoRig, esSubjefeBicho, figuraBicho, vistaBicho } from '../systems/bichoRig';
@@ -161,7 +162,7 @@ export function eligeAtaqueBicho(this: JuramentoGame, e: LiveEnemy, dist: number
   if (id === 'brote') { const l = Math.min(alcance + a.max + 1, d + 1.2); e.ataque.tx = e.x + (dx / d) * l; e.ataque.tz = e.z + (dz / d) * l; }
   if (lejos) {
     e.specialCooldown = a.espera! * e.cadenceMult * (0.85 + Math.random() * 0.4);
-    this.turnoBicho = 1.1; // nunca dos a la vez
+    this.turnoBicho = 0.75; // nunca dos a la vez
     if (id === 'conjuro') { this.magia.runas(px, pz, a.radio! * 2.15, ordenDe(e.arch.kind).el, a.aviso + 0.25); this.audio.suena('acolito_runas'); }
     if (id === 'aullido') this.audio.sfx('dodge', { volume: 0.3, rate: 0.6 });
   }
@@ -375,7 +376,7 @@ function golpeaSubjefe(this: JuramentoGame, e: LiveEnemy, dist: number, estado: 
       const [fx, fz] = this.sueloLibre(e.x + (i === 0 ? -1.8 : 1.8), e.z + (i === 0 ? 0.8 : -0.8));
       this.spawnEnemy(`aullido_${e.id}_${i}_${Math.floor(R() * 1e6)}`, 'sabueso', fx, fz);
       const o = this.enemies[this.enemies.length - 1];
-      if (o) { o.hp = o.maxHp = 25; o.cooldown = 0.6; }
+      if (o) { o.hp = o.maxHp = Math.round(25 * potencia(o.nivel)); o.cooldown = 0.6; }
     }
     applyStatus(e.statuses, 'haste', 5);
     for (const o of this.enemies) if (!o.dead && !o.arch.isBoss && Math.hypot(o.x - e.x, o.z - e.z) < CORO) applyStatus(o.statuses, 'haste', 5);

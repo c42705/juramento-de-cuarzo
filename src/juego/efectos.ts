@@ -4,7 +4,7 @@ import { creaProyectil, liberaProyectil, type Forma } from '../systems/proyectil
 import { RIG_W, RIG_H, RIG_M_POR_PX, RIG_PAD } from '../systems/selaRig';
 import type { ElementType } from '../types';
 import { elementoDe } from '../data/combos';
-import { castigoNivel } from '../systems/nivel';
+import { golpeRival } from '../systems/nivel';
 import { disposeObject, warningTexture } from '../world/scenery';
 import { type ActiveVfx, BOSS_CUERPO, GROUNDED_BILLBOARD_Q, createGroundedSpriteGeometry } from './comun';
 import type { JuramentoGame } from '../main';
@@ -170,7 +170,7 @@ export function spawnRingVfx(this: JuramentoGame,
     expand: true,
     fromEnemy,
     owner,
-    castigo: owner ? castigoNivel(owner.nivel, this.progress.level).recibido : undefined,
+    castigo: owner ? golpeRival(owner.nivel, this.progress.level) : undefined,
     breaksParry,
     unblockable,
     colorHex: color,
@@ -216,7 +216,7 @@ export function spawnProjectileVfx(this: JuramentoGame,
     hitIds: new Set(),
     fromEnemy,
     owner,
-    castigo: owner ? castigoNivel(owner.nivel, this.progress.level).recibido : undefined,
+    castigo: owner ? golpeRival(owner.nivel, this.progress.level) : undefined,
     breaksParry,
     unblockable,
     colorHex: color,
@@ -259,7 +259,7 @@ export function spawnBossWeaponSlashVfx(this: JuramentoGame,
     hitIds: new Set(),
     fromEnemy: true,
     owner,
-    castigo: owner ? castigoNivel(owner.nivel, this.progress.level).recibido : undefined,
+    castigo: owner ? golpeRival(owner.nivel, this.progress.level) : undefined,
     unblockable,
     colorHex: color,
   });

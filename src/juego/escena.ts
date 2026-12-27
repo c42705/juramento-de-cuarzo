@@ -1,3 +1,5 @@
+import { ENEMY_ARCHETYPES } from '../systems/combat';
+import { refuerza } from './refuerzos';
 import * as THREE from 'three';
 import { RIG_W, RIG_H, RIG_M_POR_PX, RIG_PAD } from '../systems/selaRig';
 import { saveProgress } from '../systems/storage';
@@ -420,7 +422,7 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
   if (subjefeDeZona(zoneId)) cargaAtlasSubjefes.call(this);
 
   // Spawn enemies & bosses
-  for (const sp of built.enemySpawns) {
+  for (const sp of refuerza(built, this.progress, [spawnX, spawnZ], (s) => ENEMY_ARCHETYPES[s.kind].isBoss)) {
     this.spawnEnemy(sp.id, sp.kind, sp.x, sp.z);
   }
 

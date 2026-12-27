@@ -432,7 +432,7 @@ export function buildAttributesTab(this: GameHUD, p: PersistentProgress): void {
           `<div class="cuenta"><div>Sela, nivel ${p.level}<b>${total - eq}</b></div>` +
           de.map(([x, v]) => `<div class="${v ? '' : 'nada'}"><span style="${colorRareza(x.rarity)};color:var(--rareza)">${x.name}</span><b>${v ? '+' + v : '—'}</b></div>`).join('') +
           `<div class="total">Total<b>${total}</b></div></div>` +
-          `<p class="crece">${sube[ic] ? `Al llegar al nivel ${p.level + 1}: ${sube[ic]}.` : 'No crece con el nivel: depende del equipo.'}</p>` +
+          `<p class="crece">${sube[ic] ? `Al llegar al nivel ${p.level + 1}: ${sube[ic]}.` : ic === 'velocidad' ? 'No crece con el nivel: depende del equipo.' : p.level >= NIVEL_MAX ? 'Sela ha llegado a su tope.' : 'Crece cada pocos niveles. El daño sube en todos.'}</p>` +
           `<button class="rpg-action-btn" data-insp-primary type="button">Cambiar equipo</button>`
         ),
     };

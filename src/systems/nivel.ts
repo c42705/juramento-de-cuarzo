@@ -1,11 +1,32 @@
 import type { ZoneId } from '../types';
 
-/** Nivel general de Sela: solo funciones puras, aun sin conectar al juego. */
+/**
+ * Nivel general de Sela, de 1 a 99. El equilibrio del juego se afino con una escala de 30 niveles y se conserva por dentro:
+ * `escalon` traduce el nivel visible a aquella escala (1, 28, 46 y 70 eran 1, 11, 18 y 27) y `potencia` agranda a la vez
+ * el dano de Sela y la vida de los rivales. A igual nivel la pelea dura lo mismo, pero con cifras mucho mayores.
+ */
+export const NIVEL_MAX = 99;
+/** Los rivales pueden pasar del tope de Sela (partida nueva +) */
+export const NIVEL_RIVAL_MAX = 120;
+/** Tope de un golpe en la partida normal */
+export const DANO_MAX = 9999;
 
-export const NIVEL_MAX = 30;
+const PASO = 26 / 69;
+const enRango = (nivel: number, max: number): number => Math.max(1, Math.min(max, Math.round(Number.isFinite(nivel) ? nivel : 1)));
+const escalon = (nivel: number): number => 1 + (nivel - 1) * PASO;
+/** Nivel de hoy que corresponde a uno de la escala antigua de 30 */
+export const deEscalaVieja = (nivel: number): number => Math.round(1 + (nivel - 1) / PASO);
 
-/** EXP que pide pasar de `nivel` al siguiente. */
-export const expParaSubir = (nivel: number): number => 80 + (nivel - 1) * 45;
+/** Cifras de Sela y vida de los rivales: x1 a nivel 1, x17 a nivel 70, x56 a nivel 99. Diez niveles de ventaja son un 50 % mas de dano. */
+export const potencia = (nivel: number): number => 17 ** ((enRango(nivel, NIVEL_RIVAL_MAX) - 1) / 69);
+/** Lo mismo para la vida de Sela y lo que le quitan: x1 a nivel 1, x2 a nivel 70. */
+export function aguante(nivel: number): number {
+  const n = enRango(nivel, NIVEL_RIVAL_MAX) - 1;
+  return (120 + 7 * n) / (120 + 7 * PASO * n);
+}
+
+/** EXP que pide pasar de `nivel` al siguiente. Cuenta con que hay el doble de rivales. */
+export const expParaSubir = (nivel: number): number => Math.round((80 + (escalon(nivel) - 1) * 45) * PASO * 1.5);
 
 export interface EstadoNivel { level: number; xp: number; }
 
@@ -33,32 +54,27 @@ export function ganaExp(estado: EstadoNivel, cantidad: number): number {
 export interface Crecimiento { hp: number; atk: number; mag: number; def: number; }
 
 /**
- * Ganancia acumulada desde el nivel 1 (suma sobre la base 120 PV / 12 ATK / 6 MAG / 0 DEF).
- * +7 PV, +1 ATK y +1 MAG por nivel; +1 DEF cada 2 niveles.
+ * Ganancia acumulada desde el nivel 1 (suma sobre la base 120 PV / 12 ATK / 6 MAG / 0 DEF): +7 PV por nivel; ATK y MAG suben
+ * 26 en los primeros 70 niveles y DEF la mitad. El grueso del dano lo pone `potencia`.
  */
 export function crecimiento(nivel: number): Crecimiento {
-  const n = Math.max(1, Math.min(NIVEL_MAX, Math.round(Number.isFinite(nivel) ? nivel : 1)));
-  const pasos = n - 1;
-  return { hp: pasos * 7, atk: pasos, mag: pasos, def: Math.floor(pasos / 2) };
+  const n = enRango(nivel, NIVEL_MAX), pasos = Math.round(escalon(n) - 1);
+  return { hp: (n - 1) * 7, atk: pasos, mag: pasos, def: Math.floor(pasos / 2) };
 }
 
-export interface CastigoNivel { hecho: number; recibido: number; }
-
-/** Penalizacion por pelear contra enemigos por encima de nivel: -12 % hecho y +12 % recibido por nivel desde Δ=3, topes -60 %/+60 %. */
-export function castigoNivel(nivelEnemigo: number, nivelSela: number): CastigoNivel {
-  const delta = nivelEnemigo - nivelSela;
-  if (!(delta > 2)) return { hecho: 1, recibido: 1 };
-  const pasos = Math.min(5, Math.floor(delta - 2));
-  return { hecho: Math.round((1 - 0.12 * pasos) * 100) / 100, recibido: Math.round((1 + 0.12 * pasos) * 100) / 100 };
+/** Lo que multiplica el golpe de un rival: crece con su nivel, y ademas +4,5 % por nivel desde 6 de diferencia (tope +60 %). */
+export function golpeRival(nivelEnemigo: number, nivelSela: number): number {
+  const pasos = Math.max(0, nivelEnemigo - nivelSela - 5);
+  return aguante(nivelEnemigo) * (1 + Math.min(0.6, 0.045 * pasos));
 }
 
 export type AvisoNivel = 'rojo' | 'ambar' | 'listo';
 
-/** Etiqueta de nivel recomendado: rojo si faltan 4+, ambar si faltan 2 o 3, listo si no. */
+/** Etiqueta de nivel recomendado: rojo si faltan 10 o mas, ambar desde 5, listo si no. */
 export function avisoNivel(recomendado: number, nivelSela: number): AvisoNivel {
   const faltan = recomendado - nivelSela;
-  if (faltan >= 4) return 'rojo';
-  if (faltan >= 2) return 'ambar';
+  if (faltan >= 10) return 'rojo';
+  if (faltan >= 5) return 'ambar';
   return 'listo';
 }
 
@@ -70,31 +86,31 @@ export const EXP = {
   custodios: { centinela: 500, maren: 900, rey_ciego: 1400 },
 } as const;
 
-export const NIVEL_CUSTODIO = { centinela: 11, maren: 18, rey_ciego: 27 } as const;
+export const NIVEL_CUSTODIO = { centinela: 28, maren: 46, rey_ciego: 70 } as const;
 
 /** Rango de nivel recomendado por zona, segun la tabla 5.3. */
 export const NIVEL_ZONA: Record<ZoneId, [number, number]> = {
   vado_ceniza: [1, 1],
-  prados_ceniza: [2, 4],
-  sendero_molino: [4, 6],
-  marisma_sal: [5, 6],
-  cripta_ceniza: [7, 8],
-  capilla_escarcha: [9, 10],
-  vega_cuarzo: [12, 13],
-  bosque_petrificado: [14, 16],
-  sima_cuarzo: [16, 18],
-  claustro_juicio: [18, 20],
-  minas_cuarzo: [20, 21],
-  cumbres_heladas: [23, 25],
-  alto_sello: [26, 28],
-  balsa_hundida: [5, 6],
-  camara_horno: [7, 8],
-  abside_coro: [9, 10],
+  prados_ceniza: [4, 9],
+  sendero_molino: [9, 14],
+  marisma_sal: [12, 14],
+  cripta_ceniza: [17, 20],
+  capilla_escarcha: [22, 25],
+  vega_cuarzo: [30, 33],
+  bosque_petrificado: [36, 41],
+  sima_cuarzo: [41, 46],
+  claustro_juicio: [46, 51],
+  minas_cuarzo: [51, 54],
+  cumbres_heladas: [59, 65],
+  alto_sello: [67, 73],
+  balsa_hundida: [12, 14],
+  camara_horno: [17, 20],
+  abside_coro: [22, 25],
 };
 
 export interface CustodiosVencidos { centinela?: boolean; maren?: boolean; rey_ciego?: boolean; }
 
-/** Nivel inicial para partidas antiguas: 1 sin custodios, y 11/18/27 segun el custodio vencido de mayor nivel. */
+/** Nivel inicial para partidas antiguas: 1 sin custodios, y 28/46/70 segun el custodio vencido de mayor nivel. */
 export function nivelInicial(bossesDefeated?: CustodiosVencidos | null): number {
   const b = bossesDefeated ?? {};
   if (b.rey_ciego) return NIVEL_CUSTODIO.rey_ciego;
@@ -106,10 +122,9 @@ export function nivelInicial(bossesDefeated?: CustodiosVencidos | null): number 
 
 export interface EscalaNivel { hpMult: number; dmgMult: number; cadenceMult: number; parryBonus: number; }
 
-/** Escala fija de enemigos por su nivel (1..30): mismos topes que el antiguo escalado por score. */
+/** Escala fija de enemigos por su nivel: a nivel 78 llega a lo que antes era el tope, y sigue creciendo hasta 120. */
 export function escalaNivel(nivel: number): EscalaNivel {
-  const n = Math.max(1, Math.min(NIVEL_MAX, Math.round(Number.isFinite(nivel) ? nivel : 1)));
-  const k = (n - 1) / (NIVEL_MAX - 1);
+  const k = (escalon(enRango(nivel, NIVEL_RIVAL_MAX)) - 1) / 29;
   return {
     hpMult: Number((1 + 0.65 * k).toFixed(3)),
     dmgMult: Number((1 + 0.35 * k).toFixed(3)),
@@ -118,10 +133,13 @@ export function escalaNivel(nivel: number): EscalaNivel {
   };
 }
 
-/** Nivel de un enemigo comun: punto medio redondeado del rango recomendado de su zona. */
-export function nivelDeZona(zona: ZoneId): number {
-  const [min, max] = NIVEL_ZONA[zona];
-  return Math.round((min + max) / 2);
+/** Suelo de los rivales comunes segun los custodios vencidos: las primeras zonas nunca se quedan sin peligro */
+const SUELO_RIVAL = [0, 22, 38, 60];
+
+/** Nivel de un enemigo comun: el tope recomendado de su zona, o el suelo que dejan los custodios (+2 por subjefe vencido) si es mayor. */
+export function nivelDeZona(zona: ZoneId, custodios = 0, subjefes = 0): number {
+  const suelo = custodios || subjefes ? SUELO_RIVAL[Math.min(3, custodios)] + 2 * subjefes : 0;
+  return Math.max(NIVEL_ZONA[zona][1], suelo);
 }
 
 /** Ataque base fijo de cada custodio (sin multiplicador de nivel ni de score). */
@@ -131,5 +149,6 @@ export const ATK_CUSTODIO = { centinela: 26, maren: 30, rey_ciego: 35 } as const
  * Vida de la fase I (X) de cada custodio; las fases II y III valen 2X (ver empiezaRecarga), asi que el total es 5X.
  * El usuario pidio unos 4 minutos por pelea al nivel recomendado. Se ajusta con el robot de tools/pruebas/partida.mjs, que pega
  * sin parar: 80 s suyos se estiman en unos 4 minutos de una persona. Retocar con tiempos reales de juego.
+ * Al aparecer se multiplica por la potencia de su nivel.
  */
 export const VIDA_CUSTODIO = { centinela: 1900, maren: 2900, rey_ciego: 3000 } as const;

@@ -34,7 +34,7 @@ try {
     b.cooldown = 999; b.specialCooldown = 999; b.parryCooldown = 999; b.parryStanceTimer = 0;
     p.ownedEquipment = p.ownedEquipment || [];
     p.equippedAccessory = 'acc.none';
-    const resetB = () => { b.nivel = 11; b.maxHp = b.phase1MaxHp = 1900; b.phase = 1; b.hp = b.maxHp; b.invulnerable = false; b.phaseTransitionState = 'none'; b.phaseTransitionWaitTimer = 0; b.statuses = []; b.staggerGauge = 0; b.parryStanceTimer = 0; b.flashTimer = 0; b.temple = undefined; g.hitComboCount = 0; g.hitComboTimer = 0; };
+    const resetB = () => { b.nivel = 28; b.maxHp = b.phase1MaxHp = 5757; b.phase = 1; b.hp = b.maxHp; b.invulnerable = false; b.phaseTransitionState = 'none'; b.phaseTransitionWaitTimer = 0; b.statuses = []; b.staggerGauge = 0; b.parryStanceTimer = 0; b.flashTimer = 0; b.temple = undefined; g.hitComboCount = 0; g.hitComboTimer = 0; };
     const resetSela = () => { g.invulnTimer = 0; g.parryWindowTimer = 0; g.blockActive = false; g.playerStatuses = []; g.screen = 'playing'; };
     Math.random = () => 0.99;
 
@@ -46,8 +46,8 @@ try {
     for (const arma of armas) { p.equippedWeapon = arma; const a = g.getStats().atk; if (a > mejorAtk) { mejorAtk = a; mejor = arma; } }
     res.mejor = mejor;
 
-    // Tabla pedida: niveles 1, 5, 8 y 11 con Espada Mellada y la mejor arma no celestial
-    for (const lv of [1, 5, 8, 11]) for (const arma of ['weapon.cracked_sword', mejor]) {
+    // Tabla pedida: niveles 1, 12, 20 y 28 con Espada Mellada y la mejor arma no celestial
+    for (const lv of [1, 12, 20, 28]) for (const arma of ['weapon.cracked_sword', mejor]) {
       game.nivel(lv); game.equipa(arma, 'armor.marked_rags'); p.hp = p.maxHp;
       resetB(); Math.random = () => 0.99;
       const stats = g.getStats();
@@ -59,48 +59,48 @@ try {
       const hp0 = p.hp;
       g.damagePlayer(b.scaledAtk, 'burn', b.x, b.z, b, false);
       const recibido = hp0 - p.hp;
-      res.filas.push({ lv, arma, atk: stats.atk, hecho, golpes: Math.ceil(9500 / hecho), recibido, aguanta: Math.ceil(p.maxHp / recibido), maxHp: p.maxHp });
+      res.filas.push({ lv, arma, atk: stats.atk, hecho, golpes: Math.ceil(28785 / hecho), recibido, aguanta: Math.ceil(p.maxHp / recibido), maxHp: p.maxHp });
     }
 
-    // Castigo hecho: sin castigo con diferencia <= 2; x0.4 a nivel 1
+    // Golpe hecho: base 100 por la potencia del nivel de Sela
     const golpeFijo = (lv, nivelEnemigo, base = 100) => {
       resetB(); b.nivel = nivelEnemigo;
       game.nivel(lv); game.equipa('weapon.cracked_sword', 'armor.marked_rags');
       Math.random = () => 0.99; resetB(); b.nivel = nivelEnemigo;
       const h = b.hp; g.damageEnemy(b, base, 'physical'); return h - b.hp;
     };
-    const d0 = golpeFijo(11, 11), d2 = golpeFijo(9, 11), d3 = golpeFijo(8, 11), d1 = golpeFijo(1, 11);
+    const d0 = golpeFijo(28, 28), d2 = golpeFijo(23, 28), d3 = golpeFijo(20, 28), d1 = golpeFijo(1, 28);
     res.checks.castigoHecho = { d0, d2, d3, d1 };
-    res.checks.sinCastigo = d0 === 100 && d2 === 100;
-    res.checks.nivel1Hecho = d1 === 40;
+    res.checks.sinCastigo = d0 === 303 && d2 === 247;
+    res.checks.nivel1Hecho = d1 === 100;
 
     // Castigo recibido: x1.6 a nivel 1 (sin armadura para medir el factor puro)
-    const golpeRecibido = (lv, atacanteNivel, base = 50) => {
+    const golpeRecibido = (lv, atacanteNivel, base = 30) => {
       resetSela(); b.nivel = atacanteNivel;
       game.nivel(lv); p.equippedArmor = undefined; p.equippedAccessory = 'acc.none'; p.maxHp = 120 + (lv - 1) * 7; p.hp = p.maxHp;
       g.invulnTimer = 0; g.parryWindowTimer = 0; g.blockActive = false; g.playerStatuses = [];
       const h = p.hp; g.damagePlayer(base, 'burn', b.x, b.z, b, false); return h - p.hp;
     };
-    const r1 = golpeRecibido(1, 11), r2 = golpeRecibido(9, 11);
+    const r1 = golpeRecibido(1, 28), r2 = golpeRecibido(23, 28);
     res.checks.castigoRecibido = { r1, r2 };
-    res.checks.nivel1Recibido = r1 === 80 && r2 === 47; // Δ=2: 50 - 4 DEF * 0,65 = 47, sin castigo
+    res.checks.nivel1Recibido = r1 === 78 && r2 === 44; // a 5 niveles solo queda la DEF, sin castigo
 
     // Castigo una sola vez en golpe directo, onda y proyectil
-    const directo = golpeRecibido(1, 11, 50);
-    resetSela(); b.nivel = 11; game.nivel(1); p.equippedArmor = undefined; p.equippedAccessory = 'acc.none'; p.maxHp = 120; p.hp = 120; g.invulnTimer = 0; g.parryWindowTimer = 0; g.blockActive = false; g.playerStatuses = [];
+    const directo = golpeRecibido(1, 28, 30);
+    resetSela(); b.nivel = 28; game.nivel(1); p.equippedArmor = undefined; p.equippedAccessory = 'acc.none'; p.maxHp = 120; p.hp = 120; g.invulnTimer = 0; g.parryWindowTimer = 0; g.blockActive = false; g.playerStatuses = [];
     const px = g.playerGroup.position.x, pz = g.playerGroup.position.z;
-    g.atacante = b; g.spawnRingVfx(px, pz, 5, 50, 'fire', undefined, 0xff0000, true);
+    g.atacante = b; g.spawnRingVfx(px, pz, 5, 30, 'fire', undefined, 0xff0000, true);
     g.vfxList[g.vfxList.length - 1].mesh.position.set(px, 0.35, pz);
     let h = p.hp; g.updateVfx(1 / 60); const onda = h - p.hp;
 
     resetSela(); p.hp = 120; g.invulnTimer = 0; g.parryWindowTimer = 0; g.blockActive = false; g.playerStatuses = [];
-    g.atacante = b; g.spawnProjectileVfx(px, pz, 0, 0, 2, 1, 50, 'crystal', undefined, 0xff0000, true);
+    g.atacante = b; g.spawnProjectileVfx(px, pz, 0, 0, 2, 1, 30, 'crystal', undefined, 0xff0000, true);
     g.vfxList[g.vfxList.length - 1].mesh.position.set(px, 0.95, pz);
     h = p.hp; g.updateVfx(1 / 60); const proyectil = h - p.hp;
 
     // Efecto sin owner: usa el factor guardado al crearlo (una sola vez)
     resetSela(); p.hp = 120; g.invulnTimer = 0; g.parryWindowTimer = 0; g.blockActive = false; g.playerStatuses = [];
-    g.atacante = b; g.spawnProjectileVfx(px, pz, 0, 0, 2, 1, 50, 'crystal', undefined, 0xff0000, true);
+    g.atacante = b; g.spawnProjectileVfx(px, pz, 0, 0, 2, 1, 30, 'crystal', undefined, 0xff0000, true);
     const vf = g.vfxList[g.vfxList.length - 1]; vf.mesh.position.set(px, 0.95, pz); vf.owner = undefined;
     h = p.hp; g.updateVfx(1 / 60); const sinOwner = h - p.hp;
 
@@ -109,7 +109,7 @@ try {
     h = p.hp; g.damagePlayer(50, undefined, undefined, undefined, undefined, false); const trampa = h - p.hp;
 
     res.checks.unaVez = { directo, onda, proyectil, sinOwner, trampa };
-    res.checks.noDoble = directo === 80 && onda === 80 && proyectil === 80 && sinOwner === 80 && trampa === 50;
+    res.checks.noDoble = directo === 78 && onda === 78 && proyectil === 78 && sinOwner === 78 && trampa === 50;
 
     // Comun de Prados: misma vida con score 0 y 5000
     game.nivel(1); game.equipa('weapon.cracked_sword', 'armor.marked_rags');
@@ -120,7 +120,7 @@ try {
     g.spawnEnemy('muro_c5000', 'errante', 5, 6);
     const e0 = g.enemies.find((e) => e.id === 'muro_c0'), e1 = g.enemies.find((e) => e.id === 'muro_c5000');
     res.checks.comun = { score: p.score, n0: e0.nivel, n1: e1.nivel, hp0: e0.maxHp, hp1: e1.maxHp, atk0: e0.scaledAtk, atk1: e1.scaledAtk };
-    res.checks.comunIgual = e0.maxHp === e1.maxHp && e0.hp === e1.hp && e0.scaledAtk === e1.scaledAtk && e0.nivel === 3 && e1.nivel === 3 && p.score === 5000;
+    res.checks.comunIgual = e0.maxHp === e1.maxHp && e0.hp === e1.hp && e0.scaledAtk === e1.scaledAtk && e0.nivel === 9 && e1.nivel === 9 && p.score === 5000;
 
     Math.random = A;
     return JSON.stringify(res);
@@ -128,15 +128,15 @@ try {
   const o = typeof r === 'string' && r.startsWith('EXC:') ? null : JSON.parse(r);
   if (!o) throw new Error(String(r));
 
-  console.log('Nv | Arma | Daño hecho | Golpes (9500) | Daño recibido | Golpes que aguanta');
+  console.log('Nv | Arma | Daño hecho | Golpes (28785) | Daño recibido | Golpes que aguanta');
   for (const f of o.filas) console.log(`${String(f.lv).padStart(2)} | ${f.arma.padEnd(20)} | ${String(f.hecho).padStart(10)} | ${String(f.golpes).padStart(13)} | ${String(f.recibido).padStart(13)} | ${String(f.aguanta).padStart(17)}`);
 
   const cb = o.checks.centinelaBase;
-  ok('Centinela Nv. 11: X=1900, total 9500 y ataque 26', cb.nivel === 11 && cb.maxHp === 1900 && cb.total === 9500 && cb.atk === 26, JSON.stringify(cb));
-  ok('sin castigo con diferencia 2 o menos', o.checks.sinCastigo, JSON.stringify(o.checks.castigoHecho));
-  ok('a nivel 1 hecho x0.4 y recibido x1.6', o.checks.nivel1Hecho && o.checks.nivel1Recibido, JSON.stringify([o.checks.castigoHecho, o.checks.castigoRecibido]));
+  ok('Centinela Nv. 28: X=5757, total 28785 y ataque 26', cb.nivel === 28 && cb.maxHp === 5757 && cb.total === 28785 && cb.atk === 26, JSON.stringify(cb));
+  ok('el golpe crece con el nivel de Sela, nunca con el del rival', o.checks.sinCastigo, JSON.stringify(o.checks.castigoHecho));
+  ok('a nivel 1 pega un tercio que a nivel 28 y recibe x1.6', o.checks.nivel1Hecho && o.checks.nivel1Recibido, JSON.stringify([o.checks.castigoHecho, o.checks.castigoRecibido]));
   ok('castigo una sola vez en golpe directo, onda, proyectil y efecto sin owner; trampa sin castigo', o.checks.noDoble, JSON.stringify(o.checks.unaVez));
-  ok('comun de Prados con misma vida con score 0 y 5000 (Nv. 3)', o.checks.comunIgual, JSON.stringify(o.checks.comun));
+  ok('comun de Prados con misma vida con score 0 y 5000 (Nv. 9)', o.checks.comunIgual, JSON.stringify(o.checks.comun));
 
   console.log(`RESUMEN muro: ${fallos} fallos · errores consola:`, JSON.stringify([...new Set(logs)].slice(0, 6)));
 } catch (e) {

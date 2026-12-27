@@ -1,3 +1,4 @@
+import { precio } from '../ui/objetos';
 import * as THREE from 'three';
 import { buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT, ITEMS } from '../data/items';
 import { DIALOGUES, ZONE_META } from '../data/narrative';
@@ -163,9 +164,9 @@ export function triggerInteract(this: JuramentoGame): void {
   this.nearestInteractAction();
 }
 
-/** Aviso discreto de nivel recomendado (solo si faltan 2 o mas niveles) */
+/** Aviso discreto de nivel recomendado (solo si faltan 5 o mas niveles) */
 export function avisaNivel(this: JuramentoGame, recomendado: number): void {
-  if (recomendado - this.progress.level >= 2) this.hud.toast(`Nivel recomendado ${recomendado}`, 2.8);
+  if (recomendado - this.progress.level >= 5) this.hud.toast(`Nivel recomendado ${recomendado}`, 2.8);
 }
 
 export function openDialogue(this: JuramentoGame, nodeId: string, npcId?: string): void {
@@ -312,6 +313,10 @@ function abreCofreSuelto(g: JuramentoGame, inter: ZoneInteractable): void {
   g.progress.mazmorras.push(c.clave);
   g.progress.inventory[c.item] = (g.progress.inventory[c.item] ?? 0) + c.cantidad;
   g.progress.score += 120;
+  if (c.monedas) {
+    playerEconomy.addCoins(c.monedas);
+    g.hud.toast(`Cofre: ${precio(c.monedas, { signo: '+' })}`, 2, true);
+  }
   inter.label = 'Cofre vacío';
   g.hud.enqueueAcquisitionPopup(buildItemAcquisitionPayload(c.item));
   g.audio.suena('cofre', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('heal'));

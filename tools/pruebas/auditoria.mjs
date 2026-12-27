@@ -40,7 +40,7 @@ try {
       // Incluso forzando muerte justo en el centro de la casa, el botin debe proyectarse fuera
       b.x = cCasa.x; b.z = cCasa.z;
       b.phase = 3; b.invulnerable = false; b.phaseTransitionState = 'none';
-      g.damageEnemy(b, 99999, 'physical');
+      b.hp = 1; g.damageEnemy(b, 99999, 'physical');
       const drop = g.progress.pendingBossDrops.find(d=>d.custodian==='centinela');
       const dDropCentro = drop ? Math.hypot(drop.x - cCasa.x, drop.z - cCasa.z) : 0;
       const distMinSela = Math.max(0, (cCasa.r + 0.45) - dDropCentro);
@@ -183,7 +183,7 @@ try {
       g.atacante = b;
       g.spawnProjectileVfx(b.x, b.z, -8, 0, 2, 0.8, 30, 'crystal', undefined, 0xffa83e, true);
       b.phase = 3; b.invulnerable = false; b.phaseTransitionState = 'none';
-      g.damageEnemy(b, 99999, 'physical');
+      b.hp = 1; g.damageEnemy(b, 99999, 'physical');
       const vfxTrasMuerte = g.vfxList.filter(v=>v.fromEnemy && v.owner===b).length;
       const hp0 = g.progress.hp;
       for(let i=0;i<60;i++) game.sim(1/60);
@@ -277,7 +277,7 @@ try {
         const b=g.getActiveBoss();
         b.phase=3; b.invulnerable=false; b.phaseTransitionState='none';
         b.statuses=[{type:'marked', remaining:8}];
-        g.damageEnemy(b, 99999, 'physical');
+        b.hp = 1; g.damageEnemy(b, 99999, 'physical');
         tot.push(g.liveCoinPickups.reduce((s,c)=>s+c.value,0));
       }
       return JSON.stringify({tot, min:Math.min(...tot), max:Math.max(...tot)});

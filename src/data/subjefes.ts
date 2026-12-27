@@ -1,6 +1,6 @@
 import type { ZoneId } from '../types';
 
-/** Subjefes del primer tramo. Vida ajustada con el robot para que la pelea dure 1,5-2,5 minutos. */
+/** Subjefes del primer tramo. Vida ajustada con el robot para que la pelea dure 1,5-2,5 minutos; al aparecer se multiplica por la potencia de su nivel. */
 export interface SubjefeDef {
   id: string;
   nombre: string;
@@ -19,7 +19,7 @@ export const SUBJEFES: SubjefeDef[] = [
     id: 'garza_blanca',
     nombre: 'Garza Blanca del Salar',
     zona: 'balsa_hundida',
-    nivel: 6,
+    nivel: 14,
     vida: 4800,
     ataque: 15,
     escala: 3.6,
@@ -30,7 +30,7 @@ export const SUBJEFES: SubjefeDef[] = [
     id: 'mastin_brasas',
     nombre: 'Mastín de Brasas',
     zona: 'camara_horno',
-    nivel: 8,
+    nivel: 20,
     vida: 5400,
     ataque: 17,
     escala: 3.1,
@@ -41,7 +41,7 @@ export const SUBJEFES: SubjefeDef[] = [
     id: 'confesor_pendulo',
     nombre: 'Confesor del Péndulo',
     zona: 'abside_coro',
-    nivel: 10,
+    nivel: 25,
     vida: 6000,
     ataque: 19,
     escala: 3.3,

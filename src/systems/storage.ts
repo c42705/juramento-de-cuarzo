@@ -5,7 +5,7 @@ import { CRAFT_RECIPES, RECETAS_INICIALES, recetasHeredadas } from '../data/reci
 import { deleteState, loadState, saveState } from '@pillowfort/web-kit/platform';
 import type { AccessoryId, ArmorId, PersistentProgress, PostFxLevel, SpellId, UserSettings, WeaponId, ZoneId } from '../types';
 import { leeEquipos } from './equipos';
-import { expParaSubir, nivelInicial, NIVEL_MAX } from './nivel';
+import { deEscalaVieja, expParaSubir, nivelInicial, NIVEL_MAX } from './nivel';
 import { vidaMaxima } from './progression';
 
 const SAVE_KEY = 'juramento_cuarzo_save_v1';
@@ -43,6 +43,7 @@ export function createDefaultProgress(): PersistentProgress {
     coins: 0,
     score: 0,
     level: 1,
+    escala: 99,
     xp: 0,
     equippedWeapon: 'weapon.cracked_sword',
     unlockedWeapons: ['weapon.cracked_sword'],
@@ -161,7 +162,7 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
       Math.min(
         NIVEL_MAX,
         typeof raw.level === 'number' && Number.isFinite(raw.level)
-          ? Math.round(raw.level)
+          ? raw.escala === 99 ? Math.round(raw.level) : deEscalaVieja(Math.max(1, Math.round(raw.level)))
           : nivelInicial(bossesDefeated)
       )
     );
@@ -179,7 +180,7 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
       EQUIPMENT[equippedArmor]?.hpBonus ?? 0,
       EQUIPMENT[equippedAccessory]?.hpBonus ?? 0
     );
-    const hp = Number.isFinite(raw.hp) && raw.hp! > 0 ? Math.min(maxHp, raw.hp!) : maxHp;
+    const hp = raw.escala === 99 && Number.isFinite(raw.hp) && raw.hp! > 0 ? Math.min(maxHp, raw.hp!) : maxHp;
 
     const ordenHechizos: Partial<Record<WeaponId, (SpellId | null)[]>> = {};
     const rawOrden = raw.ordenHechizos && typeof raw.ordenHechizos === 'object' ? (raw.ordenHechizos as Record<string, unknown>) : {};
@@ -234,6 +235,7 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
       coins: Number.isFinite(raw.coins) ? Math.max(0, Math.floor(raw.coins!)) : def.coins,
       score: Number.isFinite(raw.score) ? Math.max(0, Math.floor(raw.score!)) : def.score,
       level,
+      escala: 99,
       xp,
       equippedWeapon,
       unlockedWeapons,

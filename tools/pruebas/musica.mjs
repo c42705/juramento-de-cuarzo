@@ -35,7 +35,7 @@ try {
   // Salas de los subjefes: tema de jefe mientras vive y, al vencerlo, el de la zona
   for (const [zona, espera] of [['camara_horno', 'cripta'], ['balsa_hundida', 'marisma'], ['abside_coro', 'capilla']]) {
     await ev(`game.teleport('${zona}')`); await w(400); const viva = await ev('game.interno.audio.currentBgm');
-    await ev(`(()=>{const g=game.interno;for(const e of [...g.enemies])if(!e.dead)g.damageEnemy(e,99999,'physical')})()`);
+    await ev(`(()=>{const g=game.interno;for(const e of [...g.enemies])if(!e.dead)e.hp=1,g.damageEnemy(e,99999,'physical')})()`);
     let m = ''; for (let i = 0; i < 40 && m !== espera; i++) { await ev('game.restoreHealth()'); await ev('game.sim(.25)'); m = await ev('game.interno.audio.currentBgm'); }
     ok(`${zona}: tema de jefe en la pelea y el suyo al vencer`, viva === 'boss' && m === espera, viva + ' -> ' + m);
   }

@@ -1,3 +1,4 @@
+import { playerEconomy } from '../systems/economy';
 import * as THREE from 'three';
 import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT } from '../data/items';
 import { getActiveMainQuest, getActiveSideQuest, getPrioritizedQuest } from '../data/quests';
@@ -145,7 +146,7 @@ export function registerWindowGame(this: JuramentoGame): void {
         self.vesteJefe(b);
       }
       if (accion === 'muerte') { b.phase = 3; b.invulnerable = false; b.phaseTransitionState = 'none'; }
-      if (accion === 'arrodillado' || accion === 'muerte') self.damageEnemy(b, b.hp + 9999, 'crystal');
+      if (accion === 'arrodillado' || accion === 'muerte') { b.hp = 1; self.damageEnemy(b, 9999, 'crystal'); }
       else if (accion === 'furia') b.hp = b.maxHp * 0.149;
       else if (accion) {
         b.telegraph = 0.75;
@@ -207,6 +208,9 @@ export function registerWindowGame(this: JuramentoGame): void {
     },
     cargaAtb() {
       self.progress.atb = self.maxAtb;
+    },
+    monedas(n: number) {
+      playerEconomy.setCoins(n);
     },
     teleport(zone: ZoneId, x = 0, z = 5.5) {
       self.loadZone(zone, x, z);

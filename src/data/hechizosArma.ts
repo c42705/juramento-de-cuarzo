@@ -2,15 +2,15 @@ import type { SpellId, WeaponId } from '../types';
 
 /** Hechizos propios de cada arma: nivel 0 = se abre al conseguirla, el resto al alcanzar ese nivel. */
 export const HECHIZOS_ARMA: Record<WeaponId, { hechizo: SpellId; nivel: number }[]> = {
-  'weapon.cracked_sword': [{ hechizo: 'guard_break', nivel: 0 }, { hechizo: 'ember', nivel: 3 }, { hechizo: 'whirl', nivel: 9 }],
-  'weapon.vado_blade': [{ hechizo: 'whirl', nivel: 0 }, { hechizo: 'storm_lash', nivel: 7 }, { hechizo: 'guard_break', nivel: 12 }],
-  'weapon.quartz_dagger': [{ hechizo: 'storm_lash', nivel: 0 }, { hechizo: 'shock_burst', nivel: 13 }, { hechizo: 'crystal_judgment', nivel: 20 }],
-  'weapon.salt_saber': [{ hechizo: 'storm_lash', nivel: 0 }, { hechizo: 'whirl', nivel: 9 }, { hechizo: 'shock_burst', nivel: 15 }],
-  'weapon.ash_greatsword': [{ hechizo: 'guard_break', nivel: 0 }, { hechizo: 'inferno_wave', nivel: 11 }, { hechizo: 'whirl', nivel: 15 }],
-  'weapon.quartz_estoc': [{ hechizo: 'shock_burst', nivel: 0 }, { hechizo: 'frost_ring', nivel: 13 }, { hechizo: 'crystal_judgment', nivel: 18 }],
-  'weapon.sun_edge': [{ hechizo: 'ember', nivel: 0 }, { hechizo: 'inferno_wave', nivel: 14 }, { hechizo: 'guard_break', nivel: 20 }],
-  'weapon.frost_fang': [{ hechizo: 'frost_ring', nivel: 0 }, { hechizo: 'ice_wall', nivel: 20 }, { hechizo: 'shock_burst', nivel: 24 }],
-  'weapon.night_verdict': [{ hechizo: 'night_veil', nivel: 0 }, { hechizo: 'abyssal_eclipse', nivel: 28 }, { hechizo: 'crystal_judgment', nivel: 30 }],
+  'weapon.cracked_sword': [{ hechizo: 'guard_break', nivel: 0 }, { hechizo: 'ember', nivel: 6 }, { hechizo: 'whirl', nivel: 22 }],
+  'weapon.vado_blade': [{ hechizo: 'whirl', nivel: 0 }, { hechizo: 'storm_lash', nivel: 17 }, { hechizo: 'guard_break', nivel: 30 }],
+  'weapon.quartz_dagger': [{ hechizo: 'storm_lash', nivel: 0 }, { hechizo: 'shock_burst', nivel: 33 }, { hechizo: 'crystal_judgment', nivel: 51 }],
+  'weapon.salt_saber': [{ hechizo: 'storm_lash', nivel: 0 }, { hechizo: 'whirl', nivel: 22 }, { hechizo: 'shock_burst', nivel: 38 }],
+  'weapon.ash_greatsword': [{ hechizo: 'guard_break', nivel: 0 }, { hechizo: 'inferno_wave', nivel: 28 }, { hechizo: 'whirl', nivel: 38 }],
+  'weapon.quartz_estoc': [{ hechizo: 'shock_burst', nivel: 0 }, { hechizo: 'frost_ring', nivel: 33 }, { hechizo: 'crystal_judgment', nivel: 46 }],
+  'weapon.sun_edge': [{ hechizo: 'ember', nivel: 0 }, { hechizo: 'inferno_wave', nivel: 36 }, { hechizo: 'guard_break', nivel: 51 }],
+  'weapon.frost_fang': [{ hechizo: 'frost_ring', nivel: 0 }, { hechizo: 'ice_wall', nivel: 51 }, { hechizo: 'shock_burst', nivel: 62 }],
+  'weapon.night_verdict': [{ hechizo: 'night_veil', nivel: 0 }, { hechizo: 'abyssal_eclipse', nivel: 73 }, { hechizo: 'crystal_judgment', nivel: 78 }],
 };
 
 /** Cura comun de Sela: Costura de Luz, disponible siempre y con todas las armas. */

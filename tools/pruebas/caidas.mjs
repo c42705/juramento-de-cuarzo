@@ -123,7 +123,7 @@ try {
         const e=g.enemies[g.enemies.length-1];
         e.phase=3; e.invulnerable=false; e.phaseTransitionState='none'; e.hp=1; e.statuses=[];
         for(let i=0;i<24;i++) game.sim(1/60);
-        g.damageEnemy(e, 99999, 'crystal');
+        e.hp = 1; g.damageEnemy(e, 99999, 'crystal');
         const drop=g.progress.pendingBossDrops.find(d=>d.custodian===kind);
         const esp=ESP[kind];
         const botin=drop ? {itemIds:JSON.stringify(drop.itemIds),weaponId:drop.weaponId??'__',armorId:drop.armorId??'__',live:g.liveBossDrops.some(x=>x.drop.id===drop.id),derrotado:!!g.progress.bossesDefeated[kind]} : null;

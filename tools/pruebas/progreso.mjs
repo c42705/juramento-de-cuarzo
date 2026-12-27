@@ -44,7 +44,7 @@ try {
     const justo = (x, xp) => x.tras.xp === xp && x.tras.level === 1 && x.tras.dead && x.dbl.xp === xp && x.dbl.level === 1;
     ok('matar T1 suma 20 una vez', justo(r.t1, 20), JSON.stringify(r.t1));
     ok('matar T2 suma 40 una vez', justo(r.t2, 40), JSON.stringify(r.t2));
-    ok('matar T3 suma 75 una vez', justo(r.t3, 75), JSON.stringify(r.t3));
+    ok('matar T3 suma 75 una vez (sube a 2 con 30)', r.t3.tras.dead && r.t3.tras.level === 2 && r.t3.tras.xp === 30 && JSON.stringify([r.t3.dbl.level, r.t3.dbl.xp]) === '[2,30]', JSON.stringify(r.t3));
   }
 
   // 3. Subir varios niveles de golpe: xp sobrante, vida maxima y actual, aviso y sonido de recompensa
@@ -56,27 +56,27 @@ try {
       const antes={level:p.level,xp:p.xp,maxHp:p.maxHp,hp:p.hp};
       const orig=g.audio.sfx;const sfx=[];g.audio.sfx=function(k,...a){sfx.push(k);return orig.call(this,k,...a)};
       const suena=g.audio.suena;g.audio.suena=function(k,...a){sfx.push(k);return suena.call(this,k,...a)};
-      const subidos=g.ganaExperiencia(80+125+170+10);
+      const subidos=g.ganaExperiencia(45+55+64+74+84+10);
       g.audio.sfx=orig;g.audio.suena=suena;
       return JSON.stringify({antes,subidos,level:p.level,xp:p.xp,maxHp:p.maxHp,hp:p.hp,toast:g.hud.toastEl.textContent,toastVisible:g.hud.toastEl.classList.contains('visible'),sfx});
     })()`);
-    ok('subida multiple de 3 niveles', r.subidos === 3 && r.level === 4 && r.xp === 10, JSON.stringify({ subidos: r.subidos, level: r.level, xp: r.xp }));
-    ok('subir nivel sube vida maxima y actual igual', r.maxHp === 141 && r.hp === 141 && r.hp - r.antes.hp === r.maxHp - r.antes.maxHp, JSON.stringify({ antes: r.antes, maxHp: r.maxHp, hp: r.hp }));
-    ok('aviso exacto Nivel N · hechizo y su sonido', r.toast === 'Nivel 4 · Chispa' && r.toastVisible && r.sfx.some((k) => ['heal', 'curacion', 'nivel'].includes(k)), JSON.stringify({ toast: r.toast, sfx: r.sfx }));
+    ok('subida multiple de 5 niveles', r.subidos === 5 && r.level === 6 && r.xp === 10, JSON.stringify({ subidos: r.subidos, level: r.level, xp: r.xp }));
+    ok('subir nivel sube vida maxima y actual igual', r.maxHp === 155 && r.hp === 155 && r.hp - r.antes.hp === r.maxHp - r.antes.maxHp, JSON.stringify({ antes: r.antes, maxHp: r.maxHp, hp: r.hp }));
+    ok('aviso exacto Nivel N · hechizo y su sonido', r.toast === 'Nivel 6 · Chispa' && r.toastVisible && r.sfx.some((k) => ['heal', 'curacion', 'nivel'].includes(k)), JSON.stringify({ toast: r.toast, sfx: r.sfx }));
   }
 
-  // 4. Vida maxima, ATK, MAG y DEF exactos a nivel 1, 11 y 26 con y sin armadura
+  // 4. Vida maxima, ATK, MAG y DEF exactos a nivel 1, 28 y 70 con y sin armadura
   {
     const r = await J(`(()=>{const g=game.interno,p=g.progress;
       p.equippedWeapon='weapon.cracked_sword';p.equippedAccessory='acc.none';
       const mide=(arm,lv)=>{p.equippedArmor=arm;game.nivel(lv);const s=g.getStats();return {maxHp:p.maxHp,atk:s.atk,mag:s.mag,def:s.def,stateMaxHp:game.state.maxHp};};
-      const sin={};for(const lv of [1,11,26])sin[lv]=mide(null,lv);
-      const con={};for(const lv of [1,11,26])con[lv]=mide('armor.sentinel_cuirass',lv);
+      const sin={};for(const lv of [1,28,70])sin[lv]=mide(null,lv);
+      const con={};for(const lv of [1,28,70])con[lv]=mide('armor.sentinel_cuirass',lv);
       return JSON.stringify({sin,con});
     })()`);
-    const espSin = { 1: { maxHp: 120, atk: 20, mag: 6, def: 0 }, 11: { maxHp: 190, atk: 30, mag: 16, def: 5 }, 26: { maxHp: 295, atk: 45, mag: 31, def: 12 } };
-    const espCon = { 1: { maxHp: 140, atk: 20, mag: 8, def: 8 }, 11: { maxHp: 210, atk: 30, mag: 18, def: 13 }, 26: { maxHp: 315, atk: 45, mag: 33, def: 20 } };
-    for (const lv of [1, 11, 26]) {
+    const espSin = { 1: { maxHp: 120, atk: 20, mag: 6, def: 0 }, 28: { maxHp: 309, atk: 30, mag: 16, def: 5 }, 70: { maxHp: 603, atk: 46, mag: 32, def: 13 } };
+    const espCon = { 1: { maxHp: 140, atk: 20, mag: 8, def: 8 }, 28: { maxHp: 329, atk: 30, mag: 18, def: 13 }, 70: { maxHp: 623, atk: 46, mag: 34, def: 21 } };
+    for (const lv of [1, 28, 70]) {
       const a = r.sin[lv], b = r.con[lv], e1 = espSin[lv], e2 = espCon[lv];
       ok(`stats sin armadura nivel ${lv}`, a.maxHp === e1.maxHp && a.atk === e1.atk && a.mag === e1.mag && a.def === e1.def && a.stateMaxHp === e1.maxHp, JSON.stringify(a));
       ok(`stats con armadura nivel ${lv}`, b.maxHp === e2.maxHp && b.atk === e2.atk && b.mag === e2.mag && b.def === e2.def && b.stateMaxHp === e2.maxHp, JSON.stringify(b));
@@ -86,7 +86,7 @@ try {
   // 5. Cambiar de armadura recalcula desde cero y no duplica bonus
   {
     const r = await J(`(()=>{const g=game.interno,p=g.progress;
-      p.equippedWeapon='weapon.cracked_sword';p.equippedAccessory='acc.none';p.equippedArmor='armor.marked_rags';game.nivel(11);p.hp=50;
+      p.equippedWeapon='weapon.cracked_sword';p.equippedAccessory='acc.none';p.equippedArmor='armor.marked_rags';game.nivel(28);p.hp=50;
       const m0=p.maxHp,d0=g.getStats().def;
       g.equipGear('armor.sentinel_cuirass');const s1={maxHp:p.maxHp,def:g.getStats().def,hp:p.hp};
       g.equipGear('armor.marked_rags');const m1={maxHp:p.maxHp,def:g.getStats().def,hp:p.hp};
@@ -95,7 +95,7 @@ try {
       g.closeMenu(false);
       return JSON.stringify({m0,d0,s1,m1,s2,m2});
     })()`);
-    ok('cambiar armadura no duplica ni cura', r.m0 === 190 && r.d0 === 6 && r.s1.maxHp === 210 && r.s1.def === 13 && r.m1.maxHp === 190 && r.m1.def === 6 && r.s2.maxHp === 210 && r.s2.def === 13 && r.m2.maxHp === 190 && r.m2.def === 6 && r.s1.hp === 50 && r.m1.hp === 50 && r.s2.hp === 50 && r.m2.hp === 50, JSON.stringify(r));
+    ok('cambiar armadura no duplica ni cura', r.m0 === 309 && r.d0 === 6 && r.s1.maxHp === 329 && r.s1.def === 13 && r.m1.maxHp === 309 && r.m1.def === 6 && r.s2.maxHp === 329 && r.s2.def === 13 && r.m2.maxHp === 309 && r.m2.def === 6 && r.s1.hp === 50 && r.m1.hp === 50 && r.s2.hp === 50 && r.m2.hp === 50, JSON.stringify(r));
   }
 
   // 6. Guardar y recargar conserva nivel, xp y estadisticas; pestana Atributos lo enseña
@@ -103,7 +103,7 @@ try {
     const antes = await J(`(()=>{const g=game.interno,p=g.progress;
       p.equippedWeapon='weapon.cracked_sword';p.equippedAccessory='acc.none';p.equippedArmor='armor.marked_rags';
       game.nivel(1);p.hp=p.maxHp;
-      const subidos=g.ganaExperiencia(80+125+17);
+      const subidos=g.ganaExperiencia(45+55+17);
       return JSON.stringify({subidos,level:p.level,xp:p.xp,maxHp:p.maxHp,atk:g.getStats().atk,mag:g.getStats().mag,def:g.getStats().def});
     })()`);
     await w(150);
@@ -114,21 +114,21 @@ try {
       const sub=document.querySelector('#menu-subbar');
       const bar=sub.querySelector('.hilo');
       const salida={level:p.level,xp:p.xp,maxHp:p.maxHp,atk:g.getStats().atk,mag:g.getStats().mag,def:g.getStats().def,nivelState:game.state.nivel,xpState:game.state.xp,
-        texto:sub.innerText, barra:bar?{now:String(p.xp),max:String(80+(p.level-1)*45),ancho:bar.firstElementChild?.style.width}:null};
+        texto:sub.innerText, barra:bar?{now:String(p.xp),max:String(64),ancho:bar.firstElementChild?.style.width}:null};
       g.closeMenu(false);
       return JSON.stringify(salida);
     })()`);
     ok('guardar y recargar conserva', antes.level === 3 && antes.xp === 17 && despues.level === 3 && despues.xp === 17 && despues.nivelState === 3 && despues.xpState === 17 && despues.maxHp === antes.maxHp && despues.atk === antes.atk && despues.mag === antes.mag && despues.def === antes.def, JSON.stringify({ antes, despues: { ...despues, texto: undefined } }));
-    ok('Atributos muestra Nivel N y barra de experiencia', /Nivel 3/.test(despues.texto) && despues.barra && despues.barra.now === '17' && despues.barra.max === '170' && parseFloat(despues.barra.ancho) === 10, JSON.stringify({ texto: despues.texto?.match(/Nivel \d+/)?.[0], barra: despues.barra }));
+    ok('Atributos muestra Nivel N y barra de experiencia', /Nivel 3/.test(despues.texto) && despues.barra && despues.barra.now === '17' && despues.barra.max === '64' && parseFloat(despues.barra.ancho) === 26.6, JSON.stringify({ texto: despues.texto?.match(/Nivel \d+/)?.[0], barra: despues.barra }));
   }
 
-  // 7. Partida vieja sin level con Centinela vencido = nivel 11; se conserva lo guardado
+  // 7. Partida vieja sin level con Centinela vencido = nivel 28; se conserva lo guardado
   {
     const guarda = { bossesDefeated: { centinela: true, maren: false, rey_ciego: false }, coins: 42, score: 777 };
     await ev(`(()=>{if(window.game?.interno) window.game.interno.screen='title';localStorage.setItem('juramento_cuarzo_save_v1',${JSON.stringify(JSON.stringify(guarda))});return true})()`);
     await nav('#btn-continue');
     const r = await J(`(()=>{const p=game.interno.progress;return JSON.stringify({level:p.level,xp:p.xp,maxHp:p.maxHp,hp:p.hp,coins:p.coins,score:p.score,centinela:p.bossesDefeated.centinela,nivelState:game.state.nivel})})()`);
-    ok('partida vieja sin level con Centinela = 11', r.level === 11 && r.xp === 0 && r.maxHp === 190 && r.hp === 190 && r.coins === 42 && r.score === 777 && r.centinela && r.nivelState === 11, JSON.stringify(r));
+    ok('partida vieja sin level con Centinela = 28', r.level === 28 && r.xp === 0 && r.maxHp === 309 && r.hp === 309 && r.coins === 42 && r.score === 777 && r.centinela && r.nivelState === 28, JSON.stringify(r));
   }
 
   // 8. Valores rotos saneados al leer
@@ -142,10 +142,12 @@ try {
     ok('nivel/xp negativos se sanean a 1/0', bajo.level === 1 && bajo.xp === 0 && bajo.maxHp === 120, JSON.stringify(bajo));
     const texto = await leeRoto({ level: 'roto', xp: 'roto' });
     ok('nivel/xp no numericos se sanean a 1/0', texto.level === 1 && texto.xp === 0 && texto.maxHp === 120, JSON.stringify(texto));
-    const alto = await leeRoto({ level: 999, xp: 99999 });
-    ok('nivel alto se sanea a 30 y xp 0 en el tope', alto.level === 30 && alto.xp === 0 && alto.maxHp === 323, JSON.stringify(alto));
-    const medio = await leeRoto({ level: 5, xp: 99999 });
-    ok('xp excesiva se sanea al tope del nivel', medio.level === 5 && medio.xp === 260 && medio.maxHp === 148, JSON.stringify(medio));
+    const alto = await leeRoto({ escala: 99, level: 999, xp: 99999 });
+    ok('nivel alto se sanea a 99 y xp 0 en el tope', alto.level === 99 && alto.xp === 0 && alto.maxHp === 806, JSON.stringify(alto));
+    const medio = await leeRoto({ escala: 99, level: 5, xp: 99999 });
+    const vieja = await leeRoto({ level: 18, xp: 0, bossesDefeated: { centinela: true } });
+    ok('partida de la escala antigua: 18 pasa a 46 con su vida entera', vieja.level === 46 && vieja.maxHp === 435, JSON.stringify(vieja));
+    ok('xp excesiva se sanea al tope del nivel', medio.level === 5 && medio.xp === 84 && medio.maxHp === 148, JSON.stringify(medio));
   }
 
   console.log(`RESUMEN progreso: ${fallos} fallos · errores consola:`, JSON.stringify([...new Set(logs)].slice(0, 6)));
