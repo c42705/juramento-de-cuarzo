@@ -1,4 +1,5 @@
 import { DIALOGOS, FINALES, VOCES, ZONAS_DATOS } from '../contenido/carga';
+import { rutaDibujo } from '../contenido/dibujos';
 import { cumple } from '../contenido/motor';
 import type { DialogueNode, EndingId, ZoneId } from '../types';
 
@@ -20,7 +21,7 @@ export const ZONE_META = Object.fromEntries(Object.entries(ZONAS_DATOS).map(([id
 const lado = (voz: string): 'left' | 'right' => (voz === 'sela' ? 'left' : 'right');
 
 export const DIALOGUES: Record<string, DialogueNode> = Object.fromEntries(Object.entries(DIALOGOS).map(([id, d]) => {
-  const lines = d.lineas.map((l) => ({ speaker: VOCES[l.quien]?.nombre ?? l.quien, side: lado(l.quien), portrait: VOCES[l.quien]?.retrato, expression: l.gesto, text: l.texto }));
+  const lines = d.lineas.map((l) => ({ speaker: VOCES[l.quien]?.nombre ?? l.quien, side: lado(l.quien), portrait: rutaDibujo(VOCES[l.quien]?.retrato, 'retrato'), expression: l.gesto, text: l.texto }));
   const otra = lines.find((l) => l.side === 'right') ?? lines[0];
   return [id, {
     id, speaker: otra.speaker, side: otra.side, portrait: otra.portrait, npcPortrait: otra.side === 'right' ? otra.portrait : undefined, expression: otra.expression,

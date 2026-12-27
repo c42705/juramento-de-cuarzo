@@ -1,4 +1,5 @@
 import { MISIONES, PERSONAJES, DIALOGOS, FINALES } from '../contenido/carga';
+import { rutaDibujo } from '../contenido/dibujos';
 import { aplica, cierra, completada, cumple, rellena, segun, sucede, type Senal, type Suceso } from '../contenido/motor';
 import type { Efecto } from '../contenido/tipos';
 import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT, WEAPONS } from '../data/items';
@@ -97,4 +98,4 @@ export function ponAlDia(g: JuramentoGame, i: ZoneInteractable): void {
   i.dialogueId = segun(g.progress, i.ficha.dialogo);
 }
 /** Dibujos de personaje que hay que cargar al empezar */
-export const imagenesDePersonajes = (): string[] => [...new Set(Object.values(PERSONAJES).flatMap((d) => (d.imagen ? [d.imagen] : [])))];
+export const imagenesDePersonajes = (): string[] => [...new Set(Object.values(PERSONAJES).flatMap((d) => (d.imagen ? [rutaDibujo(d.imagen, 'personaje')!] : [])))];

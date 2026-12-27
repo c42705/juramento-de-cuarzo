@@ -9,17 +9,22 @@ import type {
   WeaponId,
 } from '../types';
 import { nivelArma, nivelEquipo } from '../systems/progression';
+import { rutaDibujo } from '../contenido/dibujos';
 import datos from '../../contenido/objetos.json';
 
-export const WEAPONS: Record<WeaponId, WeaponDef> = datos.armas as unknown as Record<WeaponId, WeaponDef>;
+const conIcono = <T extends { icon?: string }>(x: T): T => (x.icon ? { ...x, icon: rutaDibujo(x.icon, 'icono') } : x);
+const conIconos = <T extends { icon?: string }>(o: Record<string, T>): Record<string, T> =>
+  Object.fromEntries(Object.entries(o).map(([k, v]) => [k, conIcono(v)]));
 
-export const EQUIPMENT: Record<ArmorId | AccessoryId, EquipmentDef> = datos.equipos as unknown as Record<ArmorId | AccessoryId, EquipmentDef>;
+export const WEAPONS: Record<WeaponId, WeaponDef> = conIconos(datos.armas as unknown as Record<string, WeaponDef>) as unknown as Record<WeaponId, WeaponDef>;
+
+export const EQUIPMENT: Record<ArmorId | AccessoryId, EquipmentDef> = conIconos(datos.equipos as unknown as Record<string, EquipmentDef>) as unknown as Record<ArmorId | AccessoryId, EquipmentDef>;
 
 export function getArmorSpriteSheet(armorId: ArmorId): string {
   return EQUIPMENT[armorId]?.spriteSheet ?? 'assets/sprites/sela_walk.png';
 }
 
-export const ITEMS: Record<string, ItemDef> = datos.objetos as unknown as Record<string, ItemDef>;
+export const ITEMS: Record<string, ItemDef> = conIconos(datos.objetos as unknown as Record<string, ItemDef>) as Record<string, ItemDef>;
 
 const ELEMENT_LABELS: Record<ElementType, string> = {
   physical: 'Físico',

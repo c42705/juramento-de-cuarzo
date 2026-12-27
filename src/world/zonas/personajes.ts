@@ -1,4 +1,5 @@
 import { COFRES, PERSONAJES, RIVALES, SALIDAS } from '../../contenido/carga';
+import { rutaDibujo } from '../../contenido/dibujos';
 import { cumple, segun } from '../../contenido/motor';
 import type { EnemyKind } from '../../systems/combat';
 import { createPortalBeacon, type Obra } from './comun';
@@ -46,9 +47,10 @@ export function colocaPersonajes(o: Obra): void {
       o.deco.sombra(d.x, d.z - 0.5, 0.4);
       o.colliders.push({ x: d.x, z: d.z - 0.5, r: 0.2 });
     }
+    const imagen = rutaDibujo(d.imagen, 'personaje');
     o.interactables.push({
-      id, x: d.x, z: d.z, radius: d.radio ?? (d.imagen ? 2.5 : 1.4), label: segun(o.progress, d.etiqueta), dialogueId: segun(o.progress, d.dialogo),
-      spritePath: d.imagen, spriteScale: d.imagen ? d.tamano ?? 2 : undefined, isArenaNpc: d.enRuedo, ficha: d,
+      id, x: d.x, z: d.z, radius: d.radio ?? (imagen ? 2.5 : 1.4), label: segun(o.progress, d.etiqueta), dialogueId: segun(o.progress, d.dialogo),
+      spritePath: imagen, spriteScale: imagen ? d.tamano ?? 2 : undefined, isArenaNpc: d.enRuedo, ficha: d,
     });
   }
 }

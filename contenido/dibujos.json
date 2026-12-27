@@ -1,0 +1,48 @@
+{
+  "retrato": {
+    "cleric": "assets/ui/portrait_cleric.png",
+    "collector": "assets/ui/portrait_collector.png",
+    "elder": "assets/ui/portrait_elder.png",
+    "merchant": "assets/ui/portrait_merchant.png",
+    "sela": "assets/ui/portrait_sela.png"
+  },
+  "personaje": {
+    "clerigo": "assets/sprites/npc_clerigo.png",
+    "mercader": "assets/sprites/npc_mercader.png",
+    "recaudador": "assets/sprites/npc_recaudador.png"
+  },
+  "icono": {
+    "acc_amber_heart": "assets/icons/acc_amber_heart.png",
+    "acc_ember_ring": "assets/icons/acc_ember_ring.png",
+    "acc_miner_lamp": "assets/icons/acc_miner_lamp.png",
+    "acc_salt_shell": "assets/icons/acc_salt_shell.png",
+    "acc_summit_bell": "assets/icons/acc_summit_bell.png",
+    "acc_swift_boots": "assets/icons/acc_swift_boots.png",
+    "armor_ash_vest": "assets/icons/armor_ash_vest.png",
+    "armor_eternal_regalia": "assets/icons/armor_eternal_regalia.png",
+    "armor_frost_mantle": "assets/icons/armor_frost_mantle.png",
+    "armor_marked_rags": "assets/icons/armor_marked_rags.png",
+    "armor_sentinel_cuirass": "assets/icons/armor_sentinel_cuirass.png",
+    "armor_worn_coat": "assets/icons/armor_worn_coat.png",
+    "item_antidote": "assets/icons/item_antidote.png",
+    "item_cracked_bolt": "assets/icons/item_cracked_bolt.png",
+    "item_crystal_shard_main": "assets/icons/item_crystal_shard_main.png",
+    "item_crystal_splinter": "assets/icons/item_crystal_splinter.png",
+    "item_elemental_catalyst": "assets/icons/item_elemental_catalyst.png",
+    "item_potion_major": "assets/icons/item_potion_major.png",
+    "item_potion_minor": "assets/icons/item_potion_minor.png",
+    "item_quartz_dust": "assets/icons/item_quartz_dust.png",
+    "item_quartz_key": "assets/icons/item_quartz_key.png",
+    "item_resurrection_ember": "assets/icons/item_resurrection_ember.png",
+    "item_seal_pass": "assets/icons/item_seal_pass.png",
+    "weapon_ash_greatsword": "assets/icons/weapon_ash_greatsword.png",
+    "weapon_cracked_sword": "assets/icons/weapon_cracked_sword.png",
+    "weapon_frost_fang": "assets/icons/weapon_frost_fang.png",
+    "weapon_night_verdict": "assets/icons/weapon_night_verdict.png",
+    "weapon_quartz_dagger": "assets/icons/weapon_quartz_dagger.png",
+    "weapon_quartz_estoc": "assets/icons/weapon_quartz_estoc.png",
+    "weapon_salt_saber": "assets/icons/weapon_salt_saber.png",
+    "weapon_sun_edge": "assets/icons/weapon_sun_edge.png",
+    "weapon_vado_blade": "assets/icons/weapon_vado_blade.png"
+  }
+}

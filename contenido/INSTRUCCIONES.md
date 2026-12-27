@@ -15,6 +15,13 @@ Para quien convierte un encargo en contenido. Sigue los pasos en orden. No hace 
 - Nada de números negativos ni campos numéricos vacíos. Ejecuta `npm run contenido`: avisa de ids repetidos y de cifras que faltan, con la línea a corregir.
 - Para ver qué cambió: `node tools/contenido/cifras.mjs .pruebas/cifras_despues.json` y `cmp .pruebas/cifras_antes.json .pruebas/cifras_despues.json`.
 
+## Añadir un dibujo
+
+- Una orden: `python3 -I tools/contenido/dibujo.py TIPO NOMBRE archivo.png`, con `TIPO` = `retrato` (864×1152), `personaje` (256×256) o `icono` (256×256; 128×256 si es estrecho). Guarda en `assets/` y apunta el nombre en `contenido/dibujos.json`.
+- El archivo tiene que ser una imagen con fondo transparente (PNG con alfa). Recorta el borde vacío y ajusta tamaño y formato sin retocar el dibujo; si el fondo es opaco, se para.
+- Si el nombre ya existe no lo pisa; con `--reemplaza` guarda antes una copia en `.pruebas/dibujos_antes/`. Con `--prueba` lo hace todo pero escribe en `.pruebas/dibujos/` sin tocar el juego.
+- En la historia se puede escribir el nombre en `retrato`, `imagen` o `icon` (las rutas completas de siempre siguen valiendo). `npm run contenido` avisa si falta un dibujo y dice cómo arreglarlo.
+
 ## Pasos
 
 1. Lee el encargo entero.

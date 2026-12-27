@@ -48,6 +48,22 @@ const sinRepetir = (d, pares, conClave = true) => {
   }
 };
 const EN = DATOS['enemigos.json'], OB = DATOS['objetos.json'];
+
+// ---------- 1c. registro de dibujos (contenido/dibujos.json) ----------
+const DIBUJOS = { retrato: {}, personaje: {}, icono: {} };
+try {
+  const crudo = JSON.parse(fs.readFileSync(R + '/contenido/dibujos.json', 'utf8'));
+  if (!crudo || typeof crudo !== 'object' || Array.isArray(crudo)) mal('contenido/dibujos.json', 'tiene que ser un objeto { "retrato": { ... }, "personaje": { ... }, "icono": { ... } }');
+  else for (const tipo of ['retrato', 'personaje', 'icono']) {
+    const mapa = crudo[tipo] ?? {};
+    if (!mapa || typeof mapa !== 'object' || Array.isArray(mapa)) { mal(`contenido/dibujos.json › ${tipo}`, 'tiene que ser un objeto con "nombre": "ruta"'); continue; }
+    for (const [nombre, ruta] of Object.entries(mapa)) {
+      if (typeof ruta !== 'string' || !ruta) { mal(`dibujos.json › ${tipo} › ${nombre}`, 'la ruta del dibujo tiene que ser un texto. Arreglo: pon "assets/...png"'); continue; }
+      DIBUJOS[tipo][nombre] = ruta;
+      if (!fs.existsSync(R + '/' + ruta)) mal(`dibujos.json › ${tipo} › ${nombre}`, `no existe el dibujo "${nombre}" en ${ruta}. Arreglo: vuelve a crearlo con: python3 -I tools/contenido/dibujo.py ${tipo} ${nombre} archivo.png --reemplaza (o corrige la ruta en contenido/dibujos.json)`);
+    }
+  }
+} catch (e) { mal('contenido/dibujos.json', `el JSON esta roto (${e.message.split(' in JSON')[0]}). Arreglo: revisa comas y comillas alrededor de esa posicion`); }
 if (EN) {
   for (const [id, a] of Object.entries(EN.arquetipos ?? {})) {
     const d = `enemigos.json › arquetipos › ${id}`;
@@ -148,10 +164,30 @@ const segun = (d, v, mira) => {
   v.forEach((x, i) => { if (typeof x?.pon !== 'string') mal(`${d}[${i}]`, 'cada entrada se escribe { "si": condicion, "pon": "..." }'); else { if (x.si !== undefined) cond(`${d}[${i}]`, x.si); mira(`${d}[${i}]`, x.pon); if (x.si === undefined && i < v.length - 1) mal(`${d}[${i}]`, 'sin "si" siempre se cumple, asi que las de debajo nunca salen: ponla la ultima'); } });
   if (v.at(-1)?.si !== undefined) mal(d, 'la ultima entrada no puede llevar "si": es la que sale cuando no se cumple ninguna');
 };
-const IMG = (d, f) => { if (!fs.existsSync(R + '/' + f)) mal(d, `no existe la imagen ${f}`); };
+const sinPrefijoDibujo = (tipo, nombre) => tipo === 'retrato' && nombre.startsWith('portrait_') ? nombre.slice('portrait_'.length) : tipo === 'personaje' && nombre.startsWith('npc_') ? nombre.slice('npc_'.length) : nombre;
+const rutaDibujo = (f, tipo = '') => {
+  if (typeof f !== 'string' || !f) return null;
+  if (/[\\/]/.test(f) || /\.(png|jpe?g|webp|gif)$/i.test(f)) return f;
+  const mapas = tipo ? [DIBUJOS[tipo]] : [DIBUJOS.retrato, DIBUJOS.personaje, DIBUJOS.icono];
+  for (const m of mapas) if (m?.[f]) return m[f];
+  const corto = sinPrefijoDibujo(tipo, f);
+  for (const m of mapas) if (m?.[corto]) return m[corto];
+  return null;
+};
+const IMG = (d, f, tipo = '') => {
+  const ruta = rutaDibujo(f, tipo), t = tipo || 'TIPO';
+  const nombre = typeof f === 'string' ? sinPrefijoDibujo(tipo, /[\\/]/.test(f) ? f.split('/').pop().replace(/\.[^.]+$/, '') : f) : '?';
+  const arreglo = `Arreglo: anade el dibujo con: python3 -I tools/contenido/dibujo.py ${t} ${nombre} archivo.png (o corrige su ruta en contenido/dibujos.json)`;
+  if (!ruta) { mal(d, `no existe el dibujo nombrado "${f}". ${arreglo}`); return; }
+  if (!fs.existsSync(R + '/' + ruta)) mal(d, `no existe la imagen ${ruta}. ${arreglo}`);
+};
 const GESTOS = ['solemne', 'serio', 'cauteloso', 'inquieto', 'severo', 'reverente'];
 
-for (const id in T.voces) { const d = DE['voces' + id]; texto(d, T.voces[id].nombre, 40); if (T.voces[id].retrato) IMG(d, T.voces[id].retrato); }
+for (const s of ['armas', 'equipos', 'objetos']) for (const [id, x] of Object.entries(OB?.[s] ?? {})) {
+  if (typeof x?.icon !== 'string' || !x.icon) mal(`objetos.json › ${s} › ${id}`, 'falta el "icon" del dibujo. Arreglo: pon "icon": "assets/icons/..." o el nombre de un dibujo de contenido/dibujos.json');
+  else IMG(`objetos.json › ${s} › ${id} › icon`, x.icon, 'icono');
+}
+for (const id in T.voces) { const d = DE['voces' + id]; texto(d, T.voces[id].nombre, 40); if (T.voces[id].retrato) IMG(d, T.voces[id].retrato, 'retrato'); }
 const usados = new Set();
 for (const id in T.dialogos) {
   const x = T.dialogos[id], d = DE['dialogos' + id];
@@ -207,7 +243,7 @@ for (const id in T.personajes) {
   const x = T.personajes[id], d = DE['personajes' + id];
   segun(d + ' › etiqueta', x.etiqueta, (q, t) => texto(q, t, 60)); segun(d + ' › dialogo', x.dialogo, (q, t) => { if (existe(q, 'el dialogo', t, DIA)) usados.add(t); });
   if (x.aparece !== undefined) cond(d + ' › aparece', x.aparece);
-  if (x.imagen) IMG(d, x.imagen); if (x.soporte) existe(d + ' › soporte', 'el soporte', x.soporte, ['tablon']);
+  if (x.imagen) IMG(d, x.imagen, 'personaje'); if (x.soporte) existe(d + ' › soporte', 'el soporte', x.soporte, ['tablon']);
   if (!existe(d + ' › zona', 'la zona', x.zona, ZONAS) || FIJO('personajes', id)) continue;
   if (!x.imagen && !x.soporte) mal(d, 'no se veria nada: pon "imagen" si es una persona o "soporte": "tablon" si es un letrero');
   sitio(d, 'personajes', id, x);
