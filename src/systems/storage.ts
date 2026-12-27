@@ -95,10 +95,10 @@ export function createDefaultProgress(): PersistentProgress {
   };
 }
 
-export async function loadProgress(): Promise<{ hasSave: boolean; data: PersistentProgress }> {
+export async function loadProgress(clave = SAVE_KEY): Promise<{ hasSave: boolean; data: PersistentProgress }> {
   const def = createDefaultProgress();
   try {
-    const raw = await loadState<Partial<PersistentProgress> | null>(SAVE_KEY, null);
+    const raw = await loadState<Partial<PersistentProgress> | null>(clave, null);
     if (!raw || typeof raw !== 'object') {
       return { hasSave: false, data: def };
     }
@@ -309,7 +309,28 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
   }
 }
 
+/** En el Boss Rush pelea una copia de Sela: nada de lo que pase alli toca la partida */
+let pausado = false;
+export function pausaGuardado(si: boolean): void { pausado = si; }
+
+const HEROINA_KEY = 'juramento_cuarzo_heroina_v1', MARCA_KEY = 'juramento_cuarzo_rush_v1';
+/** La Sela que llego a un final, aparte de la partida; mientras exista, el Boss Rush esta abierto */
+export async function guardaHeroina(p: PersistentProgress): Promise<void> {
+  try { await saveState(HEROINA_KEY, p); } catch { /* sin almacenamiento no se recuerda */ }
+}
+export async function cargaHeroina(): Promise<PersistentProgress | null> {
+  const r = await loadProgress(HEROINA_KEY);
+  return r.hasSave ? r.data : null;
+}
+export async function cargaMarca(): Promise<number | null> {
+  try { const t = await loadState<number | null>(MARCA_KEY, null); return typeof t === 'number' && t > 0 ? t : null; } catch { return null; }
+}
+export async function guardaMarca(t: number): Promise<void> {
+  try { await saveState(MARCA_KEY, t); } catch { /* sin almacenamiento no se recuerda */ }
+}
+
 export async function saveProgress(data: PersistentProgress): Promise<void> {
+  if (pausado) return;
   try {
     await saveState(SAVE_KEY, data);
   } catch {

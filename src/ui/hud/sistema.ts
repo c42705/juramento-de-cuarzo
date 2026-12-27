@@ -79,7 +79,29 @@ export function buildSystemTab(this: GameHUD): void {
       renderInspector: () =>
         this.wrapInspector(this.controllerDiagram.renderHtml(this.controlsDiagramFocused)),
     },
-    ...((this.lastProgress?.equipos.length ?? 0) > 1 ? [{
+    ...(this.enRush ? [{
+      id: 'sys_sale_rush',
+      name: 'Abandonar el Boss Rush',
+      sub: 'Volver al menú principal',
+      badge: '',
+      primaryLabel: 'Abandonar',
+      onPrimary: () => this.cb.onSaleRush(),
+      renderInspector: () => this.wrapInspector(`
+            <div class="insp-header">
+              <div class="insp-title-block">
+                <h3 class="insp-name">Abandonar el Boss Rush</h3>
+                <div class="insp-type">Volver al menú principal</div>
+              </div>
+            </div>
+            <p class="insp-lore">Pierdes los tiempos de este intento. Tu partida sigue como la dejaste.</p>
+            <div class="insp-actions">
+              <button class="rpg-action-btn" data-insp-primary type="button">
+                ${psGlyph('cross')} Abandonar
+              </button>
+            </div>
+          `),
+    }] : []),
+    ...(!this.enRush && (this.lastProgress?.equipos.length ?? 0) > 1 ? [{
       id: 'sys_tutorial_armas',
       name: 'Tutorial de armas',
       sub: 'Cambiar de arma y encadenar habilidades',

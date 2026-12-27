@@ -35,6 +35,11 @@ export class GameHUD {
   titlePointerSmoothY = 0;
   btnStart = document.getElementById('btn-start') as HTMLButtonElement;
   btnContinue = document.getElementById('btn-continue') as HTMLButtonElement;
+  btnRush = document.getElementById('btn-rush') as HTMLButtonElement;
+  /** se ha visto un final; y se esta jugando ahora mismo */
+  rushAbierto = false;
+  enRush = false;
+  rotuloRush = '';
   btnTitleOptions = document.getElementById('btn-title-options') as HTMLButtonElement;
   titleFooterPrompts = document.getElementById('title-footer-prompts')!;
 
@@ -289,8 +294,9 @@ export class GameHUD {
 
     this.btnStart.addEventListener('click', () => cb.onStartNew());
     this.btnContinue.addEventListener('click', () => cb.onContinue());
+    this.btnRush.addEventListener('click', () => cb.onBossRush());
     this.btnTitleOptions.addEventListener('click', () => cb.onOpenTitleOptions());
-    [this.btnStart, this.btnContinue, this.btnTitleOptions].forEach((btn) => {
+    [this.btnStart, this.btnContinue, this.btnRush, this.btnTitleOptions].forEach((btn) => {
       btn.addEventListener('mouseenter', () => {
         const visible = this.getVisibleTitleButtons();
         const idx = visible.indexOf(btn);

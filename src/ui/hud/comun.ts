@@ -40,6 +40,8 @@ export interface HudCallbacks {
   onUseQuickItem: (slotIndex: number) => void;
   onCambiaEquipo: () => void;
   onTutorialArmas: () => void;
+  onBossRush: () => void;
+  onSaleRush: () => void;
   onEligeEquipo: (i: number) => void;
   onInteractClick: () => void;
   onOpenMenu: (tab?: MenuTabId) => void;

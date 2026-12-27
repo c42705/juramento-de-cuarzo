@@ -1,3 +1,4 @@
+import { abreRush } from './bossRush';
 import { precio } from '../ui/objetos';
 import * as THREE from 'three';
 import { buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT, ITEMS } from '../data/items';
@@ -290,6 +291,7 @@ export function handleDialogueChoice(this: JuramentoGame, choiceIndex: number): 
     const primeraVez = !this.progress.endingReached;
     this.progress.endingReached = ending;
     if (primeraVez) this.progress.score += 1000;
+    abreRush(this);
     this.screen = 'ending';
     this.updateTouchControls();
     this.audio.playBgm('title', 1400);
@@ -370,7 +372,7 @@ export function rivalCerca(g: JuramentoGame, metros: number): boolean {
 export function updateProximityPrompts(this: JuramentoGame): void {
   this.nearestInteractLabel = null;
   this.nearestInteractAction = null;
-  if (!this.currentZone || this.practica) return;
+  if (!this.currentZone || this.practica || this.rush) return;
 
   const px = this.playerGroup.position.x;
   const pz = this.playerGroup.position.z;

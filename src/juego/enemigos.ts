@@ -130,9 +130,10 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
   // Vida, dano y cadencia fijos por nivel: custodios con tabla propia y comunes por el nivel de su zona
   const zona = zonaActual;
   const cu = Object.values(this.progress.bossesDefeated).filter(Boolean).length, su = Object.values(this.progress.subjefesVencidos).filter(Boolean).length;
-  const nivel = noche ? Math.min(NIVEL_MAX, Math.max(subOk!.nivel + NIVELES_DE_MAS, nivelDeZona(zona, cu, su) + 4)) : subOk ? subOk.nivel : arch.isBoss
+  let nivel = noche ? Math.min(NIVEL_MAX, Math.max(subOk!.nivel + NIVELES_DE_MAS, nivelDeZona(zona, cu, su) + 4)) : subOk ? subOk.nivel : arch.isBoss
     ? NIVEL_CUSTODIO[arch.kind as keyof typeof NIVEL_CUSTODIO]
     : nivelDeZona(zona, cu, su);
+  if (this.rush) nivel = Math.max(nivel, this.progress.level); // en el Boss Rush ninguno se queda por debajo de Sela
   const esc = escalaNivel(nivel);
   const boss = arch.isBoss ? arch.kind as keyof typeof VIDA_CUSTODIO : null;
   let maxHp = Math.round((subOk ? subOk.vida : boss ? VIDA_CUSTODIO[boss] : arch.maxHp * esc.hpMult) * potencia(nivel));

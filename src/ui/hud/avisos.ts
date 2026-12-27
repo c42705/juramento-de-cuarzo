@@ -144,6 +144,7 @@ export function updateAcquisitionQueueBadge(this: GameHUD): void {
 export function setReady(this: GameHUD, hasSave: boolean): void {
   this.titleEl.setAttribute('data-gate', 'ready');
   this.btnContinue.style.display = hasSave ? 'inline-flex' : 'none';
+  this.btnRush.style.display = this.rushAbierto ? 'inline-flex' : 'none';
   // con partida guardada el foco empieza en Continuar: un toque distraido no debe borrarla
   this.titleFocusIdx = hasSave ? 1 : 0;
   this.syncTitleFocus();
@@ -190,7 +191,7 @@ export function tickTitleParallax(this: GameHUD, dt: number): void {
 }
 
 export function getVisibleTitleButtons(this: GameHUD): HTMLButtonElement[] {
-  return [this.btnStart, this.btnContinue, this.btnTitleOptions].filter(
+  return [this.btnStart, this.btnContinue, this.btnRush, this.btnTitleOptions].filter(
     (b) => b.style.display !== 'none'
   );
 }

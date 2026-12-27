@@ -449,7 +449,8 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
   this.audio.ambiente(this.screen === 'playing' ? ambienteDeZona(zoneId) : null);
   this.rebuildBossDropsForZone(zoneId);
 
-  if (this.screen === 'playing') {
+  // en el Boss Rush el rotulo taparia al jefe; su musica y su aviso los pone entra()
+  if (this.screen === 'playing' && !this.rush) {
     if (this.hasActiveBoss() || this.getActiveSubjefe()) {
       this.audio.playBossPhaseBgm(1);
     } else {

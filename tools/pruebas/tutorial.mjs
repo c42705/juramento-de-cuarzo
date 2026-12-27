@@ -63,14 +63,16 @@ try {
   await w(1800); ve(await S(`!document.querySelector('#tutorial')`), 'no vuelve a salir');
   // 3. repetir desde Sistema con mando de verdad
   await ev(`(()=>{const b=Array.from({length:18},()=>({pressed:false,value:0}));window.B=b;const pad={axes:[0,0,0,0],buttons:b,id:'prueba',index:0,connected:true,mapping:'standard'};navigator.getGamepads=()=>[pad]})()`);
-  const boton = async (i, ms = 90) => { await ev(`B[${i}].pressed=true`); await w(ms); await ev(`B[${i}].pressed=false`); await w(ms); };
+  // el mando se lee una vez por cuadro: se espera por cuadros y no por tiempo, que con el equipo cargado se pierden pulsaciones
+  const cuadros = async (n) => { await ev(`(async()=>{for(let i=0;i<${n};i++)await new Promise(r=>requestAnimationFrame(r));return 1})()`); await w(60); };
+  const boton = async (i) => { await ev(`B[${i}].pressed=true`); await cuadros(4); await ev(`B[${i}].pressed=false`); await cuadros(4); };
   await ev(`(()=>{const g=game.interno;g.openMenu('system')})()`); await w(400);
   ve(await S(`g.hud.menuEntries.some(e=>e.id==='sys_tutorial_armas')`), 'Sistema trae «Tutorial de armas»');
   await ev(`(()=>{const h=game.interno.hud;h.menuEntries.find(e=>e.id==='sys_tutorial_armas').onPrimary()})()`);
   ve(await espera(`!!document.querySelector('#tutorial')`), 'y vuelve a abrir la ventana'); await boton(12); await w(1200); await foto('tuto_mando');
-  ve(await S(`!!document.querySelector('#tutorial .ps-glyph-dpad')&&!document.querySelector('#tutorial kbd')`), 'con el mando los iconos son los suyos');
+  ve(await espera(`!!document.querySelector('#tutorial .ps-glyph-dpad')&&!document.querySelector('#tutorial kbd')`), 'con el mando los iconos son los suyos');
   await boton(0); await espera(`!!g.practica`); await w(400); await boton(15); await w(300);
-  const lanza = async () => { await ev(`B[4].pressed=true`); await w(120); await boton(1); await ev(`B[4].pressed=false`); await w(150); };
+  const lanza = async () => { await ev(`B[4].pressed=true`); await cuadros(4); await boton(1); await ev(`B[4].pressed=false`); await cuadros(4); await w(150); };
   await lanza(); await w(300); await foto('tuto_practica_mando'); await boton(14); await w(150); await lanza();
   ve(await espera(`g.practica===null`, 4000), 'con el mando tambien se supera'); await ev(`navigator.getGamepads=()=>[]`);
   // 4. cambiar de zona a media practica no la da por hecha ni pierde rivales

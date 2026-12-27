@@ -1,3 +1,4 @@
+import { compruebaRush, empiezaRush, sale as saleRush, type Rush } from './juego/bossRush';
 import type { Marca } from './juego/nocturnos';
 import { empiezaTutorial, type Practica } from './juego/practica';
 import * as THREE from 'three';
@@ -159,6 +160,8 @@ export class JuramentoGame {
   practica: Practica | null = null;
   /** segundos seguidos de calma, para abrir el tutorial de armas */
   calmaTutorial = 0;
+  /** Boss Rush en curso */
+  rush: Rush | null = null;
   /** circulos que avisan en el suelo los ataques de los subjefes de noche */
   marcas: Marca[] = [];
   chargeTime = 0;
@@ -271,6 +274,8 @@ export class JuramentoGame {
       onCastSpell: (slot) => this.castSpellSlot(slot),
       onUseQuickItem: (slot) => this.useQuickItemSlot(slot),
       onCambiaEquipo: () => this.cambiaDeEquipo(1),
+      onBossRush: () => { if (this.textures && !aperturaActiva()) void empiezaRush(this, this.hud.btnContinue.style.display !== 'none'); },
+      onSaleRush: () => { this.closeMenu(false); saleRush(this); },
       onTutorialArmas: () => { this.closeMenu(false); empiezaTutorial(this); },
       onEligeEquipo: (i) => this.eligeEquipo(i),
       onInteractClick: () => this.triggerInteract(),
@@ -404,6 +409,11 @@ export class JuramentoGame {
       onPrioritizeQuest: (qid) => this.prioritizeQuest(qid),
       onFastTravel: (zid, spawnX = 0, spawnZ = 5.5, poiTitle) => {
         if (this.menuOpenedFromTitle) return;
+        if (this.rush) {
+          this.audio.uiSfx('cancel');
+          this.hud.toast('Sin viaje rápido durante el Boss Rush.', 2.6);
+          return;
+        }
         if (this.hasActiveBoss()) {
           this.audio.uiSfx('cancel');
           this.hud.toast('Viaje rápido bloqueado durante combate contra un Custodio.', 2.6);
@@ -537,6 +547,7 @@ export class JuramentoGame {
       disposeObject(e.group);
     }
     for (const o of ocultos) o.visible = false;
+    await compruebaRush(this);
     this.hud.setReady(loaded.hasSave);
 
     this.timer.reset();

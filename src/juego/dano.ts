@@ -1,3 +1,4 @@
+import { caeEnRush, caidaRush } from './bossRush';
 import { tonoRival } from './bichos';
 import { RADIO_ASCUA } from '../systems/ascuaVfx';
 import { muestraLogoDerrota } from '../ui/hud/logos';
@@ -371,6 +372,8 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
     }
   }
 
+  if (this.rush) { caeEnRush(this, enemy); return; }
+
   // los jefes sueltan una bolsa de verdad; los rivales de zonas altas, algo mas
   const droppedCoins = enemy.arch.isBoss ? 100 + enemy.nivel : enemy.esSubjefe ? (60 + enemy.nivel) * (enemy.nocturno ? 2 : 1) : Math.round(rollEnemyCoinDrop(enemy.arch.enemyTier, isMarked) * (1 + enemy.nivel / 90));
   this.progress.score += enemy.arch.score;
@@ -516,6 +519,7 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
 }
 
 function reintentoDerrota(this: JuramentoGame): void {
+  if (this.rush) { caidaRush(this); return; }
   this.resetCombatState(true);
   this.progress.hp = this.progress.maxHp;
   this.progress.atb = 1.5;
@@ -532,6 +536,7 @@ export function muestraDerrota(this: JuramentoGame): void {
   this.derrotaPedida = false;
   const ascuas = this.progress.inventory.resurrection_ember ?? 0;
   if (ascuas > 0) this.hud.showCaida(ascuas, () => renaceConAscua.call(this), () => reintentoDerrota.call(this));
+  else if (this.rush) caidaRush(this);
   else this.hud.showGameOver(true, () => reintentoDerrota.call(this));
 }
 

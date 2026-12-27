@@ -401,6 +401,8 @@ export interface GameHandle {
   cargaAtb(): void;
   readonly interno: unknown;
   monedas(n: number): void;
+  /** pruebas del Boss Rush */
+  rush: { recuerda(): Promise<void>; comprueba(): Promise<void> };
   teleport(zone: ZoneId, x?: number, z?: number): void;
   setFontScale(percent: number): void;
   setCameraDistance(percent: number): void;

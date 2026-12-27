@@ -189,22 +189,29 @@ export function showGameOver(this: GameHUD, visible: boolean, onRetry: () => voi
 
 /** Sela ha caido y lleva ascuas: el jugador elige gastar una o aceptar la muerte. */
 export function showCaida(this: GameHUD, ascuas: number, alRenacer: () => void, alMorir: () => void): void {
+  this.showOpciones('Sela ha muerto', '', [
+    { titulo: 'Usar Ascua de resurrección', nota: `Te quedan ${ascuas}. Vuelves aquí mismo con el 30 % de la vida.`, icono: 'assets/icons/item_resurrection_ember.png', hace: alRenacer },
+    { titulo: 'Aceptar el destino y morir', nota: this.enRush ? 'Acaba este combate.' : 'Despiertas en Vado Ceniza.', hace: alMorir },
+  ]);
+}
+
+/** Ventana con dos salidas: la caida de Sela y los resultados del Boss Rush */
+export function showOpciones(this: GameHUD, titulo: string, cuerpo: string, opciones: Array<{ titulo: string; nota: string; icono?: string; hace: () => void }>): void {
   this.endingModal.classList.add('visible');
   this.endingCurrentId = null;
-  this.endingTitle.textContent = 'Sela ha muerto';
-  this.endingBody.innerHTML = `
-      <div class="caida-opciones">
-        <button class="rpg-action-btn sel" type="button"><img src="assets/icons/item_resurrection_ember.png" alt=""><span><b>Usar Ascua de resurrección</b><small>Te quedan ${ascuas}. Vuelves aquí mismo con el 30 % de la vida.</small></span></button>
-        <button class="rpg-action-btn" type="button"><span><b>Aceptar el destino y morir</b><small>Despiertas en Vado Ceniza.</small></span></button>
+  this.endingTitle.textContent = titulo;
+  this.endingBody.innerHTML = `${cuerpo}
+      <div class="caida-opciones">${opciones.map((o, i) => `
+        <button class="rpg-action-btn${i ? '' : ' sel'}" type="button">${o.icono ? `<img src="${o.icono}" alt="">` : ''}<span><b>${o.titulo}</b><small>${o.nota}</small></span></button>`).join('')}
       </div>
       <div class="caida-pie">${inputProfile.get_glyph_for_action('menu_confirm')} Elegir</div>`;
-  const abierta = performance.now(), b = [...this.endingBody.querySelectorAll('button')], hechos = [alRenacer, alMorir];
+  const abierta = performance.now(), b = [...this.endingBody.querySelectorAll('button')];
   const elige = (i: number): void => {
     // un golpe que aun se estaba pulsando al caer no decide por el jugador
     if (performance.now() - abierta < 500) return;
     this.endingActionCb = null;
     this.endingModal.classList.remove('visible');
-    hechos[i]();
+    opciones[i].hace();
   };
   b.forEach((x, i) => {
     x.addEventListener('click', () => elige(i));

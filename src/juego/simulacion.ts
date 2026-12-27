@@ -1,3 +1,4 @@
+import { llevaRush } from './bossRush';
 import { llevaNocturnos } from './nocturnos';
 import { tutorialAbierto } from '../ui/tutorial';
 import { llevaPractica } from './practica';
@@ -420,6 +421,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   // Update Enemies & Bosses
   this.updateEnemies(dt);
   llevaNocturnos(this, dt);
+  llevaRush(this, dt);
   if (this.screen !== 'playing') return;
   this.updateBossRigs(dt);
   if (this.currentZone) {
@@ -642,7 +644,7 @@ export function updateQuartzStorm(this: JuramentoGame, dt: number): void {
   if (this.stormActive && !wasStorm) {
     this.audio.suena('tormenta');
     this.hud.toast('Tormenta de cuarzo · Visibilidad reducida', 2.4);
-    if (!this.practica && this.enemies.filter((e) => !e.dead).length < 4) {
+    if (!this.practica && !this.rush && this.enemies.filter((e) => !e.dead).length < 4) {
       const ang = Math.random() * Math.PI * 2;
       const ex = Math.max(-19, Math.min(19, this.playerGroup.position.x + Math.cos(ang) * 8.5));
       const ez = Math.max(-19, Math.min(19, this.playerGroup.position.z + Math.sin(ang) * 8.5));

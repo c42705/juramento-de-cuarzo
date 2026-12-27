@@ -251,7 +251,7 @@ export function updateHud(this: GameHUD,
   }
 
   // Active Quest Tracker (max 1 Main in Yellow + 1 Side in Blue, action-only without titles)
-  const tracked = getTrackedQuests(p);
+  const tracked = this.enRush ? [] : getTrackedQuests(p);
   const qKey = tracked.map((q) => `${q.id}:${q.nextStep(p)}`).join('|') || 'none';
   if (qKey !== this.lastQuestKey) {
     this.lastQuestKey = qKey;
@@ -276,7 +276,7 @@ export function updateHud(this: GameHUD,
     this.bossHudEl.classList.toggle('recargando', activeBoss.recarga !== undefined);
     if (activeBoss.recarga !== undefined) this.bossHudEl.style.setProperty('--recarga', `#${activeBoss.recarga.toString(16).padStart(6, '0')}`);
     this.bossNameEl.textContent = activeBoss.name;
-    this.bossPhaseEl.textContent = activeBoss.recarga !== undefined ? activeBoss.phaseName : '';
+    this.bossPhaseEl.textContent = activeBoss.recarga !== undefined ? activeBoss.phaseName : this.enRush ? this.rotuloRush : '';
     if (this.bossWeakEl.title !== `Débil: ${activeBoss.weaknessLabel}`) {
       this.bossWeakEl.title = `Débil: ${activeBoss.weaknessLabel}`;
       this.bossWeakEl.setAttribute('aria-label', this.bossWeakEl.title);

@@ -372,3 +372,10 @@
 .caida-opciones span { display: flex; flex-direction: column; gap: 3px; }
 .caida-opciones small { font-weight: 400; opacity: 0.8; }
 .caida-pie { margin-top: 12px; display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+
+/* Boss Rush: tiempos de cada combate */
+.rush-tiempos { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 28px; margin-bottom: 14px; }
+.rush-tiempos div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+.rush-tiempos .falta { opacity: 0.45; }
+.rush-tiempos b { font-variant-numeric: tabular-nums; }
+.rush-total { margin: 0 0 14px; }

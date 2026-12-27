@@ -1,3 +1,5 @@
+import { compruebaRush } from './bossRush';
+import { guardaHeroina } from '../systems/storage';
 import { playerEconomy } from '../systems/economy';
 import * as THREE from 'three';
 import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT } from '../data/items';
@@ -209,6 +211,7 @@ export function registerWindowGame(this: JuramentoGame): void {
     cargaAtb() {
       self.progress.atb = self.maxAtb;
     },
+    rush: { recuerda: () => guardaHeroina(self.snapshotProgress()), comprueba: () => compruebaRush(self) },
     monedas(n: number) {
       playerEconomy.setCoins(n);
     },
