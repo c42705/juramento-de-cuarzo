@@ -1,0 +1,18 @@
+{
+  "vado_ceniza": { "nombre": "Vado Ceniza", "subtitulo": "Asentamiento endeudado", "pueblo": true, "noche": false, "tormenta": false },
+  "prados_ceniza": { "nombre": "Prados de Ceniza", "subtitulo": "Pradera · Camino del Norte", "pueblo": false, "noche": false, "tormenta": true },
+  "vega_cuarzo": { "nombre": "Vega de Cuarzo", "subtitulo": "Pradera · Ruinas de la Vigilia", "pueblo": false, "noche": false, "tormenta": true },
+  "sendero_molino": { "nombre": "Sendero del Molino", "subtitulo": "Pradera · Peaje de la Iglesia", "pueblo": false, "noche": false, "tormenta": true },
+  "sima_cuarzo": { "nombre": "La Sima de Cuarzo", "subtitulo": "Mazmorra · Veta Profunda", "pueblo": false, "noche": true, "tormenta": false },
+  "alto_sello": { "nombre": "Alto Sello", "subtitulo": "Sede de la Iglesia · Altar Madre", "pueblo": true, "noche": true, "tormenta": false },
+  "cripta_ceniza": { "nombre": "Cripta de la Ceniza", "subtitulo": "Catacumba · Brasas y Tambaleo", "pueblo": false, "noche": true, "tormenta": false },
+  "capilla_escarcha": { "nombre": "Capilla de la Escarcha", "subtitulo": "Nave Helada · Frío y Celeridad", "pueblo": false, "noche": true, "tormenta": true },
+  "claustro_juicio": { "nombre": "Claustro del Juicio", "subtitulo": "Patio Inquisitorial · Marca y Tormenta", "pueblo": false, "noche": true, "tormenta": true },
+  "bosque_petrificado": { "nombre": "Bosque Petrificado", "subtitulo": "Arboleda de Piedra · Ceniza y Ámbar", "pueblo": false, "noche": false, "tormenta": false },
+  "marisma_sal": { "nombre": "Marisma de Sal", "subtitulo": "Salinas Viejas · Costra y Marea", "pueblo": false, "noche": false, "tormenta": false },
+  "cumbres_heladas": { "nombre": "Cumbres Heladas", "subtitulo": "Santuario Alto · Hielo y Ventisca", "pueblo": false, "noche": false, "tormenta": false },
+  "minas_cuarzo": { "nombre": "Minas de Cuarzo", "subtitulo": "Galerías · Vías y Vetas Vivas", "pueblo": false, "noche": true, "tormenta": false },
+  "balsa_hundida": { "nombre": "Balsa Hundida", "subtitulo": "Sala de subjefe · Marisma de Sal", "pueblo": false, "noche": false, "tormenta": false },
+  "camara_horno": { "nombre": "Cámara del Horno", "subtitulo": "Sala de subjefe · Cripta de la Ceniza", "pueblo": false, "noche": true, "tormenta": false },
+  "abside_coro": { "nombre": "Ábside del Coro", "subtitulo": "Sala de subjefe · Capilla de la Escarcha", "pueblo": false, "noche": true, "tormenta": true }
+}

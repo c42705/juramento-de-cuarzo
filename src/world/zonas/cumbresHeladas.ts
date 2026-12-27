@@ -156,9 +156,9 @@ export function cumbresHeladas(o: Obra): void {
     };
   });
 
-  for (const [x, z, id, label] of [[-2.6, 11.4, 'cumbres_losa', 'Leer la losa'], [5.2, 3.4, 'cumbres_lago', 'Mirar el lago']] as const) {
-    if (id === 'cumbres_losa') { const g = cajaUv(caja(1.1, 1.15, 0.26, x, 0.5, z - 0.5, -0.2, 0.1), 64 * 0.0348); pon(o, g, new THREE.MeshStandardMaterial({ map: esc.map.muro, color: 0xb8c4dc })); deco.sombra(x, z - 0.4, 0.7); o.colliders.push({ x, z: z - 0.5, r: 0.5 }); }
-    o.interactables.push({ id, x, z, radius: 1.4, label, dialogueId: id });
+  {
+    const x = -2.6, z = 11.4; // letrero cumbres_losa (contenido/)
+    { const g = cajaUv(caja(1.1, 1.15, 0.26, x, 0.5, z - 0.5, -0.2, 0.1), 64 * 0.0348); pon(o, g, new THREE.MeshStandardMaterial({ map: esc.map.muro, color: 0xb8c4dc })); deco.sombra(x, z - 0.4, 0.7); o.colliders.push({ x, z: z - 0.5, r: 0.5 }); }
   }
 
   // nevada

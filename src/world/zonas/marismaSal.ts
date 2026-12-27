@@ -150,9 +150,9 @@ export function marismaSal(o: Obra): void {
 
   levantaPlano(o, [15, 0], (m: Mazmorra): Ropa => vestirMarisma(o, m));
 
-  for (const [x, z, id, label] of [[13, -2.8, 'marisma_compuertas', 'Leer el tablón'], [5, 4.6, 'marisma_costra', 'Leer el tablón torcido']] as const) {
+  for (const [x, z] of [[13, -2.8], [5, 4.6]] as const) { // letreros marisma_* (contenido/)
     deco.bloque('madera', 0.12, 1.2, 0.12, x, 0.6, z - 0.5); deco.bloque('madera', 0.95, 0.6, 0.08, x, 1.08, z - 0.42, 0.05); deco.sombra(x, z - 0.5, 0.4);
-    o.colliders.push({ x, z: z - 0.5, r: 0.2 }); o.interactables.push({ id, x, z, radius: 1.4, label, dialogueId: id });
+    o.colliders.push({ x, z: z - 0.5, r: 0.2 });
   }
   const N = 120, points = motas(o, N, 0xffe8e0, 0.06, 0.55, r), vel = new Float32Array(N); for (let i = 0; i < N; i++) vel[i] = 0.12 + r() * 0.2;
   o.mazmorra!.caida = { points, vel, alto: 6 };

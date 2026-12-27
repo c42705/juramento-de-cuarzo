@@ -1,3 +1,4 @@
+import { imagenesDePersonajes } from './historia';
 import { quitaMarcas } from './nocturnos';
 import { desmonta } from './practica';
 import { ENEMY_ARCHETYPES } from '../systems/combat';
@@ -187,9 +188,7 @@ export async function loadCoreAssets(this: JuramentoGame): Promise<void> {
     'assets/sprites/boss_rey_ciego_awakened.png',
     ...['centinela', 'maren', 'rey_ciego'].flatMap(atlasesJefe),
     ATLAS_BICHO,
-    'assets/sprites/npc_mercader.png',
-    'assets/sprites/npc_recaudador.png',
-    'assets/sprites/npc_clerigo.png',
+    ...imagenesDePersonajes(),
   ];
   await Promise.all(
     spritePaths.map(async (p) => {

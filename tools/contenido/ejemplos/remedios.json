@@ -1,0 +1,126 @@
+{
+  "voces": {
+    "prueba_remedios": { "nombre": "Remedios" },
+    "prueba_letrero": { "nombre": "Letrero de la sal" }
+  },
+  "misiones": {
+    "sq_prueba_mesh": {
+      "tipo": "secundaria",
+      "titulo": "El nombre en la sal",
+      "resumen": "Ayuda a Remedios en la Marisma de Sal con dos garzas, tres montones de polvo y un nombre.",
+      "descripcion": "En la Marisma de Sal, la viuda [[q:sq_prueba_mesh:Remedios]] perdió a su marido en la balsa y no se atreve a bajar. Pide dos garzas de sal muertas y tres montones de [[q:sq_prueba_mesh:polvo de cuarzo]], pero antes hay que preguntar su nombre al Anciano de Vado Ceniza.",
+      "zona": "marisma_sal",
+      "senala": "prueba_remedios",
+      "disponible": "visitada:prados_ceniza",
+      "objetivos": [
+        { "derrotar": "garza", "zona": "marisma_sal", "cantidad": 2, "texto": "Mata a dos garzas de sal en la Marisma de Sal ({llevas}/{cantidad})." },
+        { "reunir": "quartz_dust", "cantidad": 3, "texto": "Reúne polvo de cuarzo ({llevas}/{cantidad})." },
+        { "cumplir": "marca:prueba_nombre_sabido", "texto": "Pregunta al Anciano de Vado Ceniza cómo se llamaba el marido." },
+        { "cumplir": "marca:prueba_resuelto", "texto": "Vuelve con Remedios y decide qué contarle." }
+      ],
+      "alCompletar": ["exp:80"]
+    }
+  },
+  "personajes": {
+    "prueba_remedios": {
+      "zona": "marisma_sal", "x": 3, "z": -1,
+      "etiqueta": "Hablar con Remedios",
+      "imagen": "assets/sprites/npc_mercader.png",
+      "aparece": "visitada:prados_ceniza",
+      "dialogo": [
+        { "si": "marca:prueba_nombre_callado", "pon": "prueba_pagado" },
+        { "si": "hecha:sq_prueba_mesh", "pon": "prueba_gracias" },
+        { "si": "objetivo:sq_prueba_mesh:4", "pon": "prueba_entrega" },
+        { "si": "objetivo:sq_prueba_mesh:3", "pon": "prueba_espera_anciano" },
+        { "si": "empezada:sq_prueba_mesh", "pon": "prueba_espera" },
+        { "pon": "prueba_encargo" }
+      ]
+    },
+    "prueba_letrero": {
+      "zona": "marisma_sal", "x": -1, "z": 5,
+      "etiqueta": "Leer el letrero",
+      "soporte": "tablon",
+      "aparece": "visitada:prados_ceniza",
+      "dialogo": "prueba_letrero"
+    }
+  },
+  "dialogos": {
+    "prueba_encargo": {
+      "lineas": [
+        { "quien": "prueba_remedios", "gesto": "inquieto", "texto": "Perdí a mi marido en la balsa. No me atrevo a bajar." },
+        { "quien": "prueba_remedios", "gesto": "serio", "texto": "Pido dos cosas: que mates a dos [[q:sq_prueba_mesh:garzas de sal]] de la orilla y me traigas tres montones de [[q:sq_prueba_mesh:polvo de cuarzo]] para señalar el sitio." },
+        { "quien": "prueba_remedios", "gesto": "solemne", "texto": "No puedo decir su nombre en voz alta. Pregúntale al Anciano de Vado Ceniza; él lo recuerda." }
+      ],
+      "opciones": [
+        { "texto": "«Me ocupo de las garzas y del polvo.»", "haz": ["empieza:sq_prueba_mesh"] },
+        { "texto": "«Ahora no.»" }
+      ]
+    },
+    "prueba_espera": {
+      "lineas": [
+        { "quien": "prueba_remedios", "gesto": "inquieto", "texto": "Mátame esas dos garzas y tráeme tres montones de polvo. Después hablaremos." }
+      ],
+      "opciones": [{ "texto": "«Sigo en ello.»" }]
+    },
+    "prueba_espera_anciano": {
+      "lineas": [
+        { "quien": "prueba_remedios", "gesto": "solemne", "texto": "No puedo decirlo yo. Pregúntale al Anciano de Vado Ceniza." }
+      ],
+      "opciones": [{ "texto": "«Iré a verlo.»" }]
+    },
+    "prueba_entrega": {
+      "lineas": [
+        { "quien": "prueba_remedios", "gesto": "solemne", "texto": "Las garzas callan y el polvo está aquí. Dime lo que preguntaste." }
+      ],
+      "opciones": [
+        {
+          "texto": "«Se llamaba Tomé.»",
+          "haz": ["quitar:quartz_dust:3", "marca:prueba_resuelto", "monedas:60", "dar:potion_minor:1"],
+          "va": "prueba_gracias"
+        },
+        {
+          "texto": "«No lo digo. Serán doscientas monedas.»",
+          "haz": ["quitar:quartz_dust:3", "marca:prueba_nombre_callado", "marca:prueba_resuelto", "monedas:200"],
+          "va": "prueba_pagado"
+        },
+        { "texto": "«Todavía no.»", "aplaza": true }
+      ]
+    },
+    "prueba_gracias": {
+      "lineas": [
+        { "quien": "prueba_remedios", "gesto": "solemne", "texto": "Tomé. Así se llamaba. Ahora puedo bajar a señalar el sitio. Toma las sesenta monedas y la poción." }
+      ],
+      "opciones": [{ "texto": "«Que encuentres lo que buscas.»" }]
+    },
+    "prueba_pagado": {
+      "lineas": [
+        { "quien": "prueba_remedios", "gesto": "severo", "texto": "Ya está pagado." }
+      ],
+      "opciones": [{ "texto": "«Adiós.»" }]
+    },
+    "prueba_letrero": {
+      "lineas": [
+        { "quien": "prueba_letrero", "gesto": "solemne", "texto": "«Aquí la sal guarda lo que el agua no devuelve.»" }
+      ],
+      "opciones": [{ "texto": "«Seguir.»" }]
+    },
+    "prueba_anciano_nombre": {
+      "lineas": [
+        { "quien": "anciano", "gesto": "solemne", "texto": "Tomé. Se llamaba Tomé. Yo lo recuerdo." }
+      ],
+      "opciones": [{ "texto": "«Gracias.»" }]
+    }
+  },
+  "amplia": {
+    "dialogos": {
+      "vado_elder_start": [
+        {
+          "si": "objetivo:sq_prueba_mesh:3",
+          "texto": "«¿Recuerdas cómo se llamaba el marido de Remedios?»",
+          "haz": ["marca:prueba_nombre_sabido"],
+          "va": "prueba_anciano_nombre"
+        }
+      ]
+    }
+  }
+}

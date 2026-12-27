@@ -1,0 +1,98 @@
+# Cómo escribir una historia para el juego
+
+Para quien convierte un encargo en contenido. Sigue los pasos en orden. No hace falta saber programar ni leer el código del juego.
+
+## Qué puedes tocar
+
+- **Solo** el archivo que te indiquen dentro de `contenido/historia/`, por ejemplo `contenido/historia/20_la_molinera.json`.
+- Nada más: ni otros archivos de esa carpeta, ni `src/`, ni `tools/`.
+- Para añadir algo a un personaje que ya existe usa `amplia` (más abajo). Nunca edites su archivo.
+
+## Pasos
+
+1. Lee el encargo entero.
+2. Lee `contenido/VOCABULARIO.md`: es la lista de todo lo que puedes nombrar (zonas, rivales, objetos, voces, condiciones, efectos).
+3. Lee `contenido/PLANTILLA.json`: es una misión completa que funciona. Cópiala a tu archivo y cámbiala.
+4. Ejecuta `npm run contenido`.
+5. Si sale `RESULTADO: MAL`, arregla los errores de tu archivo y vuelve al paso 4. Cada error dice dónde está y casi siempre cómo se arregla. Los `AVISOS` de tu archivo también se arreglan, salvo que sean a propósito; en ese caso, dilo en el informe.
+6. Termina cuando salga `RESULTADO: BIEN` y tu misión aparezca en `MISIONES JUGADAS`.
+7. Entrega el informe del final de esta guía.
+
+## Reglas de la historia
+
+- **No decidas por el autor.** Si el encargo trae un diálogo escrito, cópialo tal cual. Si falta algo, escribe lo mínimo y apúntalo en «Inventado».
+- Si el encargo contradice `docs/HISTORIA.md`, no lo arregles: apúntalo en «Dudas».
+- Tuteo, tono adulto y seco, sin chistes. Sela no se justifica y habla de «ustedes», nunca de «vosotros».
+- Antes de vencer al Rey Ciego nada dice que Sela sea la villana.
+- No des por hecho algo que el jugador pudo no hacer. Si depende de ello, usa una condición.
+- Cada línea, 55 palabras como mucho. Las respuestas del jugador van entre « ».
+
+## Formato
+
+El archivo es JSON. Dentro de un texto usa « » y nunca comillas rectas `"`. Después del último elemento de una lista no va coma. Los ids llevan solo minúsculas sin acentos, números y `_`; empieza todos los tuyos con la misma palabra (`molinera_encargo`, `molinera_gracias`) y los de misión secundaria con `sq_`.
+
+### `voces`: quién habla
+`"id": { "nombre": "Nombre que se lee" }`. Las que ya existen están en el vocabulario y se usan sin repetirlas. `retrato` solo si el encargo da la imagen.
+
+### `personajes`: quién está en la zona
+- `zona`, `x`, `z`: copia un sitio libre del vocabulario.
+- `etiqueta`: lo que se lee al acercarse, por ejemplo `Hablar con la molinera`.
+- `imagen`: una de las del vocabulario. Un letrero no lleva imagen; lleva `"soporte": "tablon"`, y su etiqueta empieza por `Leer`.
+- `dialogo`: el id de un diálogo, o una lista. En la lista **vale la primera entrada que se cumple**, así que lo más avanzado va arriba y la última no lleva `si`:
+  1. `hecha:mision`: ya terminó.
+  2. `objetivo:mision:3`: es el momento de hablar con él (3 es el número del objetivo).
+  3. `empezada:mision`: la misión está en marcha.
+  4. sin `si`: la primera vez.
+- `aparece`: condición para que esté. Sin ella está siempre.
+
+### `dialogos`: lo que se dice
+- `lineas`: en orden. Cada una con `quien`, `texto` y, si quieres, `gesto`.
+- `opciones`: lo que responde el jugador. Cada una con `texto` y, si hace falta:
+  - `va`: el diálogo que sigue. Sin `va`, la conversación termina.
+  - `haz`: lista de efectos.
+  - `si`: la opción solo se ve si se cumple.
+  - `exige`: se ve siempre, pero no deja si no se cumple: `{ "cond": "monedas:150", "aviso": "Te faltan monedas" }`.
+  - `aplaza: true`: irse sin cumplir el objetivo de hablar («Vuelvo luego»).
+- Siempre tiene que haber una opción sin `si` y sin `exige`.
+- Si una opción cobra algo, lleva dos cosas: el efecto que lo quita (`monedas:-150`) y el `si` o `exige` que comprueba que lo tiene.
+
+### `misiones`
+- `tipo`: `secundaria`. Una `principal`, solo si el encargo lo dice.
+- `titulo` (44 letras), `resumen` (95) y `descripcion` (330).
+- `zona`: donde ocurre. `senala`: el personaje que lleva la señal flotante.
+- `objetivos`: se cumplen en orden. Cada uno con `texto` y **uno** de estos:
+  - `"derrotar": "errante", "zona": "prados_ceniza", "cantidad": 3` (ese rival tiene que vivir en esa zona; `cualquiera` vale para todos).
+  - `"reunir": "quartz_dust", "cantidad": 4` (lo que ya lleve cuenta; para entregarlo, quítalo con `quitar` en el diálogo).
+  - `"hablar": "id_del_personaje"`.
+  - `"llegar": "marisma_sal"`.
+  - `"cumplir": "marca:algo"` (cualquier condición).
+- En el texto, `{llevas}` y `{cantidad}` enseñan la cuenta.
+- `alCompletar`: efectos de premio. Sin `exp:` da 80.
+- Cómo empieza: con el efecto `empieza:sq_tu_mision` en una opción de diálogo. Si tiene que ponerse en marcha sola, sin hablar con nadie, usa `disponible` con una condición. Nunca las dos cosas. Para que un personaje no esté hasta cierto momento se usa su `aparece`, no `disponible`.
+
+### `amplia`: añadir algo a lo que ya existe
+```json
+"amplia": {
+  "personajes": { "vado_merchant": [{ "si": "objetivo:sq_mia:2", "pon": "mia_mercader" }] },
+  "dialogos": { "vado_elder_start": [{ "texto": "«¿Quién vive en el molino?»", "va": "mia_rumor" }] }
+}
+```
+Lo primero cambia lo que dice el personaje cuando se cumple la condición. Lo segundo añade opciones a un diálogo suyo.
+
+### Palabras resaltadas
+`[[q:sq_mia:tres sacos]]` pinta «tres sacos» del color de la misión mientras está activa. Una o dos por texto.
+
+### Decisiones que se recuerdan
+Pon `marca:mia_perdono` en la opción elegida y pregunta después con `"si": "marca:mia_perdono"` o `"si": "no marca:mia_perdono"`.
+
+## Informe que entregas
+
+```
+## Findings
+- Archivo: contenido/historia/20_mia.json
+- Comprobador: RESULTADO: BIEN (pega la línea de tu misión en MISIONES JUGADAS)
+- Inventado: nombres, frases, premios o sitios que el encargo no traía
+- Dudas: lo que contradice la historia o no se puede hacer con el vocabulario
+## Status: DONE
+```
+Si algo del encargo no se puede hacer con el vocabulario (un rival nuevo, una zona nueva, una animación), no lo simules: escríbelo en «Dudas».

@@ -1,3 +1,4 @@
+import { revisaMisiones } from './historia';
 import { llevaRush } from './bossRush';
 import { llevaNocturnos } from './nocturnos';
 import { tutorialAbierto } from '../ui/tutorial';
@@ -436,6 +437,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
 
   // Check Portals & Interactables
   this.updateProximityPrompts();
+  if ((this.relojMisiones += dt) > 0.5) { this.relojMisiones = 0; revisaMisiones(this); }
 
   // Strict 45-degree diorama camera scaled by user's cameraDistance setting!
   const px = this.playerGroup.position.x;

@@ -1,12 +1,14 @@
-import { abreRush } from './bossRush';
+import { DIALOGOS } from '../contenido/carga';
+import { cumple, rellena } from '../contenido/motor';
+import { hazEfectos, nivelDeDialogo, ponAlDia, revisaMisiones, terminaCharla } from './historia';
 import { precio } from '../ui/objetos';
 import * as THREE from 'three';
 import { buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT, ITEMS } from '../data/items';
-import { DIALOGUES, ZONE_META } from '../data/narrative';
+import { ZONE_META } from '../data/narrative';
 import { SUBJEFES } from '../data/subjefes';
-import { activateQuestInSlot, getCompletedQuests, getTrackedQuests } from '../data/quests';
+import { activateQuestInSlot, getTrackedQuests } from '../data/quests';
 import { playerEconomy } from '../systems/economy';
-import { crecimiento, ganaExp, NIVEL_CUSTODIO } from '../systems/nivel';
+import { crecimiento, ganaExp } from '../systems/nivel';
 import { abiertosDe } from '../data/hechizosArma';
 import { SPELLS } from '../data/spells';
 import { RECETA_ALTAR_HELADO } from '../data/recipes';
@@ -14,25 +16,12 @@ import { descubreReceta } from './recetas';
 import { ordenArma, refrescaHechizos } from '../systems/equipos';
 import { vidaMaxima } from '../systems/progression';
 import { saveProgress } from '../systems/storage';
-import type { EndingId, PersistentProgress } from '../types';
+import type { PersistentProgress } from '../types';
 import { evaluateGateUnlocked } from '../world/mapData';
 import { disposeObject } from '../world/scenery';
 import type { ZoneInteractable } from '../world/zonas/comun';
 import type { QuestMarkerEntry } from './comun';
 import type { JuramentoGame } from '../main';
-
-const XP_COFRE_O_MISION = 80;
-
-/** Ids de las misiones secundarias completadas, para premiar solo las que acaban de cumplirse */
-export function misionesSecundariasHechas(p: PersistentProgress): string[] {
-  return getCompletedQuests(p).filter((q) => q.type === 'side').map((q) => q.id);
-}
-
-/** Da la EXP de mision secundaria una sola vez por cada mision recien completada */
-export function premiaMisionesSecundarias(g: JuramentoGame, antes: string[]): void {
-  const nuevas = misionesSecundariasHechas(g.progress).filter((id) => !antes.includes(id));
-  for (let i = 0; i < nuevas.length; i++) g.ganaExperiencia(XP_COFRE_O_MISION);
-}
 
 /** Unico metodo que reparte experiencia: sube nivel, vida maxima y actual, avisa y guarda */
 export function ganaExperiencia(this: JuramentoGame, cantidad: number): number {
@@ -133,22 +122,23 @@ export function refreshQuestMarkers(this: JuramentoGame): void {
     const isMain = q.type === 'main';
     const colorHex = isMain ? 0xffd700 : 0x4da6ff;
 
-    if (q.targetZone === zoneId && q.targetInteractableId) {
-      const inter = this.currentZone.interactables.find((i) => i.id === q.targetInteractableId);
+    const t = q.target(this.progress);
+    if (t.zone === zoneId && t.interactable) {
+      const inter = this.currentZone.interactables.find((i) => i.id === t.interactable);
       if (inter) {
         const markerY = inter.spritePath ? (inter.spriteScale ?? 2.0) + 0.75 : 3.2;
         this.questMarkers.push(
           this.createFloatingQuestMarker(inter.x, markerY, inter.z, colorHex, true, inter.spritePath ? inter : undefined)
         );
       }
-      if (q.id === 'mq_well') {
-        const elder = this.currentZone.interactables.find((i) => i.id === 'vado_elder');
+      if (q.alsoMark) {
+        const elder = this.currentZone.interactables.find((i) => i.id === q.alsoMark);
         if (elder) {
-          this.questMarkers.push(this.createFloatingQuestMarker(elder.x, 2.85, elder.z, 0xffd700, true, elder));
+          this.questMarkers.push(this.createFloatingQuestMarker(elder.x, 2.85, elder.z, colorHex, true, elder));
         }
       }
-    } else if (q.targetZone !== zoneId) {
-      const directPortal = this.currentZone.portals.find((p) => p.targetZone === q.targetZone);
+    } else if (t.zone !== zoneId) {
+      const directPortal = this.currentZone.portals.find((p) => p.targetZone === t.zone);
       const guidePortal = directPortal ?? this.currentZone.portals[0];
       if (guidePortal) {
         this.questMarkers.push(
@@ -170,18 +160,12 @@ export function avisaNivel(this: JuramentoGame, recomendado: number): void {
   if (recomendado - this.progress.level >= 5) this.hud.toast(`Nivel recomendado ${recomendado}`, 2.8);
 }
 
-export function openDialogue(this: JuramentoGame, nodeId: string, npcId?: string): void {
-  const recAltar =
-    nodeId === 'vado_well_sealed' || nodeId === 'vado_well_confirm'
-      ? NIVEL_CUSTODIO.centinela
-      : nodeId === 'vado_well_key'
-      ? NIVEL_CUSTODIO.maren
-      : nodeId === 'altar_locked' || nodeId === 'altar_ready'
-      ? NIVEL_CUSTODIO.rey_ciego
-      : undefined;
+export function openDialogue(this: JuramentoGame, nodeId: string, npcId?: string, inter?: string): void {
+  const recAltar = nivelDeDialogo(nodeId);
   if (recAltar !== undefined) this.avisaNivel(recAltar);
   this.activeDialogueId = nodeId;
   if (npcId !== undefined) this.activeNpcId = npcId;
+  if (inter !== undefined) this.hablaCon = inter;
   this.screen = 'dialogue';
   this.enfocaNpcEnDialogo();
   this.updateTouchControls();
@@ -193,6 +177,7 @@ export function closeDialogue(this: JuramentoGame, playCancelSfx = false, keepNp
   this.menuHeldDirY = 0;
   if (playCancelSfx) this.audio.uiSfx('cancel');
   this.activeDialogueId = null;
+  this.hablaCon = null;
   if (!keepNpc) this.activeNpcId = null;
   this.hud.showDialogue(null, this.progress);
   this.screen = 'playing';
@@ -201,111 +186,24 @@ export function closeDialogue(this: JuramentoGame, playCancelSfx = false, keepNp
 
 export function handleDialogueChoice(this: JuramentoGame, choiceIndex: number): void {
   if (!this.activeDialogueId) return;
-  const node = DIALOGUES[this.activeDialogueId];
-  const choice = node?.choices[choiceIndex];
-  if (!choice) return;
+  const o = DIALOGOS[this.activeDialogueId]?.opciones[choiceIndex];
+  if (!o) return;
+  if (o.exige && !cumple(this.progress, o.exige.cond)) {
+    this.audio.uiSfx('cancel');
+    this.hud.toast(rellena(this.progress, o.exige.aviso), 2.8);
+    return;
+  }
   this.audio.uiSfx('confirm');
-
-  if (choice.action === 'force_well') {
-    const p = this.progress, tengo = p.inventory.crystal_splinter ?? 0;
-    if (tengo < 3) {
-      this.audio.uiSfx('cancel');
-      this.hud.toast(`Faltan Astillas de cristal (tienes ${tengo}/3)`, 2.8);
-      return;
-    }
-    p.inventory.crystal_splinter = tengo - 3;
-    p.centinelaEnfurecido = true;
-    p.wellOpened = true;
-    p.pozoForzado = true;
-    p.score += 150;
-    p.journalNotes.push(
-      'Pozo de Vado forzado: La astilla de tu palma respondió a la veta y el Centinela despertó enfurecido en Vega de Cuarzo.'
-    );
-    this.closeDialogue();
-    this.hud.toast('El Pozo te arrastra al ruedo de Vega · Centinela enfurecido', 3.2);
-    this.loadZone('vega_cuarzo', 0, 5.2);
+  if (o.va) {
+    hazEfectos(this, o.haz);
+    this.openDialogue(o.va);
     return;
   }
-
-  if (choice.action === 'descend_well') {
-    if ((this.progress.inventory.quartz_key ?? 0) < 1) return;
-    if (!this.progress.wellOpened) this.progress.score += 150;
-    this.progress.wellOpened = true;
-    this.closeDialogue();
-    this.loadZone('sima_cuarzo', 0, 16);
-    return;
-  }
-
-  if (choice.action === 'open_shop_vado') {
-    this.closeDialogue(false, true);
-    this.openShop('shop_vado');
-    return;
-  }
-
-  if (choice.action === 'open_shop_alto') {
-    this.closeDialogue(false, true);
-    this.openShop('shop_alto_sello');
-    return;
-  }
-
-  if (choice.action === 'toll_pay') {
-    if (playerEconomy.removeCoins(150)) {
-      const misionesAntes = misionesSecundariasHechas(this.progress);
-      this.progress.millToll = 'paid';
-      this.progress.inventory.seal_pass = 1;
-      this.progress.score += 250;
-      this.progress.journalNotes.push(
-        'Peaje del Molino pagado (150 monedas): Recibiste el Salvoconducto del Sello y tu nombre consta ahora en el Libro del Sello.'
-      );
-      this.hud.toast('Peaje pagado · Salvoconducto del Sello obtenido', 2.8);
-      this.closeDialogue();
-      this.loadZone('sendero_molino', this.playerGroup.position.x, this.playerGroup.position.z);
-      this.hud.enqueueAcquisitionPopup(buildItemAcquisitionPayload('seal_pass'));
-      premiaMisionesSecundarias(this, misionesAntes);
-      return;
-    }
-  }
-
-  if (choice.action === 'toll_refuse') {
-    const misionesAntes = misionesSecundariasHechas(this.progress);
-    this.progress.millToll = 'refused';
-    this.progress.score += 250;
-    this.progress.journalNotes.push(
-      'Peaje del Molino rechazado: Te negaste a pagar a la Iglesia. Quedas fuera del Libro del Sello.'
-    );
-    this.hud.toast('Peaje rechazado · Quedas fuera del Libro del Sello', 2.8);
-    this.closeDialogue();
-    this.loadZone('sendero_molino', this.playerGroup.position.x, this.playerGroup.position.z);
-    premiaMisionesSecundarias(this, misionesAntes);
-    return;
-  }
-
-  if (choice.action === 'trigger_ending') {
-    this.closeDialogue();
-    const ending: EndingId =
-      this.progress.millToll === 'paid'
-        ? 'ending_shatter'
-        : this.progress.millToll === 'refused'
-        ? 'ending_seal'
-        : 'ending_ash';
-    const primeraVez = !this.progress.endingReached;
-    this.progress.endingReached = ending;
-    if (primeraVez) this.progress.score += 1000;
-    abreRush(this);
-    this.screen = 'ending';
-    this.updateTouchControls();
-    this.audio.playBgm('title', 1400);
-    this.audio.playEndingVoice(ending);
-    this.hud.showEnding(ending, this.progress.score);
-    void saveProgress(this.snapshotProgress());
-    return;
-  }
-
-  if (choice.nextNode) {
-    this.openDialogue(choice.nextNode);
-  } else {
-    this.closeDialogue();
-  }
+  const quien = this.hablaCon;
+  // la tienda conserva a quien atiende
+  this.closeDialogue(false, Boolean(o.haz?.some((e) => typeof e === 'string' && e.startsWith('tienda:'))));
+  hazEfectos(this, o.haz);
+  if (!o.aplaza) terminaCharla(this, quien);
 }
 
 /** Cofre de una zona exterior: mismo premio, sonido y brillo que los de mazmorra */
@@ -408,7 +306,6 @@ export function updateProximityPrompts(this: JuramentoGame): void {
         if (inter.chestWeapon) {
           if (!this.progress.unlockedWeapons.includes(inter.chestWeapon)) {
             ordenArma(this.progress, inter.chestWeapon);
-            const misionesAntes = misionesSecundariasHechas(this.progress);
             this.progress.unlockedWeapons.push(inter.chestWeapon);
             this.progress.score += 300;
             this.progress.journalNotes.push(
@@ -419,7 +316,7 @@ export function updateProximityPrompts(this: JuramentoGame): void {
             this.hud.enqueueAcquisitionPopup(buildWeaponAcquisitionPayload(inter.chestWeapon));
             inter.label = 'Altar helado (Colmillo ya recogido)';
             this.refreshQuestMarkers();
-            premiaMisionesSecundarias(this, misionesAntes);
+            revisaMisiones(this);
             descubreReceta(this, RECETA_ALTAR_HELADO);
             void saveProgress(this.snapshotProgress());
           } else {
@@ -428,7 +325,8 @@ export function updateProximityPrompts(this: JuramentoGame): void {
         } else if (inter.cofre) {
           abreCofreSuelto(this, inter);
         } else if (inter.dialogueId) {
-          this.openDialogue(inter.dialogueId, inter.spritePath ? inter.id : undefined);
+          ponAlDia(this, inter);
+          this.openDialogue(inter.dialogueId, inter.spritePath ? inter.id : undefined, inter.id);
         }
       };
       return;

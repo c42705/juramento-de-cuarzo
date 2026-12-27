@@ -517,7 +517,7 @@ try {
     const g=RC.g; g.progress.inventory.resurrection_ember=0; g.progress.hp=2;
     for(let i=0;i<2400&&g.screen==='playing';i++){
       const b=g.enemies.find(e=>!e.dead);
-      if(b&&i%25===0) RC.ir(b.x,b.z,1.5,false);
+      if(b&&i%25===0) { RC.ir(b.x,b.z,1.5,false); if(g.progress.hp>2) g.progress.hp=2; } // ir() cura a Sela por el camino
       RC.sim(.05);
     }
     if(g.screen!=='gameover') return 'NO murio ('+g.screen+')';

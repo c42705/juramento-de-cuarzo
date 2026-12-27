@@ -1,0 +1,231 @@
+// Comprueba todo lo escrito en contenido/ y juega cada mision de objetivos sin graficos. Uso: npm run contenido
+//   npm run contenido -- lee 20_mi_historia     la cuenta como un guion corto, para revisarla
+import fs from 'fs'; import path from 'path';
+import { carga } from './foto.mjs'; import { indice } from './indice.mjs'; import { vocabulario } from './vocabulario.mjs';
+const R = path.resolve(import.meta.dirname, '../..'), H = R + '/contenido/historia/', [orden, que] = process.argv.slice(2);
+const errores = [], avisos = [], mal = (d, t) => errores.push(`${d}: ${t}`), ojo = (d, t) => avisos.push(`${d}: ${t}`);
+const fin = () => {
+  if (errores.length) console.log(`ERRORES (${errores.length}): hay que arreglarlos todos\n` + errores.slice(0, 30).map((e) => '  - ' + e).join('\n') + (errores.length > 30 ? `\n  ... y ${errores.length - 30} mas` : ''));
+  if (avisos.length) console.log(`AVISOS (${avisos.length}): mirar si son a proposito\n` + avisos.slice(0, 20).map((e) => '  - ' + e).join('\n'));
+  console.log(errores.length ? 'RESULTADO: MAL' : 'RESULTADO: BIEN'); process.exit(errores.length ? 1 : 0);
+};
+
+// ---------- 1. los archivos se leen ----------
+const A = {};
+for (const f of fs.readdirSync(H).sort()) {
+  if (!/^[a-z0-9_]+\.json$/.test(f)) { mal('historia/' + f, 'el nombre del archivo solo puede llevar minusculas, numeros y _ y acabar en .json'); continue; }
+  const t = fs.readFileSync(H + f, 'utf8');
+  try { A[f] = JSON.parse(t); } catch (e) {
+    const p = Number(/position (\d+)/.exec(e.message)?.[1] ?? t.length), l = t.slice(0, p).split('\n').length;
+    mal(`historia/${f}`, `el JSON esta roto en la linea ${l} o la anterior (${e.message.split(' in JSON')[0]}). Suele ser una coma de mas o de menos, o unas comillas " dentro de un texto: usa « ». Linea: ${t.split('\n')[l - 1]?.trim().slice(0, 90)}`);
+  }
+}
+if (errores.length) fin();
+indice();
+const m = await carga(`export * from './src/contenido/motor'; export * from './src/contenido/carga'; export { ITEMS, WEAPONS, EQUIPMENT, SHOPS } from './src/data/items'; export { CRAFT_RECIPES } from './src/data/recipes'; export { ENEMY_ARCHETYPES } from './src/systems/combat'; export { createDefaultProgress } from './src/systems/storage';`);
+const mundo = JSON.parse(fs.readFileSync(import.meta.dirname + '/mundo.json', 'utf8'));
+
+// ---------- 2. forma ----------
+const S = 'texto', N = 'numero', B = 'si o no', L = 'lista', O = 'objeto', C = 'condicion', E = 'efectos', G = 'segun';
+const FORMA = {
+  archivo: { voces: [O], personajes: [O], dialogos: [O], misiones: [O], amplia: [O] },
+  amplia: { personajes: [O], dialogos: [O] },
+  voz: { nombre: [S, 1], retrato: [S] },
+  personaje: { zona: [S, 1], x: [N, 1], z: [N, 1], radio: [N], etiqueta: [G, 1], dialogo: [G, 1], imagen: [S], tamano: [N], enRuedo: [B], aparece: [C], soporte: [S] },
+  dialogo: { lineas: [L, 1], opciones: [L, 1], avisaNivel: [S] },
+  linea: { quien: [S, 1], gesto: [S], texto: [S, 1] },
+  opcion: { texto: [S, 1], va: [S], si: [C], exige: [O], haz: [E], aplaza: [B] },
+  mision: { tipo: [S, 1], titulo: [S, 1], resumen: [S, 1], descripcion: [S, 1], zona: [S, 1], senala: [S], tambienSenala: [S], jefe: [S], disponible: [C], objetivos: [L], completa: [C], pasos: [L], alCompletar: [E] },
+  objetivo: { texto: [S, 1], derrotar: [S], hablar: [S], reunir: [S], llegar: [S], cumplir: [C], cantidad: [N], zona: [S] },
+  paso: { si: [C], texto: [S, 1], cuenta: [L] },
+};
+const parecida = (x, lista) => {
+  const d = (a, b) => { const f = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let q = f[0]; f[0] = i; for (let j = 1; j <= b.length; j++) { const t = f[j]; f[j] = Math.min(f[j] + 1, f[j - 1] + 1, q + (a[i - 1] === b[j - 1] ? 0 : 1)); q = t; } } return f[b.length]; };
+  const c = [...lista].map((k) => [d(String(x), k) - (k.includes(String(x)) || String(x).includes(k) ? 3 : 0), k]).sort((a, b) => a[0] - b[0])[0];
+  return c && c[0] <= Math.max(3, String(x).length / 2) ? ` ¿Querias "${c[1]}"?` : '';
+};
+const existe = (d, que, x, lista) => { if ([...lista].includes(x)) return true; mal(d, `no existe ${que} "${x}".${parecida(x, lista)}`); return false; };
+const lista = (v) => (Array.isArray(v) ? v : [v]);
+const tipoDe = { [S]: (v) => typeof v === 'string' && v.trim() !== '', [N]: (v) => Number.isFinite(v), [B]: (v) => typeof v === 'boolean', [L]: Array.isArray, [O]: (v) => v && typeof v === 'object' && !Array.isArray(v), [C]: (v) => lista(v).length > 0 && lista(v).every((x) => typeof x === 'string'), [E]: Array.isArray, [G]: (v) => typeof v === 'string' || Array.isArray(v) };
+const forma = (d, v, k) => {
+  if (!tipoDe[O](v)) { mal(d, `tiene que ser un objeto { ... } de tipo ${k}`); return false; }
+  let bien = true; const F = FORMA[k];
+  for (const c in v) if (!F[c]) { mal(d, `no se admite el campo "${c}".${parecida(c, Object.keys(F))} Los de ${k} son: ${Object.keys(F).join(', ')}`); bien = false; } else if (!tipoDe[F[c][0]](v[c])) { mal(`${d} › ${c}`, `tiene que ser ${F[c][0]} y no puede ir vacio`); bien = false; }
+  for (const c in F) if (F[c][1] && !(c in v)) { mal(d, `falta el campo "${c}"`); bien = false; }
+  return bien;
+};
+const T = { voces: {}, personajes: {}, dialogos: {}, misiones: {} }, DE = {};
+for (const f in A) {
+  if (!forma('historia/' + f, A[f], 'archivo')) continue;
+  for (const s in T) for (const id in A[f][s] ?? {}) {
+    const d = `historia/${f} › ${s} › ${id}`; DE[s + id] ??= d;
+    if (!/^[a-z0-9_]+$/.test(id)) mal(d, 'el id solo puede llevar minusculas sin acentos, numeros y _');
+    if (T[s][id]) mal(d, `ese id ya se usa en ${DE[s + id].split(' › ')[0]}. Cambialo por otro`); else if (forma(d, A[f][s][id], { voces: 'voz', personajes: 'personaje', dialogos: 'dialogo', misiones: 'mision' }[s])) T[s][id] = A[f][s][id];
+  }
+}
+
+// ---------- 3. condiciones, efectos y textos ----------
+const ZONAS = Object.keys(m.ZONAS_DATOS), COSAS = [...Object.keys(m.ITEMS), ...Object.keys(m.WEAPONS), ...Object.keys(m.EQUIPMENT)], MIS = new Set(Object.values(A).flatMap((a) => Object.keys(a.misiones ?? {}))), DIA = new Set(Object.values(A).flatMap((a) => Object.keys(a.dialogos ?? {}))), PER = new Set(Object.values(A).flatMap((a) => Object.keys(a.personajes ?? {}))), VOZ = new Set(Object.values(A).flatMap((a) => Object.keys(a.voces ?? {})));
+const lee = new Map(), pone = new Set(m.MARCAS_DE_LA_CASA), empieza = new Set(), entero = (d, v, min = 1) => { if (v !== undefined && (!/^-?\d+(\.\d+)?$/.test(v) || Number(v) < min)) mal(d, `"${v}" tiene que ser un numero${min > 0 ? ` de ${min} en adelante` : ''}`); };
+const MARCA = (d, x) => { if (!/^[a-z0-9_]+$/.test(x ?? '')) mal(d, 'una marca solo puede llevar minusculas sin acentos, numeros y _'); };
+const DATO = {
+  vencido: (d, [k]) => existe(d, 'el jefe', k, m.VENCIBLES), tiene: (d, [i, c]) => { existe(d, 'el objeto', i, COSAS); entero(d, c); }, monedas: (d, [c]) => entero(d, c ?? '?'), nivel: (d, [c]) => entero(d, c ?? '?'),
+  visitada: (d, [z]) => existe(d, 'la zona', z, ZONAS), en: (d, [z]) => existe(d, 'la zona', z, ZONAS), marca: (d, [x]) => { MARCA(d, x); if (!lee.has(x)) lee.set(x, d); },
+  empezada: (d, [i]) => existe(d, 'la mision', i, MIS), hecha: (d, [i]) => existe(d, 'la mision', i, MIS), por_recoger: (d, [k]) => existe(d, 'el custodio', k, m.VENCIBLES.slice(0, 3)),
+  objetivo: (d, [i, c]) => { if (!existe(d, 'la mision', i, MIS)) return; const n = T.misiones[i]?.objetivos?.length ?? 0; if (!(Number(c) >= 1 && Number(c) <= n)) mal(d, `la mision ${i} tiene ${n} objetivos: escribe objetivo:${i}:1 a objetivo:${i}:${n}`); },
+  mecanismo: (d, [z, k]) => { if (existe(d, 'la zona', z, ZONAS)) { const P = mundo[z].piezas.map((p) => p[0]); if (!P.includes(k) && !/^suelto_\d$|^[A-Za-z]+\d+_\d+$/.test(k)) mal(d, `no existe la pieza "${k}" en ${z}`); } },
+};
+const cond = (d, c) => { for (const x of lista(c)) for (let t of x.split(' o ')) { t = t.trim().replace(/^no /, '').trim(); const [k, ...a] = t.split(':'); if (!m.CONDICIONES[k]) mal(d, `no existe la condicion "${k}" (en "${x}").${parecida(k, Object.keys(m.CONDICIONES))} Mira la lista en VOCABULARIO.md`); else DATO[k]?.(d, a); } };
+const OBRA = {
+  dar: (d, [i, c]) => { existe(d, 'el objeto', i, COSAS); entero(d, c); }, quitar: (d, [i, c]) => { existe(d, 'el objeto', i, Object.keys(m.ITEMS)); entero(d, c); }, monedas: (d, [c]) => entero(d, c ?? '?', -1e6), exp: (d, [c]) => entero(d, c ?? '?'), puntos: (d, [c]) => entero(d, c ?? '?'),
+  marca: (d, [x]) => { MARCA(d, x); pone.add(x); }, desmarca: (d, [x]) => MARCA(d, x), empieza: (d, [i]) => { if (existe(d, 'la mision', i, MIS)) { empieza.add(i); if (T.misiones[i] && !T.misiones[i].objetivos) mal(d, `la mision ${i} no tiene objetivos: empieza solo sirve con misiones de objetivos`); } },
+  receta: (d, [i]) => existe(d, 'la receta', i, m.CRAFT_RECIPES.map((r) => r.id)), tienda: (d, [i]) => existe(d, 'la tienda', i, Object.keys(m.SHOPS)), viaje: (d, [z, x, y]) => { if (existe(d, 'la zona', z, ZONAS)) { entero(d, x ?? '?', -99); entero(d, y ?? '?', -99); } },
+  aviso: (d, a) => { texto(d, a.join(':'), 90); }, nota: (d, a) => texto(d, a.join(':'), 260),
+};
+const efectos = (d, l) => l.forEach((e, i) => {
+  const q = `${d}[${i}]`;
+  if (typeof e === 'object' && e) { if (!e.si || !Array.isArray(e.haz)) mal(q, 'un grupo se escribe { "si": condicion, "haz": [efectos] }'); else { cond(q, e.si); efectos(q, e.haz); } return; }
+  const [k, ...a] = String(e).split(':');
+  if (!m.EFECTOS[k]) mal(q, `no existe el efecto "${k}".${parecida(k, Object.keys(m.EFECTOS))} Mira la lista en VOCABULARIO.md`); else OBRA[k]?.(q, a);
+});
+const HUECOS = ['monedas', 'tengo', 'nivel', 'hechas', 'llevas', 'cantidad'];
+function texto(d, t, max) {
+  if (/[<>]/.test(t)) mal(d, 'los textos no pueden llevar < ni >');
+  if (/"/.test(t)) mal(d, 'usa « » y no comillas rectas');
+  const limpio = t.replace(/\[\[q:([^:\]]+):([^\]]+)\]\]/g, (_, id, x) => { if (id !== '') existe(d, 'la mision', id, MIS); return x; });
+  if (/\[\[|\]\]/.test(limpio)) mal(d, 'un resalte se escribe [[q:id_de_la_mision:palabras]]');
+  for (const [, k] of t.matchAll(/\{(\w*)[^}]*\}/g)) existe(d, 'el hueco', k, HUECOS);
+  if (limpio.length > max) mal(d, `es demasiado largo: ${limpio.length} letras y caben ${max}. Acortalo o partelo en dos`);
+  return limpio;
+}
+const segun = (d, v, mira) => {
+  if (typeof v === 'string') return mira(d, v);
+  v.forEach((x, i) => { if (typeof x?.pon !== 'string') mal(`${d}[${i}]`, 'cada entrada se escribe { "si": condicion, "pon": "..." }'); else { if (x.si !== undefined) cond(`${d}[${i}]`, x.si); mira(`${d}[${i}]`, x.pon); if (x.si === undefined && i < v.length - 1) mal(`${d}[${i}]`, 'sin "si" siempre se cumple, asi que las de debajo nunca salen: ponla la ultima'); } });
+  if (v.at(-1)?.si !== undefined) mal(d, 'la ultima entrada no puede llevar "si": es la que sale cuando no se cumple ninguna');
+};
+const IMG = (d, f) => { if (!fs.existsSync(R + '/' + f)) mal(d, `no existe la imagen ${f}`); };
+const GESTOS = ['solemne', 'serio', 'cauteloso', 'inquieto', 'severo', 'reverente'];
+
+for (const id in T.voces) { const d = DE['voces' + id]; texto(d, T.voces[id].nombre, 40); if (T.voces[id].retrato) IMG(d, T.voces[id].retrato); }
+const usados = new Set();
+for (const id in T.dialogos) {
+  const x = T.dialogos[id], d = DE['dialogos' + id];
+  if (x.avisaNivel) existe(d + ' › avisaNivel', 'el custodio', x.avisaNivel, m.VENCIBLES.slice(0, 3));
+  if (!x.lineas.length) mal(d, 'necesita al menos una linea');
+  x.lineas.forEach((l, i) => {
+    const q = `${d} › lineas[${i}]`; if (!forma(q, l, 'linea')) return;
+    existe(q, 'la voz', l.quien, VOZ); if (l.gesto) existe(q, 'el gesto', l.gesto, GESTOS);
+    const t = texto(q, l.texto, 340), n = t.split(/\s+/).length; if (n > 55) mal(q, `tiene ${n} palabras y el maximo es 55. Partela en dos lineas`);
+    if (l.quien === 'sela' && /\b(vosotr[oa]s|vuestr[oa]s?|sois|estáis|tenéis|habéis|queréis|podéis)\b/i.test(t)) mal(q, 'Sela habla de «ustedes», nunca de «vosotros»');
+  });
+  x.opciones.forEach((o, i) => opcion(`${d} › opciones[${i}]`, o));
+  if (!x.opciones.some((o) => o.si === undefined && !o.exige)) mal(d, 'hace falta al menos una opcion sin "si" y sin "exige", para que siempre se pueda seguir o salir');
+}
+function opcion(q, o) {
+    if (!forma(q, o, 'opcion')) return;
+    texto(q, o.texto, 100); if (o.si !== undefined) cond(q + ' › si', o.si);
+    if (o.exige) { if (o.exige.cond === undefined || typeof o.exige.aviso !== 'string') mal(q + ' › exige', 'se escribe { "cond": condicion, "aviso": "texto" }'); else { cond(q + ' › exige', o.exige.cond); texto(q + ' › exige', o.exige.aviso, 90); } }
+    if (o.haz) efectos(q + ' › haz', o.haz);
+    const cobra = (o.haz ?? []).map((e) => /^quitar:([^:]+)(?::(\d+))?/.exec(e) ?? /^(monedas):-(\d+)/.exec(e)).filter(Boolean), mira = JSON.stringify([o.si, o.exige?.cond]);
+    for (const [, x, c] of cobra) if (!mira.includes(x)) ojo(q, `se lleva ${c ?? 1} de ${x} sin comprobar que los tiene: añade "exige": { "cond": "${x === 'monedas' ? `monedas:${c}` : `tiene:${x}:${c ?? 1}`}", "aviso": "..." }`);
+    if (o.va) { if (existe(q + ' › va', 'el dialogo', o.va, DIA)) usados.add(o.va); if (o.haz?.some((e) => /^(viaje|tienda|recarga|final)\b/.test(e))) mal(q, 'una opcion con viaje, tienda, recarga o final no puede llevar "va"'); }
+}
+for (const f in A) {
+  const a = A[f].amplia, d = `historia/${f} › amplia`; if (!a || !forma(d, a, 'amplia')) continue;
+  for (const id in a.personajes ?? {}) { const q = `${d} › personajes › ${id}`; if (!existe(q, 'el personaje', id, PER)) continue; if (!Array.isArray(a.personajes[id])) { mal(q, 'es una lista de { "si": condicion, "pon": "dialogo" }'); continue; }
+    a.personajes[id].forEach((x, i) => { if (x?.si === undefined || typeof x.pon !== 'string') mal(`${q}[${i}]`, 'cada entrada lleva "si" y "pon"'); else { cond(`${q}[${i}]`, x.si); if (existe(`${q}[${i}]`, 'el dialogo', x.pon, DIA)) usados.add(x.pon); } }); }
+  for (const id in a.dialogos ?? {}) { const q = `${d} › dialogos › ${id}`; if (!existe(q, 'el dialogo', id, DIA)) continue; if (!Array.isArray(a.dialogos[id])) mal(q, 'es una lista de opciones'); else a.dialogos[id].forEach((o, i) => opcion(`${q}[${i}]`, o)); }
+}
+const NUEVO = (z) => [...mundo[z].puertas.map((p) => ['la salida a ' + p[0], p[1], p[2], 3.2]), ...mundo[z].cosas.map((c) => [c[0], c[1], c[2], 2.4]), ...mundo[z].guardia.map((g) => ['un rival', g[0], g[1], 2.5]), ...mundo[z].piezas.map((p) => ['la pieza ' + p[0], p[1], p[2], 1.9])];
+const DE_CASA = ['vado_altar_custodian', 'vado_well', 'vado_elder', 'vado_merchant', 'toll_collector', 'mother_altar', 'alto_cleric', 'bosque_anillos', 'bosque_raices', 'cumbres_losa', 'cumbres_lago', 'marisma_compuertas', 'marisma_costra', 'minas_vagoneta', 'minas_pizarra']; // van con su decorado hecho en codigo
+for (const id in T.personajes) {
+  const x = T.personajes[id], d = DE['personajes' + id];
+  segun(d + ' › etiqueta', x.etiqueta, (q, t) => texto(q, t, 60)); segun(d + ' › dialogo', x.dialogo, (q, t) => { if (existe(q, 'el dialogo', t, DIA)) usados.add(t); });
+  if (x.aparece !== undefined) cond(d + ' › aparece', x.aparece);
+  if (x.imagen) IMG(d, x.imagen); if (x.soporte) existe(d + ' › soporte', 'el soporte', x.soporte, ['tablon']);
+  if (!existe(d + ' › zona', 'la zona', x.zona, ZONAS) || DE_CASA.includes(id)) continue;
+  if (!x.imagen && !x.soporte) mal(d, 'no se veria nada: pon "imagen" si es una persona o "soporte": "tablon" si es un letrero');
+  const M = mundo[x.zona], otros = Object.keys(T.personajes).filter((k) => k !== id && T.personajes[k].zona === x.zona).map((k) => [k, T.personajes[k].x, T.personajes[k].z, 2.4]), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const vale = (p) => M.libres.some((l) => dist(l, p) <= 0.9) && [...NUEVO(x.zona), ...otros].every(([, a, b, r]) => dist(p, [a, b]) >= r);
+  if (!vale([x.x, x.z])) {
+    const estorba = [...NUEVO(x.zona), ...otros].find(([, a, b, r]) => dist([x.x, x.z], [a, b]) < r), cerca = M.libres.filter(vale).sort((a, b) => dist(a, [x.x, x.z]) - dist(b, [x.x, x.z]))[0];
+    mal(d, `en x ${x.x}, z ${x.z} ${estorba ? 'esta demasiado cerca de ' + estorba[0] : 'no hay suelo libre'}. El sitio bueno mas cercano es "x": ${cerca[0]}, "z": ${cerca[1]}`);
+  }
+}
+for (const id of Object.keys(T.dialogos)) if (!usados.has(id)) ojo(DE['dialogos' + id], 'nadie lleva a este dialogo');
+const SITIOS = new Set([...PER, ...Object.values(mundo).flatMap((z) => z.cosas.map((c) => c[0]))]);
+for (const id in T.misiones) {
+  const x = T.misiones[id], d = DE['misiones' + id];
+  existe(d + ' › tipo', 'el tipo', x.tipo, ['principal', 'secundaria']); existe(d + ' › zona', 'la zona', x.zona, ZONAS);
+  texto(d + ' › titulo', x.titulo, 44); texto(d + ' › resumen', x.resumen, 95); texto(d + ' › descripcion', x.descripcion, 330);
+  for (const k of ['senala', 'tambienSenala']) if (x[k]) existe(`${d} › ${k}`, 'el personaje o sitio', x[k], SITIOS);
+  if (x.jefe) existe(d + ' › jefe', 'el custodio', x.jefe, m.VENCIBLES); if (x.disponible !== undefined) cond(d + ' › disponible', x.disponible); if (x.completa !== undefined) cond(d + ' › completa', x.completa); if (x.alCompletar) efectos(d + ' › alCompletar', x.alCompletar);
+  if (Boolean(x.objetivos) === (x.completa !== undefined)) mal(d, 'lleva "objetivos" o lleva "completa" con "pasos", una de las dos formas');
+  if (!x.objetivos && !x.pasos?.length) mal(d, 'sin objetivos necesita "pasos", para decir al jugador que hacer');
+  x.pasos?.forEach((p, i) => { const q = `${d} › pasos[${i}]`; if (!forma(q, p, 'paso')) return; texto(q, p.texto, 180); if (p.si !== undefined) cond(q, p.si); if (p.cuenta) cond(q, p.cuenta); });
+  if (x.pasos && x.pasos.at(-1)?.si !== undefined) mal(d + ' › pasos', 'el ultimo paso no puede llevar "si"');
+  if (x.objetivos && !x.objetivos.length) mal(d + ' › objetivos', 'necesita al menos uno');
+  x.objetivos?.forEach((o, i) => {
+    const q = `${d} › objetivos[${i}]`; if (!forma(q, o, 'objetivo')) return; texto(q, o.texto, 160); if (o.zona) existe(q + ' › zona', 'la zona', o.zona, ZONAS);
+    const K = ['derrotar', 'hablar', 'reunir', 'llegar', 'cumplir'].filter((k) => k in o); if (K.length !== 1) mal(q, `lleva uno y solo uno de: derrotar, hablar, reunir, llegar, cumplir (tiene ${K.length})`);
+    if (o.cantidad !== undefined && !(Number.isInteger(o.cantidad) && o.cantidad >= 1 && o.cantidad <= 60)) mal(q + ' › cantidad', 'tiene que ser un numero entero de 1 a 60');
+    if ((o.cantidad ?? 1) > 1 && !o.texto.includes('{llevas}')) ojo(q, 'conviene enseñar la cuenta: añade ({llevas}/{cantidad}) al texto');
+    if (o.derrotar) { if (o.derrotar !== 'cualquiera') existe(q + ' › derrotar', 'el rival', o.derrotar, Object.keys(m.ENEMY_ARCHETYPES)); const Z = o.zona ? [o.zona] : ZONAS; if (mundo[Z[0]] && m.ENEMY_ARCHETYPES[o.derrotar] && !Z.some((z) => mundo[z].rivales[o.derrotar])) mal(q, `en ${o.zona ?? 'ninguna zona'} no hay ${o.derrotar}. Alli hay: ${Object.keys(mundo[Z[0]].rivales).join(', ') || 'nadie'}. Sale en: ${ZONAS.filter((z) => mundo[z].rivales[o.derrotar]).join(', ') || 'ningun sitio'}`); }
+    if (o.hablar) existe(q + ' › hablar', 'el personaje', o.hablar, PER); if (o.reunir) existe(q + ' › reunir', 'el objeto', o.reunir, COSAS); if (o.llegar) existe(q + ' › llegar', 'la zona', o.llegar, ZONAS); if (o.cumplir !== undefined) cond(q + ' › cumplir', o.cumplir);
+  });
+}
+for (const id in T.misiones) if (T.misiones[id].objetivos && T.misiones[id].disponible === undefined && !empieza.has(id)) mal(DE['misiones' + id], `nadie la pone en marcha: añade "disponible" o el efecto "empieza:${id}" en una opcion de dialogo`);
+for (const id in T.misiones) if (T.misiones[id].objetivos && T.misiones[id].disponible !== undefined && empieza.has(id)) ojo(DE['misiones' + id], 'lleva "disponible" y tambien "empieza": con "disponible" se pone en marcha sola antes de hablar con nadie. Quita "disponible" si tiene que empezar en la conversacion');
+for (const [x, d] of lee) if (!pone.has(x)) mal(d, `se pregunta por la marca "${x}" pero nadie la pone.${parecida(x, pone)} Se pone con el efecto "marca:${x}"`);
+for (const x of pone) if (!lee.has(x) && !m.MARCAS_DE_LA_CASA.includes(x)) ojo('marca ' + x, 'se pone pero nadie pregunta por ella');
+for (const k in m.FINALES) if (m.FINALES[k].si !== undefined) cond('finales.json › ' + k, m.FINALES[k].si);
+if (errores.length) fin();
+
+// ---------- 4. jugar las misiones ----------
+const copia = (p) => structuredClone(p);
+/** cambia la partida lo justo para que se cumpla la condicion, como haria quien juega */
+const fuerza = (p, c) => { for (const f of m.piezas(c)) { if (f.some((t) => m.cumple(p, t))) continue; const t = f.find((x) => !x.startsWith('no ')) ?? f[0], no = t.startsWith('no '), [k, a, b] = t.replace(/^no /, '').split(':'); if (no) { if (k === 'tiene') p.inventory[a] = 0; else if (k === 'monedas') p.coins = 0; else if (k === 'marca') m.aplica(p, ['desmarca:' + a]); else return false; continue; }
+  if (k === 'vencido') { if (a in p.bossesDefeated) p.bossesDefeated[a] = true; else p.subjefesVencidos[a] = true; } else if (k === 'tiene') m.aplica(p, [`dar:${a}:${b ?? 1}`]); else if (k === 'monedas') p.coins = Math.max(p.coins, +a); else if (k === 'nivel') p.level = Math.max(p.level, +a); else if (k === 'visitada') p.discoveredRooms.push(a); else if (k === 'en') p.zone = a; else if (k === 'marca') m.aplica(p, ['marca:' + a]); else if (k === 'mecanismo') p.mazmorras.push(`${a}:${b}`); else if (k === 'hecha') p.misionesHechas.push(a); else if (k === 'por_recoger') p.pendingBossDrops.push({ custodian: a }); else return false; } return true; };
+/** recorre una conversacion con las opciones que de verdad se ven; devuelve la partida al terminar, si se llega a donde se busca */
+const charla = (p0, nodo, busca, vistos = new Set()) => { if (vistos.has(nodo)) return null; vistos.add(nodo); for (const o of m.DIALOGOS[nodo]?.opciones ?? []) { if (!m.cumple(p0, o.si) || (o.exige && !m.cumple(p0, o.exige.cond))) continue; const p = copia(p0); m.aplica(p, o.haz); if (busca(o, p)) return p; if (o.va) { const r = charla(p, o.va, busca, vistos); if (r) return r; } } return null; };
+const informe = [];
+for (const id in m.MISIONES) {
+  const x = m.MISIONES[id], d = DE['misiones' + id]; if (!x.objetivos) continue;
+  let p = m.createDefaultProgress(), pide = '';
+  if (x.disponible !== undefined) { if (!fuerza(p, x.disponible)) { ojo(d, 'no se pudo preparar la partida para probarla'); continue; } } else {
+    let q = null;
+    for (const [k, c] of Object.entries(m.PERSONAJES)) for (const v of [undefined, ...(Array.isArray(c.dialogo) ? c.dialogo.map((y) => y.si) : [])]) { if (q) break; const t = copia(p); if (c.aparece !== undefined && !fuerza(t, c.aparece)) continue; if (v !== undefined && !fuerza(t, v)) continue; t.zone = c.zona; q = charla(t, m.segun(t, c.dialogo), (_o, r) => id in r.misionPasos); if (q) pide = ` · la da ${k}${v ? ' (con ' + lista(v).join(' y ') + ')' : ''}`; }
+    if (!q) { mal(d, `no hay forma de empezarla: ninguna conversacion llega al efecto "empieza:${id}"`); continue; } p = q;
+  }
+  m.sucede(p, m.MISIONES, { que: 'mira' }); let va = true, veces = 0;
+  while (va && !p.misionesHechas.includes(id) && (p.misionPasos[id]?.paso ?? 0) < x.objetivos.length && veces++ < 40) {
+    const i = p.misionPasos[id]?.paso ?? 0, o = x.objetivos[i], q = `${d} › objetivos[${i}]`;
+    if (o.derrotar) { const z = o.zona ?? ZONAS.find((k) => o.derrotar === 'cualquiera' ? Object.keys(mundo[k].rivales).length : mundo[k].rivales[o.derrotar]); p.zone = z; const tipo = o.derrotar === 'cualquiera' ? Object.keys(mundo[z].rivales)[0] : o.derrotar; if (!tipo) { mal(q, `en ${z} no hay rivales`); va = false; break; } for (let k = 0; k < (o.cantidad ?? 1); k++) m.sucede(p, m.MISIONES, { que: 'derrota', tipo, zona: z }); }
+    else if (o.hablar) {
+      const c = m.PERSONAJES[o.hablar]; p.zone = c.zona;
+      if (!m.cumple(p, c.aparece)) { mal(q, `en ese momento ${o.hablar} no esta: su "aparece" no se cumple`); va = false; break; }
+      const nodo = m.segun(p, c.dialogo), r = charla(p, nodo, (y) => !y.va && !y.aplaza); if (!r) { mal(q, `la conversacion ${nodo} no tiene un final que valga: alguna opcion tiene que terminar sin "va" y sin "aplaza"`); va = false; break; }
+      if (!Array.isArray(c.dialogo) || !c.dialogo.some((y) => lista(y.si ?? []).some((t) => t.includes(`objetivo:${id}:${i + 1}`)))) ojo(q, `${o.hablar} no dice nada propio en este objetivo: en su "dialogo" añade { "si": "objetivo:${id}:${i + 1}", "pon": "..." } al principio`);
+      p = r; m.sucede(p, m.MISIONES, { que: 'habla', id: o.hablar });
+    } else if (o.reunir) { m.aplica(p, [`dar:${o.reunir}:${o.cantidad ?? 1}`]); m.sucede(p, m.MISIONES, { que: 'mira' }); } else if (o.llegar) { p.zone = o.llegar; m.sucede(p, m.MISIONES, { que: 'mira' }); } else { if (!fuerza(p, o.cumplir)) { ojo(q, 'no se pudo probar este objetivo'); va = false; break; } m.sucede(p, m.MISIONES, { que: 'mira' }); }
+    if ((p.misionPasos[id]?.paso ?? 0) === i) { mal(q, 'al jugarlo no avanza'); va = false; }
+  }
+  if (!va) continue;
+  const s = m.cierra(p, id, x); informe.push(`${id}: se empieza y se termina, ${x.objetivos.length} objetivos${pide} · da ${[...(x.alCompletar ?? []).filter((e) => typeof e === 'string' && /^(dar|monedas|exp)/.test(e)), ...(x.alCompletar?.some((e) => /^exp/.test(e)) || x.tipo === 'principal' ? [] : ['exp:' + s.find((y) => y.que === 'exp')?.cantidad])].join(', ') || 'nada'}`);
+}
+
+// ---------- 5. salida ----------
+if (orden === 'lee') {
+  const f = Object.keys(A).find((k) => k.startsWith(que ?? '?')); if (!f) { console.log('Archivos: ' + Object.keys(A).join(', ')); process.exit(1); }
+  const a = A[f], c = (v) => (v === undefined ? '' : ` {${lista(v).join(' y ')}}`), ef = (h) => (h?.length ? ' => ' + h.map((e) => (typeof e === 'string' ? e : `si ${lista(e.si).join(' y ')}: ${e.haz.join(', ')}`)).join(' | ') : ''), sg = (v) => (typeof v === 'string' ? v : v.map((y) => y.pon + c(y.si)).join(' / '));
+  for (const [id, x] of Object.entries(a.misiones ?? {})) { console.log(`MISION ${id} «${x.titulo}» ${x.tipo}, ${x.zona}${c(x.disponible)}\n  ${x.resumen}\n  ${x.descripcion}`); (x.objetivos ?? x.pasos).forEach((o, i) => console.log(`  ${i + 1}. ${Object.entries(o).filter(([k]) => k !== 'texto').map(([k, v]) => k + ' ' + lista(v).join(' y ')).join(', ')} — ${o.texto}`)); console.log('  al terminar' + ef(x.alCompletar)); }
+  for (const [id, x] of Object.entries(a.personajes ?? {})) console.log(`PERSONAJE ${id} en ${x.zona} (${x.x}, ${x.z})${c(x.aparece)}: ${sg(x.dialogo)}`);
+  const op = (L) => { for (const o of L) console.log(`   > ${o.texto}${c(o.si)}${o.exige ? ' [exige ' + lista(o.exige.cond).join(' y ') + ']' : ''}${ef(o.haz)}${o.aplaza ? ' (aplaza)' : ''}${o.va ? ' -> ' + o.va : ''}`); };
+  for (const [id, L] of Object.entries(a.amplia?.personajes ?? {})) console.log(`AMPLIA a ${id}: ${sg(L)}`);
+  for (const [id, L] of Object.entries(a.amplia?.dialogos ?? {})) { console.log(`AMPLIA el dialogo ${id}`); op(L); }
+  for (const [id, x] of Object.entries(a.dialogos ?? {})) { console.log(`— ${id}`); for (const l of x.lineas) console.log(`  ${l.quien}: ${l.texto}`); op(x.opciones); }
+}
+fs.writeFileSync(R + '/contenido/VOCABULARIO.md', vocabulario(m, mundo, T, NUEVO));
+console.log(`${Object.keys(A).length} archivos · ${Object.keys(T.misiones).length} misiones · ${Object.keys(T.personajes).length} personajes · ${Object.keys(T.dialogos).length} dialogos`);
+if (informe.length) console.log('MISIONES JUGADAS\n' + informe.map((x) => '  ' + x).join('\n'));
+fin();

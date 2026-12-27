@@ -1,0 +1,82 @@
+{
+  "misiones": {
+    "mq_well": {
+      "tipo": "principal",
+      "titulo": "El Pozo de Vado Ceniza",
+      "resumen": "Abre el Pozo con la Llave de cuarzo, o fuérzalo",
+      "descripcion": "La llave del cofre del molino abre el mecanismo del [[q:mq_well:pozo]]; la boca antigua de la Sima guarda lo que se enterró hace veinte años.",
+      "zona": "vado_ceniza",
+      "senala": "vado_well",
+      "tambienSenala": "vado_elder",
+      "disponible": "siempre",
+      "completa": "marca:pozo_abierto o vencido:maren o visitada:sima_cuarzo",
+      "pasos": [
+        { "si": "tiene:quartz_key", "texto": "Usa la Llave de cuarzo en el Pozo de Vado Ceniza (lado oeste de la plaza) para bajar a La Sima." },
+        {
+          "texto": "Busca la Llave de cuarzo en el cofre del molino, en el Sendero del Molino. Sin ella, el Pozo solo se fuerza con 3 Astillas de cristal, y lleva ante el Centinela enfurecido."
+        }
+      ]
+    },
+    "mq_centinela": {
+      "tipo": "principal",
+      "titulo": "Primer Custodio · Centinela de Cuarzo",
+      "resumen": "Derrota al Centinela en Vega de Cuarzo",
+      "descripcion": "El [[q:mq_centinela:Centinela de Cuarzo]] aguarda en [[q:mq_centinela:Vega de Cuarzo]] tras una barrera de tres huecos. Su caída te otorgará Filo del Alba.",
+      "zona": "vega_cuarzo",
+      "jefe": "centinela",
+      "disponible": "siempre",
+      "completa": "vencido:centinela",
+      "pasos": [
+        {
+          "si": "en:vega_cuarzo",
+          "texto": "Abre la barrera con los tres fragmentos o cruza el Pozo Sellado, y derrota al Centinela de Cuarzo en el ruedo."
+        },
+        { "texto": "Avanza al norte por Prados de Ceniza hasta Vega de Cuarzo o usa el Pozo Sellado de Vado Ceniza." }
+      ]
+    },
+    "mq_maren": {
+      "tipo": "principal",
+      "titulo": "Segundo Custodio · Maren de la Sima",
+      "resumen": "Baja a La Sima de Cuarzo por el Pozo y derrota a Maren",
+      "descripcion": "Baja por el Pozo de Vado Ceniza a [[q:mq_maren:La Sima de Cuarzo]] y derrota a [[q:mq_maren:Maren, Nodriza de la Sima]] para reclamar la Esquirla del Sello.",
+      "zona": "sima_cuarzo",
+      "jefe": "maren",
+      "disponible": "vencido:centinela o vencido:maren o tiene:quartz_key",
+      "completa": "vencido:maren",
+      "pasos": [
+        { "si": "en:sima_cuarzo", "texto": "Avanza hacia el centro de La Sima de Cuarzo y derrota a Maren (equipa Filo del Alba o usa Ascua)." },
+        { "si": "tiene:quartz_key", "texto": "Baja por el Pozo de Vado Ceniza con la Llave de cuarzo." },
+        { "texto": "Busca la Llave de cuarzo en el cofre del molino, en el Sendero del Molino." }
+      ]
+    },
+    "mq_rey_ciego": {
+      "tipo": "principal",
+      "titulo": "Tercer Custodio · El Rey Ciego",
+      "resumen": "Asciende a Alto Sello (norte de Vega) y derrota al Rey Ciego",
+      "descripcion": "Asciende al norte de Vega de Cuarzo hacia [[q:mq_rey_ciego:Alto Sello]] y vence a [[q:mq_rey_ciego:El Rey Ciego]] frente al altar.",
+      "zona": "alto_sello",
+      "jefe": "rey_ciego",
+      "disponible": ["vencido:maren o vencido:rey_ciego", "vencido:centinela o vencido:rey_ciego"],
+      "completa": "vencido:rey_ciego",
+      "pasos": [
+        { "si": "en:alto_sello", "texto": "Enfrenta y derrota a El Rey Ciego frente al altar carmesí (débil a Cristal y Fuego)." },
+        { "si": "en:vega_cuarzo", "texto": "Toma el portal carmesí al norte de Vega de Cuarzo para subir a Alto Sello." },
+        { "texto": "Ve a Vega de Cuarzo y cruza el portal norte hacia Alto Sello." }
+      ]
+    },
+    "mq_altar": {
+      "tipo": "principal",
+      "titulo": "El Destino del Cristal Madre",
+      "resumen": "Toca el Altar del Cristal Madre en Alto Sello",
+      "descripcion": "Con los custodios caídos, apoya tu palma sobre el [[q:mq_altar:Altar del Cristal Madre]] en [[q:mq_altar:Alto Sello]] para sellar, quebrar o extinguir el Juramento.",
+      "zona": "alto_sello",
+      "senala": "mother_altar",
+      "disponible": "vencido:rey_ciego",
+      "completa": "marca:final_visto",
+      "pasos": [
+        { "si": "en:alto_sello", "texto": "Acércate al Altar del Cristal Madre al norte del estrado y pulsa E para decidir el final." },
+        { "texto": "Regresa a Alto Sello y acércate al Altar del Cristal Madre." }
+      ]
+    }
+  }
+}

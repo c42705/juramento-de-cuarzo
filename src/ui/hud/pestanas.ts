@@ -529,12 +529,12 @@ export function buildJournalTab(this: GameHUD, p: PersistentProgress): void {
     for (const q of availableQuests) {
       const isMain = q.type === 'main';
       const isSlotActive = isMain ? activeMain?.id === q.id : activeSide?.id === q.id;
-      const stepText = q.nextStep(p);
+      const stepText = q.nextStep(p), zona = q.target(p).zone;
       entries.push({
         id: `quest_${q.id}`,
         name: `${isMain ? '<i class="m1"></i>' : '<i class="m2"></i>'}${q.title}`,
-        sub: `${ZONE_META[q.targetZone].name} · ${q.shortObjective}`,
-        targetZone: q.targetZone,
+        sub: `${ZONE_META[zona].name} · ${q.shortObjective}`,
+        targetZone: zona,
         badge: isSlotActive ? 'ACTIVA' : isMain ? 'Principal' : 'Secundaria',
         badgeClass: isMain ? 'quest-main' : 'quest-side',
         cardClass: isMain ? 'quest-main-card' : 'quest-side-card',
@@ -554,7 +554,7 @@ export function buildJournalTab(this: GameHUD, p: PersistentProgress): void {
                 <div class="insp-icon-box" style="color:${isMain ? '#FFD700' : '#4DA6FF'}">${uiIcon('eye', '36px')}</div>
                 <div class="insp-title-block">
                   <h3 class="insp-name" style="color:${isMain ? '#FFD700' : '#4DA6FF'}">${q.title}</h3>
-                  <div class="insp-type">${isMain ? 'Misión Principal' : 'Misión Secundaria'} · Zona: ${ZONE_META[q.targetZone].name}</div>
+                  <div class="insp-type">${isMain ? 'Misión Principal' : 'Misión Secundaria'} · Zona: ${ZONE_META[zona].name}</div>
                 </div>
               </div>
               <div class="insp-passive" style="border-left-color:${isMain ? '#FFD700' : '#4DA6FF'}">

@@ -7,7 +7,7 @@ import { descubreReceta } from './recetas';
 import { getBuyPrice, getEquipmentSellPrice, getItemSellPrice, playerEconomy } from '../systems/economy';
 import { saveProgress } from '../systems/storage';
 import { vidaMaxima } from '../systems/progression';
-import { misionesSecundariasHechas, premiaMisionesSecundarias } from './misiones';
+import { revisaMisiones } from './historia';
 import type { AcquisitionPopupPayload, ArmorId, AccessoryId, MenuTabId, SpellId, WeaponId } from '../types';
 import type { JuramentoGame } from '../main';
 
@@ -224,7 +224,6 @@ export function buyFromShop(this: JuramentoGame,
   itemId: string,
   kind: 'item' | 'equip' | 'weapon' | 'recipe'
 ): void {
-  const misionesAntes = misionesSecundariasHechas(this.progress);
   const discount =
     shopId === 'shop_alto_sello' && this.progress.millToll === 'paid'
       ? 0.85
@@ -267,7 +266,7 @@ export function buyFromShop(this: JuramentoGame,
   if (popupToShow) {
     this.hud.enqueueAcquisitionPopup(popupToShow);
   }
-  premiaMisionesSecundarias(this, misionesAntes);
+  revisaMisiones(this);
   void saveProgress(this.snapshotProgress());
 }
 
@@ -327,7 +326,6 @@ export function craftRecipe(this: JuramentoGame, recipeId: string): boolean {
   }
 
   if (!playerEconomy.removeCoins(rec.coinCost)) return false;
-  const misionesAntes = misionesSecundariasHechas(this.progress);
   for (const [matId, needed] of Object.entries(rec.requiredMaterials)) {
     this.progress.inventory[matId] = Math.max(0, (this.progress.inventory[matId] ?? 0) - needed);
   }
@@ -361,7 +359,7 @@ export function craftRecipe(this: JuramentoGame, recipeId: string): boolean {
   if (popupToShow) {
     this.hud.enqueueAcquisitionPopup(popupToShow);
   }
-  premiaMisionesSecundarias(this, misionesAntes);
+  revisaMisiones(this);
   void saveProgress(this.snapshotProgress());
   return true;
 }

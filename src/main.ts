@@ -214,6 +214,9 @@ export class JuramentoGame {
 
   // Dialogue & Shop state
   activeDialogueId: string | null = null;
+  /** personaje, letrero o altar con el que se esta hablando */
+  hablaCon: string | null = null;
+  relojMisiones = 0;
   activeShopId: 'shop_vado' | 'shop_alto_sello' | null = null;
   nearestInteractLabel: string | null = null;
   nearestInteractAction: (() => void) | null = null;

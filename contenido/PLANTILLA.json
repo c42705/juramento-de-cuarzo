@@ -1,0 +1,61 @@
+{
+  "voces": {
+    "ejemplo_molinera": { "nombre": "Molinera de ejemplo" }
+  },
+  "misiones": {
+    "sq_ejemplo": {
+      "tipo": "secundaria",
+      "titulo": "Título de ejemplo",
+      "resumen": "Ayuda a la molinera de los Prados",
+      "descripcion": "La [[q:sq_ejemplo:molinera]] ha perdido tres sacos por culpa de los errantes de los [[q:sq_ejemplo:Prados de Ceniza]].",
+      "zona": "prados_ceniza",
+      "senala": "ejemplo_molinera",
+      "objetivos": [
+        { "derrotar": "errante", "zona": "prados_ceniza", "cantidad": 3, "texto": "Derrota a los errantes de los Prados ({llevas}/{cantidad})." },
+        { "reunir": "quartz_dust", "cantidad": 4, "texto": "Reúne polvo de cuarzo ({llevas}/{cantidad})." },
+        { "hablar": "ejemplo_molinera", "texto": "Vuelve con la molinera." }
+      ],
+      "alCompletar": ["monedas:120", "exp:150", "dar:potion_minor:2", "nota:La molinera: recuperó sus sacos."]
+    }
+  },
+  "personajes": {
+    "ejemplo_molinera": {
+      "zona": "prados_ceniza", "x": 6, "z": 3,
+      "etiqueta": "Hablar con la molinera",
+      "imagen": "assets/sprites/npc_mercader.png",
+      "dialogo": [
+        { "si": "hecha:sq_ejemplo", "pon": "ejemplo_gracias" },
+        { "si": "objetivo:sq_ejemplo:3", "pon": "ejemplo_entrega" },
+        { "si": "empezada:sq_ejemplo", "pon": "ejemplo_espera" },
+        { "pon": "ejemplo_encargo" }
+      ]
+    }
+  },
+  "dialogos": {
+    "ejemplo_encargo": {
+      "lineas": [
+        { "quien": "ejemplo_molinera", "gesto": "inquieto", "texto": "Los errantes se han llevado tres sacos. Sin ellos no hay pan." },
+        { "quien": "sela", "gesto": "serio", "texto": "¿Y qué gano yo?" }
+      ],
+      "opciones": [
+        { "texto": "«Los traeré.»", "haz": ["empieza:sq_ejemplo"] },
+        { "texto": "«Ahora no.»" }
+      ]
+    },
+    "ejemplo_espera": {
+      "lineas": [{ "quien": "ejemplo_molinera", "gesto": "inquieto", "texto": "Siguen ahí fuera. Los oigo de noche." }],
+      "opciones": [{ "texto": "«Sigo en ello.»" }]
+    },
+    "ejemplo_entrega": {
+      "lineas": [{ "quien": "ejemplo_molinera", "gesto": "solemne", "texto": "Los tres. Y el polvo que pedí para la muela." }],
+      "opciones": [
+        { "texto": "«Aquí está todo.»", "exige": { "cond": "tiene:quartz_dust:4", "aviso": "Te falta polvo de cuarzo" }, "haz": ["quitar:quartz_dust:4"] },
+        { "texto": "«Me lo quedo un poco más.»", "aplaza": true }
+      ]
+    },
+    "ejemplo_gracias": {
+      "lineas": [{ "quien": "ejemplo_molinera", "gesto": "solemne", "texto": "La muela gira. No olvido quién ayudó." }],
+      "opciones": [{ "texto": "«Que siga girando.»" }]
+    }
+  }
+}

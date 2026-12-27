@@ -1,0 +1,88 @@
+{
+  "ending_shatter": {
+    "si": "marca:peaje_pagado",
+    "titulo": "Final I · El Juramento Roto",
+    "subtitulo": "Herencia desde el Libro del Sello",
+    "imagen": "assets/ui/ending_shatter.png",
+    "frase": "«Pagué el peaje porque toda herencia exige tinta antes que sangre.»",
+    "parrafos": [
+      "El altar reconoce tu nombre en el Libro. Sela hunde su palma marcada en el núcleo y quiebra el juramento desde dentro.",
+      "El mundo se cristaliza bajo el mando de la Cuarta."
+    ],
+    "paginas": [
+      {
+        "imagen": "assets/ui/ending_shatter.png",
+        "titulo": "I · El Nombre en el Libro",
+        "frase": "«Pagué el peaje porque toda herencia exige tinta antes que sangre.»",
+        "texto": "Con los tres custodios vencidos, el Altar de Alto Sello reconoce el nombre de Sela inscrito en el Libro del Sello. Las vetas carmesí se inclinan ante su pulso."
+      },
+      {
+        "imagen": "assets/ui/ending_shatter_2.png",
+        "titulo": "II · La Fractura del Núcleo",
+        "texto": "Sela hunde su palma izquierda marcada en el corazón del Cristal Madre. Una onda dorada y glacial parte las columnas antiguas y quiebra el viejo juramento desde adentro."
+      },
+      {
+        "imagen": "assets/ui/ending_shatter_3.png",
+        "titulo": "III · Dominio de la Cuarta",
+        "texto": "Sobre las brumas de Vado Ceniza se alzan agujas traslúcidas de cuarzo eterno. Ni deuda ni olvido escapan ya a la vigilia de la Cuarta."
+      }
+    ]
+  },
+  "ending_seal": {
+    "si": "marca:peaje_rechazado",
+    "titulo": "Final II · El Sello Eterno",
+    "subtitulo": "Coronación sobre la Sima",
+    "imagen": "assets/ui/ending_seal.png",
+    "frase": "«No vine a liberar el pozo. Vine a ocupar la silla que me dejaron vacía.»",
+    "parrafos": [
+      "Sin el Libro, Sela desciende a la Sima y toma el trono helado de Maren.",
+      "Bajo una corona de escarcha y ceniza, reina la Cuarta sobre el sello eterno."
+    ],
+    "paginas": [
+      {
+        "imagen": "assets/ui/ending_seal.png",
+        "titulo": "I · La Silla Vacía",
+        "frase": "«No vine a liberar el pozo. Vine a ocupar la silla que me dejaron vacía.»",
+        "texto": "Sin su nombre en el Libro de la Iglesia, el Cristal Madre rehúsa quebrarse. Sela contempla el abismo y elige el único pacto que los custodios jamás pudieron romper."
+      },
+      {
+        "imagen": "assets/ui/ending_seal_2.png",
+        "titulo": "II · Descenso a la Sima",
+        "texto": "Sela desciende por los peldaños helados de La Sima de Cuarzo mientras el silencio glacial envuelve la comarca y los viejos sellos responden a su paso."
+      },
+      {
+        "imagen": "assets/ui/ending_seal_3.png",
+        "titulo": "III · Trono de Escarcha y Ceniza",
+        "texto": "Bajo una corona de escarcha y ceniza, la Cuarta ocupa el trono de Maren. El sello permanece intacto para siempre, sostenido por una nueva guardiana inmortal."
+      }
+    ]
+  },
+  "ending_ash": {
+    "titulo": "Final III · Ceniza y Cristal",
+    "subtitulo": "El nombre borrado",
+    "imagen": "assets/ui/ending_ash.png",
+    "frase": "«Sin registro y sin trono, la piedra solo recuerda el silencio.»",
+    "parrafos": [
+      "Sin registro ni trono, el Cristal Madre se fractura en silencio y se apaga.",
+      "Al amanecer, nadie recuerda a la forastera; solo quedan ceniza húmeda y cristal mudo."
+    ],
+    "paginas": [
+      {
+        "imagen": "assets/ui/ending_ash.png",
+        "titulo": "I · El Rechazo de la Deuda",
+        "frase": "«Sin registro y sin trono, la piedra solo recuerda el silencio.»",
+        "texto": "Libre de todo registro y ajena a la ambición de los custodios, Sela apoya su astilla sobre el altar no para reclamarlo, sino para extinguir su eco."
+      },
+      {
+        "imagen": "assets/ui/ending_ash_2.png",
+        "titulo": "II · El Último Suspiro del Cristal",
+        "texto": "El Cristal Madre se resquebraja sin estruendo. Su luz carmesí se deshace en ceniza gris que el viento dispersa mientras la astilla en la mano de Sela se apaga."
+      },
+      {
+        "imagen": "assets/ui/ending_ash_3.png",
+        "titulo": "III · Amanecer sin Huellas",
+        "texto": "Al alba, la niebla se levanta sobre Vado Ceniza. Nadie recuerda el rostro de la forastera que caminó entre las piedras; solo quedan ceniza húmeda y cristal mudo."
+      }
+    ]
+  }
+}

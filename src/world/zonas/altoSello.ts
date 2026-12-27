@@ -294,36 +294,6 @@ export function altoSello(o: Obra): void {
     { x: 0, y: 3.0, z: -7.8, color: 0x6ce8ff, intensity: 22, pulse: true, pulseSpeed: 1.9 }
   );
 
-  const hasBlindCrown =
-    (progress.inventory.blind_king_crown ?? 0) > 0 ||
-    (progress.bossesDefeated.rey_ciego &&
-      !(progress.pendingBossDrops ?? []).some((d) => d.custodian === 'rey_ciego'));
-
-  interactables.push(
-    {
-      id: 'mother_altar',
-      x: 0,
-      z: -7.8,
-      radius: 3.4,
-      label: hasBlindCrown
-        ? 'Tocar el Altar del Cristal Madre (Decidir Final)'
-        : 'Altar del Cristal Madre (Sellado)',
-      dialogueId: hasBlindCrown ? 'altar_ready' : 'altar_locked',
-    },
-    {
-      // Relocated safely into the anteroom before the boss door
-      id: 'alto_cleric',
-      x: -3.6,
-      z: 15.6,
-      radius: 2.8,
-      label: 'Hablar con el Clérigo (Antesala · Almacén)',
-      dialogueId: 'alto_cleric',
-      spritePath: 'assets/sprites/npc_clerigo.png',
-      spriteScale: 2.05,
-      isArenaNpc: false,
-    }
-  );
-
   if (!progress.bossesDefeated.rey_ciego) {
     enemySpawns.push({ id: 'boss_rey_ciego', kind: 'rey_ciego', x: 0, z: -1.8, isBoss: true });
   }

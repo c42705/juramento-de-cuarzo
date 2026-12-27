@@ -1,0 +1,163 @@
+{
+  "misiones": {
+    "sq_forest": {
+      "tipo": "secundaria",
+      "titulo": "Los Años del Bosque",
+      "resumen": "Despierta los tres tocones del Bosque Petrificado (sur de Vado Ceniza)",
+      "descripcion": "Al caer el Centinela, la raíz que cerraba el [[q:sq_forest:camino del sur]] se partió. Detrás hay un bosque de piedra y, en su centro, el [[q:sq_forest:Árbol Padre]].",
+      "zona": "bosque_petrificado",
+      "disponible": "vencido:centinela",
+      "completa": "mecanismo:bosque_petrificado:c10_20",
+      "pasos": [
+        {
+          "si": ["en:bosque_petrificado", "mecanismo:bosque_petrificado:S10_18"],
+          "texto": "El Árbol Padre se ha abierto: entra en su tronco, al sur del bosque."
+        },
+        { "si": "en:bosque_petrificado", "texto": "Cuenta los anillos de los tres tocones y despiértalos del más joven al más viejo." },
+        { "texto": "Sal por el camino del sur de Vado Ceniza hasta el Bosque Petrificado." }
+      ]
+    },
+    "sq_marsh": {
+      "tipo": "secundaria",
+      "titulo": "La Barca del Salinero",
+      "resumen": "Vacía la balsa grande de la Marisma de Sal (oeste de Vado Ceniza)",
+      "descripcion": "Un salinero perdió su barca en la [[q:sq_marsh:Marisma de Sal]]. Sigue en el fondo de la balsa grande, y sus [[q:sq_marsh:compuertas]] aún giran.",
+      "zona": "marisma_sal",
+      "disponible": "visitada:prados_ceniza",
+      "completa": "mecanismo:marisma_sal:c9_18",
+      "pasos": [
+        { "si": "no en:marisma_sal", "texto": "Sal por el camino del oeste de Vado Ceniza hasta la Marisma de Sal." },
+        { "si": ["mecanismo:marisma_sal:i4_3", "mecanismo:marisma_sal:i14_19"], "texto": "La balsa está vacía: registra la barca encallada." },
+        {
+          "texto": "Abre las compuertas del norte y del sur ({hechas}/2). La costra fina no aguanta parada.",
+          "cuenta": ["mecanismo:marisma_sal:i4_3", "mecanismo:marisma_sal:i14_19"]
+        }
+      ]
+    },
+    "sq_peaks": {
+      "tipo": "secundaria",
+      "titulo": "Tres Fuegos en la Cumbre",
+      "resumen": "Enciende los tres braseros de las Cumbres Heladas (norte del Claustro)",
+      "descripcion": "En las [[q:sq_peaks:Cumbres Heladas]] queda un santuario cerrado por el hielo. Según la losa del camino, sus [[q:sq_peaks:tres braseros]] mantenían la puerta abierta.",
+      "zona": "cumbres_heladas",
+      "disponible": "visitada:claustro_juicio",
+      "completa": "mecanismo:cumbres_heladas:c10_2",
+      "pasos": [
+        { "si": "en:claustro_juicio", "texto": "Sube por la escalera del norte del Claustro hasta las Cumbres Heladas." },
+        { "si": "no en:cumbres_heladas", "texto": "Ve al Claustro del Juicio (este de Vega) y toma la escalera del norte." },
+        {
+          "si": ["mecanismo:cumbres_heladas:i4_7", "mecanismo:cumbres_heladas:i16_11", "mecanismo:cumbres_heladas:i15_18"],
+          "texto": "La puerta del santuario ya no tiene hielo: entra al norte de la plaza."
+        },
+        {
+          "texto": "Enciende los braseros de la cornisa, el lago y el peregrino ({hechas}/3). Cuando sople el viento, arrímate a la roca.",
+          "cuenta": ["mecanismo:cumbres_heladas:i4_7", "mecanismo:cumbres_heladas:i16_11", "mecanismo:cumbres_heladas:i15_18"]
+        }
+      ]
+    },
+    "sq_mines": {
+      "tipo": "secundaria",
+      "titulo": "La Veta que Canta",
+      "resumen": "Encuentra la veta oculta de las Minas de Cuarzo (norte de la Sima)",
+      "descripcion": "De las [[q:sq_mines:Minas de Cuarzo]] salió la piedra del Sello. Los mineros dejaron escrito que la [[q:sq_mines:veta buena]] solo se muestra con los faroles apagados.",
+      "zona": "minas_cuarzo",
+      "disponible": "vencido:maren",
+      "completa": "mecanismo:minas_cuarzo:c17_19",
+      "pasos": [
+        {
+          "si": ["en:minas_cuarzo", "mecanismo:minas_cuarzo:l17_9", "mecanismo:minas_cuarzo:l18_14", "mecanismo:minas_cuarzo:l18_16"],
+          "texto": "La roca se ha abierto al sur del salón de la geoda: recoge lo que guardaba la veta."
+        },
+        { "si": "en:minas_cuarzo", "texto": "Consigue la llave de la galería norte, entra en el salón de la geoda y apaga sus tres faroles." },
+        { "si": "en:sima_cuarzo", "texto": "Cruza el derrumbe abierto al norte de la Sima de Cuarzo para entrar en las Minas." },
+        { "texto": "Vuelve a la Sima de Cuarzo (oeste de Vega) y cruza el paso del norte hacia las Minas." }
+      ]
+    }
+  },
+  "personajes": {
+    "bosque_anillos": { "zona": "bosque_petrificado", "x": 2.8, "z": -14.2, "radio": 1.4, "etiqueta": "Leer la marca", "dialogo": "bosque_anillos" },
+    "bosque_raices": { "zona": "bosque_petrificado", "x": -11, "z": 1.4, "radio": 1.4, "etiqueta": "Leer el mango", "dialogo": "bosque_raices" },
+    "cumbres_losa": { "zona": "cumbres_heladas", "x": -2.6, "z": 11.4, "radio": 1.4, "etiqueta": "Leer la losa", "dialogo": "cumbres_losa" },
+    "cumbres_lago": { "zona": "cumbres_heladas", "x": 5.2, "z": 3.4, "radio": 1.4, "etiqueta": "Mirar el lago", "dialogo": "cumbres_lago" },
+    "marisma_compuertas": { "zona": "marisma_sal", "x": 13, "z": -2.8, "radio": 1.4, "etiqueta": "Leer el tablón", "dialogo": "marisma_compuertas" },
+    "marisma_costra": { "zona": "marisma_sal", "x": 5, "z": 4.6, "radio": 1.4, "etiqueta": "Leer el tablón torcido", "dialogo": "marisma_costra" },
+    "minas_vagoneta": { "zona": "minas_cuarzo", "x": 2.6, "z": -4.6, "radio": 1.5, "etiqueta": "Leer el aviso", "dialogo": "minas_vagoneta" },
+    "minas_pizarra": { "zona": "minas_cuarzo", "x": 8.8, "z": -0.6, "radio": 1.5, "etiqueta": "Leer la pizarra", "dialogo": "minas_pizarra" }
+  },
+  "dialogos": {
+    "bosque_anillos": {
+      "lineas": [
+        {
+          "quien": "marca_corteza",
+          "gesto": "solemne",
+          "texto": "«El Árbol Padre solo atiende a quien sabe esperar. Despierta a sus hijos por edad: primero el que menos años cuenta, al final el que más. Si te equivocas, las raíces te lo dirán»."
+        }
+      ],
+      "opciones": [{ "texto": "Contar los anillos." }]
+    },
+    "bosque_raices": {
+      "lineas": [{ "quien": "hacha", "gesto": "solemne", "texto": "«No te pares en la tierra rota. Lo que hay debajo oye los pasos»." }],
+      "opciones": [{ "texto": "Seguir andando." }]
+    },
+    "marisma_compuertas": {
+      "lineas": [
+        {
+          "quien": "tablon_salinero",
+          "gesto": "solemne",
+          "texto": "«Dos compuertas, la del norte y la del sur. Con las dos abiertas se vacía la balsa grande, y con ella vuelve mi barca. Lo que llevaba dentro, para quien la encuentre»."
+        }
+      ],
+      "opciones": [{ "texto": "Buscar las compuertas." }]
+    },
+    "marisma_costra": {
+      "lineas": [
+        {
+          "quien": "tablon_torcido",
+          "gesto": "solemne",
+          "texto": "«Donde la sal cruje, no te detengas: aguanta un paso, no dos. Lo de abajo quema»."
+        }
+      ],
+      "opciones": [{ "texto": "Pisar con cuidado." }]
+    },
+    "cumbres_losa": {
+      "lineas": [
+        {
+          "quien": "losa_camino",
+          "gesto": "solemne",
+          "texto": "«Tres fuegos para tres vigilias: el de la cornisa, el del lago y el del peregrino. Mientras ardan los tres, la puerta no conocerá el hielo. Si sopla el viento, arrímate a la roca»."
+        }
+      ],
+      "opciones": [{ "texto": "Seguir subiendo." }]
+    },
+    "cumbres_lago": {
+      "lineas": [
+        {
+          "quien": "sela",
+          "gesto": "cauteloso",
+          "texto": "Hay algo ahí dentro, en el bloque del centro. El hielo es demasiado grueso para el acero… pero no para una llama."
+        }
+      ],
+      "opciones": [{ "texto": "Volver al lago." }]
+    },
+    "minas_pizarra": {
+      "lineas": [
+        {
+          "quien": "pizarra",
+          "gesto": "solemne",
+          "texto": "Con tiza, muchas manos: «La veta buena no brilla con luz: canta sin ella. Apagad los tres faroles del salón y esperad». Debajo, otra letra: «No la despertéis. Se acuerda de nosotros»."
+        }
+      ],
+      "opciones": [{ "texto": "Dejar la tiza donde estaba." }]
+    },
+    "minas_vagoneta": {
+      "lineas": [
+        {
+          "quien": "aviso_puntal",
+          "gesto": "serio",
+          "texto": "«Galería norte: las vagonetas pasan solas desde que callamos la mina. Apartaos de la vía cuando tiemble. El tapón del oeste no cede a pico: hará falta una carga entera a toda marcha»."
+        }
+      ],
+      "opciones": [{ "texto": "Seguir la vía." }]
+    }
+  }
+}

@@ -161,51 +161,6 @@ export function vadoCeniza(o: Obra): void {
   animatedObjects.push({ mesh: altarSpire, baseY: 1.38, phase: 0.8, spin: 0.85 });
   colliders.push({ x: 0, z: -10.2, r: 1.0 });
 
-  interactables.push(
-    {
-      id: 'vado_altar_custodian',
-      x: 0,
-      z: -10.2,
-      radius: 3.4,
-      label: progress.bossesDefeated.centinela ? 'Altar de Vado Ceniza (Vigilia cumplida)' : 'Altar de Vado Ceniza',
-      dialogueId: progress.bossesDefeated.centinela ? 'vado_altar_cleared' : 'vado_altar_custodian',
-    },
-    {
-      id: 'vado_well',
-      x: -5.8,
-      z: -1.2,
-      radius: 3.1,
-      label: (progress.inventory.quartz_key ?? 0) > 0
-        ? 'Bajar por el Pozo con la Llave de cuarzo'
-        : progress.bossesDefeated.centinela ? 'Examinar el Pozo' : 'Examinar el Pozo Sellado',
-      dialogueId: (progress.inventory.quartz_key ?? 0) > 0
-        ? 'vado_well_key'
-        : progress.bossesDefeated.centinela ? 'vado_well_open' : 'vado_well_sealed',
-    },
-    {
-      id: 'vado_elder',
-      x: -1.6,
-      z: -4.2,
-      radius: 2.3,
-      label: 'Hablar con el Anciano',
-      dialogueId: 'vado_elder_start',
-      spritePath: 'assets/sprites/npc_clerigo.png',
-      spriteScale: 2.05,
-      isArenaNpc: true,
-    },
-    {
-      id: 'vado_merchant',
-      x: 7.0,
-      z: 0.8,
-      radius: 2.5,
-      label: 'Hablar con el Mercader (Tienda)',
-      dialogueId: 'vado_merchant',
-      spritePath: 'assets/sprites/npc_mercader.png',
-      spriteScale: 2.0,
-      isArenaNpc: true,
-    }
-  );
-
   // North portal to Prados de Ceniza
   portals.push({
     x: 0,

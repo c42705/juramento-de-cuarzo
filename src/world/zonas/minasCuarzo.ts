@@ -188,12 +188,11 @@ export function minasCuarzo(o: Obra): void {
   });
 
   // avisos de la cuadrilla
-  for (const [x, z, id, label] of [[2.6, -5.2, 'minas_vagoneta', 'Leer el aviso'], [8.8, -1.2, 'minas_pizarra', 'Leer la pizarra']] as const) {
+  for (const [x, z] of [[2.6, -5.2], [8.8, -1.2]] as const) { // letreros minas_* (contenido/)
     deco.bloque('madera', 0.12, 1.3, 0.12, x, 0.65, z);
     deco.bloque('madera', 0.95, 0.62, 0.08, x, 1.15, z + 0.08, 0.05);
     deco.sombra(x, z, 0.4);
     o.colliders.push({ x, z, r: 0.2 });
-    o.interactables.push({ id, x, z: z + 0.6, radius: 1.5, label, dialogueId: id });
   }
 
   // polvo de cuarzo en el aire

@@ -1,3 +1,4 @@
+import { rellena } from '../../contenido/motor';
 import { DIALOGUES } from '../../data/narrative';
 import { formatRichText } from '../../data/quests';
 import type { DialogueSide, PersistentProgress } from '../../types';
@@ -152,7 +153,7 @@ export function showDialogueLine(this: GameHUD, index: number): void {
   }
 
   // Format rich text preserving gold/blue quest highlights
-  this.dlgFormattedHtml = formatRichText(line.text, this.dlgProgress);
+  this.dlgFormattedHtml = formatRichText(rellena(this.dlgProgress, line.text), this.dlgProgress);
   this.dlgTotalChars = this.countPlainChars(this.dlgFormattedHtml);
   this.dlgRevealedChars = 0;
   this.dlgTypeAccum = 0;

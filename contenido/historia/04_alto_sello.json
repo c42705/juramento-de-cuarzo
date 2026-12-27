@@ -1,0 +1,85 @@
+{
+  "personajes": {
+    "mother_altar": {
+      "zona": "alto_sello",
+      "x": 0,
+      "z": -7.8,
+      "radio": 3.4,
+      "etiqueta": [
+        {
+          "si": ["tiene:blind_king_crown o vencido:rey_ciego", "tiene:blind_king_crown o no por_recoger:rey_ciego"],
+          "pon": "Tocar el Altar del Cristal Madre (Decidir Final)"
+        },
+        { "pon": "Altar del Cristal Madre (Sellado)" }
+      ],
+      "dialogo": [
+        { "si": ["tiene:blind_king_crown o vencido:rey_ciego", "tiene:blind_king_crown o no por_recoger:rey_ciego"], "pon": "altar_ready" },
+        { "pon": "altar_locked" }
+      ]
+    },
+    "alto_cleric": {
+      "zona": "alto_sello",
+      "x": -3.6,
+      "z": 15.6,
+      "radio": 2.8,
+      "etiqueta": "Hablar con el Clérigo (Antesala · Almacén)",
+      "dialogo": "alto_cleric",
+      "imagen": "assets/sprites/npc_clerigo.png",
+      "tamano": 2.05
+    }
+  },
+  "dialogos": {
+    "alto_cleric": {
+      "lineas": [
+        {
+          "quien": "clerigo",
+          "gesto": "inquieto",
+          "texto": "Detente en la antesala, forastera. No cruces ese umbral a la ligera: tras las columnas heladas aguarda [[q:mq_rey_ciego:El Rey Ciego]]."
+        },
+        { "quien": "sela", "gesto": "serio", "texto": "El frío del cuarzo se siente incluso desde aquí. ¿Por qué te quedas fuera de la cámara?" },
+        {
+          "quien": "clerigo",
+          "gesto": "severo",
+          "texto": "Porque nadie sin la marca sobrevive al segundo despertar del Rey. Si cae de rodillas, aléjate: el pulso del sello te repelerá antes de que se alce con el doble de furia. Abastécete aquí antes de cruzar la puerta."
+        }
+      ],
+      "opciones": [
+        { "texto": "«Muéstrame el almacén del Sello antes de entrar.»", "haz": ["tienda:shop_alto_sello"] },
+        { "texto": "«¿Qué necesito para tocar el Altar?»", "va": "alto_cleric_2" },
+        { "texto": "«Cruzaré el umbral ahora.»" }
+      ]
+    },
+    "alto_cleric_2": {
+      "lineas": [
+        {
+          "quien": "clerigo",
+          "gesto": "inquieto",
+          "texto": "Mientras [[q:mq_rey_ciego:El Rey Ciego]] siga custodiando la nave interior, el [[q:mq_altar:Altar del Cristal Madre]] rechazará tu mano. Prepara fuego, cristal y bálsamos en esta antesala antes de cruzar el arco."
+        }
+      ],
+      "opciones": [{ "texto": "«Lo veremos frente a la piedra.»" }]
+    },
+    "altar_locked": {
+      "avisaNivel": "rey_ciego",
+      "lineas": [
+        {
+          "quien": "sela",
+          "gesto": "serio",
+          "texto": "La veta carmesí rechaza tu mano. Vuelve cuando hayas derrotado a [[q:mq_rey_ciego:El Rey Ciego]] frente a este altar."
+        }
+      ],
+      "opciones": [{ "texto": "Retroceder." }]
+    },
+    "altar_ready": {
+      "avisaNivel": "rey_ciego",
+      "lineas": [
+        {
+          "quien": "sela",
+          "gesto": "solemne",
+          "texto": "Los custodios han caído. El [[q:mq_altar:Altar del Cristal Madre]] late a un palmo de tu mano izquierda. Ha llegado el momento de decidir el destino del sello."
+        }
+      ],
+      "opciones": [{ "texto": "Apoyar la palma marcada sobre el Cristal Madre.", "haz": ["final"] }, { "texto": "Aún no." }]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+// Generado por tools/contenido/indice.mjs: no editar a mano
+import type { ArchivoHistoria } from './tipos';
+import a0 from '../../contenido/historia/00_voces.json';
+import a1 from '../../contenido/historia/01_principal.json';
+import a2 from '../../contenido/historia/02_sendero_molino.json';
+import a3 from '../../contenido/historia/03_vado_ceniza.json';
+import a4 from '../../contenido/historia/04_alto_sello.json';
+import a5 from '../../contenido/historia/05_parajes.json';
+
+export const ARCHIVOS = [
+  ['00_voces.json', a0],
+  ['01_principal.json', a1],
+  ['02_sendero_molino.json', a2],
+  ['03_vado_ceniza.json', a3],
+  ['04_alto_sello.json', a4],
+  ['05_parajes.json', a5],
+] as unknown as Array<[string, ArchivoHistoria]>;

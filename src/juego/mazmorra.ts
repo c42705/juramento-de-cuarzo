@@ -13,7 +13,8 @@ import { golpeaBioma, interactuaBioma, updateBioma } from './biomas';
 import { golpeaHielo, updateClima } from './clima';
 import { despierta, updateTierras } from './tierras';
 import { subjefeDeZona } from '../data/subjefes';
-import { misionesSecundariasHechas, premiaMisionesSecundarias, rivalCerca } from './misiones';
+import { revisaMisiones } from './historia';
+import { rivalCerca } from './misiones';
 import type { JuramentoGame } from '../main';
 
 /** Reglas de las mazmorras: choques, puertas, llaves, cristales, bloques que se rompen y trampas */
@@ -118,9 +119,8 @@ export function marca(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   g.mazSesion.desde = -1;
   if (p.tipo === 'x' || p.tipo === 'b' || p.tipo === 'v') g.mazSesion.rotos.add(p.id);
   else if (!g.progress.mazmorras.includes(clave(m, p))) {
-    const misionesAntes = misionesSecundariasHechas(g.progress);
     g.progress.mazmorras.push(clave(m, p));
-    premiaMisionesSecundarias(g, misionesAntes);
+    revisaMisiones(g);
     void saveProgress(g.snapshotProgress());
   }
 }

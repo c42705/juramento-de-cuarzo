@@ -1,0 +1,16 @@
+{
+  "voces": {
+    "anciano": { "nombre": "Anciano de Vado Ceniza", "retrato": "assets/ui/portrait_elder.png" },
+    "sela": { "nombre": "Sela", "retrato": "assets/ui/portrait_sela.png" },
+    "mercader": { "nombre": "Mercader de Vado Ceniza", "retrato": "assets/ui/portrait_merchant.png" },
+    "recaudador": { "nombre": "Recaudador del Peaje", "retrato": "assets/ui/portrait_collector.png" },
+    "clerigo": { "nombre": "Clérigo de Alto Sello", "retrato": "assets/ui/portrait_cleric.png" },
+    "marca_corteza": { "nombre": "Marca en la corteza" },
+    "hacha": { "nombre": "Hacha clavada" },
+    "tablon_salinero": { "nombre": "Tablón del salinero" },
+    "tablon_torcido": { "nombre": "Tablón torcido" },
+    "losa_camino": { "nombre": "Losa del camino" },
+    "pizarra": { "nombre": "Pizarra de la cuadrilla" },
+    "aviso_puntal": { "nombre": "Aviso clavado en un puntal" }
+  }
+}

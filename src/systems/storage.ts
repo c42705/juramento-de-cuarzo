@@ -1,3 +1,5 @@
+import { MISIONES } from '../contenido/carga';
+import { completada } from '../contenido/motor';
 import { ESTILO_INICIAL, estiloValido, type EstiloMundo } from '../data/estilos';
 import { EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
 import { ordenValido } from '../data/hechizosArma';
@@ -92,6 +94,9 @@ export function createDefaultProgress(): PersistentProgress {
     unlockedFastTravelPois: ['poi_vado_plaza'],
     endingReached: null,
     mazmorras: [],
+    marcas: [],
+    misionPasos: {},
+    misionesHechas: [],
   };
 }
 
@@ -303,6 +308,12 @@ export async function loadProgress(clave = SAVE_KEY): Promise<{ hasSave: boolean
       merged.equippedSpells = ordenHechizos[equippedWeapon]!;
     }
     merged.ordenHechizos = ordenHechizos;
+    merged.marcas = Array.isArray(raw.marcas) ? raw.marcas.filter((x) => typeof x === 'string') : [];
+    merged.misionPasos = Object.fromEntries(Object.entries(raw.misionPasos ?? {}).filter(([k, v]) => k in MISIONES && Number.isInteger(v?.paso) && Number.isFinite(v?.cuenta)));
+    // partidas de antes: lo ya cumplido cuenta como premiado
+    merged.misionesHechas = Array.isArray(raw.misionesHechas)
+      ? raw.misionesHechas.filter((x) => typeof x === 'string')
+      : Object.keys(MISIONES).filter((k) => completada(merged, k, MISIONES[k]));
     return { hasSave: true, data: merged };
   } catch {
     return { hasSave: false, data: def };

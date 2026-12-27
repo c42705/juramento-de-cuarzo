@@ -129,9 +129,9 @@ export function bosquePetrificado(o: Obra): void {
     };
   });
 
-  for (const [x, z, id, label] of [[2.8, -14.2, 'bosque_anillos', 'Leer la marca'], [-11, 1.4, 'bosque_raices', 'Leer el mango']] as const) {
-    if (id === 'bosque_anillos') { deco.bloque('madera', 0.13, 1.3, 0.13, x, 0.65, z - 0.5); deco.bloque('madera', 0.95, 0.62, 0.08, x, 1.15, z - 0.42, 0.05); deco.sombra(x, z - 0.5, 0.4); o.colliders.push({ x, z: z - 0.5, r: 0.2 }); }
-    o.interactables.push({ id, x, z, radius: 1.4, label, dialogueId: id });
+  {
+    const x = 2.8, z = -14.2; // letrero bosque_anillos (contenido/)
+    { deco.bloque('madera', 0.13, 1.3, 0.13, x, 0.65, z - 0.5); deco.bloque('madera', 0.95, 0.62, 0.08, x, 1.15, z - 0.42, 0.05); deco.sombra(x, z - 0.5, 0.4); o.colliders.push({ x, z: z - 0.5, r: 0.2 }); }
   }
 
   // ceniza que cae y chispas de ambar que suben

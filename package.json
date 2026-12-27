@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "dev": "node tools/build.mjs --serve",
-    "check": "node node_modules/typescript/bin/tsc --noEmit"
+    "check": "node node_modules/typescript/bin/tsc --noEmit",
+    "contenido": "node tools/contenido/revisa.mjs"
   },
   "dependencies": {
     "eventemitter3": "^5.0.4",

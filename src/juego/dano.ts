@@ -1,3 +1,4 @@
+import { revisaMisiones } from './historia';
 import { caeEnRush, caidaRush } from './bossRush';
 import { tonoRival } from './bichos';
 import { RADIO_ASCUA } from '../systems/ascuaVfx';
@@ -373,6 +374,7 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
   }
 
   if (this.rush) { caeEnRush(this, enemy); return; }
+  revisaMisiones(this, { que: 'derrota', tipo: enemy.arch.kind, zona: this.currentZone?.id ?? this.progress.zone });
 
   // los jefes sueltan una bolsa de verdad; los rivales de zonas altas, algo mas
   const droppedCoins = enemy.arch.isBoss ? 100 + enemy.nivel : enemy.esSubjefe ? (60 + enemy.nivel) * (enemy.nocturno ? 2 : 1) : Math.round(rollEnemyCoinDrop(enemy.arch.enemyTier, isMarked) * (1 + enemy.nivel / 90));

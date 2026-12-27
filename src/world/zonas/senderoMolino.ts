@@ -60,21 +60,6 @@ export function senderoMolino(o: Obra): void {
 
   interactables.push(
     {
-      id: 'toll_collector',
-      x: 3.2,
-      z: -0.6,
-      radius: 2.7,
-      label: 'Hablar con el Recaudador del Peaje',
-      dialogueId:
-        progress.millToll === 'paid'
-          ? 'mill_toll_paid_done'
-          : progress.millToll === 'refused'
-          ? 'mill_toll_refused_done'
-          : 'mill_toll_start',
-      spritePath: 'assets/sprites/npc_recaudador.png',
-      spriteScale: 2.05,
-    },
-    {
       id: 'shrine_frost_fang',
       x: 16.2,
       z: 0,

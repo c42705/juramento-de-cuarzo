@@ -214,7 +214,6 @@ export interface SpellDef {
 export interface DialogueChoice {
   label: string;
   nextNode?: string;
-  action?: string;
   condition?: (state: PersistentProgress) => boolean;
 }
 
@@ -327,6 +326,12 @@ export interface PersistentProgress {
   endingReached: EndingId | null;
   /** llaves, puertas, cofres y cristales ya resueltos: 'zona:pieza' */
   mazmorras: string[];
+  /** lo que la historia recuerda (efecto 'marca' de contenido/) */
+  marcas: string[];
+  /** misiones de objetivos en marcha: por cual va y cuanto lleva */
+  misionPasos: Record<string, { paso: number; cuenta: number }>;
+  /** misiones terminadas y ya premiadas */
+  misionesHechas: string[];
 }
 
 export interface GameHandle {

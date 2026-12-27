@@ -1,0 +1,252 @@
+{
+  "misiones": {
+    "sq_vado_merchant": {
+      "tipo": "secundaria",
+      "titulo": "Pertrechos de Vado Ceniza",
+      "resumen": "Compra equipo o un filo al Mercader de Vado Ceniza",
+      "descripcion": "Visita al [[q:sq_vado_merchant:Mercader de Vado Ceniza]] en el puesto de la plaza para abastecerte de equipo y consultar rumores de la comarca.",
+      "zona": "vado_ceniza",
+      "senala": "vado_merchant",
+      "disponible": "siempre",
+      "completa": "tiene:weapon.quartz_dagger o tiene:armor.ash_vest o tiene:acc.swift_boots",
+      "pasos": [
+        { "si": "en:vado_ceniza", "texto": "Habla con el Mercader junto al puesto del lado este y adquiere un filo o pieza de equipo." },
+        { "texto": "Regresa a Vado Ceniza y visita al Mercader en su puesto del lado derecho de la plaza." }
+      ]
+    }
+  },
+  "personajes": {
+    "vado_altar_custodian": {
+      "zona": "vado_ceniza",
+      "x": 0,
+      "z": -10.2,
+      "radio": 3.4,
+      "etiqueta": [{ "si": "vencido:centinela", "pon": "Altar de Vado Ceniza (Vigilia cumplida)" }, { "pon": "Altar de Vado Ceniza" }],
+      "dialogo": [{ "si": "vencido:centinela", "pon": "vado_altar_cleared" }, { "pon": "vado_altar_custodian" }]
+    },
+    "vado_well": {
+      "zona": "vado_ceniza",
+      "x": -5.8,
+      "z": -1.2,
+      "radio": 3.1,
+      "etiqueta": [
+        { "si": "tiene:quartz_key", "pon": "Bajar por el Pozo con la Llave de cuarzo" },
+        { "si": "vencido:centinela", "pon": "Examinar el Pozo" },
+        { "pon": "Examinar el Pozo Sellado" }
+      ],
+      "dialogo": [{ "si": "tiene:quartz_key", "pon": "vado_well_key" }, { "si": "vencido:centinela", "pon": "vado_well_open" }, { "pon": "vado_well_sealed" }]
+    },
+    "vado_elder": {
+      "zona": "vado_ceniza",
+      "x": -1.6,
+      "z": -4.2,
+      "radio": 2.3,
+      "etiqueta": "Hablar con el Anciano",
+      "dialogo": "vado_elder_start",
+      "imagen": "assets/sprites/npc_clerigo.png",
+      "tamano": 2.05,
+      "enRuedo": true
+    },
+    "vado_merchant": {
+      "zona": "vado_ceniza",
+      "x": 7,
+      "z": 0.8,
+      "radio": 2.5,
+      "etiqueta": "Hablar con el Mercader (Tienda)",
+      "dialogo": "vado_merchant",
+      "imagen": "assets/sprites/npc_mercader.png",
+      "tamano": 2,
+      "enRuedo": true
+    }
+  },
+  "dialogos": {
+    "vado_elder_start": {
+      "lineas": [
+        {
+          "quien": "anciano",
+          "gesto": "solemne",
+          "texto": "No esperaba ver a nadie cruzar Vado Ceniza con esta ceniza. La Iglesia selló el [[q:mq_well:Pozo Sellado]] hace veinte años."
+        },
+        {
+          "quien": "sela",
+          "gesto": "serio",
+          "texto": "La astilla de mi palma no ha dejado de latir desde que crucé el vado. Si el cristal responde aquí, necesito ver el brocal."
+        },
+        {
+          "quien": "anciano",
+          "gesto": "cauteloso",
+          "texto": "El Cristal recuerda cada firma. Tres subjefes guardan los fragmentos de la barrera de Vega; o fuerza el [[q:mq_well:Pozo Sellado]] con la palma y tres Astillas de cristal."
+        }
+      ],
+      "opciones": [
+        { "texto": "«Ábreme paso. Me ocuparé del Centinela.»", "va": "vado_elder_debt" },
+        { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "va": "vado_elder_oath" },
+        { "texto": "«¿Has escuchado algún rumor sobre reliquias?»", "va": "vado_elder_rumor" },
+        { "texto": "«Seguiré mi camino.»" }
+      ]
+    },
+    "vado_elder_debt": {
+      "lineas": [
+        {
+          "quien": "anciano",
+          "gesto": "inquieto",
+          "texto": "Si aún no llevas equipo suficiente, ¿por qué no preguntas al [[q:sq_vado_merchant:Mercader de Vado Ceniza]] en el puesto del este? Cuando estés lista, reúne los tres fragmentos en Marisma, Cripta y Capilla, o apoya la mano en el [[q:mq_well:Pozo Sellado]]."
+        }
+      ],
+      "opciones": [{ "texto": "«No te preocupes. Sé exactamente cuánto pesa un sello.»" }]
+    },
+    "vado_elder_oath": {
+      "lineas": [
+        {
+          "quien": "anciano",
+          "gesto": "serio",
+          "texto": "Tres custodios sostienen la vigilia: el [[q:mq_centinela:Centinela de Cuarzo]] en Vega de Cuarzo, [[q:mq_maren:Maren, Nodriza de la Sima]] y [[q:mq_rey_ciego:El Rey Ciego]] en [[q:mq_rey_ciego:Alto Sello]]."
+        },
+        { "quien": "sela", "gesto": "solemne", "texto": "Tres nombres grabados en la piedra... y un cuarto que la Iglesia prefirió borrar." },
+        {
+          "quien": "anciano",
+          "gesto": "inquieto",
+          "texto": "La llave de cuarzo la escondí en el cofre del molino. No fue para guardarla de la Iglesia; fue para no tenerla en casa."
+        }
+      ],
+      "opciones": [{ "texto": "«Comprobaré si siguen cumpliendo su parte.»" }, { "texto": "«Gracias por el aviso.»" }]
+    },
+    "vado_elder_rumor": {
+      "lineas": [
+        {
+          "quien": "anciano",
+          "gesto": "cauteloso",
+          "texto": "Escuché un rumor sobre el [[q:sq_frost_fang:Colmillo de Escarcha]]: si vas al [[q:sq_frost_fang:Sendero del Molino]] al este de los Prados y cruzas más allá del peaje, hallarás el [[q:sq_frost_fang:Altar Helado]]. Su escarcha debilita al [[q:mq_centinela:Centinela de Cuarzo]]."
+        }
+      ],
+      "opciones": [{ "texto": "«Lo tendré presente.»" }]
+    },
+    "vado_well_sealed": {
+      "avisaNivel": "centinela",
+      "lineas": [
+        {
+          "quien": "sela",
+          "gesto": "serio",
+          "texto": "Una aguja de cuarzo azulado obstruye el brocal del [[q:mq_well:Pozo Sellado]]. Al acercar tu mano izquierda, la astilla de tu palma vibra con un pulso frío y familiar. Nivel recomendado: {nivel:centinela}."
+        }
+      ],
+      "opciones": [{ "texto": "Apoyar la palma izquierda (gasta 3 Astillas de cristal).", "va": "vado_well_confirm" }, { "texto": "Retirar la mano por ahora." }]
+    },
+    "vado_well_confirm": {
+      "avisaNivel": "centinela",
+      "lineas": [
+        {
+          "quien": "sela",
+          "gesto": "serio",
+          "texto": "La palma responde: el Pozo te llevará al ruedo de [[q:mq_centinela:Vega de Cuarzo]], dentro de la barrera. El [[q:mq_centinela:Centinela de Cuarzo]] saldrá enfurecido (+40 % vida, +15 % daño). Nivel recomendado: {nivel:centinela}. ¿Forzar el sello?"
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "Sí, forzar el sello con 3 Astillas de cristal.",
+          "exige": { "cond": "tiene:crystal_splinter:3", "aviso": "Faltan Astillas de cristal (tienes {tengo:crystal_splinter}/3)" },
+          "haz": [
+            "quitar:crystal_splinter:3",
+            "marca:centinela_enfurecido",
+            "marca:pozo_abierto",
+            "marca:pozo_forzado",
+            "puntos:150",
+            "nota:Pozo de Vado forzado: La astilla de tu palma respondió a la veta y el Centinela despertó enfurecido en Vega de Cuarzo.",
+            "aviso:El Pozo te arrastra al ruedo de Vega · Centinela enfurecido",
+            "viaje:vega_cuarzo:0:5.2"
+          ]
+        },
+        { "texto": "Retirar la mano por ahora." }
+      ]
+    },
+    "vado_well_key": {
+      "avisaNivel": "maren",
+      "lineas": [
+        {
+          "quien": "sela",
+          "gesto": "serio",
+          "texto": "La Llave de cuarzo encaja en el sello. Debajo se abre [[q:mq_maren:La Sima de Cuarzo]]. Nivel recomendado: {nivel:maren}."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "Bajar por el Pozo.",
+          "exige": { "cond": "tiene:quartz_key", "aviso": "Hace falta la Llave de cuarzo" },
+          "haz": [{ "si": "no marca:pozo_abierto", "haz": ["puntos:150"] }, "marca:pozo_abierto", "viaje:sima_cuarzo:0:16"]
+        },
+        { "texto": "Aún no." }
+      ]
+    },
+    "vado_well_open": {
+      "lineas": [
+        {
+          "quien": "sela",
+          "gesto": "solemne",
+          "texto": "El sello del Pozo sigue en su sitio. Hace falta la Llave de cuarzo, escondida en el cofre del molino."
+        }
+      ],
+      "opciones": [{ "texto": "Apartarse del brocal." }]
+    },
+    "vado_merchant": {
+      "lineas": [
+        {
+          "quien": "mercader",
+          "gesto": "cauteloso",
+          "texto": "Si subes hacia los Prados, no vayas sin pociones ni filo nuevo. El polvo de cuarzo mella el acero en una sola noche."
+        },
+        { "quien": "sela", "gesto": "serio", "texto": "Necesito pertrechos que resistan la veta y noticias frescas de los caminos del norte." },
+        {
+          "quien": "mercader",
+          "gesto": "cauteloso",
+          "texto": "¿Quieres ver la mercancía del puesto o prefieres que te cuente lo que se murmura en los caminos?"
+        }
+      ],
+      "opciones": [
+        { "texto": "«Muéstrame lo que tienes.»", "haz": ["tienda:shop_vado"] },
+        { "texto": "«¿Qué se rumorea en los caminos?»", "va": "vado_merchant_rumor" },
+        { "texto": "«¿Sabes algo del peaje del molino?»", "va": "vado_merchant_toll" },
+        { "texto": "«Ahora no.»" }
+      ]
+    },
+    "vado_merchant_rumor": {
+      "lineas": [
+        {
+          "quien": "mercader",
+          "gesto": "inquieto",
+          "texto": "Escuché un rumor sobre los Prados de Ceniza: si cruzas el camino del norte durante una tormenta de cuarzo, un Errante de Cuarzo aparecerá entre la bruma cargando polvo y monedas. Si te faltan fondos, allí podrás reunirlos."
+        }
+      ],
+      "opciones": [{ "texto": "«Buen dato. Veré tu mercancía primero.»", "haz": ["tienda:shop_vado"] }, { "texto": "«Gracias por el aviso.»" }]
+    },
+    "vado_merchant_toll": {
+      "lineas": [
+        {
+          "quien": "mercader",
+          "gesto": "inquieto",
+          "texto": "Al este de los Prados, en el [[q:sq_mill_toll:Sendero del Molino]], el [[q:sq_mill_toll:Recaudador del Peaje]] cobra 150 monedas por inscribir tu nombre en el [[q:sq_mill_toll:Libro del Sello]]. Más allá descansa el [[q:sq_frost_fang:Colmillo de Escarcha]]."
+        }
+      ],
+      "opciones": [{ "texto": "«Un nombre en el Libro siempre acaba cobrándose.»" }, { "texto": "«Muéstrame lo que vendes.»", "haz": ["tienda:shop_vado"] }]
+    },
+    "vado_altar_custodian": {
+      "lineas": [
+        {
+          "quien": "sela",
+          "gesto": "serio",
+          "texto": "El [[q:mq_centinela:Altar de Vado Ceniza]] reposa vacío. El [[q:mq_centinela:Centinela de Cuarzo]] espera ahora en [[q:mq_centinela:Vega de Cuarzo]], tras la barrera de cristal."
+        }
+      ],
+      "opciones": [{ "texto": "Volver a la plaza." }]
+    },
+    "vado_altar_cleared": {
+      "lineas": [
+        {
+          "quien": "sela",
+          "gesto": "solemne",
+          "texto": "El cuarzo del altar reposa en silencio. La primera vigilia ha cedido; quedan [[q:mq_maren:La Sima de Cuarzo]], bajo el Pozo, y [[q:mq_rey_ciego:Alto Sello]], al norte de Vega."
+        }
+      ],
+      "opciones": [{ "texto": "Seguir adelante." }]
+    }
+  }
+}

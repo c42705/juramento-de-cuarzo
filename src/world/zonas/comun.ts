@@ -1,3 +1,4 @@
+import type { PersonajeDatos } from '../../contenido/tipos';
 import type { Mazmorra } from './plano';
 import * as THREE from 'three';
 import { warningTexture, type Deco, type Scenery } from '../scenery';
@@ -35,6 +36,8 @@ export interface ZoneInteractable {
   spriteScale?: number;
   isArenaNpc?: boolean;
   accion?: string;
+  /** escrito en contenido/: lo que dice y su rotulo cambian con la historia */
+  ficha?: PersonajeDatos;
 }
 
 export interface EnemySpawn {
