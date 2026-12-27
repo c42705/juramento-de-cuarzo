@@ -3,10 +3,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bordillo, Laminas } from './interiores';
 import { FORMA, daForma } from '../../systems/formas';
 import { warningTexture } from '../scenery';
-import { makeTiledTex, createLanternPillar, stoneTop, createCrystalSpire, createPortalBeacon, type Obra } from './comun';
+import { makeTiledTex, createLanternPillar, stoneTop, createCrystalSpire, type Obra } from './comun';
 
 export function altoSello(o: Obra): void {
-  const { textures, progress, group, portals, interactables, enemySpawns, colliders, lanternPositions, animatedObjects, deco, esc, piel, lado, wallMat } = o;
+  const { textures, progress, group, enemySpawns, colliders, lanternPositions, animatedObjects, deco, esc, piel, lado, wallMat } = o;
   // Settlement 2 & Climax: Alto Sello (Grand Crimson Mother Crystal Altar + Boss 3: El Rey Ciego)
   o.fogColor = 0x1a1216;
   o.fogDensity = 0.015;
@@ -297,15 +297,4 @@ export function altoSello(o: Obra): void {
   if (!progress.bossesDefeated.rey_ciego) {
     enemySpawns.push({ id: 'boss_rey_ciego', kind: 'rey_ciego', x: 0, z: -1.8, isBoss: true });
   }
-
-  portals.push({
-    x: 0,
-    z: 19.6,
-    radius: 2.2,
-    targetZone: 'vega_cuarzo',
-    targetX: 0,
-    targetZ: -16.5,
-    label: 'Volver a Vega de Cuarzo',
-  });
-  group.add(createPortalBeacon(0, 19.6, 0x72e0ee));
 }

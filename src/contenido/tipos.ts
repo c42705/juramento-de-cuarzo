@@ -1,4 +1,4 @@
-import type { DialogueExpression, EndingId, ZoneId } from '../types';
+import type { DialogueExpression, EndingId, GateId, ZoneId } from '../types';
 
 /**
  * Forma de los archivos de contenido/ (historia, misiones, personajes). La explicacion para quien escribe esta en
@@ -74,7 +74,38 @@ export interface PersonajeDatos {
   soporte?: 'tablon';
 }
 
+export interface RivalDatos { zona: ZoneId; tipo: string; x: number; z: number; aparece?: Cond }
+export interface CofreDatos {
+  zona: ZoneId; x: number; z: number;
+  objeto: string; cantidad?: number; monedas?: number;
+  radio?: number;
+  etiqueta?: string;
+  /** radianes que se gira el cofre */
+  giro?: number;
+  aparece?: Cond;
+  /** ademas de cuando se abre, sale ya vacio si se cumple */
+  vacio?: Cond;
+  /** nombre con el que lo recuerdan las partidas guardadas; sin el, su id */
+  clave?: string;
+}
+export interface SalidaDatos {
+  zona: ZoneId; x: number; z: number; radio?: number;
+  /** zona a la que lleva y sitio donde se aparece */
+  a: ZoneId; llegaX: number; llegaZ: number;
+  etiqueta: string;
+  /** color de la columna de luz: '#72e0ee' */
+  luz?: string;
+  /** puerta del juego que la cierra (src/world/mapData.ts) u objeto clave que pide */
+  puerta?: GateId; pide?: Segun;
+  /** lo que se lee si esta cerrada */
+  cerrado?: Segun;
+  aparece?: Cond;
+}
+
 export interface ArchivoHistoria {
+  rivales?: Record<string, RivalDatos>;
+  cofres?: Record<string, CofreDatos>;
+  salidas?: Record<string, SalidaDatos>;
   voces?: Record<string, VozDatos>;
   personajes?: Record<string, PersonajeDatos>;
   dialogos?: Record<string, DialogoDatos>;

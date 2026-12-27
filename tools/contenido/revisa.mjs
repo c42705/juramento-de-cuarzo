@@ -28,7 +28,10 @@ const mundo = JSON.parse(fs.readFileSync(import.meta.dirname + '/mundo.json', 'u
 // ---------- 2. forma ----------
 const S = 'texto', N = 'numero', B = 'si o no', L = 'lista', O = 'objeto', C = 'condicion', E = 'efectos', G = 'segun';
 const FORMA = {
-  archivo: { voces: [O], personajes: [O], dialogos: [O], misiones: [O], amplia: [O] },
+  archivo: { voces: [O], personajes: [O], dialogos: [O], misiones: [O], amplia: [O], rivales: [O], cofres: [O], salidas: [O] },
+  rival: { zona: [S, 1], tipo: [S, 1], x: [N, 1], z: [N, 1], aparece: [C] },
+  cofre: { zona: [S, 1], x: [N, 1], z: [N, 1], objeto: [S, 1], cantidad: [N], monedas: [N], radio: [N], etiqueta: [S], giro: [N], aparece: [C], vacio: [C], clave: [S] },
+  salida: { zona: [S, 1], x: [N, 1], z: [N, 1], radio: [N], a: [S, 1], llegaX: [N, 1], llegaZ: [N, 1], etiqueta: [S, 1], luz: [S], puerta: [S], pide: [G], cerrado: [G], aparece: [C] },
   amplia: { personajes: [O], dialogos: [O] },
   voz: { nombre: [S, 1], retrato: [S] },
   personaje: { zona: [S, 1], x: [N, 1], z: [N, 1], radio: [N], etiqueta: [G, 1], dialogo: [G, 1], imagen: [S], tamano: [N], enRuedo: [B], aparece: [C], soporte: [S] },
@@ -54,13 +57,13 @@ const forma = (d, v, k) => {
   for (const c in F) if (F[c][1] && !(c in v)) { mal(d, `falta el campo "${c}"`); bien = false; }
   return bien;
 };
-const T = { voces: {}, personajes: {}, dialogos: {}, misiones: {} }, DE = {};
+const T = { voces: {}, personajes: {}, dialogos: {}, misiones: {}, rivales: {}, cofres: {}, salidas: {} }, DE = {};
 for (const f in A) {
   if (!forma('historia/' + f, A[f], 'archivo')) continue;
   for (const s in T) for (const id in A[f][s] ?? {}) {
     const d = `historia/${f} › ${s} › ${id}`; DE[s + id] ??= d;
     if (!/^[a-z0-9_]+$/.test(id)) mal(d, 'el id solo puede llevar minusculas sin acentos, numeros y _');
-    if (T[s][id]) mal(d, `ese id ya se usa en ${DE[s + id].split(' › ')[0]}. Cambialo por otro`); else if (forma(d, A[f][s][id], { voces: 'voz', personajes: 'personaje', dialogos: 'dialogo', misiones: 'mision' }[s])) T[s][id] = A[f][s][id];
+    if (T[s][id]) mal(d, `ese id ya se usa en ${DE[s + id].split(' › ')[0]}. Cambialo por otro`); else if (forma(d, A[f][s][id], { voces: 'voz', personajes: 'personaje', dialogos: 'dialogo', misiones: 'mision', rivales: 'rival', cofres: 'cofre', salidas: 'salida' }[s])) T[s][id] = A[f][s][id];
   }
 }
 
@@ -73,7 +76,7 @@ const DATO = {
   visitada: (d, [z]) => existe(d, 'la zona', z, ZONAS), en: (d, [z]) => existe(d, 'la zona', z, ZONAS), marca: (d, [x]) => { MARCA(d, x); if (!lee.has(x)) lee.set(x, d); },
   empezada: (d, [i]) => existe(d, 'la mision', i, MIS), hecha: (d, [i]) => existe(d, 'la mision', i, MIS), por_recoger: (d, [k]) => existe(d, 'el custodio', k, m.VENCIBLES.slice(0, 3)),
   objetivo: (d, [i, c]) => { if (!existe(d, 'la mision', i, MIS)) return; const n = T.misiones[i]?.objetivos?.length ?? 0; if (!(Number(c) >= 1 && Number(c) <= n)) mal(d, `la mision ${i} tiene ${n} objetivos: escribe objetivo:${i}:1 a objetivo:${i}:${n}`); },
-  mecanismo: (d, [z, k]) => { if (existe(d, 'la zona', z, ZONAS)) { const P = mundo[z].piezas.map((p) => p[0]); if (!P.includes(k) && !/^suelto_\d$|^[A-Za-z]+\d+_\d+$/.test(k)) mal(d, `no existe la pieza "${k}" en ${z}`); } },
+  mecanismo: (d, [z, k]) => { if (existe(d, 'la zona', z, ZONAS)) { const P = mundo[z].piezas.map((p) => p[0]); if (!P.includes(k) && !/^[A-Za-z]+\d+_\d+$/.test(k) && !Object.entries(T.cofres).some(([c, v]) => v.zona === z && (v.clave ?? c) === k)) mal(d, `no existe la pieza "${k}" en ${z}`); } },
 };
 const cond = (d, c) => { for (const x of lista(c)) for (let t of x.split(' o ')) { t = t.trim().replace(/^no /, '').trim(); const [k, ...a] = t.split(':'); if (!m.CONDICIONES[k]) mal(d, `no existe la condicion "${k}" (en "${x}").${parecida(k, Object.keys(m.CONDICIONES))} Mira la lista en VOCABULARIO.md`); else DATO[k]?.(d, a); } };
 const OBRA = {
@@ -136,24 +139,39 @@ for (const f in A) {
     a.personajes[id].forEach((x, i) => { if (x?.si === undefined || typeof x.pon !== 'string') mal(`${q}[${i}]`, 'cada entrada lleva "si" y "pon"'); else { cond(`${q}[${i}]`, x.si); if (existe(`${q}[${i}]`, 'el dialogo', x.pon, DIA)) usados.add(x.pon); } }); }
   for (const id in a.dialogos ?? {}) { const q = `${d} › dialogos › ${id}`; if (!existe(q, 'el dialogo', id, DIA)) continue; if (!Array.isArray(a.dialogos[id])) mal(q, 'es una lista de opciones'); else a.dialogos[id].forEach((o, i) => opcion(`${q}[${i}]`, o)); }
 }
-const NUEVO = (z) => [...mundo[z].puertas.map((p) => ['la salida a ' + p[0], p[1], p[2], 3.2]), ...mundo[z].cosas.map((c) => [c[0], c[1], c[2], 2.4]), ...mundo[z].guardia.map((g) => ['un rival', g[0], g[1], 2.5]), ...mundo[z].piezas.map((p) => ['la pieza ' + p[0], p[1], p[2], 1.9])];
-const DE_CASA = ['vado_altar_custodian', 'vado_well', 'vado_elder', 'vado_merchant', 'toll_collector', 'mother_altar', 'alto_cleric', 'bosque_anillos', 'bosque_raices', 'cumbres_losa', 'cumbres_lago', 'marisma_compuertas', 'marisma_costra', 'minas_vagoneta', 'minas_pizarra']; // van con su decorado hecho en codigo
+// las reglas de sitio valen para lo nuevo: los archivos 00 a 09 son los del juego de siempre, con su decorado hecho en codigo
+const FIJO = (s, id) => /historia\/0\d_/.test(DE[s + id] ?? '');
+const NUEVO = (z) => { const en = (s) => Object.entries(T[s]).filter(([, v]) => v.zona === z), R = en('rivales'), C = en('cofres');
+  return [...en('salidas').map(([, p]) => ['la salida a ' + p.a, p.x, p.z, 3.2]), ...mundo[z].cosas.filter((c) => !C.some(([k, v]) => (v.clave ?? k) === c[0])).map((c) => [c[0], c[1], c[2], 2.4]), ...C.map(([k, v]) => [k, v.x, v.z, 2.4]),
+    ...mundo[z].guardia.filter((g) => !R.some(([, v]) => Math.hypot(v.x - g[0], v.z - g[1]) < 0.2)).map((g) => ['un rival', g[0], g[1], 2.5]), ...R.map(([k, v]) => ['el rival ' + k, v.x, v.z, 2.5]), ...mundo[z].piezas.map((p) => ['la pieza ' + p[0], p[1], p[2], 1.9])]; };
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+/** comprueba que en ese punto se puede estar y no estorba; si no, propone el mas cercano */
+const sitio = (d, s, id, v, extra = []) => {
+  const O = [...NUEVO(v.zona).filter((o) => !(o[1] === v.x && o[2] === v.z)), ...Object.entries(T.personajes).filter(([k, p]) => p.zona === v.zona && !(s === 'personajes' && k === id)).map(([k, p]) => [k, p.x, p.z, 2.4]), ...extra], L = mundo[v.zona].libres;
+  const vale = (p) => L.some((l) => dist(l, p) <= 0.9) && O.every(([, a, b, r]) => dist(p, [a, b]) >= r); if (vale([v.x, v.z])) return;
+  const estorba = O.find(([, a, b, r]) => dist([v.x, v.z], [a, b]) < r), cerca = L.filter(vale).sort((a, b) => dist(a, [v.x, v.z]) - dist(b, [v.x, v.z]))[0];
+  mal(d, `en x ${v.x}, z ${v.z} ${estorba ? 'esta demasiado cerca de ' + estorba[0] : 'no hay suelo libre'}. El sitio bueno mas cercano es "x": ${cerca[0]}, "z": ${cerca[1]}`);
+};
+for (const s of ['rivales', 'cofres', 'salidas']) for (const id in T[s]) {
+  const v = T[s][id], d = DE[s + id]; if (!existe(d + ' › zona', 'la zona', v.zona, ZONAS)) { delete T[s][id]; continue; }
+  if (v.aparece !== undefined) cond(d + ' › aparece', v.aparece); if (v.vacio !== undefined) cond(d + ' › vacio', v.vacio); if (typeof v.etiqueta === 'string') texto(d + ' › etiqueta', v.etiqueta, 60);
+  if (s === 'rivales') { existe(d + ' › tipo', 'el rival', v.tipo, Object.keys(m.ENEMY_ARCHETYPES)); if (m.ENEMY_ARCHETYPES[v.tipo]?.isBoss || /_(blanca|brasas|pendulo)$/.test(v.tipo)) mal(d, `${v.tipo} es un jefe: solo vive en su sala`); }
+  if (s === 'cofres') existe(d + ' › objeto', 'el objeto', v.objeto, Object.keys(m.ITEMS));
+  if (s === 'salidas') { existe(d + ' › a', 'la zona', v.a, ZONAS); if (v.luz && !/^#[0-9a-f]{6}$/.test(v.luz)) mal(d + ' › luz', 'el color se escribe como #72e0ee'); if (v.pide) segun(d + ' › pide', v.pide, (q, t) => t && existe(q, 'el objeto', t, Object.keys(m.ITEMS))); if (v.cerrado) segun(d + ' › cerrado', v.cerrado, (q, t) => texto(q, t, 110)); if (v.pide && !v.cerrado) mal(d, 'si pide un objeto necesita "cerrado": lo que se lee cuando no se tiene'); }
+}
+for (const s of ['rivales', 'cofres']) for (const id in T[s]) if (!FIJO(s, id)) sitio(DE[s + id], s, id, T[s][id], s === 'rivales' ? [['la entrada de la zona', ...mundo[T[s][id].zona].entra, 6]] : []);
+const HAY = Object.fromEntries(ZONAS.map((z) => { const h = { ...mundo[z].rivales }; for (const r of Object.values(T.rivales)) if (r.zona === z) h[r.tipo] ??= 1; return [z, h]; }));
 for (const id in T.personajes) {
   const x = T.personajes[id], d = DE['personajes' + id];
   segun(d + ' › etiqueta', x.etiqueta, (q, t) => texto(q, t, 60)); segun(d + ' › dialogo', x.dialogo, (q, t) => { if (existe(q, 'el dialogo', t, DIA)) usados.add(t); });
   if (x.aparece !== undefined) cond(d + ' › aparece', x.aparece);
   if (x.imagen) IMG(d, x.imagen); if (x.soporte) existe(d + ' › soporte', 'el soporte', x.soporte, ['tablon']);
-  if (!existe(d + ' › zona', 'la zona', x.zona, ZONAS) || DE_CASA.includes(id)) continue;
+  if (!existe(d + ' › zona', 'la zona', x.zona, ZONAS) || FIJO('personajes', id)) continue;
   if (!x.imagen && !x.soporte) mal(d, 'no se veria nada: pon "imagen" si es una persona o "soporte": "tablon" si es un letrero');
-  const M = mundo[x.zona], otros = Object.keys(T.personajes).filter((k) => k !== id && T.personajes[k].zona === x.zona).map((k) => [k, T.personajes[k].x, T.personajes[k].z, 2.4]), dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-  const vale = (p) => M.libres.some((l) => dist(l, p) <= 0.9) && [...NUEVO(x.zona), ...otros].every(([, a, b, r]) => dist(p, [a, b]) >= r);
-  if (!vale([x.x, x.z])) {
-    const estorba = [...NUEVO(x.zona), ...otros].find(([, a, b, r]) => dist([x.x, x.z], [a, b]) < r), cerca = M.libres.filter(vale).sort((a, b) => dist(a, [x.x, x.z]) - dist(b, [x.x, x.z]))[0];
-    mal(d, `en x ${x.x}, z ${x.z} ${estorba ? 'esta demasiado cerca de ' + estorba[0] : 'no hay suelo libre'}. El sitio bueno mas cercano es "x": ${cerca[0]}, "z": ${cerca[1]}`);
-  }
+  sitio(d, 'personajes', id, x);
 }
 for (const id of Object.keys(T.dialogos)) if (!usados.has(id)) ojo(DE['dialogos' + id], 'nadie lleva a este dialogo');
-const SITIOS = new Set([...PER, ...Object.values(mundo).flatMap((z) => z.cosas.map((c) => c[0]))]);
+const SITIOS = new Set([...PER, ...Object.entries(T.cofres).map(([k, v]) => v.clave ?? k), ...Object.values(mundo).flatMap((z) => z.cosas.map((c) => c[0]))]);
 for (const id in T.misiones) {
   const x = T.misiones[id], d = DE['misiones' + id];
   existe(d + ' › tipo', 'el tipo', x.tipo, ['principal', 'secundaria']); existe(d + ' › zona', 'la zona', x.zona, ZONAS);
@@ -170,7 +188,7 @@ for (const id in T.misiones) {
     const K = ['derrotar', 'hablar', 'reunir', 'llegar', 'cumplir'].filter((k) => k in o); if (K.length !== 1) mal(q, `lleva uno y solo uno de: derrotar, hablar, reunir, llegar, cumplir (tiene ${K.length})`);
     if (o.cantidad !== undefined && !(Number.isInteger(o.cantidad) && o.cantidad >= 1 && o.cantidad <= 60)) mal(q + ' › cantidad', 'tiene que ser un numero entero de 1 a 60');
     if ((o.cantidad ?? 1) > 1 && !o.texto.includes('{llevas}')) ojo(q, 'conviene enseñar la cuenta: añade ({llevas}/{cantidad}) al texto');
-    if (o.derrotar) { if (o.derrotar !== 'cualquiera') existe(q + ' › derrotar', 'el rival', o.derrotar, Object.keys(m.ENEMY_ARCHETYPES)); const Z = o.zona ? [o.zona] : ZONAS; if (mundo[Z[0]] && m.ENEMY_ARCHETYPES[o.derrotar] && !Z.some((z) => mundo[z].rivales[o.derrotar])) mal(q, `en ${o.zona ?? 'ninguna zona'} no hay ${o.derrotar}. Alli hay: ${Object.keys(mundo[Z[0]].rivales).join(', ') || 'nadie'}. Sale en: ${ZONAS.filter((z) => mundo[z].rivales[o.derrotar]).join(', ') || 'ningun sitio'}`); }
+    if (o.derrotar) { if (o.derrotar !== 'cualquiera') existe(q + ' › derrotar', 'el rival', o.derrotar, Object.keys(m.ENEMY_ARCHETYPES)); const Z = o.zona ? [o.zona] : ZONAS; if (mundo[Z[0]] && m.ENEMY_ARCHETYPES[o.derrotar] && !Z.some((z) => HAY[z][o.derrotar])) mal(q, `en ${o.zona ?? 'ninguna zona'} no hay ${o.derrotar}. Alli hay: ${Object.keys(HAY[Z[0]]).join(', ') || 'nadie'}. Sale en: ${ZONAS.filter((z) => HAY[z][o.derrotar]).join(', ') || 'ningun sitio'}`); }
     if (o.hablar) existe(q + ' › hablar', 'el personaje', o.hablar, PER); if (o.reunir) existe(q + ' › reunir', 'el objeto', o.reunir, COSAS); if (o.llegar) existe(q + ' › llegar', 'la zona', o.llegar, ZONAS); if (o.cumplir !== undefined) cond(q + ' › cumplir', o.cumplir);
   });
 }
@@ -200,7 +218,7 @@ for (const id in m.MISIONES) {
   m.sucede(p, m.MISIONES, { que: 'mira' }); let va = true, veces = 0;
   while (va && !p.misionesHechas.includes(id) && (p.misionPasos[id]?.paso ?? 0) < x.objetivos.length && veces++ < 40) {
     const i = p.misionPasos[id]?.paso ?? 0, o = x.objetivos[i], q = `${d} › objetivos[${i}]`;
-    if (o.derrotar) { const z = o.zona ?? ZONAS.find((k) => o.derrotar === 'cualquiera' ? Object.keys(mundo[k].rivales).length : mundo[k].rivales[o.derrotar]); p.zone = z; const tipo = o.derrotar === 'cualquiera' ? Object.keys(mundo[z].rivales)[0] : o.derrotar; if (!tipo) { mal(q, `en ${z} no hay rivales`); va = false; break; } for (let k = 0; k < (o.cantidad ?? 1); k++) m.sucede(p, m.MISIONES, { que: 'derrota', tipo, zona: z }); }
+    if (o.derrotar) { const z = o.zona ?? ZONAS.find((k) => o.derrotar === 'cualquiera' ? Object.keys(HAY[k]).length : HAY[k][o.derrotar]); p.zone = z; const tipo = o.derrotar === 'cualquiera' ? Object.keys(HAY[z])[0] : o.derrotar; if (!tipo) { mal(q, `en ${z} no hay rivales`); va = false; break; } for (let k = 0; k < (o.cantidad ?? 1); k++) m.sucede(p, m.MISIONES, { que: 'derrota', tipo, zona: z }); }
     else if (o.hablar) {
       const c = m.PERSONAJES[o.hablar]; p.zone = c.zona;
       if (!m.cumple(p, c.aparece)) { mal(q, `en ese momento ${o.hablar} no esta: su "aparece" no se cumple`); va = false; break; }
@@ -220,12 +238,13 @@ if (orden === 'lee') {
   const a = A[f], c = (v) => (v === undefined ? '' : ` {${lista(v).join(' y ')}}`), ef = (h) => (h?.length ? ' => ' + h.map((e) => (typeof e === 'string' ? e : `si ${lista(e.si).join(' y ')}: ${e.haz.join(', ')}`)).join(' | ') : ''), sg = (v) => (typeof v === 'string' ? v : v.map((y) => y.pon + c(y.si)).join(' / '));
   for (const [id, x] of Object.entries(a.misiones ?? {})) { console.log(`MISION ${id} «${x.titulo}» ${x.tipo}, ${x.zona}${c(x.disponible)}\n  ${x.resumen}\n  ${x.descripcion}`); (x.objetivos ?? x.pasos).forEach((o, i) => console.log(`  ${i + 1}. ${Object.entries(o).filter(([k]) => k !== 'texto').map(([k, v]) => k + ' ' + lista(v).join(' y ')).join(', ')} — ${o.texto}`)); console.log('  al terminar' + ef(x.alCompletar)); }
   for (const [id, x] of Object.entries(a.personajes ?? {})) console.log(`PERSONAJE ${id} en ${x.zona} (${x.x}, ${x.z})${c(x.aparece)}: ${sg(x.dialogo)}`);
+  for (const s of ['rivales', 'cofres', 'salidas']) for (const [id, v] of Object.entries(a[s] ?? {})) console.log(`${s.toUpperCase()} ${id}: ${Object.entries(v).map(([k, y]) => k + ' ' + (typeof y === 'object' ? sg(y) : y)).join(', ')}`);
   const op = (L) => { for (const o of L) console.log(`   > ${o.texto}${c(o.si)}${o.exige ? ' [exige ' + lista(o.exige.cond).join(' y ') + ']' : ''}${ef(o.haz)}${o.aplaza ? ' (aplaza)' : ''}${o.va ? ' -> ' + o.va : ''}`); };
   for (const [id, L] of Object.entries(a.amplia?.personajes ?? {})) console.log(`AMPLIA a ${id}: ${sg(L)}`);
   for (const [id, L] of Object.entries(a.amplia?.dialogos ?? {})) { console.log(`AMPLIA el dialogo ${id}`); op(L); }
   for (const [id, x] of Object.entries(a.dialogos ?? {})) { console.log(`— ${id}`); for (const l of x.lineas) console.log(`  ${l.quien}: ${l.texto}`); op(x.opciones); }
 }
-fs.writeFileSync(R + '/contenido/VOCABULARIO.md', vocabulario(m, mundo, T, NUEVO));
-console.log(`${Object.keys(A).length} archivos · ${Object.keys(T.misiones).length} misiones · ${Object.keys(T.personajes).length} personajes · ${Object.keys(T.dialogos).length} dialogos`);
+fs.writeFileSync(R + '/contenido/VOCABULARIO.md', vocabulario(m, mundo, T, NUEVO, HAY));
+console.log(`${Object.keys(A).length} archivos · ${Object.keys(T.misiones).length} misiones · ${Object.keys(T.personajes).length} personajes · ${Object.keys(T.dialogos).length} dialogos · ${Object.keys(T.rivales).length} rivales · ${Object.keys(T.cofres).length} cofres · ${Object.keys(T.salidas).length} salidas`);
 if (informe.length) console.log('MISIONES JUGADAS\n' + informe.map((x) => '  ' + x).join('\n'));
 fin();

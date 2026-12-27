@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CASILLA, LADO, PLANOS } from '../../data/mazmorras';
-import { createCrystalSpire, createPortalBeacon, type Obra } from './comun';
+import { createCrystalSpire, type Obra } from './comun';
 import { alturas, arbol, azar, caja, cajaUv, candil, cubierta, junta, macizo, mate, motas, pieDeMuro, pon, ponCeldas, raices, roca, suaves, tronco } from './piezas';
 import { centro, levantaPlano, type Mazmorra, type Ropa } from './plano';
 
@@ -137,6 +137,4 @@ export function bosquePetrificado(o: Obra): void {
   // ceniza que cae y chispas de ambar que suben
   const N = 170, points = motas(o, N, 0xd8c8c0, 0.075, 0.6, r), vel = new Float32Array(N); for (let i = 0; i < N; i++) vel[i] = 0.22 + r() * 0.35;
   o.mazmorra!.caida = { points, vel, alto: 7 };
-  portals.push({ x: 0, z: -19.4, radius: 2.2, targetZone: 'vado_ceniza', targetX: 0, targetZ: 16.2, label: 'Volver a Vado Ceniza' });
-  group.add(createPortalBeacon(0, -19.4, 0x72e0ee));
 }

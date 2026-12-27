@@ -1,8 +1,8 @@
-import { createPortalBeacon, type Obra } from './comun';
+import { type Obra } from './comun';
 import { levantaPlano } from './plano';
 
 export function capillaEscarcha(o: Obra): void {
-  const { group, portals, deco } = o;
+  const { deco } = o;
   // New Room 2: Capilla de la Escarcha (Chill, Frozen, Haste enemies)
   o.fogColor = 0x0e1824;
   o.fogDensity = 0.017;
@@ -21,26 +21,4 @@ export function capillaEscarcha(o: Obra): void {
     },
   });
   levantaPlano(o, [0, -16.2]);
-
-  portals.push(
-    {
-      x: 0,
-      z: -19.5,
-      radius: 2.2,
-      targetZone: 'sendero_molino',
-      targetX: 0,
-      targetZ: 16.2,
-      label: 'Volver a Sendero del Molino',
-    },
-    {
-      x: 3,
-      z: 15,
-      radius: 2.2,
-      targetZone: 'abside_coro',
-      targetX: 0,
-      targetZ: 17,
-      label: 'Entrar al Ábside del Coro',
-    }
-  );
-  group.add(createPortalBeacon(0, -19.5, 0x6ee8ff), createPortalBeacon(3, 15, 0x6ee8ff));
 }

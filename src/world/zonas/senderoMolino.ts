@@ -1,8 +1,7 @@
-import { createCrystalSpire, createPortalBeacon, colisionaTramo, type Obra } from './comun';
-import { armaCofre } from './plano';
+import { createCrystalSpire, colisionaTramo, type Obra } from './comun';
 
 export function senderoMolino(o: Obra): void {
-  const { textures, progress, group, portals, interactables, enemySpawns, colliders, lanternPositions, animatedObjects, deco } = o;
+  const { textures, progress, group, interactables, colliders, lanternPositions, animatedObjects, deco } = o;
   // Meadow 3: Sendero del Molino (expanded Mill Toll road + Frost Fang shrine)
   o.fogColor = 0x1d1c22;
   o.fogDensity = 0.015;
@@ -70,49 +69,4 @@ export function senderoMolino(o: Obra): void {
       chestWeapon: 'weapon.frost_fang',
     }
   );
-
-  enemySpawns.push(
-    { id: 'molino_aco_1', kind: 'acolito', x: -5.2, z: -3.4 },
-    { id: 'molino_err_1', kind: 'errante', x: 9.8, z: 4.2 },
-    { id: 'molino_sab_1', kind: 'sabueso', x: 11.5, z: -4.5 }
-  );
-
-  portals.push(
-    {
-      x: -19.5,
-      z: 0,
-      radius: 2.2,
-      targetZone: 'prados_ceniza',
-      targetX: 16.2,
-      targetZ: 0,
-      label: 'Volver a Prados de Ceniza',
-    },
-    {
-      x: 0,
-      z: 19.5,
-      radius: 2.2,
-      targetZone: 'capilla_escarcha',
-      targetX: 0,
-      targetZ: -16.2,
-      label: 'Entrar a Capilla de la Escarcha',
-      gateId: 'gate.frost_chapel',
-      requiresKeyItem: 'seal_pass',
-      lockedReason: 'Capilla sellada. Resuelve antes el Peaje del Molino.',
-    }
-  );
-  // Cofre del molino: la Llave de cuarzo que escondio el Anciano. Sitio provisional hasta que exista el molino de Basto
-  const clave = 'sendero_molino:cofre_llave', kx = -10.5, kz = -9.6;
-  const abierto = progress.mazmorras.includes(clave) || (progress.inventory.quartz_key ?? 0) > 0;
-  const { g, tapa } = armaCofre(deco, kx, kz);
-  g.rotation.y = 0.35;
-  group.add(g);
-  if (abierto) tapa.rotation.x = -1.9;
-  colliders.push({ x: kx, z: kz, r: 0.75 });
-  interactables.push({
-    id: 'cofre_llave', x: kx, z: kz, radius: 2.1, label: abierto ? 'Cofre vacío' : 'Abrir el cofre del molino',
-    cofre: abierto ? undefined : { item: 'quartz_key', cantidad: 1, clave, tapa },
-  });
-
-  group.add(createPortalBeacon(-19.5, 0, 0x72e0ee));
-  group.add(createPortalBeacon(0, 19.5, 0x6ee8ff));
 }

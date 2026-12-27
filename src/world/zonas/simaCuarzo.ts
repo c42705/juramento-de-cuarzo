@@ -1,7 +1,7 @@
-import { createCrystalSpire, createPortalBeacon, type Obra } from './comun';
+import { createCrystalSpire, type Obra } from './comun';
 
 export function simaCuarzo(o: Obra): void {
-  const { textures, progress, group, portals, enemySpawns, colliders, lanternPositions, deco } = o;
+  const { textures, progress, group, enemySpawns, colliders, lanternPositions, deco } = o;
   // Dungeon 1: La Sima de Cuarzo (Expansive frost-crystal cavern + Boss 2: Maren)
   o.fogColor = 0x0d1520;
   o.fogDensity = 0.019;
@@ -39,43 +39,5 @@ export function simaCuarzo(o: Obra): void {
 
   if (!progress.bossesDefeated.maren) {
     enemySpawns.push({ id: 'boss_maren', kind: 'maren', x: -4.8, z: 0, isBoss: true });
-  } else {
-    enemySpawns.push(
-      { id: 'sima_err_1', kind: 'errante', x: -3.5, z: -6.0 },
-      { id: 'sima_err_2', kind: 'errante', x: -3.5, z: 6.0 }
-    );
   }
-
-  portals.push({
-    x: 19.5,
-    z: 0,
-    radius: 2.2,
-    targetZone: 'vega_cuarzo',
-    targetX: -16.2,
-    targetZ: 0,
-    label: 'Salir hacia Vega de Cuarzo',
-  });
-  portals.push({
-    x: 0,
-    z: -19.5,
-    radius: 2.2,
-    targetZone: 'minas_cuarzo',
-    targetX: 0.5,
-    targetZ: 16.5,
-    label: 'Entrar en las Minas de Cuarzo',
-    gateId: 'gate.quartz_mines',
-    lockedReason: 'El latido de Maren sella el derrumbe. Vence a la Nodriza para abrir las Minas.',
-  });
-  portals.push({
-    x: 0,
-    z: 19.5,
-    radius: 2.2,
-    targetZone: 'vado_ceniza',
-    targetX: -5.8,
-    targetZ: 2.6,
-    label: 'Subir por el Pozo a Vado Ceniza',
-  });
-  group.add(createPortalBeacon(0, 19.5, 0x72e0ee));
-  group.add(createPortalBeacon(19.5, 0, 0x72e0ee));
-  group.add(createPortalBeacon(0, -19.5, 0x58c8f0));
 }

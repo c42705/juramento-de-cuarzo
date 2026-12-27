@@ -31,28 +31,28 @@ Revisión de la «Guía de Optimización y Arquitectura» contra el código del 
 4. **Sin librerías nuevas.** El validador y la prueba de misiones se hacen con lo que hay; `eventemitter3` ya está en el proyecto y sirve de bus.
 5. **Las animaciones de jefes se quedan en código.** No son contenido que se retoque cada semana.
 
-## Cómo quedaría
+## Cómo queda
 
 ```
 contenido/
-  dialogos/vado_ceniza.json ...   textos, opciones, condición y consecuencias
-  misiones.json                   objetivos, recompensas, qué desbloquean
-  personajes.json                 dibujo, retrato, voz, ruta, diálogo según el momento
-  zonas/prados_ceniza.json ...    quién y qué hay, dónde y cuándo
-  enemigos.json  objetos.json     cifras, tinte, botín
-  textos.json                     avisos y notas de bitácora
+  historia/00_voces.json          quién habla y su retrato
+  historia/01_principal.json ...  misiones, personajes y diálogos por lugar
+  historia/06_lugares.json        rivales, cofres y salidas
+  historia/20_lo_nuevo.json       cada historia nueva, entera, en un solo archivo
+  zonas.json  finales.json
+  INSTRUCCIONES.md  PLANTILLA.json  VOCABULARIO.md
 ```
+
+Un archivo por historia, y no uno por tipo de dato como se propuso: así un modelo barato nunca toca lo que ya funciona.
 
 Ejemplo de misión completa, sin programar nada:
 
 ```json
 "sq_ermitano": {
-  "titulo": "El ermitaño de las ruinas",
-  "tipo": "secundaria",
+  "tipo": "secundaria", "titulo": "El ermitaño de las ruinas",
   "disponible": "vencido:centinela",
-  "objetivos": [{ "derrotar": "guardian", "zona": "minas_cuarzo", "cantidad": 3 }],
-  "recompensa": { "monedas": 200, "objetos": { "vein_core": 1 } },
-  "alCompletar": ["marca:ermitano_ayudado"]
+  "objetivos": [{ "derrotar": "minero", "zona": "minas_cuarzo", "cantidad": 2, "texto": "Derrota a los mineros ({llevas}/{cantidad})." }],
+  "alCompletar": ["monedas:200", "dar:vein_core", "marca:ermitano_ayudado"]
 }
 ```
 
@@ -74,7 +74,7 @@ Cada una termina con el juego funcionando igual, la batería de pruebas completa
 
 ## Estado (27-12, tarde)
 
-Fases 1 y 2 hechas. Los 29 diálogos, las 12 misiones, los 15 personajes y letreros, los finales y los nombres de zona viven en `contenido/`. Comparado con ayer en 600 momentos de la partida: idéntico, salvo tres arreglos (Sela salía dos veces al leer un letrero, el Pozo recomendaba los niveles viejos y las misiones ya no se premian dos veces).
+Fases 1, 2 y 3 hechas. Los 29 diálogos, las 12 misiones, los 15 personajes y letreros, los 11 rivales de exterior, los 32 cofres sueltos, las 31 salidas, los finales y los nombres de zona viven en `contenido/`. Comparado con ayer en 600 momentos de la partida: idéntico, salvo tres arreglos (Sela salía dos veces al leer un letrero, el Pozo recomendaba los niveles viejos y las misiones ya no se premian dos veces).
 
 - Guía para quien escribe: `contenido/INSTRUCCIONES.md`, con `PLANTILLA.json` y `VOCABULARIO.md` (se genera solo).
 - Comprobar todo: `npm run contenido`. Leer una historia como guion: `npm run contenido -- lee 03`.
@@ -82,7 +82,9 @@ Fases 1 y 2 hechas. Los 29 diálogos, las 12 misiones, los 15 personajes y letre
 - Jugarla en el navegador sin manos: `node --experimental-websocket tools/contenido/juega.mjs contenido/historia/20_nombre.json`.
 - Prueba real: un encargo de 200 palabras salió como misión completa en 86 segundos y un céntimo (`tools/contenido/ejemplos/`).
 
-Sigue en el código: los avisos cortos de combate y menús, y los apuntes del diario de jefes.
+Sigue en el código: el decorado (árboles, vallas, faroles), las rutas de paseo de los personajes, los planos de mazmorra, los avisos cortos de combate y menús, los apuntes del diario de jefes y las cifras de enemigos y objetos (fase 4).
+
+Si cambia el decorado de una zona hay que rehacer el mapa de sitios libres: `PAGINA=.pruebas/lead.html node --experimental-websocket tools/contenido/mundo.mjs`.
 
 ## Cómo se trabajará (decidido por el usuario, 27-12)
 

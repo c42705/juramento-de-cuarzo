@@ -16,8 +16,7 @@ import { bosquePetrificado } from './zonas/bosquePetrificado';
 import { marismaSal } from './zonas/marismaSal';
 import { balsaHundida } from './zonas/balsaHundida';
 import { camaraHorno } from './zonas/camaraHorno';
-import { cofresSueltos } from './zonas/cofresSueltos';
-import { colocaPersonajes } from './zonas/personajes';
+import { colocaLugares, colocaPersonajes } from './zonas/personajes';
 import { absideCoro } from './zonas/absideCoro';
 export type { ZonePortal, ZoneInteractable, EnemySpawn, ColliderCircle, ZoneQuartzDust, BuiltZone, SharedTextures } from './zonas/comun';
 
@@ -86,9 +85,8 @@ export function buildZone(
     sunIntensity: 2.3,
   };
   ZONAS[zoneId](o);
+  colocaLugares(o);
   colocaPersonajes(o);
-  cofresSueltos(o);
-
 
   deco.finish(o.grassCount, o.grassLook);
   if (piel) group.traverse((o) => {

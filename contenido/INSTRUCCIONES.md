@@ -70,6 +70,12 @@ El archivo es JSON. Dentro de un texto usa « » y nunca comillas rectas `"`. De
 - `alCompletar`: efectos de premio. Sin `exp:` da 80.
 - Cómo empieza: con el efecto `empieza:sq_tu_mision` en una opción de diálogo. Si tiene que ponerse en marcha sola, sin hablar con nadie, usa `disponible` con una condición. Nunca las dos cosas. Para que un personaje no esté hasta cierto momento se usa su `aparece`, no `disponible`.
 
+### `rivales`, `cofres` y `salidas`: lo que hay en la zona
+- `rivales`: `"molinera_err_1": { "zona": "prados_ceniza", "tipo": "errante", "x": 12, "z": -4 }`. Solo si el encargo pide enemigos nuevos. Los jefes no se colocan.
+- `cofres`: `"molinera_cofre": { "zona": "prados_ceniza", "x": 12, "z": 8, "objeto": "potion_minor", "cantidad": 2, "monedas": 30 }`. Para saber si se abrió: `mecanismo:prados_ceniza:molinera_cofre`.
+- `salidas`: no añadas ninguna salvo que el encargo lo diga.
+- Los tres admiten `aparece`; se mira al entrar en la zona.
+
 ### `amplia`: añadir algo a lo que ya existe
 ```json
 "amplia": {

@@ -296,3 +296,8 @@ De un reel de Egor (vasilev.yegor), «The Disney Secret to Juicy, Satisfying Ani
 - Niveles hasta 99: `src/systems/nivel.ts`. Refuerzos de enemigos: `src/juego/refuerzos.ts`. Cofres: `src/world/zonas/cofresSueltos.ts`. Pruebas `nivel.mjs`, `enemigos.mjs`, `cofres.mjs`.
 - Subjefes de noche: `src/juego/nocturnos.ts` y `nocheEspecial` en `src/data/subjefes.ts`. Prueba `nocturnos.mjs`.
 - Boss Rush: `src/juego/bossRush.ts`; mientras dura, `pausaGuardado` impide guardar. Prueba `bossrush.mjs`.
+
+## 27-12, tarde: la historia sale del código
+- Todo lo escrito vive en `contenido/`; reglas en `src/contenido/motor.ts`, unión con el juego en `src/juego/historia.ts` y `src/world/zonas/personajes.ts`. Estado y órdenes en `docs/REESTRUCTURACION.md`.
+- Misiones con objetivos (derrotar, hablar, reunir, llegar, cumplir), marcas que recuerda la partida y premios sin programar. Las partidas viejas se convierten solas.
+- `npm run contenido` comprueba y juega cada misión de objetivos; `tools/contenido/encarga.sh` manda un encargo a DeepSeek Flash.

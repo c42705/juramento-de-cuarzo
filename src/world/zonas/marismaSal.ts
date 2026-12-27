@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CASILLA, LADO, PLANOS } from '../../data/mazmorras';
-import { createCrystalSpire, createPortalBeacon, type Obra } from './comun';
+import { createCrystalSpire, type Obra } from './comun';
 import { alturas, azar, caja, cajaUv, candil, charco, cubierta, junta, laminas, macizo, mate, motas, pieDeMuro, pon, roca, suaves, V3 } from './piezas';
 import { centro, levantaPlano, type Mazmorra, type Ropa } from './plano';
 
@@ -146,8 +146,6 @@ export function marismaSal(o: Obra): void {
     },
   });
 
-
-
   levantaPlano(o, [15, 0], (m: Mazmorra): Ropa => vestirMarisma(o, m));
 
   for (const [x, z] of [[13, -2.8], [5, 4.6]] as const) { // letreros marisma_* (contenido/)
@@ -156,9 +154,4 @@ export function marismaSal(o: Obra): void {
   }
   const N = 120, points = motas(o, N, 0xffe8e0, 0.06, 0.55, r), vel = new Float32Array(N); for (let i = 0; i < N; i++) vel[i] = 0.12 + r() * 0.2;
   o.mazmorra!.caida = { points, vel, alto: 6 };
-  portals.push(
-    { x: 18, z: 0, radius: 2.2, targetZone: 'vado_ceniza', targetX: -15.4, targetZ: 3.2, label: 'Volver a Vado Ceniza' },
-    { x: -1, z: 15, radius: 2.2, targetZone: 'balsa_hundida', targetX: 0, targetZ: 17, label: 'Bajar a la Balsa Hundida' },
-  );
-  group.add(createPortalBeacon(18, 0, 0x72e0ee), createPortalBeacon(-1, 15, 0xffb8c8));
 }

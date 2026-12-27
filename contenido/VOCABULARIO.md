@@ -111,6 +111,23 @@ Gestos: solemne, serio, cauteloso, inquieto, severo, reverente.
 - `acc.summit_bell` Campana de la cumbre
 - `acc.miner_lamp` Candil del minero
 
+## Rivales que se pueden colocar
+
+- `errante` Errante de Cuarzo (vive en prados_ceniza, vega_cuarzo, sendero_molino, sima_cuarzo, minas_cuarzo)
+- `sabueso` Sabueso de Ceniza (vive en prados_ceniza, sendero_molino, cripta_ceniza)
+- `acolito` Acólito del Sello (vive en vega_cuarzo, sendero_molino, cripta_ceniza)
+- `errante_ceniza` Errante de Brasa (vive en cripta_ceniza, claustro_juicio)
+- `vigia_escarcha` Vigía Glacial (vive en capilla_escarcha, cumbres_heladas)
+- `sabueso_tormenta` Sabueso de Tormenta (vive en capilla_escarcha, claustro_juicio)
+- `acolito_inquisidor` Inquisidor del Sello (vive en claustro_juicio)
+- `minero` Minero Cristalizado (vive en minas_cuarzo)
+- `capataz` Capataz Cristalizado (vive en minas_cuarzo)
+- `guardian` Guardián Congelado (vive en cumbres_heladas)
+- `lenador` Leñador de Piedra (vive en bosque_petrificado)
+- `talador` Talador Centenario (vive en bosque_petrificado)
+- `garza` Garza de Sal (vive en marisma_sal)
+- `garza_vieja` Garza Centenaria (vive en marisma_sal)
+
 ## Misiones que ya existen
 
 - `mq_well` El Pozo de Vado Ceniza (principal)
@@ -139,96 +156,96 @@ x crece hacia el este y z hacia el sur. Para poner a alguien, copia uno de los s
 
 ### `prados_ceniza` Prados de Ceniza
 
-- Rivales: `sabueso` Sabueso de Ceniza (2), `errante` Errante de Cuarzo (2)
+- Rivales: `sabueso` Sabueso de Ceniza, `errante` Errante de Cuarzo
 - Salidas: `vado_ceniza`, `vega_cuarzo`, `sendero_molino`, `cripta_ceniza`
 - Sitios libres: x 0, z 0 (centro); x 0, z -6 (norte); x 6, z 0 (este); x 0, z 6 (sur); x -7, z 0 (oeste); x -6, z -6 (norte oeste); x -6, z 7 (sur oeste); x 6, z 7 (sur este)
 
 ### `vega_cuarzo` Vega de Cuarzo
 
-- Rivales: `centinela` Centinela de Cuarzo (1)
+- Rivales: `centinela` Centinela de Cuarzo, `errante` Errante de Cuarzo, `acolito` Acólito del Sello
 - Salidas: `prados_ceniza`, `sima_cuarzo`, `claustro_juicio`, `alto_sello`
 - Sitios libres: x -3, z -10 (norte); x 3, z -10 (norte); x -10, z 3 (oeste); x 10, z 3 (este); x -3, z 10 (sur); x 3, z 10 (sur); x -11, z -3 (oeste); x 11, z -3 (este)
 
 ### `sendero_molino` Sendero del Molino
 
-- Rivales: `acolito` Acólito del Sello (1), `errante` Errante de Cuarzo (1), `sabueso` Sabueso de Ceniza (1)
+- Rivales: `acolito` Acólito del Sello, `errante` Errante de Cuarzo, `sabueso` Sabueso de Ceniza
 - Salidas: `prados_ceniza`, `capilla_escarcha`
 - Personajes y letreros: `toll_collector`
 - Sitios libres: x -1, z 0 (centro, cerca de toll_collector); x 5, z 3 (centro, cerca de toll_collector); x 0, z -6 (norte, cerca de toll_collector); x -1, z 6 (sur, cerca de toll_collector); x -7, z 0 (oeste); x 6, z -4 (este, cerca de toll_collector); x -7, z -6 (norte oeste); x -7, z 6 (sur oeste)
 
 ### `sima_cuarzo` La Sima de Cuarzo
 
-- Rivales: `maren` Maren, Nodriza de la Sima (1)
+- Rivales: `maren` Maren, Nodriza de la Sima, `errante` Errante de Cuarzo
 - Salidas: `vega_cuarzo`, `minas_cuarzo`, `vado_ceniza`
 - Sitios libres: x 0, z 0 (centro); x 0, z -6 (norte); x 6, z 0 (este); x 0, z 6 (sur); x -6, z -3 (oeste); x -6, z 3 (oeste); x 6, z -6 (norte este); x 6, z 6 (sur este)
 
 ### `alto_sello` Alto Sello
 
-- Rivales: `rey_ciego` El Rey Ciego (1)
+- Rivales: `rey_ciego` El Rey Ciego
 - Salidas: `vega_cuarzo`
 - Personajes y letreros: `mother_altar`, `alto_cleric`
 - Sitios libres: x 0, z 2 (centro); x -3, z -4 (centro, cerca de mother_altar); x 3, z -4 (centro, cerca de mother_altar); x -6, z 2 (oeste); x 6, z 2 (este); x 0, z 8 (sur); x -9, z -4 (oeste); x 9, z -4 (este)
 
 ### `cripta_ceniza` Cripta de la Ceniza
 
-- Rivales: `errante_ceniza` Errante de Brasa (4), `acolito` Acólito del Sello (1), `sabueso` Sabueso de Ceniza (1)
+- Rivales: `errante_ceniza` Errante de Brasa, `acolito` Acólito del Sello, `sabueso` Sabueso de Ceniza
 - Salidas: `prados_ceniza`, `camara_horno`
 - Sitios libres: x -5, z -3 (centro); x 5, z -3 (centro); x -5, z 3 (centro); x 5, z 3 (centro); x -1, z 9 (sur); x 11, z -1 (este); x -11, z -3 (oeste); x 11, z 7 (sur este)
 
 ### `capilla_escarcha` Capilla de la Escarcha
 
-- Rivales: `vigia_escarcha` Vigía Glacial (4), `sabueso_tormenta` Sabueso de Tormenta (1)
+- Rivales: `vigia_escarcha` Vigía Glacial, `sabueso_tormenta` Sabueso de Tormenta
 - Salidas: `sendero_molino`, `abside_coro`
 - Sitios libres: x -1, z -1 (centro); x -1, z 5 (centro); x 5, z 3 (centro); x 5, z -5 (centro); x -7, z -1 (oeste); x -5, z -7 (norte); x -7, z 5 (oeste); x 1, z -11 (norte)
 
 ### `claustro_juicio` Claustro del Juicio
 
-- Rivales: `acolito_inquisidor` Inquisidor del Sello (2), `sabueso_tormenta` Sabueso de Tormenta (2), `errante_ceniza` Errante de Brasa (2)
+- Rivales: `acolito_inquisidor` Inquisidor del Sello, `sabueso_tormenta` Sabueso de Tormenta, `errante_ceniza` Errante de Brasa
 - Salidas: `vega_cuarzo`, `cumbres_heladas`
 - Sitios libres: x 1, z -3 (centro); x 1, z 3 (centro); x -5, z -1 (centro); x -5, z 5 (centro); x 1, z 9 (sur); x 9, z 3 (este); x -11, z -1 (oeste); x -11, z 5 (oeste)
 
 ### `bosque_petrificado` Bosque Petrificado
 
-- Rivales: `lenador` Leñador de Piedra (2), `talador` Talador Centenario (1)
+- Rivales: `lenador` Leñador de Piedra, `talador` Talador Centenario
 - Salidas: `vado_ceniza`
 - Personajes y letreros: `bosque_anillos`, `bosque_raices`
 - Sitios libres: x -3, z 3 (centro); x -1, z -5 (centro); x 5, z -3 (centro); x 5, z 3 (centro); x -1, z 9 (sur); x -9, z -5 (oeste, cerca de bosque_raices); x -9, z 7 (sur oeste, cerca de bosque_raices); x 7, z 9 (sur este)
 
 ### `marisma_sal` Marisma de Sal
 
-- Rivales: `garza` Garza de Sal (2), `garza_vieja` Garza Centenaria (1)
+- Rivales: `garza` Garza de Sal, `garza_vieja` Garza Centenaria
 - Salidas: `vado_ceniza`, `balsa_hundida`
 - Personajes y letreros: `marisma_compuertas`, `marisma_costra`
 - Sitios libres: x 3, z -1 (centro, cerca de marisma_costra); x -1, z 5 (centro, cerca de marisma_costra); x 5, z -7 (norte); x -9, z -1 (oeste); x 9, z -1 (este, cerca de marisma_compuertas); x -9, z 5 (oeste); x 11, z 5 (este, cerca de marisma_costra); x 3, z -13 (norte)
 
 ### `cumbres_heladas` Cumbres Heladas
 
-- Rivales: `guardian` Guardián Congelado (2), `vigia_escarcha` Vigía Glacial (1)
+- Rivales: `guardian` Guardián Congelado, `vigia_escarcha` Vigía Glacial
 - Salidas: `claustro_juicio`
 - Personajes y letreros: `cumbres_losa`, `cumbres_lago`
 - Sitios libres: x 1, z -3 (centro, cerca de cumbres_lago); x -5, z -1 (centro); x -1, z 5 (centro, cerca de cumbres_lago); x -5, z -7 (norte); x 5, z 9 (sur, cerca de cumbres_lago); x -11, z 1 (oeste); x 9, z -7 (norte este); x -7, z 11 (sur oeste, cerca de cumbres_losa)
 
 ### `minas_cuarzo` Minas de Cuarzo
 
-- Rivales: `minero` Minero Cristalizado (2), `errante` Errante de Cuarzo (4), `capataz` Capataz Cristalizado (1)
+- Rivales: `minero` Minero Cristalizado, `errante` Errante de Cuarzo, `capataz` Capataz Cristalizado
 - Salidas: `sima_cuarzo`
 - Personajes y letreros: `minas_vagoneta`, `minas_pizarra`
 - Sitios libres: x -1, z -1 (centro, cerca de minas_vagoneta); x 5, z -1 (centro, cerca de minas_pizarra); x 1, z 5 (centro); x -7, z -1 (oeste); x -7, z 5 (oeste); x 7, z 5 (este, cerca de minas_pizarra); x 3, z -9 (norte, cerca de minas_vagoneta); x -1, z 11 (sur)
 
 ### `balsa_hundida` Balsa Hundida
 
-- Rivales: `garza_blanca` Garza Blanca del Salar (1)
+- Rivales: `garza_blanca` Garza Blanca del Salar
 - Salidas: `marisma_sal`
 - Sitios libres: x 1, z -1 (centro); x -5, z 1 (centro); x 1, z 5 (centro); x -1, z -7 (norte); x 7, z -1 (este); x 5, z -7 (norte); x -7, z -5 (oeste); x 7, z 5 (este)
 
 ### `camara_horno` Cámara del Horno
 
-- Rivales: `mastin_brasas` Mastín de Brasas (1)
+- Rivales: `mastin_brasas` Mastín de Brasas
 - Salidas: `cripta_ceniza`
 - Sitios libres: x 1, z -1 (centro); x -5, z 1 (centro); x 1, z 5 (centro); x -1, z -7 (norte); x 7, z -1 (este); x 5, z -7 (norte); x -7, z -5 (oeste); x 7, z 5 (este)
 
 ### `abside_coro` Ábside del Coro
 
-- Rivales: `confesor_pendulo` Confesor del Péndulo (1)
+- Rivales: `confesor_pendulo` Confesor del Péndulo
 - Salidas: `capilla_escarcha`
 - Sitios libres: x 1, z -1 (centro); x -5, z 1 (centro); x 1, z 5 (centro); x -1, z -7 (norte); x 7, z -1 (este); x 5, z -7 (norte); x -7, z -5 (oeste); x 7, z 5 (este)

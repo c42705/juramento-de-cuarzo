@@ -1,8 +1,8 @@
-import { createPortalBeacon, type Obra } from './comun';
+import { type Obra } from './comun';
 import { levantaPlano } from './plano';
 
 export function claustroJuicio(o: Obra): void {
-  const { group, portals, deco } = o;
+  const { deco } = o;
   // New Room 3: Claustro del Juicio (Elite squad: Marked, Haste, Burn, Stagger, Frozen)
   o.fogColor = 0x171122;
   o.fogDensity = 0.016;
@@ -20,25 +20,4 @@ export function claustroJuicio(o: Obra): void {
     },
   });
   levantaPlano(o, [-16.5, 0]);
-
-  portals.push({
-    x: -19.5,
-    z: 0,
-    radius: 2.2,
-    targetZone: 'vega_cuarzo',
-    targetX: 16.2,
-    targetZ: 0,
-    label: 'Volver a Vega de Cuarzo',
-  });
-  portals.push({
-    x: -10,
-    z: -19.5,
-    radius: 2,
-    targetZone: 'cumbres_heladas',
-    targetX: 0.5,
-    targetZ: 16.5,
-    label: 'Subir a las Cumbres Heladas',
-  });
-  group.add(createPortalBeacon(-19.5, 0, 0xc87aff));
-  group.add(createPortalBeacon(-10, -19.5, 0xa8dcff));
 }

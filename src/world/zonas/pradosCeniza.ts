@@ -1,8 +1,7 @@
-import { createPortalBeacon, type Obra } from './comun';
-import { armaCofre } from './plano';
+import { type Obra } from './comun';
 
 export function pradosCeniza(o: Obra): void {
-  const { group, portals, interactables, progress, enemySpawns, colliders, lanternPositions, deco } = o;
+  const { colliders, lanternPositions, deco } = o;
   // Meadow 1: Prados de Ceniza (expansive misty meadow with crossroads, pine groves, wild shrubs & boulders)
   o.fogColor = 0x1a2024;
   o.fogDensity = 0.015;
@@ -47,64 +46,4 @@ export function pradosCeniza(o: Obra): void {
     deco.boulder(bx, bz, sc);
     colliders.push({ x: bx, z: bz, r: 0.95 * sc });
   }
-
-  enemySpawns.push(
-    { id: 'prados_sab_1', kind: 'sabueso', x: -4.8, z: -2.5 },
-    { id: 'prados_err_1', kind: 'errante', x: 6.5, z: -6.8 },
-    { id: 'prados_sab_2', kind: 'sabueso', x: 8.5, z: 4.5 },
-    { id: 'prados_err_2', kind: 'errante', x: -7.5, z: -11.5 }
-  );
-
-  portals.push(
-    {
-      x: 0,
-      z: 19.6,
-      radius: 2.2,
-      targetZone: 'vado_ceniza',
-      targetX: 0,
-      targetZ: -16.0,
-      label: 'Volver a Vado Ceniza',
-    },
-    {
-      x: 0,
-      z: -19.6,
-      radius: 2.2,
-      targetZone: 'vega_cuarzo',
-      targetX: 0,
-      targetZ: 16.5,
-      label: 'Hacia Vega de Cuarzo',
-    },
-    {
-      x: 19.6,
-      z: 0,
-      radius: 2.2,
-      targetZone: 'sendero_molino',
-      targetX: -16.5,
-      targetZ: 0,
-      label: 'Hacia Sendero del Molino',
-    },
-    {
-      x: -19.6,
-      z: 0,
-      radius: 2.2,
-      targetZone: 'cripta_ceniza',
-      targetX: 16.5,
-      targetZ: 0,
-      label: 'Descender a Cripta de la Ceniza',
-      gateId: 'gate.ash_crypt',
-      lockedReason: 'Portón de Ceniza sellado. Rompe primero el sello del Pozo de Vado Ceniza.',
-    }
-  );
-  group.add(createPortalBeacon(0, 19.6, 0x72e0ee));
-  group.add(createPortalBeacon(0, -19.6, 0xf29544));
-  group.add(createPortalBeacon(19.6, 0, 0xd6b67c));
-  group.add(createPortalBeacon(-19.6, 0, 0xff7838));
-
-  // Primer Perno agrietado: un cofre apartado del camino, entre los pinos del oeste
-  const clave = 'prados_ceniza:cofre_perno', abierto = progress.mazmorras.includes(clave), { g, tapa } = armaCofre(deco, -17.4, 7.6);
-  g.rotation.y = 0.5;
-  group.add(g);
-  if (abierto) tapa.rotation.x = -1.9;
-  colliders.push({ x: -17.4, z: 7.6, r: 0.75 });
-  interactables.push({ id: 'cofre_perno', x: -17.4, z: 7.6, radius: 2.1, label: abierto ? 'Cofre vacío' : 'Abrir el cofre', cofre: { item: 'cracked_bolt', cantidad: 1, clave, tapa } });
 }

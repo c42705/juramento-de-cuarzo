@@ -46,7 +46,7 @@ try {
   await ev(`game.interno.nearestInteractAction?.()`); await w(200);
   ve(await pernos() === n0 + 1, 'no se repite'); await foto('cofre_abierto');
   await ev(`game.interno.loadZone('vado_ceniza',0,0)`); await w(1200); await ev(`game.interno.loadZone('prados_ceniza',-13,8)`); await w(1200);
-  ve(await tapa() < -1.8, 'al volver a la zona sigue abierto'); await foto('cofre_desde_entrada');
+  ve(await ev(`(()=>{const i=game.interno.currentZone.interactables.find(i=>i.id==='cofre_perno');return i.label==='Cofre vacío'&&!i.cofre})()`), 'al volver a la zona sigue abierto'); await foto('cofre_desde_entrada');
   ve(await ev(`(()=>{const g=game.interno,c=g.currentZone.colliders,i=g.currentZone.interactables.find(i=>i.id==='cofre_perno');return c.filter(q=>Math.hypot(q.x-i.x,q.z-i.z)<q.r+0.75&&q.r!==0.75).length})()`) === 0, 'nada lo tapa');
 } catch (e) { roto = e.stack; } finally {
   console.log('errores del juego:', JSON.stringify([...new Set(logs)].slice(0, 6)));

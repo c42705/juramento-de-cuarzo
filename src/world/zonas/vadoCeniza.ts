@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { warningTexture } from '../scenery';
-import { makeTiledTex, stoneTop, createCrystalSpire, createPortalBeacon, colisionaTramo, type Obra } from './comun';
+import { makeTiledTex, stoneTop, createCrystalSpire, colisionaTramo, type Obra } from './comun';
 
 export function vadoCeniza(o: Obra): void {
-  const { textures, progress, group, portals, interactables, colliders, lanternPositions, animatedObjects, deco, esc, piel, lado } = o;
+  const { textures, progress, group, colliders, lanternPositions, animatedObjects, deco, esc, piel, lado } = o;
   // Settlement 1: Vado Ceniza (expansive square with glowing cyan crystal well, market stall, pine grove, wild bushes & Altar)
   o.grassCount = 3400;
   deco.ground({
@@ -162,19 +162,4 @@ export function vadoCeniza(o: Obra): void {
   colliders.push({ x: 0, z: -10.2, r: 1.0 });
 
   // North portal to Prados de Ceniza
-  portals.push({
-    x: 0,
-    z: -19.2,
-    radius: 2.2,
-    targetZone: 'prados_ceniza',
-    targetX: 0,
-    targetZ: 16.5,
-    label: 'Hacia Prados de Ceniza',
-  });
-  group.add(createPortalBeacon(0, -19.2, 0x72e0ee));
-  portals.push(
-    { x: 0, z: 19.4, radius: 2.2, targetZone: 'bosque_petrificado', targetX: 0, targetZ: -16.4, label: 'Hacia el Bosque Petrificado', gateId: 'gate.petrified_forest', lockedReason: 'Una raíz de piedra cierra el camino. Tiembla al compás del Centinela: véncelo y cederá.' },
-    { x: -18.6, z: 3.2, radius: 2.2, targetZone: 'marisma_sal', targetX: 14.8, targetZ: 0, label: 'Hacia la Marisma de Sal' }
-  );
-  group.add(createPortalBeacon(0, 19.4, 0xffb060), createPortalBeacon(-18.6, 3.2, 0xffb8c8));
 }

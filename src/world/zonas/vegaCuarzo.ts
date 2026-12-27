@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { SUBJEFES } from '../../data/subjefes';
-import { createLanternPillar, createCrystalSpire, createPortalBeacon, type Obra } from './comun';
+import { createLanternPillar, createCrystalSpire, type Obra } from './comun';
 
 export function vegaCuarzo(o: Obra): void {
-  const { textures, progress, group, portals, interactables, enemySpawns, colliders, lanternPositions, deco } = o;
+  const { textures, progress, group, interactables, enemySpawns, colliders, lanternPositions, deco } = o;
   // Meadow 2: Vega de Cuarzo (Grand Ruins Arena + Boss 1: Centinela de Cuarzo)
   o.fogColor = 0x221b18;
   o.fogDensity = 0.014;
@@ -88,62 +88,5 @@ export function vegaCuarzo(o: Obra): void {
         });
       }
     }
-  } else {
-    enemySpawns.push(
-      { id: 'vega_err_1', kind: 'errante', x: -6.5, z: -3.0 },
-      { id: 'vega_aco_1', kind: 'acolito', x: 6.5, z: -3.5 }
-    );
   }
-
-  portals.push(
-    {
-      x: 0,
-      z: 19.6,
-      radius: 2.2,
-      targetZone: 'prados_ceniza',
-      targetX: 0,
-      targetZ: -16.5,
-      label: 'Volver a Prados de Ceniza',
-    },
-    {
-      x: -19.6,
-      z: 0,
-      radius: 2.2,
-      targetZone: 'sima_cuarzo',
-      targetX: 16.5,
-      targetZ: 0,
-      label: 'Descender a La Sima de Cuarzo',
-      gateId: 'gate.sima_descent',
-      lockedReason: 'Este portón se abre desde dentro. A la Sima se baja por el Pozo de Vado Ceniza.',
-    },
-    {
-      x: 19.6,
-      z: 0,
-      radius: 2.2,
-      targetZone: 'claustro_juicio',
-      targetX: -16.5,
-      targetZ: 0,
-      label: 'Cruzar al Claustro del Juicio',
-      gateId: 'gate.judgment_cloister',
-      lockedReason: 'Portón Inquisitorial sellado. Vence al Centinela de Cuarzo o trae la Esquirla del Sello.',
-    },
-    {
-      x: 0,
-      z: -19.6,
-      radius: 2.2,
-      targetZone: 'alto_sello',
-      targetX: 0,
-      targetZ: 16.5,
-      label: 'Ascender a Alto Sello',
-      gateId: 'gate.alto_sello_ascent',
-      requiresKeyItem: (progress.inventory.crystal_shard_main ?? 0) > 0 ? undefined : 'crystal_shard_main',
-      lockedReason: (progress.inventory.crystal_shard_main ?? 0) > 0
-        ? 'El sello de Alto Sello rechaza tu paso. Queda el Centinela de Cuarzo por vencer.'
-        : 'El sello de Alto Sello rechaza tu paso. Recoge la Esquirla del Sello en La Sima.',
-    }
-  );
-  group.add(createPortalBeacon(0, 19.6, 0x72e0ee));
-  group.add(createPortalBeacon(-19.6, 0, 0x6ce8ff));
-  group.add(createPortalBeacon(19.6, 0, 0xc87aff));
-  group.add(createPortalBeacon(0, -19.6, 0xd94a4a));
 }

@@ -1,8 +1,8 @@
-import { createPortalBeacon, type Obra } from './comun';
+import { type Obra } from './comun';
 import { levantaPlano } from './plano';
 
 export function camaraHorno(o: Obra): void {
-  const { group, portals, deco } = o;
+  const { deco } = o;
   o.fogColor = 0x1e1310;
   o.fogDensity = 0.018;
   o.ambientSky = 0x8a7468;
@@ -18,16 +18,4 @@ export function camaraHorno(o: Obra): void {
     },
   });
   levantaPlano(o, [0, 17]);
-  portals.push({
-    x: 0,
-    z: 19.5,
-    radius: 2.2,
-    targetZone: 'cripta_ceniza',
-    targetX: 16.5,
-    targetZ: 0,
-    label: 'Volver a la Cripta de la Ceniza',
-    gateId: 'gate.sala_horno',
-    lockedReason: 'La salida se cierra durante el combate contra el Mastín de Brasas.',
-  });
-  group.add(createPortalBeacon(0, 19.5, 0xff7a38));
 }

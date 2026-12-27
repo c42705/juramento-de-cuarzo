@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CASILLA, LADO, PLANOS } from '../../data/mazmorras';
-import { createCrystalSpire, createPortalBeacon, type Obra } from './comun';
+import { createCrystalSpire, type Obra } from './comun';
 import { azar, caja, cajaUv, candil, capa, junta, macizo, mate, motas, pieDeMuro, pon, roca, V3 } from './piezas';
 import { centro, levantaPlano, type Mazmorra, type PiezaMaz, type Ropa, type Via } from './plano';
 
@@ -199,7 +199,4 @@ export function minasCuarzo(o: Obra): void {
   const N = 150, points = motas(o, N, 0x9fe6ff, 0.09, 0.75, r), P = points.geometry.attributes.position, baseY = new Float32Array(N), phases = new Float32Array(N), speeds = new Float32Array(N);
   for (let i = 0; i < N; i++) { P.setX(i, (r() - 0.5) * 40); P.setZ(i, (r() - 0.5) * 40); baseY[i] = 0.5 + r() * 2.4; phases[i] = r() * 6.28; speeds[i] = 0.3 + r() * 0.6; }
   o.quartzDust = { points, baseY, phases, speeds };
-
-  portals.push({ x: 0, z: 19.5, radius: 2.2, targetZone: 'sima_cuarzo', targetX: 0, targetZ: -16.4, label: 'Volver a la Sima de Cuarzo' });
-  group.add(createPortalBeacon(0, 19.5, 0x58c8f0));
 }

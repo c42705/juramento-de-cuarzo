@@ -50,7 +50,7 @@ function robot() {
       for (let j = 0; j < i; j++) { toca('KeyS'); sim(.05); } toca('Enter'); sim(.1);
     } return L;
   };
-  const portal = (zona) => { const p = g.currentZone.portals.find((p) => p.targetZone === zona); if (!p) return 'sin portal a ' + zona; const a = ir(p.x, p.z, Math.max(.6, p.radius - .5)), l = usa(); sim(.4); avisos(); return g.currentZone.id === zona ? '' : `NO PASA a ${zona}: ${l} ${JSON.stringify(a)} en ${P().x.toFixed(1)},${P().z.toFixed(1)}`; };
+  const portal = (zona) => { const p = g.currentZone.portals.find((p) => p.targetZone === zona); if (!p) return 'sin portal a ' + zona; const a = ir(p.x, p.z, Math.max(.6, p.radius - .5)), l = usa(); sim(.4); avisos(); for (let k = 0; k < 4 && g.currentZone.id !== zona && /^Recoger/.test(l); k++) { usa(); sim(.4); avisos(); } /* botin junto a la puerta */ return g.currentZone.id === zona ? '' : `NO PASA a ${zona}: ${l} ${JSON.stringify(a)} en ${P().x.toFixed(1)},${P().z.toFixed(1)}`; };
   const junto = (id) => { const i = g.currentZone.interactables.find((i) => i.id === id); if (!i) return 'no existe ' + id; let a = ir(i.x, i.z, i.radius - .25); for (let k = 0; k < 6 && i.spritePath && Math.hypot(P().x - i.x, P().z - i.z) > i.radius - .1; k++) a = ir(i.x, i.z, i.radius - .25); return a.ok ? '' : `NO LLEGA a ${id} ${JSON.stringify(a)}`; };
   // Muro (TAREA 5): el robot sube a Sela al nivel recomendado justo antes de cada custodio.
   const NIVEL_JEFE = { centinela: 28, maren: 46, rey_ciego: 70 };
@@ -89,7 +89,7 @@ try {
       const b0 = await ev('RB.D.bajas'), s0 = await ev('RB.D.seg'); const m0 = await ev(`${S}.coins`); let v = 0; for (; v < 4 && await ev(`${S}.coins`) < 150; v++) await ev(`RB.caza()||RB.portal(RB.g.currentZone.id=='sendero_molino'?'prados_ceniza':'sendero_molino')`);
       if (await ev(`RB.g.currentZone.id`) != 'sendero_molino') await ev(`RB.portal('sendero_molino')`); const n = await ev('RB.D.bajas') - b0, m = await ev(`${S}.coins`); console.log('      caza:', n, 'enemigos comunes dan', m - m0, 'monedas en', Math.round(await ev('RB.D.seg') - s0), 's de pelea; llego con', m0, '. Se completan 150 a mano.'); await ev(`(()=>{for(let i=0;i<4&&${S}.coins<150;i++){${S}.inventory.vein_core=(${S}.inventory.vein_core||0)+1;RB.g.sellInShop('vein_core','item');RB.sim(.1)}})()`); console.log('      tras vender nucleos de veta:', await ev(`${S}.coins`));
     }
-    await paso('peaje', `(()=>{const i=RB.g.currentZone.interactables.find(i=>/toll|peaje/i.test(i.id+i.dialogueId));return RB.junto(i.id)||(RB.usa(),RB.habla(${ruta == 'pagar' ? "'150','Pag'" : "'Rechaz','niego','No voy','No pag','nieg'"}))})()`, `${S}.millToll=='${ruta == 'pagar' ? 'paid' : 'refused'}'`);
+    await paso('peaje', `(()=>{const i=RB.g.currentZone.interactables.find(i=>/toll|peaje/i.test(i.id+i.dialogueId));for(let k=0;k<4;k++){const r=RB.junto(i.id);if(r)return r;RB.usa();if(RB.g.screen==='dialogue')break;RB.sim(1.5);} /* a espadazos no se charla: esperar */ return (RB.habla(${ruta == 'pagar' ? "'150','Pag'" : "'Rechaz','niego','No voy','No pag','nieg'"}))})()`, `${S}.millToll=='${ruta == 'pagar' ? 'paid' : 'refused'}'`);
     await paso('altar helado', `RB.junto('shrine_frost_fang')||(RB.usa(),RB.avisos(),'')`, `${S}.unlockedWeapons.includes('weapon.frost_fang')`);
     await paso('a la Capilla y vuelta', `RB.portal('capilla_escarcha')||RB.portal('sendero_molino')`);
     await paso('vuelta a Prados', `RB.portal('prados_ceniza')`);

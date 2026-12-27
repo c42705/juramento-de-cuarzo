@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CASILLA, LADO, PLANOS } from '../../data/mazmorras';
-import { createCrystalSpire, createPortalBeacon, type Obra } from './comun';
+import { createCrystalSpire, type Obra } from './comun';
 import { alturas, azar, caja, cajaUv, capa, charco, cubierta, fracturas, junta, laminas, macizo, mate, motas, pieDeMuro, pon, roca, suaves } from './piezas';
 import { centro, levantaPlano, type Mazmorra, type Ropa } from './plano';
 
@@ -164,7 +164,4 @@ export function cumbresHeladas(o: Obra): void {
   // nevada
   const N = 420, points = motas(o, N, 0xffffff, 0.11, 0.9, r), vel = new Float32Array(N); for (let i = 0; i < N; i++) vel[i] = 0.7 + r() * 1.1;
   o.mazmorra!.caida = { points, vel, alto: 8 };
-
-  portals.push({ x: 0, z: 19.5, radius: 2.2, targetZone: 'claustro_juicio', targetX: -10, targetZ: -16.4, label: 'Bajar al Claustro del Juicio' });
-  group.add(createPortalBeacon(0, 19.5, 0xc87aff));
 }
