@@ -465,7 +465,7 @@ export function estallaEstado(this: JuramentoGame, enemy: LiveEnemy, remate?: nu
   if (leg.elemento === 'noche') {
     const cura = Math.round(this.progress.maxHp * 0.05 * remate);
     this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + cura);
-    this.spawnWorldFloatingText(this.playerGroup.position.x, 2.2, this.playerGroup.position.z, `+${cura}`, 'weak');
+    this.spawnWorldFloatingText(this.playerGroup.position.x, 2.2, this.playerGroup.position.z, `+${cura}`, 'cura');
   }
   return 1.35 + remate * 0.2;
 }
@@ -642,6 +642,7 @@ export function castSpellSlot(this: JuramentoGame, slotIndex: number): void {
   if (spellId === 'mend') {
     const heal = Math.max(30, scaledEffect);
     this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + heal);
+    this.spawnWorldFloatingText(px, 2.2, pz, `+${heal}`, 'cura');
     this.playerStatuses = this.playerStatuses.filter((s) => s.type !== 'burn' && s.type !== 'chill');
     this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
     this.spawnRingVfx(px, pz, 2.2, 0, 'crystal', undefined, hexColor);

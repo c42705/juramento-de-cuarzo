@@ -980,16 +980,29 @@
 .dmg-float.numero { display: flex; align-items: center; gap: 4px; animation: numeroSale 0.7s linear forwards; }
 .dmg-float.con-logo { animation: numeroSale 0.88s linear forwards; }
 .numero .logo-palabra { order: 2; animation: logoEntra 0.18s ease-out; }
-.cifras { display: flex; height: calc(var(--alto) * var(--ui-font-scale, 1)); }
+.cifras { position: relative; display: flex; height: calc(var(--alto) * var(--ui-font-scale, 1)); }
 .cifra {
   height: 100%;
   aspect-ratio: 74 / 104;
   margin: 0 calc(var(--alto) * -0.045);
-  background-size: 1000% 100%;
+  position: relative;
+  background-size: 1300% 100%;
   opacity: 0;
   animation: cifraSube 0.15s cubic-bezier(0.25, 1.4, 0.5, 1) forwards;
 }
 .logo-palabra { width: calc(var(--ancho) * var(--ui-font-scale, 1)); height: auto; }
+.cifra.fina { margin: 0 calc(var(--alto) * -0.16); }
+.cifras.cura { filter: drop-shadow(0 0 7px rgba(70, 255, 140, 0.85)); }
+/* llamas o ceniza por detras: diez cuadros en una tira */
+.cifras-fondo {
+  position: absolute;
+  inset: -75% -9% -4%;
+  background-size: 1000% 100%;
+  animation: tiraFondo 0.7s steps(9) forwards, fondoEntra 0.7s linear forwards;
+}
+.cifras-fondo.ceniza_verde { inset: -90% -35% -25%; }
+@keyframes tiraFondo { to { background-position-x: 100%; } }
+@keyframes fondoEntra { 0% { opacity: 0; } 18%, 72% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes cifraSube {
   0% { opacity: 0; transform: translateY(85%) scale(0.8); }
   65% { opacity: 1; transform: translateY(-8%) scale(1.04); }

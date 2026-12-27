@@ -186,7 +186,7 @@ export function damageEnemy(this: JuramentoGame,
   // Floating damage numbers with clear critical / weakness / resist distinction
   const floatY = enemy.rig ? Math.min(3.8, enemy.talla * 0.85 + 0.3) : 1.75;
   if (isCrit) {
-    this.spawnWorldFloatingText(enemy.x, floatY, enemy.z, `${finalDmg} ¡CRÍT!`, 'crit');
+    this.spawnWorldFloatingText(enemy.x, floatY, enemy.z, `${finalDmg}`, 'crit');
   } else if (isWeak) {
     this.spawnWorldFloatingText(enemy.x, floatY, enemy.z, `${finalDmg} ¡DÉBIL!`, 'weak');
   } else if (elemMult < 0.95) {

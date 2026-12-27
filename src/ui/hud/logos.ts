@@ -4,15 +4,14 @@ import type { ZoneId } from '../../types';
 /** Logotipos dibujados y números de daño en PNG. Los dibujos se preparan con tools/logos.py. */
 
 const BASE = 'assets/ui/logos/';
-export type TipoFlotante = 'normal' | 'crit' | 'weak' | 'player-hit' | 'parry' | 'guard-break' | 'block' | 'moneda';
+export type TipoFlotante = 'normal' | 'crit' | 'weak' | 'player-hit' | 'parry' | 'guard-break' | 'block' | 'cura' | 'moneda';
 
-/** Daño máximo de cada tramo de color y tamaño, del más frío al más caliente. Se rehace con la escala de niveles hasta 99. */
-export const TRAMOS_DANO = [20, 50, 100, 200, 400, 9999, Infinity];
-const ALTO_TRAMO = [25, 29, 34, 40, 47, 56, 66];
+/** Desde aquí el golpe sale rojo y gigante, y desde aquí además arde. En partida nueva + se multiplican (tope 99.999). */
+export const DANO_GIGANTE = 5000;
+export const DANO_ARDE = 8000;
 
 /** Palabras pequeñas que acompañan al número, y su ancho en pantalla */
 const PALABRAS: Record<string, { img: string; ancho: number }> = {
-  '¡CRÍT!': { img: 'critical', ancho: 96 },
   '¡DÉBIL!': { img: 'weak', ancho: 84 },
   RES: { img: 'resist', ancho: 84 },
   INVULNERABLE: { img: 'immune', ancho: 130 },
@@ -38,21 +37,35 @@ const PASO_CIFRA_MS = 45;
 const REPITE_MS = 650;
 const ultima = new Map<string, number>();
 
-export function tramoDano(n: number): number {
-  return TRAMOS_DANO.findIndex((t) => n <= t);
+/** Tira de color, fondo animado y alto de un número según qué lo causa */
+function aspecto(n: number, tipo: TipoFlotante): { tira: string; fondo: string; alto: number } {
+  const alto = 24 + 7 * Math.log10(Math.max(1, n));
+  if (tipo === 'cura') return { tira: 'cura', fondo: 'ceniza_verde', alto };
+  if (tipo === 'player-hit' || tipo === 'block') return { tira: 'rojo', fondo: '', alto };
+  if (n >= DANO_ARDE) return { tira: 'rojo', fondo: 'fuego_rojo', alto: 96 };
+  if (n >= DANO_GIGANTE) return { tira: 'rojo', fondo: '', alto: 80 };
+  return tipo === 'crit' ? { tira: 'critico', fondo: 'fuego', alto: alto + 9 } : { tira: 'natural', fondo: '', alto };
 }
 
-/** Cifras de un número, una por una; suben de abajo arriba, de izquierda a derecha (ver .cifra en combate.css) */
+const GLIFOS = '0123456789!+-';
+
+/** Cifras de un número, una por una; suben de abajo arriba, de izquierda a derecha, con un retraso por cifra (ver .cifra en combate.css) */
 function cifras(n: number, tipo: TipoFlotante): HTMLElement {
-  const caja = document.createElement('span'), t = tramoDano(n);
-  const tira = tipo === 'player-hit' ? 'herida' : tipo === 'block' ? 'bloqueo' : String(t);
-  caja.className = 'cifras';
-  caja.style.setProperty('--alto', `${tipo === 'player-hit' ? Math.max(34, ALTO_TRAMO[t]) : ALTO_TRAMO[t] + (tipo === 'crit' ? 8 : 0)}px`);
-  [...String(n)].forEach((c, i) => {
+  const caja = document.createElement('span'), { tira, fondo, alto } = aspecto(n, tipo);
+  caja.className = `cifras ${tira}`;
+  caja.style.setProperty('--alto', `${Math.round(alto)}px`);
+  if (fondo) {
+    const f = document.createElement('b');
+    f.className = `cifras-fondo ${fondo}`;
+    f.style.backgroundImage = `url(${BASE}${fondo}.png)`;
+    caja.append(f);
+  }
+  const signo = tipo === 'cura' ? '+' : tipo === 'player-hit' || tipo === 'block' ? '-' : '';
+  [...`${signo}${n}${tipo === 'crit' ? '!' : ''}`].forEach((c, i) => {
     const s = document.createElement('i');
-    s.className = 'cifra';
+    s.className = c === '!' ? 'cifra fina' : 'cifra';
     s.style.backgroundImage = `url(${BASE}num_${tira}.png)`;
-    s.style.backgroundPositionX = `${(Number(c) / 9) * 100}%`;
+    s.style.backgroundPositionX = `${(GLIFOS.indexOf(c) / (GLIFOS.length - 1)) * 100}%`;
     s.style.animationDelay = `${i * PASO_CIFRA_MS}ms`;
     caja.append(s);
   });
@@ -77,7 +90,7 @@ function palabra(texto: string): HTMLElement | null {
 
 /** Rellena un aviso flotante. Devuelve false si el texto no tiene dibujo y debe escribirse tal cual. */
 export function dibujaFlotante(el: HTMLElement, texto: string, tipo: TipoFlotante): boolean {
-  const m = /^(?:(BLOQUEO) )?-?(\d+)(?: (.+))?$/.exec(texto);
+  const m = /^(?:(BLOQUEO) )?[-+]?(\d+)(?: (.+))?$/.exec(texto);
   if (!m) {
     const p = palabra(texto);
     if (!p) return false;

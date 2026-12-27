@@ -86,10 +86,12 @@ export function applyConsumableEffect(this: JuramentoGame, itemId: string): bool
   const pz = this.playerGroup.position.z;
   if (itemId === 'potion_minor') {
     this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + 40);
+    if (this.screen === 'playing') this.spawnWorldFloatingText(px, 2.2, pz, '+40', 'cura');
     this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
     this.vfxParticles.burst(px, 1.0, pz, 0x52e8a4, 14, { forma: 'cruz', speed: 2.6, upward: 2.2, life: 0.42 });
   } else if (itemId === 'potion_major') {
     this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + 120);
+    if (this.screen === 'playing') this.spawnWorldFloatingText(px, 2.2, pz, '+120', 'cura');
     this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
     this.vfxParticles.burst(px, 1.0, pz, 0x72f8c4, 20, { forma: 'cruz', speed: 3.2, upward: 2.5, life: 0.5 });
   } else if (itemId === 'antidote') {
@@ -103,6 +105,7 @@ export function applyConsumableEffect(this: JuramentoGame, itemId: string): bool
     this.vfxParticles.burst(px, 1.1, pz, 0x9ef4ff, 18, { speed: 3.5, upward: 2.4, life: 0.44 });
   } else if (itemId === 'resurrection_ember') {
     this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + 65);
+    if (this.screen === 'playing') this.spawnWorldFloatingText(px, 2.2, pz, '+65', 'cura');
     this.progress.atb = Math.min(this.maxAtb, this.progress.atb + 1.0);
     this.audio.suena('resurreccion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
     this.vfxParticles.burst(px, 1.1, pz, 0xffc66e, 22, { speed: 3.4, upward: 2.8, life: 0.5 });

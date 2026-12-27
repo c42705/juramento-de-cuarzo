@@ -122,7 +122,7 @@ export function spawnFloatingNumber(this: GameHUD,
   screenX: number,
   screenY: number,
   text: string,
-  kind: 'normal' | 'crit' | 'weak' | 'player-hit' | 'parry' | 'guard-break' | 'block' | 'moneda' = 'normal'
+  kind: 'normal' | 'crit' | 'weak' | 'player-hit' | 'parry' | 'guard-break' | 'block' | 'cura' | 'moneda' = 'normal'
 ): void {
   const layer = this.floatingLayerEl ?? document.getElementById('floating-damage-layer');
   if (!layer) return;

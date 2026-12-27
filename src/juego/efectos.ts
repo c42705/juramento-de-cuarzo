@@ -31,7 +31,7 @@ export function spawnWorldFloatingText(this: JuramentoGame,
   y: number,
   z: number,
   text: string,
-  kind: 'normal' | 'crit' | 'weak' | 'player-hit' | 'parry' | 'guard-break' | 'block' = 'normal'
+  kind: 'normal' | 'crit' | 'weak' | 'player-hit' | 'parry' | 'guard-break' | 'block' | 'cura' = 'normal'
 ): void {
   const pt = this.projectToScreen(x, y, z);
   if (!pt) return;
