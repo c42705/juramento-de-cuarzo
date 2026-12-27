@@ -8,6 +8,7 @@ import type { EstiloMundo } from '../data/estilos';
 import { atlasesJefe } from '../systems/jefeRig';
 import { ATLAS_BICHO } from '../systems/bichoRig';
 import type { ZoneId } from '../types';
+import type { MusicaZona } from '../systems/audio';
 import { NIVEL_ZONA } from '../systems/nivel';
 import { MAP_ROOMS } from '../world/mapData';
 import { createProceduralPropTextures } from '../world/proceduralTextures';
@@ -40,7 +41,9 @@ const AMBIENTE_ZONA: Record<ZoneId, string> = {
 };
 
 /** Los pueblos tienen su musica; el resto comparte la de siempre hasta que haya mas */
-export const musicaDeZona = (zona: ZoneId): 'pueblo' | 'vado' => (zona === 'vado_ceniza' || zona === 'alto_sello' ? 'pueblo' : 'vado');
+// las salas de subjefe llevan la musica de su mazmorra
+const MUSICA_ZONA: Partial<Record<ZoneId, 'pueblo' | MusicaZona>> = { vado_ceniza: 'pueblo', alto_sello: 'pueblo', prados_ceniza: 'prados', vega_cuarzo: 'vega', sendero_molino: 'molino', sima_cuarzo: 'sima', cripta_ceniza: 'cripta', capilla_escarcha: 'capilla', claustro_juicio: 'claustro', minas_cuarzo: 'minas', cumbres_heladas: 'cumbres', bosque_petrificado: 'bosque', marisma_sal: 'marisma', balsa_hundida: 'marisma', camara_horno: 'cripta', abside_coro: 'capilla' };
+export const musicaDeZona = (zona: ZoneId): 'pueblo' | 'vado' | MusicaZona => MUSICA_ZONA[zona] ?? 'vado';
 export const ambienteDeZona = (zona: ZoneId): string => AMBIENTE_ZONA[zona] ?? null;
 
 export function initLightsAndParticles(this: JuramentoGame): void {

@@ -34,6 +34,9 @@ function createAudio(options = {}) {
   let currentBgm = null;
   let pendingBgm = null;
   let loadingBgmKey = null;
+  // Musicas pedidas por ruta (no registradas en load): solo se guardan descomprimidas las ultimas, que cada minuto ocupa unos 22 MB
+  const bgmPorRuta = [];
+  const MAX_BGM_POR_RUTA = 3;
   let bgmGeneration = 0;
   if (muteStorageKey) {
     void readSavedMute(muteStorageKey).then((saved) => {
@@ -144,6 +147,12 @@ function createAudio(options = {}) {
     void resolveBuffer(key).then((buffer) => {
       if (gen === bgmGeneration && loadingBgmKey === key) {
         loadingBgmKey = null;
+      }
+      if (buffer && !registeredKeys.has(key)) {
+        const ya = bgmPorRuta.indexOf(key);
+        if (ya >= 0) bgmPorRuta.splice(ya, 1);
+        bgmPorRuta.push(key);
+        while (bgmPorRuta.length > MAX_BGM_POR_RUTA) decoded.delete(bgmPorRuta.shift());
       }
       if (disposed || gen !== bgmGeneration || !buffer || !ctx || !bgmGain) {
         return;

@@ -15,6 +15,7 @@ import { NUM_ELEM } from '../systems/legendVfx';
 import { liberaProyectil } from '../systems/proyectiles';
 import { disposeObject } from '../world/scenery';
 import { WEAPON_VFX_PROFILES, type ActiveVfx } from './comun';
+import { musicaDeZona } from './escena';
 import type { JuramentoGame } from '../main';
 
 /** Reparto de dano: a enemigos, a Sela, y muertes */
@@ -409,7 +410,7 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
     );
     this.hud.toast('¡Centinela derrotado! Recoge su reliquia brillante en el suelo', 3.8);
     this.audio.playCustodianVoice('centinela', 'death', enemy.phase);
-    this.audio.playBgm('vado', 1600);
+    this.audio.playBgm(musicaDeZona(this.progress.zone), 1600);
   } else if (enemy.arch.kind === 'maren') {
     this.progress.bossesDefeated.maren = true;
     const drop: PendingBossDrop = {
@@ -434,7 +435,7 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
     );
     this.hud.toast('¡Maren derrotada! Recoge la Esquirla del Sello brillante en el suelo', 3.8);
     this.audio.playCustodianVoice('maren', 'death', enemy.phase);
-    this.audio.playBgm('vado', 1600);
+    this.audio.playBgm(musicaDeZona(this.progress.zone), 1600);
   } else if (enemy.arch.kind === 'rey_ciego') {
     this.progress.bossesDefeated.rey_ciego = true;
     const drop: PendingBossDrop = {
@@ -458,7 +459,7 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
     );
     this.hud.toast('¡El Rey Ciego cae! Recoge su corona y regalia brillantes en el suelo', 4.0);
     this.audio.playCustodianVoice('rey_ciego', 'death', enemy.phase);
-    this.audio.playBgm('vado', 1600);
+    this.audio.playBgm(musicaDeZona(this.progress.zone), 1600);
   } else {
     this.hud.toast(`${enemy.arch.name} derrotado`, 1.5);
   }

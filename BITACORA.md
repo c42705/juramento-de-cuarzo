@@ -278,3 +278,9 @@ De un reel de Egor (vasilev.yegor), «The Disney Secret to Juicy, Satisfying Ani
 - [ ] **Continuación:** el cuerpo se asienta tras lanzar, la estela va algo rezagada y el estallido sigue la dirección del golpe.
 - [ ] **Pausa de impacto:** ya existe (`hitstopTimer`, de 0,03 a 0,15 s); revisar que el peso se note igual en hechizos, subjefes y golpes cargados.
 - [ ] **Arcos:** chispas y números de daño en curva, no en línea recta.
+
+## Cinemática de apertura (anotado el 26-12-2026)
+
+- [ ] Guion: lo escribe el usuario. No empezar el rodaje sin él.
+- [ ] Rodaje en `juramento-cinematicas`, con la Sela 3D.
+- [ ] Hueco en el juego: justo después de iniciar una partida nueva, un vídeo provisional de unos 5 s (vale cualquiera de prueba), que se pueda saltar; después empieza el juego. El definitivo solo sustituye el archivo.

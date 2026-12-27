@@ -2,7 +2,9 @@ import { createAudio } from '@pillowfort/web-kit/audio';
 import { BANCOS } from '../data/bancosSonido';
 import type { EndingId } from '../types';
 
-export type BgmTrack = 'pueblo' | 'title' | 'vado' | 'boss' | 'custodian' | 'custodian_p3' | 'rey_ciego_final';
+export type BgmTrack = 'pueblo' | 'title' | 'vado' | 'boss' | 'custodian' | 'custodian_p3' | 'rey_ciego_final' | MusicaZona;
+/** Se cargan al sonar por primera vez, no al arrancar */
+export type MusicaZona = 'prados' | 'vega' | 'molino' | 'sima' | 'cripta' | 'capilla' | 'claustro' | 'bosque' | 'marisma' | 'cumbres' | 'minas';
 export type CustodianKind = 'centinela' | 'maren' | 'rey_ciego';
 export type CustodianVoiceCue = 'awake' | 'phase2' | 'phase3' | 'attack' | 'hurt' | 'death';
 
@@ -127,7 +129,6 @@ export class GameAudio {
       bgm_boss: 'assets/audio/bgm_boss.mp3',
       bgm_custodian: 'assets/audio/bgm_custodian_epic.mp3',
       bgm_custodian_p3: 'assets/audio/bgm_custodian_phase3.mp3',
-      bgm_rey_ciego_final: 'assets/audio/bgm_rey_ciego_final.mp3',
       slash: 'assets/audio/sfx_slash.wav',
       hit: 'assets/audio/sfx_hit.wav',
       crit: 'assets/audio/sfx_crit.wav',
@@ -610,7 +611,7 @@ export class GameAudio {
       track === 'title'
         ? 'bgm_title'
         : track === 'rey_ciego_final'
-        ? 'bgm_rey_ciego_final'
+        ? 'assets/audio/bgm_rey_ciego_final.mp3'
         : track === 'custodian_p3'
         ? 'bgm_custodian_p3'
         : track === 'custodian'
@@ -619,7 +620,9 @@ export class GameAudio {
         ? 'bgm_boss'
         : track === 'pueblo'
         ? 'bgm_pueblo'
-        : 'bgm_vado';
+        : track === 'vado'
+        ? 'bgm_vado'
+        : `assets/audio/bgm_${track}.mp3`;
     this.audio.playBgm(key, {
       loop: true,
       fadeMs,
