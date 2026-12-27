@@ -51,7 +51,8 @@ Los decide el usuario, de uno en uno.
 4. **Los ojos del Rey Ciego. Decidido (26-12):** nunca los cerró. En el segundo despertar se le agrietó el cristal que los cubría, brilló en carmesí y dictó su sentencia. Sustituye a «abrió los párpados». Sirve para una escena.
 5. **La confesión del molino. Decidido (26-12):** el Anciano dice «la madre de la niña», sin nombrar a Maren. El resto queda igual.
 6. **Acento. Decidido (26-12):** Sela habla de «ustedes». El Rey Ciego conserva «vuestras monedas».
-7. **Veredicto Nocturno. Decidido en parte (26-12):** se consigue antes del Rey Ciego (falta elegir cómo). El Rey Ciego da una mejora permanente que sigue en Partida nueva +. Se aparta del Anexo por decisión posterior del usuario.
+7. **Veredicto Nocturno. Decidido (26-12):** los subjefes 4, 5 y 6 sueltan una parte cada uno y se forja. El Rey Ciego da una mejora permanente que sigue en Partida nueva +. Se aparta del Anexo por decisión posterior del usuario.
+7b. **Cámara del altar. Decidido (26-12):** sala aparte tras el Rey Ciego, cerrada por el emblema del logotipo. Pide los tres cristales (alba, escarcha y noche), uno por custodio, para cualquiera de los tres finales.
 8. **Primera frase del Anciano.** El Final III la repite. Con el guion nuevo pasa a ser «No me digas tu nombre, forastera», que encaja mejor con «no queda ni el nombre».
 9. **Falta material.** El informe 06 describe una revelación más larga, con la huida de Sela y la firma del Anciano. Ese texto estaba en `locale.es.json` y `dialogues.json`, que no están en la carpeta.
 
