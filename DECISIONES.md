@@ -98,3 +98,13 @@ Mastín de Brasas: aprobado tal cual («Sí, así»), con mordisco, embestida y 
 Confesor del Péndulo: aprobado tal cual («Sí, así»), con péndulo largo, barrido y golpe al suelo. Listo para integrar.
 ### Sonidos de subjefes y música de zonas (26-12)
 Elegidos en el tablero: los 36 sonidos de los seis subjefes (las tres versiones de cada uno, al azar o en capas) y la música de las once zonas. Música ya en bucle y con el mismo volumen; falta conectarla (`.pruebas/dia/musica_zonas.py`) cuando OpenCode 12 termine.
+
+## Finales y peaje (26-12-2026)
+
+- **El Final I (El Juramento Roto) es el más escondido.** Pide las cuatro cosas a la vez, además de pagar: (1) las páginas arrancadas del Libro del Sello, (2) los seis subjefes y las tres armas legendarias, (3) el rito: llegar al altar de noche, con la barrera de Vega abierta con los fragmentos y sin haber usado nunca el Pozo, (4) sin lista de objetivos: solo pistas repartidas por las misiones secundarias.
+- **El peaje del Molino sube de 150 a 15.000 monedas.**
+- Quien paga sin cumplir lo demás recibe el Final III. Quien rechaza el peaje, el Final II.
+- Palabras del usuario: «combina las 4, con las pistas y diseminadas en las misiones secundarias. aumenta el cobro a 15000 monedas.»
+- Del documento de guiones: el Cristal Madre habla; el reflejo de Maren aparece; el Anciano repite su primera frase para cerrar el círculo; narrador con voz humana; acento de Sela, México.
+- **Entrar en la Capilla sin haber decidido el peaje:** lo elige el jugador, con dos vías: (a) pagar a plazos: el recaudador deja pasar con una señal y apunta la deuda en el Libro; (b) la grieta lateral, que se rompe con un golpe fuerte y deja el peaje pendiente. Si la deuda nunca se salda, Final III.
+- **Armas de los tres primeros subjefes:** dibujos B (sable de ala), A (mandoble de colmillos) y A (estoque de incensario). Números, hechizos y forja delegados: `docs/armas_subjefes.md`.
