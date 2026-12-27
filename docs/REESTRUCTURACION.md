@@ -82,7 +82,7 @@ Fases 1, 2 y 3 hechas. Los 29 diálogos, las 12 misiones, los 15 personajes y le
 - Jugarla en el navegador sin manos: `node --experimental-websocket tools/contenido/juega.mjs contenido/historia/20_nombre.json`.
 - Prueba real: un encargo de 200 palabras salió como misión completa en 86 segundos y un céntimo (`tools/contenido/ejemplos/`).
 
-Sigue en el código: el decorado (árboles, vallas, faroles), las rutas de paseo de los personajes, los planos de mazmorra, los avisos cortos de combate y menús, los apuntes del diario de jefes y las cifras de enemigos y objetos (fase 4).
+Sigue en el código: el decorado (árboles, vallas, faroles), las rutas de paseo de los personajes, los planos de mazmorra, los avisos cortos de combate y menús y los apuntes del diario de jefes. Las cifras de enemigos y objetos ya están en `contenido/enemigos.json` y `contenido/objetos.json`; recetas y hechizos siguen en código porque parte de sus cifras se calcula.
 
 Si cambia el decorado de una zona hay que rehacer el mapa de sitios libres: `PAGINA=.pruebas/lead.html node --experimental-websocket tools/contenido/mundo.mjs`.
 

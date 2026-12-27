@@ -25,6 +25,48 @@ indice();
 const m = await carga(`export * from './src/contenido/motor'; export * from './src/contenido/carga'; export { ITEMS, WEAPONS, EQUIPMENT, SHOPS } from './src/data/items'; export { CRAFT_RECIPES } from './src/data/recipes'; export { ENEMY_ARCHETYPES } from './src/systems/combat'; export { createDefaultProgress } from './src/systems/storage';`);
 const mundo = JSON.parse(fs.readFileSync(import.meta.dirname + '/mundo.json', 'utf8'));
 
+// ---------- 1b. cifras de enemigos y objetos ----------
+const DATOS = {};
+for (const f of ['enemigos.json', 'objetos.json']) {
+  try { DATOS[f] = JSON.parse(fs.readFileSync(R + '/contenido/' + f, 'utf8')); } catch (e) { mal('contenido/' + f, `el JSON esta roto (${e.message.split(' in JSON')[0]}). Arreglo: revisa comas y comillas alrededor de esa posicion`); }
+}
+const numero = (d, v, campo, sugerencia = 1) => {
+  if (typeof v !== 'number' || !Number.isFinite(v)) { mal(d, `falta el numero "${campo}". Arreglo: anade "${campo}": ${sugerencia}`); return; }
+  if (v < 0) mal(d, `"${campo}" es ${v} y no puede ser negativo. Arreglo: pon "${campo}": 0 (o un numero mayor)`);
+};
+const revisaNum = (d, x, obligatorios, opcionales = []) => {
+  for (const c of obligatorios) numero(d, x?.[c], c);
+  for (const c of opcionales) if (x?.[c] !== undefined) numero(d, x[c], c);
+};
+const sinRepetir = (d, pares, conClave = true) => {
+  const vistos = new Map();
+  for (const [clave, x] of pares) {
+    const id = x?.id ?? clave, antes = vistos.get(id);
+    if (antes !== undefined) mal(d, `el id "${id}" esta repetido (ya sale en ${antes}). Arreglo: renombra uno de los dos`);
+    else vistos.set(id, clave);
+    if (conClave && x?.id !== undefined && x.id !== clave) mal(`${d} › ${clave}`, `el "id" es "${x.id}" pero la clave es "${clave}". Arreglo: iguala los dos a "${clave}"`);
+  }
+};
+const EN = DATOS['enemigos.json'], OB = DATOS['objetos.json'];
+if (EN) {
+  for (const [id, a] of Object.entries(EN.arquetipos ?? {})) {
+    const d = `enemigos.json › arquetipos › ${id}`;
+    if (a?.kind !== id) mal(d, `el "kind" es "${a?.kind}" pero la clave es "${id}". Arreglo: iguala los dos a "${id}"`);
+    revisaNum(d, a, ['enemyTier', 'scale', 'maxHp', 'atk', 'speed', 'attackRange', 'aggroRange', 'attackCooldown', 'telegraphTime', 'coins', 'score'], ['bossTierMult', 'parryChance', 'parryCooldownBase', 'overloadTime']);
+  }
+  sinRepetir('enemigos.json › subjefes', (EN.subjefes ?? []).map((s, i) => [s?.id ?? String(i), s]), false);
+  (EN.subjefes ?? []).forEach((s, i) => revisaNum(`enemigos.json › subjefes › ${s?.id ?? i}`, s, ['nivel', 'vida', 'ataque', 'escala']));
+  numero('enemigos.json › horasRegreso', EN.horasRegreso, 'horasRegreso', 24);
+}
+if (OB) {
+  sinRepetir('objetos.json › armas', Object.entries(OB.armas ?? {}));
+  sinRepetir('objetos.json › equipos', Object.entries(OB.equipos ?? {}));
+  sinRepetir('objetos.json › objetos', Object.entries(OB.objetos ?? {}));
+  for (const [id, w] of Object.entries(OB.armas ?? {})) revisaNum(`objetos.json › armas › ${id}`, w, ['tier', 'atk', 'mag', 'spd'], ['price']);
+  for (const [id, e] of Object.entries(OB.equipos ?? {})) revisaNum(`objetos.json › equipos › ${id}`, e, ['tier', 'def', 'hpBonus', 'mag', 'spd', 'price']);
+  for (const [id, o] of Object.entries(OB.objetos ?? {})) revisaNum(`objetos.json › objetos › ${id}`, o, ['price', 'sellPrice'], ['tier', 'baseValue']);
+}
+
 // ---------- 2. forma ----------
 const S = 'texto', N = 'numero', B = 'si o no', L = 'lista', O = 'objeto', C = 'condicion', E = 'efectos', G = 'segun';
 const FORMA = {

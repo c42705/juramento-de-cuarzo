@@ -8,6 +8,13 @@ Para quien convierte un encargo en contenido. Sigue los pasos en orden. No hace 
 - Nada más: ni otros archivos de esa carpeta, ni `src/`, ni `tools/`.
 - Para añadir algo a un personaje que ya existe usa `amplia` (más abajo). Nunca edites su archivo.
 
+## Cambiar una cifra
+
+- Las cifras de enemigos y objetos están en `contenido/enemigos.json` y `contenido/objetos.json`, no en el código.
+- Busca el id (por ejemplo `errante`, `garza_blanca` o `weapon.vado_blade`) y cambia solo el número que quieras (`maxHp`, `atk`, `vida`, `precio`...). No cambies ids, nombres ni textos.
+- Nada de números negativos ni campos numéricos vacíos. Ejecuta `npm run contenido`: avisa de ids repetidos y de cifras que faltan, con la línea a corregir.
+- Para ver qué cambió: `node tools/contenido/cifras.mjs .pruebas/cifras_despues.json` y `cmp .pruebas/cifras_antes.json .pruebas/cifras_despues.json`.
+
 ## Pasos
 
 1. Lee el encargo entero.
