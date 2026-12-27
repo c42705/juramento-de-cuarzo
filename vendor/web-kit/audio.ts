@@ -66,7 +66,11 @@ function createAudio(options = {}) {
       sfxGain = ctx.createGain();
       bgmGain.connect(masterGain);
       sfxGain.connect(masterGain);
-      masterGain.connect(ctx.destination);
+      const tope = ctx.createDynamicsCompressor?.();
+      if (tope) {
+        tope.threshold.value = -5; tope.knee.value = 4; tope.ratio.value = 14; tope.attack.value = 0.002; tope.release.value = 0.12;
+        masterGain.connect(tope); tope.connect(ctx.destination);
+      } else masterGain.connect(ctx.destination);
       syncGains();
       return ctx;
     } catch {
@@ -163,7 +167,7 @@ function createAudio(options = {}) {
       }
       const source = ctx.createBufferSource();
       const gain = ctx.createGain();
-      const targetVol = clamp01(opts.volume ?? 1);
+      const targetVol = Math.max(0, Math.min(2.5, opts.volume ?? 1));
       source.buffer = buffer;
       source.loop = opts.loop ?? true;
       source.connect(gain);
@@ -300,7 +304,7 @@ function createAudio(options = {}) {
         if (source.playbackRate) {
           source.playbackRate.value = jitter > 0 ? Math.max(0.25, baseRate + (Math.random() * 2 - 1) * jitter) : baseRate;
         }
-        gain.gain.value = clamp01(opts.volume ?? 1);
+        gain.gain.value = Math.max(0, Math.min(4, opts.volume ?? 1)); // por encima de 1: hay grabaciones flojas; el limitador de abajo evita que sature
         source.connect(gain);
         gain.connect(sfxGain);
         source.start();

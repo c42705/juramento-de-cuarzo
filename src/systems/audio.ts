@@ -1,3 +1,4 @@
+import { NIVEL, NIVEL_TEMA } from '../data/nivelesSonido';
 import { createAudio } from '@pillowfort/web-kit/audio';
 import { BANCOS } from '../data/bancosSonido';
 import type { EndingId } from '../types';
@@ -218,7 +219,7 @@ export class GameAudio {
     const gan = canal === 'efectos' ? this.getEffectiveSfxGain() : canal === 'interfaz' ? this.getEffectiveUiGain() : this.voiceVolume;
     const base = opts?.volume ?? BASE_CANAL[canal];
     if (!(b.volumen > 0) || !b.archivos.length || !(gan > 0)) return;
-    const vol = Math.min(1, base * b.volumen * gan);
+    const vol = Math.min(3.5, base * b.volumen * gan * (NIVEL[id] ?? 1));
     if (!(vol > 0)) return;
     const gap = opts?.minGapMs ?? 40;
     const t = performance.now();
@@ -227,16 +228,18 @@ export class GameAudio {
     this.ultimoSuena.set(id, t);
     const n = b.archivos.length;
     const indices: number[] = [];
-    if (b.modo === 'capas') for (let i = 0; i < n; i++) indices.push(i);
+    // los tajos en capas dejan fuera una toma distinta cada vez: siguen sonando llenos, pero nunca dos veces igual
+    const variada = b.modo === 'capas' && n > 2 && /^(espada|tajo)_/.test(id), fuera = variada ? this.eligeAzar(id, n) : -1;
+    if (b.modo === 'capas') { for (let i = 0; i < n; i++) if (i !== fuera) indices.push(i); }
     else if (b.modo === 'azar' && n > 1) indices.push(this.eligeAzar(id, n));
     else indices.push(0);
-    const factor = b.modo === 'capas' ? 1 / Math.sqrt(n) : 1;
+    const factor = b.modo === 'capas' ? 1 / Math.sqrt(indices.length) : 1;
     const rate = (opts?.rate ?? 1) / (b.base ?? 1);
     const jitter = opts?.jitter ?? 0.06;
     for (const i of indices) {
       const a = b.archivos[i];
       if (!a) continue;
-      this.audio.playSfx(rutaBanco(a), { volume: Math.min(1, vol * factor), rate, jitter, minGapMs: 0 });
+      this.audio.playSfx(rutaBanco(a), { volume: vol * factor * (variada ? 0.85 + Math.random() * 0.3 : 1), rate, jitter, minGapMs: 0 });
     }
   }
 
@@ -290,7 +293,7 @@ export class GameAudio {
     const bufs = (await Promise.all(urls.map((u) => this.cargaBuffer(u)))).filter((x): x is AudioBuffer => Boolean(x));
     if (!bufs.length) return null;
     const master = ctx.createGain();
-    const objetivo = Math.max(0, Math.min(1, this.getEffectiveSfxGain() * banco.volumen * (banco.modo === 'capas' ? 1 / Math.sqrt(bufs.length) : 1)));
+    const objetivo = Math.max(0, Math.min(1, this.getEffectiveSfxGain() * banco.volumen * (NIVEL[id] ?? 1) * (banco.modo === 'capas' ? 1 / Math.sqrt(bufs.length) : 1)));
     if (!(objetivo > 0)) {
       try { master.disconnect(); } catch { /* nada */ }
       return null;
@@ -623,8 +626,10 @@ export class GameAudio {
         : track === 'vado'
         ? 'bgm_vado'
         : `assets/audio/bgm_${track}.mp3`;
+    const archivo = key.split('/').pop()!.replace('.mp3', '').replace('custodian_p3', 'custodian_phase3').replace(/custodian$/, 'custodian_epic');
     this.audio.playBgm(key, {
       loop: true,
+      volume: NIVEL_TEMA[`${archivo}.mp3`] ?? 1,
       fadeMs,
     });
   }

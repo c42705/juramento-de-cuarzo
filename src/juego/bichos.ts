@@ -117,6 +117,10 @@ export function creaBicho(kind: string, escala: number, grupo: THREE.Group): { r
   return { rig: new BichoRig(kind), talla: (escala * vistaBicho(f).alto) / 256, luz };
 }
 
+/** Tono de la voz de cada rival: las bestias pequeñas, agudas; los grandes, graves */
+const TONO_RIVAL: Record<string, number> = { sabueso: 1.24, garza: 1.36, garza_vieja: 1.16, errante: 0.96, acolito: 1.07, minero: 0.88, capataz: 0.78, guardian: 0.72, lenador: 0.84, talador: 0.78 };
+export const tonoRival = (kind: string): number => TONO_RIVAL[figuraBicho(kind) ?? ''] ?? 1;
+
 /** Id del sonido propio de cada rival comun al soltar su golpe */
 function idAtaque(f: string, qid: string): string {
   if (f === 'sabueso') return 'sabueso_mordisco';
@@ -528,7 +532,7 @@ export function paraEscudo(this: JuramentoGame, e: LiveEnemy, dano: number, fueg
 export function mataBicho(this: JuramentoGame, e: LiveEnemy, haciaX: number): void {
   const son = SUB_SON[e.arch.kind]?.muere;
   if (son) this.audio.suena(son, { volume: 0.85, rate: 1, jitter: 0.06, minGapMs: 40 });
-  else this.audio.suena('rival_muerte');
+  else this.audio.suena('rival_muerte', { rate: tonoRival(e.arch.kind), jitter: 0.09 });
   const b = e.bicho!;
   e.agonia = 0;
   recoge(e);

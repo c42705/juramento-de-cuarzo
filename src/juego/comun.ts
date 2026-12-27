@@ -12,6 +12,20 @@ export interface WeaponVfxProfile {
   sfxKind: 'swish' | 'swoosh' | 'fire' | 'frost' | 'night' | 'crystal';
 }
 
+type SonEspada = 'swish' | 'swoosh' | 'blam' | 'bloom' | 'fire' | 'frost' | 'night' | 'crystal';
+/** Timbre de cada arma con los sonidos aprobados: aire = lo que alterna en cada golpe, rate = peso (grave pesado, agudo ligero), brillo = lo que suma encima */
+export const SON_ARMA: Record<WeaponId, { aire: SonEspada[]; rate: number; brillo?: SonEspada; siempre?: boolean }> = {
+  'weapon.cracked_sword': { aire: ['swish'], rate: 0.92 },
+  'weapon.vado_blade': { aire: ['swoosh'], rate: 1 },
+  'weapon.quartz_dagger': { aire: ['swish'], rate: 1.26, brillo: 'crystal' },
+  'weapon.salt_saber': { aire: ['swoosh', 'swish'], rate: 1.14 },
+  'weapon.ash_greatsword': { aire: ['swoosh'], rate: 0.72, brillo: 'blam' },
+  'weapon.quartz_estoc': { aire: ['swish'], rate: 1.12, brillo: 'crystal', siempre: true },
+  'weapon.sun_edge': { aire: ['swoosh'], rate: 0.95, brillo: 'fire', siempre: true },
+  'weapon.frost_fang': { aire: ['swish'], rate: 1.04, brillo: 'frost', siempre: true },
+  'weapon.night_verdict': { aire: ['swoosh'], rate: 0.84, brillo: 'night', siempre: true },
+};
+
 export const WEAPON_VFX_PROFILES: Record<WeaponId, WeaponVfxProfile> = {
   'weapon.cracked_sword': {
     outerHex: 0xc8d2dc,

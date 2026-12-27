@@ -1,3 +1,4 @@
+import { tonoRival } from './bichos';
 import { muestraLogoDerrota } from '../ui/hud/logos';
 import * as THREE from 'three';
 import { ITEMS } from '../data/items';
@@ -49,6 +50,7 @@ export function damageEnemy(this: JuramentoGame,
 
   // Global Enemy Parry check (commons, elites, bosses): never on 1st combo hit;
   // Charged attacks or guard_break shatter parry stance into stagger!
+  let rota = false;
   if (
     !isDot &&
     enemy.parryStanceTimer > 0 &&
@@ -63,14 +65,7 @@ export function damageEnemy(this: JuramentoGame,
       enemy.staggerGauge = 100;
       this.audio.playSwordSfx('blam', { volume: 0.96, rate: 1.08 });
       this.vfxParticles.ringBurst(enemy.x, 1.0, enemy.z, 3.0, 0xff9c42, 26);
-      this.spawnWorldFloatingText(
-        enemy.x,
-        enemy.arch.isBoss ? 3.1 : 2.0,
-        enemy.z,
-        '¡GUARDIA ROTA!',
-        'guard-break'
-      );
-      this.hud.toast(`¡Guardia rota contra ${enemy.arch.name}!`, 1.8);
+      rota = true;
       baseDmg = Math.round(baseDmg * 1.35);
     } else if ((opts?.sourceComboStep ?? 0) >= 2) {
       // Enemy executes Parry! Deflects attack, recoils Sela briefly, and telegraphs counter-window
@@ -215,6 +210,7 @@ export function damageEnemy(this: JuramentoGame,
   const lightningFireBoost =
     !isDot && element === 'lightning' && (enemy.arch.element === 'fire' || hasStatus(enemy.statuses, 'burn'));
 
+  const estabaRoto = hasStatus(enemy.statuses, 'stagger');
   if (status && !meltedFrozen && !(sinQuemaduraMastin && status === 'burn')) {
     applyStatus(enemy.statuses, status, getStatusDurationDefault(status));
     if (status === 'stagger') {
@@ -236,12 +232,16 @@ export function damageEnemy(this: JuramentoGame,
     enemy.staggerGauge = Math.min(100, enemy.staggerGauge + postureGain);
     if (enemy.staggerGauge >= 100) {
       applyStatus(enemy.statuses, 'stagger', getStatusDurationDefault('stagger'));
+      rota = true;
       this.audio.suena('tambaleo', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('crit'));
       if (enemy.arch.isBoss) {
         this.hud.toast(`¡${enemy.arch.name} en Tambaleo! ×1.25 DAÑO`, 2.4);
       }
     }
   }
+
+  // a un custodio o subjefe tambien lo rompe un golpe que tumba de por si
+  if (!isDot && (enemy.arch.isBoss || enemy.esSubjefe) && !estabaRoto && hasStatus(enemy.statuses, 'stagger')) rota = true;
 
   if (duro && !temple) {
     const cae = enemy.statuses.find((s) => s.type === 'stagger' || s.type === 'frozen');
@@ -265,6 +265,7 @@ export function damageEnemy(this: JuramentoGame,
     this.impactVfx.elem = NUM_ELEM[elementoDe(this.progress.equippedWeapon)];
     this.impactVfx.impact(enemy.x - kbDirX * 0.25, enemy.rig ? Math.min(1.7, enemy.talla * 0.45) : 1.0, enemy.z, kbDirX, kbDirZ, weaponHex, isCrit ? 1 : heavyHit ? 0.8 : 0.35);
     this.impactVfx.elem = 0;
+    if (!enemy.arch.isBoss) this.audio.suena('rival_dolor', { rate: tonoRival(enemy.arch.kind), jitter: 0.09, minGapMs: 90 });
     if (isCrit) {
       this.audio.suena('critico', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('crit'));
       this.hitstopTimer = opts?.remate ? 0.15 : rapido ? 0.045 : 0.1;
@@ -277,13 +278,14 @@ export function damageEnemy(this: JuramentoGame,
       }
     } else {
       this.audio.suena('impacto', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('hit'));
-      if (!enemy.arch.isBoss) this.audio.suena('rival_dolor');
       this.hitstopTimer = opts?.remate ? 0.14 : rapido ? 0.03 : heavyHit ? 0.085 : 0.05;
       this.shakeTimer = Math.max(this.shakeTimer, heavyHit ? 0.16 : 0.08);
       this.vfxParticles.burst(enemy.x, 1.2, enemy.z, 0xffd28a, 16, { speed: 4.8, upward: 2.4, life: 0.4 });
       this.vfxParticles.flash(enemy.x, 1.5, enemy.z, 0xffb858, 8, 0.16);
     }
   }
+
+  if (rota && enemy.hp > 0) this.impactoRotura(enemy);
 
   // Boss Phase 1 -> 0 HP Kneel Transition: does NOT die! Kneels, becomes invulnerable,
   // activates repulsion field, plays phase voice, then waits 5.0s before refilling to 2x HP & Phase 2.

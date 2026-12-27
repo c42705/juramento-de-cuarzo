@@ -77,6 +77,8 @@ if __name__=='__main__':
     os.makedirs(S,exist_ok=True)
     for n in sys.argv[1:] or [os.path.basename(f)[:-4] for f in glob.glob(E+'*.png')]:
         i=limpia(E+n+'.png')
+        if n=='critical': # la hoja llega cortada arriba en el dibujo: se desvanece en vez de acabar en seco
+            a=np.asarray(i).astype(float); a[...,3]*=np.clip(np.arange(i.height)/(i.height*.16),0,1)[:,None]; i=Image.fromarray(a.astype('uint8'),'RGBA')
         if n=='digits': tiras(i)
         elif n in ZONAS: cabe(i,760,540).save(S+n+'.png',optimize=True); cabe(i,150,112).save(S+n+'_s.png',optimize=True)
         else: cabe(i,460,300).save(S+n+'.png',optimize=True)

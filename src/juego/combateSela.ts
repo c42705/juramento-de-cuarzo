@@ -11,7 +11,7 @@ import { crecimiento } from '../systems/nivel';
 import type { ElementType } from '../types';
 import { COMBOS, CONTRA, FUGAZ, LEGENDARIAS, elementoDe, encadena, type Efecto, type Golpe, type Pulso } from '../data/combos';
 import { NUM_ELEM } from '../systems/legendVfx';
-import { WEAPON_VFX_PROFILES, type ActiveVfx, BOSS_ALCANCE, BOSS_CUERPO, empujarDeColisionadores } from './comun';
+import { WEAPON_VFX_PROFILES, SON_ARMA, type ActiveVfx, BOSS_ALCANCE, BOSS_CUERPO, empujarDeColisionadores } from './comun';
 import type { JuramentoGame } from '../main';
 
 /** Lo que hace Sela en combate: cadenas, remates, escudo, esquiva, armas legendarias y hechizos */
@@ -315,8 +315,9 @@ export function ejecutar(this: JuramentoGame, g: Golpe, p: Pulso, avisa = true):
     this.playerKbVx += f.x * im.avance;
     this.playerKbVz += f.y * im.avance;
     this.golpeVfx(im.fx, g);
-    this.audio.playSwordSfx(im.fx === 'mazazo' || im.fx === 'onda' || im.fx === 'clavar' ? 'blam' : k % 2 ? 'swoosh' : 'swish', { volume: 0.8, comboStep: Math.min(4, largo) });
-    if (fin && (leg || prof.sfxKind === 'crystal')) this.audio.playSwordSfx(prof.sfxKind, { volume: g.remate ? 0.9 : 0.46, rate: g.remate ? 0.86 : 1.04 });
+    const son = SON_ARMA[wid] ?? SON_ARMA['weapon.cracked_sword'];
+    this.audio.playSwordSfx(im.fx === 'mazazo' || im.fx === 'onda' || im.fx === 'clavar' ? 'blam' : son.aire[(largo + k) % son.aire.length], { volume: 0.8, rate: son.rate, comboStep: Math.min(4, largo) });
+    if (son.brillo && (fin || son.siempre)) this.audio.playSwordSfx(son.brillo, { volume: g.remate && fin ? 0.9 : 0.6, rate: (g.remate && fin ? 0.86 : 1.04) * (son.brillo === 'blam' ? 0.85 : 1) });
     if (fin && (p === 'f' || g.remate)) this.audio.suena('sela_esfuerzo');
     const lejos = im.fx === 'giro' ? 0 : im.fx === 'clavar' ? 0.9 : 1.15;
     this.spawnSlashVfx(pos.x + f.x * lejos, pos.z + f.y * lejos, im.radio, Math.round(stats.atk * im.mult * (imbued ? 1.45 : 1)), adv?.element ?? WEAPONS[wid].element, k === 0 ? adv?.status : undefined, adv?.colorHex ?? prof.outerHex, {

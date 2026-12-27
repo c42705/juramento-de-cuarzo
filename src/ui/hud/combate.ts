@@ -101,6 +101,18 @@ export function getSpellCardTheme(this: GameHUD, sid: SpellId): {
   }
 }
 
+let ultimoDestello = -1e9;
+
+/** Pantalla en blanco un instante. Como mucho una cada segundo y medio, para no parpadear en grupos. */
+export function destelloBlanco(this: GameHUD): void {
+  const el = document.getElementById('destello'), ahora = performance.now();
+  if (!el || ahora - ultimoDestello < 1500) return;
+  ultimoDestello = ahora;
+  el.classList.remove('activo');
+  void el.offsetWidth;
+  el.classList.add('activo');
+}
+
 /** Sitio que ocupa en pantalla cada numero vivo, para apilar el siguiente encima */
 const numerosVivos: { x: number; y: number; w: number; h: number }[] = [];
 const MAX_PILA = 7;
@@ -140,6 +152,9 @@ export function spawnFloatingNumber(this: GameHUD,
   layer.appendChild(el);
   let sitio: (typeof numerosVivos)[number] | null = null;
   if (esNumero) {
+    // bajo un anuncio, el numero empieza por debajo para no taparlo
+    const anuncio = document.querySelector('#anuncio > *')?.getBoundingClientRect();
+    if (anuncio && x > anuncio.left && x < anuncio.right) y = Math.max(y, anuncio.bottom + el.offsetHeight / 2);
     sitio = apila(x, y, el.offsetWidth, el.offsetHeight * 0.88);
     x = sitio.x;
     y = sitio.y;

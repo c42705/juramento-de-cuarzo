@@ -145,3 +145,9 @@ A rehacer a la vez: curva de EXP, niveles de zona, niveles a los que se abre cad
 - «los anuncios de break o parry deberían de salir más o menos debajo de la barra del enemigo, debajo de la barra de los custodios […] ligeramente arriba. Hay que hacerlos más grandes, y también hay que diferenciar cuando un enemigo te hace un parry a cuando tú le haces un parry a un enemigo.»
 - «Cuando sale una reliquia nueva o una pieza de equipo, después de que se muestren todos, una de las opciones debería de ser equipar. […] No lo equipa por ti, solamente te abre el menú de equipamiento.»
 - Colores del daño: «normal natural […] la Fuente para daño normal. Crítico amarillo con ! Con efecto de fuego. Los rojos quedan en negativo y en rojo para Sela. Curación con un + al inicio y glow verde y efecto de ceniza verde. Los rojos y gigantes para daño de 5000+ y en fuego si son 8000+, para ng+ sigue reglas similares.»
+- Logotipo CRITICAL: «Solo en críticos enormes» (5.000 o más), bajo la barra del custodio.
+- Guardia rota: «tiene que aparecer el logo, flashear en blanco la pantalla y todo el mundo se detiene por un instante para darle impacto y peso».
+
+## 26-dic, noche: se oye poco lo elegido
+- «no escuché la variación en el uso de espadas o de armas […] También esperaba escuchar las diferentes variaciones de gruñidos y de ataques de los enemigos […] al igual que la música.»
+- Causas halladas: el volumen se habia igualado al de los provisionales viejos; el ambiente tapaba la musica; todas las armas compartian silbidos; los criticos no dejaban quejarse al rival. Objetivos de mezcla en tools/sonido/nivela.py, timbre de cada arma en SON_ARMA (src/juego/comun.ts), prueba en tools/pruebas/altavoz.mjs.

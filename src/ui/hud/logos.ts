@@ -25,6 +25,7 @@ const PALABRAS: Record<string, { img: string; ancho: number }> = {
  */
 const ANUNCIOS: Record<string, { img: string; tono?: 'propio' | 'enemigo'; respaldo?: string }> = {
   '¡GUARDIA ROTA!': { img: 'break', tono: 'propio' },
+  '¡CRÍTICO!': { img: 'critical', tono: 'propio' },
   '¡PARRY PERFECTO!': { img: 'perfect_parry', tono: 'propio', respaldo: 'parry' },
   '¡PARRY ENEMIGO!': { img: 'countered', tono: 'enemigo' },
   '¡DERRETIDO!': { img: 'melt', tono: 'propio' },
@@ -101,6 +102,8 @@ export function dibujaFlotante(el: HTMLElement, texto: string, tipo: TipoFlotant
   el.classList.add('numero');
   const p = palabra(m[1] ?? m[3] ?? '');
   if (p) el.append(p);
+  // critico enorme: ademas del numero, el logotipo; no pisa un anuncio que ya este en pantalla
+  if (tipo === 'crit' && Number(m[2]) >= DANO_GIGANTE && !document.querySelector('#anuncio > *')) muestraAnuncio('¡CRÍTICO!');
   el.append(cifras(Number(m[2]), tipo));
   return true;
 }

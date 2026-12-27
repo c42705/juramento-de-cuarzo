@@ -1,3 +1,4 @@
+import type { LiveEnemy } from '../systems/combat';
 import * as THREE from 'three';
 import { creaProyectil, liberaProyectil, type Forma } from '../systems/proyectiles';
 import { RIG_W, RIG_H, RIG_M_POR_PX, RIG_PAD } from '../systems/selaRig';
@@ -36,6 +37,17 @@ export function spawnWorldFloatingText(this: JuramentoGame,
   const pt = this.projectToScreen(x, y, z);
   if (!pt) return;
   this.hud.spawnFloatingNumber(pt.sx, pt.sy, text, kind);
+}
+
+/** Guardia rota: BREAK, la pantalla en blanco y todo el mundo parado un instante */
+export function impactoRotura(this: JuramentoGame, enemy: LiveEnemy): void {
+  this.spawnWorldFloatingText(enemy.x, 2, enemy.z, '¡GUARDIA ROTA!', 'guard-break');
+  const grande = enemy.arch.isBoss || Boolean(enemy.esSubjefe);
+  this.hitstopTimer = grande ? 0.42 : 0.3;
+  this.shakeTimer = Math.max(this.shakeTimer, grande ? 0.34 : 0.24);
+  this.zoomGolpe = 1;
+  this.triggerHaptic(1, 180);
+  this.hud.destelloBlanco();
 }
 
 export function spawnDashAfterimage(this: JuramentoGame): void {

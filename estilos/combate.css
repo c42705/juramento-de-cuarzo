@@ -1014,6 +1014,11 @@
 }
 @keyframes logoEntra { from { opacity: 0; transform: scale(1.5); } }
 
+/* Guardia rota */
+#destello { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 26; }
+#destello.activo { animation: destelloBlanco 0.36s ease-out; }
+@keyframes destelloBlanco { 0%, 14% { opacity: 0.92; } 100% { opacity: 0; } }
+
 /* Anuncios grandes: sitio fijo bajo la barra del custodio */
 #anuncio {
   position: fixed;
@@ -1053,6 +1058,7 @@ body:has(#anuncio > *) #toast-banner { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .cifra, .numero .logo-palabra { animation-duration: 1ms; animation-delay: 0s !important; }
   #anuncio .propio, #anuncio .enemigo { animation: none; }
+  #destello.activo { background: rgba(255, 255, 255, 0.25); }
 }
 
 /* Emblema al entrar en una zona */
