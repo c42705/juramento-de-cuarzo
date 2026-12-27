@@ -498,7 +498,7 @@ export const DIALOGUES: Record<string, DialogueNode> = {
     choices: [
       { label: '«Volveré cuando reúna las monedas.»' },
       {
-        label: '«Mejor aún: no pienso pagaros nada.» (Rechazar el peaje)',
+        label: '«Mejor aún: no pienso pagarles nada.» (Rechazar el peaje)',
         action: 'toll_refuse',
       },
     ],
@@ -521,7 +521,7 @@ export const DIALOGUES: Record<string, DialogueNode> = {
     npcPortrait: 'assets/ui/portrait_collector.png',
     expression: 'severo',
     text: 'Lo dejaste claro: no me ayudarás ni pagarás el registro. No vuelvas por aquí. Para la Iglesia eres una deudora sin rostro; sigue tu camino hacia [[q:mq_maren:La Sima de Cuarzo]] bajo tu propio riesgo.',
-    choices: [{ label: '«Prefiero entrar sin deberos el recibo.»' }],
+    choices: [{ label: '«Prefiero entrar sin deberles el recibo.»' }],
   },
 
   // Clérigo de Alto Sello (Antesala frente al portón del Rey Ciego)
