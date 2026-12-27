@@ -62,7 +62,7 @@ Los decide el usuario, de uno en uno.
 - **D. Lugares y enemigos:** maizal y molino, cueva, abadía, Páramo, Brutos y Hostigadores. Piden dibujo aprobado.
 - **E. Finales:** epílogos, revelación de la Abadesa y requisitos del Final I.
 
-## Estado (26-12, 20:30)
+## Estado (26-12, 20:20)
 Hecho: lectura completa, tabla de cambios y textos reunidos. **Nada de esto está aún en el juego.**
 El análisis narrativo lo hace Claude en persona; no se delega (petición del usuario).
 Siguiente: preguntar los choques de uno en uno, empezando por el Pozo. Propuesta: con la llave baja a Maren; forzarlo sin llave, con tres Astillas, lanza a Sela ante el Centinela enfurecido. Así valen las dos versiones, y la condición del Final I pasa a ser «no haberlo forzado».
