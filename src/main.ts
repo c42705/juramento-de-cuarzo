@@ -412,12 +412,12 @@ export class JuramentoGame {
       onSellItem: (itemId, kind) => this.sellInShop(itemId, kind),
       onCloseShop: () => this.closeShop(),
       onRestartFromEnding: () => {
-        this.audio.stopEndingVoice();
+        this.audio.saleFinal();
         this.hud.showEnding(null, this.progress.score);
         void this.startGame(true);
       },
       onReturnToTitleFromEnding: () => {
-        this.audio.stopEndingVoice();
+        this.audio.saleFinal();
         this.hud.showEnding(null, this.progress.score);
         this.screen = 'title';
         this.updateTouchControls();

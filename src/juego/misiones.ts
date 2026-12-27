@@ -291,7 +291,6 @@ export function handleDialogueChoice(this: JuramentoGame, choiceIndex: number): 
     if (primeraVez) this.progress.score += 1000;
     this.screen = 'ending';
     this.updateTouchControls();
-    this.audio.suena('jefe_fase', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('boss_phase'));
     this.audio.playBgm('title', 1400);
     this.audio.playEndingVoice(ending);
     this.hud.showEnding(ending, this.progress.score);

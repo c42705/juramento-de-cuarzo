@@ -23,6 +23,9 @@ export interface AudioMixSnapshot {
 }
 
 const BGM_MAX_GAIN = 0.56; // 75% default -> 0.42
+/** Las narraciones estan grabadas a -22,7 LUFS: suben 6 dB (pico justo por debajo de 0) y la musica baja 9 dB mientras hablan */
+const VOZ_FINAL = 2;
+const MUSICA_BAJO_VOZ = 0.35;
 const SFX_MAX_GAIN = 0.85; // 80% default -> 0.68
 
 type Canal = 'efectos' | 'interfaz' | 'voces';
@@ -64,7 +67,11 @@ export class GameAudio {
   });
   private loaded = false;
   private currentBgm: BgmTrack | null = null;
-  private voiceEl: HTMLAudioElement | null = null;
+  /** Narracion del final: va por el mezclador para poder subirla por encima de su volumen de archivo */
+  private vozFinal: { src: AudioBufferSourceNode; gan: GainNode } | null = null;
+  private vozFinalGen = 0;
+  private enFinal = false;
+  private bajaMusica = 1;
   private custodianPhaseVoiceEl: HTMLAudioElement | null = null;
   private custodianPhaseFallbackTimer: number | null = null;
   private majorCustodianVoiceUntil = 0;
@@ -254,6 +261,7 @@ export class GameAudio {
   private puedeAmbiente(): boolean {
     return (
       this.loaded &&
+      !this.enFinal &&
       !this.audio.isMuted() &&
       this.ventanaActiva &&
       this.sfxVolume > 0 &&
@@ -537,7 +545,19 @@ export class GameAudio {
   setMusicVolume(percent: number): void {
     const clamped = Math.max(0, Math.min(100, Math.round(percent)));
     this.musicVolume = clamped / 100;
-    this.audio.setBgmVolume(this.musicVolume * BGM_MAX_GAIN);
+    this.audio.setBgmVolume(this.musicVolume * BGM_MAX_GAIN * this.bajaMusica);
+  }
+
+  /** Aparta la musica (1 = normal) con una rampa, sin tocar el ajuste del jugador. */
+  private apartaMusica(factor: number, seg: number): void {
+    this.bajaMusica = factor;
+    const ctx = this.audio.context as AudioContext | null, g = this.audio.bgmGain?.gain, antes = g?.value ?? 0;
+    const meta = this.musicVolume * BGM_MAX_GAIN * factor;
+    this.audio.setBgmVolume(meta);
+    if (!ctx || !g) return;
+    g.cancelScheduledValues(ctx.currentTime);
+    g.setValueAtTime(antes, ctx.currentTime);
+    g.linearRampToValueAtTime(meta, ctx.currentTime + seg);
   }
 
   getMusicVolumePercent(): number {
@@ -547,9 +567,7 @@ export class GameAudio {
   setVoiceVolume(percent: number): void {
     const clamped = Math.max(0, Math.min(100, Math.round(percent)));
     this.voiceVolume = clamped / 100;
-    if (this.voiceEl) {
-      this.voiceEl.volume = this.audio.isMuted() ? 0 : Math.min(1, 0.94 * this.voiceVolume);
-    }
+    if (this.vozFinal) this.vozFinal.gan.gain.value = VOZ_FINAL * this.voiceVolume;
     if (this.custodianPhaseVoiceEl) {
       this.custodianPhaseVoiceEl.volume = this.audio.isMuted() ? 0 : Math.min(1, 1.0 * this.voiceVolume);
     }
@@ -648,36 +666,52 @@ export class GameAudio {
   // VOICES & DIALOGUE CHANNEL
   // =========================================================================
 
-  playEndingVoice(endingId: EndingId): void {
-    this.stopEndingVoice();
-    if (this.audio.isMuted() || this.voiceVolume <= 0) return;
-    const src =
-      endingId === 'ending_shatter'
-        ? 'assets/audio/vo_ending_shatter.mp3'
-        : endingId === 'ending_seal'
-        ? 'assets/audio/vo_ending_seal.mp3'
-        : 'assets/audio/vo_ending_ash.mp3';
-    const id = endingId === 'ending_seal' ? 'vo_final_sello' : endingId === 'ending_ash' ? 'vo_final_ceniza' : null;
-    const toca = () => {
-      try {
-        const el = new Audio(src);
-        el.volume = Math.min(1, 0.94 * this.voiceVolume);
-        this.voiceEl = el;
-        void el.play().catch(() => {});
-      } catch {
-        // Ignore autoplay errors
-      }
-    };
-    if (id) this.suena(id, { canal: 'voces', volume: 0.94 }, toca);
-    else toca();
+  /** Al empezar un final callan el ambiente, la lluvia y las voces de jefe: solo quedan la musica y la narracion. */
+  entraFinal(): void {
+    this.enFinal = true;
+    this.ambienteDeseado = null;
+    this.loopsExtraDeseados.clear();
+    this.paraAmbientes(0.4);
+    this.rainActive = false;
+    this.syncRainGain(0.4);
+    this.custodianPhaseVoiceEl?.pause();
   }
 
-  stopEndingVoice(): void {
-    if (this.voiceEl) {
-      this.voiceEl.pause();
-      this.voiceEl.currentTime = 0;
-      this.voiceEl = null;
+  saleFinal(): void {
+    this.stopEndingVoice();
+    this.enFinal = false;
+  }
+
+  playEndingVoice(endingId: EndingId): void {
+    this.stopEndingVoice();
+    this.entraFinal();
+    const ctx = this.audio.context as AudioContext | null, bus = this.audio.sfxGain;
+    if (!ctx || !bus || this.audio.isMuted() || this.voiceVolume <= 0) return;
+    const gen = this.vozFinalGen;
+    this.apartaMusica(MUSICA_BAJO_VOZ, 0.5);
+    void this.cargaBuffer(`assets/audio/vo_${endingId}.mp3`).then((buf) => {
+      if (gen !== this.vozFinalGen) return;
+      if (!buf) { this.apartaMusica(1, 0.5); return; }
+      const src = ctx.createBufferSource(), gan = ctx.createGain();
+      src.buffer = buf;
+      gan.gain.value = VOZ_FINAL * this.voiceVolume;
+      src.connect(gan);
+      gan.connect(bus);
+      src.onended = () => { if (gen === this.vozFinalGen) this.stopEndingVoice(1.8); };
+      src.start();
+      this.vozFinal = { src, gan };
+    });
+  }
+
+  stopEndingVoice(vuelveMusica = 0.6): void {
+    this.vozFinalGen++;
+    const v = this.vozFinal;
+    this.vozFinal = null;
+    if (v) {
+      try { v.src.stop(); } catch { /* ya habia terminado */ }
+      v.gan.disconnect();
     }
+    if (this.bajaMusica !== 1) this.apartaMusica(1, vuelveMusica);
   }
 
   playSelaHurt(): void {
