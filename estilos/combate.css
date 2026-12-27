@@ -1033,6 +1033,8 @@
   pointer-events: none;
   z-index: 28;
 }
+#anuncio[data-peso='2'] { width: min(32vw, 430px); height: 21vh; }
+#anuncio[data-peso='1'] { width: min(23vw, 310px); height: 15vh; }
 #anuncio img { width: 100%; height: 100%; object-fit: contain; object-position: top; }
 #anuncio strong { font: 700 calc(34px * var(--ui-font-scale, 1)) 'Spectral', Georgia, serif; color: #fff3cf; text-shadow: 0 0 6px #000, 0 2px 14px #000; white-space: nowrap; }
 #anuncio strong.enemigo { color: #ff6a5a; }

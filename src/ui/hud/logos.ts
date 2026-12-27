@@ -10,33 +10,42 @@ export type TipoFlotante = 'normal' | 'crit' | 'weak' | 'player-hit' | 'parry' |
 export const DANO_GIGANTE = 5000;
 export const DANO_ARDE = 8000;
 
-/** Palabras pequeñas que acompañan al número, y su ancho en pantalla */
-const PALABRAS: Record<string, { img: string; ancho: number }> = {
-  '¡DÉBIL!': { img: 'weak', ancho: 84 },
-  RES: { img: 'resist', ancho: 84 },
-  INVULNERABLE: { img: 'immune', ancho: 130 },
-  ESCUDO: { img: 'block', ancho: 96 },
-  BLOQUEO: { img: 'block', ancho: 88 },
+/**
+ * Palabras pequeñas que acompañan al número: ancho en pantalla y silencio en segundos. Salen una vez y callan, aunque el jugador repita
+ * el golpe o el hechizo que las provoca: son una pista, no una hazaña.
+ */
+const PALABRAS: Record<string, { img: string; ancho: number; calla: number }> = {
+  '¡DÉBIL!': { img: 'weak', ancho: 84, calla: 10 },
+  RES: { img: 'resist', ancho: 78, calla: 12 },
+  INVULNERABLE: { img: 'immune', ancho: 120, calla: 5 },
+  ESCUDO: { img: 'block', ancho: 84, calla: 8 },
+  BLOQUEO: { img: 'block', ancho: 80, calla: 8 },
 };
 
 /**
- * Anuncios grandes: salen siempre en el mismo sitio, bajo la barra del custodio. tono distingue lo que logra Sela
- * de lo que le hacen: el parry propio estalla en claro y el del enemigo entra de golpe, en rojo y temblando.
+ * Anuncios bajo la barra del custodio. peso = lo grande que es la hazaña: decide el tamaño y quién manda si coinciden (uno menor
+ * nunca quita a uno mayor de la pantalla). calla = segundos sin repetirse. tono separa lo que logra Sela de lo que le hacen.
  */
-const ANUNCIOS: Record<string, { img: string; tono?: 'propio' | 'enemigo'; respaldo?: string }> = {
-  '¡GUARDIA ROTA!': { img: 'break', tono: 'propio' },
-  '¡CRÍTICO!': { img: 'critical', tono: 'propio' },
-  '¡PARRY PERFECTO!': { img: 'perfect_parry', tono: 'propio', respaldo: 'parry' },
-  '¡PARRY ENEMIGO!': { img: 'countered', tono: 'enemigo' },
-  '¡DERRETIDO!': { img: 'melt', tono: 'propio' },
-  '¡ESCUDO QUEBRADO!': { img: 'shield_break', tono: 'enemigo' },
-  '¡ATAQUE IMPARABLE!': { img: 'unstoppable', tono: 'enemigo' },
-  '¡SUBE DE NIVEL!': { img: 'level_up', tono: 'propio' },
+const ANUNCIOS: Record<string, { img: string; tono: 'propio' | 'enemigo'; peso: 1 | 2 | 3; calla: number; respaldo?: string }> = {
+  '¡PARRY PERFECTO!': { img: 'perfect_parry', tono: 'propio', peso: 3, calla: 0.8, respaldo: 'parry' },
+  '¡GUARDIA ROTA!': { img: 'break', tono: 'propio', peso: 3, calla: 0.8 },
+  '¡SUBE DE NIVEL!': { img: 'level_up', tono: 'propio', peso: 3, calla: 0 },
+  '¡CRÍTICO!': { img: 'critical', tono: 'propio', peso: 2, calla: 4 },
+  '¡PARRY ENEMIGO!': { img: 'countered', tono: 'enemigo', peso: 2, calla: 2.5 },
+  '¡ESCUDO QUEBRADO!': { img: 'shield_break', tono: 'enemigo', peso: 2, calla: 2.5 },
+  '¡DERRETIDO!': { img: 'melt', tono: 'propio', peso: 1, calla: 8 },
+  '¡ATAQUE IMPARABLE!': { img: 'unstoppable', tono: 'enemigo', peso: 1, calla: 8 },
 };
 /** Cada cifra sale este tiempo despues de la anterior: cinco cifras, 180 ms */
 const PASO_CIFRA_MS = 45;
-const REPITE_MS = 650;
 const ultima = new Map<string, number>();
+/** ¿Toca callar? Si no, apunta que ha salido ahora. */
+function repetido(clave: string, calla: number): boolean {
+  const ahora = performance.now();
+  if (ahora - (ultima.get(clave) ?? -1e9) < calla * 1000) return true;
+  ultima.set(clave, ahora);
+  return false;
+}
 
 /** Tira de color, fondo animado y alto de un número según qué lo causa */
 function aspecto(n: number, tipo: TipoFlotante): { tira: string; fondo: string; alto: number } {
@@ -76,10 +85,7 @@ function cifras(n: number, tipo: TipoFlotante): HTMLElement {
 function palabra(texto: string): HTMLElement | null {
   const p = PALABRAS[texto];
   if (!p) return null;
-  const ahora = performance.now(), vacio = document.createElement('span');
-  // el mismo logotipo no se apila en una rafaga de golpes
-  if (ahora - (ultima.get(texto) ?? -1e9) < REPITE_MS) return vacio;
-  ultima.set(texto, ahora);
+  if (repetido(p.img, p.calla)) return document.createElement('span');
   const im = new Image();
   im.src = `${BASE}${p.img}.png`;
   im.alt = texto;
@@ -102,8 +108,8 @@ export function dibujaFlotante(el: HTMLElement, texto: string, tipo: TipoFlotant
   el.classList.add('numero');
   const p = palabra(m[1] ?? m[3] ?? '');
   if (p) el.append(p);
-  // critico enorme: ademas del numero, el logotipo; no pisa un anuncio que ya este en pantalla
-  if (tipo === 'crit' && Number(m[2]) >= DANO_GIGANTE && !document.querySelector('#anuncio > *')) muestraAnuncio('¡CRÍTICO!');
+  // critico enorme: ademas del numero, el logotipo
+  if (tipo === 'crit' && Number(m[2]) >= DANO_GIGANTE) muestraAnuncio('¡CRÍTICO!');
   el.append(cifras(Number(m[2]), tipo));
   return true;
 }
@@ -114,10 +120,18 @@ let quitaAnuncio = 0;
 export function muestraAnuncio(texto: string): boolean {
   const a = ANUNCIOS[texto], capa = document.getElementById('anuncio');
   if (!a || !capa) return false;
+  // DEFEATED manda sobre todo: subir de nivel espera su turno y lo demas se calla
+  if (document.querySelector('#zona-logo .derrota')) {
+    if (texto === '¡SUBE DE NIVEL!') window.setTimeout(() => muestraAnuncio(texto), 2750);
+    return true;
+  }
+  if (capa.firstElementChild && Number(capa.dataset.peso) > a.peso) return true;
+  if (repetido(texto, a.calla)) return true;
   window.clearTimeout(quitaAnuncio);
+  capa.dataset.peso = String(a.peso);
   const im = new Image();
   im.alt = texto;
-  im.className = a.tono ?? '';
+  im.className = a.tono;
   im.onerror = () => {
     if (a.respaldo && !im.src.endsWith(`/${a.respaldo}.png`)) {
       im.src = `${BASE}${a.respaldo}.png`;
@@ -163,6 +177,7 @@ export function muestraLogoDerrota(): void {
   if (!capa) return;
   window.clearTimeout(quitaZona);
   capa.replaceChildren();
+  document.getElementById('anuncio')?.replaceChildren();
   const im = new Image();
   im.src = `${BASE}defeated.png`;
   im.alt = '';
