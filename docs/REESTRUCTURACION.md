@@ -94,3 +94,11 @@ Si cambia el decorado de una zona hay que rehacer el mapa de sitios libres: `PAG
 2. Un modelo barato la convierte en archivos de `contenido/`, siguiendo `contenido/INSTRUCCIONES.md`. Solo puede tocar esa carpeta.
 3. El comprobador dice qué falla y dónde, y el mismo modelo lo corrige hasta que pasa.
 4. Claude revisa un resumen corto, no los archivos enteros.
+
+
+## Fase 4, hecha (27-12)
+
+- Cifras en `contenido/enemigos.json` y `contenido/objetos.json`.
+- Dibujo nuevo: `python3 -I tools/contenido/dibujo.py TIPO NOMBRE archivo.png`.
+- Arma nueva: `node tools/contenido/arma.mjs NOMBRE --tipo TIPO --nivel N` propone cifras (orientativas: solo hay 9 armas de las que aprender).
+- Falta la fase 5: limpieza de carpetas viejas, con permiso del usuario.

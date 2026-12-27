@@ -22,6 +22,15 @@ Para quien convierte un encargo en contenido. Sigue los pasos en orden. No hace 
 - Si el nombre ya existe no lo pisa; con `--reemplaza` guarda antes una copia en `.pruebas/dibujos_antes/`. Con `--prueba` lo hace todo pero escribe en `.pruebas/dibujos/` sin tocar el juego.
 - En la historia se puede escribir el nombre en `retrato`, `imagen` o `icon` (las rutas completas de siempre siguen valiendo). `npm run contenido` avisa si falta un dibujo y dice cómo arreglarlo.
 
+## Proponer un arma nueva
+
+- Una orden: `node tools/contenido/arma.mjs NOMBRE --tipo TIPO --nivel N [--legendaria] [--escribe]`. `NOMBRE` es la clave de trabajo (`weapon.<slug>`); `TIPO` es `espada`, `sable`, `daga`, `mandoble` o `estoque`; `N` es el nivel de Sela (1-99).
+- El JSON del arma no trae `nivel` ni `tipo`: el nivel se deduce de dónde se obtiene (inicial/tienda/receta -> nivel de la zona; receta de subjefe -> su nivel; botín de custodio -> `NIVEL_CUSTODIO`; cofre -> extremo alto de su zona). La orden lo enseña.
+- Cada cifra (`tier`, `atk`, `mag`, `spd`, `price`) se interpola linealmente entre las armas del mismo tipo y categoría (legendaria o normal); si hay menos de 2, usa todo el tipo, luego todas las de la categoría y luego todas, prefiriendo el grupo más concreto que cubra el nivel pedido. Si ningún grupo cubre ese nivel, avisa de que extrapola. Con `--legendaria` la rareza es `LEGENDARY` y el precio 0.
+- Enseña una tabla con el arma entre sus dos vecinas y una línea por cifra diciendo de qué armas sale. Sin `--escribe` no toca nada. Las armas actuales no se cambian aunque alguna se salga de la curva (solo se menciona).
+- Con `--escribe` añade el arma al final de `armas` en `contenido/objetos.json` (nunca pisa una existente: si el nombre o la clave ya están, para) y deja `name`, `description`, `icon`, `color` y `passive` en `PENDIENTE`, `element` en `physical` neutro y guarda `tipo` y `nivel` como anotación para futuras propuestas. Al final lista lo que falta por decidir. `npm run contenido` avisa de cualquier `PENDIENTE`.
+- Para probar sobre una copia: añade `--archivo .pruebas/objetos.json` (y `--sin ID` para quitar un arma del cálculo en memoria).
+
 ## Pasos
 
 1. Lee el encargo entero.

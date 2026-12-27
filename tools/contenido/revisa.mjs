@@ -48,6 +48,14 @@ const sinRepetir = (d, pares, conClave = true) => {
   }
 };
 const EN = DATOS['enemigos.json'], OB = DATOS['objetos.json'];
+// avisa de cualquier texto "PENDIENTE" que quede por decidir (en objetos, enemigos o historia)
+const buscaPendientes = (d, v, ruta = '') => {
+  if (typeof v === 'string') { if (v.includes('PENDIENTE')) ojo(`${d}${ruta ? ' › ' + ruta : ''}`, `queda "${v}" por decidir (PENDIENTE)`); }
+  else if (Array.isArray(v)) v.forEach((x, i) => buscaPendientes(d, x, `${ruta}[${i}]`));
+  else if (v && typeof v === 'object') for (const k in v) buscaPendientes(d, v[k], ruta ? `${ruta}.${k}` : k);
+};
+for (const f of Object.keys(DATOS)) if (DATOS[f]) buscaPendientes('contenido/' + f, DATOS[f]);
+for (const f in A) buscaPendientes('historia/' + f, A[f]);
 
 // ---------- 1c. registro de dibujos (contenido/dibujos.json) ----------
 const DIBUJOS = { retrato: {}, personaje: {}, icono: {} };
@@ -185,6 +193,7 @@ const GESTOS = ['solemne', 'serio', 'cauteloso', 'inquieto', 'severo', 'reverent
 
 for (const s of ['armas', 'equipos', 'objetos']) for (const [id, x] of Object.entries(OB?.[s] ?? {})) {
   if (typeof x?.icon !== 'string' || !x.icon) mal(`objetos.json › ${s} › ${id}`, 'falta el "icon" del dibujo. Arreglo: pon "icon": "assets/icons/..." o el nombre de un dibujo de contenido/dibujos.json');
+  else if (x.icon.trim() === 'PENDIENTE') { /* el aviso de PENDIENTE ya lo da buscaPendientes */ }
   else IMG(`objetos.json › ${s} › ${id} › icon`, x.icon, 'icono');
 }
 for (const id in T.voces) { const d = DE['voces' + id]; texto(d, T.voces[id].nombre, 40); if (T.voces[id].retrato) IMG(d, T.voces[id].retrato, 'retrato'); }
