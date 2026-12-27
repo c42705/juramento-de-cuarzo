@@ -66,5 +66,10 @@ Los decide el usuario, de uno en uno.
 ## Estado (26-12, noche)
 **En el juego:** los dos usos del Pozo; la llave en un cofre del Sendero del Molino (sitio provisional hasta que exista el molino de Basto, aún sin la confesión del Anciano delante); sello de hace 20 años; se vuelve de la Sima por el Pozo. Claustro y Capilla ya no se abren con la llave: piden vencer al Centinela (la Capilla, o resolver el peaje). Alto Sello pide la Esquirla y vencer al Centinela.
 `pozoForzado` guarda si se forzó, para el Final I. En partidas antiguas cuenta como forzado si el Pozo ya estaba abierto.
-**Falta:** pago de 1.500 en el rito, botines de Maren y del Rey Ciego, Esquirla de la Abadesa y el resto de los choques.
+**Decidido y sin programar, en este orden:**
+1. Tres cristales (uno por custodio) y cámara del altar con la puerta del emblema. Boceto antes de meterla.
+2. Botines: Colmillo en Maren, Veredicto por partes en los subjefes 4 a 6. No quitar el Veredicto de Maren hasta que esos tres subjefes estén en el juego.
+3. Mejora del Rey Ciego (niveles, tiempo lento al esquivar y un segmento más de ATB).
+4. Finales: epílogos del usuario, segunda apertura del Final III y pago de 1.500 en el rito.
+**Sin decidir:** qué queda en el Altar Helado al irse el Colmillo, y qué papel tiene la Esquirla de la Abadesa ahora que hay cristales.
 El análisis narrativo lo hace Claude en persona; no se delega (petición del usuario).
