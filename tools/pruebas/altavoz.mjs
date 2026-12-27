@@ -1,5 +1,5 @@
 // Lo que de verdad llega al altavoz: registra cada archivo que arranca. Temas por zona, variedad por arma y por enemigo.
-// Uso: node tools/pruebas/fija.mjs && PAGINA=.pruebas/fija.html node --experimental-websocket tools/pruebas/altavoz.mjs
+// Uso: node tools/pruebas/fija.mjs && PAGINA=.pruebas/fija.html node --experimental-websocket tools/pruebas/altavoz.mjs [ataques]
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas', w = (ms) => new Promise((r) => setTimeout(r, ms));
 const PW = 8700 + process.pid % 200, PD = PW + 300, perfil = `${O}/perfil${process.pid}`; fs.mkdirSync(perfil, { recursive: true });
@@ -23,6 +23,18 @@ try {
   // intro + dejamos el juego en playing para las pruebas
   await ev(`(()=>{const g=game.interno; while(g.screen==='dialogue'){ g.hud.handleDialogueAccept(); game.sim(.1); } if(g.screen!=='playing'){ g.screen='playing'; g.hud.showTitle(false); } })()`);
   const oye = async () => { const r = JSON.parse(await ev('JSON.stringify(OIDO.splice(0))')); return r; };
+  if (process.argv[2] === 'ataques') { // cada rival comun, solo con Sela y al lado, hasta que ataque: suena lo suyo
+    const SUYO = { sabueso: /sabueso|aullido|bestia/, errante: /errante|raices|cristales/, acolito: /acolito/, minero: /minero/, capataz: /minero/, guardian: /guardian/, lenador: /lenador|raices/, talador: /lenador|raices/, garza: /garza|bestia/, garza_vieja: /garza|bestia/ }, visto = {};
+    for (const z of ['prados_ceniza', 'sendero_molino', 'cripta_ceniza', 'capilla_escarcha', 'claustro_juicio', 'bosque_petrificado', 'marisma_sal', 'minas_cuarzo', 'cumbres_heladas']) {
+      await ev(`(()=>{game.teleport('${z}');return 1})()`); await w(200);
+      for (const k of JSON.parse(await ev(`JSON.stringify([...new Set(game.interno.enemies.filter(e=>!e.dead&&e.bicho&&!e.esSubjefe).map(e=>e.arch.kind))])`))) {
+        const f = Object.keys(SUYO).sort((a, b) => b.length - a.length).find((q) => k.startsWith(q)); if (!f || visto[f]) continue; visto[f] = 1; await ev(`(()=>{game.teleport('${z}');return 1})()`); await w(200); await oye();
+        const son = new Map(); await ev(`(()=>{const g=game.interno,e=g.enemies.find(e=>!e.dead&&e.arch.kind==='${k}');window.UNO=e;g.enemies=g.enemies.filter(q=>q===e||(g.scene.remove(q.group),false));e.hp=e.maxHp=99999;const p=g.playerGroup.position;p.x=e.x+1.4;p.z=e.z+.3;return 1})()`);
+        for (let n = 0; n < 11; n++) { await ev(`(()=>{const g=game.interno;game.restoreHealth();g.invulnTimer=0;const p=g.playerGroup.position;p.x=UNO.x+${n > 6 ? 4.2 : 1.4};p.z=UNO.z+.3;UNO.attackCooldown=Math.min(UNO.attackCooldown??0,.2);return 1})()`); await w(450); for (const x of await oye()) if (SUYO[f].test(x.a)) son.set(x.a.replace(/^sfx_|\.wav$/g, ''), x.v); }
+        ok(`${k}: se le oye atacar`, son.size > 0, [...son].map(([a, v]) => a + ' v' + v).join(' ') || 'NADA');
+      }
+    }
+  } else {
   await w(1500); console.log('audio:', await ev('game.interno.audio.audio.context?.state')); console.log('al empezar:', (await oye()).filter((x) => x.a.startsWith('bgm')).map((x) => x.a).join());
   const ZONAS = { prados_ceniza: 'prados', vega_cuarzo: 'vega', sendero_molino: 'molino', cripta_ceniza: 'cripta', capilla_escarcha: 'capilla', claustro_juicio: 'claustro', bosque_petrificado: 'bosque', marisma_sal: 'marisma', cumbres_heladas: 'cumbres', minas_cuarzo: 'minas', vado_ceniza: 'pueblo' };
   for (const [z, m] of Object.entries(ZONAS)) {
@@ -49,6 +61,7 @@ try {
       await ev(`(()=>{const g=game.interno,e=g.enemies.find(e=>!e.dead&&e.arch.kind==='${k}');e.hp=1;g.damageEnemy(e,50);return 1})()`); await w(140); const muere = (await oye()).find((x) => /muerte|muere/.test(x.a));
       voz[k] = 1; ok(`${k}: se queja y muere`, dolor && muere, `${dolor?.a} x${dolor?.r} v${dolor?.v} · ${muere?.a} x${muere?.r} v${muere?.v}`);
     }
+  }
   }
 } catch (e) { console.log('ERROR', e.message); process.exitCode = 1; }
 finally { ch.kill(); srv.kill(); await w(300); try { fs.rmSync(perfil, { recursive: true, force: true, maxRetries: 5 }); } catch {} }
