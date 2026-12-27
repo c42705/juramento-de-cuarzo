@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { RIG_W, RIG_H, RIG_M_POR_PX, RIG_PAD } from '../systems/selaRig';
-import { ZONE_META } from '../data/narrative';
 import { saveProgress } from '../systems/storage';
 import { loadStatusParticleTextures, StatusParticleRig } from '../systems/statusParticles';
 import { daForma } from '../systems/formas';
@@ -9,6 +8,7 @@ import { atlasesJefe } from '../systems/jefeRig';
 import { ATLAS_BICHO, ATLAS_SUBJEFE } from '../systems/bichoRig';
 import type { ZoneId } from '../types';
 import type { MusicaZona } from '../systems/audio';
+import { muestraLogoZona } from '../ui/hud/logos';
 import { NIVEL_ZONA } from '../systems/nivel';
 import { MAP_ROOMS } from '../world/mapData';
 import { subjefeDeZona } from '../data/subjefes';
@@ -385,6 +385,7 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
   this.dashAfterimages = [];
   this.resetCombatState(false);
 
+  const cambiaDeZona = this.currentZone?.id !== zoneId || !this.progress.zonasPresentadas.includes(zoneId);
   this.progress.zone = zoneId;
   if (!Array.isArray(this.progress.discoveredRooms)) {
     this.progress.discoveredRooms = ['vado_ceniza'];
@@ -448,14 +449,12 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
       this.audio.playBgm(musicaDeZona(zoneId), 1200);
     }
     if (newlyDiscovered) {
-      this.hud.toast(
-        unlockedNewPoi
-          ? `Región descubierta: ${ZONE_META[zoneId].name} · Viaje rápido desbloqueado`
-          : `Región descubierta: ${ZONE_META[zoneId].name}`,
-        2.8
-      );
-    } else {
-      this.hud.toast(ZONE_META[zoneId].name, 2.2);
+      if (unlockedNewPoi) this.hud.toast('Región descubierta · Viaje rápido desbloqueado', 2.8);
+    }
+    if (cambiaDeZona) {
+      const primera = !this.progress.zonasPresentadas.includes(zoneId);
+      if (primera) this.progress.zonasPresentadas.push(zoneId);
+      muestraLogoZona(zoneId, primera);
     }
     this.avisaNivel(NIVEL_ZONA[zoneId][0]);
     void saveProgress(this.snapshotProgress());

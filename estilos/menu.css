@@ -489,6 +489,9 @@
   image-rendering: pixelated;
 }
 
+.insp-icon-box.emblema { width: 132px; height: 104px; padding: 4px; }
+.insp-icon-box.emblema img { image-rendering: auto; }
+
 .insp-title-block {
   min-width: 0;
   flex: 1 1 auto;

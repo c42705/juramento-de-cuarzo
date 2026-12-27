@@ -56,6 +56,8 @@ export interface HudCallbacks {
   onPreviewSfx?: () => void;
   onResetAudioMix?: () => void;
   onAcquisitionPopupStateChange?: (open: boolean) => void;
+  /** «Equipar» en el aviso de objeto: abre el menu de equipo con la pieza señalada, sin ponerla */
+  onEquiparDesdeAviso?: (id: string) => void;
   onFontScaleChange: (percent: number) => void;
   onCameraDistanceChange: (percent: number) => void;
   onDofIntensityChange: (percent: number) => void;

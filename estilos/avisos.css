@@ -274,6 +274,7 @@
 .acq-hint {
   font-size: calc(12.5px * var(--ui-font-scale));
   color: var(--text-muted);
+  margin-right: auto;
 }
 
 .acq-accept-btn {
@@ -317,7 +318,7 @@
   .acq-info-col { align-items: center; }
   .acq-stats-row { align-self: center; }
   .acq-passive { border-left: none; padding-left: 0; }
-  .acq-footer { justify-content: center; }
+  .acq-footer { justify-content: center; flex-wrap: wrap; }
   .acq-hint { display: none; }
   .acq-accept-btn { width: 100%; }
 }

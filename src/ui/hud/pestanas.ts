@@ -1,3 +1,4 @@
+import { emblemaZona } from './logos';
 import { colorArma } from '../../systems/equipos';
 import { EQUIPMENT, getArmorSpriteSheet, ITEMS, WEAPONS } from '../../data/items';
 import { ZONE_META } from '../../data/narrative';
@@ -732,7 +733,7 @@ export function renderMapInspector(this: GameHUD, sel: MapSelectionState, p: Per
 
   this.menuInspector.innerHTML = this.wrapInspector(`
       <div class="insp-header">
-        <div class="insp-icon-box">${uiIcon(isHint ? 'seal' : 'eye', '36px')}</div>
+        <div class="insp-icon-box${isHint ? '' : ' emblema'}">${isHint ? uiIcon('seal', '36px') : `<img src="${emblemaZona(sel.room.id)}" alt="" onerror="this.remove()">`}</div>
         <div class="insp-title-block">
           <h3 class="insp-name">${title}</h3>
           <div class="insp-type">${fogLabels[sel.fogState]} · ${subtitle}</div>

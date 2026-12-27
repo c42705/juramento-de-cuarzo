@@ -1,3 +1,4 @@
+import { muestraLogoDerrota } from '../ui/hud/logos';
 import * as THREE from 'three';
 import { ITEMS } from '../data/items';
 import { ZONE_META } from '../data/narrative';
@@ -483,6 +484,7 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
     this.hud.toast(`${enemy.arch.name} derrotado`, 1.5);
   }
 
+  if (enemy.arch.isBoss || enemy.esSubjefe) muestraLogoDerrota();
   const subCaido = enemy.esSubjefe ? subjefeDeZona(zoneId) : undefined;
   if (enemy.esSubjefe && subCaido) {
     this.progress.subjefesVencidos[subCaido.fragmento] = true;

@@ -1,3 +1,4 @@
+import { EQUIPMENT, WEAPONS } from '../../data/items';
 import { formatRichText } from '../../data/quests';
 import type { AcquisitionPopupPayload } from '../../types';
 import { psGlyph, uiIcon } from '../glyphs';
@@ -27,6 +28,26 @@ export function enqueueAcquisitionPopup(this: GameHUD, payload: AcquisitionPopup
   }
 }
 
+/** Cierra el ultimo aviso y abre el menu de equipo; no equipa nada por su cuenta */
+export function equipaDesdeAviso(this: GameHUD): void {
+  const id = this.acqEquipable;
+  if (!this.acqActive || this.acqQueue.length || !id) return;
+  this.dismissAcquisitionPopup();
+  this.cb.onEquiparDesdeAviso?.(id);
+}
+
+/** Pasa la seleccion entre Equipar y Aceptar */
+export function mueveAviso(this: GameHUD): void {
+  if (this.btnAcqEquip.style.display === 'none') return;
+  this.cb.onUiSfx('move');
+  (document.activeElement === this.btnAcqEquip ? this.btnAcqAccept : this.btnAcqEquip).focus({ preventScroll: true });
+}
+
+export function confirmaAviso(this: GameHUD): void {
+  if (document.activeElement === this.btnAcqEquip) this.equipaDesdeAviso();
+  else this.dismissAcquisitionPopup();
+}
+
 export function dismissAcquisitionPopup(this: GameHUD): void {
   if (!this.acqActive) return;
   this.cb.onUiSfx('confirm');
@@ -36,6 +57,7 @@ export function dismissAcquisitionPopup(this: GameHUD): void {
     this.showAcquisitionPayload(next);
   } else {
     this.acqActive = null;
+    this.acqEquipable = null;
     this.acqBatchTotal = 0;
     this.acqBatchShown = 0;
     this.acqModal.classList.remove('visible');
@@ -45,6 +67,7 @@ export function dismissAcquisitionPopup(this: GameHUD): void {
 
 export function showAcquisitionPayload(this: GameHUD, payload: AcquisitionPopupPayload): void {
   this.acqActive = payload;
+  if (payload.id in WEAPONS || payload.id in EQUIPMENT) this.acqEquipable = payload.id;
   this.acqPanel.dataset.kind = payload.kind;
   this.acqPanel.style.cssText = colorRareza(payload.rarity);
   this.cb.onUiPopupChime?.();
@@ -109,6 +132,9 @@ export function updateAcquisitionQueueBadge(this: GameHUD): void {
   } else {
     this.acqQueuePill.style.display = 'none';
   }
+  // solo al terminar la tanda, para no saltarse los avisos que faltan
+  this.btnAcqEquip.style.display = !remaining && this.acqEquipable ? '' : 'none';
+  this.btnAcqEquip.innerHTML = `${psGlyph('triangle')} Equipar`;
   this.btnAcqAccept.innerHTML =
     remaining > 0
       ? `${psGlyph('cross')} Siguiente (${remaining})`

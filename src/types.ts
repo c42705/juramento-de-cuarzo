@@ -314,6 +314,8 @@ export interface PersistentProgress {
   activeSideQuestId: string | null;
   worldTimeHours: number; // 0..24 internal clock
   discoveredRooms: ZoneId[];
+  /** Zonas cuyo emblema ya salio en grande */
+  zonasPresentadas: ZoneId[];
   unlockedFastTravelPois: string[];
   endingReached: EndingId | null;
   /** llaves, puertas, cofres y cristales ya resueltos: 'zona:pieza' */

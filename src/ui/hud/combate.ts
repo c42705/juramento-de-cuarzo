@@ -1,3 +1,4 @@
+import { dibujaFlotante, muestraAnuncio } from './logos';
 import { ITEMS } from '../../data/items';
 import { huecosDe } from '../../data/hechizosArma';
 import { getTrackedQuests } from '../../data/quests';
@@ -100,6 +101,23 @@ export function getSpellCardTheme(this: GameHUD, sid: SpellId): {
   }
 }
 
+/** Sitio que ocupa en pantalla cada numero vivo, para apilar el siguiente encima */
+const numerosVivos: { x: number; y: number; w: number; h: number }[] = [];
+const MAX_PILA = 7;
+
+/** Sube el numero hasta el primer hueco libre: los golpes seguidos se apilan hacia arriba y no se tapan */
+function apila(x: number, y: number, w: number, h: number): { x: number; y: number; w: number; h: number } {
+  let alto = y;
+  for (let i = 0; i < MAX_PILA; i++) {
+    const choca = numerosVivos.find((n) => Math.abs(n.x - x) < (n.w + w) / 2 && Math.abs(n.y - alto) < (n.h + h) / 2 - 1);
+    if (!choca) break;
+    alto = choca.y - (choca.h + h) / 2;
+  }
+  const sitio = { x, y: alto, w, h };
+  numerosVivos.push(sitio);
+  return sitio;
+}
+
 export function spawnFloatingNumber(this: GameHUD,
   screenX: number,
   screenY: number,
@@ -111,18 +129,27 @@ export function spawnFloatingNumber(this: GameHUD,
   if (layer.childElementCount > 28) {
     layer.firstElementChild?.remove();
   }
+  if (kind !== 'moneda' && muestraAnuncio(text)) return;
   const el = document.createElement('div');
   el.className = kind === 'normal' ? 'dmg-float' : `dmg-float ${kind}`;
   if (kind === 'moneda') el.innerHTML = text;
-  else el.textContent = text;
-  const jitterX = (Math.random() - 0.5) * 26;
-  const jitterY = (Math.random() - 0.5) * 14;
-  el.style.left = `${Math.round(screenX + jitterX)}px`;
-  el.style.top = `${Math.round(screenY + jitterY)}px`;
+  else if (!dibujaFlotante(el, text, kind)) el.textContent = text;
+  const esNumero = el.classList.contains('numero');
+  let x = screenX + (esNumero ? 0 : (Math.random() - 0.5) * 26);
+  let y = screenY + (esNumero ? 0 : (Math.random() - 0.5) * 14);
   layer.appendChild(el);
+  let sitio: (typeof numerosVivos)[number] | null = null;
+  if (esNumero) {
+    sitio = apila(x, y, el.offsetWidth, el.offsetHeight * 0.88);
+    x = sitio.x;
+    y = sitio.y;
+  }
+  el.style.left = `${Math.round(x)}px`;
+  el.style.top = `${Math.round(y)}px`;
   window.setTimeout(() => {
     el.remove();
-  }, kind === 'crit' ? 1050 : 900);
+    if (sitio) numerosVivos.splice(numerosVivos.indexOf(sitio), 1);
+  }, esNumero ? 700 : kind === 'crit' ? 1050 : 900);
 }
 
 export function updateComboHud(this: GameHUD, hits: number, timerFrac: number, bonusPct: number): void {

@@ -84,6 +84,7 @@ export function createDefaultProgress(): PersistentProgress {
     activeSideQuestId: 'sq_mill_toll',
     worldTimeHours: 10.5,
     discoveredRooms: ['vado_ceniza'],
+    zonasPresentadas: [],
     unlockedFastTravelPois: ['poi_vado_plaza'],
     endingReached: null,
     mazmorras: [],
@@ -272,6 +273,8 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
           : def.worldTimeHours,
       mazmorras,
       discoveredRooms: Array.from(discoveredSet),
+      // partidas anteriores a los emblemas: lo ya descubierto cuenta como visto
+      zonasPresentadas: Array.isArray(raw.zonasPresentadas) ? raw.zonasPresentadas.filter((z) => VALID_ZONES.includes(z)) : Array.from(discoveredSet),
       unlockedFastTravelPois: Array.from(unlockedPoisSet),
     };
     merged.equipos = leeEquipos(raw.equipos, merged.unlockedWeapons, level, ordenHechizos);

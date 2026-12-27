@@ -976,6 +976,109 @@
   100% { opacity: 0; transform: translate(-50%, -170%) scale(0.92); }
 }
 
+/* Numeros y palabras dibujados (src/ui/hud/logos.ts) */
+.dmg-float.numero { display: flex; align-items: center; gap: 4px; animation: numeroSale 0.7s linear forwards; }
+.dmg-float.con-logo { animation: numeroSale 0.88s linear forwards; }
+.numero .logo-palabra { order: 2; animation: logoEntra 0.18s ease-out; }
+.cifras { display: flex; height: calc(var(--alto) * var(--ui-font-scale, 1)); }
+.cifra {
+  height: 100%;
+  aspect-ratio: 74 / 104;
+  margin: 0 calc(var(--alto) * -0.045);
+  background-size: 1000% 100%;
+  opacity: 0;
+  animation: cifraSube 0.15s cubic-bezier(0.25, 1.4, 0.5, 1) forwards;
+}
+.logo-palabra { width: calc(var(--ancho) * var(--ui-font-scale, 1)); height: auto; }
+@keyframes cifraSube {
+  0% { opacity: 0; transform: translateY(85%) scale(0.8); }
+  65% { opacity: 1; transform: translateY(-8%) scale(1.04); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes numeroSale {
+  0%, 76% { opacity: 1; transform: translate(-50%, -50%); }
+  100% { opacity: 0; transform: translate(-50%, -50%); }
+}
+@keyframes logoEntra { from { opacity: 0; transform: scale(1.5); } }
+
+/* Anuncios grandes: sitio fijo bajo la barra del custodio */
+#anuncio {
+  position: fixed;
+  top: 118px;
+  left: 50%;
+  width: min(40vw, 540px);
+  height: 26vh;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 28;
+}
+#anuncio img { width: 100%; height: 100%; object-fit: contain; object-position: top; }
+#anuncio strong { font: 700 calc(34px * var(--ui-font-scale, 1)) 'Spectral', Georgia, serif; color: #fff3cf; text-shadow: 0 0 6px #000, 0 2px 14px #000; white-space: nowrap; }
+#anuncio strong.enemigo { color: #ff6a5a; }
+#anuncio .propio { animation: anuncioPropio 1s ease-out forwards; }
+#anuncio .enemigo { animation: anuncioEnemigo 1s linear forwards; filter: drop-shadow(0 0 16px rgba(255, 40, 24, 0.75)); }
+/* comparten sitio: el aviso de texto espera a que pase el anuncio */
+body:has(#anuncio > *) #toast-banner { opacity: 0; }
+@keyframes anuncioPropio {
+  0% { opacity: 0; transform: scale(0.55); filter: brightness(2.4); }
+  12% { opacity: 1; transform: scale(1.08); filter: brightness(1.5); }
+  22%, 78% { opacity: 1; transform: scale(1); filter: none; }
+  100% { opacity: 0; transform: scale(1.03) translateY(-8px); filter: none; }
+}
+@keyframes anuncioEnemigo {
+  0% { opacity: 0; transform: scale(1.7); }
+  10% { opacity: 1; transform: scale(1); }
+  15% { transform: translateX(-9px) rotate(-1.5deg); }
+  20% { transform: translateX(8px) rotate(1.2deg); }
+  26% { transform: translateX(-5px); }
+  32%, 80% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cifra, .numero .logo-palabra { animation-duration: 1ms; animation-delay: 0s !important; }
+  #anuncio .propio, #anuncio .enemigo { animation: none; }
+}
+
+/* Emblema al entrar en una zona */
+#zona-logo { position: fixed; inset: 0; pointer-events: none; z-index: 27; }
+#zona-logo img { position: absolute; object-fit: contain; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.6)); }
+#zona-logo strong { position: absolute; display: flex; align-items: center; justify-content: center; font: 700 calc(46px * var(--ui-font-scale, 1)) 'Spectral', Georgia, serif; color: #f4ead2; text-shadow: 0 0 6px #000, 0 3px 18px #000; }
+#zona-logo strong.chico { justify-content: flex-start; font-size: calc(24px * var(--ui-font-scale, 1)); }
+#zona-logo .grande {
+  left: 50%;
+  top: 42%;
+  width: min(58vw, 760px);
+  height: 50vh;
+  animation: zonaGrande 3.5s ease-out forwards;
+}
+#zona-logo .derrota {
+  left: 50%;
+  top: 34%;
+  width: min(40vw, 460px);
+  animation: zonaGrande 2.6s ease-out forwards;
+}
+#zona-logo .chico {
+  left: max(28px, 3vw);
+  top: 27%;
+  width: 20vw;
+  height: 19vh;
+  object-position: left center;
+  animation: zonaChico 2.2s ease-out forwards;
+}
+@keyframes zonaGrande {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(1.14); }
+  16% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  80% { opacity: 1; transform: translate(-50%, -50%) scale(1.02); }
+  100% { opacity: 0; transform: translate(-50%, -54%) scale(1.02); }
+}
+@keyframes zonaChico {
+  0% { opacity: 0; transform: translateX(-24px); }
+  14%, 78% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateX(-12px); }
+}
 /* Left-Edge Combo Counter with Active Damage Bonus */
 #combo-hud {
   position: fixed;

@@ -214,6 +214,9 @@ export class GameHUD {
   acqNextLabel = document.getElementById('acq-next-label')!;
   acqNextText = document.getElementById('acq-next-text')!;
   acqHint = document.getElementById('acq-hint')!;
+  btnAcqEquip = document.getElementById('btn-acq-equip') as HTMLButtonElement;
+  /** ultima pieza equipable de la tanda de avisos */
+  acqEquipable: string | null = null;
   btnAcqAccept = document.getElementById('btn-acq-accept') as HTMLButtonElement;
   acqQueue: AcquisitionPopupPayload[] = [];
   acqActive: AcquisitionPopupPayload | null = null;
@@ -304,6 +307,7 @@ export class GameHUD {
     });
     this.interactBtn.addEventListener('click', () => cb.onInteractClick());
     this.questTrackerEl.addEventListener('click', () => cb.onOpenMenu('journal'));
+    this.btnAcqEquip.addEventListener('click', () => this.equipaDesdeAviso());
     this.btnAcqAccept.addEventListener('click', () => this.dismissAcquisitionPopup());
 
     // Live UI glyph refresh whenever PlayStation bindings change!

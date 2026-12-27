@@ -31,6 +31,17 @@ export function openMenu(this: JuramentoGame, tab?: MenuTabId, fromTitle = false
   this.hud.showMenu(true, this.progress, inBattle, soloSistema ? 'system' : tab, this.hasActiveBoss());
 }
 
+/** Desde el aviso de objeto conseguido: menu de equipo con la pieza señalada. Ponersela lo decide el jugador. */
+export function abreEquipoCon(this: JuramentoGame, id: string): void {
+  if (this.screen === 'shop') this.closeShop(false);
+  const eq = EQUIPMENT[id as ArmorId | AccessoryId];
+  this.hud.equipSubCat = !eq ? 'weapons' : eq.slot === 'armor' ? 'armor' : 'accessory';
+  this.audio.uiSfx('confirm', 1.0, 'menu_abrir');
+  this.openMenu('equipment');
+  this.hud.menuSelectedIdx = Math.max(0, this.hud.menuEntries.findIndex((e) => e.id === id));
+  this.hud.renderMenuSelection();
+}
+
 export function closeMenu(this: JuramentoGame, playCancelSfx = true): void {
   this.menuHeldDirX = 0;
   this.menuHeldDirY = 0;

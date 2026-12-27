@@ -50,6 +50,7 @@ export function ganaExperiencia(this: JuramentoGame, cantidad: number): number {
     const nuevos = abiertosDe(this.progress.equippedWeapon, this.progress.level).filter((sid) => !abiertosAntes.includes(sid));
     const nombres = nuevos.map((sid) => SPELLS[sid]?.name).filter(Boolean);
     this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
+    this.spawnWorldFloatingText(this.playerGroup.position.x, 2.6, this.playerGroup.position.z, '¡SUBE DE NIVEL!', 'parry');
     this.hud.toast(`Nivel ${this.progress.level}${nombres.length ? ` · ${nombres.join(' · ')}` : ''}`, 2.4);
     // la muerte, el cofre y la mision ya guardan por su cuenta
     void saveProgress(this.snapshotProgress());

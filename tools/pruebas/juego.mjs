@@ -82,6 +82,30 @@ try {
     await ev('window.__f=0;(function k(){window.__f++;requestAnimationFrame(k)})()'); let f0 = 0, t0 = Date.now(), n = 0, visto = 0;
     while (Date.now() - t0 < 34000) { await new Promise((r) => setTimeout(r, 500)); await ev('game.restoreHealth()'); const b = JSON.parse(await ev('JSON.stringify(game.debugBoss(0))')); if (!b) break; if (b.fase == 2 && n < 6) { await foto(n++); if (!visto) { visto = Date.now(); console.log('fase 2 a los', (visto - t0) / 1000, 's'); } } if (n == 6 && b.talla > 3.8) { console.log('adulto', JSON.stringify(b)); break; } }
     await ev('game.debugBoss(3)'); f0 = await ev('window.__f'); t0 = Date.now(); await new Promise((r) => setTimeout(r, 6000)); console.log('fps fase 3', (((await ev('window.__f')) - f0) / (Date.now() - t0) * 1000).toFixed(1)); await foto('fase3');
+  } else if (modo == 'logos') { // numeros en cascada, palabras dibujadas y emblema de zona: grande la primera vez, chico al volver
+    const foto = async (n) => fs.writeFileSync(`${O}/logos_${n}.jpg`, Buffer.from((await c('Page.captureScreenshot', { format: 'jpeg', quality: 88 })).result.data, 'base64'));
+    const ve = (b, q, d = '') => console.log(b ? ' bien ' : ' FALLO', q, d);
+    const J = async (e) => JSON.parse(await ev(`JSON.stringify(${e})`)), Z = `(()=>{const i=document.querySelector('#zona-logo img');return i?{c:i.className,s:i.getAttribute('src'),ok:i.naturalWidth>0}:null})()`;
+    const va = (z, x = 0, y = 6) => ev(`(()=>{const g=game.interno;g.screen='playing';g.loadZone('${z}',${x},${y});return 1})()`);
+    await ev(`(()=>{const g=game.interno;g.progress.discoveredRooms=['vado_ceniza'];g.progress.zonasPresentadas=[];return 1})()`);
+    await va('marisma_sal'); await w(1100); let q = await J(Z); ve(q?.c === 'grande' && q.ok, 'primera visita: grande', JSON.stringify(q)); await foto('primera');
+    await va('vado_ceniza', 0, 5); await w(300); await va('marisma_sal'); await w(900); q = await J(Z); ve(q?.c === 'chico' && q.ok, 'al volver: chico', JSON.stringify(q)); await foto('vuelta');
+    await w(1900); ve(await J(Z) === null, 'el emblema se quita solo'); await va('marisma_sal'); await w(200); ve(await J(Z) === null, 'recargar la misma zona no lo repite');
+    await va('vado_ceniza', -5.8, 4); await w(2600);
+    const F = `[...document.querySelectorAll('#floating-damage-layer .numero')].map(e=>{const r=e.getBoundingClientRect();return{a:Math.round(r.top),b:Math.round(r.bottom),d:[...e.querySelectorAll('.cifra')].map(c=>c.style.animationDelay).join(),v:[...e.querySelectorAll('.cifra')].map(c=>+getComputedStyle(c).opacity>.5?1:0).join('')}})`;
+    const H = (l, k) => ev(`(async()=>{const h=game.interno.hud;for(const n of ${JSON.stringify(l)}){h.spawnFloatingNumber(800,470,n,'${k}');await new Promise(r=>setTimeout(r,60))}return 1})()`);
+    // el orden se mide dentro de la pagina, cuadro a cuadro
+    const orden = await ev(`new Promise(res=>{const h=game.interno.hud,t0=performance.now(),v=new Set();h.spawnFloatingNumber(800,470,'1350','normal');const e=[...document.querySelectorAll('.numero .cifra')];const f=()=>{v.add(e.map(c=>+getComputedStyle(c).opacity>.3?1:0).join(''));const t=performance.now()-t0;e[0].isConnected?requestAnimationFrame(f):res({v:[...v],ms:Math.round(t)})};f()})`);
+    ve(orden.v.includes('1111') && orden.v.every((x) => /^1*0*$/.test(x)) && orden.ms < 900, '1350 sale 1, 3, 5, 0 en orden y dura menos de un segundo', JSON.stringify(orden));
+    await H(['18', '74', '1350', '388', '96 ¡CRÍT!'], 'normal'); q = await J(F); await w(60); await foto('cascada');
+    ve(q.length >= 4 && q.every((x, i) => !i || x.b <= q[i - 1].a + 9), 'golpes seguidos: uno encima de otro sin taparse', JSON.stringify(q.map((x) => [x.a, x.b])));
+    await w(900); ve((await J(F)).length === 0, 'no queda ningun numero');
+    const A = `(()=>{const i=document.querySelector('#anuncio>*');if(!i)return null;const r=document.querySelector('#anuncio').getBoundingClientRect();return{n:document.querySelectorAll('#anuncio>*').length,c:i.className,a:Math.round(r.top),b:Math.round(r.bottom),s:(i.getAttribute('src')??i.textContent)}})()`;
+    await ev(`game.teleport('sima_cuarzo',-7,1.5)`); await w(2700); await ev(`game.debugBoss(1)`); await w(600); await ev('game.restoreHealth()'); await H(['¡GUARDIA ROTA!'], 'guard-break'); await w(250); q = await J(A); const barra = await ev(`Math.round(document.querySelector('.boss-bar-stage').getBoundingClientRect().bottom)`); ve(barra > 0 && q?.n === 1 && q.a >= barra - 4 && q.b < 987 * .5, 'BREAK: bajo la barra del custodio y por encima de Sela', JSON.stringify([barra, q])); await foto('break');
+    await H(['¡PARRY PERFECTO!'], 'parry'); await w(250); const mio = await J(A); await foto('parry_mio'); await H(['¡PARRY ENEMIGO!'], 'parry'); await w(250); const suyo = await J(A); await foto('parry_suyo'); ve(mio?.c === 'propio' && suyo?.c === 'enemigo' && mio.s !== suyo.s && suyo.n === 1, 'parry propio y del enemigo: distinto dibujo y entrada', JSON.stringify([mio, suyo]));
+    await va('vado_ceniza', -5.8, 4);
+    await w(1100); await ev(`game.interno.openMenu('map')`); await w(1400); await foto('mapa'); ve(await ev(`(document.querySelector('.insp-icon-box.emblema img')?.naturalWidth??0)>0`), 'emblema en la ficha del mapa');
+    console.log('errores del juego:', JSON.stringify(logs.slice(0, 4)));
   } else if (modo == 'fps') {
     const z = arg || 'vega_cuarzo'; await ev(`game.teleport('${z}',${{ vega_cuarzo: '-2,3', sima_cuarzo: '-7,4', alto_sello: '-2.4,3' }[z]})`); await ev('window.__f=0;(function k(){window.__f++;requestAnimationFrame(k)})()');
     for (const f of [1, 3, 1, 3]) { await ev(`game.debugBoss(${f})`); await ev(`game.teleport('${z}',${{ vega_cuarzo: '-2,3', sima_cuarzo: '-7,4', alto_sello: '-2.4,3' }[z]})`); await ev(`game.debugBoss(${f})`); await new Promise((r) => setTimeout(r, 1200)); const a = await ev('window.__f'), t = Date.now(); for (let i = 0; i < 10; i++) { await new Promise((r) => setTimeout(r, 500)); await ev('game.restoreHealth()'); } console.log('fase', f, 'fps', (((await ev('window.__f')) - a) / (Date.now() - t) * 1000).toFixed(1)); }

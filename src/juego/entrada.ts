@@ -43,7 +43,11 @@ export function bindInputs(this: JuramentoGame): void {
         !e.repeat
       ) {
         e.preventDefault();
-        this.hud.dismissAcquisitionPopup();
+        if (e.code === 'Escape') this.hud.dismissAcquisitionPopup();
+        else this.hud.confirmaAviso();
+      } else if (/^(Arrow(Left|Right)|Key[AD]|Tab)$/.test(e.code)) {
+        e.preventDefault();
+        if (!e.repeat) this.hud.mueveAviso();
       }
       return;
     }
@@ -437,7 +441,10 @@ export function pollGamepad(this: JuramentoGame, dt: number): { gx: number; gz: 
   }
 
   if (this.hud.isAcquisitionPopupOpen()) {
-    if (justPressed(0) || justPressed(1)) this.hud.dismissAcquisitionPopup(); // Locked Cross / Circle
+    if (justPressed(0)) this.hud.confirmaAviso();
+    else if (justPressed(1)) this.hud.dismissAcquisitionPopup();
+    else if (justPressed(3)) this.hud.equipaDesdeAviso();
+    else if (justPressed(14) || justPressed(15)) this.hud.mueveAviso();
   } else if (this.screen === 'title') {
     if (navY !== 0) {
       this.audio.uiSfx('move');

@@ -323,6 +323,7 @@ export class JuramentoGame {
         this.hud.applySfxVolume(80);
         this.persistSettings();
       },
+      onEquiparDesdeAviso: (id) => this.abreEquipoCon(id),
       onAcquisitionPopupStateChange: (open) => {
         if (open) {
           this.keys.clear();
