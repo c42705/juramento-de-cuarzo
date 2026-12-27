@@ -113,3 +113,6 @@ Elegidos en el tablero: los 36 sonidos de los seis subjefes (las tres versiones 
 - «déjalo en 1500 y quizá unos monstruos o jefes tiran un poco más, que se base también en la venta de materiales y equipo».
 - El peaje sube de 150 a **1.500**. Los jefes, subjefes y algunos monstruos sueltan algo más. La cuenta incluye vender materiales y equipo.
 - Falta medir cuánto reúne una partida que lo explora todo, y programarlo junto con los finales nuevos.
+
+## Guion narrativo del usuario (26-12, noche)
+La carpeta `docs/Alto-Sello-Abbess-Narrative-Script/` manda sobre historia, diálogos, objetos, progresión y finales. Resumen, cambios y choques pendientes en `docs/HISTORIA.md`; textos finales en `docs/guion_textos.json`. La columna «Qué vale» del Anexo cierra la tabla de diferencias del glosario.

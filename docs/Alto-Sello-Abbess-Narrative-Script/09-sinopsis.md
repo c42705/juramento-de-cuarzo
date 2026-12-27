@@ -1,0 +1,27 @@
+﻿FinalCristal · Sinopsis argumental
+Documento de trabajo · contiene spoilers de toda la trama · 19/12/2026Versión imprimible tamaño carta (8,5 × 11 in):[09-sinopsis.pdf](09-sinopsis.pdf)· Editable:[09-sinopsis.docx](09-sinopsis.docx)
+**RPG de acción 2.5D de tono adulto y oscuro.**En un mundo que se está convirtiendo en cuarzo, una forastera con la marca de cristal llega a un pueblo endeudado y acepta abrir el pozo sellado. Lo que todos creen una misión heroica es el regreso de la Cuarta: la heredera del juramento, que no viene a salvar a nadie, sino a cobrar.
+*Demo: 3 praderas · 1 mazmorra · 2 pueblos · 3 jefes · 3 armas legendarias · 3 finales · 45–75 min · 1 protagonista.*
+## La historia
+**Acto I — Vado Ceniza.**Sela, forastera de espada mellada y marca de cristal en la palma izquierda, llega a Vado Ceniza. El anciano la envía a los Prados de Ceniza a callar el «eco» del maizal: dos Brutos de ceniza que salen al atardecer. Después la manda con la hermana Ile, guardiana del pozo sellado, que necesita la llave de cuarzo escondida en el cofre del molino. Entre tanto, el recaudador Ordo exige 150 monedas al molinero Basto: en el Libro del Sello, pagar te abre las puertas de la Iglesia y negarte te deja fuera. Sela retira el sello y abre la Sima. Nada de lo que hace es caridad.
+**Acto II — Los custodios.**La Iglesia llama herejes a tres custodios que juraron no cerrar los ojos: el Centinela de Cuarzo, que guarda la primera veta en su cueva; la Nodriza de la Sima, que cría en el fondo del pozo; y el Rey Ciego, que mira el altar del Cristal Madre en Alto Sello. Sela los caza para arrancarles las tres partes del Juramento de los Ojos Abiertos: el Filo del Alba, el Colmillo de Escarcha y el Veredicto Nocturno. En la Sima cae la Nodriza, que era Maren, su madre, la mujer que bajó al pozo hace veinte años para que la Iglesia no se llevara a su hija. Ile, novicia en la abadía y testigo de su infancia, empieza a sospechar qué está reuniendo.
+**Acto III — Alto Sello y la revelación.**En Alto Sello, la Abadesa espera a la Cuarta desde hace años: cree que Sela ha vuelto para renovar la vigilia y le entrega la Esquirla del Sello. La deja subir a la nave vieja, donde Sela derrota al Rey Ciego, el último testigo. Solo entonces cae la máscara: la Iglesia crió a Sela en la abadía, convirtió el sacrificio de Maren en renta y le enseñó el rito; ella lo usa para quedarse con el Cristal Madre o con su trono. La revelación completa llega en`abbess_reveal`(al hablar con la Abadesa tras el jefe) y en los epílogos.
+## Personajes
+Sela — protagonista; forastera marcada. En realidad es la Cuarta, hija de Maren, criada en la abadía; huyó hace diez años y ha vuelto a cobrar. Sus opciones de diálogo siempre tienen doble lectura.
+Maren / La Nodriza de la Sima — madre de Sela; ocupa el fondo del pozo desde hace veinte años. Sela le arranca el Colmillo de Escarcha.
+El Rey Ciego — primer custodio del Cristal Madre; juró no cerrar los ojos hasta ver el sello completo. La Iglesia lo llama hereje; el altar solo responde a quien no parpadea.
+El Centinela de Cuarzo — el hombre que guardaba la primera veta; la cueva y el cuarzo crecieron sobre él. Su arma es el Filo del Alba.
+La Abadesa de Alto Sello — cabeza de la Iglesia del Sello; crió a Sela como a una hija y la cree dispuesta a renovar la vigilia. Le entrega la Esquirla y le abre el camino.
+El Anciano de Vado Ceniza — firmó la entrega de Maren y escondió la llave en el cofre del molino. Usa a Sela para saldar su culpa; ella lo usa a él.
+La hermana Ile — guardiana del pozo; fue novicia y cuidó de Sela de niña. La reconoce, calla y cree que ayuda a cumplir la renovación.
+El molinero Basto — debe 150 monedas a la Iglesia; sabe que pagar no es caridad, sino comprar una entrada.
+El recaudador Ordo — escribe en el Libro del Sello. La Iglesia no olvida a quien paga… ni a quien se queda fuera.
+Mara, la mercader — vende reliquias que salen del pozo; las marcadas son su mejor clientela «hasta que dejan de comprar».
+El Cristal Madre — primera veta viva, bajo el altar de Alto Sello. No crece: recuerda. Quien lo hereda o lo rompe decide el final.
+## Finales
+El Juramento Roto — Pagaste el peaje, derrotaste al Rey Ciego y completaste El Rey Ciego. Tu nombre está en el Libro del Sello y la Iglesia te abrió sus puertas: con las tres partes del Juramento y la Esquirla (si la aceptaste), rompes la vigilia desde dentro. El Rey Ciego cierra los ojos; la Madre recuerda tu nombre y empieza a recordar los de todos. El mundo se cristaliza con Sela a la cabeza: no era salvación, era herencia.
+El Sello Eterno — Te negaste a pagar, derrotaste a la Nodriza y al Centinela, y completaste El Rey Ciego. Sin línea en el Libro ni entrada en la Iglesia, solo te quedaba la puerta de abajo, la de tu madre: ocupas la silla de la Nodriza. La Sima queda vacía y el sello se mantiene; no es un sacrificio, es una coronación. Sela reina donde Maren obedeció y la Iglesia sigue cobrando sin saber a quién reza.
+Ceniza y Cristal — Completaste El Rey Ciego sin pagar ni negarte a pagar el peaje. Sin línea en el Libro ni pacto en la Sima, ninguna casa reconoce a la Cuarta: el altar no responde a nadie. El cristal queda sin dueño; Vado Ceniza y Alto Sello se reparten la culpa y de la Cuarta no queda ni el nombre.
+---
+
+*Fuente: biblia narrativa v1 y textos integrados (6 NPCs, 38 nodos de diálogo, 203 claves de localización).*
