@@ -2,6 +2,14 @@
 
 Apartados para atender algo de más prioridad. Última versión publicada: `prueba-27-dic-noche` (Prueba 4). Las decisiones ya tomadas están en `DECISIONES.md`; no se vuelven a preguntar.
 
+## Plan propuesto (27-12, tarde; pendiente de que el usuario lo confirme)
+1. **Hasta el jueves 31, delegado:** Abadesa, Ile y Basto (con la confesión del Anciano); finales; fundido entre zonas; Capilla a plazos o por la grieta; borradores de los tres dibujos desde el 29.
+2. **Desde el jueves:** tres cristales y cámara del altar (boceto antes); subjefes 4 a 6, salas y Veredicto por partes; recompensa del Rey Ciego; Partida nueva +.
+3. **Pulido, con borrador:** animación jugosa y rotura visible; minimapa y ayudas.
+4. **Al final:** voces (con los textos cerrados), apertura (espera guion del usuario), Sela 3D, interiores y logotipos.
+
+**Abadesa:** diálogos hechos y cotejados con el guion en `contenido/en_espera/20_abadesa.json` (encargo en `docs/encargos/`). No está en el juego: faltan su dibujo aprobado y decidir quién da la Esquirla. Al tenerlos, moverla a `contenido/historia/` y probarla en el navegador.
+
 ## A medias
 - [ ] **Sela nueva en 3D** (`juramento-cinematicas`): cuerpo y esqueleto hechos; falta la cabeza con gestos.
 - [ ] **Plan completo:** tres subjefes y sus armas hechos. Faltan los personajes con ruta fija (perfil y espalda), otras seis salas, los subjefes 4 a 6 y sus armas.
