@@ -84,8 +84,11 @@ export function createDefaultProgress(): PersistentProgress {
     activeMainQuestId: 'mq_well',
     activeSideQuestId: 'sq_mill_toll',
     worldTimeHours: 10.5,
+    horasMundo: 0,
+    subjefeCayo: { garza: -99, mastin: -99, confesor: -99 },
     discoveredRooms: ['vado_ceniza'],
     zonasPresentadas: [],
+    tutorialArmas: false,
     unlockedFastTravelPois: ['poi_vado_plaza'],
     endingReached: null,
     mazmorras: [],
@@ -269,6 +272,8 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
         typeof raw.activeSideQuestId === 'string' || raw.activeSideQuestId === null
           ? raw.activeSideQuestId
           : def.activeSideQuestId,
+      horasMundo: Number.isFinite(raw.horasMundo) ? Math.max(0, raw.horasMundo!) : 0,
+      subjefeCayo: { ...def.subjefeCayo, ...Object.fromEntries(Object.entries(raw.subjefeCayo ?? {}).filter(([k, v]) => k in def.subjefeCayo && Number.isFinite(v))) },
       worldTimeHours:
         Number.isFinite(raw.worldTimeHours)
           ? ((raw.worldTimeHours! % 24) + 24) % 24
@@ -276,6 +281,7 @@ export async function loadProgress(): Promise<{ hasSave: boolean; data: Persiste
       mazmorras,
       discoveredRooms: Array.from(discoveredSet),
       // partidas anteriores a los emblemas: lo ya descubierto cuenta como visto
+      tutorialArmas: Boolean(raw.tutorialArmas),
       zonasPresentadas: Array.isArray(raw.zonasPresentadas) ? raw.zonasPresentadas.filter((z) => VALID_ZONES.includes(z)) : Array.from(discoveredSet),
       unlockedFastTravelPois: Array.from(unlockedPoisSet),
     };

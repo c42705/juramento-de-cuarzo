@@ -1,3 +1,4 @@
+import { anotaAparato, tutorialAbierto } from '../ui/tutorial';
 import { aperturaActiva } from '../ui/apertura';
 import { inputProfile } from '../systems/inputProfile';
 import type { JuramentoGame } from '../main';
@@ -36,6 +37,7 @@ export function bindInputs(this: JuramentoGame): void {
   window.addEventListener('keydown', unlockTitleAudio, { once: true });
 
   window.addEventListener('keydown', (e) => {
+    anotaAparato('teclado');
     // Acquisition popup modal takes priority over all screens
     if (this.hud.isAcquisitionPopupOpen()) {
       if (
@@ -397,7 +399,8 @@ export function pollGamepad(this: JuramentoGame, dt: number): { gx: number; gz: 
   if (!pads) return { gx, gz };
   const pad = pads.find((p) => p !== null);
   if (!pad) return { gx, gz };
-  if (aperturaActiva()) { this.prevGamepadButtons = pad.buttons.map((b) => b.pressed); return { gx, gz }; }
+  if (pad.buttons.some((b) => b.pressed)) anotaAparato('mando');
+  if (aperturaActiva() || tutorialAbierto()) { this.prevGamepadButtons = pad.buttons.map((b) => b.pressed); return { gx, gz }; }
 
   const ax = pad.axes[0] ?? 0;
   const ay = pad.axes[1] ?? 0;

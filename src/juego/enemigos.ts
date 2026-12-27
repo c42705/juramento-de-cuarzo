@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { isCustodianKind } from '../systems/audio';
 import { applyStatus, ENEMY_ARCHETYPES, hasStatus, type LiveEnemy } from '../systems/combat';
-import { ATK_CUSTODIO, escalaNivel, NIVEL_CUSTODIO, nivelDeZona, potencia, VIDA_CUSTODIO } from '../systems/nivel';
+import { ATK_CUSTODIO, escalaNivel, NIVEL_CUSTODIO, NIVEL_MAX, nivelDeZona, potencia, VIDA_CUSTODIO } from '../systems/nivel';
 import { enfurece, vencidos } from './refuerzos';
-import { subjefeDeZona } from '../data/subjefes';
+import { ATAQUE_NOCTURNO, NIVELES_DE_MAS, NOCTURNOS, nombreNocturno, VIDA_NOCTURNA } from './nocturnos';
+import { nocheEspecial, subjefeDeZona } from '../data/subjefes';
 import { ZONE_META } from '../data/narrative';
 import { StatusParticleRig } from '../systems/statusParticles';
 import { ATLAS_BICHO, ATLAS_SUBJEFE, esSubjefeBicho, figuraBicho } from '../systems/bichoRig';
@@ -20,9 +21,10 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
   const zonaActual = this.currentZone?.id ?? this.progress.zone;
   const sub = id.startsWith('calienta') ? undefined : subjefeDeZona(zonaActual);
   const subOk = sub && sub.id === kind ? sub : undefined;
+  const noche = subOk && nocheEspecial(this.progress, subOk) ? NOCTURNOS[kind] : undefined;
   const deSerie = ENEMY_ARCHETYPES[kind];
   const archBase = deSerie.isBoss ? deSerie : enfurece(deSerie, vencidos(this.progress), Boolean(subOk));
-  const arch = subOk ? { ...archBase, name: subOk.nombre, enemyTier: 3 as const, scale: subOk.escala, custodianTitle: ZONE_META[subOk.zona].subtitle } : archBase;
+  const arch = subOk ? { ...archBase, name: noche ? nombreNocturno(subOk) : subOk.nombre, ...(noche ? { tintHex: noche.luz } : {}), enemyTier: 3 as const, scale: subOk.escala, custodianTitle: ZONE_META[subOk.zona].subtitle } : archBase;
   const rig = arch.isBoss ? creaRig(arch.kind) : undefined;
   const g = new THREE.Group();
   const bicho = rig ? null : creaBicho(arch.kind, arch.scale, g);
@@ -30,7 +32,7 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
   const pad = SPRITE_BOTTOM_PAD[arch.spritePath] ?? 0.06;
   const mat = new THREE.MeshStandardMaterial({
     map: tex ?? null,
-    color: arch.tintHex ?? 0xffffff,
+    color: noche ? new THREE.Color(noche.luz).lerp(new THREE.Color(0xffffff), 0.4) : arch.tintHex ?? 0xffffff,
     transparent: true,
     alphaTest: 0.4,
     side: THREE.DoubleSide,
@@ -127,9 +129,10 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
 
   // Vida, dano y cadencia fijos por nivel: custodios con tabla propia y comunes por el nivel de su zona
   const zona = zonaActual;
-  const nivel = subOk ? subOk.nivel : arch.isBoss
+  const cu = Object.values(this.progress.bossesDefeated).filter(Boolean).length, su = Object.values(this.progress.subjefesVencidos).filter(Boolean).length;
+  const nivel = noche ? Math.min(NIVEL_MAX, Math.max(subOk!.nivel + NIVELES_DE_MAS, nivelDeZona(zona, cu, su) + 4)) : subOk ? subOk.nivel : arch.isBoss
     ? NIVEL_CUSTODIO[arch.kind as keyof typeof NIVEL_CUSTODIO]
-    : nivelDeZona(zona, Object.values(this.progress.bossesDefeated).filter(Boolean).length, Object.values(this.progress.subjefesVencidos).filter(Boolean).length);
+    : nivelDeZona(zona, cu, su);
   const esc = escalaNivel(nivel);
   const boss = arch.isBoss ? arch.kind as keyof typeof VIDA_CUSTODIO : null;
   let maxHp = Math.round((subOk ? subOk.vida : boss ? VIDA_CUSTODIO[boss] : arch.maxHp * esc.hpMult) * potencia(nivel));
@@ -137,6 +140,10 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
   if (arch.kind === 'centinela' && this.progress.centinelaEnfurecido) {
     maxHp = Math.round(maxHp * 1.4);
     scaledAtk = Math.round(scaledAtk * 1.15);
+  }
+  if (noche) {
+    maxHp = Math.round(maxHp * VIDA_NOCTURNA);
+    scaledAtk = Math.round(scaledAtk * ATAQUE_NOCTURNO);
   }
   const pasiva = arch.kind === 'centinela' && zona === 'vega_cuarzo' && !this.progress.barreraVegaAbierta && !this.progress.centinelaEnfurecido;
   const maxOverload = arch.overloadTime ?? 60;
@@ -167,6 +174,7 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
     invulnerable: pasiva,
     pasiva,
     esSubjefe: Boolean(subOk),
+    nocturno: noche ? { espera: 4 } : undefined,
     scaledAtk,
     cadenceMult: esc.cadenceMult,
     phase: 1,
@@ -458,7 +466,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
         mat.emissiveIntensity = 0.3;
         } else {
         mat.emissive.setHex(e.bicho ? e.arch.tintHex ?? 0xffffff : 0x000000);
-        mat.emissiveIntensity = e.bicho ? LUZ_BICHO[figuraBicho(e.arch.kind)!] : 0;
+        mat.emissiveIntensity = e.bicho ? LUZ_BICHO[figuraBicho(e.arch.kind)!] + (e.nocturno ? 0.3 + Math.sin(performance.now() * 0.0026) * 0.12 : 0) : 0;
       }
     }
 

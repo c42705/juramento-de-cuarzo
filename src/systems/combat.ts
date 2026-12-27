@@ -580,6 +580,9 @@ export interface LiveEnemy {
   /** Solo enemigos corrientes: esqueleto y halo del farol; ataque que avisa, cristales que corren y aullido en curso */
   bicho?: { rig: BichoRig; luz?: THREE.Mesh };
   ataque?: { id: string; dur: number; x0: number; z0: number; tx: number; tz: number; soltado: boolean; dirX?: number; dirZ?: number };
+  /** Subjefe de noche: segundos hasta su ataque propio, y lluvia en curso */
+  nocturno?: { espera: number };
+  lluvia?: { quedan: number; t: number };
   brote?: { x0: number; z0: number; tx: number; tz: number; t: number; n: number; dado: boolean };
   aulla?: number;
   /** chispas pendientes de soltar en la fase III */

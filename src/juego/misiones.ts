@@ -370,7 +370,7 @@ export function rivalCerca(g: JuramentoGame, metros: number): boolean {
 export function updateProximityPrompts(this: JuramentoGame): void {
   this.nearestInteractLabel = null;
   this.nearestInteractAction = null;
-  if (!this.currentZone) return;
+  if (!this.currentZone || this.practica) return;
 
   const px = this.playerGroup.position.x;
   const pz = this.playerGroup.position.z;

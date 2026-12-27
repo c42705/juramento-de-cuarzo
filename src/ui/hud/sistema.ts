@@ -79,6 +79,28 @@ export function buildSystemTab(this: GameHUD): void {
       renderInspector: () =>
         this.wrapInspector(this.controllerDiagram.renderHtml(this.controlsDiagramFocused)),
     },
+    ...((this.lastProgress?.equipos.length ?? 0) > 1 ? [{
+      id: 'sys_tutorial_armas',
+      name: 'Tutorial de armas',
+      sub: 'Cambiar de arma y encadenar habilidades',
+      badge: '',
+      primaryLabel: 'Ver y practicar',
+      onPrimary: () => this.cb.onTutorialArmas(),
+      renderInspector: () => this.wrapInspector(`
+            <div class="insp-header">
+              <div class="insp-title-block">
+                <h3 class="insp-name">Tutorial de armas</h3>
+                <div class="insp-type">El vídeo y la práctica con el muñeco</div>
+              </div>
+            </div>
+            <p class="insp-lore">Cada arma trae sus propias habilidades y su propia carga. Repite aquí cómo se cambia y cómo se encadenan. Al terminar, vuelves donde estabas.</p>
+            <div class="insp-actions">
+              <button class="rpg-action-btn" data-insp-primary type="button">
+                ${psGlyph('cross')} Ver y practicar
+              </button>
+            </div>
+          `),
+    }] : []),
     {
       id: 'sys_timescale',
       name: 'Velocidad del tiempo',

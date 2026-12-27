@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { CASILLA, LADO, PLANOS, type Plano, type Tema } from '../../data/mazmorras';
-import { subjefeDeZona } from '../../data/subjefes';
+import { nocheEspecial, subjefeDeZona } from '../../data/subjefes';
 import type { ZoneId } from '../../types';
 import type { Deco } from '../scenery';
 import { ALTO, ALTO2, visteInterior } from './interiores';
@@ -212,7 +212,7 @@ export function levantaPlano(o: Obra, entrada: [number, number], viste?: (m: Maz
     if (en1) {
       const id = `${o.zoneId}_${q}_${(cuenta[q] = (cuenta[q] ?? 0) + 1)}`;
       const sub = subjefeDeZona(o.zoneId);
-      if (!sub || !o.progress.subjefesVencidos?.[sub.fragmento]) {
+      if (!sub || !o.progress.subjefesVencidos?.[sub.fragmento] || nocheEspecial(o.progress, sub)) {
         o.enemySpawns.push({ id, kind: en1.kind, x, z });
         if (en1.guarda) m.guardas.add(id);
       }

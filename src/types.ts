@@ -315,9 +315,14 @@ export interface PersistentProgress {
   activeMainQuestId: string | null;
   activeSideQuestId: string | null;
   worldTimeHours: number; // 0..24 internal clock
+  /** horas del mundo jugadas en total, y en cual cayo por ultima vez cada subjefe */
+  horasMundo: number;
+  subjefeCayo: { garza: number; mastin: number; confesor: number };
   discoveredRooms: ZoneId[];
   /** Zonas cuyo emblema ya salio en grande */
   zonasPresentadas: ZoneId[];
+  /** ya supero el tutorial de las dos armas */
+  tutorialArmas: boolean;
   unlockedFastTravelPois: string[];
   endingReached: EndingId | null;
   /** llaves, puertas, cofres y cristales ya resueltos: 'zona:pieza' */

@@ -1,3 +1,4 @@
+import { alCambiarArma, alLanzar } from './practica';
 import { playerEconomy } from '../systems/economy';
 import { abiertosDe } from '../data/hechizosArma';
 import { cambiaEquipo, colorArma } from '../systems/equipos';
@@ -592,6 +593,7 @@ export function performDodge(this: JuramentoGame): void {
 /** Cambia de equipo sin parar la pelea: arma, habilidades y carga */
 export function cambiaDeEquipo(this: JuramentoGame, paso: number): void {
   if (this.screen !== 'playing' || !cambiaEquipo(this.progress, this.progress.equipoActivo + paso)) return;
+  alCambiarArma(this);
   this.lastAtbSegment = Math.floor(this.progress.atb);
   this.applyEquippedArmorSprite();
   playerEconomy.notifyEquipmentChanged('weapon', this.progress.equippedWeapon);
@@ -625,6 +627,7 @@ export function castSpellSlot(this: JuramentoGame, slotIndex: number): void {
   this.hud.flashBattleCommand(`spell${slotIndex}` as 'spell0' | 'spell1' | 'spell2' | 'spell3');
 
   this.progress.atb = Math.max(0, this.progress.atb - effCost);
+  alLanzar(this);
   if (discount > 0) this.frostDiscountTimer = 0;
 
   const stats = this.getStats();

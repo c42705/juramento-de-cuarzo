@@ -2,7 +2,7 @@ import { tonoRival } from './bichos';
 import { RADIO_ASCUA } from '../systems/ascuaVfx';
 import { muestraLogoDerrota } from '../ui/hud/logos';
 import * as THREE from 'three';
-import { ITEMS } from '../data/items';
+import { buildItemAcquisitionPayload, ITEMS } from '../data/items';
 import { ZONE_META } from '../data/narrative';
 import { isCustodianKind } from '../systems/audio';
 import { applyStatus, hasStatus, type LiveEnemy } from '../systems/combat';
@@ -372,7 +372,7 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
   }
 
   // los jefes sueltan una bolsa de verdad; los rivales de zonas altas, algo mas
-  const droppedCoins = enemy.arch.isBoss ? 100 + enemy.nivel : enemy.esSubjefe ? 60 + enemy.nivel : Math.round(rollEnemyCoinDrop(enemy.arch.enemyTier, isMarked) * (1 + enemy.nivel / 90));
+  const droppedCoins = enemy.arch.isBoss ? 100 + enemy.nivel : enemy.esSubjefe ? (60 + enemy.nivel) * (enemy.nocturno ? 2 : 1) : Math.round(rollEnemyCoinDrop(enemy.arch.enemyTier, isMarked) * (1 + enemy.nivel / 90));
   this.progress.score += enemy.arch.score;
 
   const zoneId = this.currentZone?.id ?? this.progress.zone;
@@ -492,11 +492,16 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
   const subCaido = enemy.esSubjefe ? subjefeDeZona(zoneId) : undefined;
   if (enemy.esSubjefe && subCaido) {
     this.progress.subjefesVencidos[subCaido.fragmento] = true;
-    this.hud.toast(`${subCaido.nombre} derrotado`, 2.4);
+    this.progress.subjefeCayo[subCaido.fragmento] = this.progress.horasMundo;
+    this.hud.toast(`${enemy.arch.name} derrotado`, 2.4);
+    if (enemy.nocturno) {
+      this.progress.inventory.vein_core = (this.progress.inventory.vein_core ?? 0) + 1;
+      this.hud.enqueueAcquisitionPopup(buildItemAcquisitionPayload('vein_core'));
+    }
     this.audio.playBgm(musicaDeZona(zoneId), 1600);
   }
   const xp = enemy.esSubjefe
-    ? 250
+    ? enemy.nocturno ? 600 : 250
     : enemy.arch.isBoss
     ? (EXP.custodios as Record<string, number>)[enemy.arch.kind] ?? 0
     : enemy.arch.enemyTier === 1
@@ -598,7 +603,7 @@ export function damagePlayer(this: JuramentoGame,
   unblockable = false,
   castigoRecibido?: number
 ): void {
-  if (this.screen !== 'playing' || this.invulnTimer > 0 || this.caidaMuerte > 0) return;
+  if (this.screen !== 'playing' || this.invulnTimer > 0 || this.caidaMuerte > 0 || this.practica) return;
   const danoBase = rawDmg;
 
   const px = this.playerGroup.position.x;

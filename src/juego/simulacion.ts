@@ -1,3 +1,6 @@
+import { llevaNocturnos } from './nocturnos';
+import { tutorialAbierto } from '../ui/tutorial';
+import { llevaPractica } from './practica';
 import { aguante } from '../systems/nivel';
 import { preparaEquipos, RECARGA_ACTIVA, recargaReserva } from '../systems/equipos';
 import { agarre, lastre } from './clima';
@@ -142,7 +145,8 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
 
   // Keep camera smoothly updated to user's cameraDistance setting even while in menus/dialogue/popups!
   const camDist = 11.8 * (this.cameraDistancePercent / 100);
-  if (this.screen !== 'playing' || this.hud.isAcquisitionPopupOpen()) {
+  if (this.practica) this.practica.panel.hidden = this.screen !== 'playing';
+  if (this.screen !== 'playing' || this.hud.isAcquisitionPopupOpen() || tutorialAbierto()) {
     if (this.screen === 'dialogue' || this.screen === 'shop') this.enfocaNpcEnDialogo();
     const cpx = this.playerGroup.position.x;
     const cpz = this.playerGroup.position.z;
@@ -246,7 +250,8 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   this.progress.atb = Math.min(this.maxAtb, this.progress.atb + dt * RECARGA_ACTIVA * hasteMult);
   recargaReserva(this.progress, dt, hasteMult);
   const abiertos = preparaEquipos(this.progress);
-  if (abiertos > 1) this.hud.toast(`${abiertos === 2 ? 'Segundo' : 'Tercer'} equipo: otra arma, otras habilidades y su propia carga · cruceta ◀ ▶ o tecla Q`, 6);
+  llevaPractica(this, dt);
+  if (abiertos > (this.progress.tutorialArmas ? 1 : 2)) this.hud.toast(`${abiertos === 2 ? 'Segundo' : 'Tercer'} equipo: otra arma, otras habilidades y su propia carga · cruceta ◀ ▶ o tecla Q`, 6);
   const curSeg = Math.floor(this.progress.atb);
   if (curSeg > prevSeg && curSeg > this.lastAtbSegment) {
     const rate = 0.96 + curSeg * 0.06;
@@ -414,6 +419,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
 
   // Update Enemies & Bosses
   this.updateEnemies(dt);
+  llevaNocturnos(this, dt);
   if (this.screen !== 'playing') return;
   this.updateBossRigs(dt);
   if (this.currentZone) {
@@ -558,6 +564,7 @@ export function updateQuartzStorm(this: JuramentoGame, dt: number): void {
 
   // 1. Advance internal 24h clock: 1 full day = 5 real minutes (300s) at 1x -> 24/300 = 0.08 h/s
   this.progress.worldTimeHours = (this.progress.worldTimeHours + dt * 0.08 * this.timeScale) % 24;
+  this.progress.horasMundo += dt * 0.08 * this.timeScale;
   const h = this.progress.worldTimeHours;
 
   // 2. Smooth Day/Night lighting, fog & lantern cycle (exterior zones follow clock; cavern/sanctuary stay moody)
@@ -635,7 +642,7 @@ export function updateQuartzStorm(this: JuramentoGame, dt: number): void {
   if (this.stormActive && !wasStorm) {
     this.audio.suena('tormenta');
     this.hud.toast('Tormenta de cuarzo · Visibilidad reducida', 2.4);
-    if (this.enemies.filter((e) => !e.dead).length < 4) {
+    if (!this.practica && this.enemies.filter((e) => !e.dead).length < 4) {
       const ang = Math.random() * Math.PI * 2;
       const ex = Math.max(-19, Math.min(19, this.playerGroup.position.x + Math.cos(ang) * 8.5));
       const ez = Math.max(-19, Math.min(19, this.playerGroup.position.z + Math.sin(ang) * 8.5));

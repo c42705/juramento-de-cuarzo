@@ -1,3 +1,5 @@
+import { quitaMarcas } from './nocturnos';
+import { desmonta } from './practica';
 import { ENEMY_ARCHETYPES } from '../systems/combat';
 import { refuerza } from './refuerzos';
 import * as THREE from 'three';
@@ -366,6 +368,8 @@ function liberaAtlasSubjefes(this: JuramentoGame): void {
 }
 
 export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, spawnZ: number): void {
+  desmonta(this);
+  quitaMarcas(this);
   this.limpiaNpcs();
   this.audio.stopCustodianPhaseVoice();
   for (const e of this.enemies) {

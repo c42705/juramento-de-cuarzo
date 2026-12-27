@@ -57,10 +57,10 @@ export function refrescaHechizos(p: PersistentProgress): void {
   if (activo && activo.arma === p.equippedWeapon) activo.habilidades = p.equippedSpells;
 }
 
-/** el segundo llega al vencer al Centinela y el tercero al vencer a Maren (sin repetir armas) */
+/** el segundo llega con la segunda arma, y el tercero al vencer a Maren (sin repetir armas) */
 export const equiposAbiertos = (p: PersistentProgress): number => {
   const distintas = new Set(p.unlockedWeapons.filter((w) => Boolean(WEAPONS[w]))).size;
-  return Math.max(1, Math.min(distintas || 1, 1 + Number(p.bossesDefeated.centinela) + Number(p.bossesDefeated.maren)));
+  return Math.max(1, Math.min(distintas, 2 + Number(p.bossesDefeated.maren)));
 };
 
 /** Crea los equipos que falten segun la historia. Devuelve cuantos hay si acaba de abrirse alguno, y 0 si no. */

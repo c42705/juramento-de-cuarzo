@@ -1,3 +1,5 @@
+import type { Marca } from './juego/nocturnos';
+import { empiezaTutorial, type Practica } from './juego/practica';
 import * as THREE from 'three';
 import { aperturaActiva, reproduceApertura } from './ui/apertura';
 import { SelaRig } from './systems/selaRig';
@@ -154,6 +156,11 @@ export class JuramentoGame {
   // Combat & movement state
   keys = new Set<string>();
   attackHeld = false;
+  practica: Practica | null = null;
+  /** segundos seguidos de calma, para abrir el tutorial de armas */
+  calmaTutorial = 0;
+  /** circulos que avisan en el suelo los ataques de los subjefes de noche */
+  marcas: Marca[] = [];
   chargeTime = 0;
   comboResetTimer = 0;
   hitComboCount = 0;
@@ -264,6 +271,7 @@ export class JuramentoGame {
       onCastSpell: (slot) => this.castSpellSlot(slot),
       onUseQuickItem: (slot) => this.useQuickItemSlot(slot),
       onCambiaEquipo: () => this.cambiaDeEquipo(1),
+      onTutorialArmas: () => { this.closeMenu(false); empiezaTutorial(this); },
       onEligeEquipo: (i) => this.eligeEquipo(i),
       onInteractClick: () => this.triggerInteract(),
       onOpenMenu: (tab) => {
