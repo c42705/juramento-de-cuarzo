@@ -6,6 +6,7 @@ import { canCraftRecipe, CRAFT_RECIPES } from '../data/recipes';
 import { descubreReceta } from './recetas';
 import { getBuyPrice, getEquipmentSellPrice, getItemSellPrice, playerEconomy } from '../systems/economy';
 import { saveProgress } from '../systems/storage';
+import { OBJETO_ESTADO } from '../systems/estados';
 import { vidaMaxima } from '../systems/progression';
 import { revisaMisiones } from './historia';
 import type { AcquisitionPopupPayload, ArmorId, AccessoryId, MenuTabId, SpellId, WeaponId } from '../types';
@@ -86,28 +87,37 @@ export function applyConsumableEffect(this: JuramentoGame, itemId: string): bool
   const px = this.playerGroup.position.x;
   const pz = this.playerGroup.position.z;
   const pv = (n: number): number => Math.round(n * aguante(this.progress.level)); // las pociones crecen con la vida de Sela
+  const objetoEstado = OBJETO_ESTADO[itemId];
   if (itemId === 'potion_minor') {
-    this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + pv(40));
-    if (this.screen === 'playing') this.spawnWorldFloatingText(px, 2.2, pz, `+${pv(40)}`, 'cura');
+    const cura = this.curarSela(Math.max(pv(40), Math.round(this.progress.maxHp * 0.15)));
+    if (this.screen === 'playing') this.spawnWorldFloatingText(px, 2.2, pz, `+${cura}`, 'cura');
     this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
     this.vfxParticles.burst(px, 1.0, pz, 0x52e8a4, 14, { forma: 'cruz', speed: 2.6, upward: 2.2, life: 0.42 });
   } else if (itemId === 'potion_major') {
-    this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + pv(120));
-    if (this.screen === 'playing') this.spawnWorldFloatingText(px, 2.2, pz, `+${pv(120)}`, 'cura');
+    const cura = this.curarSela(Math.max(pv(120), Math.round(this.progress.maxHp * 0.4)));
+    if (this.screen === 'playing') this.spawnWorldFloatingText(px, 2.2, pz, `+${cura}`, 'cura');
     this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
     this.vfxParticles.burst(px, 1.0, pz, 0x72f8c4, 20, { forma: 'cruz', speed: 3.2, upward: 2.5, life: 0.5 });
   } else if (itemId === 'antidote') {
     this.playerStatuses = this.playerStatuses.filter((s) => s.type !== 'burn' && s.type !== 'chill' && s.type !== 'frozen');
+    this.quitaEstadoSela('stagger');
     this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
     this.vfxParticles.burst(px, 1.0, pz, 0x8ce6f5, 14, { speed: 2.8, upward: 2.2, life: 0.4 });
+  } else if (objetoEstado) {
+    this.quitaEstadoSela(objetoEstado.estado);
+    this.protegeEstadoSela(objetoEstado.estado, 20);
+    this.hud.toast(`${ITEMS[itemId]?.name ?? objetoEstado.nombre}: protegido contra ${objetoEstado.nombre} (20 s)`, 1.9);
+    this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
+    const color = itemId === 'balsamo_sal' ? 0xcfe3d8 : itemId === 'resina_templada' ? 0xd99a2b : itemId === 'diapason_cuarzo' ? 0x8d7bb5 : 0xa8323e;
+    this.vfxParticles.burst(px, 1.0, pz, color, 14, { speed: 2.8, upward: 2.2, life: 0.4 });
   } else if (itemId === 'crystal_splinter') {
     this.progress.atb = Math.min(this.maxAtb, this.progress.atb + 1.0);
     this.playerStatuses = this.playerStatuses.filter((s) => s.type !== 'marked');
     this.audio.suena('astilla', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('crit'));
     this.vfxParticles.burst(px, 1.1, pz, 0x9ef4ff, 18, { speed: 3.5, upward: 2.4, life: 0.44 });
   } else if (itemId === 'resurrection_ember') {
-    this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + pv(65));
-    if (this.screen === 'playing') this.spawnWorldFloatingText(px, 2.2, pz, `+${pv(65)}`, 'cura');
+    const cura = this.curarSela(pv(65));
+    if (this.screen === 'playing') this.spawnWorldFloatingText(px, 2.2, pz, `+${cura}`, 'cura');
     this.progress.atb = Math.min(this.maxAtb, this.progress.atb + 1.0);
     this.audio.suena('resurreccion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
     this.vfxParticles.burst(px, 1.1, pz, 0xffc66e, 22, { speed: 3.4, upward: 2.8, life: 0.5 });

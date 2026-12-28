@@ -43,6 +43,7 @@ import * as simulacion from './juego/simulacion';
 import * as consola from './juego/consola';
 import * as mazmorra from './juego/mazmorra';
 import * as npcs from './juego/npcs';
+import * as estadosSela from './juego/estadosSela';
 
 export class JuramentoGame {
   canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
@@ -203,6 +204,13 @@ export class JuramentoGame {
   /** segundos de campo de fuerza tras la resurreccion */
   campoAscua = 0;
   playerStatuses: StatusInstance[] = [];
+  /** segundos que quedan de proteccion contra cada estado nuevo */
+  statusProtection: Partial<Record<import('./types').StatusType, number>> = {};
+  /** Petrificacion a 3 cargas: de piedra sin moverse ni actuar */
+  stoneTimer = 0;
+  /** Tambaleo: 0,5 s sin moverse ni atacar y 3 s de inmunidad despues */
+  staggerBlock = 0;
+  staggerImmune = 0;
   lastAtbSegment = 1;
 
   // Internal Day/Night Clock (1x = 5 real minutes per 24h day) & Weather System
@@ -848,8 +856,9 @@ type T_simulacion = typeof simulacion;
 type T_consola = typeof consola;
 type T_mazmorra = typeof mazmorra;
 type T_npcs = typeof npcs;
-export interface JuramentoGame extends T_escena, T_misiones, T_botin, T_entrada, T_combateSela, T_dano, T_enemigos, T_custodios, T_bichos, T_efectos, T_menus, T_simulacion, T_consola, T_mazmorra, T_npcs {}
-Object.assign(JuramentoGame.prototype, escena, misiones, botin, entrada, combateSela, dano, enemigos, custodios, bichos, efectos, menus, simulacion, consola, mazmorra, npcs);
+type T_estadosSela = typeof estadosSela;
+export interface JuramentoGame extends T_escena, T_misiones, T_botin, T_entrada, T_combateSela, T_dano, T_enemigos, T_custodios, T_bichos, T_efectos, T_menus, T_simulacion, T_consola, T_mazmorra, T_npcs, T_estadosSela {}
+Object.assign(JuramentoGame.prototype, escena, misiones, botin, entrada, combateSela, dano, enemigos, custodios, bichos, efectos, menus, simulacion, consola, mazmorra, npcs, estadosSela);
 
 const app = new JuramentoGame();
 void app.boot();

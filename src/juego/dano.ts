@@ -9,11 +9,12 @@ import { ZONE_META } from '../data/narrative';
 import { isCustodianKind } from '../systems/audio';
 import { applyStatus, hasStatus, type LiveEnemy } from '../systems/combat';
 import { rollEnemyCoinDrop } from '../systems/economy';
-import { ENEMY_LOOT_TABLES } from '../systems/lootTable';
+import { BOTIN_POR_ZONA, ENEMY_LOOT_TABLES, RAREZAS } from '../systems/lootTable';
 import { aguante, DANO_MAX, golpeRival, potencia, EXP, topeDanoComun } from '../systems/nivel';
 import { subjefeDeZona } from '../data/subjefes';
 import { getElementalMultiplier, getStatusDurationDefault, hasAmplifyingStatus } from '../systems/progression';
 import { saveProgress } from '../systems/storage';
+import { ESTADO_NUEVO_ENEMIGO } from '../systems/estados';
 import type { ElementType, PendingBossDrop, StatusType } from '../types';
 import { elementoDe } from '../data/combos';
 import { NUM_ELEM } from '../systems/legendVfx';
@@ -393,6 +394,15 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
   if (!enemy.arch.isBoss) {
     const table = ENEMY_LOOT_TABLES[enemy.arch.lootTier] ?? ENEMY_LOOT_TABLES.minor;
     const drops = table.generateLoot({ isNight, isMarked });
+    const botinZona = BOTIN_POR_ZONA[zoneId];
+    if (botinZona && Math.random() < botinZona.prob) {
+      drops.push({
+        itemId: botinZona.itemId,
+        quantity: 1,
+        rarity: ITEMS[botinZona.itemId].rarity,
+        colorHex: RAREZAS[ITEMS[botinZona.itemId].rarity].hex,
+      });
+    }
     for (let i = 0; i < drops.length; i++) {
       const d = drops[i];
       const jitterX = i === 0 ? 0 : (Math.random() - 0.5) * 1.4;
@@ -604,7 +614,8 @@ export function damagePlayer(this: JuramentoGame,
   srcZ?: number,
   attacker?: LiveEnemy,
   unblockable = false,
-  castigoRecibido?: number
+  castigoRecibido?: number,
+  extraStatusType?: StatusType
 ): void {
   if (this.screen !== 'playing' || this.invulnTimer > 0 || this.caidaMuerte > 0 || this.practica) return;
   const danoBase = rawDmg;
@@ -671,6 +682,9 @@ export function damagePlayer(this: JuramentoGame,
   if (attacker && !attacker.arch.isBoss && !attacker.esSubjefe && attacker.nivel <= this.progress.level + 1) {
     dmg = Math.min(dmg, topeDanoComun(this.progress.maxHp));
   }
+  if (hasStatus(this.playerStatuses, 'marked')) {
+    dmg = Math.round(dmg * 1.2);
+  }
   if (this.blockActive && !unblockable) {
     const poiseDrain = attacker?.arch.isBoss || danoBase >= 22 ? 34 : 20;
     this.shieldPoise = Math.max(0, this.shieldPoise - poiseDrain);
@@ -698,7 +712,7 @@ export function damagePlayer(this: JuramentoGame,
       this.deactivateShield(true);
       this.escudo.romper();
       this.impactVfx.shatter(px, 1.0, pz, this.rig.side, 0, 20, 0x9ef4ff);
-      applyStatus(this.playerStatuses, 'stagger', 1.25);
+      this.aplicaEstadoSela('stagger', 1.25);
       this.playerRecoilTimer = 0.45;
       this.audio.playSwordSfx('blam', { volume: 0.9, rate: 0.78 }, 'escudo_roto');
       this.spawnWorldFloatingText(px, 1.9, pz, '¡ESCUDO QUEBRADO!', 'guard-break');
@@ -749,8 +763,13 @@ export function damagePlayer(this: JuramentoGame,
   this.vfxParticles.flash(px, 1.5, pz, 0xff4655, 28, 0.2);
 
   if (applyStatusType && applyStatusType !== 'haste') {
-    applyStatus(this.playerStatuses, applyStatusType, applyStatusType === 'stagger' ? 2.0 : 5.0);
+    this.aplicaEstadoSela(applyStatusType, applyStatusType === 'stagger' ? 2.0 : 5.0);
   }
+  if (attacker) {
+    const nuevo = ESTADO_NUEVO_ENEMIGO[attacker.arch.kind];
+    if (nuevo && Math.random() < nuevo.prob) this.aplicaEstadoSela(nuevo.estado);
+  }
+  if (extraStatusType) this.aplicaEstadoSela(extraStatusType);
 
   if (this.progress.hp <= 0) {
     {

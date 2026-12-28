@@ -101,6 +101,16 @@ export class LootTableResource {
   }
 }
 
+/** Objetos de estado que caen en el botin de sus zonas: 35 % ademas del botin normal. */
+export const BOTIN_POR_ZONA: Partial<Record<string, { itemId: string; prob: number }>> = {
+  marisma_sal: { itemId: 'balsamo_sal', prob: 0.35 },
+  balsa_hundida: { itemId: 'balsamo_sal', prob: 0.35 },
+  bosque_petrificado: { itemId: 'resina_templada', prob: 0.35 },
+  claustro_juicio: { itemId: 'diapason_cuarzo', prob: 0.35 },
+  abside_coro: { itemId: 'diapason_cuarzo', prob: 0.35 },
+  minas_cuarzo: { itemId: 'venda_ceniza', prob: 0.35 },
+};
+
 /**
  * Drop Rate Matrices by Enemy Category:
  * - Minor:      65% no-drop | 30% Common | 5% Uncommon | 0% Rare | 0% Epic | 0% Legendary

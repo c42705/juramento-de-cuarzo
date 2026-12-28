@@ -99,7 +99,11 @@ export type StatusIconType =
   | 'frozen'
   | 'marked'
   | 'stagger'
-  | 'storm';
+  | 'storm'
+  | 'brine'
+  | 'petrify'
+  | 'silence'
+  | 'bleed';
 
 export function statusIcon(type: StatusIconType, size = '18px'): string {
   switch (type) {
@@ -119,6 +123,14 @@ export function statusIcon(type: StatusIconType, size = '18px'): string {
       return `<svg class="ui-svg" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none"><polygon points="12,2.5 14.6,8.2 21,7.5 16.4,12 20,17.5 13.8,15.8 12,21.5 10.2,15.8 4,17.5 7.6,12 3,7.5 9.4,8.2" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
     case 'storm':
       return `<svg class="ui-svg" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none"><path d="M3 9h12.5a2.5 2.5 0 1 0-2.5-2.5M3 13.5h15a2.5 2.5 0 1 1-2.5 2.5M5 18h7.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><polygon points="19,4 20.5,6.5 19,9 17.5,6.5" fill="currentColor"/></svg>`;
+    case 'brine':
+      return `<svg class="ui-svg" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none"><path d="M12 2.8C12 2.8 5.6 9.8 5.6 14.6a6.4 6.4 0 0 0 12.8 0C18.4 9.8 12 2.8 12 2.8Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="currentColor" fill-opacity="0.16"/><path d="M8.2 15.2c.7 1.7 2.1 2.7 3.8 2.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9.4" cy="12.6" r="0.9" fill="currentColor"/><circle cx="14.6" cy="11.6" r="0.8" fill="currentColor"/><circle cx="12.3" cy="8.9" r="0.7" fill="currentColor"/></svg>`;
+    case 'petrify':
+      return `<svg class="ui-svg" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none"><path d="M12 2.6 19.2 6.2 20.4 13.4 15.2 20 8.8 21 4 16.8 3.6 9.2Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 2.6 10.6 9.4 12.9 13.2 9.8 18.2M10.6 9.4 4.2 9.4M12.9 13.2 19.5 12.4M9.8 18.2 15.2 20" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    case 'silence':
+      return `<svg class="ui-svg" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none"><path d="M4 9.4h3.2L11 6v12l-3.8-3.4H4Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14.6 9.1a4.2 4.2 0 0 1 0 5.8M17.2 6.8a7.6 7.6 0 0 1 0 10.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4.2 4.2 19.8 19.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>`;
+    case 'bleed':
+      return `<svg class="ui-svg" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none"><path d="M7.2 13.4c0-3 4.6-8.6 4.6-8.6s4.6 5.6 4.6 8.6a4.6 4.6 0 0 1-9.2 0Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16.8 3.6 5.2 20.4M17.2 16.2c0-1.3 1.8-3.4 1.8-3.4s1.8 2.1 1.8 3.4a1.8 1.8 0 0 1-3.6 0Z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M10.1 14.1c.5 1.2 1.4 1.8 2.5 1.9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
   }
 }
 

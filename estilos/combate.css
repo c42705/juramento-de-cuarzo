@@ -368,6 +368,10 @@
   justify-content: center;
   background: rgba(18, 14, 16, 0.92);
 }
+.boss-status-slot.status-brine .boss-status-icon-svg { color: #cfe3d8; }
+.boss-status-slot.status-petrify .boss-status-icon-svg { color: #d99a2b; }
+.boss-status-slot.status-silence .boss-status-icon-svg { color: #8d7bb5; }
+.boss-status-slot.status-bleed .boss-status-icon-svg { color: #a8323e; }
 
 .boss-status-frame-img {
   position: absolute;
@@ -843,6 +847,12 @@
   justify-content: center;
   background: radial-gradient(circle at center, rgba(26, 38, 46, 0.95), rgba(10, 14, 18, 0.96));
   border-radius: 2px;
+  color: #ffb0b0;
+}
+.player-status-slot[data-status-type="brine"] .player-status-icon-svg { color: #cfe3d8; }
+.player-status-slot[data-status-type="petrify"] .player-status-icon-svg { color: #d99a2b; }
+.player-status-slot[data-status-type="silence"] .player-status-icon-svg { color: #8d7bb5; }
+.player-status-slot[data-status-type="bleed"] .player-status-icon-svg { color: #a8323e; }
 }
 
 .player-status-frame-img {

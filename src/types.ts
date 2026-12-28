@@ -40,7 +40,7 @@ export type GateId =
   | 'gate.sala_horno'
   | 'gate.sala_abside';
 
-export type StatusType = 'burn' | 'chill' | 'frozen' | 'haste' | 'marked' | 'stagger';
+export type StatusType = 'burn' | 'chill' | 'frozen' | 'haste' | 'marked' | 'stagger' | 'brine' | 'petrify' | 'silence' | 'bleed';
 
 export type ElementType = 'physical' | 'fire' | 'frost' | 'lightning' | 'night' | 'crystal';
 
@@ -128,6 +128,8 @@ export interface StatusInstance {
   type: StatusType;
   remaining: number;
   tickTimer?: number;
+  /** cargas de Petrificacion (1..3) */
+  charges?: number;
 }
 
 export interface WeaponDef {

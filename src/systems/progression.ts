@@ -200,5 +200,13 @@ export function getStatusDurationDefault(type: StatusType): number {
       return 2.5;
     case 'haste':
       return 8.0;
+    case 'brine':
+      return 8.0;
+    case 'petrify':
+      return 8.0;
+    case 'silence':
+      return 5.0;
+    case 'bleed':
+      return 8.0;
   }
 }

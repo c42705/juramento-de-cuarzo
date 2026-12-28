@@ -319,6 +319,16 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   if (this.blockActive) speed *= 0.42;
   if (hasStatus(this.playerStatuses, 'chill')) speed *= 0.7;
   if (hasStatus(this.playerStatuses, 'frozen')) speed = 0;
+  if (this.playerStatuses) {
+    if (this.staggerBlock > 0 || this.stoneTimer > 0) {
+      speed = 0;
+      this.velSela.set(0, 0);
+      this.playerKbVx = 0;
+      this.playerKbVz = 0;
+    }
+  }
+  const petrificado = this.playerStatuses.find((s) => s.type === 'petrify' && s.remaining > 0);
+  if (petrificado) speed *= (petrificado.charges ?? 1) >= 2 ? 0.7 : 0.85;
   const acting = this.rig.busy;
   if (acting && acting !== 'dash') speed *= acting === 'heavy' || acting === 'martillo' || acting === 'clavar' || acting === 'arte' ? 0.12 : 0.42;
 
@@ -343,6 +353,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   }
 
   const len = Math.hypot(mx, mz), suelo = agarre(this, this.playerGroup.position.x, this.playerGroup.position.z);
+  const prevX = this.playerGroup.position.x, prevZ = this.playerGroup.position.z;
   let nx = this.playerGroup.position.x;
   let nz = this.playerGroup.position.z;
 
@@ -390,6 +401,14 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   this.playerGroup.position.x = nx;
   this.playerGroup.position.z = nz;
 
+  // Sangrado: 0,5 % de la vida maxima por cada metro corrido; quieta no hace nada
+  if (hasStatus(this.playerStatuses, 'bleed') && this.dodgeTimer <= 0) {
+    const corrido = Math.hypot(nx - prevX, nz - prevZ);
+    if (corrido > 0) {
+      this.progress.hp = Math.max(1, this.progress.hp - this.progress.maxHp * 0.005 * corrido);
+    }
+  }
+
   // Tick player status effects + sync Sela's billboarded status particles
   for (let i = this.playerStatuses.length - 1; i >= 0; i--) {
     const st = this.playerStatuses[i];
@@ -407,8 +426,21 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
         this.hud.pulsePlayerStatus('burn');
       }
     }
+    if (st.type === 'brine') {
+      st.tickTimer = (st.tickTimer ?? 1) - dt;
+      if (st.tickTimer <= 0) {
+        st.tickTimer = 1.0;
+        this.progress.hp = Math.max(1, this.progress.hp - this.progress.maxHp * 0.01);
+        this.audio.suena('quemadura');
+        this.playerFlashTimer = 0.16;
+        this.playerFlashColor = 0xcfe3d8;
+        this.playerStatusParticles.triggerTickBurst('brine', 6);
+        this.hud.pulsePlayerStatus('brine');
+      }
+    }
     if (st.remaining <= 0) this.playerStatuses.splice(i, 1);
   }
+  this.tickEstadosSela(dt);
   this.playerStatusParticles.syncStatuses(this.playerStatuses);
   this.playerStatusParticles.update(dt);
 

@@ -30,7 +30,7 @@ export interface Plano {
   enemigos: Record<string, { kind: EnemyKind; guarda?: boolean }>;
   /** en orden de lectura del plano: de arriba abajo y de izquierda a derecha */
   cofres: Premio[];
-  trampa: { estado: StatusType; ciclo: number };
+  trampa: { estado: StatusType; ciclo: number; nuevo?: StatusType };
   /** como se llama lo que se enciende (i) y que dice la reja (S), si no son cristales */
   textos?: { luz: string; luces: string; reja: string; pista: string; abre: string };
   /** anillos de cada tocon (o), en el orden en que se leen */
@@ -134,7 +134,7 @@ export const PLANOS: Partial<Record<ZoneId, Plano>> = {
     ],
     enemigos: { 1: { kind: 'acolito_inquisidor' }, 2: { kind: 'sabueso_tormenta' }, 3: { kind: 'errante_ceniza' } },
     cofres: [{ item: 'vein_core', cantidad: 1, monedas: 80 }, { item: 'potion_major', cantidad: 2 }],
-    trampa: { estado: 'marked', ciclo: 3.0 },
+    trampa: { estado: 'marked', ciclo: 3.0, nuevo: 'silence' },
   },
   // Tres tocones por orden de edad abren el tronco del Arbol Padre, al sur. En medio, tierra rota donde brotan raices
   bosque_petrificado: {
@@ -165,7 +165,7 @@ export const PLANOS: Partial<Record<ZoneId, Plano>> = {
     ],
     enemigos: { 1: { kind: 'lenador' }, 2: { kind: 'talador' }, 3: { kind: 'lenador' } },
     cofres: [{ item: 'potion_major', cantidad: 1, monedas: 40 }, { item: 'elemental_catalyst', cantidad: 1, monedas: 60 }, { monedas: 90 }, { accesorio: 'acc.amber_heart', monedas: 50 }],
-    trampa: { estado: 'stagger', ciclo: 3 },
+    trampa: { estado: 'stagger', ciclo: 3, nuevo: 'petrify' },
     anillos: [5, 3, 8],
     textos: { luz: 'tocón', luces: 'tocones', reja: 'Raíces del Árbol Padre', pista: 'Las raíces no ceden. Hay tres tocones con luz dentro, y cada uno tiene su edad.', abre: 'El Árbol Padre reconoce a sus hijos: las raíces se apartan' },
   },
@@ -198,7 +198,7 @@ export const PLANOS: Partial<Record<ZoneId, Plano>> = {
     ],
     enemigos: { 1: { kind: 'garza' }, 2: { kind: 'garza_vieja' }, 3: { kind: 'garza' } },
     cofres: [{ monedas: 45 }, { item: 'potion_minor', cantidad: 2, monedas: 25 }, { accesorio: 'acc.salt_shell', monedas: 40 }],
-    trampa: { estado: 'burn', ciclo: 3 },
+    trampa: { estado: 'burn', ciclo: 3, nuevo: 'brine' },
     textos: { luz: 'compuerta', luces: 'compuertas', reja: 'Balsa honda', pista: 'Demasiado honda. Si las dos compuertas estuvieran abiertas, se vaciaría.', abre: 'La balsa se vacía: asoma una barca en el fondo' },
   },
   // Tres braseros abren el santuario del norte: uno en la cornisa del oeste, otro en medio del lago helado y otro en el mirador del sureste
@@ -263,7 +263,7 @@ export const PLANOS: Partial<Record<ZoneId, Plano>> = {
     ],
     enemigos: { 1: { kind: 'minero' }, 2: { kind: 'errante' }, 3: { kind: 'capataz' }, 4: { kind: 'minero' }, 5: { kind: 'errante' } },
     cofres: [{ item: 'potion_major', cantidad: 1, monedas: 35 }, { item: 'crystal_splinter', cantidad: 3, monedas: 40 }, { item: 'vein_core', cantidad: 1, monedas: 60 }, { accesorio: 'acc.miner_lamp', monedas: 40 }],
-    trampa: { estado: 'marked', ciclo: 3.6 },
+    trampa: { estado: 'marked', ciclo: 3.6, nuevo: 'bleed' },
   },
   // Tres salas de subjefe del primer tramo: ruedo limpio, cofre al fondo tras la reja W
   balsa_hundida: {

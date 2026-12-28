@@ -208,3 +208,14 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 - El Colmillo de Escarcha **se queda en el Altar Helado** como premio (sustituye a «lo suelta Maren» de `docs/HISTORIA.md`).
 - **Puerta final aprobada** (`.pruebas/lugares/puerta_a.jpg`, Gemini web): es el emblema. Sin llaves, ojo cerrado y tres huecos; con llaves, ámbar arriba (Bosque), violeta abajo izquierda (Minas), celeste abajo derecha (Cumbres), runas encendidas, ojo abierto y la puerta se parte. Falta construirla y enseñar una captura real.
 - Altar Helado: puzle elegido, **llevar el fuego** de brasero en brasero hasta el altar; al encender el último empiezan las oleadas y los braseros se van apagando.
+- **Diseño del Altar Helado aprobado** (`.pruebas/lugares/altar_a.jpg`). Encargo: `docs/encargos/32_altar_helado.md`, tras el 31.
+- **Especiales de las seis armas aprobados** («Están bien los especiales, empiézalos a programar.»): Último Filo, Corriente del Vado, Mil Facetas, Marea Blanca, Derrumbe y Aguja del Cuarzo, con mejoras a los niveles 55, 65, 75, 82 y 88 (`docs/propuesta_armas.md`). Van antes que el Altar.
+
+### Partículas sin píxeles cuadrados (27-12, noche)
+> ¿Hay algo dentro de todos los efectos que se utilizan que aún sean píxeles cuadrados? Hay que reemplazarlos por algún efecto distinto.
+> ciertos configurables. Después vamos a tener que afinarlas, pero una por elemento es la opción.
+- Prueba vista: `.pruebas/particulas/{particulas.gif,hoja.png}`. Fuego y noche, Voluta; hielo y cuarzo, Cristal; oro y rayo, Estela; curación, Luz. **Configurables** en un fichero, para afinarlas después.
+
+### Iconos de estado (27-12, noche)
+> Cela ya tenía unos indicadores de estado a un lado de su barra de vida con un cierto estilo de icono. Hay que reutilizar esos iconos, o al menos el contenedor, para darle consistencia, pero preferiría que fueran iconos nuevos.
+- Los trazos de `glyphs.ts` para los estados nuevos son provisionales: se cambian por dibujos con el marco de bronce de la barra de vida, para los diez estados.

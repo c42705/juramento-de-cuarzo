@@ -131,6 +131,10 @@
 .status-badge.status-frozen { border-color: #a4f0ff; color: #d4faff; }
 .status-badge.status-marked { border-color: #c864e8; color: #e6a8ff; }
 .status-badge.status-stagger { border-color: #e8b84a; color: #ffd978; }
+.status-badge.status-brine { border-color: #8fb8a4; color: #cfe3d8; }
+.status-badge.status-petrify { border-color: #b8842b; color: #d99a2b; }
+.status-badge.status-silence { border-color: #8d7bb5; color: #b5a6d8; }
+.status-badge.status-bleed { border-color: #a8323e; color: #d85a66; }
 .status-badge.status-storm { border-color: #7eb8d8; color: #b8e6ff; }
 
 .status-polarity {

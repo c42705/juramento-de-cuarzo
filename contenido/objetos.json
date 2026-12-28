@@ -384,10 +384,58 @@
       "tier": 1,
       "rarity": "UNCOMMON",
       "icon": "assets/icons/item_antidote.png",
-      "description": "Cura al instante los estados de Quemadura, Frío y Congelado.",
+      "description": "Cura al instante los estados de Quemadura, Frío, Congelado y Tambaleo.",
       "price": 20,
       "baseValue": 20,
       "sellPrice": 5
+    },
+    "balsamo_sal": {
+      "id": "balsamo_sal",
+      "name": "Bálsamo de sal",
+      "category": "consumable",
+      "tier": 2,
+      "rarity": "UNCOMMON",
+      "icon": "assets/icons/item_balsamo_sal.png",
+      "description": "Quita el Salitre y protege de él durante 20 s.",
+      "price": 30,
+      "baseValue": 30,
+      "sellPrice": 7
+    },
+    "resina_templada": {
+      "id": "resina_templada",
+      "name": "Resina templada",
+      "category": "consumable",
+      "tier": 2,
+      "rarity": "UNCOMMON",
+      "icon": "assets/icons/item_resina_templada.png",
+      "description": "Quita la Petrificación y protege de ella durante 20 s.",
+      "price": 45,
+      "baseValue": 45,
+      "sellPrice": 11
+    },
+    "diapason_cuarzo": {
+      "id": "diapason_cuarzo",
+      "name": "Diapasón de cuarzo",
+      "category": "consumable",
+      "tier": 2,
+      "rarity": "UNCOMMON",
+      "icon": "assets/icons/item_diapason_cuarzo.png",
+      "description": "Quita el Silencio y protege de él durante 20 s.",
+      "price": 40,
+      "baseValue": 40,
+      "sellPrice": 10
+    },
+    "venda_ceniza": {
+      "id": "venda_ceniza",
+      "name": "Venda de ceniza",
+      "category": "consumable",
+      "tier": 2,
+      "rarity": "UNCOMMON",
+      "icon": "assets/icons/item_venda_ceniza.png",
+      "description": "Quita el Sangrado y protege de él durante 20 s.",
+      "price": 35,
+      "baseValue": 35,
+      "sellPrice": 9
     },
     "crystal_splinter": {
       "id": "crystal_splinter",
@@ -533,6 +581,10 @@
       "items": [
         "potion_minor",
         "antidote",
+        "balsamo_sal",
+        "resina_templada",
+        "diapason_cuarzo",
+        "venda_ceniza",
         "crystal_splinter",
         "resurrection_ember"
       ],
@@ -553,6 +605,10 @@
         "potion_minor",
         "potion_major",
         "antidote",
+        "balsamo_sal",
+        "resina_templada",
+        "diapason_cuarzo",
+        "venda_ceniza",
         "crystal_splinter",
         "resurrection_ember"
       ],

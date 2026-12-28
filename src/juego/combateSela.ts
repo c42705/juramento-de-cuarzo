@@ -69,6 +69,10 @@ export function resetCombatState(this: JuramentoGame, fullReset: boolean): void 
   this.ascua.apaga();
   this.playerStatuses = [];
   this.playerStatusParticles?.syncStatuses([]);
+  this.statusProtection = {};
+  this.stoneTimer = 0;
+  this.staggerBlock = 0;
+  this.staggerImmune = 0;
   this.deactivateShield(false);
   this.shieldCooldownTimer = 0;
   this.shieldPoise = 100;
@@ -339,6 +343,10 @@ export function ejecutar(this: JuramentoGame, g: Golpe, p: Pulso, avisa = true):
 }
 
 export function golpea(this: JuramentoGame, p: Pulso): void {
+  if (this.staggerBlock > 0 || this.stoneTimer > 0) {
+    this.attackBuffer = 0;
+    return;
+  }
   if (this.attackCooldown > 0) {
     this.attackBuffer = 0.3;
     this.pulso = p;
@@ -371,6 +379,7 @@ export function performChargedAttack(this: JuramentoGame): void {
 
 /** Habilidad del arma (L): 2 tramos de ATB las legendarias, 1 las demas. */
 export function arteLegendario(this: JuramentoGame): void {
+  if (this.staggerBlock > 0 || this.stoneTimer > 0) return;
   if (this.attackCooldown > 0 || this.arteCd > 0 || this.playerRecoilTimer > 0) return;
   const wid = this.progress.equippedWeapon, leg = LEGENDARIAS[wid], coste = leg ? 2 : 1;
   if (this.progress.atb < coste) {
@@ -468,8 +477,7 @@ export function estallaEstado(this: JuramentoGame, enemy: LiveEnemy, remate?: nu
   this.audio.suena('remate_legendario', { volume: 0.9, rate: 0.8, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('crit', { rate: 0.8, volume: 0.9 }));
   this.zoomGolpe = 1;
   if (leg.elemento === 'noche') {
-    const cura = Math.round(this.progress.maxHp * 0.05 * remate);
-    this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + cura);
+    const cura = this.curarSela(Math.round(this.progress.maxHp * 0.05 * remate));
     this.spawnWorldFloatingText(this.playerGroup.position.x, 2.2, this.playerGroup.position.z, `+${cura}`, 'cura');
   }
   return 1.35 + remate * 0.2;
@@ -551,6 +559,7 @@ export function triggerPerfectDodge(this: JuramentoGame, attacker?: LiveEnemy): 
 
 export function performDodge(this: JuramentoGame): void {
   if (this.dodgeCooldown > 0 || this.dodgeTimer > 0) return;
+  if (this.staggerBlock > 0 || this.stoneTimer > 0) return;
   // Upgraded Dash: longer distance (~5.3m), faster burst, afterimages & speed streaks!
   this.dodgeTimer = 0.28;
   this.dodgeCooldown = 0.56;
@@ -566,6 +575,13 @@ export function performDodge(this: JuramentoGame): void {
 
   const px = this.playerGroup.position.x;
   const pz = this.playerGroup.position.z;
+  if (hasStatus(this.playerStatuses, 'bleed')) {
+    const sangrado = this.progress.maxHp * 0.02;
+    this.progress.hp = Math.max(1, this.progress.hp - sangrado);
+    this.spawnWorldFloatingText(px, 1.75, pz, `-${Math.max(1, Math.round(sangrado))}`, 'player-hit');
+    this.playerStatusParticles.triggerTickBurst('bleed', 6);
+    this.hud.pulsePlayerStatus('bleed');
+  }
   this.vfxParticles.burst(px, 0.85, pz, 0x9ef4ff, 18, {
     speed: 5.8,
     upward: 1.5,
@@ -606,6 +622,12 @@ export function cambiaDeEquipo(this: JuramentoGame, paso: number): void {
 
 export function castSpellSlot(this: JuramentoGame, slotIndex: number): void {
   if (this.screen !== 'playing') return;
+  if (this.stoneTimer > 0 || this.staggerBlock > 0) return;
+  if (hasStatus(this.playerStatuses, 'silence')) {
+    this.audio.uiSfx('cancel');
+    this.hud.toast('Silencio: no puedes lanzar hechizos', 1.6);
+    return;
+  }
   const spellId = this.progress.equippedSpells[slotIndex] ?? null;
   const wid = this.progress.equippedWeapon;
   if (!spellId || !SPELLS[spellId] || !abiertosDe(wid, this.progress.level).includes(spellId)) {
@@ -647,8 +669,7 @@ export function castSpellSlot(this: JuramentoGame, slotIndex: number): void {
   );
 
   if (spellId === 'mend') {
-    const heal = Math.round(Math.max(30, scaledEffect) * aguante(this.progress.level));
-    this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp + heal);
+    const heal = this.curarSela(Math.round(Math.max(30, scaledEffect) * aguante(this.progress.level)));
     this.spawnWorldFloatingText(px, 2.2, pz, `+${heal}`, 'cura');
     this.playerStatuses = this.playerStatuses.filter((s) => s.type !== 'burn' && s.type !== 'chill');
     this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));

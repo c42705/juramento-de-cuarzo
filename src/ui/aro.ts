@@ -6,7 +6,7 @@ import { psGlyph } from './glyphs';
 /** El aro de combate: el arma en el centro, su carga alrededor (y dentro, las de reserva) y cuatro iconos en la posicion de los botones. Sin letra. */
 
 /** una cara del rombo, ya resuelta por la interfaz: habilidad con su coste u objeto con lo que queda */
-export interface Cara { icono: string; nombre: string; coste?: number; quedan?: number; /** estilo con --rareza, para el borde de los objetos */ borde?: string; /** hueco aun cerrado: nivel en que se abre */ nivel?: number; bloqueado?: boolean }
+export interface Cara { icono: string; nombre: string; coste?: number; quedan?: number; /** estilo con --rareza, para el borde de los objetos */ borde?: string; /** hueco aun cerrado: nivel en que se abre */ nivel?: number; bloqueado?: boolean; /** silenciado: se ve apagado y no lanza */ apagado?: boolean }
 
 const BOTON = ['circle', 'triangle', 'square', 'cross'] as const;
 const RADIO = [46, 37.8, 32.6], GRUESO = [7.5, 3.2, 3.2];
@@ -127,7 +127,7 @@ export class Aro {
       }
     });
     caras.forEach((x, i) => {
-      const b = this.botones[i], k = `${x.icono}|${x.nombre}|${x.coste}|${x.quedan}|${x.nivel}|${x.bloqueado}|${mando}`;
+      const b = this.botones[i], k = `${x.icono}|${x.nombre}|${x.coste}|${x.quedan}|${x.nivel}|${x.bloqueado}|${x.apagado}|${mando}`;
       if (k !== this.claves[i]) {
         this.claves[i] = k;
         const pie = x.bloqueado
@@ -140,9 +140,9 @@ export class Aro {
           : `<span class="cara"><img src="${x.icono}" alt=""></span>${pie}<span class="bt">${mando ? psGlyph(BOTON[i]) : `<kbd>${i + (x.coste !== undefined ? 1 : 5)}</kbd>`}</span>`;
         b.style.cssText = x.borde ?? '';
         b.classList.toggle('objeto', !x.bloqueado && x.quedan !== undefined);
-        b.setAttribute('aria-label', x.bloqueado ? `${x.nombre}, Nv. ${x.nivel}` : x.coste !== undefined ? `${x.nombre}, ${x.coste} de carga` : `${x.nombre}, quedan ${x.quedan}`);
+        b.setAttribute('aria-label', x.bloqueado ? `${x.nombre}, Nv. ${x.nivel}` : x.coste !== undefined ? `${x.nombre}, ${x.coste} de carga${x.apagado ? ', silenciado' : ''}` : `${x.nombre}, quedan ${x.quedan}`);
       }
-      b.classList.toggle('no', x.bloqueado ? true : x.coste !== undefined ? p.atb < x.coste : !x.quedan);
+      b.classList.toggle('no', x.bloqueado ? true : x.coste !== undefined ? p.atb < x.coste || Boolean(x.apagado) : !x.quedan);
     });
   }
 

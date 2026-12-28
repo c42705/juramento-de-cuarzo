@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { LiveEnemy } from '../systems/combat';
-import type { ElementType, WeaponId } from '../types';
+import type { ElementType, StatusType, WeaponId } from '../types';
 
 /** Tipos, medidas y materiales que comparten los modulos del juego */
 
@@ -101,8 +101,8 @@ export interface ActiveVfx {
   radius: number;
   damage: number;
   element: ElementType;
-  appliesStatus?: 'burn' | 'chill' | 'frozen' | 'marked' | 'stagger';
-  secondaryStatus?: 'burn' | 'chill' | 'frozen' | 'marked' | 'stagger';
+  appliesStatus?: StatusType;
+  secondaryStatus?: StatusType;
   ignoresDefRatio?: number;
   hitIds: Set<string>;
   expand?: boolean;

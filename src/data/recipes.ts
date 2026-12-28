@@ -58,7 +58,55 @@ export const CRAFT_RECIPES: CraftRecipeDef[] = [
     requiredMaterials: buildTierMaterials(ProgressionTier.T1_CENIZA),
     coinCost: getCraftCoinCost(ProgressionTier.T1_CENIZA),
     icon: 'assets/icons/item_antidote.png',
-    description: 'Cristaliza sales purificadoras para disipar Quemadura, Frío y Congelado al instante.',
+    description: 'Cristaliza sales purificadoras para disipar Quemadura, Frío, Congelado y Tambaleo al instante.',
+  },
+  {
+    id: 'craft_balsamo_sal',
+    name: 'Preparar Bálsamo de sal',
+    tier: ProgressionTier.T1_CENIZA,
+    resultKind: 'item',
+    resultId: 'balsamo_sal',
+    resultQty: 1,
+    requiredMaterials: { quartz_dust: 2, cracked_bolt: 1 },
+    coinCost: 10,
+    icon: 'assets/icons/item_balsamo_sal.png',
+    description: 'Mezcla polvo de cuarzo con perno molido: quita el Salitre y protege de él 20 s.',
+  },
+  {
+    id: 'craft_resina_templada',
+    name: 'Templar Resina templada',
+    tier: ProgressionTier.T1_CENIZA,
+    resultKind: 'item',
+    resultId: 'resina_templada',
+    resultQty: 1,
+    requiredMaterials: { quartz_dust: 3, cracked_bolt: 2 },
+    coinCost: 15,
+    icon: 'assets/icons/item_resina_templada.png',
+    description: 'Cuece resina con polvo de cuarzo: quita la Petrificación y protege de ella 20 s.',
+  },
+  {
+    id: 'craft_diapason_cuarzo',
+    name: 'Tallar Diapasón de cuarzo',
+    tier: ProgressionTier.T1_CENIZA,
+    resultKind: 'item',
+    resultId: 'diapason_cuarzo',
+    resultQty: 1,
+    requiredMaterials: { quartz_dust: 3, cracked_bolt: 1 },
+    coinCost: 12,
+    icon: 'assets/icons/item_diapason_cuarzo.png',
+    description: 'Afina una aguja de cuarzo: quita el Silencio y protege de él 20 s.',
+  },
+  {
+    id: 'craft_venda_ceniza',
+    name: 'Tejer Venda de ceniza',
+    tier: ProgressionTier.T1_CENIZA,
+    resultKind: 'item',
+    resultId: 'venda_ceniza',
+    resultQty: 1,
+    requiredMaterials: { quartz_dust: 2, cracked_bolt: 1 },
+    coinCost: 10,
+    icon: 'assets/icons/item_venda_ceniza.png',
+    description: 'Impregna tela con ceniza y cuarzo: quita el Sangrado y protege de él 20 s.',
   },
   {
     id: 'craft_vado_blade_t1',
@@ -209,7 +257,7 @@ export const CRAFT_RECIPES: CraftRecipeDef[] = [
 ];
 
 /** Recetas que ya sabe Sela al empezar */
-export const RECETAS_INICIALES: string[] = ['craft_potion_major_t1', 'craft_antidote_t1', 'craft_vado_blade_t1'];
+export const RECETAS_INICIALES: string[] = ['craft_potion_major_t1', 'craft_antidote_t1', 'craft_vado_blade_t1', 'craft_balsamo_sal', 'craft_resina_templada', 'craft_diapason_cuarzo', 'craft_venda_ceniza'];
 /** Pergaminos de receta en venta: precio = coinCost de la receta */
 export const RECETAS_TIENDA: Record<'shop_vado' | 'shop_alto_sello', string[]> = {
   shop_vado: ['craft_crystal_splinter_t2', 'craft_quartz_dagger_t2'],

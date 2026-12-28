@@ -61,7 +61,7 @@ Con `no ` delante se niegan. Con ` o ` en medio basta una. En una lista tienen q
 - `losa_camino` Losa del camino (sin retrato)
 - `pizarra` Pizarra de la cuadrilla (sin retrato)
 - `aviso_puntal` Aviso clavado en un puntal (sin retrato)
-- `ile` Hermana Ile (sin retrato)
+- `ile` Hermana Ile
 
 Gestos: solemne, serio, cauteloso, inquieto, severo, reverente.
 
@@ -77,6 +77,10 @@ Gestos: solemne, serio, cauteloso, inquieto, severo, reverente.
 - `potion_minor` Poción menor (consumible, 25 monedas)
 - `potion_major` Poción mayor (consumible, 65 monedas)
 - `antidote` Sal de Purga / Antídoto (consumible, 20 monedas)
+- `balsamo_sal` Bálsamo de sal (consumible, 30 monedas)
+- `resina_templada` Resina templada (consumible, 45 monedas)
+- `diapason_cuarzo` Diapasón de cuarzo (consumible, 40 monedas)
+- `venda_ceniza` Venda de ceniza (consumible, 35 monedas)
 - `crystal_splinter` Astilla de cristal (consumible, 45 monedas)
 - `resurrection_ember` Ascua de resurrección (consumible, 110 monedas)
 - `quartz_dust` Polvo de cuarzo (material, 0 monedas)

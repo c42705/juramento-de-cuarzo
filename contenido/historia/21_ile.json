@@ -1,6 +1,6 @@
 {
   "voces": {
-    "ile": { "nombre": "Hermana Ile" }
+    "ile": { "nombre": "Hermana Ile", "retrato": "ile" }
   },
   "personajes": {
     "ile": {

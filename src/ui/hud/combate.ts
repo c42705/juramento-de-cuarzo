@@ -337,13 +337,14 @@ export function updateHud(this: GameHUD,
   }
   const objetos = activeModifier === 'items' || (activeModifier === 'none' && this.aro.bolsa);
   const rebaja = frostDiscountRemaining > 0 ? 1 : 0;
+  const silenciado = playerStatuses.some((s) => s.type === 'silence' && s.remaining > 0);
   const cerrados = huecosDe(p.equippedWeapon, p.level).filter((h) => !h.abierto);
   let ci = 0;
   const caras: Cara[] = objetos
     ? p.quickItems.map((id) => ({ icono: ITEMS[id]?.icon || 'assets/icons/item_potion_minor.png', nombre: ITEMS[id]?.name ?? 'Ranura vacía', quedan: p.inventory[id] ?? 0, borde: ITEMS[id] ? colorRareza(ITEMS[id].rarity) : '' }))
     : Array.from({ length: 4 }, (_, i) => {
         const sid = p.equippedSpells[i];
-        if (sid && SPELLS[sid]) return { icono: this.getSpellCardTheme(sid).icon, nombre: SPELLS[sid].name, coste: Math.max(0.5, SPELLS[sid].atbCost - rebaja) };
+        if (sid && SPELLS[sid]) return { icono: this.getSpellCardTheme(sid).icon, nombre: SPELLS[sid].name, coste: Math.max(0.5, SPELLS[sid].atbCost - rebaja), apagado: silenciado };
         const h = cerrados[ci++];
         return h ? { icono: '', nombre: SPELLS[h.hechizo].name, nivel: h.nivel, bloqueado: true } : { icono: '', nombre: 'Ranura vacía', nivel: 0, bloqueado: true };
       });

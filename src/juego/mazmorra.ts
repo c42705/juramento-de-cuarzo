@@ -406,7 +406,7 @@ export function updateMazmorra(this: JuramentoGame, dt: number): void {
         }
         if (p.golpes === 1 && t < brota + 0.35 && Math.abs(sx - p.x) < 0.95 && Math.abs(sz - p.z) < 0.95) {
           p.golpes = 2;
-          this.damagePlayer(Math.max(9, Math.round(this.progress.maxHp * 0.09)), m.plano.trampa.estado, p.x, p.z);
+          this.damagePlayer(Math.max(9, Math.round(this.progress.maxHp * 0.09)), m.plano.trampa.estado, p.x, p.z, undefined, false, undefined, m.plano.trampa.nuevo);
         }
         break;
       }

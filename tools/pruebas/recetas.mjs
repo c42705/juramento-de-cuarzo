@@ -35,9 +35,9 @@ try {
   await c('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
   await carga('#btn-start');
 
-  // 1. Partida nueva: 3 recetas iniciales
+  // 1. Partida nueva: 7 recetas iniciales (las 3 de siempre y las 4 baratas de estados)
   const iniciales = await ev(`JSON.stringify(game.interno.progress.discoveredRecipes)`);
-  ve(JSON.stringify(JSON.parse(iniciales).slice().sort()) === JSON.stringify(['craft_antidote_t1', 'craft_potion_major_t1', 'craft_vado_blade_t1']), 'partida nueva con 3 recetas iniciales', iniciales);
+  ve(JSON.stringify(JSON.parse(iniciales).slice().sort()) === JSON.stringify(['craft_antidote_t1', 'craft_balsamo_sal', 'craft_diapason_cuarzo', 'craft_potion_major_t1', 'craft_resina_templada', 'craft_vado_blade_t1', 'craft_venda_ceniza']), 'partida nueva con 7 recetas iniciales', iniciales);
 
   // 2. Receta oculta: no se forja ni muestra sus datos
   const oculta = await ev(`(()=>{
@@ -149,8 +149,8 @@ try {
   })()`);
   await carga('#btn-continue');
   const vieja = await ev(`JSON.stringify([...game.interno.progress.discoveredRecipes].sort())`);
-  const esperadoVieja = ['craft_antidote_t1', 'craft_ash_vest_t2', 'craft_ember_ring_t3', 'craft_potion_major_t1', 'craft_quartz_dagger_t2', 'craft_vado_blade_t1'];
-  ve(JSON.stringify(JSON.parse(vieja)) === JSON.stringify(esperadoVieja), 'partida vieja migra iniciales + arma poseida + altar + cofre abierto', vieja);
+  const esperadoVieja = ['craft_antidote_t1', 'craft_ash_vest_t2', 'craft_balsamo_sal', 'craft_diapason_cuarzo', 'craft_ember_ring_t3', 'craft_potion_major_t1', 'craft_quartz_dagger_t2', 'craft_resina_templada', 'craft_vado_blade_t1', 'craft_venda_ceniza'];
+  ve(JSON.stringify(JSON.parse(vieja)) === JSON.stringify(esperadoVieja), 'partida vieja migra iniciales (tambien las nuevas) + arma poseida + altar + cofre abierto', vieja);
 
   // 8. Ficha con teclado (M), foco, capturas y materiales reales
   await ev(`(()=>{const g=game.interno,p=g.progress;

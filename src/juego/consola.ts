@@ -331,9 +331,7 @@ export function registerWindowGame(this: JuramentoGame): void {
     },
     previewStatus(target: 'player' | 'boss' | 'enemy', status: StatusType, duration = 6.0) {
       if (target === 'player') {
-        applyStatus(self.playerStatuses, status, duration);
-        self.playerStatusParticles.syncStatuses(self.playerStatuses);
-        self.playerStatusParticles.triggerTickBurst(status, 6);
+        self.aplicaEstadoSela(status, duration);
       } else if (target === 'boss') {
         const boss = self.getActiveBoss();
         if (boss) {

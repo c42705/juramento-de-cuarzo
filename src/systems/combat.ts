@@ -193,5 +193,9 @@ export function statusDisplayName(type: StatusType): string {
     case 'haste': return 'Celeridad';
     case 'marked': return 'Marcado';
     case 'stagger': return 'Tambaleo';
+    case 'brine': return 'Salitre';
+    case 'petrify': return 'Petrificación';
+    case 'silence': return 'Silencio';
+    case 'bleed': return 'Sangrado';
   }
 }
