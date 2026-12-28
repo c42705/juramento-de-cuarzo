@@ -13,7 +13,7 @@
       "color": "#c8d0d8",
       "rarity": "COMMON",
       "description": "Una espada gastada sin brillo ni nombre grabado, mellada por diez años de combates y caza de cuarzo. Conserva únicamente el filo justo para seguir luchando.",
-      "passive": "Ataque cargado: tajo pesado que desequilibra al rival."
+      "passive": "Ataque cargado: tajo pesado que desequilibra al rival. Especial (L o R2): Último Filo."
     },
     "weapon.vado_blade": {
       "id": "weapon.vado_blade",
@@ -28,7 +28,7 @@
       "color": "#d8cfb8",
       "rarity": "COMMON",
       "description": "Sable fronterizo de guarnición de bronce antiguo, forjado por los herreros de Vado Ceniza para escoltar caravanas entre tormentas minerales.",
-      "passive": "Equilibrio ligero: +1 VEL y ataques encadenados más ágiles."
+      "passive": "Equilibrio ligero: +1 VEL y ataques encadenados más ágiles. Especial (L o R2): Corriente del Vado."
     },
     "weapon.quartz_dagger": {
       "id": "weapon.quartz_dagger",
@@ -43,7 +43,7 @@
       "color": "#8ce6f5",
       "rarity": "UNCOMMON",
       "description": "Puñal tallado en cuarzo translúcido con empuñadura de bronce remachado. Vibra al contacto con la palma izquierda de Sela.",
-      "passive": "Resonancia mineral: +5 MAG y +3 VEL para lanzar conjuros con mayor cadencia."
+      "passive": "Resonancia mineral: +5 MAG y +3 VEL para lanzar conjuros con mayor cadencia. Especial (L o R2): Mil Facetas."
     },
     "weapon.salt_saber": {
       "id": "weapon.salt_saber",
@@ -58,7 +58,7 @@
       "color": "#dfe6ea",
       "rarity": "UNCOMMON",
       "description": "Sable ligero con guarda de ala, templado en la salmuera donde anidaba la Garza Blanca. La sal rosada de su hoja no se limpia nunca del todo.",
-      "passive": "Filo ligero: los golpes débiles cargan un 15 % más de ATB."
+      "passive": "Filo ligero: los golpes débiles cargan un 15 % más de ATB. Especial (L o R2): Marea Blanca."
     },
     "weapon.ash_greatsword": {
       "id": "weapon.ash_greatsword",
@@ -73,7 +73,7 @@
       "color": "#8a8580",
       "rarity": "UNCOMMON",
       "description": "Hierro negro cubierto de ceniza, con dos colmillos del Mastín por guarda. En sus grietas aún queda un rescoldo que no calienta.",
-      "passive": "Peso muerto: los golpes rompen la postura un 35 % más."
+      "passive": "Peso muerto: los golpes rompen la postura un 35 % más. Especial (L o R2): Derrumbe."
     },
     "weapon.quartz_estoc": {
       "id": "weapon.quartz_estoc",
@@ -88,7 +88,7 @@
       "color": "#e6eef0",
       "rarity": "RARE",
       "description": "Aguja de cuarzo sin color, larga y recta, engastada en la plata de un incensario. Perteneció a un clérigo que solo creía en el silencio.",
-      "passive": "Eco del péndulo: los remates que aciertan devuelven 0,4 de ATB."
+      "passive": "Eco del péndulo: los remates que aciertan devuelven 0,4 de ATB. Especial (L o R2): Aguja del Cuarzo."
     },
     "weapon.sun_edge": {
       "id": "weapon.sun_edge",

@@ -221,6 +221,7 @@ export class ParticleVfxSystem {
   }
 
   flash(x: number, y: number, z: number, colorHex: number, intensity = 28, duration = 0.28): void {
+    if (REDUCIDO_MEDIA?.matches) return; // efectos reducidos: sin destello de luz
     this.flashLight.position.set(x, y, z);
     this.flashLight.color.setHex(colorHex);
     this.flashPeakIntensity = intensity;
@@ -302,14 +303,15 @@ export class ParticleVfxSystem {
     vz0: number,
     baseLife: number,
     gravity: number,
-    vidaDirecta = false
+    vidaDirecta = false,
+    colorPropio = false
   ): void {
     const cfg = res.cfg;
     const esDest = this.tocaDestello(cfg.destellos);
     const codigo = esDest ? CODIGO_FORMA.destello : res.codigo;
-    const colHex = esDest ? (cfg.colorDestello ?? colorHex) : (cfg.color ?? colorHex);
+    const colHex = colorPropio ? colorHex : esDest ? (cfg.colorDestello ?? colorHex) : (cfg.color ?? colorHex);
     const col = _col.setHex(colHex);
-    const exacto = esDest ? cfg.colorDestello !== undefined : cfg.color !== undefined;
+    const exacto = colorPropio || (esDest ? cfg.colorDestello !== undefined : cfg.color !== undefined);
     const mov = cfg.movimiento === 'sube' ? 1 : cfg.movimiento === 'cae' ? 2 : 0;
     const reducido = REDUCIDO_MEDIA?.matches ?? false;
     const esFormaCristal = res.codigo === CODIGO_FORMA.cristal;
@@ -396,6 +398,8 @@ export class ParticleVfxSystem {
       spread?: number;
       forma?: Forma;
       elemento?: ElementoParticula | 'escarcha';
+      /** conserva el color pedido aunque el JSON del elemento traiga otro */
+      colorPropio?: boolean;
     }
   ): void {
     const res = opts?.elemento ? resuelveElemento(opts.elemento) : resuelveForma(opts?.forma ?? formaDe(colorHex));
@@ -417,7 +421,7 @@ export class ParticleVfxSystem {
       const px = x + (Math.random() - 0.5) * spread;
       const py = y + (Math.random() - 0.5) * spread * 0.5;
       const pz = z + (Math.random() - 0.5) * spread;
-      this.nace(i, p, colorHex, res, px, py, pz, Math.cos(ang) * spd, upward * (0.4 + Math.random() * 0.85), Math.sin(ang) * spd, baseLife, gravity);
+      this.nace(i, p, colorHex, res, px, py, pz, Math.cos(ang) * spd, upward * (0.4 + Math.random() * 0.85), Math.sin(ang) * spd, baseLife, gravity, false, Boolean(opts?.colorPropio));
       spawned++;
     }
     if (spawned) {
@@ -425,7 +429,7 @@ export class ParticleVfxSystem {
     }
   }
 
-  ringBurst(x: number, y: number, z: number, radius: number, colorHex: number, count = 24, opts?: { elemento?: ElementoParticula | 'escarcha'; forma?: Forma }): void {
+  ringBurst(x: number, y: number, z: number, radius: number, colorHex: number, count = 24, opts?: { elemento?: ElementoParticula | 'escarcha'; forma?: Forma; colorPropio?: boolean }): void {
     const res = opts?.elemento ? resuelveElemento(opts.elemento) : resuelveForma(opts?.forma ?? formaDe(colorHex));
     const cfg = res.cfg;
     const reducido = REDUCIDO_MEDIA?.matches ?? false;
@@ -438,7 +442,7 @@ export class ParticleVfxSystem {
       const px = x + Math.cos(ang) * radius * 0.3;
       const py = y + Math.random() * 0.25;
       const pz = z + Math.sin(ang) * radius * 0.3;
-      this.nace(i, p, colorHex, res, px, py, pz, Math.cos(ang) * (radius * 2.2), 1.2 + Math.random() * 1.4, Math.sin(ang) * (radius * 2.2), 0.52 + Math.random() * 0.22, 3.2, true);
+      this.nace(i, p, colorHex, res, px, py, pz, Math.cos(ang) * (radius * 2.2), 1.2 + Math.random() * 1.4, Math.sin(ang) * (radius * 2.2), 0.52 + Math.random() * 0.22, 3.2, true, Boolean(opts?.colorPropio));
       spawned++;
     }
     if (spawned) {

@@ -4,7 +4,7 @@ import { getBuyPrice, getEquipmentSellPrice, getItemSellPrice } from '../../syst
 import { nivelArma, nivelEquipo, poderArma, poderEquipo } from '../../systems/progression';
 import type { AccessoryId, ArmorId, PersistentProgress } from '../../types';
 import { psGlyph, uiIcon } from '../glyphs';
-import { bonos, cabeceraObjeto, colorRareza, comparaNivel, nivelPuesto, precio, rareza, teFaltan } from '../objetos';
+import { bloqueEspecial, bonos, cabeceraObjeto, colorRareza, comparaNivel, nivelPuesto, precio, rareza, teFaltan } from '../objetos';
 import { DICE, adorna, comparaEquipo } from './capa';
 import type { SortMode, ListEntry } from './comun';
 import type { GameHUD } from '../hud';
@@ -153,6 +153,7 @@ export function refreshShopView(this: GameHUD): void {
               </div>
               <p class="insp-lore">${w.description}</p>
               <div class="insp-passive">${w.passive}</div>
+              ${bloqueEspecial(wid, p.level)}
               <div class="insp-actions">
                 <button class="rpg-action-btn" data-shop-primary type="button" ${canBuy ? '' : 'disabled'}>
                   ${psGlyph('cross')} ${owned ? 'Ya posees este filo' : falta ? teFaltan(price, p.coins) : `Comprar por ${precio(price)}`}

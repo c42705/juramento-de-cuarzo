@@ -11,7 +11,7 @@ import { calculateAbilityEffect, ELEMENT_LABELS_ES, getTierMultiplier, nivelArma
 import { crecimiento, expParaSubir, NIVEL_MAX } from '../../systems/nivel';
 import type { ArmorId, AccessoryId, PersistentProgress, WeaponId } from '../../types';
 import { psGlyph, uiIcon } from '../glyphs';
-import { bonos, cabeceraObjeto, colorRareza, comparaNivel, nivelPuesto, nombreConRareza, precio, rareza, teFaltan, type Ranura } from '../objetos';
+import { bloqueEspecial, bonos, cabeceraObjeto, colorRareza, comparaNivel, nivelPuesto, nombreConRareza, precio, rareza, teFaltan, type Ranura } from '../objetos';
 import { ELE, ESTADO, elemento, estado } from '../menuIconos';
 import { HACE, ROM, cargas } from './capa';
 import { huecoDe } from './huecos';
@@ -101,6 +101,7 @@ export function buildEquipmentTab(this: GameHUD, p: PersistentProgress): void {
               </div>
               <p class="insp-lore">${w.description}</p>
               <div class="insp-passive">${w.passive}</div>
+              ${bloqueEspecial(wid, p.level)}
               <div class="insp-actions">
                 <button class="rpg-action-btn" data-insp-primary type="button" ${fija ? 'disabled' : ''}>
                   ${psGlyph('cross')} ${fija ? 'Equipada' : equipped ? 'Cambiar de hueco' : 'Equipar filo'}

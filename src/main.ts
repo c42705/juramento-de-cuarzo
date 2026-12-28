@@ -172,6 +172,9 @@ export class JuramentoGame {
   hitComboCount = 0;
   /** Espera entre devoluciones de ATB del Estoque */
   ecoEstoque = 0;
+  /** Hoja de Vado: golpes encadenados acumulados (0..4 = +0..16 %) y segundos para perderlos */
+  vadoRitmo = 0;
+  vadoRitmoTimer = 0;
   hitComboTimer = 0;
   readonly hitComboMaxTime = 4.2;
   attackCooldown = 0;

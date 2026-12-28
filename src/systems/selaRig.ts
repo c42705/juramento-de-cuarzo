@@ -94,6 +94,7 @@ export class SelaRig {
   private frame = 0;
   private drawnKey = '';
   private onHit: ((k: number) => void) | null = null;
+  private speedMult = 1;
   private extra: Extra = {};
   /** Altura del salto de la accion, suavizada */
   altura = 0;
@@ -161,8 +162,9 @@ export class SelaRig {
     return this.action ? this.vistaGolpe : '';
   }
 
-  play(name: SelaAction, onHit?: (k: number) => void): void {
+  play(name: SelaAction, onHit?: (k: number) => void, speedMult = 1): void {
     this.action = name;
+    this.speedMult = speedMult;
     this.vistaGolpe = this.mira;
     this.view = this.mira || (this.view === 'D' ? 'D' : '');
     this.step = 0;
@@ -175,6 +177,7 @@ export class SelaRig {
   cancel(): void {
     this.action = null;
     this.onHit = null;
+    this.speedMult = 1;
   }
 
   get busy(): SelaAction | null {
@@ -182,15 +185,15 @@ export class SelaRig {
   }
 
   /** Segundos hasta poder encadenar otra accion. */
-  cutTime(name: SelaAction): number {
+  cutTime(name: SelaAction, speedMult = 1): number {
     const a = ACTIONS[name];
-    return a.steps.slice(0, a.cut).reduce((s, [, t]) => s + t, 0) / a.speed;
+    return a.steps.slice(0, a.cut).reduce((s, [, t]) => s + t, 0) / a.speed / speedMult;
   }
 
   /** Lo que dura la accion entera. */
-  total(name: SelaAction): number {
+  total(name: SelaAction, speedMult = 1): number {
     const a = ACTIONS[name];
-    return a.steps.reduce((s, [, t]) => s + t, 0) / a.speed;
+    return a.steps.reduce((s, [, t]) => s + t, 0) / a.speed / speedMult;
   }
 
   private applyActionFrame(): void {
@@ -207,7 +210,7 @@ export class SelaRig {
     let footfall = false;
     if (this.action) {
       const act = this.action, a = ACTIONS[act];
-      this.stepTime += dt * a.speed;
+      this.stepTime += dt * a.speed * this.speedMult;
       while (this.action === act && this.stepTime >= a.steps[this.step][1]) {
         this.stepTime -= a.steps[this.step][1];
         this.step += 1;
@@ -220,6 +223,7 @@ export class SelaRig {
           }
           // al moverse, la recuperacion se cancela en cuanto se puede encadenar
           this.action = null;
+          this.speedMult = 1;
           break;
         }
         this.applyActionFrame();

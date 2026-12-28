@@ -1,0 +1,389 @@
+// Especiales propios de las seis armas, golpe distinto en d/f, mejoras por nivel, Salitre, pasiva de Vado y capturas.
+// Uso: PAGINA=.pruebas/lead.html node --experimental-websocket tools/pruebas/especiales.mjs
+import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
+import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
+const R = path.resolve(import.meta.dirname, '../..'), D = R + '/.pruebas/especiales', w = (ms) => new Promise((r) => setTimeout(r, ms));
+fs.mkdirSync(D, { recursive: true });
+const PW = 9400 + (process.pid % 200), PD = PW + 300, perfil = crearPerfil();
+const srv = spawn('python3', ['-I', '-m', 'http.server', PW, '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });
+const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, '--window-size=1600,960', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', 'about:blank'], { stdio: 'ignore' });
+registrarNavegador(ch);
+let id = 0, fallos = 0; const pend = {}, logs = [];
+const ok = (titulo, bien, detalle = '') => { if (!bien) fallos++; console.log(`[${bien ? ' bien ' : ' FALLO'}] ${titulo}${detalle !== '' ? ' -> ' + (typeof detalle === 'string' ? detalle : JSON.stringify(detalle)) : ''}`); };
+try {
+  let t; for (let i = 0; i < 300 && !t; i++) { await w(200); try { t = (await (await globalThis.fetch(`http://127.0.0.1:${PD}/json`)).json()).find((x) => x.type == 'page'); } catch {} }
+  const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r));
+  const c = (method, params = {}) => new Promise((r) => { pend[++id] = r; ws.send(JSON.stringify({ id, method, params })); });
+  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) pend[d.id]?.(d); else if (d.method == 'Runtime.exceptionThrown') logs.push(d.params.exceptionDetails.exception?.description?.slice(0, 300)); else if (d.method == 'Runtime.consoleAPICalled' && /error|warn/.test(d.params.type)) logs.push(d.params.args.map((a) => a.value).join(' ').slice(0, 300)); };
+  const ev = async (e) => { const r = await c('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); if (r.result.exceptionDetails) throw new Error(e.slice(0, 120) + ' -> ' + r.result.exceptionDetails.exception?.description?.slice(0, 300)); return r.result.result?.value; };
+  const J = async (e) => { const r = await ev(`JSON.stringify((()=>{const g=game.interno,p=g.progress;{${e}}})())`); try { return JSON.parse(r); } catch { return r; } };
+  const url = `http://127.0.0.1:${PW}/${process.env.PAGINA ?? '.pruebas/lead.html'}`;
+  await c('Runtime.enable'); await c('Page.enable'); await c('Network.enable'); await c('Network.setCacheDisabled', { cacheDisabled: true });
+  await c('Page.addScriptToEvaluateOnNewDocument', { source: 'navigator.getGamepads=()=>[]' });
+  await c('Page.navigate', { url });
+  for (let i = 0; i < 160; i++) { await w(150); if (await ev(`!!window.game&&!!document.querySelector('#btn-start')?.offsetParent`)) break; }
+  await ev(`document.querySelector('#btn-start').click()`);
+  for (let i = 0; i < 80 && await ev('game.state.screen') == 'title'; i++) await w(150);
+  await w(450);
+  await ev(`(()=>{const g=game.interno,p=g.progress;if(g.screen==='dialogue')g.closeDialogue?.(true);g.screen='playing';g.paused=false;g.updateTouchControls?.();g.loadZone('vado_ceniza',0,6);return true})()`);
+
+  // Helpers que viven en la pagina
+  await ev(`
+    window.ESP = (() => {
+      const G = () => game.interno, P = () => G().progress;
+      const limpiar = () => {
+        const g = G();
+        g.closeMenu?.(false); g.closeShop?.(false); if (g.screen === 'dialogue') g.closeDialogue?.(true);
+        g.screen = 'playing'; g.paused = false;
+        for (const e of g.enemies) { e.dead = true; try { g.scene.remove(e.group); } catch {} }
+        g.enemies = []; g.vfxList.forEach((v) => { try { g.vfxGroup.remove(v.mesh); } catch {} }); g.vfxList = []; g.diferidos = []; g.marcas = [];
+        g.playerStatuses = []; g.statusProtection = {}; g.stoneTimer = 0; g.staggerBlock = 0; g.staggerImmune = 0;
+        g.invulnTimer = 0; g.attackCooldown = 0; g.arteCd = 0; g.dodgeTimer = 0; g.dodgeCooldown = 0; g.playerRecoilTimer = 0;
+        g.hitstopTimer = 0; g.hitComboCount = 0; g.hitComboTimer = 0; g.contraTimer = 0; g.caidaMuerte = 0; g.derrotaPedida = false;
+        g.vadoRitmo = 0; g.vadoRitmoTimer = 0; g.rig.cancel?.(); g.keys.clear();
+        g.playerGroup.position.set(0, 0, 6); g.velSela.set(0, 0); g.playerKbVx = 0; g.playerKbVz = 0; g.playerFacing.set(1, 0); g.rig.side = 1;
+        g.cadena = ''; g.comboResetTimer = 0; g.ecoEstoque = 0;
+      };
+      let seq = 0;
+      const dummy = (x, z, extra = {}) => {
+        const g = G(); g.spawnEnemy('test_esp_' + (++seq), 'sabueso', x, z); const e = g.enemies.at(-1);
+        e.arch = { ...e.arch, element: extra.el ?? 'physical', weakness: extra.weak ?? 'fire', isBoss: false, speed: 0, aggroRange: 0, attackRange: 0 };
+        e.esSubjefe = Boolean(extra.sub); e.maxHp = extra.hp ?? 1e7; e.hp = e.maxHp; e.nivel = 1;
+        e.statuses = []; e.staggerGauge = 0; e.parryStanceTimer = 0; e.parryCooldown = 99; e.invulnerable = false;
+        e.kbVx = 0; e.kbVz = 0; e.cooldown = 999; e.specialCooldown = 999; e.telegraph = 0; e.dead = false;
+        return e;
+      };
+      const preparar = (arma, nivel) => {
+        const g = G(), p = P();
+        limpiar();
+        if (!p.unlockedWeapons.includes(arma)) p.unlockedWeapons.push(arma);
+        game.nivel(nivel ?? 1); game.equipa(arma); g.screen = 'playing'; p.paused = false;
+        return g;
+      };
+      const medir = (arma, cfg = {}) => {
+        const g = G(), p = P();
+        const nivel = cfg.nivel ?? 1;
+        preparar(arma, nivel);
+        p.hp = cfg.hpFrac !== undefined ? Math.max(1, Math.floor(p.maxHp * cfg.hpFrac)) : p.maxHp;
+        p.atb = cfg.atb ?? 2.5;
+        g.playerGroup.position.set(cfg.px ?? 0, 0, cfg.pz ?? 6); g.playerFacing.set(cfg.fx ?? 1, cfg.fz ?? 0);
+        const enemigos = (cfg.enemigos ?? [[2.5, 6]]).map(([x, z, ex]) => dummy(x, z, ex || {}));
+        const hp0 = enemigos.map((e) => e.hp);
+        const origUpd = g.updateEnemies; g.updateEnemies = () => {};
+        const origRand = Math.random; Math.random = () => 0.5;
+        const base = [], opts = [];
+        const od = g.damageEnemy;
+        g.damageEnemy = function (e, dmg, el, st, isDot, o) {
+          if (!isDot) { base.push(dmg); opts.push(o || {}); }
+          return od.apply(this, arguments);
+        };
+        const slashes = [], proys = [], arcos = [], cruces = [], grietas = [], lineas = [];
+        const os = g.spawnSlashVfx, op = g.spawnProjectileVfx;
+        g.spawnSlashVfx = function (...a) { slashes.push({ x: a[0], z: a[1], r: a[2], dmg: a[3], element: a[4], status: a[5], opts: a[7] }); return os.apply(this, a); };
+        g.spawnProjectileVfx = function (...a) { proys.push({ x: a[0], z: a[1], vx: a[2], vz: a[3], life: a[4], r: a[5], dmg: a[6], element: a[7], status: a[8], forma: a[13], extra: a[14] }); return op.apply(this, a); };
+        const oa = g.impactVfx.armaArco, oc = g.impactVfx.armaCruz, og = g.impactVfx.grieta, ol = g.impactVfx.armaLinea;
+        g.impactVfx.armaArco = function (...a) { arcos.push({ kind: a[0], r: a[5], x: a[1], z: a[3] }); return oa.apply(this, a); };
+        g.impactVfx.armaCruz = function (...a) { cruces.push({ size: a[3] }); return oc.apply(this, a); };
+        g.impactVfx.grieta = function (...a) { grietas.push({ len: a[4], width: a[5] }); return og.apply(this, a); };
+        g.impactVfx.armaLinea = function (...a) { lineas.push({ len: a[5], kind: a[11] }); return ol.apply(this, a); };
+        const st = g.getStats(); const D = Math.round(st.atk * 1.7 + st.mag);
+        let error = null;
+        try {
+          g.arteLegendario();
+          game.sim(cfg.tiempo ?? 2.4);
+        } catch (e) { error = String(e); }
+        g.damageEnemy = od; g.spawnSlashVfx = os; g.spawnProjectileVfx = op;
+        g.impactVfx.armaArco = oa; g.impactVfx.armaCruz = oc; g.impactVfx.grieta = og; g.impactVfx.armaLinea = ol;
+        g.updateEnemies = origUpd; Math.random = origRand;
+        return {
+          error, D, baseSum: base.reduce((s, x) => s + x, 0), base, opts,
+          hpLoss: enemigos.map((e, i) => +(hp0[i] - e.hp).toFixed(2)),
+          status: enemigos.map((e) => e.statuses.map((s) => ({ t: s.type, r: +s.remaining.toFixed(2) }))),
+          atb: +p.atb.toFixed(2), level: p.level, potencia: Math.pow(17, (p.level - 1) / 69),
+          player: { x: +g.playerGroup.position.x.toFixed(2), z: +g.playerGroup.position.z.toFixed(2) },
+          deferidos: g.diferidos.length, slashes, proys, arcos, cruces, grietas, lineas,
+        };
+      };
+      const facetasMuro = () => {
+        const g = G(), p = P();
+        preparar('weapon.quartz_dagger', 1);
+        const b = g.currentZone.bounds;
+        const px = b.maxX - 2.2, pz = (b.minZ + b.maxZ) / 2;
+        g.playerGroup.position.set(px, 0, pz); g.playerFacing.set(1, 0);
+        dummy(b.maxX - 0.7, pz);
+        p.atb = 2;
+        const origUpd = g.updateEnemies; g.updateEnemies = () => {};
+        let n = 0; const os = g.spawnSlashVfx; g.spawnSlashVfx = function (...a) { n++; return os.apply(this, a); };
+        g.arteLegendario(); game.sim(2.2);
+        g.spawnSlashVfx = os; g.updateEnemies = origUpd;
+        const [rx, rz] = [g.playerGroup.position.x, g.playerGroup.position.z];
+        const dentro = rx >= b.minX - 0.001 && rx <= b.maxX + 0.001 && rz >= b.minZ - 0.001 && rz <= b.maxZ + 0.001;
+        return { px: +px.toFixed(2), rx: +rx.toFixed(2), rz: +rz.toFixed(2), igual: Math.abs(rx - px) < 0.25, dentro, n };
+      };
+      const sinRival = () => {
+        const g = G(), p = P(); preparar('weapon.quartz_dagger', 1); p.atb = 2;
+        const origUpd = g.updateEnemies; g.updateEnemies = () => {};
+        const xs = []; const os = g.spawnSlashVfx; g.spawnSlashVfx = function (...a) { xs.push(+a[0].toFixed(2)); return os.apply(this, a); };
+        g.arteLegendario(); game.sim(2.2);
+        g.spawnSlashVfx = os; g.updateEnemies = origUpd;
+        return { n: xs.length, xs, x: +g.playerGroup.position.x.toFixed(2) };
+      };
+      const salitre = () => {
+        const g = G(), p = P();
+        const out = {};
+        // comun: aplica Marea Blanca, 1 % por segundo, sin acumularse y puede matar
+        preparar('weapon.salt_saber', 1);
+        const e = dummy(3, 6, { hp: 10000 }); p.atb = 4; p.hp = p.maxHp;
+        const origRand = Math.random; Math.random = () => 0.5;
+        const origUpd = g.updateEnemies; g.updateEnemies = () => {};
+        g.arteLegendario(); game.sim(1.2);
+        g.updateEnemies = origUpd;
+        const st0 = e.statuses.map((s) => ({ t: s.type, r: +s.remaining.toFixed(2) }));
+        const hp1 = e.hp;
+        g.arteLegendario(); game.sim(1.2); // segunda marea: no acumula
+        const cuantas = e.statuses.filter((s) => s.type === 'brine').length;
+        const remMax = Math.max(...e.statuses.filter((s) => s.type === 'brine').map((s) => s.remaining), 0);
+        const hp2 = e.hp;
+        // ticks reales de Salitre
+        for (let i = 0; i < 62; i++) g.updateEnemies(1 / 60);
+        const hp3 = e.hp;
+        Math.random = origRand;
+        out.comun = { st0, cuantas, remMax: +remMax.toFixed(2), pct: +((hp2 - hp3) / e.maxHp * 100).toFixed(3) };
+        // subjefe: 0,15 %
+        preparar('weapon.salt_saber', 1);
+        const s = dummy(3, 6, { hp: 10000, sub: true }); p.atb = 4;
+        g.arteLegendario(); game.sim(1.2);
+        const hs0 = s.hp;
+        for (let i = 0; i < 62; i++) g.updateEnemies(1 / 60);
+        out.sub = { pct: +((hs0 - s.hp) / s.maxHp * 100).toFixed(3), hp: s.hp };
+        // comun con poca vida: puede matar
+        preparar('weapon.salt_saber', 1);
+        const m = dummy(3, 6, { hp: 100 }); p.atb = 4;
+        g.arteLegendario(); game.sim(1.2);
+        m.hp = 1;
+        const od = g.killEnemy; let muerto = false; g.killEnemy = function (x) { if (x === m) muerto = true; return od.apply(this, arguments); };
+        for (let i = 0; i < 62; i++) g.updateEnemies(1 / 60);
+        g.killEnemy = od;
+        out.mata = { dead: m.dead, muerto, hp: m.hp };
+        return out;
+      };
+      const pasivaVado = () => {
+        const g = G(), p = P(); preparar('weapon.vado_blade', 1);
+        const cds = [], rit = [];
+        for (let i = 0; i < 6; i++) {
+          g.attackCooldown = 0; g.playerRecoilTimer = 0; g.dodgeTimer = 0; g.contraTimer = 0; g.rig.cancel?.();
+          g.cadena = ''; g.golpea('d'); cds.push(+g.attackCooldown.toFixed(4)); rit.push(g.vadoRitmo);
+          g.rig.cancel?.();
+        }
+        const origUpd = g.updateEnemies; g.updateEnemies = () => {};
+        // 1,4 s sin golpear todavia conserva; a 1,6 s se pierde
+        for (let i = 0; i < 84; i++) g.updateArma(1 / 60, 1 / 60);
+        const a14 = g.vadoRitmo;
+        for (let i = 0; i < 16; i++) g.updateArma(1 / 60, 1 / 60);
+        const a16 = g.vadoRitmo;
+        g.updateEnemies = origUpd;
+        g.attackCooldown = 0; g.rig.cancel?.(); g.cadena = ''; g.golpea('d'); const cdReset = +g.attackCooldown.toFixed(4);
+        preparar('weapon.cracked_sword', 1); g.rig.cancel?.(); g.cadena = ''; g.golpea('d'); const cdOtra = +g.attackCooldown.toFixed(4);
+        preparar('weapon.vado_blade', 1); g.rig.cancel?.(); g.attackCooldown = 0; g.cadena = ''; g.golpea('d'); const cd1 = +g.attackCooldown.toFixed(4);
+        return { cds, rit, a14, a16, cdReset, cdOtra, cd1 };
+      };
+      const subirNivel = () => {
+        const g = G(), p = P(); preparar('weapon.cracked_sword', 54);
+        p.xp = 0; p.equippedWeapon = 'weapon.cracked_sword'; game.equipa('weapon.cracked_sword');
+        // experiencia justa para pasar de 54 a 55
+        const sub = g.ganaExperiencia(999999999);
+        const toast = g.hud.toastEl.textContent;
+        return { level: p.level, sub, toast };
+      };
+      const uiEspecial = (arma, nivel) => {
+        const g = G(), p = P(); preparar(arma, nivel);
+        g.openMenu('equipment'); const h = g.hud; h.equipSubCat = 'weapons';
+        if (h.refreshMenuEntries) h.refreshMenuEntries(); else if (h.renderMenuList) h.renderMenuList();
+        const i = h.menuEntries.findIndex((e) => e.id === arma);
+        if (i >= 0) { h.menuSelectedIdx = i; h.renderMenuSelection?.(); }
+        const txt = h.menuInspector.textContent || '';
+        const html = h.menuInspector.innerHTML || '';
+        g.closeMenu?.(false); g.screen = 'playing';
+        return { i, txt, html };
+      };
+      return { limpiar, dummy, preparar, medir, facetasMuro, sinRival, salitre, pasivaVado, subirNivel, uiEspecial };
+    })();
+  `);
+
+  // 1. Las nueve armas lanzan SU especial (coste y nombre)
+  const NOMBRES = {
+    'weapon.cracked_sword': ['Último Filo', 1, 0.8],
+    'weapon.vado_blade': ['Corriente del Vado', 1, 1],
+    'weapon.quartz_dagger': ['Mil Facetas', 1, 1.1],
+    'weapon.salt_saber': ['Marea Blanca', 1, 0.8],
+    'weapon.ash_greatsword': ['Derrumbe', 1, 0.9],
+    'weapon.quartz_estoc': ['Aguja del Cuarzo', 1, 1],
+    'weapon.sun_edge': ['Amanecer', 2, null],
+    'weapon.frost_fang': ['Invierno de la Sima', 2, null],
+    'weapon.night_verdict': ['Juicio Nocturno', 2, null],
+  };
+  const ARMAS = Object.keys(NOMBRES);
+  const lanzado = [];
+  for (const arma of ARMAS) {
+    const r = await J(`const g=ESP.preparar('${arma}',1);g.progress.atb=0;g.arteLegendario();const t=g.hud.toastEl.textContent;
+      const falta=!g.rig.busy||g.progress.atb===0;g.progress.atb=4;g.attackCooldown=0;g.arteCd=0;g.rig.cancel?.();
+      const antes=g.progress.atb;g.arteLegendario();const desp=g.progress.atb;
+      return {t,falta,coste:+(antes-desp).toFixed(2),nombre:${JSON.stringify(NOMBRES[arma][0])},busy:g.rig.busy||''}`);
+    lanzado.push({ arma, ...r });
+  }
+  ok('las nueve armas lanzan su propio especial (nombre, coste y animación)', lanzado.every((x) => x.t.includes(x.nombre) && !/Filo de Cuarzo/.test(x.t) && x.falta && Math.abs(x.coste - NOMBRES[x.arma][1]) < 0.01 && x.busy === 'arte'), lanzado);
+
+  // 2. Daño total de las seis tablas a ±10 % de D
+  const TABLA = { 'weapon.cracked_sword': 0.8, 'weapon.vado_blade': 1, 'weapon.quartz_dagger': 1.1, 'weapon.salt_saber': 0.8, 'weapon.ash_greatsword': 0.9, 'weapon.quartz_estoc': 1 };
+  const damos = [];
+  for (const arma of Object.keys(TABLA)) {
+    const cfg = arma === 'weapon.quartz_estoc' ? { enemigos: [[2.5, 6], [5, 6]] } : { enemigos: [[3, 6]] };
+    const r = await J(`return ESP.medir('${arma}', ${JSON.stringify(cfg)})`);
+    const esperado = r.D * TABLA[arma], nEnem = r.hpLoss.length;
+    const baseOk = Math.abs(r.baseSum - esperado * nEnem) <= esperado * nEnem * 0.1;
+    const hpOk = r.hpLoss.every((h) => Math.abs(h / r.potencia - esperado) <= esperado * 0.1);
+    damos.push({ arma, D: r.D, esperado: +esperado.toFixed(1), baseSum: r.baseSum, hpLoss: r.hpLoss, baseOk, hpOk, error: r.error });
+  }
+  ok('daño total de cada especial queda a ±10 % de la tabla (D × multiplicador)', damos.every((x) => x.baseOk && x.hpOk && !x.error), damos);
+  // Último Filo al 10 % de vida: x1,6
+  const ult10 = await J(`return ESP.medir('weapon.cracked_sword',{hpFrac:0.1,enemigos:[[3,6]]})`);
+  ok('Último Filo pega x1,6 con la vida al 10 %', Math.abs(ult10.baseSum - ult10.D * 1.6) <= ult10.D * 1.6 * 0.1, { base: ult10.baseSum, esperado: ult10.D * 1.6 });
+
+  // 3. Efecto propio de cada una
+  const efectos = {};
+  for (const [arma, cfg] of [
+    ['weapon.cracked_sword', { enemigos: [[3, 6]] }],
+    ['weapon.vado_blade', { enemigos: [[3, 6]] }],
+    ['weapon.quartz_dagger', { enemigos: [[3, 6]] }],
+    ['weapon.salt_saber', { enemigos: [[3, 6]] }],
+    ['weapon.ash_greatsword', { enemigos: [[3, 6]], tiempo: 1.0 }],
+    ['weapon.quartz_estoc', { enemigos: [[2.5, 6], [5, 6]] }],
+  ]) efectos[arma] = await J(`return ESP.medir('${arma}', ${JSON.stringify(cfg)})`);
+  ok('Último Filo: un solo tajo enorme al frente', efectos['weapon.cracked_sword'].arcos.some((a) => a.kind === 5) && efectos['weapon.cracked_sword'].slashes.length === 1 && efectos['weapon.cracked_sword'].hpLoss[0] > 0, efectos['weapon.cracked_sword'].arcos);
+  ok('Corriente del Vado: cinco tajos avanzando 5 m en total', efectos['weapon.vado_blade'].slashes.length === 5 && efectos['weapon.vado_blade'].arcos.every((a) => a.kind === 6) && Math.abs(efectos['weapon.vado_blade'].player.x - 5) < 0.35, { n: efectos['weapon.vado_blade'].slashes.length, x: efectos['weapon.vado_blade'].player.x });
+  ok('Mil Facetas: aparece tras el rival y da ocho puñaladas', efectos['weapon.quartz_dagger'].player.x > 3.5 && efectos['weapon.quartz_dagger'].slashes.length === 8 && efectos['weapon.quartz_dagger'].cruces.length === 8, { x: efectos['weapon.quartz_dagger'].player.x, n: efectos['weapon.quartz_dagger'].slashes.length });
+  ok('Marea Blanca: ola ancha de 8 m que deja Salitre 6 s', efectos['weapon.salt_saber'].proys.length === 1 && efectos['weapon.salt_saber'].proys[0].status === 'brine' && Math.abs(efectos['weapon.salt_saber'].proys[0].life * Math.abs(efectos['weapon.salt_saber'].proys[0].vx) - 8) < 0.2 && efectos['weapon.salt_saber'].status[0].some((s) => s.t === 'brine' && Math.abs(s.r - 6) < 0.3) && efectos['weapon.salt_saber'].arcos.some((a) => a.kind === 8), { proy: efectos['weapon.salt_saber'].proys[0], st: efectos['weapon.salt_saber'].status });
+  ok('Derrumbe: grieta recta de 7 m y triple postura', efectos['weapon.ash_greatsword'].grietas.some((x) => Math.abs(x.len - 7) < 0.2) && efectos['weapon.ash_greatsword'].opts.some((o) => o.poiseMult === 3) && efectos['weapon.ash_greatsword'].hpLoss[0] > 0, { g: efectos['weapon.ash_greatsword'].grietas, opt: efectos['weapon.ash_greatsword'].opts });
+  ok('Aguja del Cuarzo: atraviesa a todos en línea de 9 m', efectos['weapon.quartz_estoc'].proys.length === 1 && efectos['weapon.quartz_estoc'].lineas.some((l) => Math.abs(l.len - 9) < 0.2) && efectos['weapon.quartz_estoc'].hpLoss.every((h) => h > 0), { hp: efectos['weapon.quartz_estoc'].hpLoss, lineas: efectos['weapon.quartz_estoc'].lineas });
+  // triple postura respecto al mismo golpe sin triple
+  const postura = await J(`const g=ESP.preparar('weapon.ash_greatsword',1);const p=g.progress;p.atb=2.5;
+    const e=ESP.dummy(3,6);const orig=g.updateEnemies;g.updateEnemies=()=>{};const rr=Math.random;Math.random=()=>0.5;
+    g.arteLegendario();game.sim(2.0);
+    const a=e.staggerGauge;
+    const e2=ESP.dummy(4,6);
+    g.damageEnemy(e2,a/3,'physical',undefined,false,{breaksParry:true,carga:0,noCombo:true,poiseMult:1});
+    const b=e2.staggerGauge;g.updateEnemies=orig;Math.random=rr;return {a:+a.toFixed(2),b:+b.toFixed(2),ratio:+(a/b).toFixed(2)}`);
+  ok('Derrumbe triplica el daño de postura', Math.abs(postura.ratio - 3) < 0.15, postura);
+
+  // 4. Mil Facetas: junto a un muro y sin rival
+  const muro = await J(`return ESP.facetasMuro()`);
+  ok('Mil Facetas no saca a Sela del mapa junto a un muro', muro.igual && muro.dentro && muro.n === 8, muro);
+  const libre = await J(`return ESP.sinRival()`);
+  ok('Mil Facetas sin rival a 6 m: ocho puñaladas al frente', libre.n === 8 && libre.x === 0 && libre.xs.every((x) => x > 0), libre);
+
+  // 5. Salitre en enemigos
+  const sal = await J(`return ESP.salitre()`);
+  ok('Salitre en común: 1 % de su vida máxima por segundo, sin acumularse', sal.comun.cuantas === 1 && sal.comun.remMax <= 6.05 && Math.abs(sal.comun.pct - 1) < 0.25, sal.comun);
+  ok('Salitre en subjefes: 0,15 % por segundo', Math.abs(sal.sub.pct - 0.15) < 0.08 && sal.sub.hp < 10000, sal.sub);
+  ok('Salitre puede matar a comunes', sal.mata.dead && sal.mata.muerto, sal.mata);
+
+  // 6. Mejoras por nivel de Sela 54/55/65/75/82/88 en las nueve armas
+  const med = {};
+  for (const arma of ARMAS) {
+    med[arma] = {};
+    for (const lv of [54, 55, 65, 75, 82, 88]) {
+      const cfg = arma === 'weapon.quartz_estoc' ? { nivel: lv, atb: 2.5, enemigos: [[2.5, 6], [5, 6]] } : { nivel: lv, atb: 2.5, enemigos: [[3, 6]] };
+      med[arma][lv] = await J(`return ESP.medir('${arma}', ${JSON.stringify(cfg)})`);
+    }
+  }
+  const fallosMejora = [];
+  for (const arma of ARMAS) {
+    const m = med[arma];
+    const dmg = (lv) => m[lv].baseSum / m[lv].D;
+    const r55 = dmg(55) / dmg(54), r75 = dmg(75) / dmg(54), r88 = dmg(88) / dmg(54);
+    if (Math.abs(r55 - 1.1) > 0.035) fallosMejora.push(`${arma} 55=${r55.toFixed(3)}`);
+    if (Math.abs(dmg(65) / dmg(55) - 1) > 0.02) fallosMejora.push(`${arma} 65 daño=${(dmg(65) / dmg(55)).toFixed(3)}`);
+    if (Math.abs(r75 - 1.2) > 0.04) fallosMejora.push(`${arma} 75=${r75.toFixed(3)}`);
+    if (Math.abs(r88 - 1.3) > 0.045) fallosMejora.push(`${arma} 88=${r88.toFixed(3)}`);
+    // tamaño 65 / 54 = 1,15 (según el arma: radio, largo, ancho)
+    const tam = (lv) => {
+      const x = m[lv];
+      const s = x.slashes.length ? x.slashes[x.slashes.length - 1].r : 0;
+      const pr = x.proys.length ? Math.max(...x.proys.map((p) => p.r)) : 0;
+      const gr = x.grietas.length ? x.grietas[0].len : 0;
+      const li = x.lineas.length ? x.lineas[0].len : 0;
+      const ar = x.arcos.length ? x.arcos[x.arcos.length - 1].r : 0;
+      return s || pr || gr || li || ar;
+    };
+    const t65 = tam(65) / tam(54);
+    if (Math.abs(t65 - 1.15) > 0.035) fallosMejora.push(`${arma} tamaño65=${t65.toFixed(3)}`);
+    // 82 devuelve 0,5 de ATB si acierta: mismo numero de aciertos que 75, +0,5
+    if (Math.abs((m[82].atb - m[75].atb) - 0.5) > 0.08) fallosMejora.push(`${arma} atb82-75=${(m[82].atb - m[75].atb).toFixed(2)}`);
+    // 88 el golpe final sale más grande
+    const big = (lv) => {
+      const x = m[lv];
+      if (x.slashes.length) return Math.max(...x.slashes.map((s) => s.r));
+      if (x.proys.length) return Math.max(...x.proys.map((p) => p.r));
+      if (x.grietas.length) return x.grietas[0].len;
+      if (x.lineas.length) return x.lineas[0].len;
+      if (x.arcos.length) return Math.max(...x.arcos.map((a) => a.r));
+      return 0;
+    };
+    const crece = big(88) / big(82);
+    if (crece < 1.2) fallosMejora.push(`${arma} final88=${crece.toFixed(3)}`);
+  }
+  ok('mejoras 54/55/65/75/82/88 en las nueve armas (daño, alcance/anchura, ATB y final grande)', fallosMejora.length === 0, fallosMejora);
+
+  // aviso al subir de nivel y texto en el inspector
+  const aviso = await J(`return ESP.subirNivel()`);
+  ok('al cruzar el nivel 55 avisa de la mejora del especial como con los hechizos', aviso.level >= 55 && /Último Filo/.test(aviso.toast) && /10 %/.test(aviso.toast), aviso);
+  const insp = await J(`return ESP.uiEspecial('weapon.cracked_sword',54)`);
+  const insp55 = await J(`return ESP.uiEspecial('weapon.cracked_sword',55)`);
+  ok('el especial y sus mejoras se muestran donde se explica (Equipo y Filos)', insp.txt.includes('Último Filo') && insp.txt.includes('Nv. 55') && insp.txt.includes('+10 % de daño del especial') && insp.txt.includes('Nv. 88') && !/activa/.test((insp.html.match(/Nv\. 55[^<]*/) || [''])[0]) && /activa/.test((insp55.html.match(/Nv\. 55[^<]*/) || [''])[0]), { antes: insp.txt.slice(0, 180), desp: (insp55.html.match(/Nv\. 55[^<]*/) || [''])[0] });
+
+  // 7. Pasiva Hoja de Vado
+  const vado = await J(`return ESP.pasivaVado()`);
+  const ratios = vado.cds.slice(0, 5).map((x) => x / vado.cds[0]);
+  ok('Hoja de Vado: cada golpe seguido acelera el siguiente 4 %, hasta 16 %', ratios.every((r, i) => Math.abs(r - 1 / (1 + 0.04 * i)) < 0.005) && vado.rit.join() === '1,2,3,4,4,4', { ratios, rit: vado.rit });
+  ok('Hoja de Vado: se pierde a los 1,5 s sin golpear', vado.a14 === 4 && vado.a16 === 0 && Math.abs(vado.cdReset - vado.cd1) < 0.002 && vado.cdOtra > 0, vado);
+
+  // 8. Golpe distinto en d y f: formas propias y sin chispas naranjas en Mandoble
+  const golpes = await J(`const g=0; const out={};
+    const G=game.interno;
+    for(const [id,arma] of [['mellada','weapon.cracked_sword'],['vado','weapon.vado_blade'],['daga','weapon.quartz_dagger'],['salino','weapon.salt_saber'],['ceniza','weapon.ash_greatsword'],['estoque','weapon.quartz_estoc']]){
+      ESP.preparar(arma,1); G.attackCooldown=0; G.rig.cancel?.();
+      const vistos=[];
+      const oc=G.impactVfx.configArma; G.impactVfx.configArma=function(k,c1,c2){ if(k) vistos.push(k); return oc.apply(this,arguments); };
+      G.golpeVfx('tajoBaja', {nombre:'d',accion:'atk1',carga:14,impactos:[]});
+      G.golpeVfx('mazazo', {nombre:'f',accion:'heavy',carga:26,impactos:[]});
+      G.impactVfx.configArma=oc;
+      out[id]={f1:vistos[0]||0,f2:vistos[1]||0,todos:vistos};
+    }
+    return out`);
+  const formas = Object.values(golpes).map((x) => x.f1);
+  ok('cada arma tiene su propia forma de estela en d y f', new Set(formas).size === 6 && formas.every((x) => x >= 5 && x <= 10) && Object.values(golpes).every((x) => x.f2 === x.f1), golpes);
+  const ashProf = await J(`const g=game.interno; const o=ESP.preparar('weapon.ash_greatsword',1); const e=ESP.dummy(3,6); const p=g.progress; const orig=g.updateEnemies; g.updateEnemies=()=>{}; const rr=Math.random; Math.random=()=>0.5;
+    const colores=[]; const burstOrig=g.vfxParticles.burst; g.vfxParticles.burst=function(x,y,z,c,n,o){colores.push(c);return burstOrig.apply(this,arguments)};
+    g.progress.atb=4; g.arteLegendario(); game.sim(1.0);
+    g.vfxParticles.burst=burstOrig;g.updateEnemies=orig;Math.random=rr;
+    const naranja=colores.filter(c=>((c>>16)&255)>180 && ((c>>8)&255)<140 && (c&255)<90);
+    return {colores:[...new Set(colores)], naranja, gris:colores.filter(c=>c===0x8a8580||c===0xe8e2dc).length}`);
+  ok('Mandoble de Ceniza: sin chispas naranjas, gris ceniza', ashProf.naranja.length === 0 && ashProf.gris > 0, ashProf);
+
+  // 9. Capturas del especial de las seis
+  const FOTOS = [['weapon.cracked_sword', 'espada_mellada', 0.54], ['weapon.vado_blade', 'hoja_de_vado', 0.7], ['weapon.quartz_dagger', 'daga_de_cuarzo', 0.74], ['weapon.salt_saber', 'sable_salino', 0.68], ['weapon.ash_greatsword', 'mandoble_de_ceniza', 0.56], ['weapon.quartz_estoc', 'estoque_de_cuarzo', 0.56]];
+  for (const [arma, nombre, momento] of FOTOS) {
+    await ev(`(()=>{const g=ESP.preparar('${arma}',88);const p=g.progress;p.atb=4;p.hp=p.maxHp;
+      g.playerGroup.position.set(0,0,6); g.playerFacing.set(1,0);
+      ESP.dummy(4,6,{hp:1e7});
+      g.arteLegendario(); game.sim(${momento}); return true})()`);
+    await w(180);
+    const shot = await c('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(`${D}/${nombre}.png`, Buffer.from(shot.result.data, 'base64'));
+  }
+  const fotos = FOTOS.filter(([, n]) => fs.existsSync(`${D}/${n}.png`) && fs.statSync(`${D}/${n}.png`).size > 10000);
+  ok('capturas de los seis especiales en .pruebas/especiales/', fotos.length === 6, fotos.map(([, n]) => n));
+
+  console.log(`RESUMEN especiales: ${fallos} fallos · errores consola:`, JSON.stringify([...new Set(logs)].slice(0, 6)));
+  ok('0 errores de consola', logs.length === 0, [...new Set(logs)].slice(0, 4));
+} catch (e) { fallos++; console.log('ERROR', e.message); } finally { ch.kill(); srv.kill(); await w(400); limpiarPerfil(); process.exit(fallos || logs.length ? 1 : 0); }

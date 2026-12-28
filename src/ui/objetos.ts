@@ -1,6 +1,7 @@
 import { EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
 import { ORDEN_RAREZA, RAREZAS } from '../systems/lootTable';
 import { nivelArma, nivelEquipo } from '../systems/progression';
+import { ESPECIALES, mejorasEspecial } from '../data/especiales';
 import type { AccessoryId, ArmorId, ItemRarity, PendingBossDrop, PersistentProgress, WeaponId } from '../types';
 
 /** Como se escriben los objetos en pantalla: precio con moneda, rareza, nivel y comparacion con lo equipado */
@@ -94,4 +95,15 @@ export function rotuloRecoger(rotulo: string): string {
   porNombre ??= new Map([...Object.values(WEAPONS), ...Object.values(EQUIPMENT), ...Object.values(ITEMS)].map((o) => [o.name, o.rarity]));
   const name = rotulo.slice(PORTADA.length);
   return PORTADA + nombreConRareza({ name, rarity: porNombre.get(name.replace(/ ×\d+$/, '')) ?? 'LEGENDARY' });
+}
+
+
+/** Explica el especial del arma y sus mejoras por nivel de Sela (se ve en Equipo y en la tienda) */
+export function bloqueEspecial(wid: WeaponId, nivelSela: number): string {
+  const e = ESPECIALES[wid];
+  if (!e) return '';
+  const mejoras = mejorasEspecial(nivelSela)
+    .map((m) => `<li class="${m.hecha ? 'hecha' : 'falta'}" data-nivel="${m.nivel}">Nv. ${m.nivel} · ${m.texto}${m.hecha ? ' · activa' : ''}</li>`)
+    .join('');
+  return `<div class="insp-passive insp-especial" data-especial="${e.nombre}"><strong>Especial (L o R2): ${e.nombre}</strong><div>${e.texto}</div><ul class="insp-mejoras">${mejoras}</ul></div>`;
 }

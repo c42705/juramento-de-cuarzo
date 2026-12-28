@@ -13,6 +13,7 @@ import { atlasJefe, brilloCristal, creaRig } from '../systems/jefeRig';
 import type { ElementType, StatusType } from '../types';
 import { warningTexture, addRimLight } from '../world/scenery';
 import { SPRITE_BOTTOM_PAD, BOSS_TALLA, BOSS_ALCANCE, BOSS_CUERPO, GROUNDED_BILLBOARD_Q, createGroundedSpriteGeometry, createContactShadow, createOcclusionSilhouetteMaterial, colorJefe, BRILLO, COLOR_DESPERTAR, CADENA, empujarDeColisionadores } from './comun';
+import { SALITRE_ENEMIGO, esJefeOSubjefe } from '../data/especiales';
 import type { JuramentoGame } from '../main';
 
 /** Aparicion e inteligencia de enemigos y custodios */
@@ -310,6 +311,29 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
             e.statusParticles?.triggerTickBurst('burn', e.arch.isBoss ? 10 : 6);
             if (e.arch.isBoss) {
               this.hud.pulseBossStatus('burn');
+            }
+          }
+        }
+        if (st.type === 'brine' && !e.invulnerable) {
+          st.tickTimer = (st.tickTimer ?? 1) - dt;
+          if (st.tickTimer <= 0) {
+            st.tickTimer = 1.0;
+            const jefe = esJefeOSubjefe(e);
+            const pct = jefe ? SALITRE_ENEMIGO.jefe : SALITRE_ENEMIGO.comun;
+            let dmg = e.maxHp * pct;
+            if (jefe) dmg = Math.min(dmg, Math.max(0, e.hp - 1)); // jefes y subjefes no mueren de Salitre
+            if (dmg > 0) {
+              e.hp -= dmg;
+              e.flashTimer = 0.14;
+              e.flashColor = 0xcfe3d8;
+              this.spawnWorldFloatingText(e.x, e.rig ? Math.min(3.8, e.talla * 0.85 + 0.3) : 1.75, e.z, `${Math.max(1, Math.round(dmg))}`, 'normal');
+              e.statusParticles?.triggerTickBurst('brine', e.arch.isBoss ? 10 : 6);
+              if (e.arch.isBoss) this.hud.pulseBossStatus('brine');
+              if (e.hp <= 0) {
+                this.vfxParticles.ringBurst(e.x, 1.0, e.z, 2.6, 0x72e0ee, 20);
+                this.vfxParticles.flash(e.x, 2.0, e.z, 0x72e0ee, 22, 0.42);
+                this.killEnemy(e);
+              }
             }
           }
         }

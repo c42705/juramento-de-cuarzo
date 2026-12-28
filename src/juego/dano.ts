@@ -39,6 +39,9 @@ export function damageEnemy(this: JuramentoGame,
     breaksParry?: boolean;
     secondaryStatus?: ActiveVfx['secondaryStatus'];
     ignoresDefRatio?: number;
+    statusDuration?: number;
+    poiseMult?: number;
+    noCombo?: boolean;
   }
 ): void {
   if (enemy.dead) return;
@@ -153,7 +156,7 @@ export function damageEnemy(this: JuramentoGame,
   }
 
   // Active left-edge combo counter grants up to +40% bonus damage while active!
-  if (!isDot) {
+  if (!isDot && !opts?.noCombo) {
     this.hitComboCount += 1;
     this.hitComboTimer = this.hitComboMaxTime;
     const comboBonusPct = this.hitComboCount >= 2 ? Math.min(40, this.hitComboCount * 4) : 0;
@@ -216,13 +219,13 @@ export function damageEnemy(this: JuramentoGame,
 
   const estabaRoto = hasStatus(enemy.statuses, 'stagger');
   if (status && !meltedFrozen && !(sinQuemaduraMastin && status === 'burn')) {
-    applyStatus(enemy.statuses, status, getStatusDurationDefault(status));
+    applyStatus(enemy.statuses, status, opts?.statusDuration ?? getStatusDurationDefault(status));
     if (status === 'stagger') {
       enemy.staggerGauge = 100;
     }
   }
   if (opts?.secondaryStatus && !(sinQuemaduraMastin && opts.secondaryStatus === 'burn')) {
-    applyStatus(enemy.statuses, opts.secondaryStatus, getStatusDurationDefault(opts.secondaryStatus));
+    applyStatus(enemy.statuses, opts.secondaryStatus, opts.statusDuration ?? getStatusDurationDefault(opts.secondaryStatus));
     if (opts.secondaryStatus === 'stagger') {
       enemy.staggerGauge = 100;
     }
@@ -232,7 +235,7 @@ export function damageEnemy(this: JuramentoGame,
   if (temple) enemy.statuses = enemy.statuses.filter((s) => s.type !== 'stagger' && s.type !== 'frozen');
   if (!temple && !status && !isDot && !hasStatus(enemy.statuses, 'stagger')) {
     const basePosture = (isWeak ? 18 : isCrit ? 14 : 9) * (opts?.carga && opts.carga < 12 ? 0.5 : 1) + (opts?.breaksParry ? 9 : 0) + (opts?.remate ? 8 + opts.remate * 6 : 0);
-    const postureGain = (lightningFireBoost ? basePosture * 2 : basePosture) * (duro ? 0.6 : 1) * (this.progress.equippedWeapon === 'weapon.ash_greatsword' && opts?.carga ? 1.35 : 1);
+    const postureGain = (lightningFireBoost ? basePosture * 2 : basePosture) * (opts?.poiseMult ?? 1) * (duro ? 0.6 : 1) * (this.progress.equippedWeapon === 'weapon.ash_greatsword' && opts?.carga ? 1.35 : 1);
     enemy.staggerGauge = Math.min(100, enemy.staggerGauge + postureGain);
     if (enemy.staggerGauge >= 100) {
       applyStatus(enemy.statuses, 'stagger', getStatusDurationDefault('stagger'));
@@ -265,7 +268,8 @@ export function damageEnemy(this: JuramentoGame,
     );
 
     const heavyHit = isCrit || Boolean(opts?.breaksParry || opts?.remate), rapido = Boolean(opts?.carga && opts.carga < 17 && !opts.remate);
-    const weaponHex = (WEAPON_VFX_PROFILES[this.progress.equippedWeapon] ?? WEAPON_VFX_PROFILES['weapon.cracked_sword']).outerHex;
+    const profArma = WEAPON_VFX_PROFILES[this.progress.equippedWeapon] ?? WEAPON_VFX_PROFILES['weapon.cracked_sword'];
+    const weaponHex = profArma.outerHex, ceniza = this.progress.equippedWeapon === 'weapon.ash_greatsword';
     this.impactVfx.elem = NUM_ELEM[elementoDe(this.progress.equippedWeapon)];
     this.impactVfx.impact(enemy.x - kbDirX * 0.25, enemy.rig ? Math.min(1.7, enemy.talla * 0.45) : 1.0, enemy.z, kbDirX, kbDirZ, weaponHex, isCrit ? 1 : heavyHit ? 0.8 : 0.35);
     this.impactVfx.elem = 0;
@@ -277,15 +281,15 @@ export function damageEnemy(this: JuramentoGame,
       this.triggerHaptic(0.68, 85);
       if (elementoDe(this.progress.equippedWeapon) !== 'acero') this.magia.soltar(elementoDe(this.progress.equippedWeapon), enemy.x - kbDirX * 0.3, enemy.rig ? Math.min(1.7, enemy.talla * 0.45) : 1, enemy.z + 0.25, rapido ? 7 : 16, kbDirX * 1.6, 0.8, 1.8, 0.3);
       else {
-        this.vfxParticles.burst(enemy.x, 1.4, enemy.z, 0xfff0a8, 28, { speed: 7.4, upward: 3.8, life: 0.52 });
-        this.vfxParticles.flash(enemy.x, 1.85, enemy.z, 0xffd890, 14, 0.24);
+        this.vfxParticles.burst(enemy.x, 1.4, enemy.z, ceniza ? weaponHex : 0xfff0a8, 28, { speed: 7.4, upward: 3.8, life: 0.52 });
+        this.vfxParticles.flash(enemy.x, 1.85, enemy.z, ceniza ? profArma.coreHex : 0xffd890, 14, 0.24);
       }
     } else {
       this.audio.suena('impacto', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('hit'));
       this.hitstopTimer = opts?.remate ? 0.14 : rapido ? 0.03 : heavyHit ? 0.085 : 0.05;
       this.shakeTimer = Math.max(this.shakeTimer, heavyHit ? 0.16 : 0.08);
-      this.vfxParticles.burst(enemy.x, 1.2, enemy.z, 0xffd28a, 16, { speed: 4.8, upward: 2.4, life: 0.4 });
-      this.vfxParticles.flash(enemy.x, 1.5, enemy.z, 0xffb858, 8, 0.16);
+      this.vfxParticles.burst(enemy.x, 1.2, enemy.z, ceniza ? weaponHex : 0xffd28a, 16, { speed: 4.8, upward: 2.4, life: 0.4 });
+      this.vfxParticles.flash(enemy.x, 1.5, enemy.z, ceniza ? profArma.coreHex : 0xffb858, 8, 0.16);
     }
   }
 

@@ -10,6 +10,7 @@ import { activateQuestInSlot, getTrackedQuests } from '../data/quests';
 import { playerEconomy } from '../systems/economy';
 import { crecimiento, ganaExp } from '../systems/nivel';
 import { abiertosDe } from '../data/hechizosArma';
+import { mejorasNuevasDeEspecial } from '../data/especiales';
 import { SPELLS } from '../data/spells';
 import { RECETA_ALTAR_HELADO } from '../data/recipes';
 import { descubreReceta } from './recetas';
@@ -40,9 +41,11 @@ export function ganaExperiencia(this: JuramentoGame, cantidad: number): number {
     refrescaHechizos(this.progress);
     const nuevos = abiertosDe(this.progress.equippedWeapon, this.progress.level).filter((sid) => !abiertosAntes.includes(sid));
     const nombres = nuevos.map((sid) => SPELLS[sid]?.name).filter(Boolean);
+    const mejoras = mejorasNuevasDeEspecial(this.progress.equippedWeapon, nivelAntes, this.progress.level);
+    const avisos = [...nombres, ...mejoras];
     this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
     this.spawnWorldFloatingText(this.playerGroup.position.x, 2.6, this.playerGroup.position.z, '¡SUBE DE NIVEL!', 'parry');
-    this.hud.toast(`Nivel ${this.progress.level}${nombres.length ? ` · ${nombres.join(' · ')}` : ''}`, 2.4);
+    this.hud.toast(`Nivel ${this.progress.level}${avisos.length ? ` · ${avisos.join(' · ')}` : ''}`, 2.4);
     // la muerte, el cofre y la mision ya guardan por su cuenta
     void saveProgress(this.snapshotProgress());
   }

@@ -1,4 +1,5 @@
 import type { SelaAction } from '../systems/selaRig';
+import { ESPECIALES } from './especiales';
 
 /** Debil (J) y fuerte (K). La cadena pulsada es la clave del arbol: 'ddf' = debil, debil, fuerte. */
 export type Pulso = 'd' | 'f';
@@ -84,8 +85,8 @@ export interface Legendaria {
   claro: number;
 }
 export const LEGENDARIAS: Record<string, Legendaria> = {
-  'weapon.sun_edge': { elemento: 'fuego', estado: 'burn', dura: 5, aviso: '¡QUEMADURA!', remate: '¡IGNICIÓN!', arte: 'Amanecer', arteTexto: 'Columnas de fuego avanzan hacia el rival', color: 0xff7a1e, claro: 0xffd873 },
-  'weapon.frost_fang': { elemento: 'escarcha', estado: 'chill', dura: 4, aviso: '¡ESCARCHA!', remate: '¡FRACTURA!', arte: 'Invierno de la Sima', arteTexto: 'Un bosque de hielo congela lo que toca', color: 0x58dcff, claro: 0xe6fbff },
-  'weapon.night_verdict': { elemento: 'noche', estado: 'marked', dura: 7, aviso: '¡MARCADO!', remate: '¡VEREDICTO!', arte: 'Juicio Nocturno', arteTexto: 'Cruza al rival y seis cortes caen después', color: 0xa24dff, claro: 0xecc6ff },
+  'weapon.sun_edge': { elemento: 'fuego', estado: 'burn', dura: 5, aviso: '¡QUEMADURA!', remate: '¡IGNICIÓN!', arte: ESPECIALES['weapon.sun_edge'].nombre, arteTexto: ESPECIALES['weapon.sun_edge'].texto, color: 0xff7a1e, claro: 0xffd873 },
+  'weapon.frost_fang': { elemento: 'escarcha', estado: 'chill', dura: 4, aviso: '¡ESCARCHA!', remate: '¡FRACTURA!', arte: ESPECIALES['weapon.frost_fang'].nombre, arteTexto: ESPECIALES['weapon.frost_fang'].texto, color: 0x58dcff, claro: 0xe6fbff },
+  'weapon.night_verdict': { elemento: 'noche', estado: 'marked', dura: 7, aviso: '¡MARCADO!', remate: '¡VEREDICTO!', arte: ESPECIALES['weapon.night_verdict'].nombre, arteTexto: ESPECIALES['weapon.night_verdict'].texto, color: 0xa24dff, claro: 0xecc6ff },
 };
 export const elementoDe = (w: string): Elemento => LEGENDARIAS[w]?.elemento ?? (w === 'weapon.quartz_dagger' || w === 'weapon.quartz_estoc' ? 'cuarzo' : 'acero');

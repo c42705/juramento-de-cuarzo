@@ -84,6 +84,15 @@ export function spawnSlashVfx(this: JuramentoGame,
     breaksParry?: boolean;
     carga?: number;
     remate?: number;
+    elementoParticulas?: import('../systems/formas').ElementoParticula | 'escarcha';
+    colorParticulas?: number;
+    colorPropio?: boolean;
+    segundaParticula?: import('../systems/formas').ElementoParticula | 'escarcha';
+    color2Particulas?: number;
+    statusDuration?: number;
+    poiseMult?: number;
+    noCombo?: boolean;
+    recargaAtb?: { hecha: boolean };
   }
 ): void {
   // El tajo visible lo dibuja ImpactVfx; esto queda solo como posicion de la zona de golpe
@@ -94,17 +103,29 @@ export function spawnSlashVfx(this: JuramentoGame,
   this.vfxGroup.add(slashGroup);
 
   const pCount = opts?.particleCount ?? 12, conMagia = opts?.carga !== undefined && elementoDe(this.progress.equippedWeapon) !== 'acero';
-  const elP = elementoDeTipo(element);
-  if (!conMagia) this.vfxParticles.burst(x, 0.95, z, color, pCount, { speed: 4.8, upward: 2.2, life: 0.38, elemento: elP });
-  if (opts?.sparkHex && !conMagia) {
-    this.vfxParticles.burst(x, 1.05, z, opts.sparkHex, Math.max(6, Math.round(pCount * 0.5)), {
-      speed: 6.0,
-      upward: 2.8,
-      life: 0.34,
-      elemento: elP,
-    });
+  const elP = opts?.elementoParticulas ?? elementoDeTipo(element);
+  if (opts?.elementoParticulas) {
+    // golpe propio del arma: formas lisas del JSON con sus colores de comun.ts
+    const c1 = opts.colorParticulas ?? color;
+    this.vfxParticles.burst(x, 0.95, z, c1, pCount, { speed: 4.8, upward: 2.2, life: 0.38, elemento: opts.elementoParticulas, colorPropio: opts.colorPropio });
+    if (opts.segundaParticula) {
+      this.vfxParticles.burst(x, 1.05, z, opts.color2Particulas ?? c1, Math.max(4, Math.round(pCount * 0.55)), {
+        speed: 6.0, upward: 2.8, life: 0.34, elemento: opts.segundaParticula, colorPropio: opts.colorPropio,
+      });
+    }
+    this.vfxParticles.flash(x, 1.4, z, c1, 4, 0.14);
+  } else {
+    if (!conMagia) this.vfxParticles.burst(x, 0.95, z, color, pCount, { speed: 4.8, upward: 2.2, life: 0.38, elemento: elP });
+    if (opts?.sparkHex && !conMagia) {
+      this.vfxParticles.burst(x, 1.05, z, opts.sparkHex, Math.max(6, Math.round(pCount * 0.5)), {
+        speed: 6.0,
+        upward: 2.8,
+        life: 0.34,
+        elemento: elP,
+      });
+    }
+    if (!conMagia) this.vfxParticles.flash(x, 1.4, z, color, 4, 0.14);
   }
-  if (!conMagia) this.vfxParticles.flash(x, 1.4, z, color, 4, 0.14);
 
   this.vfxList.push({
     mesh: slashGroup,
@@ -122,6 +143,10 @@ export function spawnSlashVfx(this: JuramentoGame,
     carga: opts?.carga,
     remate: opts?.remate,
     colorHex: color,
+    statusDuration: opts?.statusDuration,
+    poiseMult: opts?.poiseMult,
+    noCombo: opts?.noCombo,
+    recargaAtb: opts?.recargaAtb,
   });
 }
 
@@ -194,13 +219,14 @@ export function spawnProjectileVfx(this: JuramentoGame,
   fromEnemy = false,
   breaksParry = false,
   unblockable = false,
-  forma?: Forma
+  forma?: Forma,
+  extra?: { statusDuration?: number; poiseMult?: number; noCombo?: boolean; recargaAtb?: { hecha: boolean }; elementoParticulas?: import('../systems/formas').ElementoParticula | 'escarcha'; colorPropio?: boolean }
 ): void {
   const mesh = creaProyectil(element, color, vx, vz, forma === 'ola' ? 2.3 : fromEnemy ? 1.25 : 1.6, this.camera.quaternion, forma);
   mesh.position.set(x, 0.95, z);
   this.vfxGroup.add(mesh);
 
-  this.vfxParticles.burst(x, 1.0, z, color, 8, { speed: 2.8, upward: 1.4, life: 0.32, elemento: elementoDeTipo(element) });
+  this.vfxParticles.burst(x, 1.0, z, color, 8, { speed: 2.8, upward: 1.4, life: 0.32, elemento: extra?.elementoParticulas ?? elementoDeTipo(element), colorPropio: extra?.colorPropio });
   if (!fromEnemy) {
     this.vfxParticles.flash(x, 1.5, z, color, 18, 0.22);
   }
@@ -223,6 +249,10 @@ export function spawnProjectileVfx(this: JuramentoGame,
     breaksParry,
     unblockable,
     colorHex: color,
+    statusDuration: extra?.statusDuration,
+    poiseMult: extra?.poiseMult,
+    noCombo: extra?.noCombo,
+    recargaAtb: extra?.recargaAtb,
   });
 }
 
@@ -335,7 +365,14 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
               breaksParry: v.breaksParry,
               secondaryStatus: v.secondaryStatus,
               ignoresDefRatio: v.ignoresDefRatio,
+              statusDuration: v.statusDuration,
+              poiseMult: v.poiseMult,
+              noCombo: v.noCombo,
             });
+            if (v.recargaAtb && !v.recargaAtb.hecha) {
+              v.recargaAtb.hecha = true;
+              this.progress.atb = Math.min(this.maxAtb, this.progress.atb + 0.5);
+            }
           }
         }
       }

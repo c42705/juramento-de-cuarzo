@@ -58,7 +58,8 @@ export const WEAPON_VFX_PROFILES: Record<WeaponId, WeaponVfxProfile> = {
   'weapon.ash_greatsword': {
     outerHex: 0x8a8580,
     coreHex: 0xe8e2dc,
-    sparkHex: 0xe0622c,
+    // sin chispas naranjas: la ceniza y su polvo usan su gris (ya estaba en este perfil)
+    sparkHex: 0x8a8580,
     particleCount: 13,
     sfxKind: 'swoosh',
   },
@@ -117,6 +118,14 @@ export interface ActiveVfx {
   carga?: number;
   remate?: number;
   colorHex?: number;
+  /** Duracion concreta del estado a aplicar (p. ej. Salitre 6 s de Marea Blanca) */
+  statusDuration?: number;
+  /** Multiplicador del dano de postura (Derrumbe: x3) */
+  poiseMult?: number;
+  /** Los golpes del especial no suman ni reciben el bono de cadena */
+  noCombo?: boolean;
+  /** Recarga de ATB al 82: se comparte entre todos los golpes de un mismo especial */
+  recargaAtb?: { hecha: boolean };
 }
 
 export interface DashAfterimage {
@@ -323,3 +332,22 @@ export function empujarDeColisionadores(
   }
   return [nx, nz];
 }
+
+
+/** Forma del golpe de cada arma en d y f (encargo 27-12): estela propia en ImpactVfx y particulas lisas de contenido/particulas.json con los colores de arriba. */
+export interface GolpeArmaVfx {
+  /** kind del shader de ImpactVfx: 5 mellada, 6 vado doble, 7 daga cruz, 8 salino espuma, 9 ceniza pesada, 10 estoque linea */
+  trazo: number;
+  /** elemento de particulas cuyo JSON da la forma lisa: oro=estela, curacion=luz, cuarzo=cristal+destellos, fuego=voluta */
+  particula: import('../systems/formas').ElementoParticula;
+  /** segunda capa de particulas (misma lista de formas lisas) */
+  segunda?: import('../systems/formas').ElementoParticula;
+}
+export const GOLPE_ARMA: Partial<Record<WeaponId, GolpeArmaVfx>> = {
+  'weapon.cracked_sword': { trazo: 5, particula: 'oro', segunda: 'cuarzo' },
+  'weapon.vado_blade': { trazo: 6, particula: 'curacion', segunda: 'oro' },
+  'weapon.quartz_dagger': { trazo: 7, particula: 'cuarzo' },
+  'weapon.salt_saber': { trazo: 8, particula: 'cuarzo', segunda: 'curacion' },
+  'weapon.ash_greatsword': { trazo: 9, particula: 'fuego', segunda: 'oro' },
+  'weapon.quartz_estoc': { trazo: 10, particula: 'oro', segunda: 'cuarzo' },
+};
