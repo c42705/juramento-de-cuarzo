@@ -15,6 +15,7 @@ import { mejorasNuevasDeEspecial } from '../data/especiales';
 import { SPELLS } from '../data/spells';
 import { RECETA_ALTAR_HELADO } from '../data/recipes';
 import { descubreReceta } from './recetas';
+import { interactuaAltar, interactuaReliquiaAltar, portalCerradoAltar } from './altarHelado';
 import { ordenArma, refrescaHechizos } from '../systems/equipos';
 import { vidaMaxima } from '../systems/progression';
 import { saveProgress } from '../systems/storage';
@@ -263,7 +264,7 @@ export function abreBarreraVega(this: JuramentoGame): void {
 }
 
 /** Los letreros se reconocen por su rotulo: «Leer el tablon», «Mirar el lago»... */
-const LETRERO = /^(Leer|Mirar) /;
+const LETRERO = /^(Leer|Mirar|Read|Look|Gaze|Examine) /; // tambien en ingles
 
 /** ¿Hay un rival despierto a menos de `metros` de Sela? */
 export function rivalCerca(g: JuramentoGame, metros: number): boolean {
@@ -306,6 +307,10 @@ export function updateProximityPrompts(this: JuramentoGame): void {
         this.nearestInteractAction = () => abreBarreraVega.call(this);
         return;
       }
+      if (inter.accion === 'altar_helado') {
+        this.nearestInteractAction = () => interactuaReliquiaAltar(this);
+        return;
+      }
       this.nearestInteractAction = () => {
         if (inter.chestWeapon) {
           if (!this.progress.unlockedWeapons.includes(inter.chestWeapon)) {
@@ -337,11 +342,20 @@ export function updateProximityPrompts(this: JuramentoGame): void {
     }
   }
 
+  if (interactuaAltar.call(this, px, pz)) return;
   if (this.interactuaMazmorra(px, pz)) return;
 
   // Check portals (enforcing gate.* and key-item progression gates)
   for (const portal of this.currentZone.portals) {
     if (Math.hypot(px - portal.x, pz - portal.z) <= portal.radius) {
+      if (portalCerradoAltar(this, portal)) {
+        this.nearestInteractLabel = _t('mundo.altarHelado.salida_cerrada');
+        this.nearestInteractAction = () => {
+          this.audio.uiSfx('cancel', 1.0, 'puerta_cerrada');
+          this.hud.toast(_t('mundo.altarHelado.salida_cerrada'), 2.6);
+        };
+        return;
+      }
       const gateUnlocked = portal.gateId
         ? evaluateGateUnlocked(portal.gateId, this.progress)
         : !portal.requiresKeyItem || (this.progress.inventory[portal.requiresKeyItem] ?? 0) > 0;

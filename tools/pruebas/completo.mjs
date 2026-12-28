@@ -356,7 +356,7 @@ try {
     return bien;
   };
 
-  await c('Runtime.enable'); await c('Page.enable'); await c('Page.addScriptToEvaluateOnNewDocument', { source: 'navigator.getGamepads=()=>[]' });
+  await c('Runtime.enable'); await c('Page.enable'); await c('Page.addScriptToEvaluateOnNewDocument', { source: `navigator.getGamepads=()=>[];try{if(!localStorage.getItem('juramento_cuarzo_settings_v1'))localStorage.setItem('juramento_cuarzo_settings_v1',JSON.stringify({idioma:'es'}))}catch{}` });
   await abre(false);
   if (await ev('game.state.screen') == 'dialogue') await paso('intro', 'RC.habla()');
   const S = 'RC.g.progress';
@@ -479,8 +479,13 @@ try {
     if('${modo}'==='mando'){ for(let i=0;i<3&&${S}.coins<160;i++){ ${S}.inventory.vein_core=(${S}.inventory.vein_core||0)+1; RC.g.sellInShop('vein_core','item'); } }
     const j=RC.junto('toll_collector'); if(j) return j;
     RC.usa(); RC.habla(${modo === 'mando' ? "'150','Pag'" : "'Rechaz','niego','No pag'"}); RC.avisos();
-    const j2=RC.junto('shrine_frost_fang'); if(j2) return j2;
-    RC.usa(); RC.avisos();
+    const ea=RC.portal('altar_helado'); if(ea) return ea;
+    const gAltar=RC.g,mAltar=gAltar.currentZone.mazmorra,ent=mAltar.piezas.find(p=>p.tipo==='i'&&p.parte?.userData.entrada);
+    gAltar.playerGroup.position.set(ent.x,0,ent.z+0.7);gAltar.updateProximityPrompts();RC.usa();RC.sim(.05);
+    for(const q of mAltar.piezas.filter(p=>p.tipo==='i'&&!p.parte?.userData.entrada&&!p.hecha)){if(q.hecha)continue;gAltar.playerGroup.position.set(q.x,0,q.z+0.7);gAltar.updateProximityPrompts();RC.usa();RC.sim(.05);}
+    for(let v=0;v<30&&!gAltar.altar.resuelto;v++){for(const en of gAltar.enemies)if(!en.dead&&en.id.startsWith('altar_oleada_'))gAltar.damageEnemy(en,99999,'fire');RC.sim(.3);}
+    RC.avisos();
+    const es=RC.portal('sendero_molino'); if(es) return es;
     const e2=RC.portal('capilla_escarcha'); if(e2) return e2;
     const r=RC.resuelveMazmorra(); if(r.startsWith('NO')) return r;
     return RC.portal('sendero_molino')||RC.portal('prados_ceniza')||r;
@@ -497,8 +502,9 @@ try {
     const m=RC.g.currentZone.mazmorra;
     for(const id of ['i4_7','i16_11','i15_18']){
       const p=m.piezas.find(q=>q.id===id);
-      const a=RC.acercaPieza(p,0.55); if(!a.ok) return 'NO llega brasero '+id;
-      RC.usa(); RC.sim(.35);
+      // el boton recoge antes el botin que haya en el suelo: se insiste hasta que el brasero prende
+      for(let k=0;k<6&&!p.hecha;k++){ const a=RC.acercaPieza(p,k%2?0.35:0.55); if(!a.ok&&k>3) return 'NO llega brasero '+id; RC.usa(); RC.sim(.35); }
+      if(!p.hecha) return 'NO enciende brasero '+id;
     }
     const h=m.piezas.find(p=>p.tipo==='h');
     if(h){
@@ -559,7 +565,7 @@ try {
     for(let i=0;i<3&&v&&!v.hecha;i++){ const a=RC.acercaPieza(v,0.4); if(a.ok){ RC.usa(); RC.sim(3.5); } }
     for(const id of ['l17_9','l18_14','l18_16']){
       const l=m.piezas.find(p=>p.id===id);
-      for(let i=0;i<3&&l&&!l.hecha;i++){ const a=RC.acercaPieza(l,0.4); if(a.ok){ RC.usa(); RC.sim(.35); } }
+      for(let i=0;i<6&&l&&!l.hecha;i++){ const a=RC.acercaPieza(l,0.4); if(a.ok){ RC.usa(); RC.sim(.35); } }
       if(l&&!l.hecha) return 'NO apago farol '+id;
     }
     RC.sim(2.8);

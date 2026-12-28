@@ -210,4 +210,21 @@ export const MAP_ROOMS_B: Partial<Record<ZoneId, MapRoomData>> = {
       },
     ],
   },
+
+  altar_helado: {
+    id: 'altar_helado',
+    get name() { return _t('mapa.altar_helado'); },
+    get subtitle() { return _t('mapa.sala_helada_frio_y_fuego'); },
+    get lore() { return _t('mapa.en_el_extremo_este_del_sendero'); },
+    center: { x: 282, y: 42 },
+    accentColor: '#6ee8ff',
+    polygon_points: [
+      { x: 266, y: 26 }, { x: 298, y: 26 }, { x: 298, y: 58 }, { x: 266, y: 58 },
+    ],
+    doors: [
+      { door_id: 'altar_oeste', local_pos: { x: 266, y: 42 }, target_room_id: 'sendero_molino', target_door_id: 'molino_este', is_locked: false },
+    ],
+    fast_travel_points: [],
+    // Entrada desde el extremo este del Sendero del Molino: spawnX: 0, spawnZ: 17
+  },
 };

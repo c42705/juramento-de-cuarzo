@@ -1,8 +1,8 @@
 import { t as _t } from '../../i18n/index';
-import { createCrystalSpire, colisionaTramo, type Obra } from './comun';
+import { createPortalBeacon, colisionaTramo, type Obra } from './comun';
 
 export function senderoMolino(o: Obra): void {
-  const { textures, progress, group, interactables, colliders, lanternPositions, animatedObjects, deco } = o;
+  const { textures, progress, group, portals, colliders, lanternPositions, deco } = o;
   // Meadow 3: Sendero del Molino (expanded Mill Toll road + Frost Fang shrine)
   o.fogColor = 0x1d1c22;
   o.fogDensity = 0.015;
@@ -52,22 +52,12 @@ export function senderoMolino(o: Obra): void {
     colliders.push({ x: rx, z: rz, r: 0.95 * sc });
   }
 
-  // Frost Fang crystal shrine in the eastern alcove
-  const shrineCrystal = createCrystalSpire(16.2, 0, 0x72e0ee, textures.scenery, 1.35);
-  group.add(shrineCrystal);
-  animatedObjects.push({ mesh: shrineCrystal, baseY: 1.22, phase: 1.2, spin: 0.7 });
-  colliders.push({ x: 16.2, z: 0, r: 1.05 });
-
-  interactables.push(
-    {
-      id: 'shrine_frost_fang',
-      x: 16.2,
-      z: 0,
-      radius: 2.8,
-      label: progress.unlockedWeapons.includes('weapon.frost_fang')
-        ? _t('mundo.senderoMolino.altar_helado_colmillo_ya_recogido')
-        : _t('mundo.senderoMolino.recoger_colmillo_de_escarcha'),
-      chestWeapon: 'weapon.frost_fang',
-    }
-  );
+  // Entrada al Altar Helado en el extremo este del Sendero
+  const portalX = 20.2, portalZ = 0;
+  group.add(createPortalBeacon(portalX, portalZ, 0x72e0ee));
+  portals.push({
+    x: portalX, z: portalZ, radius: 2.2, targetZone: 'altar_helado', targetX: 0, targetZ: 17,
+    label: _t('mundo.senderoMolino.entrar_altar_helado'),
+  });
+  void progress;
 }

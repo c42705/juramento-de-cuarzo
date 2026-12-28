@@ -208,6 +208,9 @@ export function registerWindowGame(this: JuramentoGame): void {
     get interno(): unknown {
       return self;
     },
+    get altar() {
+      return self.altar;
+    },
     cargaAtb() {
       self.progress.atb = self.maxAtb;
     },

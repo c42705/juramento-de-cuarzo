@@ -31,6 +31,7 @@ try {
   // Cuenta escuchas activas desde antes de cargar la pagina
   await c('Page.addScriptToEvaluateOnNewDocument', { source: `
     navigator.getGamepads = () => [];
+    try { if (!localStorage.getItem('juramento_cuarzo_settings_v1')) localStorage.setItem('juramento_cuarzo_settings_v1', JSON.stringify({ idioma: 'es' })); } catch {}
     (() => {
       const add = EventTarget.prototype.addEventListener, rem = EventTarget.prototype.removeEventListener;
       const mapa = new WeakMap();
@@ -80,6 +81,9 @@ try {
     })()`);
   };
   const hitos = [];
+  // la preparación de materiales sigue un rato con el título en pantalla: se espera para no contarla como fuga
+  for (let i = 0; i < 120 && !(await ev('game.interno.todoPrecalentado')); i++) await w(250);
+  if (!(await ev('game.interno.todoPrecalentado'))) { fallos++; console.log('FALLO: la preparación de materiales no termina en 30 s'); }
   for (let v = 1; v <= VUELTAS; v++) {
     for (const [z, x, zz] of RUTA) {
       await ev(`(() => { const g = window.game.interno; g.progress.hp = g.progress.maxHp; g.timeScale = 1; window.game.teleport('${z}', ${x}, ${zz}); g.hud.dismissAcquisitionPopup?.(); })()`);
@@ -112,6 +116,18 @@ try {
   const ult = hitos[hitos.length - 1], prim = hitos[0];
   console.log(`Delta vuelta 1 -> ${VUELTAS}: geo ${ult.geometries - prim.geometries}, tex ${ult.textures - prim.textures}, prog ${ult.programs - prim.programs}, heap ${(ult.jsHeapMB - prim.jsHeapMB).toFixed(2)} MB, escuchas win/doc ${ult.escuchasWindow - prim.escuchasWindow}/${ult.escuchasDocument - prim.escuchasDocument}`);
   if (args.salida) { const p = path.resolve(R, String(args.salida)); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, JSON.stringify({ meta: { vueltas: VUELTAS, ruta: RUTA.map((r) => r[0]), fecha: new Date().toISOString() }, hitos }, null, 2)); console.log('Guardado en', p); }
+  // Volver a una zona la monta igual que la primera vez: una pieza en caché que alguien mueve saldría desplazada
+  const ZONAS = ['bosque_petrificado', 'cumbres_heladas', 'marisma_sal', 'minas_cuarzo', 'balsa_hundida', 'claustro_juicio', 'sima_cuarzo', 'prados_ceniza', 'vega_cuarzo', 'vado_ceniza'];
+  const planta = (z) => ev(`(()=>{game.teleport('${z}');const L=[];game.interno.scene.traverse((o)=>{const g=o.geometry;if(!o.isMesh||!o.userData.own||!g?.attributes.position)return;g.computeBoundingBox();const b=g.boundingBox;L.push([...b.min.toArray(),...b.max.toArray(),...o.position.toArray()].map(v=>v.toFixed(2)).join(',')+'#'+g.attributes.position.count)});return L.sort().join('|')})()`);
+  const primera = {};
+  for (const z of ZONAS) primera[z] = await planta(z);
+  for (const vuelta of [2, 3]) for (const z of ZONAS) {
+    const q = await planta(z);
+    if (q === primera[z]) continue;
+    const A = primera[z].split('|'), B = q.split('|');
+    fallos++; console.log(`FALLO ${z}, visita ${vuelta}: ${B.filter((x) => !A.includes(x)).length} de ${A.length} piezas cambian de sitio o de forma`);
+  }
+  console.log(`Montaje repetido: ${ZONAS.length} zonas, ${ZONAS.map((z) => primera[z].split('|').length).join('/')} piezas`);
   console.log(fallos === 0 ? 'RESULTADO: BIEN' : `RESULTADO: ${fallos} FALLO(S)`);
   if (fallos) process.exitCode = 1;
 } finally { try { ws?.close(); } catch {} try { ch.kill('SIGKILL'); } catch {} try { srv.kill('SIGKILL'); } catch {} await w(150); limpiarPerfil(); }

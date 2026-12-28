@@ -2,6 +2,7 @@ import { t as _t } from './i18n/index';
 import { compruebaRush, empiezaRush, sale as saleRush, type Rush } from './juego/bossRush';
 import type { Marca } from './juego/nocturnos';
 import { empiezaTutorial, type Practica } from './juego/practica';
+import { vaciaAltar } from './juego/altarHelado';
 import * as THREE from 'three';
 import { aperturaActiva, reproduceApertura } from './ui/apertura';
 import { SelaRig } from './systems/selaRig';
@@ -188,6 +189,7 @@ export async function startGame(this: JuramentoGame, reset: boolean): Promise<vo
         this.resetCombatState(true);
         this.hud.dlgHistory = [];
         this.progress = createDefaultProgress();
+        vaciaAltar(this);
         this.progress.coins = 0;
         this.progress.equippedArmor = 'armor.marked_rags';
         playerEconomy.syncFromProgress(this.progress);

@@ -30,5 +30,7 @@
   "camara_horno.nombre": "Furnace Chamber",
   "camara_horno.subtitulo": "Sub-boss Room · Ash Crypt",
   "abside_coro.nombre": "Choir Apse",
-  "abside_coro.subtitulo": "Sub-boss Room · Frost Chapel"
+  "abside_coro.subtitulo": "Sub-boss Room · Frost Chapel",
+  "altar_helado.nombre": "Frozen Altar",
+  "altar_helado.subtitulo": "Frozen Hall · Cold and Fire"
 }

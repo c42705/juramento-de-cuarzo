@@ -1027,5 +1027,20 @@
   "juego.medidor_ascua": "EMBER",
   "juego.medidor_escarcha": "FROST",
   "juego.medidor_deuda": "DEBT",
-  "rotulo.escudo": "SHIELD"
+  "rotulo.escudo": "SHIELD",
+  "mapa.altar_helado": "Frozen Altar",
+  "mapa.sala_helada_frio_y_fuego": "Frozen Hall · Cold and Fire",
+  "mapa.en_el_extremo_este_del_sendero": "At the eastern end of Sendero del Molino, among snow-covered columns, Frost Fang awaits.",
+  "mundo.senderoMolino.entrar_altar_helado": "Enter the Frozen Altar",
+  "mundo.altarHelado.volver_sendero": "Return to Sendero del Molino",
+  "mundo.altarHelado.salida_cerrada": "The exit closes during the waves.",
+  "mundo.altarHelado.coger_llama": "Take the flame",
+  "mundo.altarHelado.brasero": "brazier",
+  "mundo.altarHelado.brasero_apagado": "Brazier out",
+  "mundo.altarHelado.falta_llama": "Take the flame from a lit brazier.",
+  "mundo.altarHelado.altar_helado": "Frozen Altar",
+  "mundo.altarHelado.falta_hielo": "The ice block still guards the sword. Light the four braziers and defeat the waves.",
+  "mundo.altarHelado.oleada_comienza": "Wave {p0} of 3",
+  "mundo.altarHelado.oleada_superada": "The waves cease: the altar ice shatters.",
+  "mundo.altarHelado.llama_se_apaga": "The flame goes out."
 }

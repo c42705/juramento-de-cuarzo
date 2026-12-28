@@ -80,7 +80,7 @@
       ],
       "opciones": [
         { "texto": "«Ábreme paso. Me ocuparé del Centinela.»", "va": "vado_elder_debt" },
-        { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "va": "vado_elder_oath" },
+        { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "haz": ["marca:llave_confesada"], "va": "vado_elder_oath" },
         { "texto": "«¿Has escuchado algún rumor sobre reliquias?»", "va": "vado_elder_rumor" },
         { "texto": "«Seguiré mi camino.»" }
       ]
@@ -182,7 +182,7 @@
         {
           "quien": "sela",
           "gesto": "solemne",
-          "texto": "El sello del Pozo sigue en su sitio. Hace falta la Llave de cuarzo, escondida en el cofre del molino."
+          "texto": "El sello del Pozo sigue en su sitio. Hace falta una llave de cuarzo. Alguien en Vado tiene que saber dónde está."
         }
       ],
       "opciones": [{ "texto": "Apartarse del brocal." }]

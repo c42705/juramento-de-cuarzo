@@ -52,7 +52,7 @@ try {
   const salas = [
     { zona: 'balsa_hundida', padre: 'marisma_sal', kind: 'garza_blanca', nombre: 'Garza Blanca del Salar', frag: 'garza', nivel: 14, hp: 8186, atk: 15, escala: 3.6, bgm: 'marisma', prefijo: 'gblanca', ataques: ['picotazo', 'aletazo', 'picado'], avisos: { picotazo: 0.55, aletazo: 0.75, picado: 1.05 }, impares: ['embestida', 'golpe_suelo'], slug: 'garza' },
     { zona: 'camara_horno', padre: 'cripta_ceniza', kind: 'mastin_brasas', nombre: 'Mastín de Brasas', frag: 'mastin', nivel: 20, hp: 11782, atk: 17, escala: 3.1, bgm: 'cripta', prefijo: 'mastin', ataques: ['mordisco', 'embestida', 'aullido'], avisos: { mordisco: 0.5, embestida: 0.85, aullido: 1.1 }, impares: ['embestida', 'golpe_suelo'], slug: 'mastin' },
-    { zona: 'abside_coro', padre: 'capilla_escarcha', kind: 'confesor_pendulo', nombre: 'Confesor del Péndulo', frag: 'confesor', nivel: 25, hp: 16074, atk: 19, escala: 3.3, bgm: 'capilla', prefijo: 'confesor', ataques: ['pendulo', 'barrido', 'golpe_suelo'], avisos: { pendulo: 0.7, barrido: 0.65, golpe_suelo: 0.85 }, impares: ['embestida', 'golpe_suelo'], slug: 'confesor' },
+    { zona: 'abside_coro', padre: 'capilla_escarcha', kind: 'confesor_pendulo', nombre: 'Confesor del Péndulo', frag: 'confesor', nivel: 25, hp: 16074, atk: 19, escala: 3.3, bgm: 'capilla', prefijo: 'confesor', ataques: ['pendulo', 'barrido', 'golpe_suelo'], avisos: { pendulo: 0.65, barrido: 1, golpe_suelo: 0.8 }, impares: ['embestida', 'golpe_suelo'], slug: 'confesor' },
   ];
   // objetivos (posicion del jugador al lanzar) para forzar cada ataque y prueba de zona
   const plan = {
@@ -68,7 +68,7 @@ try {
     },
     confesor_pendulo: {
       pendulo: { bx: 0, bz: 0, px: 2.2, pz: 0, rnd: 0, out: [-2.5, 0], mover: true },
-      barrido: { bx: 0, bz: 0, px: 2.2, pz: 0, rnd: 0.999, out: [4.2, 0], mover: true },
+      barrido: { bx: 0, bz: 0, px: 3.5, pz: 0, rnd: 0.999, out: [1.5, 0], mover: true },
       golpe_suelo: { bx: 0, bz: 0, px: 3.2, pz: 0, rnd: 0, out: [0, 3], mover: true },
     },
   };
@@ -96,7 +96,7 @@ try {
     let sueloMin = 9;
     for (const atk of s.ataques) {
       const q = plan[s.kind][atk];
-      const ini = await J(`(()=>{const g=game.interno,e=SJ.e; SJ.limpia(); SJ.pon(e,${q.bx},${q.bz}); const id=SJ.pide(e,'${atk}',${q.px},${q.pz},${q.rnd},${atk === 'picado' || atk === 'embestida' || atk === 'golpe_suelo' ? 0 : 0}); return JSON.stringify({id,dur:e.ataque?.dur??0,telegraph:+e.telegraph.toFixed(3),son:window.SON.slice(),e:{x:e.x,z:e.z}});})()`);
+      const ini = await J(`(()=>{const g=game.interno,e=SJ.e; SJ.limpia(); SJ.pon(e,${q.bx},${q.bz}); const id=SJ.pide(e,'${atk}',${q.px},${q.pz},${q.rnd},${atk === 'picado' || atk === 'embestida' || atk === 'aullido' || atk === 'golpe_suelo' ? 0.2 : 0}); return JSON.stringify({id,dur:e.ataque?.dur??0,telegraph:+e.telegraph.toFixed(3),son:window.SON.slice(),e:{x:e.x,z:e.z}});})()`);
       const aviOk = ini.id === atk && Math.abs(ini.dur - s.avisos[atk]) < 1e-6 && ini.son.includes(`${s.prefijo}_aviso`);
       const dentro = await J(`(()=>{const e=SJ.e; window.SON.length=0; return JSON.stringify(SJ.corre(e,${q.px},${q.pz}));})()`);
       const hit = dentro.hits[0];
@@ -110,7 +110,7 @@ try {
         ve(aviOk && zonaOk && sonOk, `${s.nombre} ${atk}: aviso ${s.avisos[atk]}s, un golpe a los ${hit?.t ?? '-'}s${unimp ? ' imparable' : ''}`, { ini, hit, hits: dentro.hits.length, son: sonOk, minY: dentro.minY });
         if (q.out) {
           // repetir el ataque apartando a Sela de la zona en cuanto arranca
-          const fuera = await J(`(()=>{const g=game.interno,e=SJ.e; SJ.limpia(); SJ.pon(e,${q.bx},${q.bz}); const id=SJ.pide(e,'${atk}',${q.px},${q.pz},${q.rnd},0); const r=SJ.corre(e,${q.px},${q.pz},{moverA:[${q.out[0]},${q.out[1]}],desde:0.02}); return JSON.stringify({id,...r});})()`);
+          const fuera = await J(`(()=>{const g=game.interno,e=SJ.e; SJ.limpia(); SJ.pon(e,${q.bx},${q.bz}); const id=SJ.pide(e,'${atk}',${q.px},${q.pz},${q.rnd},${atk === 'picado' || atk === 'embestida' || atk === 'aullido' || atk === 'golpe_suelo' ? 0.2 : 0}); const r=SJ.corre(e,${q.px},${q.pz},{moverA:[${q.out[0]},${q.out[1]}],desde:0.02}); return JSON.stringify({id,...r});})()`);
           ve(fuera.id === atk && fuera.hits.length === 0, `${s.nombre} ${atk}: fuera de su zona no dana`, { id: fuera.id, hits: fuera.hits.length });
           sueloMin = Math.min(sueloMin, fuera.minY);
         }

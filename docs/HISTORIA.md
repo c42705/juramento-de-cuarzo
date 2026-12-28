@@ -7,7 +7,7 @@ Textos finales, clave por clave: `docs/guion_textos.json` (147).
 ## La historia en corto
 - El **Cristal Madre**, bajo el altar de Alto Sello, recuerda nombres; su sueño convierte el mundo en cuarzo. Lo contiene una vigilia: el **Juramento de los Ojos Abiertos**, sostenido por tres custodios que fueron personas.
 - La **Iglesia del Sello** convirtió la vigilia en renta: peajes, el Libro del Sello y la **décima**, niñas marcadas que entregan los pueblos endeudados.
-- **Hace 20 años** Vado Ceniza debía 300 monedas y dos cosechas. Maren bajó al pozo para que no se llevaran a su hija; el Anciano firmó. Se la llevaron igual, con 7 años. Esa noche el pulso de la Madre petrificó el bosque del sur y se selló el pozo.
+- **Hace 20 años** Vado Ceniza debía 300 monedas y dos cosechas. Su hija, de 7 años, quedó como garantía de la deuda; el Anciano firmó. Maren bajó al pozo para pagar lo que faltaba y recuperarla, y nunca volvió: la Iglesia cerró la cuenta y se quedó con la niña (decidido el 28-12). Sela cree que su madre la entregó, hasta la revelación final. Esa noche el pulso de la Madre petrificó el bosque del sur y se selló el pozo.
 - **Hace 10 años** la hija huyó de la abadía, con 17. La Abadesa desterró a la hermana Ile a vigilar el pozo.
 - **Hace 3 inviernos** el Rey Ciego dio su sentencia ante la Abadesa y el Clérigo: es el «segundo despertar».
 - **Hoy** vuelve con 27 años y el nombre que la abadía da a todas las marcadas: Sela, «la sellada». Parece una heroína. Viene a cobrar.

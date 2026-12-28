@@ -99,7 +99,15 @@ export interface BuiltZone {
     pulse?: boolean;
     pulseSpeed?: number;
   }>;
-  animatedObjects: Array<{ mesh: THREE.Object3D; baseY: number; phase: number; spin?: number }>;
+  animatedObjects: Array<{
+    mesh: THREE.Object3D;
+    baseY: number;
+    phase: number;
+    spin?: number;
+    /** no aplicar el balanceo normal; lo mueve su propio update */
+    quiet?: boolean;
+    update?: (dt: number) => void;
+  }>;
   quartzDust?: ZoneQuartzDust;
   mazmorra?: Mazmorra;
   fogColor: number;

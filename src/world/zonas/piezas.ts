@@ -60,11 +60,34 @@ function tubo(t: Tubo, r: () => number, a: THREE.Vector3, dir: THREE.Vector3, la
   for (let j = 0; j < lados; j++) t.i.push(f + j, f + j + 1, cen);
   return eje;
 }
+const geoCache = new Map<string, THREE.BufferGeometry>();
+/** Huella del contenido de una pieza: dos piezas con los mismos datos dan la misma, aunque sean objetos distintos */
+const huella = (g: THREE.BufferGeometry): string => {
+  let h = 2166136261, h2 = 5381, n = 0;
+  for (const k of Object.keys(g.attributes).sort()) {
+    const a = (g.attributes[k] as THREE.BufferAttribute).array, q = a.BYTES_PER_ELEMENT === 4 ? new Uint32Array(a.buffer, a.byteOffset, a.length) : a;
+    for (let i = 0; i < q.length; i++) { h = Math.imul(h ^ q[i], 16777619); h2 = (Math.imul(h2, 33) + q[i]) | 0; }
+    n += q.length; h = Math.imul(h ^ k.length, 16777619);
+  }
+  const ix = g.index?.array; if (ix) { for (let i = 0; i < ix.length; i++) h = Math.imul(h ^ ix[i], 16777619); n += ix.length; }
+  return `${h}_${h2}_${n}`;
+};
+/** Guarda la pieza recien calculada y entrega SIEMPRE una copia: quien la pide la mueve, la gira o la libera a su gusto. */
+const memoGeo = <T extends THREE.BufferGeometry>(k: string, f: () => T): THREE.BufferGeometry => {
+  let g = geoCache.get(k);
+  if (!g) { g = f(); geoCache.set(k, g); }
+  const copia = new THREE.BufferGeometry().copy(g);
+  copia.userData = { ...g.userData };
+  return copia;
+};
 const cierra = (t: Tubo): THREE.BufferGeometry => {
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(t.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(t.u, 2)); g.setIndex(t.i); g.computeVertexNormals(); return g;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(t.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(t.u, 2)); g.setIndex(t.i); g.computeVertexNormals(); return g.toNonIndexed();
 };
 /** Arbol de piedra: raices, tronco torcido y ramas partidas */
 export function arbol(x: number, z: number, alto: number, semilla: number, grueso = 0.42, roto = false): THREE.BufferGeometry {
+  return memoGeo(`arb${x}|${z}|${alto}|${semilla}|${grueso}|${roto ? 1 : 0}`, () => arbolR(x, z, alto, semilla, grueso, roto));
+}
+function arbolR(x: number, z: number, alto: number, semilla: number, grueso = 0.42, roto = false): THREE.BufferGeometry {
   const r = azar(semilla * 7919 + 13), t: Tubo = { p: [], u: [], i: [] }, base = V3(x, -0.15, z);
   for (let k = 0, n = 5; k < n; k++) { const a = (k / n) * 6.283 + r() * 0.7; tubo(t, r, V3(x, 0.42 * grueso * 2, z), V3(Math.cos(a), -0.34, Math.sin(a)), grueso * (1.9 + r() * 1.3), grueso * 0.56, grueso * 0.14, 0.3, 7, 5); }
   const eje = tubo(t, r, base, V3((r() - 0.5) * 0.3, 1, (r() - 0.5) * 0.25), alto, grueso, roto ? grueso * 0.62 : grueso * 0.28, 0.2, 10, 8);
@@ -79,9 +102,11 @@ export function arbol(x: number, z: number, alto: number, semilla: number, grues
 }
 /** Racimo de raices que salen de la tierra y se curvan hacia dentro */
 export function raices(semilla: number, n = 6, radio = 0.75, alto = 1.5): THREE.BufferGeometry {
-  const r = azar(semilla * 613 + 3), t: Tubo = { p: [], u: [], i: [] };
-  for (let k = 0; k < n; k++) { const a = (k / n) * 6.283 + r() * 0.6, d = radio * (0.7 + r() * 0.4); tubo(t, r, V3(Math.cos(a) * d, -0.3, Math.sin(a) * d), V3(-Math.cos(a) * 0.35, 1, -Math.sin(a) * 0.35), alto * (0.7 + r() * 0.5), 0.19, 0.015, 0.5, 6, 6); }
-  return cierra(t);
+  return memoGeo(`rai${semilla}|${n}|${radio}|${alto}`, () => {
+    const r = azar(semilla * 613 + 3), t: Tubo = { p: [], u: [], i: [] };
+    for (let k = 0; k < n; k++) { const a = (k / n) * 6.283 + r() * 0.6, d = radio * (0.7 + r() * 0.4); tubo(t, r, V3(Math.cos(a) * d, -0.3, Math.sin(a) * d), V3(-Math.cos(a) * 0.35, 1, -Math.sin(a) * 0.35), alto * (0.7 + r() * 0.5), 0.19, 0.015, 0.5, 6, 6); }
+    return cierra(t);
+  });
 }
 /** Altura del relieve en un punto (para plantar cosas encima) */
 export function alturas(g: THREE.BufferGeometry): (x: number, z: number) => number {
@@ -91,11 +116,15 @@ export function alturas(g: THREE.BufferGeometry): (x: number, z: number) => numb
 }
 /** Tronco tumbado; devuelve corteza y los dos cortes */
 export function tronco(x: number, z: number, largo: number, rad: number, giro: number, semilla: number): { corteza: THREE.BufferGeometry; cortes: THREE.BufferGeometry[] } {
-  const r = azar(semilla * 331 + 7), t: Tubo = { p: [], u: [], i: [] }, d = V3(Math.cos(giro), 0, Math.sin(giro)), a = V3(x, rad * 0.82, z).addScaledVector(d, -largo / 2);
-  const e = tubo(t, r, a, d, largo, rad, rad * 0.86, 0.0, 14, 6);
-  for (let k = 0; k < 3; k++) { const q = e[1 + k * 2]; tubo(t, r, q, V3((r() - 0.5) * 0.6, 1, 0.5 - r()), 0.7 + r() * 0.7, rad * 0.3, rad * 0.2, 0.3, 7, 3); }
-  const cortes = [-1, 1].map((s) => { const g = new THREE.CircleGeometry(rad * (s < 0 ? 1.06 : 0.92), 20); g.rotateY(s < 0 ? -Math.PI / 2 : Math.PI / 2); g.rotateY(-giro); const p = V3(x, rad * 0.82, z).addScaledVector(d, s * (largo / 2 + (s < 0 ? 0.012 : 0.2))); g.translate(p.x, p.y, p.z); return g; });
-  return { corteza: cierra(t), cortes };
+  const k = `tro${x}|${z}|${largo}|${rad}|${giro}|${semilla}`;
+  const corteza = memoGeo(k + 'c', () => {
+    const r = azar(semilla * 331 + 7), t: Tubo = { p: [], u: [], i: [] }, d = V3(Math.cos(giro), 0, Math.sin(giro)), a = V3(x, rad * 0.82, z).addScaledVector(d, -largo / 2);
+    const e = tubo(t, r, a, d, largo, rad, rad * 0.86, 0.0, 14, 6);
+    for (let j = 0; j < 3; j++) { const q = e[1 + j * 2]; tubo(t, r, q, V3((r() - 0.5) * 0.6, 1, 0.5 - r()), 0.7 + r() * 0.7, rad * 0.3, rad * 0.2, 0.3, 7, 3); }
+    return cierra(t);
+  });
+  const cortes = [-1, 1].map((s) => memoGeo(`${k}c${s}`, () => { const g = new THREE.CircleGeometry(rad * (s < 0 ? 1.06 : 0.92), 20); g.rotateY(s < 0 ? -Math.PI / 2 : Math.PI / 2); g.rotateY(-giro); const p = V3(x, rad * 0.82, z).addScaledVector(V3(Math.cos(giro), 0, Math.sin(giro)), s * (largo / 2 + (s < 0 ? 0.012 : 0.2))); g.translate(p.x, p.y, p.z); return g.index ? g.toNonIndexed() : g; }));
+  return { corteza, cortes };
 }
 /** Uv a escala real segun hacia donde mira cada cara */
 export function cajaUv(g0: THREE.BufferGeometry, lado: number): THREE.BufferGeometry {
@@ -112,6 +141,7 @@ export function cajaUv(g0: THREE.BufferGeometry, lado: number): THREE.BufferGeom
 }
 /** Roca tallada a golpes: esfera recortada por planos */
 export function roca(x: number, z: number, r: number, alto: number, semilla: number, cortes = 13, hunde = 0.18): THREE.BufferGeometry {
+  return memoGeo(`roc${x}|${z}|${r}|${alto}|${semilla}|${cortes}|${hunde}`, () => {
   const a = azar(semilla * 977 + 5), g = new THREE.IcosahedronGeometry(1, 4), p = g.attributes.position as THREE.BufferAttribute, arr = p.array as Float32Array;
   const pl = new Float32Array(cortes * 4);
   for (let k = 0; k < cortes; k++) {
@@ -130,9 +160,13 @@ export function roca(x: number, z: number, r: number, alto: number, semilla: num
     arr[i3] = vx * r + x; arr[i3 + 1] = yOut < -0.1 ? -0.1 : yOut; arr[i3 + 2] = vz * rz + z;
   }
   return cajaUv(g, 64 * PX);
+  });
 }
 /** Capa que se posa sobre lo que mira hacia arriba: nieve o costra de sal */
 export function capa(g: THREE.BufferGeometry, grosor = 0.07, corte = 0.62, lado = 144 * PX): THREE.BufferGeometry {
+  return memoGeo(`cap${huella(g)}|${grosor}|${corte}|${lado}`, () => capaR(g, grosor, corte, lado));
+}
+function capaR(g: THREE.BufferGeometry, grosor: number, corte: number, lado: number): THREE.BufferGeometry {
   const q = g.index ? g.toNonIndexed() : g, p = q.attributes.position, o: number[] = [];
   for (let i = 0; i < p.count; i += 3) {
     _A.fromBufferAttribute(p, i); _B.fromBufferAttribute(p, i + 1); _C.fromBufferAttribute(p, i + 2);
@@ -149,7 +183,15 @@ export function capa(g: THREE.BufferGeometry, grosor = 0.07, corte = 0.62, lado 
   }
   const r = new THREE.BufferGeometry(); r.setAttribute('position', new THREE.Float32BufferAttribute(o, 3)); return cajaUv(r, lado);
 }
-export const junta = (l: THREE.BufferGeometry[]): THREE.BufferGeometry => mergeGeometries(l.map((g) => { const q = g.index ? g.toNonIndexed() : g; for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(n)) q.deleteAttribute(n); return q; }))!;
+export const junta = (l: THREE.BufferGeometry[]): THREE.BufferGeometry => mergeGeometries(l.map((g0) => {
+  let q = g0.index ? g0.toNonIndexed() : g0;
+  const extra = Object.keys(q.attributes).some((n) => !['position', 'normal', 'uv'].includes(n));
+  if (extra) {
+    if (q.userData.shared) { const c = q.clone(); q = c; }
+    for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(n)) q.deleteAttribute(n);
+  }
+  return q;
+}))!;
 /** Agrupa geometrias en celdas espaciales 3x3 para que el frustum culling descarte lo que esta fuera de camara */
 export function ponCeldas(o: Obra, geos: THREE.BufferGeometry[], m: THREE.Material, sombra = true, conSuaves = false): void {
   if (!geos.length) return;
@@ -166,7 +208,7 @@ export function ponCeldas(o: Obra, geos: THREE.BufferGeometry[], m: THREE.Materi
   for (const b of buckets) {
     if (!b.length) continue;
     const merged = junta(b);
-    for (const g of b) g.dispose();
+    for (const g of b) if (!g.userData?.shared) g.dispose();
     pon(o, conSuaves ? suaves(merged) : merged, m, sombra);
   }
 }
@@ -181,14 +223,22 @@ export function lamina(o: Obra, map: string, x: number, z: number, w: number, h:
 }
 /** Charco o lago de borde irregular, a ras de suelo */
 export function charco(x: number, z: number, rx: number, rz: number, semilla: number, y = 0.02, lado = 144 * PX): THREE.BufferGeometry {
-  const g = new THREE.CircleGeometry(1, 72), p = g.attributes.position as THREE.BufferAttribute, u = g.attributes.uv as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)), q = i ? 1 + 0.1 * Math.sin(a * 3 + semilla) + 0.06 * Math.sin(a * 7 + semilla * 2) + 0.03 * Math.sin(a * 17) : 0, X = x + Math.cos(a) * rx * q, W = z - Math.sin(a) * rz * q; p.setXYZ(i, X, y, W); u.setXY(i, X / lado, W / lado); }
-  g.computeVertexNormals(); return g;
+  return memoGeo(`cha${x}|${z}|${rx}|${rz}|${semilla}|${y}|${lado}`, () => {
+    const g = new THREE.CircleGeometry(1, 72), p = g.attributes.position as THREE.BufferAttribute, u = g.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)), q = i ? 1 + 0.1 * Math.sin(a * 3 + semilla) + 0.06 * Math.sin(a * 7 + semilla * 2) + 0.03 * Math.sin(a * 17) : 0, X = x + Math.cos(a) * rx * q, W = z - Math.sin(a) * rz * q; p.setXYZ(i, X, y, W); u.setXY(i, X / lado, W / lado); }
+    g.computeVertexNormals(); return g.index ? g.toNonIndexed() : g;
+  });
 }
 
 export interface Relieve { alto: number; /** altura junto al paso que queda al norte: mas alta lo taparia */ bajo: number; semilla: number; /** metros de textura */ lado: number; rugoso?: number; /** cuanto sube por metro al alejarse */ sube?: number; /** 0: no se apaga lejos del camino */ apaga?: number; /** luz que le queda a lo alto de los muros que hay entre el camino y la camara */ sur?: number }
 /** Levanta roca donde no se puede pasar. Baja hacia la camara para no tapar el camino, y se oscurece al alejarse de el */
 export function macizo(libre: (c: number, r: number) => boolean, casillas: number, casilla: number, q: Relieve): THREE.BufferGeometry {
+  // la planta entra en la clave: dos zonas (o la misma con otra puerta abierta) no pueden compartir rocas
+  let planta = '';
+  for (let r = 0; r < casillas; r++) for (let c = 0; c < casillas; c++) planta += libre(c, r) ? 1 : 0;
+  return memoGeo(`mac${JSON.stringify(q)}|${casillas}|${casilla}|${planta}`, () => macizoR(libre, casillas, casilla, q));
+}
+function macizoR(libre: (c: number, r: number) => boolean, casillas: number, casilla: number, q: Relieve): THREE.BufferGeometry {
   const S = 0.5, F = 9, L = (casillas * casilla) / 2, N = Math.round((L + F) * 2 / S), a = azar(q.semilla), ru = q.rugoso ?? 1, W = N + 1;
   const H = new Float32Array(W * W), D = new Float32Array(W * W), V = new Uint8Array(W * W), X = new Float32Array(W * W), Z = new Float32Array(W * W);
   const grid = new Uint8Array(casillas * casillas);
@@ -236,6 +286,9 @@ export function macizo(libre: (c: number, r: number) => boolean, casillas: numbe
 }
 /** Normal suavizada por vertice, para que lo que se posa encima no se parta en triangulos */
 export function suaves(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  return memoGeo(`sua${huella(g)}`, () => suavesR(g));
+}
+function suavesR(g: THREE.BufferGeometry): THREE.BufferGeometry {
   const pa = g.attributes.position.array, na = g.attributes.normal.array, cnt = g.attributes.position.count;
   const idxMap = new Int32Array(cnt), S = new Map<number, number>();
   let sx = new Float32Array(Math.max(1024, cnt)), sy = new Float32Array(sx.length), sz = new Float32Array(sx.length), uniq = 0;
@@ -292,6 +345,10 @@ export function cubierta(o: Obra, roca: string, encima: string, p: THREE.MeshSta
 }
 /** Fracturas largas y sin repeticion sobre un lago helado: salen de los puntos dados y se ramifican */
 export function fracturas(origen: Array<[number, number, number]>, dentro: (x: number, z: number) => boolean, semilla: number, y = 0.026): THREE.BufferGeometry {
+  // `dentro` no entra en la clave: cada laguna debe usar su propia semilla
+  return memoGeo(`fra${semilla}|${JSON.stringify(origen)}|${y}`, () => fracturasR(origen, dentro, semilla, y));
+}
+function fracturasR(origen: Array<[number, number, number]>, dentro: (x: number, z: number) => boolean, semilla: number, y = 0.026): THREE.BufferGeometry {
   const r = azar(semilla), p: number[] = [], cola = origen.map(([x, z, a]) => ({ x, z, a, l: 6 + r() * 5, w: 0.034 }));
   while (cola.length && p.length < 60000) {
     const q = cola.pop()!; let { x, z, a, w } = q;

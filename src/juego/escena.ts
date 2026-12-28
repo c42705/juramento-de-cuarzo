@@ -24,6 +24,7 @@ import { Scenery, disposeObject, disposeZoneGroup, addRimLight } from '../world/
 import { liberaProyectil } from '../systems/proyectiles';
 import { GROUNDED_BILLBOARD_Q, createGroundedSpriteGeometry, createContactShadow, createOcclusionSilhouetteMaterial, acercaProfundidad } from './comun';
 import { sesionMaz } from './mazmorra';
+import { capturaAltar, entraAltar, vaciaAltar } from './altarHelado';
 import type { JuramentoGame } from '../main';
 import { cubierta } from '../world/zonas/piezas';
 import { brilloCristal } from '../systems/jefeRig';
@@ -48,11 +49,12 @@ const AMBIENTE_ZONA: Record<ZoneId, string> = {
   balsa_hundida: 'amb_marisma',
   camara_horno: 'amb_cripta',
   abside_coro: 'amb_capilla',
+  altar_helado: 'amb_capilla',
 };
 
 /** Los pueblos tienen su musica; el resto comparte la de siempre hasta que haya mas */
 // las salas de subjefe llevan la musica de su mazmorra
-const MUSICA_ZONA: Partial<Record<ZoneId, 'pueblo' | MusicaZona>> = { vado_ceniza: 'pueblo', alto_sello: 'pueblo', prados_ceniza: 'prados', vega_cuarzo: 'vega', sendero_molino: 'molino', sima_cuarzo: 'sima', cripta_ceniza: 'cripta', capilla_escarcha: 'capilla', claustro_juicio: 'claustro', minas_cuarzo: 'minas', cumbres_heladas: 'cumbres', bosque_petrificado: 'bosque', marisma_sal: 'marisma', balsa_hundida: 'marisma', camara_horno: 'cripta', abside_coro: 'capilla' };
+const MUSICA_ZONA: Partial<Record<ZoneId, 'pueblo' | MusicaZona>> = { vado_ceniza: 'pueblo', alto_sello: 'pueblo', prados_ceniza: 'prados', vega_cuarzo: 'vega', sendero_molino: 'molino', sima_cuarzo: 'sima', cripta_ceniza: 'cripta', capilla_escarcha: 'capilla', claustro_juicio: 'claustro', minas_cuarzo: 'minas', cumbres_heladas: 'cumbres', bosque_petrificado: 'bosque', marisma_sal: 'marisma', balsa_hundida: 'marisma', camara_horno: 'cripta', abside_coro: 'capilla', altar_helado: 'capilla' };
 export const musicaDeZona = (zona: ZoneId): 'pueblo' | 'vado' | MusicaZona => MUSICA_ZONA[zona] ?? 'vado';
 export const ambienteDeZona = (zona: ZoneId): string => AMBIENTE_ZONA[zona] ?? null;
 
@@ -464,10 +466,13 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
   }
   this.dashAfterimages = [];
   this.resetCombatState(false);
+  const altarPrevio = this.currentZone?.id === 'altar_helado' && zoneId === 'altar_helado' ? capturaAltar(this) : null;
+  if (this.currentZone?.id === 'altar_helado' && zoneId !== 'altar_helado') vaciaAltar(this);
 
   const cambiaDeZona = this.currentZone?.id !== zoneId || !this.progress.zonasPresentadas.includes(zoneId);
   this.nivelEntradaZona = this.progress.level;
   this.progress.zone = zoneId;
+  this.altar.resuelto = this.progress.unlockedWeapons.includes('weapon.frost_fang') || this.progress.mazmorras.includes('altar_helado:resuelto');
   if (!Array.isArray(this.progress.discoveredRooms)) {
     this.progress.discoveredRooms = ['vado_ceniza'];
   }
@@ -492,6 +497,7 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
   this.mazGuardas = false;
   const built = this.montaDecorado(zoneId);
   [spawnX, spawnZ] = this.entraMazmorra(spawnX, spawnZ);
+  if (zoneId === 'altar_helado') entraAltar(this, altarPrevio);
 
   // Spawn NPCs
   this.creaNpcs(built);
@@ -624,6 +630,70 @@ export async function precalientaMateriales(this: JuramentoGame): Promise<void> 
   mats.add(silEnemigo);
   mats.add(createOcclusionSilhouetteMaterial(mapA, 0x72e8ff, 0.62, 1, 1, true));
 
+  // Variantes que las zonas crean sueltas (y sus versiones instanciadas): asi no se compila ningun shader al entrar
+  const extra: THREE.Material[] = [
+    new THREE.MeshLambertMaterial({ map: mapA, alphaTest: 0.5, side: S }),
+    new THREE.PointsMaterial({ color: 0xffffff, size: 0.1, transparent: true, opacity: 0.5, depthWrite: false }),
+    new THREE.PointsMaterial({ color: 0xffffff, size: 0.1, map: mapA, transparent: true, opacity: 0.5, depthWrite: false }),
+    new THREE.MeshBasicMaterial({ color: 0x05060a }),
+    new THREE.MeshBasicMaterial({ color: 0x05060a, side: S }),
+    new THREE.MeshBasicMaterial({ color: 0xff7a2a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }),
+    new THREE.MeshBasicMaterial({ color: 0x82e9ff, transparent: true, opacity: 0.2, side: S, depthWrite: false, blending: THREE.AdditiveBlending }),
+    new THREE.MeshBasicMaterial({ map: mapA }),
+    new THREE.MeshBasicMaterial({ map: mapA, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
+    new THREE.MeshBasicMaterial({ map: mapA, transparent: true, side: S, depthWrite: false, blending: THREE.AdditiveBlending }),
+    new THREE.MeshBasicMaterial({ map: mapA, side: S }),
+    new THREE.MeshBasicMaterial({ map: mapA, side: THREE.BackSide }),
+    new THREE.MeshBasicMaterial({ map: mapA, vertexColors: true, side: S }),
+    new THREE.MeshBasicMaterial({ vertexColors: true }),
+    new THREE.MeshBasicMaterial({ vertexColors: true, side: S }),
+    new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, side: S, depthWrite: false }),
+    new THREE.MeshStandardMaterial({ color: 0x8a8480, roughness: 0.45, metalness: 0.6 }),
+    new THREE.MeshStandardMaterial({ color: 0x8ceeff, emissive: 0x2ba8d8, emissiveIntensity: 1.15, roughness: 0.22, metalness: 0.18 }),
+    new THREE.MeshStandardMaterial({ color: 0xbaf6ff, emissive: 0x3ec8f2, emissiveIntensity: 1.35, roughness: 0.16, metalness: 0.25, transparent: true, opacity: 0.9 }),
+    new THREE.MeshStandardMaterial({ map: mapA, roughness: 0.92 }),
+    new THREE.MeshStandardMaterial({ map: mapA, color: 0x8a7468, roughness: 0.95, side: S }),
+    new THREE.MeshStandardMaterial({ map: mapA, flatShading: true, roughness: 0.88 }),
+    new THREE.MeshStandardMaterial({ map: mapA, flatShading: true, vertexColors: true, roughness: 0.88 }),
+    new THREE.MeshStandardMaterial({ map: mapA, flatShading: true, vertexColors: true, side: S, roughness: 0.88 }),
+    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }),
+    new THREE.MeshStandardMaterial({ map: mapA, transparent: true, opacity: 0.72, roughness: 0.15, depthWrite: false }),
+    new THREE.MeshStandardMaterial({ map: mapA, transparent: true, opacity: 0.72, roughness: 0.15 }),
+    new THREE.MeshStandardMaterial({ map: mapA, transparent: true, opacity: 0.72, roughness: 0.15, side: S }),
+    new THREE.MeshStandardMaterial({ map: mapA, alphaTest: 0.5, roughness: 0.9 }),
+    new THREE.MeshStandardMaterial({ map: mapA, alphaTest: 0.5, side: S, roughness: 0.9 }),
+    new THREE.MeshStandardMaterial({ map: mapA, alphaTest: 0.5, side: S, roughness: 0.9, vertexColors: true }),
+    new THREE.MeshStandardMaterial({ map: mapA, emissive: 0xffffff, emissiveIntensity: 1.6, roughness: 0.3 }),
+    new THREE.MeshStandardMaterial({ map: mapA, emissive: 0x4a9ac8, emissiveIntensity: 0.35, roughness: 0.15 }),
+    new THREE.MeshStandardMaterial({ map: mapA, emissiveMap: mapB, emissive: 0xffffff, emissiveIntensity: 0.8, roughness: 0.88, side: S }),
+    new THREE.MeshStandardMaterial({ map: mapA, emissiveMap: mapB, emissive: 0xffffff, emissiveIntensity: 0.7, roughness: 0.65 }),
+    new THREE.MeshStandardMaterial({ map: mapA, emissiveMap: mapB, emissive: 0xffffff, emissiveIntensity: 1.5, alphaTest: 0.5, vertexColors: true, side: S, roughness: 0.92 }),
+  ];
+  for (const m of extra) m.userData.shared = true;
+  if (esc.map.mata) extra.push(esc.begin(new THREE.Group()).grassMat());
+
+  await dibujaMuestra(this, [...mats], false);
+  this.materialesPrecalentados = [...mats, ...extra];
+  calientaProgramas.call(this, mats);
+}
+
+/**
+ * Segunda tanda, ya con el titulo en pantalla: variantes instanciadas y de sombra de todas las zonas, de pocas en pocas y en
+ * ratos libres. Hacerlo antes del titulo alargaba la carga 2,4 s.
+ */
+export async function calientaPorPartes(this: JuramentoGame): Promise<void> {
+  const todos = this.materialesPrecalentados;
+  for (let i = 0; i < todos.length; i += 2) {
+    await new Promise<void>((r) => (window.requestIdleCallback ? window.requestIdleCallback(() => r(), { timeout: 250 }) : window.setTimeout(r, 40)));
+    const tanda = todos.slice(i, i + 2);
+    await dibujaMuestra(this, tanda, true);
+    calientaProgramas.call(this, tanda);
+  }
+  this.todoPrecalentado = true;
+}
+
+/** Compila los programas de unos materiales con las luces, niebla y destino del juego. completa: ademas instanciados y sombras. */
+async function dibujaMuestra(g: JuramentoGame, mats: THREE.Material[], completa: boolean): Promise<void> {
   // Escena de muestra con las mismas luces que la escena real (la clave de programa incluye su numero)
   const escena = new THREE.Scene();
   escena.fog = new THREE.FogExp2(0x161b22, 0.015);
@@ -643,28 +713,50 @@ export async function precalientaMateriales(this: JuramentoGame): Promise<void> 
   const geoPuntos = new THREE.BufferGeometry();
   geoPuntos.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
   const grupo = new THREE.Group();
+  const identidad = new THREE.Matrix4();
   for (const m of mats) {
-    const mesh = m instanceof THREE.PointsMaterial ? new THREE.Points(geoPuntos, m) : new THREE.Mesh(geo, m);
+    if (m instanceof THREE.PointsMaterial) {
+      const pts = new THREE.Points(geoPuntos, m); pts.castShadow = true; grupo.add(pts); continue;
+    }
+    const mesh = new THREE.Mesh(geo, m);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     grupo.add(mesh);
+    if (!completa) continue;
+    const inst = new THREE.InstancedMesh(geo, m, 1);
+    inst.setMatrixAt(0, identidad);
+    inst.setColorAt(0, new THREE.Color(1, 1, 1));
+    inst.castShadow = true;
+    inst.receiveShadow = true;
+    inst.position.x = 2;
+    grupo.add(inst);
   }
   escena.add(grupo);
   const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 50);
-  cam.position.set(0, 0, 4);
+  cam.position.set(0, 0, 10);
   cam.lookAt(0, 0, 0);
   // Los materiales de la escena se dibujan en el RenderTarget lineal del compositor: compilamos igual.
-  // Los materiales de profundidad de sombra se compilan al primer dibujo real (no multiplicar la carga).
-  const previo = this.renderer.getRenderTarget();
+  // Un dibujo real de la muestra compila tambien las variantes de profundidad de sombra (y las instanciadas).
   const rt = new THREE.WebGLRenderTarget(1, 1);
-  this.renderer.setRenderTarget(rt);
-  await this.renderer.compileAsync(escena, cam);
-  this.renderer.setRenderTarget(previo);
+  // El juego sigue dibujando mientras se espera: el destino se cambia solo durante cada llamada
+  const enMuestra = <T>(f: () => T): T => {
+    const previo = g.renderer.getRenderTarget();
+    g.renderer.setRenderTarget(rt);
+    try { return f(); } finally { g.renderer.setRenderTarget(previo); }
+  };
+  await enMuestra(() => g.renderer.compileAsync(escena, cam));
+  if (completa) {
+    const { autoUpdate, needsUpdate } = g.renderer.shadowMap;
+    g.renderer.shadowMap.autoUpdate = true;
+    enMuestra(() => g.renderer.render(escena, cam));
+    g.renderer.shadowMap.autoUpdate = autoUpdate;
+    g.renderer.shadowMap.needsUpdate = needsUpdate;
+  }
+  for (const o of grupo.children) if (o instanceof THREE.InstancedMesh) o.dispose();
+  dir.shadow.dispose();
   rt.dispose();
   geo.dispose();
   geoPuntos.dispose();
-  this.materialesPrecalentados = [...mats];
-  calientaProgramas.call(this, mats);
 }
 
 /** Fuerza la consulta de uniformes/atributos de cada programa (ACTIVE_UNIFORMS/ACTIVE_ATTRIBUTES)

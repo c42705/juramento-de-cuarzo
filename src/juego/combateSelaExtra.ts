@@ -22,6 +22,7 @@ import type { JuramentoGame } from '../main';
 
 
 import { getStats, getWeaponElementalAdvantage } from './combateSelaBase';
+import { pierdeLlamaPorEsquiva } from './altarHelado';
 
 export function updateArma(this: JuramentoGame, dt: number, rawDt: number): void {
   const wid = this.progress.equippedWeapon, leg = LEGENDARIAS[wid], el = elementoDe(wid), p = this.playerGroup.position, act = this.rig.busy;
@@ -88,6 +89,7 @@ export function triggerPerfectDodge(this: JuramentoGame, attacker?: LiveEnemy): 
 export function performDodge(this: JuramentoGame): void {
   if (this.dodgeCooldown > 0 || this.dodgeTimer > 0) return;
   if (this.staggerBlock > 0 || this.stoneTimer > 0) return;
+  pierdeLlamaPorEsquiva(this);
   // Upgraded Dash: longer distance (~5.3m), faster burst, afterimages & speed streaks!
   this.dodgeTimer = 0.28;
   this.dodgeCooldown = 0.56;

@@ -156,6 +156,13 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         requiresKeyItem: 'seal_pass',
         get lockedReason() { return _t('mapa.sellado_gate_frost_chapel_paga'); },
       },
+      {
+        door_id: 'molino_este',
+        local_pos: { x: 262, y: 42 },
+        target_room_id: 'altar_helado',
+        target_door_id: 'altar_oeste',
+        is_locked: false,
+      },
     ],
     fast_travel_points: [
       {
@@ -484,4 +491,5 @@ export const MAP_ROOM_IDS: ZoneId[] = [
   'cumbres_heladas',
   'bosque_petrificado',
   'marisma_sal',
+  'altar_helado',
 ];

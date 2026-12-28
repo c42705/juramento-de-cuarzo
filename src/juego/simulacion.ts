@@ -448,7 +448,8 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
     inBattle,
     bossHud,
     envHud,
-    activeModifier
+    activeModifier,
+    this.currentZone?.id === 'altar_helado' ? this.altar.frio : 0
   );
 }
 

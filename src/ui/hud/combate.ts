@@ -226,7 +226,8 @@ export function updateHud(this: GameHUD,
   inBattle: boolean,
   activeBoss: BossHudInfo | null,
   envInfo: EnvHudInfo,
-  activeModifier: 'none' | 'skills' | 'items' = 'none'
+  activeModifier: 'none' | 'skills' | 'items' = 'none',
+  altarFrio = 0
 ): void {
   const hpPct = Math.max(0, Math.min(100, (p.hp / Math.max(1, p.maxHp)) * 100));
   const isCritical = hpPct <= 25 && p.hp > 0;
@@ -396,6 +397,8 @@ export function updateHud(this: GameHUD,
   }
   if (stormActive) statusKey += 'neg-storm|';
   else if (isCritical && negCount === 0) statusKey += 'neg-critical|';
+  const tieneFrio = playerStatuses.some((s) => (s.type === 'chill' || s.type === 'frozen') && s.remaining > 0);
+  if (altarFrio > 0.01 && !tieneFrio) statusKey += `altar-frio-${Math.ceil(altarFrio * 20)}|`;
   for (const s of playerStatuses) if (s.type === 'haste' && s.remaining > 0) statusKey += `pos-haste-${Math.ceil(s.remaining)}|`;
   if (frostDiscountRemaining > 0) statusKey += `pos-frost-${Math.ceil(frostDiscountRemaining)}|`;
   if (!(frostDiscountRemaining > 0) && !isCritical) statusKey += isResonant ? 'base-mark-on|' : 'base-mark-ready|';
@@ -429,6 +432,20 @@ export function updateHud(this: GameHUD,
       slots.push({ key: 'neg-storm', positive: false, get label() { return _t('hud.tormenta_de_cuarzo'); }, pngSrc: 'assets/ui/player/status_chill_alert.png' });
     } else if (isCritical && slots.length === 0) {
       slots.push({ key: 'neg-critical', positive: false, get label() { return _t('hud.peligro_critico_pv_25'); }, pngSrc: 'assets/ui/player/status_chill_alert.png' });
+    }
+    if (altarFrio > 0.01 && !tieneFrio) {
+      const pct = Math.round(altarFrio * 100);
+      const pngSrc = imagenEstado('chill') ?? undefined;
+      slots.push({
+        key: `altar-frio-${Math.ceil(altarFrio * 20)}`,
+        positive: false,
+        label: `${statusDisplayName('chill')} (${pct}%)`,
+        statusType: 'chill',
+        pngSrc,
+        propio: Boolean(pngSrc),
+        fallbackType: 'chill',
+        secs: Math.max(1, Math.ceil((1 - altarFrio) * 14)),
+      });
     }
     for (const s of playerStatuses) {
       if (s.type === 'haste' && s.remaining > 0) {

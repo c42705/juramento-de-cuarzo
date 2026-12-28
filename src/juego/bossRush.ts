@@ -8,6 +8,7 @@ import { cargaHeroina, cargaMarca, guardaHeroina, guardaMarca, pausaGuardado } f
 import type { PersistentProgress, ZoneId } from '../types';
 import type { LiveEnemy } from '../systems/combat';
 import { musicaDeZona } from './escena';
+import { alVolverAlTitulo } from './altarHelado';
 import { muestraLogoDerrota } from '../ui/hud/logos';
 
 /**
@@ -171,6 +172,7 @@ export function sale(g: JuramentoGame): void {
   g.progress = r.partida;
   playerEconomy.syncFromProgress(g.progress);
   g.applyEquippedArmorSprite();
+  alVolverAlTitulo(g);
   g.screen = 'title';
   g.loadZone(g.progress.zone, g.progress.playerX, g.progress.playerZ);
   pausaGuardado(false);

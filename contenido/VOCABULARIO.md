@@ -255,3 +255,9 @@ x crece hacia el este y z hacia el sur. Para poner a alguien, copia uno de los s
 - Rivales: `confesor_pendulo` Confesor del Péndulo
 - Salidas: `capilla_escarcha`
 - Sitios libres: x 1, z -1 (centro); x -5, z 1 (centro); x 1, z 5 (centro); x -1, z -7 (norte); x 7, z -1 (este); x 5, z -7 (norte); x -7, z -5 (oeste); x 7, z 5 (este)
+
+### `altar_helado` Altar Helado
+
+- Rivales: ninguno
+- Salidas: `sendero_molino`
+- Sitios libres: x -1, z -9 (norte); x -7, z -9 (norte oeste); x 5, z -11 (norte); x -3, z -15 (norte); x -13, z -9 (norte oeste); x 11, z -13 (norte este); x 3, z -17 (norte); x -9, z -15 (norte oeste)

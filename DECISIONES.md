@@ -240,3 +240,16 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 - **ElevenLabs (28-12):** el usuario confirma que la cuenta «pago» tenía suscripción activa el 26 y 27-12.
 - **Abadesa (28-12):** «Guardarla para el final»: la frase de Maren y el pozo pasa a la revelación, tras el Rey Ciego; antes solo da el encargo. Mostrar el texto nuevo antes de usarlo.
 - **Repositorio (28-12):** «Dejarlo público». c42705/juramento-de-cuarzo es público a propósito: todo lo que se sube se ve. Revisar siempre con el escáner antes de subir.
+
+## 28-12, tarde (para la Prueba 6)
+- **Llave de cuarzo:** el jugador no sabe que está en el cofre del molino hasta que el Anciano confiesa.
+- **El Pozo lo abre Sela.** Ile solo le explica cómo usar la llave.
+- **Clérigo:** avisa del descuento o del recargo según se pagara el peaje. Su frase del «segundo despertar» se queda.
+- **Salas de subjefes:** al salir, Sela aparece frente a la puerta.
+- **Correr de Sela:** se queda como está en la Prueba 6; lo juzga jugando.
+- **Inglés:** el juego sigue el idioma del navegador si no hay otro elegido.
+- **Confesor del Péndulo:** barrido en anillo (2,5 a 6 m, aviso de 1 s), a prueba.
+- **Abadesa:** textos aprobados en `docs/abadesa_textos_corregidos.md` (escenas 1 a 9).
+- **Maren y Sela:** Sela quedó como garantía de la deuda (300 monedas pagadas con ella; faltaban dos cosechas). Maren bajó al pozo para pagar el resto y recuperarla, y nunca volvió: quedó convertida en custodia. La Iglesia cerró la cuenta y se quedó con la niña. Sela escapó y cree que su madre la entregó, hasta la revelación final.
+- **Altar Helado (28-12, noche):** seis braseros en vez de cuatro, dos de ellos junto al altar; se consumen y hay que avivarlos; la llama dura menos y el alcance es más corto. El hielo se derrite solo mientras arden los dos del altar.
+- **Puerta del emblema (28-12, noche):** va en un muro de catedral de lado a lado, con vitrales rojos, violetas y dorados y rosetón (diseño B, `.pruebas/fachada/fachada_b.png`).

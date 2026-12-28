@@ -46,6 +46,7 @@ import * as consola from './juego/consola';
 import * as mazmorra from './juego/mazmorra';
 import * as npcs from './juego/npcs';
 import * as estadosSela from './juego/estadosSela';
+import { estadoAltarInicial, sesionAltarVacia, type EstadoAltar, type SesionAltar } from './juego/altarHelado';
 
 import * as mainBoot from './mainBoot';
 import * as mainExtra from './mainExtra';
@@ -64,6 +65,8 @@ baseLightIntensities: number[] = [];
 fog = new THREE.FogExp2(0x161b22, 0.018);
 textures!: SharedTextures;
 materialesPrecalentados: THREE.Material[] = [];
+/** true cuando termina la tanda de materiales que se prepara con el titulo ya en pantalla */
+todoPrecalentado = false;
 spriteTexCache = new Map<string, THREE.Texture>();
 texLoader = new THREE.TextureLoader();
 audio = new GameAudio();
@@ -234,6 +237,8 @@ pausaPrevia = false;
 estilo: EstiloMundo = ESTILO_INICIAL;
 mazSesion = mazmorra.sesionMaz();
 mazGuardas = false;
+altar: EstadoAltar = estadoAltarInicial();
+altarSesion: SesionAltar = sesionAltarVacia();
 readonly escenarios = new Map<EstiloMundo, Promise<Scenery>>();
 startingGame = false;
 cargaDiferida: Promise<void> | null = null;

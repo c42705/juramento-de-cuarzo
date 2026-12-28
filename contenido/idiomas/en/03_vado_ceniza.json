@@ -40,7 +40,7 @@
   "dialogos.vado_well_key.opciones.0.texto": "Go down the Well.",
   "dialogos.vado_well_key.opciones.0.exige.aviso": "The Quartz Key is required",
   "dialogos.vado_well_key.opciones.1.texto": "Not yet.",
-  "dialogos.vado_well_open.lineas.0.texto": "The Well's seal is still in place. The Quartz Key is needed, hidden in the mill chest.",
+  "dialogos.vado_well_open.lineas.0.texto": "The Well's seal is still in place. A quartz key is needed. Someone in Vado must know where it is.",
   "dialogos.vado_well_open.opciones.0.texto": "Step away from the wellhead.",
   "dialogos.vado_merchant.lineas.0.texto": "If you head up to the Prados, don't go without potions or a new blade. Quartz dust dulls steel in a single night.",
   "dialogos.vado_merchant.lineas.1.texto": "I need supplies that can withstand the vein and fresh news from the northern roads.",

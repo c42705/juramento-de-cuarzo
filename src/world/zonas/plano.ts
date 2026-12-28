@@ -7,7 +7,7 @@ import { ALTO, ALTO2, visteInterior } from './interiores';
 import { createCrystalSpire, createLanternPillar, type Obra } from './comun';
 
 /** Levanta una mazmorra a partir de su plano de letras (src/data/mazmorras.ts). Las reglas viven en src/juego/mazmorra.ts */
-export type TipoPieza = 'o' | 'q' | 'h' | 'l' | 'V' | 'v' | 'X' | 'x' | 'b' | 'D' | 'S' | 'W' | 'A' | 'B' | 'k' | 'c' | 'i' | 't' | '^';
+export type TipoPieza = 'o' | 'q' | 'h' | 'l' | 'V' | 'v' | 'X' | 'x' | 'b' | 'D' | 'S' | 'W' | 'A' | 'B' | 'k' | 'c' | 'i' | 't' | '^' | 'f' | 'e';
 export interface PiezaMaz {
   id: string;
   tipo: TipoPieza;
@@ -50,6 +50,8 @@ export interface Mazmorra {
   color: number;
   luz: number;
   entrada: [number, number];
+  /** piezas propias del Altar Helado: bloque de hielo, trozos, haz y espada */
+  altar?: { hielo: THREE.Mesh; trozos: THREE.Group; haz: THREE.Group; espada: THREE.Group; reja: THREE.Group; yEspada: number };
 }
 /** Recorrido de una vagoneta. paso: va y viene sola; empuje: espera a que Sela la lance contra el tapon */
 export interface Via {

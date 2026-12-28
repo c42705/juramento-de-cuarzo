@@ -4,7 +4,7 @@
       "tipo": "principal",
       "titulo": "El Pozo de Vado Ceniza",
       "resumen": "Abre el Pozo con la Llave de cuarzo, o fuérzalo",
-      "descripcion": "La llave del cofre del molino abre el mecanismo del [[q:mq_well:pozo]]; la boca antigua de la Sima guarda lo que se enterró hace veinte años.",
+      "descripcion": "La Llave de cuarzo abre el mecanismo del [[q:mq_well:pozo]]; la boca antigua de la Sima guarda lo que se enterró hace veinte años.",
       "zona": "vado_ceniza",
       "senala": "vado_well",
       "tambienSenala": "vado_elder",
@@ -12,6 +12,10 @@
       "completa": "marca:pozo_abierto o vencido:maren o visitada:sima_cuarzo",
       "pasos": [
         { "si": "tiene:quartz_key", "texto": "Usa la Llave de cuarzo en el Pozo de Vado Ceniza (lado oeste de la plaza) para bajar a La Sima." },
+        {
+          "si": "no marca:llave_confesada",
+          "texto": "Averigua en Vado Ceniza dónde está la Llave de cuarzo. El Anciano parece saber algo."
+        },
         {
           "texto": "Busca la Llave de cuarzo en el cofre del molino, en el Sendero del Molino. Sin ella, el Pozo solo se fuerza con 3 Astillas de cristal, y lleva ante el Centinela enfurecido."
         }
@@ -46,6 +50,7 @@
       "pasos": [
         { "si": "en:sima_cuarzo", "texto": "Avanza hacia el centro de La Sima de Cuarzo y derrota a Maren (equipa Filo del Alba o usa Ascua)." },
         { "si": "tiene:quartz_key", "texto": "Baja por el Pozo de Vado Ceniza con la Llave de cuarzo." },
+        { "si": "no marca:llave_confesada", "texto": "Averigua en Vado Ceniza dónde está la Llave de cuarzo. El Anciano parece saber algo." },
         { "texto": "Busca la Llave de cuarzo en el cofre del molino, en el Sendero del Molino." }
       ]
     },

@@ -14,6 +14,7 @@ import type { ActiveVfx } from './comun';
 import { golpeaBioma, interactuaBioma, updateBioma } from './biomas';
 import { golpeaHielo, updateClima } from './clima';
 import { despierta, updateTierras } from './tierras';
+import { golpeaAltar, interactuaAltar, updateAltar } from './altarHelado';
 import { subjefeDeZona } from '../data/subjefes';
 import { revisaMisiones } from './historia';
 import { rivalCerca } from './misiones';
@@ -110,7 +111,7 @@ export function rumboMazmorra(this: JuramentoGame, e: LiveEnemy): { dx: number; 
 
 const clave = (m: Mazmorra, p: PiezaMaz): string => `${m.zona}:${p.id}`;
 function ocupa(m: Mazmorra, p: PiezaMaz): void {
-  const s = '^kq'.includes(p.tipo) ? 0 : 'citlo'.includes(p.tipo) ? 2 : p.hecha ? 0 : p.tipo === 'b' || p.tipo === 'v' ? 2 : 1;
+  const s = '^kq'.includes(p.tipo) ? 0 : 'citlofe'.includes(p.tipo) ? 2 : p.hecha ? 0 : p.tipo === 'b' || p.tipo === 'v' ? 2 : 1;
   for (const [c, r] of p.celdas) m.solido[r * LADO + c] = s;
 }
 const llaves = (g: JuramentoGame, m: Mazmorra): number => m.piezas.reduce((n, p) => n + (p.hecha ? (p.tipo === 'k' ? 1 : p.tipo === 'D' ? -1 : 0) : 0), 0);
@@ -248,6 +249,8 @@ function abre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz, aviso: string): void {
 export function golpeaMazmorra(this: JuramentoGame, v: ActiveVfx): void {
   const m = this.currentZone?.mazmorra;
   if (!m) return;
+  if (this.currentZone?.id === 'altar_helado') { golpeaAltar(this, v); return; }
+  if (golpeaAltar(this, v)) return;
   const x = v.mesh.position.x, z = v.mesh.position.z, s = this.playerGroup.position;
   for (const p of m.piezas) {
     if (!'xbitlvho'.includes(p.tipo) || (p.hecha && p.tipo !== 't') || v.hitIds.has(p.id)) continue;
@@ -297,6 +300,7 @@ export function paraMazmorra(this: JuramentoGame, v: ActiveVfx): boolean {
 export function interactuaMazmorra(this: JuramentoGame, x: number, z: number): boolean {
   const m = this.currentZone?.mazmorra;
   if (!m) return false;
+  if (interactuaAltar.call(this, x, z)) return true;
   let p: PiezaMaz | undefined, best = 1.5;
   for (const q of m.piezas) {
     if (!'cDSWitlvXho'.includes(q.tipo) || (q.hecha && q.tipo !== 't')) continue;
@@ -416,6 +420,7 @@ export function updateMazmorra(this: JuramentoGame, dt: number): void {
   updateBioma(this, m, dt, sx, sz);
   updateClima(this, m, dt, sx, sz);
   updateTierras(this, m, dt, sx, sz);
+  updateAltar.call(this, dt);
   this.mazGuardas ||= this.enemies.some((e) => !e.dead && m.guardas.has(e.id));
 
   // las tres luces siguen a los faroles mas cercanos: se apagan, se mudan y vuelven a encender

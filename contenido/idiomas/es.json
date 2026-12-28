@@ -1027,5 +1027,20 @@
   "juego.medidor_ascua": "ASCUA",
   "juego.medidor_escarcha": "ESCARCHA",
   "juego.medidor_deuda": "DEUDA",
-  "rotulo.escudo": "ESCUDO"
+  "rotulo.escudo": "ESCUDO",
+  "mapa.altar_helado": "Altar Helado",
+  "mapa.sala_helada_frio_y_fuego": "Sala helada · Frío y Fuego",
+  "mapa.en_el_extremo_este_del_sendero": "Al extremo este del Sendero del Molino, entre columnas nevadas, aguarda el Colmillo de Escarcha.",
+  "mundo.senderoMolino.entrar_altar_helado": "Entrar al Altar Helado",
+  "mundo.altarHelado.volver_sendero": "Volver al Sendero del Molino",
+  "mundo.altarHelado.salida_cerrada": "La salida se cierra durante las oleadas.",
+  "mundo.altarHelado.coger_llama": "Coger la llama",
+  "mundo.altarHelado.brasero": "brasero",
+  "mundo.altarHelado.brasero_apagado": "Brasero apagado",
+  "mundo.altarHelado.falta_llama": "Coge la llama de un brasero encendido.",
+  "mundo.altarHelado.altar_helado": "Altar Helado",
+  "mundo.altarHelado.falta_hielo": "El bloque de hielo aún guarda la espada. Enciende los cuatro braseros y vence las oleadas.",
+  "mundo.altarHelado.oleada_comienza": "Oleada {p0} de 3",
+  "mundo.altarHelado.oleada_superada": "Las oleadas cesan: el hielo del altar se rompe.",
+  "mundo.altarHelado.llama_se_apaga": "La llama se apaga."
 }

@@ -22,15 +22,16 @@
     "sq_frost_fang": {
       "tipo": "secundaria",
       "titulo": "Reliquia del Altar Helado",
-      "resumen": "Recoge Colmillo de Escarcha al fondo de Sendero del Molino",
-      "descripcion": "Una espada glacial reposa al fondo de [[q:sq_frost_fang:Sendero del Molino]]. Recupera [[q:sq_frost_fang:Colmillo de Escarcha]] en el [[q:sq_frost_fang:Altar Helado]].",
-      "zona": "sendero_molino",
+      "resumen": "Recoge Colmillo de Escarcha en el Altar Helado",
+      "descripcion": "Una espada glacial duerme en el [[q:sq_frost_fang:Altar Helado]], al este del [[q:sq_frost_fang:Sendero del Molino]]. Enciende sus braseros, vence las oleadas y recupera el [[q:sq_frost_fang:Colmillo de Escarcha]].",
+      "zona": "altar_helado",
       "senala": "shrine_frost_fang",
       "disponible": "siempre",
       "completa": "tiene:weapon.frost_fang",
       "pasos": [
-        { "si": "en:sendero_molino", "texto": "Cruza la barrera hacia el extremo este y pulsa E junto al cristal azul del Altar Helado." },
-        { "texto": "Ve a Sendero del Molino (este de Prados de Ceniza) y avanza hasta el Altar Helado del fondo." }
+        { "si": "en:altar_helado", "texto": "Coge la llama de los braseros, enciende los cuatro y vence las tres oleadas para romper el hielo del altar." },
+        { "si": "en:sendero_molino", "texto": "Cruza la barrera hacia el extremo este y entra al Altar Helado." },
+        { "texto": "Ve a Sendero del Molino (este de Prados de Ceniza) y entra al Altar Helado del extremo este." }
       ]
     }
   },

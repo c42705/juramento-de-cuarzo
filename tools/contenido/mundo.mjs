@@ -35,8 +35,8 @@ try {
   await carga('#btn-start');
 
   const M = {};
-  for (const zona of ['vado_ceniza','prados_ceniza','sendero_molino','vega_cuarzo','sima_cuarzo','alto_sello','cripta_ceniza','capilla_escarcha','claustro_juicio','minas_cuarzo','marisma_sal','cumbres_heladas','bosque_petrificado','balsa_hundida','camara_horno','abside_coro']) {
-    const E = { marisma_sal: '15,0', minas_cuarzo: '1,17', bosque_petrificado: '0,-17', cripta_ceniza: '16.5,0', capilla_escarcha: '0,-16.2', claustro_juicio: '-16.5,0', sendero_molino: '-16.5,0', vado_ceniza: '0,4' };
+  for (const zona of ['vado_ceniza','prados_ceniza','sendero_molino','vega_cuarzo','sima_cuarzo','alto_sello','cripta_ceniza','capilla_escarcha','claustro_juicio','minas_cuarzo','marisma_sal','cumbres_heladas','bosque_petrificado','balsa_hundida','camara_horno','abside_coro','altar_helado']) {
+    const E = { marisma_sal: '15,0', minas_cuarzo: '1,17', bosque_petrificado: '0,-17', cripta_ceniza: '16.5,0', capilla_escarcha: '0,-16.2', claustro_juicio: '-16.5,0', sendero_molino: '-16.5,0', vado_ceniza: '0,4', altar_helado: '0,17' };
     M[zona] = JSON.parse(await ev(`(()=>{const g=game.interno;g.loadZone('${zona}',${E[zona] ?? '0,16.5'});for(let n=0;n<5&&g.hud.isAcquisitionPopupOpen();n++)g.hud.dismissAcquisitionPopup();
       const Z=g.currentZone,b=Z.bounds,m=Z.mazmorra,p0=g.playerGroup.position,F=v=>+v.toFixed(1),L=22,libres=[];
       if(m){const sol=(c,r)=>c<0||r<0||c>=L||r>=L||m.solido[r*L+c]||m.plano.mapa[r][c]==='#';for(let r=1;r<L-1;r++)for(let c=1;c<L-1;c++){if(m.plano.mapa[r][c]!=='.'||sol(c,r)||m.piezas.some(p=>p.celdas.some(k=>k[0]===c&&k[1]===r)))continue;const A=[[0,-1],[1,0],[0,1],[-1,0]].filter(([a,q])=>!sol(c+a,r+q)).length;if(A>=2)libres.push([(c-10.5)*2,(r-10.5)*2]);}}

@@ -50,7 +50,7 @@ type ZonaSub = 'cono' | 'semicirculo' | 'circulo' | 'anillo' | 'franja' | 'aulli
 interface AtaqueSub {
   cerca?: boolean; lejos?: boolean; min: number; max: number;
   aviso: number; dano: number; zona: ZonaSub;
-  radio?: number; angulo?: number; ancho?: number;
+  radio?: number; radioMin?: number; angulo?: number; ancho?: number;
   espera?: number; peso?: number; imparable?: boolean; empuja?: number;
 }
 const SUB_ATAQUES: Record<string, Record<string, AtaqueSub>> = {
@@ -65,9 +65,9 @@ const SUB_ATAQUES: Record<string, Record<string, AtaqueSub>> = {
     aullido: { lejos: true, min: 0, max: 9, aviso: 1.1, dano: 0, zona: 'aullido', espera: 11, peso: 0.45 },
   },
   confesor_pendulo: {
-    pendulo: { cerca: true, min: 0, max: 0.4, aviso: 0.7, dano: 1, zona: 'semicirculo', radio: 4.2, peso: 0.55 },
-    barrido: { cerca: true, min: 0, max: 0.2, aviso: 0.65, dano: 1, zona: 'anillo', radio: 3.2, peso: 0.45 },
-    golpe_suelo: { lejos: true, min: -2.55, max: 4.5, aviso: 0.85, dano: 1, zona: 'franja', ancho: 1.15, imparable: true, espera: 6 },
+    pendulo: { cerca: true, min: 0, max: 0.4, aviso: 0.65, dano: 1, zona: 'semicirculo', radio: 4.2, peso: 0.55 },
+    barrido: { cerca: true, min: 0, max: 3.5, aviso: 1.0, dano: 1, zona: 'anillo', radio: 6, radioMin: 2.5, peso: 0.45 },
+    golpe_suelo: { lejos: true, min: -2.55, max: 4.5, aviso: 0.8, dano: 1, zona: 'franja', ancho: 1.15, imparable: true, espera: 6 },
   },
 };
 const SUB_SON: Record<string, { aviso: string; paso: string; golpe: Record<string, string>; muere: string }> = {
@@ -183,7 +183,8 @@ function eligeAtaqueSubjefe(this: JuramentoGame, e: LiveEnemy, dist: number, tap
     for (const [k, q] of l) if (!a && (r -= q.peso ?? 1) <= 0) { id = k; a = q; }
     if (!a) { [id, a] = l[l.length - 1]; }
   };
-  if (dist <= alcance + 0.25 && e.cooldown <= 0) escoge(Object.entries(Q).filter(([, q]) => q.cerca && dist <= alcance + q.max));
+  const cerca = Object.entries(Q).filter(([, q]) => q.cerca && dist <= alcance + q.max);
+  if (e.cooldown <= 0 && cerca.length) escoge(cerca);
   else if (!tapado && e.specialCooldown <= 0 && e.cooldown <= 0.5 && this.turnoBicho <= 0) escoge(Object.entries(Q).filter(([, q]) => q.lejos && dist >= alcance + q.min && dist <= alcance + q.max));
   if (!a) return false;
   const lejos = Boolean(a.lejos), dx = px - e.x, dz = pz - e.z, d = Math.max(0.001, Math.hypot(dx, dz)), dirX = dx / d, dirZ = dz / d;
@@ -289,7 +290,15 @@ function avisaSubjefe(this: JuramentoGame, e: LiveEnemy, dt: number): void {
     anillo.position.set(0, 0.06, 0);
     anillo.rotation.y = 0;
     anillo.scale.setScalar((a.radio ?? R) / R);
+    if (a.radioMin) marcaHueco(anillo, a.radioMin / (a.radio ?? R));
   }
+}
+/** Segundo círculo dentro del aviso: hasta ahí llega el hueco donde el golpe no alcanza */
+function marcaHueco(anillo: THREE.Mesh, k: number): void {
+  let h = anillo.children[0] as THREE.Mesh | undefined;
+  if (!h) { h = new THREE.Mesh(anillo.geometry, anillo.material); h.renderOrder = anillo.renderOrder; anillo.add(h); }
+  h.visible = true;
+  h.scale.setScalar(k);
 }
 
 function recoge(e: LiveEnemy): void {
@@ -297,6 +306,7 @@ function recoge(e: LiveEnemy): void {
   e.telegraphRing.position.set(0, 0.06, 0);
   e.telegraphRing.rotation.y = 0;
   e.telegraphRing.scale.setScalar(1);
+  if (e.telegraphRing.children[0]) e.telegraphRing.children[0].visible = false;
 }
 function golpeaSubjefe(this: JuramentoGame, e: LiveEnemy, dist: number, estado: StatusType | undefined): void {
   const b = e.bicho!, q = e.ataque!, kind = e.arch.kind, Q = SUB_ATAQUES[kind], a = Q?.[q.id], son = SUB_SON[kind];
@@ -308,7 +318,7 @@ function golpeaSubjefe(this: JuramentoGame, e: LiveEnemy, dist: number, estado: 
   const enZona = (): boolean => {
     if (a.zona === 'aullido') return false;
     if (a.zona === 'circulo') return Math.hypot(px - q.tx, pz - q.tz) <= (a.radio ?? 1.15) + 0.25;
-    if (a.zona === 'anillo') return Math.hypot(px - e.x, pz - e.z) <= (a.radio ?? 1) + 0.25;
+    if (a.zona === 'anillo') { const d = Math.hypot(px - e.x, pz - e.z); return d >= (a.radioMin ?? 0) - 0.25 && d <= (a.radio ?? 1) + 0.25; }
     if (a.zona === 'franja') {
       const sx = q.tx - x0, sz = q.tz - z0, l2 = sx * sx + sz * sz;
       if (l2 < 1e-3) return Math.hypot(px - x0, pz - z0) <= (a.ancho ?? 1) + 0.25;

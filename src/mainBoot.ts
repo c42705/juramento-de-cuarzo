@@ -1,5 +1,6 @@
 import { t as _t } from './i18n/index';
 import { compruebaRush, empiezaRush, sale as saleRush, type Rush } from './juego/bossRush';
+import { alVolverAlTitulo } from './juego/altarHelado';
 import type { Marca } from './juego/nocturnos';
 import { empiezaTutorial, type Practica } from './juego/practica';
 import * as THREE from 'three';
@@ -243,6 +244,7 @@ export async function boot(this: JuramentoGame): Promise<void> {
       onReturnToTitleFromEnding: () => {
         this.audio.saleFinal();
         this.hud.showEnding(null, this.progress.score);
+        alVolverAlTitulo(this);
         this.screen = 'title';
         this.updateTouchControls();
         this.audio.ambiente(null);
@@ -365,5 +367,6 @@ export async function boot(this: JuramentoGame): Promise<void> {
 
     this.timer.reset();
     requestAnimationFrame((t) => this.loop(t));
+    void escena.calientaPorPartes.call(this);
     if (this.rescate === 'seguir') void this.startGame(false);
   }

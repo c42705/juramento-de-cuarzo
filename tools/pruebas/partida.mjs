@@ -74,7 +74,7 @@ try {
   const foto = async () => { await w(350); fs.writeFileSync(`${O}/partida_${ruta}_${String(fotos++).padStart(2, '0')}.jpg`, Buffer.from((await c('Page.captureScreenshot', { format: 'jpeg', quality: 80 })).result.data, 'base64')); };
   const abre = async (boton) => { await c('Page.navigate', { url: `http://127.0.0.1:${PW}/${process.env.PAGINA ?? 'index.html'}` }); for (let i = 0; i < 80; i++) { await w(250); if (await ev(`!!window.game&&!!document.querySelector('${boton}')?.offsetParent`)) break; } await ev(`document.querySelector('${boton}').click()`); for (let i = 0; i < 40 && await ev('game.state.screen') == 'title'; i++) await w(250); await w(1200); await ev(`(${robot})()`); };
   const paso = async (que, e, ver) => { const r = await ev(e), s = typeof r == 'string' ? r : JSON.stringify(r) ?? '', mal = /NO |SIN |sin portal|no existe|Error/.test(s) || (ver && !(await ev(ver))); if (mal) fallos++; console.log(mal ? 'FALLO' : '  ok ', que, s.replace(/^~/, ''), mal && ver ? '· ' + ver : ''); await foto(); return !mal; };
-  await c('Runtime.enable'); await c('Page.enable'); await c('Page.addScriptToEvaluateOnNewDocument', { source: 'navigator.getGamepads=()=>[]' }); /* un mando enchufado al equipo moveria a Sela */ await c('Network.enable'); await abre('#btn-start');
+  await c('Runtime.enable'); await c('Page.enable'); await c('Page.addScriptToEvaluateOnNewDocument', { source: `navigator.getGamepads=()=>[];try{if(!localStorage.getItem('juramento_cuarzo_settings_v1'))localStorage.setItem('juramento_cuarzo_settings_v1',JSON.stringify({idioma:'es'}))}catch{}` }); /* un mando enchufado al equipo moveria a Sela */ await c('Network.enable'); await abre('#btn-start');
   if (await ev('game.state.screen') == 'dialogue') await paso('intro', 'RB.habla()');
   const S = `RB.g.progress`;
   await paso('anciano', `RB.junto('vado_elder')||(RB.usa(),RB.habla('Ábreme paso','abrir'))`, `game.state.screen=='playing'`);
@@ -92,7 +92,12 @@ try {
       if (await ev(`RB.g.currentZone.id`) != 'sendero_molino') await ev(`RB.portal('sendero_molino')`); const n = await ev('RB.D.bajas') - b0, m = await ev(`${S}.coins`); console.log('      caza:', n, 'enemigos comunes dan', m - m0, 'monedas en', Math.round(await ev('RB.D.seg') - s0), 's de pelea; llego con', m0, '. Se completan 150 a mano.'); await ev(`(()=>{for(let i=0;i<4&&${S}.coins<150;i++){${S}.inventory.vein_core=(${S}.inventory.vein_core||0)+1;RB.g.sellInShop('vein_core','item');RB.sim(.1)}})()`); console.log('      tras vender nucleos de veta:', await ev(`${S}.coins`));
     }
     await paso('peaje', `(()=>{const i=RB.g.currentZone.interactables.find(i=>/toll|peaje/i.test(i.id+i.dialogueId));for(let k=0;k<4;k++){const r=RB.junto(i.id);if(r)return r;RB.usa();if(RB.g.screen==='dialogue')break;RB.sim(1.5);} /* a espadazos no se charla: esperar */ return (RB.habla(${ruta == 'pagar' ? "'150','Pag'" : "'Rechaz','niego','No voy','No pag','nieg'"}))})()`, `${S}.millToll=='${ruta == 'pagar' ? 'paid' : 'refused'}'`);
-    await paso('altar helado', `RB.junto('shrine_frost_fang')||(RB.usa(),RB.avisos(),'')`, `${S}.unlockedWeapons.includes('weapon.frost_fang')`);
+    await paso('altar helado', `(()=>{const g=RB.g;const e=RB.portal('altar_helado');if(e)return e;
+      const m=g.currentZone.mazmorra,ent=m.piezas.find(p=>p.tipo==='i'&&p.parte?.userData.entrada);
+      g.playerGroup.position.set(ent.x,0,ent.z+0.7);g.updateProximityPrompts();g.triggerInteract();
+      for(const q of m.piezas.filter(p=>p.tipo==='i'&&!p.parte?.userData.entrada&&!p.hecha)){if(q.hecha)continue;g.playerGroup.position.set(q.x,0,q.z+0.7);g.updateProximityPrompts();g.triggerInteract();}
+      for(let v=0;v<30&&!g.altar.resuelto;v++){for(const en of g.enemies)if(!en.dead&&en.id.startsWith('altar_oleada_'))g.damageEnemy(en,99999,'fire');RB.sim(.3);}
+      RB.avisos();return RB.portal('sendero_molino');})()`, `${S}.unlockedWeapons.includes('weapon.frost_fang')`);
     await paso('a la Capilla y vuelta', `RB.portal('capilla_escarcha')||RB.portal('sendero_molino')`);
     await paso('vuelta a Prados', `RB.portal('prados_ceniza')`);
   }

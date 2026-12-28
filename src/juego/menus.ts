@@ -10,6 +10,7 @@ import { saveProgress } from '../systems/storage';
 import { OBJETO_ESTADO } from '../systems/estados';
 import { vidaMaxima } from '../systems/progression';
 import { revisaMisiones } from './historia';
+import { antidotoAltar } from './altarHelado';
 import type { AcquisitionPopupPayload, ArmorId, AccessoryId, MenuTabId, SpellId, WeaponId } from '../types';
 import type { JuramentoGame } from '../main';
 
@@ -100,6 +101,7 @@ export function applyConsumableEffect(this: JuramentoGame, itemId: string): bool
     this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
     this.vfxParticles.burst(px, 1.0, pz, 0x72f8c4, 20, { forma: 'cruz', speed: 3.2, upward: 2.5, life: 0.5 });
   } else if (itemId === 'antidote') {
+    antidotoAltar(this);
     this.playerStatuses = this.playerStatuses.filter((s) => s.type !== 'burn' && s.type !== 'chill' && s.type !== 'frozen');
     this.quitaEstadoSela('stagger');
     this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));

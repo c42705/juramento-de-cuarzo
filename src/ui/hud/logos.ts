@@ -6,6 +6,8 @@ import { rutaAsset } from '../../systems/rutas';
 /** Logotipos dibujados y números de daño en PNG. Los dibujos se preparan con tools/logos.py. */
 
 const BASE = 'assets/ui/logos/';
+/** Logotipos que existen en assets/ui/logos: los que faltan se escriben con texto, sin pedir un PNG que daria 404 */
+const LOGOS_EXISTEN = new Set(['alto_sello', 'alto_sello_s', 'break', 'ceniza_verde', 'countered', 'critical', 'defeated', 'fuego', 'fuego_rojo', 'level_up', 'marisma_sal', 'marisma_sal_s', 'num_critico', 'num_cura', 'num_natural', 'num_rojo', 'parry', 'perfect_parry', 'prados_ceniza', 'prados_ceniza_s', 'resist', 'sendero_molino', 'sendero_molino_s', 'shield_break', 'sima_cuarzo', 'sima_cuarzo_s', 'vado_ceniza', 'vado_ceniza_s', 'vega_cuarzo', 'vega_cuarzo_s', 'weak']);
 export type TipoFlotante = 'normal' | 'crit' | 'weak' | 'player-hit' | 'parry' | 'guard-break' | 'block' | 'cura' | 'moneda';
 
 /** Desde aquí el golpe sale rojo y gigante, y desde aquí además arde. En partida nueva + se multiplican (tope 99.999). */
@@ -88,9 +90,16 @@ function palabra(texto: string): HTMLElement | null {
   const p = PALABRAS[texto];
   if (!p) return null;
   if (repetido(p.img, p.calla)) return document.createElement('span');
+  const visto = _t(texto === 'ESCUDO' ? 'rotulo.escudo' : `rotulo.${p.img}`);
+  if (!LOGOS_EXISTEN.has(p.img)) {
+    const t = document.createElement('span');
+    t.className = 'logo-palabra';
+    t.style.setProperty('--ancho', `${p.ancho}px`);
+    t.textContent = visto;
+    return t;
+  }
   const im = new Image();
   im.src = rutaAsset(`${BASE}${p.img}.png`);
-  const visto = _t(texto === 'ESCUDO' ? 'rotulo.escudo' : `rotulo.${p.img}`);
   im.alt = visto;
   im.className = 'logo-palabra';
   im.style.setProperty('--ancho', `${p.ancho}px`);
@@ -132,21 +141,25 @@ export function muestraAnuncio(texto: string): boolean {
   if (repetido(texto, a.calla)) return true;
   window.clearTimeout(quitaAnuncio);
   capa.dataset.peso = String(a.peso);
+  const archivo = LOGOS_EXISTEN.has(a.img) ? a.img : a.respaldo && LOGOS_EXISTEN.has(a.respaldo) ? a.respaldo : null;
+  if (!archivo) {
+    const t = document.createElement('strong');
+    t.className = a.tono;
+    t.textContent = texto;
+    capa.replaceChildren(t);
+    quitaAnuncio = window.setTimeout(() => capa.replaceChildren(), 1000);
+    return true;
+  }
   const im = new Image();
   im.alt = texto;
   im.className = a.tono;
   im.onerror = () => {
-    const respaldo = rutaAsset(`${BASE}${a.respaldo}.png`);
-    if (a.respaldo && !im.src.endsWith(`/${respaldo}`) && !im.src.endsWith(`/${a.respaldo}.png`)) {
-      im.src = respaldo;
-      return;
-    }
     const t = document.createElement('strong');
     t.className = im.className;
     t.textContent = texto;
     im.replaceWith(t);
   };
-  im.src = rutaAsset(`${BASE}${a.img}.png`);
+  im.src = rutaAsset(`${BASE}${archivo}.png`);
   capa.replaceChildren(im);
   quitaAnuncio = window.setTimeout(() => capa.replaceChildren(), 1000);
   return true;
@@ -154,22 +167,31 @@ export function muestraAnuncio(texto: string): boolean {
 
 let quitaZona = 0;
 
+/** Zonas con emblema dibujado en assets/ui/logos (el resto muestra su nombre sin pedir un PNG que no existe) */
+const LOGOS_ZONA = new Set<ZoneId>(['alto_sello', 'marisma_sal', 'prados_ceniza', 'sendero_molino', 'sima_cuarzo', 'vado_ceniza', 'vega_cuarzo']);
+
 /** Emblema de la zona: grande y al centro la primera visita; pequeño y a la izquierda al volver */
 export function muestraLogoZona(zona: ZoneId, primera: boolean): void {
   const capa = document.getElementById('zona-logo');
   if (!capa) return;
   window.clearTimeout(quitaZona);
   capa.replaceChildren();
+  const nombre = (): void => {
+    const t = document.createElement('strong');
+    t.className = primera ? 'grande' : 'chico';
+    t.textContent = ZONE_META[zona].name;
+    capa.append(t);
+  };
+  if (!LOGOS_ZONA.has(zona)) {
+    nombre();
+    quitaZona = window.setTimeout(() => capa.replaceChildren(), primera ? 3600 : 2300);
+    return;
+  }
   const im = new Image();
   im.src = rutaAsset(`${BASE}${zona}.png`);
   im.alt = '';
   // zona sin emblema dibujado: su nombre escrito, en el mismo sitio
-  im.onerror = () => {
-    const t = document.createElement('strong');
-    t.className = im.className;
-    t.textContent = ZONE_META[zona].name;
-    im.replaceWith(t);
-  };
+  im.onerror = () => { capa.replaceChildren(); nombre(); };
   im.className = primera ? 'grande' : 'chico';
   capa.append(im);
   quitaZona = window.setTimeout(() => capa.replaceChildren(), primera ? 3600 : 2300);
@@ -191,4 +213,4 @@ export function muestraLogoDerrota(): void {
   quitaZona = window.setTimeout(() => capa.replaceChildren(), 2700);
 }
 
-export const emblemaZona = (zona: ZoneId): string => rutaAsset(`${BASE}${zona}_s.png`);
+export const emblemaZona = (zona: ZoneId): string => LOGOS_ZONA.has(zona) ? rutaAsset(`${BASE}${zona}_s.png`) : '';

@@ -4,7 +4,7 @@ import * as esbuild from 'esbuild'; import fs from 'fs'; import path from 'path'
 const R = path.resolve(import.meta.dirname, '../..');
 const { outputFiles: [o] } = await esbuild.build({ entryPoints: [R + '/src/data/mazmorras.ts'], bundle: true, format: 'esm', write: false });
 const { PLANOS, LADO } = await import('data:text/javascript;base64,' + Buffer.from(o.text).toString('base64'));
-const celda = (x, z) => [Math.floor((x + 22) / 2), Math.floor((z + 22) / 2)], fuentes = fs.readdirSync(R + '/src/world/zonas').map((f) => fs.readFileSync(`${R}/src/world/zonas/${f}`, 'utf8')).join('\n'), mapa = fs.readFileSync(R + '/src/world/mapData.ts', 'utf8');
+const celda = (x, z) => [Math.floor((x + 22) / 2), Math.floor((z + 22) / 2)], fuentes = fs.readdirSync(R + '/src/world/zonas').map((f) => fs.readFileSync(`${R}/src/world/zonas/${f}`, 'utf8')).join('\n'), mapa = ['mapData.ts', 'mapDataRooms.ts', 'mapDataRooms2.ts'].map((f) => fs.readFileSync(R + '/src/world/' + f, 'utf8')).join('\n');
 let mal = 0; const fallo = (z, t) => { mal++; console.log('  FALLO', z, t); };
 for (const [zona, p] of Object.entries(PLANOS)) {
   const M = p.mapa, en = (c, r) => M[r]?.[c] ?? '#', sitios = (s) => M.flatMap((f, r) => [...f].flatMap((q, c) => (s.includes(q) ? [[c, r]] : [])));

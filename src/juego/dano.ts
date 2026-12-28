@@ -25,6 +25,7 @@ import { liberaProyectil } from '../systems/proyectiles';
 import { disposeObject } from '../world/scenery';
 import { WEAPON_VFX_PROFILES, type ActiveVfx, empujarDeColisionadores } from './comun';
 import { musicaDeZona } from './escena';
+import { pierdeLlamaPorGolpe, alMorirAltar, alReiniciarAltar } from './altarHelado';
 import type { JuramentoGame } from '../main';
 
 /** Reparto de dano: a enemigos, a Sela, y muertes */
@@ -223,7 +224,12 @@ function reintentoDerrota(this: JuramentoGame): void {
   this.progress.centinelaEnfurecido = false;
   this.screen = 'playing';
   this.updateTouchControls();
-  this.loadZone('vado_ceniza', 0, 5.5);
+  if (this.progress.zone === 'altar_helado') {
+    alReiniciarAltar(this, false);
+    this.loadZone('altar_helado', 0, 17);
+  } else {
+    this.loadZone('vado_ceniza', 0, 5.5);
+  }
 }
 
 /** Muestra la pantalla de derrota cuando ya ha terminado la caida de Sela. */
@@ -246,6 +252,7 @@ function renaceConAscua(this: JuramentoGame): void {
   const deEspaldas = this.rig.busy === 'caidaAtras';
   p.inventory.resurrection_ember -= 1;
   this.resetCombatState(true);
+  alReiniciarAltar(this, true);
   p.hp = Math.max(1, Math.round(p.maxHp * 0.3));
   p.atb = this.maxAtb;
   for (const e of p.equipos) e.atb = this.maxAtb;
@@ -361,6 +368,8 @@ export function damagePlayer(this: JuramentoGame,
     return;
   }
 
+  pierdeLlamaPorGolpe(this);
+
   // 2. Escudo de Cuarzo Skill (8s max + cooldown + poise drain; cannot block red/unblockable attacks!)
   const golpe = attacker ? golpeRival(attacker.nivel, this.progress.level) : castigoRecibido;
   rawDmg *= golpe ?? 1;
@@ -474,6 +483,7 @@ export function damagePlayer(this: JuramentoGame,
       this.screen = 'gameover';
       this.updateTouchControls();
       this.hud.endingActionCb = () => reintentoDerrota.call(this);
+      alMorirAltar(this);
     }
   }
 }

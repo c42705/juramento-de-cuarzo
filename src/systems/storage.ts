@@ -32,6 +32,7 @@ const VALID_ZONES: ZoneId[] = [
   'balsa_hundida',
   'camara_horno',
   'abside_coro',
+  'altar_helado',
 ];
 
 export function createDefaultProgress(): PersistentProgress {

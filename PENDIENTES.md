@@ -1,10 +1,16 @@
-# Pendientes (27 de diciembre de 2026)
+# Pendientes (28 de diciembre de 2026)
 
-Apartados para atender algo de más prioridad. Última versión publicada: `prueba-27-dic-noche` (Prueba 4). Las decisiones ya tomadas están en `DECISIONES.md`; no se vuelven a preguntar.
+Última versión publicada: `prueba-28-dic` (Prueba 5). Las decisiones ya tomadas están en `DECISIONES.md`; no se vuelven a preguntar.
 
-## Orden de trabajo (27-12, noche; sustituye al plan de la tarde)
-**Aprobado, en cola para DeepSeek (uno detrás de otro; encargos en `docs/encargos/`):**
-1. Iconos de estado en la barra (35) · 2. Hielo y cuarzo (36) · 3. Seis especiales de armas (33) · 4. Altar Helado (32) · 5. Puerta final con el emblema (sin encargo aún; `.pruebas/lugares/puerta_a.jpg`).
+## Hecho el 28-12
+Especiales de armas (aprobados), compresión para web, rendimiento, selector de idioma con borrador en inglés, archivos grandes divididos, guía de publicación. Detalle en `docs/NOCHE_28.md`.
+
+## En curso
+- [ ] **Pausa al entrar en zonas:** volver ya es más fluido; falta la primera visita (montar la zona por partes). Ver `docs/rendimiento.md`.
+
+## Orden de trabajo
+**Aprobado, listo para encargar (`docs/encargos/`):**
+1. Altar Helado (32) · 2. Abadesa (40; enseñar antes los textos nuevos) · 3. Puerta final con el emblema (sin encargo aún; `.pruebas/lugares/puerta_a.jpg`).
 
 **Aprobado en idea, falta diseño o encargo:**
 6. Subjefes de las tres llaves (Viejo del Ámbar, Perforador, Juez de la Campana), sus salas y las llaves por partes.
@@ -40,6 +46,10 @@ Apartados para atender algo de más prioridad. Última versión publicada: `prue
 - [ ] Interiores de casas en maqueta abierta y mapa de fondo en el menú.
 
 ## Falta el visto bueno del usuario (preguntar de una en una)
+- [ ] Comentarios de la Prueba 5: especiales en movimiento, paso de Sela, dificultad del Centinela y del Rey Ciego.
+- [ ] Historia (`docs/revision_historia.md`): 12 pista del cofre, 14 quién abre el Pozo, 23 descuento del Clérigo, 25 «segundo despertar», 28 dónde reaparece Sela al salir de las salas.
+- [ ] Correr de Sela: dejarlo, ritmo intermedio o dibujar una zancada más larga.
+- [ ] Textos en inglés.
 - [ ] Dibujo del muñeco del tutorial: idea «Paja y arpillera» elegida; falta el borrador (Gemini).
 - [ ] Barrido del Confesor: `docs/apartado/confesor_barrido.patch`.
 

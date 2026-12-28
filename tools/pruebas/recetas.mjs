@@ -31,7 +31,7 @@ try {
     await w(150);
   };
   await c('Runtime.enable'); await c('Page.enable'); await c('Network.enable'); await c('Network.setCacheDisabled', { cacheDisabled: true });
-  await c('Page.addScriptToEvaluateOnNewDocument', { source: 'navigator.getGamepads=()=>[]' });
+  await c('Page.addScriptToEvaluateOnNewDocument', { source: `navigator.getGamepads=()=>[];try{if(!localStorage.getItem('juramento_cuarzo_settings_v1'))localStorage.setItem('juramento_cuarzo_settings_v1',JSON.stringify({idioma:'es'}))}catch{}` });
   await c('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
   await carga('#btn-start');
 
@@ -89,9 +89,13 @@ try {
   ve(await ev(`game.interno.progress.coins`) === c0 - 80, 'comprar dos veces la misma receta no vuelve a cobrar');
   await ev(`game.interno.closeShop(false)`);
 
-  // 4. Altar Helado de Sendero del Molino
-  await ev(`game.teleport('sendero_molino',16.2,1.3)`); await w(250);
-  const altar = await ev(`(()=>{const g=game.interno;g.updateProximityPrompts();const label=g.nearestInteractLabel;g.triggerInteract();const p=g.progress;const toast=document.querySelector('#toast-banner').textContent;while(g.hud.isAcquisitionPopupOpen())g.hud.dismissAcquisitionPopup();return JSON.stringify({label,arma:p.unlockedWeapons.includes('weapon.frost_fang'),receta:p.discoveredRecipes.includes('craft_ash_vest_t2'),toast})})()`);
+  // 4. Altar Helado (entrada al este del Sendero del Molino): braseros, oleadas y premio
+  await ev(`game.teleport('altar_helado',0,17)`); await w(250);
+  const altar = await ev(`(()=>{const g=game.interno,m=g.currentZone.mazmorra,ent=m.piezas.find(p=>p.tipo==='i'&&p.parte?.userData.entrada);
+    g.playerGroup.position.set(ent.x,0,ent.z+0.7);g.updateProximityPrompts();g.triggerInteract();
+    for(const q of m.piezas.filter(p=>p.tipo==='i'&&!p.parte?.userData.entrada&&!p.hecha)){g.playerGroup.position.set(q.x,0,q.z+0.7);g.updateProximityPrompts();g.triggerInteract();}
+    for(let v=0;v<30&&!g.altar.resuelto;v++){for(const e of g.enemies)if(!e.dead&&e.id.startsWith('altar_oleada_'))g.damageEnemy(e,99999,'fire');game.sim(.3);}
+    const p=g.progress;const label=g.currentZone.interactables.find(i=>i.id==='shrine_frost_fang')?.label;const toast=document.querySelector('#toast-banner').textContent;while(g.hud.isAcquisitionPopupOpen())g.hud.dismissAcquisitionPopup();return JSON.stringify({label,arma:p.unlockedWeapons.includes('weapon.frost_fang'),receta:p.discoveredRecipes.includes('craft_ash_vest_t2'),toast})})()`);
   const oA = JSON.parse(altar);
   ve(oA.arma && oA.receta && oA.toast === 'Receta: Chaleco de ceniza', 'Altar Helado da Colmillo de Escarcha y receta Chaleco de ceniza', altar);
 

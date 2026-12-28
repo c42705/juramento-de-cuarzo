@@ -44,10 +44,20 @@
         }
       ],
       "opciones": [
-        { "texto": "«Muéstrame el almacén del Sello antes de entrar.»", "haz": ["tienda:shop_alto_sello"] },
+        { "texto": "«Muéstrame el almacén del Sello antes de entrar.»", "si": "marca:peaje_pagado", "va": "alto_cleric_pagado" },
+        { "texto": "«Muéstrame el almacén del Sello antes de entrar.»", "si": "marca:peaje_rechazado", "va": "alto_cleric_rechazado" },
+        { "texto": "«Muéstrame el almacén del Sello antes de entrar.»", "si": ["no marca:peaje_pagado", "no marca:peaje_rechazado"], "haz": ["tienda:shop_alto_sello"] },
         { "texto": "«¿Qué necesito para tocar el Altar?»", "va": "alto_cleric_2" },
         { "texto": "«Cruzaré el umbral ahora.»" }
       ]
+    },
+    "alto_cleric_pagado": {
+      "lineas": [{ "quien": "clerigo", "texto": "Veo el Salvoconducto. Pagaste en el molino; aquí el Sello te cobra menos." }],
+      "opciones": [{ "texto": "Ver el almacén.", "haz": ["tienda:shop_alto_sello"] }]
+    },
+    "alto_cleric_rechazado": {
+      "lineas": [{ "quien": "clerigo", "gesto": "severo", "texto": "Tu nombre no está en el Libro. Puedo venderte, pero pagarás más que los inscritos." }],
+      "opciones": [{ "texto": "Ver el almacén.", "haz": ["tienda:shop_alto_sello"] }]
     },
     "alto_cleric_2": {
       "lineas": [

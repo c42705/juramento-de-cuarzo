@@ -324,7 +324,7 @@ export function renderMapInspector(this: GameHUD, sel: MapSelectionState, p: Per
 
   this.menuInspector.innerHTML = this.wrapInspector(`
       <div class="insp-header">
-        <div class="insp-icon-box${isHint ? '' : ' emblema'}">${isHint ? uiIcon('seal', '36px') : `<img src="${emblemaZona(sel.room.id)}" alt="" onerror="this.remove()">`}</div>
+        <div class="insp-icon-box${isHint ? '' : ' emblema'}">${isHint ? uiIcon('seal', '36px') : (emblemaZona(sel.room.id) ? `<img src="${emblemaZona(sel.room.id)}" alt="" onerror="this.remove()">` : '')}</div>
         <div class="insp-title-block">
           <h3 class="insp-name">${title}</h3>
           <div class="insp-type">${fogLabels[sel.fogState]} · ${subtitle}</div>

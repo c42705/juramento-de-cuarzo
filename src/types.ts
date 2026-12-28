@@ -26,7 +26,8 @@ export type ZoneId =
   | 'marisma_sal'
   | 'balsa_hundida'
   | 'camara_horno'
-  | 'abside_coro';
+  | 'abside_coro'
+  | 'altar_helado';
 
 export type GateId =
   | 'gate.quartz_mines'
@@ -408,6 +409,7 @@ export interface GameHandle {
   danoJefe(frac: number): void;
   cargaAtb(): void;
   readonly interno: unknown;
+  altar: { frio: number; llama: number; encendidos: number; oleada: number; resuelto: boolean };
   monedas(n: number): void;
   /** pruebas del Boss Rush */
   rush: { recuerda(): Promise<void>; comprueba(): Promise<void> };

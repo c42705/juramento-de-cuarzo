@@ -52,6 +52,8 @@ export function actualizaAmbiente(g: JuramentoGame, rawDt: number): void {
 
   if (g.currentZone) {
     for (const a of g.currentZone.animatedObjects) {
+      if (a.update) a.update(rawDt);
+      if (a.quiet) continue;
       a.mesh.position.y = a.baseY + Math.sin(t * 2.2 + a.phase) * 0.14;
       if (a.spin) a.mesh.rotation.y += rawDt * a.spin;
     }
