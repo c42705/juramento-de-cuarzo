@@ -189,7 +189,8 @@ function instalaRobot(modo) {
   const jefe = (quien) => {
     if (NIVEL_JEFE[quien]) game.nivel(NIVEL_JEFE[quien]);
     let v = 0;
-    for (; v < 45 && !g.progress.bossesDefeated[quien]; v++) {
+    // la pelea final dura unos 4 minutos de juego; 45 tandas de 5 s se quedaban cortas
+    for (; v < 90 && !g.progress.bossesDefeated[quien]; v++) {
       const b = g.getActiveBoss();
       if (b) { const s = pelea(5); if (!s) sim(0.5); }
       else { const e = g.enemies.find((e) => e.arch.kind === quien && !e.dead); if (!e) return 'NO ESTA ' + quien; ir(e.x, e.z, 3); sim(0.3); }
