@@ -443,7 +443,8 @@ export function arteLegendario(this: JuramentoGame): void {
   this.invulnTimer = Math.max(this.invulnTimer, 0.75);
   this.zoomGolpe = 0.8;
   this.impactVfx.configArma(0);
-  this.magia.runas(pos.x, pos.z, 3.4 * alc, el, 1.2);
+  if (leg) this.magia.runas(pos.x, pos.z, 3.4 * alc, el, 1.2);
+  else if (def.tipo !== 'legendario') this.magia.avisoEspecial(def.tipo, pos.x, pos.z, f.x, f.y, prof.outerHex, prof.coreHex, prof.sparkHex);
   this.audio.playSwordSfx('bloom', { volume: 0.8, rate: 0.8 });
   const baseD = danoBaseEspecial(st.atk, st.mag);
   const zona = (x: number, z: number, r: number, mult: number, status?: ActiveVfx['appliesStatus'], remate?: number) =>
@@ -520,27 +521,26 @@ export function arteLegendario(this: JuramentoGame): void {
       const ratio = multUltimoFilo(this.progress.hp, this.progress.maxHp, def);
       const dmg = Math.round(baseD * ratio * dm);
       const r = (def.radio ?? 2.6) * alc * grande, cx = x0 + f.x * (def.centro ?? 2) * alc, cz = z0 + f.y * (def.centro ?? 2) * alc;
-      this.impactVfx.armaArco(5, cx, 1.1, cz, this.rig.side, r * 1.15, 2.75, -0.8, prof.outerHex, prof.coreHex);
-      this.vfxParticles.burst(cx, 1.05, cz, prof.outerHex, 24, { speed: 5.4, upward: 2.6, life: 0.42, elemento: 'oro', colorPropio: true });
-      this.vfxParticles.burst(cx, 1.15, cz, prof.sparkHex, 12, { speed: 6.4, upward: 3.0, life: 0.36, elemento: 'cuarzo', colorPropio: true });
-      this.vfxParticles.ringBurst(x0, 0.5, z0, 2.2 * alc, prof.outerHex, 14, { elemento: 'oro', colorPropio: true });
+      const rojo = Math.min(1, Math.max(0, 1 - this.progress.hp / Math.max(1, this.progress.maxHp)) / 0.9);
+      this.magia.golpeEspecial('ultimoFilo', x0, z0, f.x, f.y, prof.outerHex, prof.coreHex, prof.sparkHex, { radio: r * 1.15, rojo });
+      this.magia.restoEspecial('ultimoFilo', x0, z0, f.x, f.y, prof.outerHex, prof.coreHex, prof.sparkHex, { radio: r * 1.15, espera: 0.6 });
       this.audio.playSwordSfx('swoosh', { volume: 0.95, rate: SON_ARMA[wid].rate });
       this.audio.playSwordSfx('blam', { volume: 0.85, rate: 0.92 });
       this.spawnSlashVfx(cx, cz, r, dmg, WEAPONS[wid].element, undefined, prof.outerHex, {
-        coreHex: prof.coreHex, sparkHex: prof.sparkHex, particleCount: 0, breaksParry: true, carga: 0, noCombo: true, recargaAtb: token,
+        coreHex: prof.coreHex, sparkHex: prof.sparkHex, particleCount: 0, breaksParry: true, carga: 0, noCombo: true, recargaAtb: token, sinVfx: true,
       });
       this.zoomGolpe = Math.max(this.zoomGolpe, 0.9);
     } else if (def.tipo === 'corriente') {
       const total = Math.round(baseD * def.mult * dm), partes = reparteDano(total, def.golpes ?? 5), pasos = def.golpes ?? 5;
       const paso = (def.avance ?? 5) / pasos;
+      const rCorr = (def.radio ?? 2.8) * alc * grande;
+      this.magia.golpeEspecial('corriente', x0, z0, f.x, f.y, prof.outerHex, prof.coreHex, prof.sparkHex, { largo: 6.4, ancho: 3.4, radio: rCorr });
+      this.magia.restoEspecial('corriente', x0, z0, f.x, f.y, prof.outerHex, prof.coreHex, prof.sparkHex, { largo: 6.4, ancho: 3.4, radio: rCorr, espera: 0.72 });
       for (let i = 0; i < pasos; i++) this.diferidos.push({ t: i * 0.085, f: () => {
         const big = i === pasos - 1 ? grande : 1;
         const p0 = this.playerGroup.position, sx = p0.x + f.x * 0.35, sz = p0.z + f.y * 0.35, r = (def.radio ?? 2.8) * alc * big;
-        this.impactVfx.armaArco(6, sx, 1.05, sz, this.rig.side, r * 0.72, 2.75, -0.62, prof.outerHex, prof.coreHex);
-        this.vfxParticles.burst(sx, 1.0, sz, prof.outerHex, 10, { speed: 4.8, upward: 2.0, life: 0.34, elemento: 'curacion', colorPropio: true });
-        this.vfxParticles.burst(sx, 1.05, sz, prof.sparkHex, 6, { speed: 5.6, upward: 2.4, life: 0.32, elemento: 'oro', colorPropio: true });
         this.spawnSlashVfx(sx, sz, r, partes[i], WEAPONS[wid].element, undefined, prof.outerHex, {
-          coreHex: prof.coreHex, sparkHex: prof.sparkHex, particleCount: 0, breaksParry: true, carga: 0, noCombo: true, recargaAtb: token,
+          coreHex: prof.coreHex, sparkHex: prof.sparkHex, particleCount: 0, breaksParry: true, carga: 0, noCombo: true, recargaAtb: token, sinVfx: true,
         });
         this.audio.playSwordSfx('swoosh', { volume: 0.78, rate: SON_ARMA[wid].rate * (0.94 + i * 0.03) });
         empujaSela(f.x * paso, f.y * paso);
@@ -581,38 +581,38 @@ export function arteLegendario(this: JuramentoGame): void {
       }
       const total = Math.round(baseD * def.mult * dm), partes = reparteDano(total, def.golpes ?? 8), pasos = def.golpes ?? 8;
       const ult = { x: objetivo?.x ?? x0, z: objetivo?.z ?? z0 };
+      const radioFac = (def.radio ?? 1.5) * alc * grande;
+      const centroX = objetivo ? objetivo.x : x0 + dirX * 2.38, centroZ = objetivo ? objetivo.z : z0 + dirZ * 2.38;
+      this.magia.golpeEspecial('facetas', centroX, centroZ, dirX, dirZ, prof.outerHex, prof.coreHex, prof.sparkHex, { tamano: radioFac * 2.1, radio: radioFac, espera: 0.10, dur: 0.52 });
+      this.magia.restoEspecial('facetas', centroX, centroZ, dirX, dirZ, prof.outerHex, prof.coreHex, prof.sparkHex, { tamano: radioFac * 2.1, radio: radioFac, espera: 0.62, dur: 0.55 });
       for (let i = 0; i < pasos; i++) this.diferidos.push({ t: 0.12 + i * 0.06, f: () => {
         const big = i === pasos - 1 ? grande : 1, r = (def.radio ?? 1.5) * alc * big;
         let x: number, z: number;
         if (objetivo && trasOk && !objetivo.dead) { x = objetivo.x; z = objetivo.z; ult.x = x; ult.z = z; }
         else if (objetivo && trasOk) { x = ult.x; z = ult.z; }
         else { x = x0 + dirX * (1.6 + i * 0.2); z = z0 + dirZ * (1.6 + i * 0.2); }
-        this.impactVfx.armaCruz(x, 1.12, z, r * 2.1, prof.outerHex, prof.coreHex);
-        this.vfxParticles.burst(x, 1.1, z, prof.outerHex, 7, { speed: 5.0, upward: 2.2, life: 0.3, elemento: 'cuarzo', colorPropio: true });
         this.spawnSlashVfx(x, z, r, partes[i], WEAPONS[wid].element, undefined, prof.outerHex, {
-          coreHex: prof.coreHex, sparkHex: prof.sparkHex, particleCount: 0, breaksParry: true, carga: 0, noCombo: true, recargaAtb: token,
+          coreHex: prof.coreHex, sparkHex: prof.sparkHex, particleCount: 0, breaksParry: true, carga: 0, noCombo: true, recargaAtb: token, sinVfx: true,
         });
         this.audio.playSwordSfx('swish', { volume: 0.7, rate: SON_ARMA[wid].rate + i * 0.02 });
         if (i === pasos - 1) this.audio.playSwordSfx('crystal', { volume: 0.82, rate: 1.06 });
       } });
     } else if (def.tipo === 'marea') {
       const total = Math.round(baseD * def.mult * dm), vel = def.velocidad ?? 10, life = ((def.alcance ?? 8) * alc * grande) / vel, r = (def.radio ?? 2.6) * alc * grande;
-      const sx = x0 + f.x * 1.2, sz = z0 + f.y * 1.2;
-      this.impactVfx.armaArco(8, sx, 1.0, sz, this.rig.side, r, 2.75, -0.62, prof.outerHex, prof.coreHex);
-      this.vfxParticles.burst(sx, 0.9, sz, prof.outerHex, 24, { speed: 5.0, upward: 2.2, life: 0.46, elemento: 'cuarzo', colorPropio: true });
-      this.vfxParticles.burst(sx, 0.95, sz, prof.sparkHex, 12, { speed: 5.8, upward: 2.6, life: 0.4, elemento: 'curacion', colorPropio: true });
+      this.magia.golpeEspecial('marea', x0, z0, f.x, f.y, prof.outerHex, prof.coreHex, prof.sparkHex, { largo: (def.alcance ?? 8) * alc * grande, ancho: r * 2, radio: r, dur: life });
+      this.magia.restoEspecial('marea', x0, z0, f.x, f.y, prof.outerHex, prof.coreHex, prof.sparkHex, { largo: (def.alcance ?? 8) * alc * grande, ancho: r * 2, radio: r, espera: life });
       this.spawnProjectileVfx(x0, z0, f.x * vel, f.y * vel, life, r, total, WEAPONS[wid].element, def.estado?.id, prof.outerHex, false, true, false, 'ola', {
-        statusDuration: def.estado?.duracion, noCombo: true, recargaAtb: token, elementoParticulas: 'cuarzo', colorPropio: true,
+        statusDuration: def.estado?.duracion, noCombo: true, recargaAtb: token, elementoParticulas: 'cuarzo', colorPropio: true, sinVfx: true,
       });
       this.audio.playSwordSfx('swoosh', { volume: 0.88, rate: SON_ARMA[wid].rate });
       this.audio.playSwordSfx('swish', { volume: 0.6, rate: SON_ARMA[wid].rate * 1.04 });
     } else if (def.tipo === 'derrumbe') {
       const total = Math.round(baseD * def.mult * dm), len = (def.alcance ?? 7) * alc * grande, half = (def.anchura ?? 1.1) * alc * grande;
       const cx = x0 + f.x * len * 0.5, cz = z0 + f.y * len * 0.5;
-      this.impactVfx.grieta(x0, z0, f.x, f.y, len, half * 2, prof.outerHex, prof.coreHex);
-      for (let i = 0; i < 5; i++) { const d = len * ((i + 0.5) / 5); this.impactVfx.dust(x0 + f.x * d, z0 + f.y * d, i % 2 ? 1 : -1, 2, prof.outerHex); }
-      this.vfxParticles.burst(cx, 0.6, cz, prof.outerHex, 22, { speed: 3.0, upward: 1.8, life: 0.55, elemento: 'fuego', colorPropio: true });
-      this.vfxParticles.burst(cx, 0.7, cz, prof.sparkHex, 10, { speed: 4.0, upward: 2.0, life: 0.48, elemento: 'oro', colorPropio: true });
+      this.magia.golpeEspecial('derrumbe', x0, z0, f.x, f.y, prof.outerHex, prof.coreHex, prof.sparkHex, { largo: len, ancho: half * 2 });
+      this.magia.restoEspecial('derrumbe', x0, z0, f.x, f.y, prof.outerHex, prof.coreHex, prof.sparkHex, { largo: len, ancho: half * 2, espera: 0.55 });
+      this.vfxParticles.burst(cx, 0.6, cz, prof.outerHex, 22, { speed: 3.0, upward: 1.8, life: 0.55, forma: 'ceniza', colorPropio: true });
+      this.vfxParticles.burst(cx, 0.7, cz, prof.sparkHex, 10, { speed: 4.0, upward: 2.0, life: 0.48, forma: 'ceniza', colorPropio: true });
       this.audio.playSwordSfx('swoosh', { volume: 0.92, rate: SON_ARMA[wid].rate });
       this.audio.playSwordSfx('blam', { volume: 0.96, rate: 0.8 });
       for (const e of this.enemies) {
@@ -625,17 +625,16 @@ export function arteLegendario(this: JuramentoGame): void {
         if (!this.lineaLibre(x0, z0, e.x, e.z)) continue;
         const inv = Boolean(e.invulnerable);
         this.damageEnemy(e, total, WEAPONS[wid].element, undefined, false, {
-          breaksParry: true, carga: 0, poiseMult: def.posturaMult ?? 3, noCombo: true,
+          breaksParry: true, carga: 0, poiseMult: def.posturaMult ?? 3, noCombo: true, sinImpacto: true,
         });
         if (!inv) acerto();
       }
     } else if (def.tipo === 'aguja') {
       const total = Math.round(baseD * def.mult * dm), len = (def.alcance ?? 9) * alc * grande, vel = def.velocidad ?? 18, life = len / vel, r = (def.anchura ?? 0.9) * alc * grande;
-      this.impactVfx.armaLinea(x0 + f.x * 0.4, 0.85, z0 + f.y * 0.4, f.x, f.y, len, prof.outerHex, prof.coreHex, 10);
-      this.vfxParticles.burst(x0 + f.x * 1.5, 0.9, z0 + f.y * 1.5, prof.outerHex, 16, { speed: 5.4, upward: 2.2, life: 0.36, elemento: 'oro', colorPropio: true });
-      this.vfxParticles.burst(x0 + f.x * 1.5, 0.95, z0 + f.y * 1.5, prof.sparkHex, 8, { speed: 6.4, upward: 2.6, life: 0.32, elemento: 'cuarzo', colorPropio: true });
+      this.magia.golpeEspecial('aguja', x0, z0, f.x, f.y, prof.outerHex, prof.coreHex, prof.sparkHex, { largo: len, ancho: r * 2, radio: r, dur: 0.55 });
+      this.magia.restoEspecial('aguja', x0, z0, f.x, f.y, prof.outerHex, prof.coreHex, prof.sparkHex, { largo: len, ancho: r * 2, radio: r, espera: 0.55, dur: 1.45 });
       this.spawnProjectileVfx(x0, z0, f.x * vel, f.y * vel, life, r, total, WEAPONS[wid].element, undefined, prof.outerHex, false, true, false, 'esquirla', {
-        noCombo: true, recargaAtb: token, elementoParticulas: 'oro', colorPropio: true,
+        noCombo: true, recargaAtb: token, elementoParticulas: 'oro', colorPropio: true, sinVfx: true,
       });
       this.audio.playSwordSfx('swish', { volume: 0.85, rate: SON_ARMA[wid].rate });
       this.audio.playSwordSfx('crystal', { volume: 0.8, rate: 1.08 });
@@ -695,7 +694,7 @@ export function updateArma(this: JuramentoGame, dt: number, rawDt: number): void
     this.diferidos.splice(this.diferidos.indexOf(d), 1);
     d.f();
   }
-  this.magia.filo(el, dt, (u) => this.rig.weaponPoint(u), p.x, p.z, Boolean(act && act !== 'dash' && act !== 'hurt' && act !== 'encaja'));
+  this.magia.filo(el, dt, (u) => this.rig.weaponPoint(u), p.x, p.z, Boolean(act && act !== 'dash' && act !== 'hurt' && act !== 'encaja' && (act !== 'arte' || leg)));
   this.magia.update(dt);
   this.guia.update(rawDt);
   this.botonArte.carga(this.progress.atb >= (leg ? 2 : 1));

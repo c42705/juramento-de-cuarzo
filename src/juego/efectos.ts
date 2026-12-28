@@ -93,6 +93,8 @@ export function spawnSlashVfx(this: JuramentoGame,
     poiseMult?: number;
     noCombo?: boolean;
     recargaAtb?: { hecha: boolean };
+    /** ya lo dibuja LegendVfx: sin particulas ni destello */
+    sinVfx?: boolean;
   }
 ): void {
   // El tajo visible lo dibuja ImpactVfx; esto queda solo como posicion de la zona de golpe
@@ -104,7 +106,9 @@ export function spawnSlashVfx(this: JuramentoGame,
 
   const pCount = opts?.particleCount ?? 12, conMagia = opts?.carga !== undefined && elementoDe(this.progress.equippedWeapon) !== 'acero';
   const elP = opts?.elementoParticulas ?? elementoDeTipo(element);
-  if (opts?.elementoParticulas) {
+  if (opts?.sinVfx) {
+    // visual propio del especial en LegendVfx
+  } else if (opts?.elementoParticulas) {
     // golpe propio del arma: formas lisas del JSON con sus colores de comun.ts
     const c1 = opts.colorParticulas ?? color;
     this.vfxParticles.burst(x, 0.95, z, c1, pCount, { speed: 4.8, upward: 2.2, life: 0.38, elemento: opts.elementoParticulas, colorPropio: opts.colorPropio });
@@ -147,6 +151,7 @@ export function spawnSlashVfx(this: JuramentoGame,
     poiseMult: opts?.poiseMult,
     noCombo: opts?.noCombo,
     recargaAtb: opts?.recargaAtb,
+    sinVfx: opts?.sinVfx,
   });
 }
 
@@ -220,15 +225,18 @@ export function spawnProjectileVfx(this: JuramentoGame,
   breaksParry = false,
   unblockable = false,
   forma?: Forma,
-  extra?: { statusDuration?: number; poiseMult?: number; noCombo?: boolean; recargaAtb?: { hecha: boolean }; elementoParticulas?: import('../systems/formas').ElementoParticula | 'escarcha'; colorPropio?: boolean }
+  extra?: { statusDuration?: number; poiseMult?: number; noCombo?: boolean; recargaAtb?: { hecha: boolean }; elementoParticulas?: import('../systems/formas').ElementoParticula | 'escarcha'; colorPropio?: boolean; sinVfx?: boolean }
 ): void {
-  const mesh = creaProyectil(element, color, vx, vz, forma === 'ola' ? 2.3 : fromEnemy ? 1.25 : 1.6, this.camera.quaternion, forma);
+  const sinVfx = Boolean(extra?.sinVfx);
+  const mesh: THREE.Object3D = sinVfx ? new THREE.Object3D() : creaProyectil(element, color, vx, vz, forma === 'ola' ? 2.3 : fromEnemy ? 1.25 : 1.6, this.camera.quaternion, forma);
   mesh.position.set(x, 0.95, z);
   this.vfxGroup.add(mesh);
 
-  this.vfxParticles.burst(x, 1.0, z, color, 8, { speed: 2.8, upward: 1.4, life: 0.32, elemento: extra?.elementoParticulas ?? elementoDeTipo(element), colorPropio: extra?.colorPropio });
-  if (!fromEnemy) {
-    this.vfxParticles.flash(x, 1.5, z, color, 18, 0.22);
+  if (!sinVfx) {
+    this.vfxParticles.burst(x, 1.0, z, color, 8, { speed: 2.8, upward: 1.4, life: 0.32, elemento: extra?.elementoParticulas ?? elementoDeTipo(element), colorPropio: extra?.colorPropio });
+    if (!fromEnemy) {
+      this.vfxParticles.flash(x, 1.5, z, color, 18, 0.22);
+    }
   }
 
   const owner = fromEnemy ? this.atacante : undefined;
@@ -253,6 +261,7 @@ export function spawnProjectileVfx(this: JuramentoGame,
     poiseMult: extra?.poiseMult,
     noCombo: extra?.noCombo,
     recargaAtb: extra?.recargaAtb,
+    sinVfx,
   });
 }
 
@@ -316,7 +325,7 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
       const u = ((v.mesh as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms;
       if (u?.uForma) u.uT.value += dt;
       else if (!v.fromEnemy || !(v.mesh instanceof THREE.Group)) v.mesh.rotation.y += dt * 8;
-      if (Math.random() < 0.45 && v.colorHex) {
+      if (!v.sinVfx && Math.random() < 0.45 && v.colorHex) {
         this.vfxParticles.burst(v.mesh.position.x, 0.9, v.mesh.position.z, v.colorHex, 1, {
           speed: 0.9,
           upward: 0.6,
@@ -368,6 +377,7 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
               statusDuration: v.statusDuration,
               poiseMult: v.poiseMult,
               noCombo: v.noCombo,
+              sinImpacto: v.sinVfx,
             });
             if (v.recargaAtb && !v.recargaAtb.hecha) {
               v.recargaAtb.hecha = true;

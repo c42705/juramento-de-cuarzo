@@ -126,6 +126,8 @@ export interface ActiveVfx {
   noCombo?: boolean;
   /** Recarga de ATB al 82: se comparte entre todos los golpes de un mismo especial */
   recargaAtb?: { hecha: boolean };
+  /** Visual propio en LegendVfx: sin proyectil, particulas ni destellos */
+  sinVfx?: boolean;
 }
 
 export interface DashAfterimage {

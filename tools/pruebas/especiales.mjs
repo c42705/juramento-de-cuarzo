@@ -81,11 +81,16 @@ try {
         const os = g.spawnSlashVfx, op = g.spawnProjectileVfx;
         g.spawnSlashVfx = function (...a) { slashes.push({ x: a[0], z: a[1], r: a[2], dmg: a[3], element: a[4], status: a[5], opts: a[7] }); return os.apply(this, a); };
         g.spawnProjectileVfx = function (...a) { proys.push({ x: a[0], z: a[1], vx: a[2], vz: a[3], life: a[4], r: a[5], dmg: a[6], element: a[7], status: a[8], forma: a[13], extra: a[14] }); return op.apply(this, a); };
-        const oa = g.impactVfx.armaArco, oc = g.impactVfx.armaCruz, og = g.impactVfx.grieta, ol = g.impactVfx.armaLinea;
-        g.impactVfx.armaArco = function (...a) { arcos.push({ kind: a[0], r: a[5], x: a[1], z: a[3] }); return oa.apply(this, a); };
-        g.impactVfx.armaCruz = function (...a) { cruces.push({ size: a[3] }); return oc.apply(this, a); };
-        g.impactVfx.grieta = function (...a) { grietas.push({ len: a[4], width: a[5] }); return og.apply(this, a); };
-        g.impactVfx.armaLinea = function (...a) { lineas.push({ len: a[5], kind: a[11] }); return ol.apply(this, a); };
+        const og = g.magia.golpeEspecial;
+        g.magia.golpeEspecial = function (tipo, x, z, fx, fz, c1, c2, c3, p = {}) {
+          if (tipo === 'ultimoFilo') arcos.push({ kind: 5, r: p.radio ?? 0, x, z });
+          else if (tipo === 'corriente') arcos.push({ kind: 6, r: p.radio ?? 0, x, z });
+          else if (tipo === 'facetas') { for (let i = 0; i < (p.lineas ?? 8); i++) cruces.push({ size: p.tamano ?? 0 }); }
+          else if (tipo === 'marea') arcos.push({ kind: 8, r: p.radio ?? 0, x, z });
+          else if (tipo === 'derrumbe') grietas.push({ len: p.largo ?? 0, width: p.ancho ?? 0 });
+          else if (tipo === 'aguja') lineas.push({ len: p.largo ?? 0, kind: 10 });
+          return og.apply(this, arguments);
+        };
         const st = g.getStats(); const D = Math.round(st.atk * 1.7 + st.mag);
         let error = null;
         try {
@@ -93,7 +98,7 @@ try {
           game.sim(cfg.tiempo ?? 2.4);
         } catch (e) { error = String(e); }
         g.damageEnemy = od; g.spawnSlashVfx = os; g.spawnProjectileVfx = op;
-        g.impactVfx.armaArco = oa; g.impactVfx.armaCruz = oc; g.impactVfx.grieta = og; g.impactVfx.armaLinea = ol;
+        g.magia.golpeEspecial = og;
         g.updateEnemies = origUpd; Math.random = origRand;
         return {
           error, D, baseSum: base.reduce((s, x) => s + x, 0), base, opts,
@@ -370,19 +375,93 @@ try {
     return {colores:[...new Set(colores)], naranja, gris:colores.filter(c=>c===0x8a8580||c===0xe8e2dc).length}`);
   ok('Mandoble de Ceniza: sin chispas naranjas, gris ceniza', ashProf.naranja.length === 0 && ashProf.gris > 0, ashProf);
 
-  // 9. Capturas del especial de las seis
-  const FOTOS = [['weapon.cracked_sword', 'espada_mellada', 0.54], ['weapon.vado_blade', 'hoja_de_vado', 0.7], ['weapon.quartz_dagger', 'daga_de_cuarzo', 0.74], ['weapon.salt_saber', 'sable_salino', 0.68], ['weapon.ash_greatsword', 'mandoble_de_ceniza', 0.56], ['weapon.quartz_estoc', 'estoque_de_cuarzo', 0.56]];
-  for (const [arma, nombre, momento] of FOTOS) {
-    await ev(`(()=>{const g=ESP.preparar('${arma}',88);const p=g.progress;p.atb=4;p.hp=p.maxHp;
-      g.playerGroup.position.set(0,0,6); g.playerFacing.set(1,0);
-      ESP.dummy(4,6,{hp:1e7});
-      g.arteLegendario(); game.sim(${momento}); return true})()`);
-    await w(180);
-    const shot = await c('Page.captureScreenshot', { format: 'png' });
-    fs.writeFileSync(`${D}/${nombre}.png`, Buffer.from(shot.result.data, 'base64'));
+  // 9. Capturas del especial de las seis: una tira de 6 fotogramas por arma
+  await ev(`(()=>{
+    const g = game.interno;
+    g.npcMeshes.forEach((n) => { n.visible = false; });
+    for (const id of ['ui-root','toast-banner','interact-prompt','perfect-dodge-banner']) {
+      const el = document.getElementById(id); if (el) { el.dataset.verAntes = el.style.display || ''; el.style.display = 'none'; }
+    }
+    window.CAP = {
+      arranca(arma) {
+        const g = ESP.preparar(arma, 1), p = g.progress;
+        for (const q of g.magia.piezas) { q.vida = 0; q.espera = 0; q.m.visible = false; q.mov = undefined; }
+        for (let i = 0; i < g.magia.motas.length; i++) { g.magia.motas[i].vida = 0; g.magia.dato[i * 4 + 1] = 1; }
+        g.magia.motasSucias = true; g.impactVfx.update(5); g.vfxParticles.update(5);
+        g.weather = 'despejado'; if (g.rainLines) { g.rainLines.visible = false; g.rainLines.material.opacity = 0; }
+        p.atb = 4; p.hp = p.maxHp; p.xp = 0;
+        if (!p.unlockedWeapons.includes(arma)) p.unlockedWeapons.push(arma);
+        game.equipa(arma);
+        g.playerGroup.position.set(0, 0, 6); g.playerFacing.set(1, 0); g.rig.side = 1; g.rig.face?.(1, 0);
+        g.velSela.set(0, 0); g.playerKbVx = 0; g.playerKbVz = 0;
+        ESP.dummy(4, 6, { hp: 1e9 });
+        g.updateEnemies = () => {};
+        g.cameraDistancePercent = 140; g.smoothCamDist = 11.8 * 1.4; g.camFocusX = 0; g.camFocusZ = 6; g.camAlza = 0;
+        g.zoomGolpe = 0; g.shakeTimer = 0; g.hitstopTimer = 0;
+        g.camera.position.set(0, 0.85 + 11.8 * 1.4, 6 + 11.8 * 1.4); g.camera.lookAt(0, 0.85, 6);
+        g.paused = false;
+        for (let i = 0; i < 10; i++) { g.zoomGolpe = 0; g.shakeTimer = 0; g.stepSimulation(1 / 60); }
+        g.playerGroup.position.set(0, 0, 6); g.playerFacing.set(1, 0);
+        g.camera.position.set(0, 0.85 + 11.8 * 1.4, 6 + 11.8 * 1.4); g.camera.lookAt(0, 0.85, 6);
+        g.paused = true; g.hitstopTimer = 0; g.zoomGolpe = 0; g.shakeTimer = 0;
+        g.arteLegendario();
+        return true;
+      },
+      paso(n) {
+        const g = game.interno;
+        for (let i = 0; i < n; i++) {
+          g.paused = false; g.hitstopTimer = 0; g.zoomGolpe = 0; g.shakeTimer = 0;
+          g.stepSimulation(1 / 60);
+          g.paused = true;
+        }
+        g.hitstopTimer = 0; g.zoomGolpe = 0; g.shakeTimer = 0;
+        g.weather = 'despejado'; if (g.rainLines) { g.rainLines.visible = false; g.rainLines.material.opacity = 0; }
+        g.camera.position.set(0, 0.85 + 11.8 * 1.4, 6 + 11.8 * 1.4); g.camera.lookAt(0, 0.85, 6);
+        g.postfx.composer.render();
+        return true;
+      },
+    };
+    return true;
+  })()`);
+  const fotos = [
+    ['weapon.cracked_sword', 'espada_mellada', [8, 19, 31, 42, 63, 93]],
+    ['weapon.vado_blade', 'hoja_de_vado', [8, 19, 33, 45, 70, 88]],
+    ['weapon.quartz_dagger', 'daga_de_cuarzo', [8, 19, 37, 57, 65, 76]],
+    ['weapon.salt_saber', 'sable_salino', [8, 19, 34, 49, 82, 176]],
+    ['weapon.ash_greatsword', 'mandoble_de_ceniza', [8, 19, 31, 41, 66, 128]],
+    ['weapon.quartz_estoc', 'estoque_de_cuarzo', [8, 19, 31, 39, 70, 99]],
+  ];
+  const rect = await ev(`(()=>{const r=document.getElementById('game-canvas').getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};})()`);
+  const clip = { x: Math.round(rect.x + rect.w / 2 - 90), y: Math.round(rect.y + rect.h / 2 - 250), width: 640, height: 400, scale: 1 };
+  const foto = async (n) => { const s = await c('Page.captureScreenshot', { format: 'png', clip }); fs.writeFileSync(`${D}/${n}.png`, Buffer.from(s.result.data, 'base64')); };
+  const tiras = [];
+  for (const [arma, nombre, tomas] of fotos) {
+    await ev(`CAP.arranca('${arma}')`);
+    const trozos = [];
+    let previo = 0;
+    for (let i = 0; i < tomas.length; i++) {
+      await ev(`CAP.paso(${tomas[i] - previo})`);
+      previo = tomas[i];
+      await w(70);
+      const s = await c('Page.captureScreenshot', { format: 'png', clip });
+      const buf = Buffer.from(s.result.data, 'base64');
+      trozos.push(buf);
+      if (i === 2) fs.writeFileSync(`${D}/${nombre}.png`, buf);
+    }
+    const urls = trozos.map((b) => 'data:image/png;base64,' + b.toString('base64'));
+    const dataUrl = await ev(`new Promise(async (res) => {
+      const cv = document.createElement('canvas'); cv.width = 3840; cv.height = 400;
+      const ctx = cv.getContext('2d'); const srcs = ${JSON.stringify(urls)};
+      for (let i = 0; i < srcs.length; i++) { const img = new Image(); img.src = srcs[i]; await img.decode(); ctx.drawImage(img, i * 640, 0); }
+      res(cv.toDataURL('image/png'));
+    })`);
+    const salida = `${D}/tira_${nombre}.png`;
+    fs.writeFileSync(salida, Buffer.from(dataUrl.split(',')[1], 'base64'));
+    tiras.push(salida);
   }
-  const fotos = FOTOS.filter(([, n]) => fs.existsSync(`${D}/${n}.png`) && fs.statSync(`${D}/${n}.png`).size > 10000);
-  ok('capturas de los seis especiales en .pruebas/especiales/', fotos.length === 6, fotos.map(([, n]) => n));
+  const fotosBien = fotos.filter(([, n]) => fs.existsSync(`${D}/${n}.png`) && fs.statSync(`${D}/${n}.png`).size > 10000);
+  ok('capturas de los seis especiales en .pruebas/especiales/', fotosBien.length === 6, fotosBien.map(([, n]) => n));
+  ok('tiras de seis fotogramas (aviso, golpe y resto) por arma', tiras.length === 6 && tiras.every((f) => fs.existsSync(f) && fs.statSync(f).size > 10000), tiras.map((f) => path.basename(f)));
 
   console.log(`RESUMEN especiales: ${fallos} fallos · errores consola:`, JSON.stringify([...new Set(logs)].slice(0, 6)));
   ok('0 errores de consola', logs.length === 0, [...new Set(logs)].slice(0, 4));
