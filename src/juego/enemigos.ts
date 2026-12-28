@@ -17,249 +17,22 @@ import { SPRITE_BOTTOM_PAD, BOSS_TALLA, BOSS_ALCANCE, BOSS_CUERPO, GROUNDED_BILL
 import { SALITRE_ENEMIGO, esJefeOSubjefe } from '../data/especiales';
 import type { JuramentoGame } from '../main';
 import { cargaTexturaSprite } from './escena';
-
 /** Aparicion e inteligencia de enemigos y custodios */
 
-export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof ENEMY_ARCHETYPES, x: number, z: number): void {
-  const zonaActual = this.currentZone?.id ?? this.progress.zone;
-  const sub = id.startsWith('calienta') ? undefined : subjefeDeZona(zonaActual);
-  const subOk = sub && sub.id === kind ? sub : undefined;
-  const noche = subOk && nocheEspecial(this.progress, subOk) ? NOCTURNOS[kind] : undefined;
-  const deSerie = ENEMY_ARCHETYPES[kind];
-  const archBase = deSerie.isBoss ? deSerie : enfurece(deSerie, vencidos(this.progress), Boolean(subOk));
-  const arch = subOk ? { ...archBase, name: noche ? nombreNocturno(subOk) : subOk.nombre, ...(noche ? { tintHex: noche.luz } : {}), enemyTier: 3 as const, scale: subOk.escala, custodianTitle: ZONE_META[subOk.zona].subtitle } : archBase;
-  const rig = arch.isBoss ? creaRig(arch.kind) : undefined;
-  const g = new THREE.Group();
-  const bicho = rig ? null : creaBicho(arch.kind, arch.scale, g);
-  const rutaTex = rig ? atlasJefe(arch.kind, 1) : bicho ? (esSubjefeBicho(arch.kind) ? ATLAS_SUBJEFE : ATLAS_BICHO) : arch.spritePath;
-  const tex = this.spriteTexCache.get(rutaTex) ?? cargaTexturaSprite.call(this, rutaTex);
-  const pad = SPRITE_BOTTOM_PAD[arch.spritePath] ?? 0.06;
-  const mat = new THREE.MeshStandardMaterial({
-    map: tex ?? null,
-    color: noche ? new THREE.Color(noche.luz).lerp(new THREE.Color(0xffffff), 0.4) : arch.tintHex ?? 0xffffff,
-    transparent: true,
-    alphaTest: 0.4,
-    side: THREE.DoubleSide,
-    roughness: 0.8,
-    emissive: new THREE.Color(0x000000),
-  });
-  if (!rig && !bicho) addRimLight(mat, 0.005, 0xffe2b4, 0.6);
-  const huesos = rig ?? bicho?.rig;
-  const spriteGeo = huesos ? huesos.geometry : createGroundedSpriteGeometry(arch.scale, arch.scale, pad);
-  if (huesos) {
-    mat.alphaTest = 0.3;
-    mat.emissiveMap = tex ?? null;
-    brilloCristal(mat, this.relojJefe);
-  }
-  const sprite = new THREE.Mesh(spriteGeo, mat);
-  sprite.position.y = 0.04;
-  sprite.castShadow = true;
-  sprite.renderOrder = 10;
-  g.add(sprite);
-
-  // Occlusion silhouette so enemies & bosses remain visible behind trees/pillars/rocks
-  const silColor = arch.isBoss ? (arch.kind === 'rey_ciego' ? 0xff4a52 : arch.weaponColor ?? 0xff6e4a) : (arch.tintHex ?? 0xff7864);
-  const silhouetteMesh = new THREE.Mesh(
-    spriteGeo,
-    createOcclusionSilhouetteMaterial(tex ?? null, silColor, arch.isBoss ? 0.58 : 0.48)
-  );
-  silhouetteMesh.position.set(0, 0.04, 0.05);
-  silhouetteMesh.renderOrder = 24;
-  g.add(silhouetteMesh);
-
-  const shadowMesh = createContactShadow(arch.isBoss ? 1.85 : arch.isElite ? 0.92 : 0.78);
-  g.add(shadowMesh);
-
-  // Telegraph ring on ground
-  const tGeo = new THREE.CircleGeometry(arch.attackRange, 40);
-  tGeo.rotateX(-Math.PI / 2);
-  const tMat = new THREE.MeshBasicMaterial({
-    map: warningTexture(),
-    color: 0xd94a4a,
-    transparent: true,
-    opacity: 0,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
-  const tRing = new THREE.Mesh(tGeo, tMat);
-  tRing.position.y = arch.isBoss ? 0.27 : 0.06; // por encima de las tarimas
-  g.add(tRing);
-
-  // Golden-silver Parry Stance tell ring (global enemy parry telegraph)
-  const pGeo = new THREE.TorusGeometry(arch.isBoss ? 1.45 : 0.82, 0.06, 8, 24);
-  pGeo.rotateX(Math.PI / 2);
-  const pMat = new THREE.MeshBasicMaterial({
-    color: 0xffe680,
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-  });
-  const parryTellRing = new THREE.Mesh(pGeo, pMat);
-  parryTellRing.position.y = arch.isBoss ? 1.0 : 0.95;
-  if (arch.isBoss) parryTellRing.scale.setScalar(0.7);
-  g.add(parryTellRing);
-
-  // Physical Repulsion Field ring for Boss Phase 1 -> Phase 2 kneeling transition
-  let repulsionRing: THREE.Mesh | undefined;
-  if (arch.isBoss) {
-    const rGeo = new THREE.RingGeometry(3.45, 4.3, 40);
-    rGeo.rotateX(-Math.PI / 2);
-    const rMat = new THREE.MeshBasicMaterial({
-      color: 0x72e0ee,
-      transparent: true,
-      opacity: 0,
-      side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    repulsionRing = new THREE.Mesh(rGeo, rMat);
-    repulsionRing.position.y = 0.09;
-    g.add(repulsionRing);
-  }
-
-  g.position.set(x, 0, z);
-  this.scene.add(g);
-
-  // Reusable 2-layer billboarded pixel-art status particles scaled by target size
-  const statusParticles = new StatusParticleRig(this.statusParticleTextures, {
-    baseAmount: arch.isBoss ? 38 : 18,
-    sparkAmount: arch.isBoss ? 16 : 8,
-    emissionShape: 'box',
-    boxSize: arch.isBoss ? [1.75, 2.25, 0.95] : [0.82, 1.05, 0.48],
-    centerY: arch.isBoss ? 2.05 : 1.08,
-    sizeMultiplier: arch.isBoss ? 1.35 : 1.0,
-  });
-  g.add(statusParticles.group);
-
-  // Vida, dano y cadencia fijos por nivel: custodios con tabla propia y comunes con el nivel congelado al entrar en la zona
-  const zona = zonaActual;
-  const nivelEntrada = this.nivelEntradaZona;
-  let nivel = noche ? Math.min(NIVEL_MAX, Math.max(subOk!.nivel + NIVELES_DE_MAS, nivelDeZona(zona, nivelEntrada) + 4)) : subOk ? subOk.nivel : arch.isBoss
-    ? nivelCustodio(arch.kind as keyof typeof NIVEL_CUSTODIO, nivelEntrada)
-    : nivelDeZona(zona, nivelEntrada);
-  if (this.rush) nivel = Math.max(nivel, this.progress.level); // en el Boss Rush ninguno se queda por debajo de Sela
-  const esc = escalaNivel(nivel);
-  const boss = arch.isBoss ? arch.kind as keyof typeof VIDA_CUSTODIO : null;
-  let maxHp = subOk ? Math.round(subOk.vida * potencia(nivel)) : boss ? Math.round(VIDA_CUSTODIO[boss] * potencia(nivel)) : vidaComun(arch.maxHp, nivel);
-  let scaledAtk = subOk ? subOk.ataque : boss ? ATK_CUSTODIO[boss] : Math.round(arch.atk * esc.dmgMult);
-  if (arch.kind === 'centinela' && this.progress.centinelaEnfurecido) {
-    maxHp = Math.round(maxHp * 1.4);
-    scaledAtk = Math.round(scaledAtk * 1.15);
-  }
-  if (noche) {
-    maxHp = Math.round(maxHp * VIDA_NOCTURNA);
-    scaledAtk = Math.round(scaledAtk * ATAQUE_NOCTURNO);
-  }
-  const pasiva = arch.kind === 'centinela' && zona === 'vega_cuarzo' && !this.progress.barreraVegaAbierta && !this.progress.centinelaEnfurecido;
-  const maxOverload = arch.overloadTime ?? 60;
-
-  this.enemies.push({
-    id,
-    nivel,
-    arch,
-    x,
-    z,
-    kbVx: 0,
-    kbVz: 0,
-    hp: maxHp,
-    maxHp,
-    phase1MaxHp: maxHp,
-    phaseTransitionState: 'none',
-    phaseTransitionWaitTimer: 0,
-    phaseTransitionAnim: 0,
-    rig,
-    bicho: bicho ? { rig: bicho.rig, luz: bicho.luz } : undefined,
-    talla: bicho ? bicho.talla : BOSS_TALLA[0],
-    aire: 0,
-    cadena: 0,
-    saltoCd: 3,
-    antesX: x,
-    antesZ: z,
-    repulsionRing,
-    invulnerable: pasiva,
-    pasiva,
-    esSubjefe: Boolean(subOk),
-    nocturno: noche ? { espera: 4 } : undefined,
-    scaledAtk,
-    cadenceMult: esc.cadenceMult,
-    phase: 1,
-    cooldown: (1.0 + Math.random() * 0.6) * esc.cadenceMult,
-    specialCooldown: arch.isBoss ? 3.8 : bicho ? 1.5 + Math.random() * 4 : 99,
-    selfHasteCooldown: arch.selfHaste ? 2.8 + Math.random() * 2.0 : 999,
-    telegraph: 0,
-    telegraphType: 'melee',
-    unblockableTelegraph: false,
-    telegraphRing: tRing,
-    parryStanceTimer: 0,
-    parryCooldown: (arch.parryCooldownBase ?? 7.0) * (0.75 + Math.random() * 0.4),
-    parryTellRing,
-    group: g,
-    spriteMesh: sprite,
-    silhouetteMesh,
-    shadowMesh,
-    lungeTimer: 0,
-    lungeDirX: 0,
-    lungeDirZ: 0,
-    flashTimer: 0,
-    flashColor: 0xffffff,
-    statusParticles,
-    statuses: [],
-    staggerGauge: 0,
-    overloadTimer: maxOverload,
-    maxOverloadTime: maxOverload,
-    dead: false,
-  });
-}
-
-/**
- * Dynamically hides and disables any NPCs flagged as arena_npcs while a boss battle is active,
- * and restores them once the boss is defeated.
- */
-export function syncArenaNpcsForBossBattle(this: JuramentoGame): void {
-  const bossActive = this.hasActiveBoss();
-  for (const entry of this.arenaNpcMeshes) {
-    if (entry.isArenaNpc) {
-      entry.group.visible = !bossActive;
-    }
-  }
-}
-
-export function hasActiveBoss(this: JuramentoGame): boolean {
-  return this.enemies.some((e) => e.arch.isBoss && !e.dead && !e.pasiva);
-}
-
-export function getActiveBoss(this: JuramentoGame): LiveEnemy | null {
-  return this.enemies.find((e) => e.arch.isBoss && !e.dead && !e.pasiva) ?? null;
-}
-
-export function getActiveSubjefe(this: JuramentoGame): LiveEnemy | null {
-  return this.enemies.find((e) => e.esSubjefe && !e.dead && !e.pasiva) ?? null;
-}
+import { spawnEnemy, syncArenaNpcsForBossBattle, hasActiveBoss, getActiveBoss, getActiveSubjefe } from './enemigosSpawn';
+export { spawnEnemy, syncArenaNpcsForBossBattle, hasActiveBoss, getActiveBoss, getActiveSubjefe };
+import { tickEstadoEnemigo } from './enemigosEstados';
+import { faseTransicionJefe } from './enemigosFase';
+import { visualEnemigo } from './enemigosVisual';
+import { sobrecargaJefe } from './enemigosSobrecarga';
+import { colocaEnemigo, enemigoPasivo, enemigoMuerto } from './enemigosBucle';
 
 export function updateEnemies(this: JuramentoGame, dt: number): void {
   const px = this.playerGroup.position.x;
   const pz = this.playerGroup.position.z;
-  const fijaPos = (e: LiveEnemy): void => {
-    if (this.currentZone) {
-      const r = e.arch.isBoss ? 0.65 : 0.45;
-      const [fx, fz] = empujarDeColisionadores(this.currentZone, e.x, e.z, r, 0.6);
-      e.x = fx;
-      e.z = fz;
-      if (e.arch.kind === 'rey_ciego' && this.currentZone.id === 'alto_sello' && e.z > 10.2) {
-        e.z = 10.2;
-      }
-    }
-    e.group.position.set(e.x, 0, e.z);
-  };
-
   for (const e of this.enemies) {
     if (e.dead) continue;
-    if (e.pasiva) {
-      fijaPos(e);
-      e.spriteMesh.quaternion.copy(GROUNDED_BILLBOARD_Q);
-      if (e.silhouetteMesh) e.silhouetteMesh.quaternion.copy(e.spriteMesh.quaternion);
-      continue;
-    }
+    if (enemigoPasivo(this, e)) continue;
 
     // Brief weapon-swing lunge & sprite tilt when a boss executes a sword/weapon cleave
     let swingTiltZ = 0;
@@ -268,7 +41,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
       const lungeSpeed = e.phase === 3 ? 11.5 : e.phase === 2 ? 9.5 : 8.0;
       e.x += (e.lungeDirX ?? 0) * lungeSpeed * dt;
       e.z += (e.lungeDirZ ?? 0) * lungeSpeed * dt;
-      fijaPos(e);
+      colocaEnemigo(this, e);
       if (!e.rig) swingTiltZ = Math.sin((e.lungeTimer / 0.22) * Math.PI) * ((e.lungeDirX ?? 1) >= 0 ? -0.18 : 0.18);
     }
 
@@ -283,7 +56,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
     if (Math.abs(e.kbVx) > 0.05 || Math.abs(e.kbVz) > 0.05) {
       e.x += e.kbVx * dt;
       e.z += e.kbVz * dt;
-      fijaPos(e);
+      colocaEnemigo(this, e);
       const damp = Math.exp(-8.5 * dt);
       e.kbVx *= damp;
       e.kbVz *= damp;
@@ -294,210 +67,11 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
 
     if (e.temple) e.temple = Math.max(0, e.temple - dt);
 
-    // La escarcha apaga las brasas del Mastin durante 6 s
-    if (e.sinQuemadura && e.sinQuemadura > 0) {
-      e.sinQuemadura = Math.max(0, e.sinQuemadura - dt);
-      if (e.statuses.some((st) => st.type === 'burn')) e.statuses = e.statuses.filter((st) => st.type !== 'burn');
-    }
-    // Status ticks + billboarded status particles sync
-    if (e.statuses.length > 0) {
-      for (const st of [...e.statuses]) {
-        if (!e.statuses.includes(st)) continue; // la quemadura puede cerrar una fase y dejarlo sin estados a mitad de la vuelta
-        const decayMult = st.type === 'burn' && this.weather === 'lluvia' && !e.arch.isBoss ? 2.5 : 1.0;
-        st.remaining -= dt * decayMult;
-        if (st.type === 'burn' && !(e.sinQuemadura && e.sinQuemadura > 0)) {
-          st.tickTimer = (st.tickTimer ?? 1) - dt;
-          if (st.tickTimer <= 0) {
-            st.tickTimer = 1.0;
-            const burnDmg = Math.max(4, Math.round(0.35 * this.getStats().atk));
-            this.damageEnemy(e, burnDmg, 'fire', undefined, true);
-            e.statusParticles?.triggerTickBurst('burn', e.arch.isBoss ? 10 : 6);
-            if (e.arch.isBoss) {
-              this.hud.pulseBossStatus('burn');
-            }
-          }
-        }
-        if (st.type === 'brine' && !e.invulnerable) {
-          st.tickTimer = (st.tickTimer ?? 1) - dt;
-          if (st.tickTimer <= 0) {
-            st.tickTimer = 1.0;
-            const jefe = esJefeOSubjefe(e);
-            const pct = jefe ? SALITRE_ENEMIGO.jefe : SALITRE_ENEMIGO.comun;
-            let dmg = e.maxHp * pct;
-            if (jefe) dmg = Math.min(dmg, Math.max(0, e.hp - 1)); // jefes y subjefes no mueren de Salitre
-            if (dmg > 0) {
-              e.hp -= dmg;
-              e.flashTimer = 0.14;
-              e.flashColor = 0xcfe3d8;
-              this.spawnWorldFloatingText(e.x, e.rig ? Math.min(3.8, e.talla * 0.85 + 0.3) : 1.75, e.z, `${Math.max(1, Math.round(dmg))}`, 'normal');
-              e.statusParticles?.triggerTickBurst('brine', e.arch.isBoss ? 10 : 6);
-              if (e.arch.isBoss) this.hud.pulseBossStatus('brine');
-              if (e.hp <= 0) {
-                this.vfxParticles.ringBurst(e.x, 1.0, e.z, 2.6, 0x72e0ee, 20);
-                this.vfxParticles.flash(e.x, 2.0, e.z, 0x72e0ee, 22, 0.42);
-                this.killEnemy(e);
-              }
-            }
-          }
-        }
-        if (st.remaining <= 0) e.statuses = e.statuses.filter((s) => s !== st);
-      }
-    }
-    if (e.dead) {
-      if (e.statusParticles) {
-        e.statusParticles.emitting = false;
-        e.statusParticles.update(dt);
-      }
-      continue;
-    }
+    tickEstadoEnemigo(this, e, dt);
+    if (enemigoMuerto(this, e, dt)) continue;
 
-    // Boss Phase 1 -> Phase 2 Kneeling Transition: anim_kneel_down, invulnerable,
-    // physical repulsion field pushing Sela gently away, 5.0s wait after voice -> 2x HP refill & Phase 2 awakening!
-    if (
-      e.arch.isBoss &&
-      (e.phaseTransitionState === 'kneeling_voice' || e.phaseTransitionState === 'kneeling_wait')
-    ) {
-      const nowSec = this.relojJefe.value;
-      const sx = e.talla;
-      const sy = e.talla;
-      const yOff = 0.04;
-      e.spriteMesh.scale.set(sx, sy, 1);
-      e.spriteMesh.position.y = yOff;
-      if (e.silhouetteMesh) {
-        e.silhouetteMesh.scale.set(sx, sy, 1);
-        e.silhouetteMesh.position.y = yOff;
-      }
-      const mat = e.spriteMesh.material as THREE.MeshStandardMaterial;
-      const destino = e.despierta ?? 2;
-      const p2Col = COLOR_DESPERTAR[e.arch.kind]?.[destino - 2] ?? 0xff9b38;
-      const lleno = this.recarga(e, dt, p2Col);
-      mat.emissive.setHex(p2Col);
-      mat.emissiveIntensity = 0.12 + lleno * 0.6 + Math.sin(nowSec * (6 + 10 * lleno)) * 0.16 * (0.4 + lleno);
-
-      // Visible pulsing physical repulsion field ring
-      if (e.repulsionRing) {
-        const rMat = e.repulsionRing.material as THREE.MeshBasicMaterial;
-        rMat.color.setHex(p2Col);
-        rMat.opacity = 0.42 + Math.sin(nowSec * 7.2) * 0.24;
-        const pulseScale = 0.96 + Math.sin(nowSec * 5.0) * 0.06;
-        e.repulsionRing.scale.set(pulseScale, 1, pulseScale);
-        e.repulsionRing.rotation.y += dt * 1.4;
-        e.repulsionRing.position.y = 0.28; // por encima de la tarima del Alto Sello
-      }
-
-      // Gently push Sela radially outward if she enters the repulsion field radius (4.3m)
-      const repDx = px - e.x;
-      const repDz = pz - e.z;
-      const repDist = Math.hypot(repDx, repDz);
-      const repRadius = 4.3;
-      if (repDist < repRadius) {
-        const invD = repDist > 0.001 ? 1 / repDist : 1;
-        const dirX = repDist > 0.001 ? repDx * invD : 0;
-        const dirZ = repDist > 0.001 ? repDz * invD : 1;
-        const pushStep = (repRadius - repDist + 0.45) * 3.8 * dt;
-        const bounds = this.currentZone?.bounds ?? { minX: -22, maxX: 22, minZ: -22, maxZ: 22 };
-        this.playerGroup.position.x = Math.max(
-          bounds.minX + 1,
-          Math.min(bounds.maxX - 1, this.playerGroup.position.x + dirX * pushStep)
-        );
-        this.playerGroup.position.z = Math.max(
-          bounds.minZ + 1,
-          Math.min(bounds.maxZ - 1, this.playerGroup.position.z + dirZ * pushStep)
-        );
-      }
-
-      if (e.phaseTransitionState === 'kneeling_voice' && (e.vozPendiente || (e.vozT = (e.vozT ?? 0) + dt) > 9.5)) {
-        e.vozPendiente = false;
-        e.phaseTransitionState = 'kneeling_wait'; // la frase mas larga dura 8,5 s
-        e.phaseTransitionWaitTimer = 5.0;
-        e.recargaDesde = e.hp;
-      }
-      if (e.phaseTransitionState === 'kneeling_wait') {
-        e.phaseTransitionWaitTimer = Math.max(0, (e.phaseTransitionWaitTimer ?? 0) - dt);
-        if (e.phaseTransitionWaitTimer <= 0) {
-          // Se levanta con la vida entera, crece y cambia la musica
-          e.phase = destino;
-          e.hp = e.maxHp;
-          e.phaseTransitionState = 'none';
-          e.phaseTransitionAnim = 0;
-          e.brasas = 0;
-          e.invulnerable = false;
-          if (e.repulsionRing) {
-            (e.repulsionRing.material as THREE.MeshBasicMaterial).opacity = 0;
-          }
-          const nextOv = (e.arch.kind === 'rey_ciego' ? 24 : 30) - (destino === 3 ? (e.arch.kind === 'rey_ciego' ? 6 : 8) : 0);
-          e.overloadTimer = Math.max(nextOv, e.overloadTimer);
-          e.maxOverloadTime = nextOv;
-          this.vesteJefe(e);
-          e.rig?.rugido(destino === 3 ? 1.2 : 1.5);
-          e.cooldown = destino === 3 ? 1.3 : 1.6;
-          this.audio.playBossPhaseBgm(destino, e.arch.kind);
-          this.audio.suena('jefe_fase', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('boss_phase'));
-          if (destino === 3 && isCustodianKind(e.arch.kind)) this.audio.playCustodianVoice(e.arch.kind, 'phase3', 3);
-          this.shakeTimer = 0.45;
-          this.hitstopTimer = 0.08;
-          this.impactVfx.ring(e.x, e.z, e.talla * 3, p2Col);
-          this.impactVfx.dust(e.x, e.z, 1, 4);
-          this.impactVfx.dust(e.x, e.z, -1, 4);
-          this.vfxParticles.ringBurst(e.x, 0.7, e.z, 7.0, p2Col, 54);
-          this.vfxParticles.flash(e.x, 2.9, e.z, p2Col, 48, 0.54);
-          this.hud.toast(`${e.arch.name} · ¡${e.arch.phaseNames?.[destino - 1] ?? _t('juego.enemigos.fase') + 'I'.repeat(destino)}!`, 3.0);
-        }
-      }
-      continue;
-    }
-
-    // Bright Hit-Flashing + Punch Squash & Progressive Boss Phase Size (1.0 -> 1.22 -> 1.44)
-    const baseScale = e.rig || e.bicho ? e.talla : 1.0;
-    if (e.statusParticles) {
-      e.statusParticles.setScaleMultiplier(e.rig ? e.talla / 3.4 : 1);
-      e.statusParticles.syncStatuses(e.statuses);
-      e.statusParticles.update(dt);
-    }
-    const mat = e.spriteMesh.material as THREE.MeshStandardMaterial;
-    // Keep stagger gauge synced with active Stagger duration (2.5s), or decay slowly when unstaggered
-    const staggerInst = e.statuses.find((s) => s.type === 'stagger' && s.remaining > 0);
-    if (staggerInst) {
-      e.staggerGauge = Math.max(0, Math.min(100, (staggerInst.remaining / 2.5) * 100));
-    } else if (e.staggerGauge > 0 && e.flashTimer <= 0) {
-      e.staggerGauge = Math.max(0, e.staggerGauge - dt * 2.2);
-    }
-
-    if (e.flashTimer > 0) {
-      e.flashTimer -= dt;
-      const flashHex = e.flashColor ?? 0xffffff;
-      const isPhysicalHit = flashHex === 0xffffff;
-      mat.emissive.setHex(flashHex);
-      mat.emissiveIntensity = (isPhysicalHit ? 1.1 : 1.2) * Math.max(0.15, Math.min(1, e.flashTimer / 0.18));
-      const sx = isPhysicalHit ? baseScale * 1.1 : baseScale * 1.03;
-      const sy = isPhysicalHit ? baseScale * 0.92 : baseScale;
-      e.spriteMesh.scale.set(sx, sy, 1);
-      if (e.silhouetteMesh) e.silhouetteMesh.scale.set(sx, sy, 1);
-    } else {
-      e.spriteMesh.scale.set(baseScale, baseScale, 1);
-      if (e.silhouetteMesh) e.silhouetteMesh.scale.set(baseScale, baseScale, 1);
-      if (hasStatus(e.statuses, 'frozen')) {
-        mat.emissive.setHex(0x52c8e8);
-        mat.emissiveIntensity = 0.65;
-      } else if (hasStatus(e.statuses, 'burn')) {
-        mat.emissive.setHex(0xd8521e);
-        mat.emissiveIntensity = 0.5;
-      } else if (e.arch.isBoss && e.phase === 3) {
-        mat.emissive.setHex(BRILLO[e.arch.kind]?.[e.furia ? 2 : 1] ?? 0xb52430);
-        mat.emissiveIntensity = 0.45;
-        if (e.arch.kind === 'maren' && !e.furia) {
-          mat.emissive.setHex(0xe6ecf4);
-          mat.emissiveIntensity = 0.1;
-        }
-      } else if (e.arch.isBoss && e.phase === 2) {
-        mat.emissive.setHex(BRILLO[e.arch.kind]?.[0] ?? 0x9c5418);
-        mat.emissiveIntensity = 0.3;
-        } else {
-        mat.emissive.setHex(e.bicho ? e.arch.tintHex ?? 0xffffff : 0x000000);
-        mat.emissiveIntensity = e.bicho ? LUZ_BICHO[figuraBicho(e.arch.kind)!] + (e.nocturno ? 0.3 + Math.sin(this.relojJefe.value * 2.6) * 0.12 : 0) : 0;
-      }
-    }
-
+    if (faseTransicionJefe(this, e, px, pz, dt)) continue;
+    visualEnemigo(this, e, dt);
     this.atacante = e;
     // El Rey Ciego aguarda en su camara mientras Sela permanezca en la antesala segura (z > 11)
     if (e.arch.kind === 'rey_ciego' && this.currentZone?.id === 'alto_sello' && pz > 11.0 && e.telegraph <= 0) {
@@ -511,50 +85,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
     const staggered = hasStatus(e.statuses, 'stagger');
     const hasted = hasStatus(e.statuses, 'haste');
 
-    // Boss time-pressure quartz overload (Unblockable crimson pulse!)
-    if (e.arch.isBoss) {
-      // Furia Abisal: con un ultimo hilo de vida Maren despliega las alas moradas y no da tregua
-      if (e.arch.kind === 'maren' && e.phase === 3 && !e.furia && e.hp > 0 && e.hp <= e.maxHp * 0.15) {
-        e.furia = true;
-        e.cadenceMult *= 0.72;
-        e.telegraph = 0;
-        e.salto = undefined;
-        e.lungeTimer = 0;
-        e.unblockableTelegraph = false;
-        e.rigEspera = undefined;
-        e.telegraphRing.position.set(0, 0.27, 0);
-        e.cadena = 0;
-        e.cooldown = 1.2;
-        this.vesteJefe(e);
-        e.rig?.rugido(1.3);
-        this.audio.suena('jefe_fase', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('boss_phase'));
-        if (isCustodianKind(e.arch.kind)) this.audio.playCustodianVoice(e.arch.kind, 'attack', 3);
-        this.shakeTimer = 0.45;
-        this.vfxParticles.ringBurst(e.x, 0.7, e.z, 7.2, 0xb45cff, 54);
-        this.vfxParticles.flash(e.x, 3.0, e.z, 0xb45cff, 48, 0.56);
-        this.magia.soltar('noche', e.x, e.talla * 0.55, e.z, 40, 0, 2.2, 2.6, 1.4);
-        this.hud.toast(_t('juego.enemigos.furia_abisal', { p0: e.arch.name }), 2.6);
-      }
-      e.overloadTimer -= dt;
-      if (e.overloadTimer <= 0) {
-        const nextOv = e.phase === 3 ? (e.arch.kind === 'rey_ciego' ? 18 : 22) : e.phase === 2 ? 28 : 38;
-        e.overloadTimer = nextOv;
-        e.maxOverloadTime = nextOv;
-        this.audio.suena('jefe_fase', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('boss_phase'));
-        if (isCustodianKind(e.arch.kind)) {
-          this.audio.playCustodianVoice(e.arch.kind, 'attack', e.phase);
-        }
-        const ovCol = e.arch.kind === 'maren' ? 0x72e0ee : e.arch.kind === 'rey_ciego' ? 0xb558ff : 0xff4655;
-        this.vfxParticles.ringBurst(e.x, 0.5, e.z, 7.8, ovCol, 42);
-        this.vfxParticles.flash(e.x, 2.2, e.z, ovCol, 42, 0.48);
-        this.hud.toast(_t('juego.enemigos.sobrecarga_imparable_de', { p0: e.arch.name }), 2.0);
-        if (Math.hypot(px - e.x, pz - e.z) < 8.2) {
-          const ovStatus = e.arch.kind === 'maren' ? 'chill' : e.arch.kind === 'rey_ciego' ? 'marked' : 'burn';
-          this.damagePlayer(e.scaledAtk * 1.15, ovStatus, e.x, e.z, e, true);
-        }
-      }
-    }
-
+    sobrecargaJefe(this, e, px, pz, dt);
     // Enemy Parry Stance Tell visual & timer (all enemies: common, elite, boss)
     if (e.parryStanceTimer > 0) {
       e.parryStanceTimer = Math.max(0, e.parryStanceTimer - dt);
@@ -629,13 +160,13 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
         e.x = s.x0 + (s.tx - s.x0) * q;
         e.z = s.z0 + (s.tz - s.z0) * q;
         e.aire = Math.sin(Math.PI * Math.pow(q, 0.85)) * (1.2 + e.talla * 0.45);
-        fijaPos(e);
+        colocaEnemigo(this, e);
         e.telegraphRing.position.set(s.tx - e.x, 0.27, s.tz - e.z);
       } else if (e.telegraphType === 'giro' || e.telegraphType === 'verdugo') {
         const paso = Math.min(Math.max(0, dist - 0.6), e.arch.speed * (e.telegraphType === 'giro' ? 0.55 : 0.8) * dt) / Math.max(0.001, dist);
         e.x += dx * paso;
         e.z += dz * paso;
-        fijaPos(e);
+        colocaEnemigo(this, e);
       }
       if (e.telegraph <= 0) {
         ringMat.opacity = 0;
@@ -962,7 +493,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
       } else if (dist <= e.arch.aggroRange && dist > effAttackRange * 0.8) {
         e.x += (dx / dist) * e.arch.speed * speedMult * dt;
         e.z += (dz / dist) * e.arch.speed * speedMult * dt;
-        fijaPos(e);
+        colocaEnemigo(this, e);
       }
     }
   }

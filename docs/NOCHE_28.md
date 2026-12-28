@@ -8,7 +8,7 @@ Orden (un solo encargo que escriba a la vez):
 2. [x] Compresión del juego para publicar (42)
 3. [x] Rendimiento: 60 fps medidos por zona y jefe; tirones de carga (43)
 4. [x] Idiomas: sacar los textos, selector y traducción al inglés (44)
-5. [ ] Refactor de archivos grandes, sin cambiar nada visible (45)
+5. [x] Refactor de archivos grandes, sin cambiar nada visible (45)
 6. [x] Revisión de inconsistencias de la historia: solo informe (Gemini)
 7. [x] Preparar la publicación web / tienda: guía, licencias, página de descarga (46)
 8. [x] Animaciones: informe y arreglos técnicos (transiciones, saltos)
@@ -25,4 +25,4 @@ Si sobra tiempo: Abadesa (40), con los textos nuevos aparte para que él los lea
 - Correr de Sela: los pies patinan porque la zancada dibujada es corta (1,15 m contra 2,35 m que avanza). Opciones: dejarlo, un ritmo intermedio (se vería más rápido) o dibujar una zancada más larga.
 - **Versión jugable: `prueba-28-dic`** (zip completo 167 MB y zip web 76 MB en `.pruebas/entrega/`). Batería limpia. El recorrido automático falla a veces en un punto suelto (2 de 13: un farol de las Minas y una ruta en Cumbres); no se repite en el mismo sitio y parece del robot, sin confirmar.
 - Inglés: borrador completo; arranca en español hasta que se apruebe (`SIGUE_AL_NAVEGADOR` en `src/i18n/index.ts`).
-- Queda el encargo 45 (dividir archivos grandes).
+- Encargo 45 (archivos grandes) hecho; en curso el 47 (tirón al entrar en zonas).

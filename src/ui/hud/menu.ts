@@ -13,42 +13,6 @@ import { inputProfile, type PsButtonId } from '../../systems/inputProfile';
 import { MENU_TAB_ORDER, MENU_TAB_TITLES, type EquipSubCat, type InvSubCat, type JournalSubCat, type SortMode, type ListEntry } from './comun';
 import type { GameHUD } from '../hud';
 
-/** Menu: navegacion, lista, inspector y botones */
-
-/* =========================================================================
-   DARK-FANTASY FULL-SCREEN MENU (matching pantalla_de_inventario.jpeg)
-   ========================================================================= */
-export function isMapTabActive(this: GameHUD): boolean {
-  return this.menuModal.classList.contains('visible') && this.activeMenuTab === 'map';
-}
-
-export function isControlsDiagramActive(this: GameHUD): boolean {
-  return (
-    this.menuModal.classList.contains('visible') &&
-    this.activeMenuTab === 'system' &&
-    this.controlsDiagramFocused
-  );
-}
-
-export function tickMenuVisuals(this: GameHUD, dt: number): void {
-  if (this.isMapTabActive() && this.map25dView) {
-    this.map25dView.tick(dt);
-  }
-  const ve = [this.menuModal, this.shopModal].findIndex((m) => m.classList.contains('visible'));
-  if (ve < 0) return;
-  const caja = (ve === 0 ? this.menuModal : this.shopModal).querySelector<HTMLElement>('.sela-stage-figure');
-  if (!caja) return;
-  const sela = this.selaMuneco, lienzo = sela.lienzo;
-  if (lienzo.parentElement !== caja) { lienzo.className = 'sela-viva'; caja.append(lienzo); }
-  const k = Math.max(2, Math.round(innerHeight / 216));
-  lienzo.style.width = MW * k + 'px';
-  lienzo.style.height = MH * k + 'px';
-  lienzo.style.marginTop = -48 * k + 'px';
-  lienzo.style.marginBottom = -8 * k + 'px';
-  caja.style.transform = `translateX(${7 * k}px)`;
-  sela.tic(dt);
-}
-
 const CARA = ['circle', 'triangle', 'square', 'cross'] as const;
 
 /** Mueve la seleccion sin dar la vuelta (cuadricula de la bolsa) */
@@ -58,30 +22,6 @@ export function pasoMenu(this: GameHUD, d: number): void {
   this.menuSelectedIdx = k;
   this.cb.onUiSfx('move');
   this.renderMenuSelection();
-}
-
-/** Sela en el centro: prueba lo que se mira en Equipo o Tienda */
-export function visteSeleccion(this: GameHUD, e: { id: string } | undefined, tienda = false): void {
-  const p = this.lastProgress;
-  if (!p) return;
-  let [a, b, c] = [p.equippedArmor, p.equippedWeapon, p.equippedAccessory];
-  if ((tienda || this.activeMenuTab === 'equipment') && e && !ITEMS[e.id] && (WEAPONS[e.id as keyof typeof WEAPONS] || EQUIPMENT[e.id as keyof typeof EQUIPMENT])) {
-    if (this.armaPendiente) b = this.armaPendiente;
-    else if (e.id.startsWith('weapon')) b = e.id as typeof b;
-    else if (e.id.startsWith('armor')) a = e.id as typeof a;
-    else c = e.id as typeof c;
-  }
-  this.selaMuneco.viste(a, b, c);
-}
-
-export function moveMapCursor(this: GameHUD, dx: number, dy: number): void {
-  if (!this.isMapTabActive() || !this.map25dView) return;
-  this.map25dView.moveCursorStep(dx, dy);
-}
-
-export function moveMapCursorAnalog(this: GameHUD, ax: number, ay: number, dt: number): void {
-  if (!this.isMapTabActive() || !this.map25dView) return;
-  this.map25dView.moveCursorAnalog(ax, ay, dt);
 }
 
 export function handleControlsGamepadButton(this: GameHUD, btnId: PsButtonId): boolean {
@@ -296,22 +236,6 @@ export function showMenu(this: GameHUD,
   this.refreshMenuView();
 }
 
-export function renderBottomStats(this: GameHUD, container: HTMLElement, p: PersistentProgress): void {
-  const stats = this.cb.getComputedStats();
-  container.innerHTML = _t('menu.div_class_rpg_stat_block', { p0: Math.ceil(p.hp), p1: p.maxHp, p2: stats.atk, p3: stats.def, p4: stats.mag });
-}
-
-export function wrapInspector(this: GameHUD, innerHtml: string): string {
-  return `
-      <div class="insp-crystal top"></div>
-      <div class="insp-crystal bottom"></div>
-      <div class="insp-crystal left"></div>
-      <div class="insp-crystal right"></div>
-      <div class="insp-seal-watermark">${uiIcon('seal', '72px')}</div>
-      ${innerHtml}
-    `;
-}
-
 export function refreshMenuView(this: GameHUD): void {
   const p = this.lastProgress;
   if (!p) return;
@@ -358,16 +282,6 @@ export function refreshMenuView(this: GameHUD): void {
   }
 
   this.renderMenuListAndSelection();
-}
-
-export function sortEntries(this: GameHUD, entries: ListEntry[]): ListEntry[] {
-  let r = entries;
-  if (this.sortMode === 'name') r = [...entries].sort((a, b) => a.name.localeCompare(b.name, 'es'));
-  else if (this.sortMode === 'power') r = [...entries].sort((a, b) => (b.sortValue ?? 0) - (a.sortValue ?? 0));
-  if (this.shopModal.classList.contains('visible')) {
-    return [...r].sort((a, b) => +/Adquirida|Comprado/.test(a.badge ?? '') - +/Adquirida|Comprado/.test(b.badge ?? ''));
-  }
-  return r;
 }
 
 export function renderMenuListAndSelection(this: GameHUD): void {
@@ -472,233 +386,6 @@ export function renderMenuSelection(this: GameHUD): void {
   this.renderMenuPrompts();
 }
 
-export function bindInspectorEvents(this: GameHUD, entry: ListEntry): void {
-  if (entry.id === 'sys_controls') {
-    this.controllerDiagram.bindDomEvents(this.menuInspector, () => {
-      this.controlsDiagramFocused = true;
-      this.renderMenuSelection();
-    });
-  }
-
-  const primaryBtn = this.menuInspector.querySelector<HTMLButtonElement>('[data-insp-primary]');
-  if (primaryBtn && entry.onPrimary) {
-    primaryBtn.addEventListener('click', () => entry.onPrimary!());
-  }
-
-  // Spell quick-slot buttons (L1 + Face)
-  this.menuInspector.querySelectorAll<HTMLButtonElement>('[data-assign-slot]').forEach((b) => {
-    b.addEventListener('click', () => {
-      const slot = Number(b.dataset.assignSlot);
-      if (Number.isFinite(slot)) {
-        this.skillAssignSlot = slot;
-        this.cb.onAssignSpell(entry.id as SpellId, slot);
-      }
-    });
-  });
-
-  // Consumable quick-item slot buttons (R1 + Face)
-  this.menuInspector.querySelectorAll<HTMLButtonElement>('[data-assign-quick-item]').forEach((b) => {
-    b.addEventListener('click', () => {
-      const slot = Number(b.dataset.assignQuickItem);
-      if (Number.isFinite(slot)) {
-        this.cb.onAssignQuickItem(entry.id, slot);
-      }
-    });
-  });
-
-  // Time scale presets
-  this.menuInspector.querySelectorAll<HTMLButtonElement>('[data-timescale-preset]').forEach((b) => {
-    b.addEventListener('click', () => {
-      const sc = Number(b.dataset.timescalePreset);
-      if (Number.isFinite(sc)) {
-        this.cb.onTimeScaleChange(sc);
-        this.refreshMenuView();
-      }
-    });
-  });
-
-  this.menuInspector.querySelectorAll<HTMLButtonElement>('[data-estilo]').forEach((b) => {
-    b.addEventListener('click', () => {
-      this.cb.onWorldStyleChange(b.dataset.estilo as EstiloMundo);
-      this.refreshMenuView();
-    });
-  });
-
-  // DOF intensity slider & presets
-  const dofSlider = this.menuInspector.querySelector<HTMLInputElement>('#dof-slider');
-  if (dofSlider) {
-    dofSlider.addEventListener('input', () => {
-      const val = Number(dofSlider.value);
-      this.cb.onDofIntensityChange(val);
-      const readout = this.menuInspector.querySelector('#dof-readout');
-      if (readout) readout.textContent = `${val}%`;
-      const badge = this.menuList.querySelector('.rpg-item-card.selected .rpg-card-badge');
-      if (badge) badge.textContent = `${val}%`;
-    });
-  }
-  this.menuInspector.querySelectorAll<HTMLButtonElement>('[data-dof-preset]').forEach((b) => {
-    b.addEventListener('click', () => {
-      const pct = Number(b.dataset.dofPreset);
-      if (Number.isFinite(pct)) {
-        this.cb.onDofIntensityChange(pct);
-        this.refreshMenuView();
-      }
-    });
-  });
-
-  // Camera distance slider & presets
-  const camSlider = this.menuInspector.querySelector<HTMLInputElement>('#cam-dist-slider');
-  if (camSlider) {
-    camSlider.addEventListener('input', () => {
-      const val = Number(camSlider.value);
-      this.cb.onCameraDistanceChange(val);
-      const readout = this.menuInspector.querySelector('#cam-dist-readout');
-      if (readout) readout.textContent = `${val}%`;
-      const badge = this.menuList.querySelector('.rpg-item-card.selected .rpg-card-badge');
-      if (badge) badge.textContent = `${val}%`;
-    });
-  }
-  this.menuInspector.querySelectorAll<HTMLButtonElement>('[data-cam-preset]').forEach((b) => {
-    b.addEventListener('click', () => {
-      const pct = Number(b.dataset.camPreset);
-      if (Number.isFinite(pct)) {
-        this.cb.onCameraDistanceChange(pct);
-        this.refreshMenuView();
-      }
-    });
-  });
-
-  // Font scale slider & presets
-  const slider = this.menuInspector.querySelector<HTMLInputElement>('#font-scale-slider');
-  if (slider) {
-    slider.addEventListener('input', () => {
-      const val = Number(slider.value);
-      this.cb.onFontScaleChange(val);
-      const readout = this.menuInspector.querySelector('#font-scale-readout');
-      if (readout) readout.textContent = `${val}%`;
-      const badge = this.menuList.querySelector('.rpg-item-card.selected .rpg-card-badge');
-      if (badge) badge.textContent = `${val}%`;
-    });
-  }
-  this.menuInspector.querySelectorAll<HTMLButtonElement>('[data-font-preset]').forEach((b) => {
-    b.addEventListener('click', () => {
-      const pct = Number(b.dataset.fontPreset);
-      if (Number.isFinite(pct)) {
-        this.cb.onFontScaleChange(pct);
-        this.cb.onUiSfx('confirm');
-        this.refreshMenuView();
-      }
-    });
-  });
-
-  // Reset audio mix button (Mezcla de Audio)
-  const resetMixBtn = this.menuInspector.querySelector<HTMLButtonElement>('[data-reset-audio-mix]');
-  if (resetMixBtn) {
-    resetMixBtn.addEventListener('click', () => {
-      this.cb.onResetAudioMix?.();
-      this.cb.onUiSfx('confirm');
-      this.refreshMenuView();
-    });
-  }
-
-  // Music volume slider & presets
-  const musicSlider = this.menuInspector.querySelector<HTMLInputElement>('#music-vol-slider');
-  if (musicSlider) {
-    musicSlider.addEventListener('input', () => {
-      const val = Number(musicSlider.value);
-      this.cb.onMusicVolumeChange(val);
-      const readout = this.menuInspector.querySelector('#music-vol-readout');
-      if (readout) readout.textContent = `${val}%`;
-      const badge = this.menuList.querySelector('.rpg-item-card.selected .rpg-card-badge');
-      if (badge) badge.textContent = `${val}%`;
-    });
-  }
-  this.menuInspector.querySelectorAll<HTMLButtonElement>('[data-music-vol-preset]').forEach((b) => {
-    b.addEventListener('click', () => {
-      const pct = Number(b.dataset.musicVolPreset);
-      if (Number.isFinite(pct)) {
-        this.cb.onMusicVolumeChange(pct);
-        this.cb.onUiSfx('confirm');
-        this.refreshMenuView();
-      }
-    });
-  });
-
-  // Voice & dialogue volume slider & presets
-  const voiceSlider = this.menuInspector.querySelector<HTMLInputElement>('#voice-vol-slider');
-  if (voiceSlider) {
-    voiceSlider.addEventListener('input', () => {
-      const val = Number(voiceSlider.value);
-      this.cb.onVoiceVolumeChange(val);
-      const readout = this.menuInspector.querySelector('#voice-vol-readout');
-      if (readout) readout.textContent = `${val}%`;
-      const badge = this.menuList.querySelector('.rpg-item-card.selected .rpg-card-badge');
-      if (badge) badge.textContent = `${val}%`;
-      if (val > 0) this.cb.onPreviewVoice?.();
-    });
-  }
-  this.menuInspector.querySelectorAll<HTMLButtonElement>('[data-voice-vol-preset]').forEach((b) => {
-    b.addEventListener('click', () => {
-      const pct = Number(b.dataset.voiceVolPreset);
-      if (Number.isFinite(pct)) {
-        this.cb.onVoiceVolumeChange(pct);
-        if (pct > 0) this.cb.onPreviewVoice?.();
-        this.refreshMenuView();
-      }
-    });
-  });
-
-  // UI SFX volume slider & presets
-  const uiSfxSlider = this.menuInspector.querySelector<HTMLInputElement>('#ui-sfx-slider');
-  if (uiSfxSlider) {
-    uiSfxSlider.addEventListener('input', () => {
-      const val = Number(uiSfxSlider.value);
-      if (!this.uiSfxEnabled && val > 0) this.cb.onUiSfxEnabledChange(true);
-      this.cb.onUiSfxVolumeChange(val);
-      const readout = this.menuInspector.querySelector('#ui-sfx-readout');
-      if (readout) readout.textContent = `${val}%`;
-      const badge = this.menuList.querySelector('.rpg-item-card.selected .rpg-card-badge');
-      if (badge) badge.textContent = this.uiSfxEnabled ? `${val}%` : 'Desactivado';
-      this.cb.onUiSfx('move');
-    });
-  }
-  this.menuInspector.querySelectorAll<HTMLButtonElement>('[data-ui-sfx-preset]').forEach((b) => {
-    b.addEventListener('click', () => {
-      const pct = Number(b.dataset.uiSfxPreset);
-      if (Number.isFinite(pct)) {
-        if (!this.uiSfxEnabled && pct > 0) this.cb.onUiSfxEnabledChange(true);
-        this.cb.onUiSfxVolumeChange(pct);
-        this.cb.onUiSfx('confirm');
-        this.refreshMenuView();
-      }
-    });
-  });
-
-  // SFX volume slider & presets
-  const sfxSlider = this.menuInspector.querySelector<HTMLInputElement>('#sfx-vol-slider');
-  if (sfxSlider) {
-    sfxSlider.addEventListener('input', () => {
-      const val = Number(sfxSlider.value);
-      this.cb.onSfxVolumeChange(val);
-      const readout = this.menuInspector.querySelector('#sfx-vol-readout');
-      if (readout) readout.textContent = `${val}%`;
-      const badge = this.menuList.querySelector('.rpg-item-card.selected .rpg-card-badge');
-      if (badge) badge.textContent = `${val}%`;
-      if (val > 0) this.cb.onPreviewSfx?.();
-    });
-  }
-  this.menuInspector.querySelectorAll<HTMLButtonElement>('[data-sfx-vol-preset]').forEach((b) => {
-    b.addEventListener('click', () => {
-      const pct = Number(b.dataset.sfxVolPreset);
-      if (Number.isFinite(pct)) {
-        this.cb.onSfxVolumeChange(pct);
-        if (pct > 0) this.cb.onPreviewSfx?.();
-        this.refreshMenuView();
-      }
-    });
-  });
-}
-
 export function renderMenuPrompts(this: GameHUD): void {
   const parts: string[] = [];
   if (this.activeMenuTab === 'map') {
@@ -760,4 +447,8 @@ export function renderMenuPrompts(this: GameHUD): void {
       this.cb.onCloseMenu();
     }
   });
-}
+}import { isMapTabActive, isControlsDiagramActive, tickMenuVisuals, visteSeleccion, moveMapCursor, moveMapCursorAnalog, sortEntries, wrapInspector, renderBottomStats } from './menuBase';
+import { bindInspectorEvents as bindInspectorEventsImpl } from './menuInspector';
+export function bindInspectorEvents(this: GameHUD, entry: ListEntry): void { bindInspectorEventsImpl.call(this, entry, { refreshMenuView: () => refreshMenuView.call(this), renderMenuSelection: () => renderMenuSelection.call(this) }); }
+export { isMapTabActive, isControlsDiagramActive, tickMenuVisuals, visteSeleccion, moveMapCursor, moveMapCursorAnalog, sortEntries, wrapInspector, renderBottomStats } from './menuBase';
+

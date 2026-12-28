@@ -6,66 +6,16 @@ import { psGlyph, uiIcon } from '../glyphs';
 import { inputProfile } from '../../systems/inputProfile';
 import type { PostFxLevel } from '../../types';
 import type { GameHUD } from '../hud';
+import { bindSistemaInspector } from './sistemaEventos';
+import { presets, camPresets, dofPresets, postFxPresets, timeScalePresets } from './sistemaDatos';
 
 /** Pestana Sistema: controles, estilo del mundo, camara, sonido */
 
 export function buildSystemTab(this: GameHUD): void {
   const muted = this.cb.isMuted();
-  const presets = [50, 75, 100, 125, 150, 200, 300, 400];
-  const camPresets = [65, 80, 100, 120, 145];
-  const dofPresets = [0, 60, 100, 150, 200];
-  const postFxPresets: PostFxLevel[] = [0, 1, 2, 3];
   const grainLevel: PostFxLevel = this.filmGrainLevel ?? 0;
   const chromaLevel: PostFxLevel = this.chromaticAberrationLevel ?? 0;
-  const timeScalePresets = [0.5, 1, 2, 4];
-
-  if (!this.menuInspector.dataset.postfxBound) {
-    this.menuInspector.dataset.postfxBound = '1';
-    this.menuInspector.addEventListener('click', (e) => {
-      const t = e.target as HTMLElement | null;
-      const gb = t?.closest<HTMLButtonElement>('[data-grain-preset]');
-      if (gb) {
-        const lv = Number(gb.dataset.grainPreset) as PostFxLevel;
-        if (Number.isFinite(lv)) {
-          this.cb.onFilmGrainChange(lv);
-          this.refreshMenuView();
-        }
-        return;
-      }
-      const ib = t?.closest<HTMLButtonElement>('[data-idioma]');
-      if (ib) {
-        const lang = ib.dataset.idioma;
-        if (lang === 'es' || lang === 'en') {
-          this.cb.onIdiomaChange(lang);
-          this.refreshMenuView();
-        }
-        return;
-      }
-      const cb = t?.closest<HTMLButtonElement>('[data-chroma-preset]');
-      if (cb) {
-        const lv = Number(cb.dataset.chromaPreset) as PostFxLevel;
-        if (Number.isFinite(lv)) {
-          this.cb.onChromaticAberrationChange(lv);
-          this.refreshMenuView();
-        }
-      }
-    });
-    this.menuInspector.addEventListener('input', (e) => {
-      const t = e.target as HTMLInputElement | null;
-      if (t?.id === 'grain-slider') {
-        const lv = Number(t.value) as PostFxLevel;
-        this.cb.onFilmGrainChange(lv);
-        const badge = this.menuList.querySelector('.rpg-item-card.selected .rpg-card-badge');
-        if (badge) badge.textContent = POSTFX_NIVELES[lv];
-      } else if (t?.id === 'chroma-slider') {
-        const lv = Number(t.value) as PostFxLevel;
-        this.cb.onChromaticAberrationChange(lv);
-        const badge = this.menuList.querySelector('.rpg-item-card.selected .rpg-card-badge');
-        if (badge) badge.textContent = POSTFX_NIVELES[lv];
-      }
-    });
-  }
-
+  bindSistemaInspector(this);
   this.menuEntries = [
     {
       id: 'sys_controls',
