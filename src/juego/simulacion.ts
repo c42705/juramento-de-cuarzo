@@ -9,7 +9,7 @@ import { agarre, lastre } from './clima';
 import * as THREE from 'three';
 import { ZONE_META } from '../data/narrative';
 import { hasStatus } from '../systems/combat';
-import { FORMA } from '../systems/formas';
+import { resuelveForma } from '../systems/formas';
 import type { WeatherType } from '../types';
 import type { BossHudInfo, EnvHudInfo } from '../ui/hud';
 import { sceneryUniforms } from '../world/scenery';
@@ -690,8 +690,14 @@ export function updateQuartzStorm(this: JuramentoGame, dt: number): void {
   // Animate airborne particles for clear dust / drifting ash / quartz storm
   const pos = this.stormPoints.geometry.getAttribute('position') as THREE.BufferAttribute;
   const pArr = pos.array as Float32Array;
+  const geom = this.stormPoints.geometry as THREE.BufferGeometry;
+  const vidaAttr = geom.getAttribute('aVida') as THREE.BufferAttribute, vidaArr = vidaAttr.array as Float32Array;
+  const datosAttr = geom.getAttribute('aDatos') as THREE.BufferAttribute, datosArr = datosAttr.array as Float32Array;
+  const giroAttr = geom.getAttribute('aGiro') as THREE.BufferAttribute, giroArr = giroAttr.array as Float32Array;
+  const velAttr = geom.getAttribute('aVel') as THREE.BufferAttribute, velArr = velAttr.array as Float32Array;
   const dxWind = (this.weather === 'tormenta' ? 6.8 : this.weather === 'ceniza' ? 2.2 : 0.9) * dt;
   const dyFall = (this.weather === 'ceniza' ? 0.65 : 0.4) * dt;
+  const vvx = dxWind / Math.max(dt, 0.0001), vvy = -dyFall / Math.max(dt, 0.0001);
   for (let i = 0, len = pos.count * 3; i < len; i += 3) {
     let x = pArr[i] + dxWind;
     let y = pArr[i + 1] - dyFall;
@@ -699,24 +705,36 @@ export function updateQuartzStorm(this: JuramentoGame, dt: number): void {
     if (y < 0.2) y = 6.2;
     pArr[i] = x;
     pArr[i + 1] = y;
+    const k = i / 3;
+    vidaArr[k] = (vidaArr[k] + dt * 0.35) % 1;
+    velArr[i] = vvx; velArr[i + 1] = vvy; velArr[i + 2] = 0;
   }
   pos.needsUpdate = true;
+  vidaAttr.needsUpdate = true;
+  velAttr.needsUpdate = true;
 
   const pMat = this.stormPoints.material as THREE.PointsMaterial;
   // cuarzo en la tormenta, ceniza que cae, gotas con lluvia y polen en calma
-  this.formaClima.value = this.weather === 'tormenta' ? FORMA.esquirla : this.weather === 'ceniza' ? FORMA.ceniza : this.weather === 'lluvia' ? FORMA.gota : FORMA.mota;
+  const viejaFora = this.weather === 'tormenta' ? 'esquirla' : this.weather === 'ceniza' ? 'ceniza' : this.weather === 'lluvia' ? 'gota' : 'mota';
+  const resClima = resuelveForma(viejaFora);
+  this.formaClima.value = resClima.codigo;
+  if (pMat.size !== 0.2 * resClima.cfg.tamano) pMat.size = 0.2 * resClima.cfg.tamano;
+  for (let i = 0; i < giroArr.length; i++) giroArr[i] = resClima.cfg.giro;
+  for (let i = 0; i < datosArr.length; i += 4) { datosArr[i + 2] = resClima.cfg.tamano; datosArr[i + 3] = resClima.cfg.brillo; }
+  giroAttr.needsUpdate = true; datosAttr.needsUpdate = true;
+  const brillo = resClima.cfg.brillo;
   if (this.weather === 'tormenta') {
     pMat.color.setHex(0x9ceeff);
-    pMat.opacity = 0.86;
+    pMat.opacity = Math.min(1, 0.86 * brillo);
   } else if (this.weather === 'ceniza') {
     pMat.color.setHex(0xd8cfc4);
-    pMat.opacity = 0.44;
+    pMat.opacity = Math.min(1, 0.44 * brillo);
   } else if (this.weather === 'lluvia') {
     pMat.color.setHex(0x9ec8e8);
-    pMat.opacity = 0.14;
+    pMat.opacity = Math.min(1, 0.14 * brillo);
   } else {
     pMat.color.setHex(0x9ceeff);
-    pMat.opacity = 0.16;
+    pMat.opacity = Math.min(1, 0.16 * brillo);
   }
 
   // Animate falling rain streaks when Rain (Lluvia) is active

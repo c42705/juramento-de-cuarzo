@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import type { Elemento } from '../data/combos';
-import { ATLAS_FORMAS, FORMA, GLSL_FIGURA, type Forma } from './formas';
+import { ATLAS_FORMAS, CODIGO_FORMA, FORMA, GLSL_FIGURA, GLSL_LISA, configDeElemento, resuelveElemento, resuelveForma, type ConfigElemento, type Forma } from './formas';
 
-/** Efectos propios de las armas legendarias: motas en pixel art (una sola llamada de dibujo), columnas de fuego,
+/** Efectos propios de las armas legendarias: motas lisas (una sola llamada de dibujo), columnas de fuego,
  *  puas de hielo o cuarzo que brotan del suelo, cortes nocturnos y circulos de runas. Todo con reserva fija. */
 export const NUM_ELEM: Record<Elemento, number> = { acero: 0, fuego: 1, escarcha: 2, noche: 3, cuarzo: 4 };
 const COL: Record<Elemento, [number, number]> = {
@@ -12,27 +12,37 @@ const MOTAS = 760;
 const BLANCO = new THREE.Color(0xffffff);
 
 const MV = `
-  attribute vec4 aDato; attribute vec3 aColor; varying vec4 vD; varying vec3 vC; uniform float uAlto;
-  void main() { vD = aDato; vC = aColor; vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p; gl_PointSize = aDato.y < 1.0 ? max(3.0, aDato.z * uAlto / -p.z) : 0.0; }
+  attribute vec4 aDato; attribute vec3 aColor; attribute vec3 aVel; attribute vec2 aExtra;
+  varying vec4 vD; varying vec3 vC; varying float vAng; varying float vGiro; varying float vBrillo; uniform float uAlto;
+  void main() {
+    vD = aDato; vC = aColor; vGiro = aExtra.x; vBrillo = aExtra.y;
+    vec4 p = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * p;
+    gl_PointSize = aDato.y < 1.0 ? max(3.0, aDato.z * uAlto / -p.z) : 0.0;
+    float ang = aDato.w * 6.2831853 + aDato.y * aExtra.x * 6.2831853;
+    if (aDato.x > 101.5 && aDato.x < 102.5) {
+      vec4 p1 = modelViewMatrix * vec4(position + aVel * 0.08, 1.0);
+      vec4 c0 = projectionMatrix * p, c1 = projectionMatrix * p1;
+      vec2 sd = c1.xy / max(c1.w, 0.0001) - c0.xy / max(c0.w, 0.0001); sd.y = -sd.y;
+      if (dot(sd, sd) > 1e-12) ang = atan(sd.y, sd.x);
+    }
+    vAng = ang;
+  }
 `;
 const MF = `
-  varying vec4 vD; varying vec3 vC; uniform sampler2D uFormas; // tipo, vida 0-1, tamano, semilla${GLSL_FIGURA}
-  float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + vD.w) * 43758.5453); }
+  uniform sampler2D uFormas;
+  varying vec4 vD; varying vec3 vC; varying float vAng; varying float vGiro; varying float vBrillo;
+  ${GLSL_LISA}
+  ${GLSL_FIGURA}
   void main() {
-    if (vD.y >= 1.0) discard; float n = vD.x < 0.5 ? 9.0 : vD.x < 1.5 ? 11.0 : 9.0; vec2 q = floor(gl_PointCoord * n), p = (q + 0.5) / n * 2.0 - 1.0; p.y = -p.y; float t = vD.y, a = 0.0, k = 0.0;
-    if (vD.x < 0.5) { // lengua de fuego: gota que se deshace desde arriba
-      float w = 0.62 * (1.0 - smoothstep(-0.5, 0.95, p.y)) * smoothstep(-1.0, -0.35, p.y); w *= 1.0 - t * 0.55; p.x += sin(p.y * 4.0 + vD.w * 9.0 + t * 9.0) * 0.16 * (p.y + 1.0);
-      a = step(abs(p.x), w) * step(t * 1.1 - 0.25, h(q)); k = 1.0 - abs(p.x) / max(w, 0.01) - t * 0.8 - p.y * 0.25;
-    } else if (vD.x < 1.5) { // copo
-      vec2 r = abs(p); float e = min(min(r.x, r.y), abs(r.x - r.y) * 0.72); a = step(e, 0.10) * step(max(r.x, r.y), 0.92) * step(length(p), 0.98); a = max(a, step(abs(length(p) - 0.5), 0.07) * step(0.5, fract(atan(p.y, p.x) * 1.27324))); k = 1.0 - length(p); a *= step(t * 1.2 - 0.3, h(q));
-    } else if (vD.x < 2.5) { // jiron nocturno: media luna que gira
-      float c = cos(t * 5.0 + vD.w * 6.0), s = sin(t * 5.0 + vD.w * 6.0); p = mat2(c, -s, s, c) * p; a = step(length(p), 0.92) * step(0.72 + t * 0.2, length(p - vec2(0.34, 0.0))); k = 0.9 - length(p) * 0.6 - t * 0.4;
-    } else if (vD.x < 3.5) { // destello de cuarzo: estrella de cuatro puntas
-      vec2 r = abs(p); a = step(r.x * r.y, 0.030 * (1.0 - t)) * step(max(r.x, r.y), 1.0 - t * 0.5); k = 1.0 - max(r.x, r.y);
-    } else if (vD.x > 9.5) { // figura del atlas: ceniza, pluma, esquirla... da vueltas y encoge al final
-      vec2 fg = figura(vD.x - 10.0, (gl_PointCoord - 0.5) * (1.0 + 0.7 * smoothstep(0.5, 1.0, t)) + 0.5, vD.x == 11.0 ? 0.0 : vD.w * 6.0 + t * (4.0 + vD.w)); a = fg.y; k = fg.x * 1.15 - 0.1;
-    } else { float c = cos(vD.w), s = sin(vD.w); p = mat2(c, -s, s, c) * p; a = step(abs(p.y), 0.26 * (1.0 - t * 0.5) * (0.35 + 0.65 * smoothstep(-0.95, 0.5, p.x)) + 0.05) * step(abs(p.x), 0.95 - t * 0.3); k = 0.55 + p.x * 0.5 - t * 0.5; } // chispa alargada en el sentido en que vuela
-    if (a < 0.5) discard; float f = 1.0 - smoothstep(0.55, 1.0, t); gl_FragColor = vec4(mix(vC * 0.72, mix(vC, vec3(1.0, 0.97, 0.9), 0.6), clamp(k * 1.1 - 0.35, 0.0, 0.8)) * (0.45 + 0.4 * k), f);
+    if (vD.y >= 1.0) discard; float cod = floor(vD.x + 0.5); vec2 q = gl_PointCoord;
+    if (cod < 50.0) {
+      vec2 fg = figura(cod, q, vAng); if (fg.y < 0.02) discard;
+      gl_FragColor = vec4((vC * (0.35 + 0.75 * fg.x) + vC * liso(0.7, 1.0, fg.x) * 0.5) * vBrillo, fg.y);
+    } else {
+      vec2 fw = formaLisa(cod - 100.0, q * 2.0 - 1.0, vD.y, fract(vD.w), vAng, vGiro);
+      if (fw.x + fw.y < 0.004) discard;
+      gl_FragColor = vec4((vC * (fw.x * 0.9) + vec3(1.0) * fw.y) * vBrillo, clamp(fw.x * 0.9 + fw.y, 0.0, 1.0));
+    }
   }
 `;
 /** Ruido de valor ya calculado: 64x64 al azar, interpolado por la GPU. Mucho mas barato que calcularlo por pixel. */
@@ -47,31 +57,54 @@ export const RUIDO = (() => {
 })();
 const PV = `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const PF = `
-  uniform float uT, uTipo, uSem; uniform vec2 uPix; uniform vec3 uA, uB; varying vec2 vUv;
+  uniform float uT, uTipo, uSem; uniform vec3 uA, uB; varying vec2 vUv;
   float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7)) + uSem) * 43758.5453); }
   uniform sampler2D uN; float ruido(vec2 p) { return texture2D(uN, (p + uSem) / 64.0).r; }
   float seg(vec2 p, vec2 a, vec2 b) { vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0)); }
+  float liso(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
   void main() {
-    vec2 u = (floor(vUv * uPix) + 0.5) / uPix, p = u * 2.0 - 1.0; float k = 0.0, luz = 0.0;
+    vec2 u = vUv, p = u * 2.0 - 1.0; float k = 0.0, luz = 0.0, alfa = 1.0;
     if (uTipo < 0.5) { // columna de fuego
-      float sube = 1.0 - pow(1.0 - min(uT * 2.8, 1.0), 3.0), baja = smoothstep(0.42, 1.0, uT), y = u.y / max(sube, 0.02); if (y > 1.0 || abs(p.x) > 0.86 * (1.0 - y) + 0.62) discard;
+      float sube = 1.0 - pow(1.0 - min(uT * 2.8, 1.0), 3.0), baja = smoothstep(0.42, 1.0, uT), y = u.y / max(sube, 0.02);
+      if (y > 1.04 || y < -0.03) discard;
+      float lim = 0.86 * (1.0 - clamp(y, 0.0, 1.0)) + 0.62;
       float n1 = ruido(vec2(p.x * 1.6 + uSem, u.y * 3.0 - uT * 6.5)), n2 = ruido(vec2(p.x * 4.2, u.y * 6.0 - uT * 13.0)) * 0.62 + ruido(vec2(p.x * 9.0 + 7.0, u.y * 12.0 - uT * 21.0)) * 0.38;
-      float x = p.x + (n1 - 0.5) * 1.3 * y, w = 0.80 * smoothstep(-0.10, 0.16, y) * pow(1.0 - y, 0.62) * (1.0 - baja * 0.55);
-      k = 1.0 - abs(x) / max(w, 0.02) - (1.0 - n2) * (0.12 + y * 1.05 + baja * 1.3) + 0.12; if (k < 0.0) discard;
-      vec3 c = k < 0.10 ? vec3(0.46, 0.05, 0.02) : k < 0.27 ? vec3(0.86, 0.20, 0.03) : k < 0.46 ? uA : k < 0.68 ? vec3(1.0, 0.70, 0.22) : vec3(1.0, 0.93, 0.66);
-      gl_FragColor = vec4(c * (0.74 - baja * 0.25), k < 0.10 ? 0.75 : 1.0); return;
+      float x = p.x + (n1 - 0.5) * 1.3 * y, w = 0.80 * smoothstep(-0.10, 0.16, y) * pow(max(1.0 - y, 0.0), 0.62) * (1.0 - baja * 0.55);
+      k = 1.0 - abs(x) / max(w, 0.02) - (1.0 - n2) * (0.12 + y * 1.05 + baja * 1.3) + 0.12;
+      float aa = max(fwidth(k) * 0.8, 0.008), aux = max(fwidth(u.y) * 0.8, 0.004);
+      float mask = smoothstep(-aa, aa, k) * liso(1.02, 0.98, y) * liso(-0.03, 0.02, y) * liso(lim + aux, lim - aux, abs(p.x));
+      if (mask < 0.004) discard;
+      vec3 c = mix(vec3(0.46, 0.05, 0.02), vec3(0.86, 0.20, 0.03), smoothstep(0.10 - aa, 0.10 + aa, k));
+      c = mix(c, uA, smoothstep(0.27 - aa, 0.27 + aa, k));
+      c = mix(c, vec3(1.0, 0.70, 0.22), smoothstep(0.46 - aa, 0.46 + aa, k));
+      c = mix(c, vec3(1.0, 0.93, 0.66), smoothstep(0.68 - aa, 0.68 + aa, k));
+      gl_FragColor = vec4(c * (0.74 - baja * 0.25) * mask, mix(0.75, 1.0, smoothstep(0.10 - aa, 0.10 + aa, k)) * mask); return;
     } else if (uTipo < 1.5) { // circulo de runas en el suelo
       float r = length(p), a = atan(p.y, p.x) + uT * 0.9, s = a * 12.0 / 6.28318, c = fract(s) - 0.5; float ab = smoothstep(0.0, 0.25, uT);
-      luz = smoothstep(0.022, 0.0, abs(r - 0.94)) + smoothstep(0.014, 0.0, abs(r - 0.70)) + smoothstep(0.014, 0.0, abs(r - 0.34)); vec2 g = vec2(c * 3.0, (r - 0.82) * 12.0); float id = floor(s);
-      luz += (step(abs(g.x + (h2(vec2(id, 1.0)) - 0.5) * g.y), 0.10) + step(abs(g.y - h2(vec2(id, 2.0)) + 0.5), 0.16) * step(abs(g.x), 0.42)) * step(abs(g.y), 0.8) * 0.9;
-      if (r < 0.72 && r > 0.30) for (int i = 0; i < 6; i++) { float q = float(i) * 1.0472 - uT * 1.4; luz += smoothstep(0.014, 0.0, seg(p, vec2(cos(q), sin(q)) * 0.70, vec2(cos(q + 2.0944), sin(q + 2.0944)) * 0.70)) * 0.6; }
-      luz *= step(fract((atan(p.y, p.x) + 3.14159) / 6.28318), ab) * (1.0 - smoothstep(0.6, 1.0, uT)); luz += exp(-r * 3.0) * 0.16 * (1.0 - uT);
-    } else if (uTipo < 2.5) { // corte: filo largo que cruza la pantalla y se afila
-      float L = min(uT * 5.0, 1.0), w = pow(max(0.0, 1.0 - abs(p.x)), 0.55) * (1.0 - smoothstep(0.12, 1.0, uT)); if (u.x > L) discard; float d = abs(p.y) / max(w * 0.55, 0.001); if (d > 1.0) discard; luz = step(d, 0.32) * 1.3 + (1.0 - d) * 0.8;
+      float aa = max(fwidth(r) * 0.8, 0.004);
+      luz = liso(0.022, 0.0, abs(r - 0.94)) + liso(0.014, 0.0, abs(r - 0.70)) + liso(0.014, 0.0, abs(r - 0.34));
+      vec2 g = vec2(c * 3.0, (r - 0.82) * 12.0); float id = floor(s), ag = max(fwidth(g.x) * 0.8, 0.01);
+      float trazo = 1.0 - smoothstep(0.10 - ag, 0.10 + ag, abs(g.x + (h2(vec2(id, 1.0)) - 0.5) * g.y));
+      float palo = (1.0 - smoothstep(0.16 - ag, 0.16 + ag, abs(g.y - h2(vec2(id, 2.0)) + 0.5))) * (1.0 - smoothstep(0.42 - ag, 0.42 + ag, abs(g.x)));
+      luz += (trazo + palo) * (1.0 - smoothstep(0.8 - ag, 0.8 + ag, abs(g.y))) * 0.9;
+      if (r < 0.72 && r > 0.30) for (int i = 0; i < 6; i++) { float q = float(i) * 1.0472 - uT * 1.4; luz += liso(0.014, 0.0, seg(p, vec2(cos(q), sin(q)) * 0.70, vec2(cos(q + 2.0944), sin(q + 2.0944)) * 0.70)) * 0.6; }
+      float ang = fract((atan(p.y, p.x) + 3.14159) / 6.28318), aaA = max(fwidth(ang) * 0.8, 0.004);
+      luz *= liso(ab + aaA, ab - aaA, ang) * (1.0 - smoothstep(0.6, 1.0, uT)); luz += exp(-r * 3.0) * 0.16 * (1.0 - uT);
+    } else if (uTipo < 2.5) { // corte: filo largo que cruza la pantalla y se afina
+      float L = min(uT * 5.0, 1.0), w = pow(max(0.0, 1.0 - abs(p.x)), 0.55) * (1.0 - smoothstep(0.12, 1.0, uT));
+      float fx = max(fwidth(u.x) * 1.2, 0.002);
+      float enL = 1.0 - smoothstep(L - fx, L + fx, u.x);
+      float d = abs(p.y) / max(w * 0.55, 0.001);
+      float aa = max(fwidth(d) * 0.8, 0.008);
+      if (u.x > L + fx * 2.0 || d > 1.0 + aa * 2.0) discard;
+      luz = (liso(0.32 + aa, 0.32 - aa, d) * 1.3 + max(0.0, 1.0 - d) * 0.8) * liso(1.0 + aa, 1.0 - aa, d); alfa = enL;
     } else { // marca en el suelo: brasa, escarcha o sombra que se apaga
-      float r = length(p); if (r > 0.98) discard; float n = ruido(p * 3.4) * 0.6 + ruido(p * 8.0) * 0.4; float d = smoothstep(0.95, 0.35, r + (n - 0.5) * 0.7); float v = smoothstep(0.07, 0.0, abs(n - 0.5)); luz = d * (v * 1.1 + 0.16) * (1.0 - smoothstep(0.3, 1.0, uT));
+      float r = length(p); float am = max(fwidth(r) * 0.8, 0.006); if (r > 0.98 + am) discard;
+      float n = ruido(p * 3.4) * 0.6 + ruido(p * 8.0) * 0.4; float d = smoothstep(0.95, 0.35, r + (n - 0.5) * 0.7); float v = smoothstep(0.07, 0.0, abs(n - 0.5));
+      luz = d * (v * 1.1 + 0.16) * (1.0 - smoothstep(0.3, 1.0, uT)) * liso(0.98 + am, 0.98 - am, r);
     }
-    if (luz < 0.03) discard; gl_FragColor = vec4(mix(uA, uB, clamp(luz * 0.8 - 0.2, 0.0, 1.0)) * min(luz, 1.4) * (uTipo < 1.5 ? 0.42 : uTipo < 2.5 ? 0.8 : 0.4), 1.0);
+    if (luz < 0.03 || alfa < 0.004) discard;
+    gl_FragColor = vec4(mix(uA, uB, clamp(luz * 0.8 - 0.2, 0.0, 1.0)) * min(luz, 1.4) * (uTipo < 1.5 ? 0.42 : uTipo < 2.5 ? 0.8 : 0.4), alfa);
   }
 `;
 
@@ -86,6 +119,8 @@ export class LegendVfx {
   private readonly pos = new Float32Array(MOTAS * 3);
   private readonly dato = new Float32Array(MOTAS * 4);
   private readonly col = new Float32Array(MOTAS * 3);
+  private readonly vel = new Float32Array(MOTAS * 3);
+  private readonly extra = new Float32Array(MOTAS * 2);
   private readonly puntos: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private readonly piezas: Pieza[] = [];
   private readonly picos: Pico[] = [];
@@ -103,10 +138,13 @@ export class LegendVfx {
     for (let i = 0; i < MOTAS; i++) {
       this.motas.push({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, t: 0, vida: 0, g: 0, freno: 0, onda: 0 });
       this.dato[i * 4 + 1] = 1;
+      this.extra[i * 2] = 1; this.extra[i * 2 + 1] = 1;
     }
     this.geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
     this.geo.setAttribute('aDato', new THREE.BufferAttribute(this.dato, 4).setUsage(THREE.DynamicDrawUsage));
     this.geo.setAttribute('aColor', new THREE.BufferAttribute(this.col, 3).setUsage(THREE.DynamicDrawUsage));
+    this.geo.setAttribute('aVel', new THREE.BufferAttribute(this.vel, 3).setUsage(THREE.DynamicDrawUsage));
+    this.geo.setAttribute('aExtra', new THREE.BufferAttribute(this.extra, 2).setUsage(THREE.DynamicDrawUsage));
     this.puntos = new THREE.Points(this.geo, new THREE.ShaderMaterial({ vertexShader: MV, fragmentShader: MF, uniforms: { uAlto: { value: 900 }, uFormas: { value: ATLAS_FORMAS } }, transparent: true, depthWrite: false }));
     this.puntos.frustumCulled = false;
     this.puntos.renderOrder = 42;
@@ -114,7 +152,7 @@ export class LegendVfx {
     const plano = new THREE.PlaneGeometry(1, 1);
     for (let i = 0; i < 26; i++) {
       const m = new THREE.Mesh(plano, new THREE.ShaderMaterial({ vertexShader: PV, fragmentShader: PF, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-        uniforms: { uN: { value: RUIDO }, uT: { value: 0 }, uTipo: { value: 0 }, uSem: { value: 0 }, uPix: { value: new THREE.Vector2(32, 32) }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() } } }));
+        uniforms: { uN: { value: RUIDO }, uT: { value: 0 }, uTipo: { value: 0 }, uSem: { value: 0 }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() } } }));
       m.visible = false;
       this.group.add(m);
       this.piezas.push({ m, t: 0, vida: 0, espera: 0 });
@@ -144,47 +182,56 @@ export class LegendVfx {
     this.group.add(this.picoMesh);
   }
 
-  private mota(tipo: number, x: number, y: number, z: number, vx: number, vy: number, vz: number, tam: number, vida: number, color: number, g = 0, freno = 1.6, onda = 0): void {
+  private mota(codigo: number, cfg: ConfigElemento, x: number, y: number, z: number, vx: number, vy: number, vz: number, tam: number, vida: number, color: number, g = 0, freno = 1.6, onda = 0): void {
     const i = this.sig;
     this.sig = (i + 1) % MOTAS;
     const m = this.motas[i];
-    m.x = x; m.y = y; m.z = z; m.vx = vx; m.vy = vy; m.vz = vz; m.t = 0; m.vida = vida; m.g = g; m.freno = freno; m.onda = onda;
-    this.dato.set([tipo, 0, tipo === 4 ? tam * 2 : tam, tipo === 4 ? Math.atan2(vy - vz * 0.7, vx) : Math.random() * 10], i * 4);
+    m.x = x; m.y = y; m.z = z; m.vx = vx; m.vy = vy; m.vz = vz; m.t = 0; m.vida = vida * cfg.duracion; m.g = g; m.freno = freno; m.onda = onda;
+    this.dato.set([codigo, 0, tam * cfg.tamano, Math.random() * 10], i * 4);
+    this.extra[i * 2] = cfg.giro; this.extra[i * 2 + 1] = cfg.brillo;
     this.c.setHex(color);
     this.col.set([this.c.r, this.c.g, this.c.b], i * 3);
+    this.vel.set([vx, vy, vz], i * 3);
     this.motasSucias = true;
   }
 
   /** Motas del elemento con direccion preferente */
   soltar(el: Elemento, x: number, y: number, z: number, n: number, dx = 0, dy = 0, fuerza = 1, radio = 0.2): void {
     const [a, b] = COL[el], R = Math.random;
-    for (let i = 0; i < n; i++) {
+    const res = resuelveElemento(el);
+    const cfg = res.cfg, cod = res.codigo, total = Math.max(0, Math.round(n * cfg.cantidad));
+    for (let i = 0; i < total; i++) {
       const ang = R() * 6.283, v = (0.5 + R()) * fuerza, ox = Math.cos(ang) * radio * R(), oz = Math.sin(ang) * radio * R(), c = R() < 0.35 ? b : a;
-      if (el === 'fuego') this.mota(0, x + ox, y + (R() - 0.5) * radio, z + oz, dx * v + Math.cos(ang) * 0.9 * v, dy * v + 0.8 + R() * 1.6, Math.sin(ang) * 0.5 * v, 0.16 + R() * 0.26, 0.35 + R() * 0.5, c, -2.2, 2.2, 1.2);
-      else if (el === 'escarcha') this.mota(R() < 0.55 ? 1 : 3, x + ox, y + (R() - 0.5) * radio, z + oz, dx * v + Math.cos(ang) * 1.3 * v, dy * v + R() * 1.6, Math.sin(ang) * 0.8 * v, 0.13 + R() * 0.2, 0.6 + R() * 0.8, c, 1.5, 2.4, 0.8);
-      else if (el === 'noche') this.mota(R() < 0.7 ? 2 : 4, x + ox, y + (R() - 0.5) * radio, z + oz, dx * v + Math.cos(ang) * 1.1 * v, dy * v + 0.3 + R(), Math.sin(ang) * 0.7 * v, 0.15 + R() * 0.24, 0.45 + R() * 0.6, c, -0.8, 2.6, 2.2);
-      else if (el === 'cuarzo') this.mota(3, x + ox, y + (R() - 0.5) * radio, z + oz, dx * v + Math.cos(ang) * 1.6 * v, dy * v + R() * 2, Math.sin(ang) * v, 0.16 + R() * 0.24, 0.35 + R() * 0.4, c, 1.2, 2.2);
-      else this.mota(4, x + ox, y, z + oz, dx * v * 1.6 + Math.cos(ang) * 2.2 * v, dy * v + R() * 3, Math.sin(ang) * v, 0.05 + R() * 0.05, 0.22 + R() * 0.25, R() < 0.5 ? 0xffd890 : a, 9, 0.8);
+      if (el === 'fuego') this.mota(cod, cfg, x + ox, y + (R() - 0.5) * radio, z + oz, dx * v + Math.cos(ang) * 0.9 * v, dy * v + 0.8 + R() * 1.6, Math.sin(ang) * 0.5 * v, 0.16 + R() * 0.26, 0.35 + R() * 0.5, c, -2.2, 2.2, 1.2);
+      else if (el === 'escarcha') this.mota(cod, cfg, x + ox, y + (R() - 0.5) * radio, z + oz, dx * v + Math.cos(ang) * 1.3 * v, dy * v + R() * 1.6, Math.sin(ang) * 0.8 * v, 0.13 + R() * 0.2, 0.6 + R() * 0.8, c, 1.5, 2.4, 0.8);
+      else if (el === 'noche') this.mota(cod, cfg, x + ox, y + (R() - 0.5) * radio, z + oz, dx * v + Math.cos(ang) * 1.1 * v, dy * v + 0.3 + R(), Math.sin(ang) * 0.7 * v, 0.15 + R() * 0.24, 0.45 + R() * 0.6, c, -0.8, 2.6, 2.2);
+      else if (el === 'cuarzo') this.mota(cod, cfg, x + ox, y + (R() - 0.5) * radio, z + oz, dx * v + Math.cos(ang) * 1.6 * v, dy * v + R() * 2, Math.sin(ang) * v, 0.16 + R() * 0.24, 0.35 + R() * 0.4, c, 1.2, 2.2);
+      else this.mota(cod, cfg, x + ox, y, z + oz, dx * v * 1.6 + Math.cos(ang) * 2.2 * v, dy * v + R() * 3, Math.sin(ang) * v, 0.1 + R() * 0.1, 0.22 + R() * 0.25, R() < 0.5 ? 0xffd890 : a, 9, 0.8);
     }
   }
 
   /** Ceniza que el viento arrastra de lado, mezclada con lo que era el custodio: cristal, plumas y hielo, o brasas y oro */
   ceniza(x: number, y: number, z: number, viento: number, color: number, quien: string): void {
-    const R = Math.random, v = 1.6 + R() * 3.4, k = R(), F = (f: Forma): number => 10 + FORMA[f];
-    let tipo = F('ceniza'), tam = 0.13 + R() * R() * 0.26, c = [0x575254, 0x79736f, 0x9d9690, 0xc4bcb4][Math.floor(R() * 4)];
+    const R = Math.random, v = 1.6 + R() * 3.4, k = R();
+    let res = resuelveForma('ceniza'), tam = 0.13 + R() * R() * 0.26, c = [0x575254, 0x79736f, 0x9d9690, 0xc4bcb4][Math.floor(R() * 4)];
     if (k < 0.34) {
-      if (quien === 'maren') { tipo = F(k < 0.22 ? 'pluma' : 'copo'); c = k < 0.22 ? this.c.setHex(color).lerp(BLANCO, 0.32).getHex() : color; tam = k < 0.22 ? 0.26 + R() * 0.24 : 0.16 + R() * 0.14; }
-      else if (quien === 'rey_ciego') { tipo = F(k < 0.24 ? 'brasa' : 'chispa'); c = k < 0.24 ? color : this.c.setHex(color).lerp(BLANCO, 0.4).getHex(); tam = 0.16 + R() * 0.18; }
-      else { tipo = F(k < 0.26 ? 'esquirla' : 'brasa'); c = color; tam = 0.18 + R() * 0.22; }
+      if (quien === 'maren') {
+        if (k < 0.22) { res = resuelveForma('pluma'); c = this.c.setHex(color).lerp(BLANCO, 0.32).getHex(); tam = 0.26 + R() * 0.24; }
+        else { res = resuelveForma('copo'); c = color; tam = 0.16 + R() * 0.14; }
+      } else if (quien === 'rey_ciego') {
+        if (k < 0.24) { res = resuelveForma('brasa'); c = color; } else { res = resuelveForma('chispa'); c = this.c.setHex(color).lerp(BLANCO, 0.4).getHex(); }
+        tam = 0.16 + R() * 0.18;
+      } else { res = resuelveForma(k < 0.26 ? 'esquirla' : 'brasa'); c = color; tam = 0.18 + R() * 0.22; }
     }
-    this.mota(tipo, x, y, z + (R() - 0.4) * 0.5, viento * v, 0.25 + R() * 1.1, (R() - 0.5) * 0.9, tam, 1.2 + R() * 1.6, c, -0.35, -0.25, 1.6);
+    this.mota(res.codigo, res.cfg, x, y, z + (R() - 0.4) * 0.5, viento * v, 0.25 + R() * 1.1, (R() - 0.5) * 0.9, tam, 1.2 + R() * 1.6, c, -0.35, -0.25, 1.6);
   }
 
   /** Energia que acude al custodio desde el suelo que lo rodea mientras recupera fuerzas */
   acude(x: number, y: number, z: number, radio: number, color: number, quien: string): void {
     const R = Math.random, a = R() * 6.283, r = radio * (0.7 + R() * 0.5), x0 = x + Math.cos(a) * r, z0 = z + Math.sin(a) * r * 0.8, y0 = 0.1 + R() * R() * 1.6, vida = 0.75 + R() * 0.5, k = R();
     const f: Forma = quien === 'maren' ? (k < 0.55 ? 'copo' : k < 0.75 ? 'pluma' : 'esquirla') : quien === 'rey_ciego' ? (k < 0.5 ? 'luna' : k < 0.8 ? 'brasa' : 'chispa') : k < 0.6 ? 'esquirla' : 'brasa';
-    this.mota(10 + FORMA[f], x0, y0, z0, (x - x0) / vida, (y - y0) / vida, (z - z0) / vida, 0.2 + R() * 0.26, vida, R() < 0.25 ? 0xffffff : color, 0, 0, 0.7);
+    const res = resuelveForma(f);
+    this.mota(res.codigo, res.cfg, x0, y0, z0, (x - x0) / vida, (y - y0) / vida, (z - z0) / vida, 0.2 + R() * 0.26, vida, R() < 0.25 ? 0xffffff : color, 0, 0, 0.7);
   }
 
   /** La hoja deja escapar su elemento, mas cuanto mas rapido corta */
@@ -212,7 +259,6 @@ export class LegendVfx {
     u.uT.value = 0;
     u.uTipo.value = tipo;
     u.uSem.value = Math.random() * 40;
-    u.uPix.value.set(Math.max(12, Math.round(w / 0.045)), Math.max(8, Math.round(h / 0.045)));
     u.uA.value.setHex(COL[el][0]);
     u.uB.value.setHex(COL[el][1]);
     return p;
@@ -289,13 +335,16 @@ export class LegendVfx {
       m.x += (m.vx + Math.sin(m.t * 9 + i) * m.onda * 0.5) * dt; m.y += m.vy * dt; m.z += m.vz * dt;
       if (m.y < 0.05) { m.y = 0.05; m.vy *= -0.3; }
       this.pos[i * 3] = m.x; this.pos[i * 3 + 1] = m.y; this.pos[i * 3 + 2] = m.z;
-      this.dato[i * 4 + 1] = m.t / m.vida;
+      this.vel[i * 3] = m.vx; this.vel[i * 3 + 1] = m.vy; this.vel[i * 3 + 2] = m.vz;
+      this.dato[i * 4 + 1] = Math.min(1, m.t / m.vida);
     }
     if (hayMotas || this.motasSucias) {
       this.geo.attributes.position.needsUpdate = true;
       this.geo.attributes.aDato.needsUpdate = true;
+      this.geo.attributes.aVel.needsUpdate = true;
       if (this.motasSucias) {
         this.geo.attributes.aColor.needsUpdate = true;
+        this.geo.attributes.aExtra.needsUpdate = true;
         this.motasSucias = false;
       }
     }

@@ -72,6 +72,36 @@ try {
     }
   }
 } catch (e) { mal('contenido/dibujos.json', `el JSON esta roto (${e.message.split(' in JSON')[0]}). Arreglo: revisa comas y comillas alrededor de esa posicion`); }
+const parecida = (x, lista) => {
+  const d = (a, b) => { const f = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let q = f[0]; f[0] = i; for (let j = 1; j <= b.length; j++) { const t = f[j]; f[j] = Math.min(f[j] + 1, f[j - 1] + 1, q + (a[i - 1] === b[j - 1] ? 0 : 1)); q = t; } } return f[b.length]; };
+  const c = [...lista].map((k) => [d(String(x), k) - (k.includes(String(x)) || String(x).includes(k) ? 3 : 0), k]).sort((a, b) => a[0] - b[0])[0];
+  return c && c[0] <= Math.max(3, String(x).length / 2) ? ` ¿Querias "${c[1]}"?` : '';
+};
+
+// ---------- 1d. particulas (contenido/particulas.json) ----------
+const ELEMENTOS_PART = ['fuego', 'hielo', 'cuarzo', 'noche', 'oro', 'curacion'];
+const FORMAS_PART = ['luz', 'estela', 'cristal', 'voluta', 'destello'];
+const CAMPOS_PART = ['forma', 'tamano', 'brillo', 'duracion', 'cantidad', 'giro'];
+try {
+  const crudo = JSON.parse(fs.readFileSync(R + '/contenido/particulas.json', 'utf8'));
+  if (!crudo || typeof crudo !== 'object' || Array.isArray(crudo)) mal('contenido/particulas.json', 'tiene que ser un objeto con los elementos fuego, hielo, cuarzo, noche, oro y curacion');
+  else {
+    for (const el of ELEMENTOS_PART) if (!(el in crudo)) mal('contenido/particulas.json', `falta el elemento "${el}". Arreglo: anade "${el}": { "forma": "${el === 'fuego' || el === 'noche' ? 'voluta' : el === 'hielo' || el === 'cuarzo' ? 'cristal' : el === 'oro' ? 'estela' : 'luz'}", "tamano": 1, "brillo": 1, "duracion": 1, "cantidad": 1, "giro": 1 }`);
+    for (const el of Object.keys(crudo)) if (!ELEMENTOS_PART.includes(el)) mal('contenido/particulas.json', `el elemento "${el}" no existe. Los elementos son: ${ELEMENTOS_PART.join(', ')}`);
+    for (const el of ELEMENTOS_PART) {
+      const x = crudo[el], d = `contenido/particulas.json › ${el}`;
+      if (!x || typeof x !== 'object' || Array.isArray(x)) { if (el in crudo) mal(d, 'tiene que ser un objeto con forma, tamano, brillo, duracion, cantidad y giro'); continue; }
+      for (const c of CAMPOS_PART) if (!(c in x)) mal(d, `falta el campo "${c}". Arreglo: anade "${c}": ${c === 'forma' ? `"${el === 'fuego' || el === 'noche' ? 'voluta' : el === 'hielo' || el === 'cuarzo' ? 'cristal' : el === 'oro' ? 'estela' : 'luz'}"` : '1'}`);
+      for (const c of Object.keys(x)) if (!CAMPOS_PART.includes(c)) mal(d, `no se admite el campo "${c}".${parecida(c, CAMPOS_PART)} Los campos son: ${CAMPOS_PART.join(', ')}`);
+      if ('forma' in x && !FORMAS_PART.includes(x.forma)) mal(`${d} › forma`, `"${x.forma}" no es una forma valida. Las formas son: ${FORMAS_PART.join(', ')}`);
+      for (const c of ['tamano', 'brillo', 'duracion', 'cantidad', 'giro']) if (c in x) {
+        if (typeof x[c] !== 'number' || !Number.isFinite(x[c])) mal(`${d} › ${c}`, `tiene que ser un numero multiplicador (empieza en 1), no "${x[c]}"`);
+        else if (x[c] < 0) mal(`${d} › ${c}`, `es ${x[c]} y no puede ser negativo. Es un multiplicador y empieza en 1`);
+        else if (c !== 'giro' && x[c] === 0) mal(`${d} › ${c}`, `es 0 y dejaria sin efecto ese elemento. Es un multiplicador y empieza en 1`);
+      }
+    }
+  }
+} catch (e) { mal('contenido/particulas.json', `no se pudo leer o el JSON esta roto (${e.message.split(' in JSON')[0]}). Arreglo: revisa comas y comillas alrededor de esa posicion`); }
 if (EN) {
   for (const [id, a] of Object.entries(EN.arquetipos ?? {})) {
     const d = `enemigos.json › arquetipos › ${id}`;
@@ -107,11 +137,6 @@ const FORMA = {
   mision: { tipo: [S, 1], titulo: [S, 1], resumen: [S, 1], descripcion: [S, 1], zona: [S, 1], senala: [S], tambienSenala: [S], jefe: [S], disponible: [C], objetivos: [L], completa: [C], pasos: [L], alCompletar: [E] },
   objetivo: { texto: [S, 1], derrotar: [S], hablar: [S], reunir: [S], llegar: [S], cumplir: [C], cantidad: [N], zona: [S] },
   paso: { si: [C], texto: [S, 1], cuenta: [L] },
-};
-const parecida = (x, lista) => {
-  const d = (a, b) => { const f = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let q = f[0]; f[0] = i; for (let j = 1; j <= b.length; j++) { const t = f[j]; f[j] = Math.min(f[j] + 1, f[j - 1] + 1, q + (a[i - 1] === b[j - 1] ? 0 : 1)); q = t; } } return f[b.length]; };
-  const c = [...lista].map((k) => [d(String(x), k) - (k.includes(String(x)) || String(x).includes(k) ? 3 : 0), k]).sort((a, b) => a[0] - b[0])[0];
-  return c && c[0] <= Math.max(3, String(x).length / 2) ? ` ¿Querias "${c[1]}"?` : '';
 };
 const existe = (d, que, x, lista) => { if ([...lista].includes(x)) return true; mal(d, `no existe ${que} "${x}".${parecida(x, lista)}`); return false; };
 const lista = (v) => (Array.isArray(v) ? v : [v]);

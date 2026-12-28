@@ -853,7 +853,6 @@
 .player-status-slot[data-status-type="petrify"] .player-status-icon-svg { color: #d99a2b; }
 .player-status-slot[data-status-type="silence"] .player-status-icon-svg { color: #8d7bb5; }
 .player-status-slot[data-status-type="bleed"] .player-status-icon-svg { color: #a8323e; }
-}
 
 .player-status-frame-img {
   position: absolute;

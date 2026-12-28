@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FORMA, daForma, formaDe, type Forma } from './formas';
+import { FORMA, CONFIG_NEUTRA, daForma, formaDe, resuelveForma, type Forma } from './formas';
 
 interface BurstParticle {
   active: boolean;
@@ -30,6 +30,10 @@ export class ParticleVfxSystem {
   private positions: Float32Array;
   private colors: Float32Array;
   private formas!: Float32Array;
+  private vidas: Float32Array;
+  private datos: Float32Array;
+  private giros: Float32Array;
+  private vels: Float32Array;
   private geo: THREE.BufferGeometry;
   private points: THREE.Points;
 
@@ -38,6 +42,10 @@ export class ParticleVfxSystem {
   private blood: BurstParticle[] = [];
   private bloodPositions: Float32Array;
   private bloodColors: Float32Array;
+  private bloodVidas: Float32Array;
+  private bloodDatos: Float32Array;
+  private bloodGiros: Float32Array;
+  private bloodVels: Float32Array;
   private bloodGeo: THREE.BufferGeometry;
   private bloodPoints: THREE.Points;
 
@@ -53,6 +61,11 @@ export class ParticleVfxSystem {
   constructor(scene: THREE.Scene) {
     this.positions = new Float32Array(this.maxParticles * 3);
     this.colors = new Float32Array(this.maxParticles * 3);
+    this.formas = new Float32Array(this.maxParticles);
+    this.vidas = new Float32Array(this.maxParticles);
+    this.datos = new Float32Array(this.maxParticles * 4);
+    this.giros = new Float32Array(this.maxParticles);
+    this.vels = new Float32Array(this.maxParticles * 3);
 
     for (let i = 0; i < this.maxParticles; i++) {
       this.particles.push({
@@ -72,13 +85,19 @@ export class ParticleVfxSystem {
         b: 1,
       });
       this.positions[i * 3 + 1] = -99;
+      this.vidas[i] = 1;
+      this.datos[i * 4 + 2] = 1;
+      this.datos[i * 4 + 3] = 1;
     }
 
     this.geo = new THREE.BufferGeometry();
     this.geo.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
     this.geo.setAttribute('color', new THREE.BufferAttribute(this.colors, 3));
-    this.formas = new Float32Array(this.maxParticles);
     this.geo.setAttribute('aForma', new THREE.BufferAttribute(this.formas, 1));
+    this.geo.setAttribute('aVida', new THREE.BufferAttribute(this.vidas, 1));
+    this.geo.setAttribute('aDatos', new THREE.BufferAttribute(this.datos, 4));
+    this.geo.setAttribute('aGiro', new THREE.BufferAttribute(this.giros, 1));
+    this.geo.setAttribute('aVel', new THREE.BufferAttribute(this.vels, 3));
 
     const mat = new THREE.PointsMaterial({
       size: 0.4,
@@ -97,6 +116,10 @@ export class ParticleVfxSystem {
     // Crimson blood droplets pool
     this.bloodPositions = new Float32Array(this.maxBlood * 3);
     this.bloodColors = new Float32Array(this.maxBlood * 3);
+    this.bloodVidas = new Float32Array(this.maxBlood);
+    this.bloodDatos = new Float32Array(this.maxBlood * 4);
+    this.bloodGiros = new Float32Array(this.maxBlood);
+    this.bloodVels = new Float32Array(this.maxBlood * 3);
     for (let i = 0; i < this.maxBlood; i++) {
       this.blood.push({
         active: false,
@@ -115,10 +138,17 @@ export class ParticleVfxSystem {
         b: 0.12,
       });
       this.bloodPositions[i * 3 + 1] = -99;
+      this.bloodVidas[i] = 1;
+      this.bloodDatos[i * 4 + 2] = 1;
+      this.bloodDatos[i * 4 + 3] = 1;
     }
     this.bloodGeo = new THREE.BufferGeometry();
     this.bloodGeo.setAttribute('position', new THREE.BufferAttribute(this.bloodPositions, 3));
     this.bloodGeo.setAttribute('color', new THREE.BufferAttribute(this.bloodColors, 3));
+    this.bloodGeo.setAttribute('aVida', new THREE.BufferAttribute(this.bloodVidas, 1));
+    this.bloodGeo.setAttribute('aDatos', new THREE.BufferAttribute(this.bloodDatos, 4));
+    this.bloodGeo.setAttribute('aGiro', new THREE.BufferAttribute(this.bloodGiros, 1));
+    this.bloodGeo.setAttribute('aVel', new THREE.BufferAttribute(this.bloodVels, 3));
     const bloodMat = new THREE.PointsMaterial({
       size: 0.3,
       vertexColors: true,
@@ -178,7 +208,20 @@ export class ParticleVfxSystem {
       p.r = 0.72 + bright * 0.28;
       p.g = 0.04 + bright * 0.1;
       p.b = 0.07 + bright * 0.09;
+      this.bloodDatos[i * 4] = Math.random();
+      this.bloodDatos[i * 4 + 1] = Math.random() * 6.283;
+      this.bloodDatos[i * 4 + 2] = 1;
+      this.bloodDatos[i * 4 + 3] = 1;
+      this.bloodGiros[i] = 0;
+      this.bloodVidas[i] = 0;
+      this.bloodVels[i * 3] = p.vx; this.bloodVels[i * 3 + 1] = p.vy; this.bloodVels[i * 3 + 2] = p.vz;
       spawned++;
+    }
+    if (spawned) {
+      (this.bloodGeo.getAttribute('aDatos') as THREE.BufferAttribute).needsUpdate = true;
+      (this.bloodGeo.getAttribute('aGiro') as THREE.BufferAttribute).needsUpdate = true;
+      (this.bloodGeo.getAttribute('aVida') as THREE.BufferAttribute).needsUpdate = true;
+      (this.bloodGeo.getAttribute('aVel') as THREE.BufferAttribute).needsUpdate = true;
     }
   }
 
@@ -198,8 +241,9 @@ export class ParticleVfxSystem {
     }
   ): void {
     const col = _col.setHex(colorHex);
-    const forma = FORMA[opts?.forma ?? formaDe(colorHex)];
-    this.geo.getAttribute('aForma').needsUpdate = true;
+    const res = resuelveForma(opts?.forma ?? formaDe(colorHex));
+    const cfg = res.cfg;
+    const total = Math.max(0, Math.round(count * cfg.cantidad));
     const speed = opts?.speed ?? 4.2;
     const upward = opts?.upward ?? 2.8;
     const gravity = opts?.gravity ?? 6.5;
@@ -207,13 +251,18 @@ export class ParticleVfxSystem {
     const spread = opts?.spread ?? 0.35;
 
     let spawned = 0;
-    for (let i = 0; i < this.maxParticles && spawned < count; i++) {
+    for (let i = 0; i < this.maxParticles && spawned < total; i++) {
       const p = this.particles[i];
       if (p.active) continue;
       const ang = Math.random() * Math.PI * 2;
       const spd = speed * (0.45 + Math.random() * 0.75);
       p.active = true;
-      this.formas[i] = forma + Math.random() * 0.99;
+      this.formas[i] = res.codigo;
+      this.datos[i * 4] = Math.random();
+      this.datos[i * 4 + 1] = Math.random() * Math.PI * 2;
+      this.datos[i * 4 + 2] = cfg.tamano;
+      this.datos[i * 4 + 3] = cfg.brillo;
+      this.giros[i] = res.silueta && res.codigo === FORMA.gota ? 0 : cfg.giro;
       p.x = x + (Math.random() - 0.5) * spread;
       p.y = y + (Math.random() - 0.5) * spread * 0.5;
       p.z = z + (Math.random() - 0.5) * spread;
@@ -221,26 +270,37 @@ export class ParticleVfxSystem {
       p.vy = upward * (0.4 + Math.random() * 0.85);
       p.vz = Math.sin(ang) * spd;
       p.gravity = gravity;
-      p.maxLife = baseLife * (0.65 + Math.random() * 0.6);
+      p.maxLife = baseLife * cfg.duracion * (0.65 + Math.random() * 0.6);
       p.life = p.maxLife;
       p.r = Math.min(1, col.r * (0.85 + Math.random() * 0.35));
       p.g = Math.min(1, col.g * (0.85 + Math.random() * 0.35));
       p.b = Math.min(1, col.b * (0.85 + Math.random() * 0.35));
+      this.vidas[i] = 0;
+      this.vels[i * 3] = p.vx; this.vels[i * 3 + 1] = p.vy; this.vels[i * 3 + 2] = p.vz;
       spawned++;
+    }
+    if (spawned) {
+      for (const k of ['aForma', 'aDatos', 'aGiro', 'aVida', 'aVel']) (this.geo.getAttribute(k) as THREE.BufferAttribute).needsUpdate = true;
     }
   }
 
   ringBurst(x: number, y: number, z: number, radius: number, colorHex: number, count = 24): void {
     const col = _col.setHex(colorHex);
-    const forma = FORMA[formaDe(colorHex)];
-    this.geo.getAttribute('aForma').needsUpdate = true;
+    const res = resuelveForma(formaDe(colorHex));
+    const cfg = res.cfg;
+    const total = Math.max(0, Math.round(count * cfg.cantidad));
     let spawned = 0;
-    for (let i = 0; i < this.maxParticles && spawned < count; i++) {
+    for (let i = 0; i < this.maxParticles && spawned < total; i++) {
       const p = this.particles[i];
       if (p.active) continue;
-      const ang = (spawned / count) * Math.PI * 2 + Math.random() * 0.15;
+      const ang = (spawned / Math.max(1, total)) * Math.PI * 2 + Math.random() * 0.15;
       p.active = true;
-      this.formas[i] = forma + Math.random() * 0.99;
+      this.formas[i] = res.codigo;
+      this.datos[i * 4] = Math.random();
+      this.datos[i * 4 + 1] = Math.random() * Math.PI * 2;
+      this.datos[i * 4 + 2] = cfg.tamano;
+      this.datos[i * 4 + 3] = cfg.brillo;
+      this.giros[i] = res.silueta && res.codigo === FORMA.gota ? 0 : cfg.giro;
       p.x = x + Math.cos(ang) * radius * 0.3;
       p.y = y + Math.random() * 0.25;
       p.z = z + Math.sin(ang) * radius * 0.3;
@@ -248,12 +308,17 @@ export class ParticleVfxSystem {
       p.vy = 1.2 + Math.random() * 1.4;
       p.vz = Math.sin(ang) * (radius * 2.2);
       p.gravity = 3.2;
-      p.maxLife = 0.52 + Math.random() * 0.22;
+      p.maxLife = (0.52 + Math.random() * 0.22) * cfg.duracion;
       p.life = p.maxLife;
       p.r = col.r;
       p.g = col.g;
       p.b = col.b;
+      this.vidas[i] = 0;
+      this.vels[i * 3] = p.vx; this.vels[i * 3 + 1] = p.vy; this.vels[i * 3 + 2] = p.vz;
       spawned++;
+    }
+    if (spawned) {
+      for (const k of ['aForma', 'aDatos', 'aGiro', 'aVida', 'aVel']) (this.geo.getAttribute(k) as THREE.BufferAttribute).needsUpdate = true;
     }
   }
 
@@ -322,6 +387,7 @@ export class ParticleVfxSystem {
       if (p.life <= 0) {
         p.active = false;
         this.positions[i * 3 + 1] = -99;
+        this.vidas[i] = 1;
         continue;
       }
       p.vy -= p.gravity * dt;
@@ -336,11 +402,12 @@ export class ParticleVfxSystem {
       this.colors[i * 3] = p.r * fade;
       this.colors[i * 3 + 1] = p.g * fade;
       this.colors[i * 3 + 2] = p.b * fade;
+      this.vidas[i] = Math.min(1, Math.max(0, 1 - fade));
+      this.vels[i * 3] = p.vx; this.vels[i * 3 + 1] = p.vy; this.vels[i * 3 + 2] = p.vz;
     }
 
     if (dirty) {
-      (this.geo.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
-      (this.geo.getAttribute('color') as THREE.BufferAttribute).needsUpdate = true;
+      for (const k of ['position', 'color', 'aVida', 'aVel']) (this.geo.getAttribute(k) as THREE.BufferAttribute).needsUpdate = true;
     }
 
     let bloodDirty = false;
@@ -352,6 +419,7 @@ export class ParticleVfxSystem {
       if (p.life <= 0) {
         p.active = false;
         this.bloodPositions[i * 3 + 1] = -99;
+        this.bloodVidas[i] = 1;
         continue;
       }
       p.vy -= p.gravity * dt;
@@ -372,11 +440,12 @@ export class ParticleVfxSystem {
       this.bloodColors[i * 3] = p.r * fade;
       this.bloodColors[i * 3 + 1] = p.g * fade;
       this.bloodColors[i * 3 + 2] = p.b * fade;
+      this.bloodVidas[i] = Math.min(1, Math.max(0, 1 - p.life / p.maxLife));
+      this.bloodVels[i * 3] = p.vx; this.bloodVels[i * 3 + 1] = p.vy; this.bloodVels[i * 3 + 2] = p.vz;
     }
 
     if (bloodDirty) {
-      (this.bloodGeo.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
-      (this.bloodGeo.getAttribute('color') as THREE.BufferAttribute).needsUpdate = true;
+      for (const k of ['position', 'color', 'aVida', 'aVel']) (this.bloodGeo.getAttribute(k) as THREE.BufferAttribute).needsUpdate = true;
     }
   }
 }

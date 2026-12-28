@@ -1,0 +1,50 @@
+{
+  "fuego": {
+    "forma": "voluta",
+    "tamano": 1,
+    "brillo": 1,
+    "duracion": 1,
+    "cantidad": 1,
+    "giro": 1
+  },
+  "hielo": {
+    "forma": "cristal",
+    "tamano": 1,
+    "brillo": 1,
+    "duracion": 1,
+    "cantidad": 1,
+    "giro": 1
+  },
+  "cuarzo": {
+    "forma": "cristal",
+    "tamano": 1,
+    "brillo": 1,
+    "duracion": 1,
+    "cantidad": 1,
+    "giro": 1
+  },
+  "noche": {
+    "forma": "voluta",
+    "tamano": 1,
+    "brillo": 1,
+    "duracion": 1,
+    "cantidad": 1,
+    "giro": 1
+  },
+  "oro": {
+    "forma": "estela",
+    "tamano": 1,
+    "brillo": 1,
+    "duracion": 1,
+    "cantidad": 1,
+    "giro": 1
+  },
+  "curacion": {
+    "forma": "luz",
+    "tamano": 1,
+    "brillo": 1,
+    "duracion": 1,
+    "cantidad": 1,
+    "giro": 1
+  }
+}

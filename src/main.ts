@@ -512,8 +512,6 @@ export class JuramentoGame {
     this.registerWindowGame();
 
     // Precalentado de texturas y shaders criticos antes de mostrar el boton de inicio (evita tirones en primer golpe/conjuro/derrota/clima)
-    this.renderer.initTexture(this.statusParticleTextures.flameFlipbook);
-    this.renderer.initTexture(this.statusParticleTextures.spark);
     this.renderer.initTexture(warningTexture());
 
     const ocultos: THREE.Object3D[] = [];

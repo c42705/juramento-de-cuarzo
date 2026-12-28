@@ -219,3 +219,4 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 ### Iconos de estado (27-12, noche)
 > Cela ya tenía unos indicadores de estado a un lado de su barra de vida con un cierto estilo de icono. Hay que reutilizar esos iconos, o al menos el contenedor, para darle consistencia, pero preferiría que fueran iconos nuevos.
 - Los trazos de `glyphs.ts` para los estados nuevos son provisionales: se cambian por dibujos con el marco de bronce de la barra de vida, para los diez estados.
+- **Los diez iconos aprobados** (`.pruebas/estados/estado_*.png`, original `iconos_a.jpg`): sustituyen a los de hoy junto a la vida de Sela, en la barra de jefes y en los menús. Encargo 35.

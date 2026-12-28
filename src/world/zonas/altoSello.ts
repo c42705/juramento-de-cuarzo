@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bordillo, Laminas } from './interiores';
-import { FORMA, daForma } from '../../systems/formas';
+import { FORMA, daForma, resuelveForma } from '../../systems/formas';
 import { warningTexture } from '../scenery';
 import { makeTiledTex, createLanternPillar, stoneTop, createCrystalSpire, type Obra } from './comun';
 
@@ -256,9 +256,21 @@ export function altoSello(o: Obra): void {
     dustColors[i * 3 + 1] = 0.84 + tint * 0.14;
     dustColors[i * 3 + 2] = 0.98;
   }
+  const resDust = resuelveForma('esquirla');
+  const dustVida = new Float32Array(dustCount), dustDatos = new Float32Array(dustCount * 4), dustGiro = new Float32Array(dustCount), dustVel = new Float32Array(dustCount * 3);
+  for (let i = 0; i < dustCount; i++) {
+    dustVida[i] = 0.2 + Math.random() * 0.25;
+    dustDatos[i * 4] = Math.random(); dustDatos[i * 4 + 1] = Math.random() * 6.283;
+    dustDatos[i * 4 + 2] = resDust.cfg.tamano; dustDatos[i * 4 + 3] = resDust.cfg.brillo;
+    dustGiro[i] = resDust.cfg.giro;
+  }
   const dustGeo = new THREE.BufferGeometry();
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
   dustGeo.setAttribute('color', new THREE.BufferAttribute(dustColors, 3));
+  dustGeo.setAttribute('aVida', new THREE.BufferAttribute(dustVida, 1));
+  dustGeo.setAttribute('aDatos', new THREE.BufferAttribute(dustDatos, 4));
+  dustGeo.setAttribute('aGiro', new THREE.BufferAttribute(dustGiro, 1));
+  dustGeo.setAttribute('aVel', new THREE.BufferAttribute(dustVel, 3));
   const dustMat = new THREE.PointsMaterial({
     size: 0.26,
     vertexColors: true,
@@ -267,7 +279,7 @@ export function altoSello(o: Obra): void {
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
-  daForma(dustMat, false).value = FORMA.esquirla;
+  daForma(dustMat, false).value = resDust.codigo;
   const dustPoints = new THREE.Points(dustGeo, dustMat);
   dustPoints.frustumCulled = false;
   group.add(dustPoints);

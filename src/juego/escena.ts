@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { RIG_W, RIG_H, RIG_M_POR_PX, RIG_PAD } from '../systems/selaRig';
 import { saveProgress } from '../systems/storage';
 import { loadStatusParticleTextures, StatusParticleRig } from '../systems/statusParticles';
-import { daForma } from '../systems/formas';
+import { daForma, FORMA } from '../systems/formas';
 import type { EstiloMundo } from '../data/estilos';
 import { atlasesJefe } from '../systems/jefeRig';
 import { ATLAS_BICHO, ATLAS_SUBJEFE } from '../systems/bichoRig';
@@ -92,8 +92,19 @@ export function initLightsAndParticles(this: JuramentoGame): void {
     positions[i * 3 + 1] = Math.random() * 6 + 0.3;
     positions[i * 3 + 2] = (Math.random() - 0.5) * 44;
   }
+  const vida = new Float32Array(count), datos = new Float32Array(count * 4), giro = new Float32Array(count), vel = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    vida[i] = Math.random();
+    datos[i * 4] = Math.random(); datos[i * 4 + 1] = Math.random() * 6.283; datos[i * 4 + 2] = 1; datos[i * 4 + 3] = 1;
+    giro[i] = 1;
+    vel[i * 3] = 1; vel[i * 3 + 1] = -0.3;
+  }
   const pGeo = new THREE.BufferGeometry();
   pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  pGeo.setAttribute('aVida', new THREE.BufferAttribute(vida, 1));
+  pGeo.setAttribute('aDatos', new THREE.BufferAttribute(datos, 4));
+  pGeo.setAttribute('aGiro', new THREE.BufferAttribute(giro, 1));
+  pGeo.setAttribute('aVel', new THREE.BufferAttribute(vel, 3));
   const pMat = new THREE.PointsMaterial({
     color: 0x9ceeff,
     size: 0.2,

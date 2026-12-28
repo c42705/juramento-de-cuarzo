@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { StatusInstance, StatusType } from '../types';
+import { ATLAS_FORMAS, CODIGO_FORMA, CONFIG_NEUTRA, FORMA, GLSL_FORMAS, codigoDeForma, configDeElemento, type ElementoParticula } from './formas';
 
 export type StatusVisualKind = StatusType | 'poison';
 
@@ -223,28 +224,21 @@ export const STATUS_PARTICLE_PRESETS: Record<StatusVisualKind, StatusParticlePre
   },
 };
 
-export interface StatusParticleTextures {
-  flameFlipbook: THREE.Texture;
-  spark: THREE.Texture;
+export interface StatusParticleTextures {}
+
+/** Ya no hay texturas de pixel art: los estados usan las formas lisas de src/systems/formas.ts */
+export function loadStatusParticleTextures(_loader: THREE.TextureLoader): StatusParticleTextures {
+  return {};
 }
 
-export function loadStatusParticleTextures(loader: THREE.TextureLoader): StatusParticleTextures {
-  const flameFlipbook = loader.load('assets/sprites/vfx/particle_status_flame.png');
-  flameFlipbook.colorSpace = THREE.SRGBColorSpace;
-  flameFlipbook.magFilter = THREE.NearestFilter;
-  flameFlipbook.minFilter = THREE.NearestFilter;
-  flameFlipbook.generateMipmaps = false;
-  flameFlipbook.userData.shared = true;
-
-  const spark = loader.load('assets/sprites/vfx/particle_status_spark.png');
-  spark.colorSpace = THREE.SRGBColorSpace;
-  spark.magFilter = THREE.NearestFilter;
-  spark.minFilter = THREE.NearestFilter;
-  spark.generateMipmaps = false;
-  spark.userData.shared = true;
-
-  return { flameFlipbook, spark };
-}
+const ELEMENTO_ESTADO: Record<StatusVisualKind, ElementoParticula | 'sangre'> = {
+  burn: 'fuego', chill: 'hielo', frozen: 'hielo', marked: 'noche', poison: 'cuarzo',
+  stagger: 'oro', haste: 'oro', brine: 'cuarzo', petrify: 'oro', silence: 'noche', bleed: 'sangre',
+};
+const cantidadDeEstado = (kind: StatusVisualKind): number => {
+  const el = ELEMENTO_ESTADO[kind];
+  return el === 'sangre' ? 1 : configDeElemento(el).cantidad;
+};
 
 interface SimParticle {
   active: boolean;
@@ -261,6 +255,10 @@ interface SimParticle {
   baseScale: number;
   preset: StatusParticlePreset;
   frameOffset: number;
+  forma: number;
+  giro: number;
+  brillo: number;
+  seed: number;
 }
 
 export interface StatusRigConfig {
@@ -281,36 +279,37 @@ export interface StatusRigConfig {
 const BILLBOARD_VERTEX_SHADER = `
   attribute vec3 aOffset;
   attribute vec4 aColor;
-  attribute vec3 aParams; // x = scale, y = rotation (rad), z = frameIndex
-
-  uniform float uFrameCount;
+  attribute vec3 aParams; // x = escala, y = giro (rad), z = vida (0-1)
+  attribute float aForma;
+  attribute vec3 aExtra; // x = semilla, y = giro, z = brillo
 
   varying vec2 vUv;
   varying vec4 vColor;
+  varying float vForma;
+  varying float vVida;
+  varying float vAng;
+  varying float vGiro;
+  varying float vBrillo;
+  varying float vSeed;
 
   void main() {
     float scale = aParams.x;
     float rot = aParams.y;
-    float frameIdx = floor(aParams.z);
-
-    // Flipbook horizontal UV slice
-    vUv = vec2((uv.x + frameIdx) / uFrameCount, uv.y);
+    vUv = uv;
     vColor = aColor;
-
+    vForma = aForma;
+    vVida = aParams.z;
+    vAng = rot;
+    vGiro = aExtra.y;
+    vBrillo = aExtra.z;
+    vSeed = fract(aExtra.x);
     if (scale <= 0.0001) {
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
       return;
     }
-
-    // Rotate quad vertex in 2D billboard plane (Particle Billboard mode)
     float c = cos(rot);
     float s = sin(rot);
-    vec2 localPos = vec2(
-      position.x * c - position.y * s,
-      position.x * s + position.y * c
-    ) * scale;
-
-    // Transform particle center into view space (inherits parent Group transform = local_coords)
+    vec2 localPos = vec2(position.x * c - position.y * s, position.x * s + position.y * c) * scale;
     vec4 mvCenter = modelViewMatrix * vec4(aOffset, 1.0);
     mvCenter.xy += localPos;
     gl_Position = projectionMatrix * mvCenter;
@@ -318,16 +317,32 @@ const BILLBOARD_VERTEX_SHADER = `
 `;
 
 const BILLBOARD_FRAGMENT_SHADER = `
-  uniform sampler2D uMap;
-
+  uniform float uAditivo;
   varying vec2 vUv;
   varying vec4 vColor;
-
+  varying float vForma;
+  varying float vVida;
+  varying float vAng;
+  varying float vGiro;
+  varying float vBrillo;
+  varying float vSeed;
+  ${GLSL_FORMAS}
   void main() {
-    vec4 tex = texture2D(uMap, vUv);
-    float alpha = tex.a * vColor.a;
-    if (alpha < 0.02) discard;
-    gl_FragColor = vec4(tex.rgb * vColor.rgb, alpha);
+    float cod = floor(vForma + 0.5);
+    vec2 q = vec2(vUv.x, 1.0 - vUv.y);
+    if (cod < 50.0) {
+      vec2 fg = figura(cod, q, vAng);
+      if (fg.y < 0.02) discard;
+      vec3 col = (vColor.rgb * (0.35 + 0.75 * fg.x) + vColor.rgb * liso(0.7, 1.0, fg.x) * 0.5) * vBrillo;
+      gl_FragColor = vec4(col, fg.y * vColor.a);
+    } else {
+      vec2 fw = formaLisa(cod - 100.0, q * 2.0 - 1.0, vVida, vSeed, vAng, vGiro);
+      if (fw.x + fw.y < 0.004) discard;
+      vec3 raw = (vColor.rgb * (fw.x * 0.9) + vec3(1.0) * fw.y) * vBrillo;
+      float inten = clamp(fw.x * 0.9 + fw.y, 0.0, 1.0);
+      float a = clamp(inten * vColor.a, 0.0, 1.0);
+      gl_FragColor = vec4(uAditivo > 0.5 ? raw : raw / max(inten, 0.001), a);
+    }
   }
 `;
 
@@ -338,8 +353,6 @@ const _cOut = new THREE.Color();
 
 function createBillboardLayer(
   count: number,
-  texture: THREE.Texture,
-  frameCount: number,
   additive: boolean
 ): {
   mesh: THREE.Mesh;
@@ -348,6 +361,8 @@ function createBillboardLayer(
   offsets: Float32Array;
   colors: Float32Array;
   params: Float32Array;
+  formas: Float32Array;
+  extras: Float32Array;
 } {
   const baseQuad = new THREE.PlaneGeometry(1, 1);
   const geo = new THREE.InstancedBufferGeometry();
@@ -359,6 +374,8 @@ function createBillboardLayer(
   const offsets = new Float32Array(count * 3);
   const colors = new Float32Array(count * 4);
   const params = new Float32Array(count * 3);
+  const formas = new Float32Array(count);
+  const extras = new Float32Array(count * 3);
 
   const offsetAttr = new THREE.InstancedBufferAttribute(offsets, 3);
   offsetAttr.setUsage(THREE.DynamicDrawUsage);
@@ -366,15 +383,21 @@ function createBillboardLayer(
   colorAttr.setUsage(THREE.DynamicDrawUsage);
   const paramAttr = new THREE.InstancedBufferAttribute(params, 3);
   paramAttr.setUsage(THREE.DynamicDrawUsage);
+  const formaAttr = new THREE.InstancedBufferAttribute(formas, 1);
+  formaAttr.setUsage(THREE.DynamicDrawUsage);
+  const extraAttr = new THREE.InstancedBufferAttribute(extras, 3);
+  extraAttr.setUsage(THREE.DynamicDrawUsage);
 
   geo.setAttribute('aOffset', offsetAttr);
   geo.setAttribute('aColor', colorAttr);
   geo.setAttribute('aParams', paramAttr);
+  geo.setAttribute('aForma', formaAttr);
+  geo.setAttribute('aExtra', extraAttr);
 
   const mat = new THREE.ShaderMaterial({
     uniforms: {
-      uMap: { value: texture },
-      uFrameCount: { value: frameCount },
+      uFormas: { value: ATLAS_FORMAS },
+      uAditivo: { value: additive ? 1 : 0 },
     },
     vertexShader: BILLBOARD_VERTEX_SHADER,
     fragmentShader: BILLBOARD_FRAGMENT_SHADER,
@@ -388,7 +411,7 @@ function createBillboardLayer(
   mesh.frustumCulled = false;
   mesh.renderOrder = additive ? 11 : 10;
 
-  return { mesh, geo, mat, offsets, colors, params };
+  return { mesh, geo, mat, offsets, colors, params, formas, extras };
 }
 
 /**
@@ -416,7 +439,7 @@ export class StatusParticleRig {
   private sparkLayer: ReturnType<typeof createBillboardLayer>;
   private sparkSpawnAccum = 0;
 
-  constructor(textures: StatusParticleTextures, config: StatusRigConfig) {
+  constructor(_textures: StatusParticleTextures, config: StatusRigConfig) {
     this.cfg = {
       baseAmount: config.baseAmount,
       sparkAmount: config.sparkAmount,
@@ -426,8 +449,8 @@ export class StatusParticleRig {
       sizeMultiplier: config.sizeMultiplier ?? 1.0,
     };
 
-    this.baseLayer = createBillboardLayer(this.cfg.baseAmount, textures.flameFlipbook, 4, false);
-    this.sparkLayer = createBillboardLayer(this.cfg.sparkAmount, textures.spark, 1, true);
+    this.baseLayer = createBillboardLayer(this.cfg.baseAmount, false);
+    this.sparkLayer = createBillboardLayer(this.cfg.sparkAmount, true);
     this.group.add(this.baseLayer.mesh);
     this.group.add(this.sparkLayer.mesh);
 
@@ -456,6 +479,7 @@ export class StatusParticleRig {
       baseScale: 0.4,
       preset: STATUS_PARTICLE_PRESETS.burn,
       frameOffset: 0,
+      forma: 104, giro: 1, brillo: 1, seed: 0,
     };
   }
 
@@ -488,7 +512,7 @@ export class StatusParticleRig {
     let spawned = 0;
     for (let i = 0; i < this.sparkParticles.length && spawned < count; i++) {
       if (!this.sparkParticles[i].active) {
-        this.spawnParticle(this.sparkParticles[i], preset, true, 1.35);
+        this.spawnParticle(this.sparkParticles[i], preset, true, 1.35, kind);
         spawned++;
       }
     }
@@ -529,9 +553,13 @@ export class StatusParticleRig {
     p: SimParticle,
     preset: StatusParticlePreset,
     isSpark: boolean,
-    speedBoost = 1.0
+    speedBoost = 1.0,
+    kind: StatusVisualKind = 'burn'
   ): void {
     const [ex, ey, ez] = this.sampleEmissionPoint();
+    const el = ELEMENTO_ESTADO[kind];
+    const cfg = el === 'sangre' ? CONFIG_NEUTRA : configDeElemento(el);
+    const forma = el === 'sangre' ? FORMA.gota : codigoDeForma(cfg.forma);
     p.active = true;
     p.preset = preset;
     p.x = ex;
@@ -555,22 +583,26 @@ export class StatusParticleRig {
 
     p.maxLife =
       (preset.lifeMin + Math.random() * (preset.lifeMax - preset.lifeMin)) *
-      (isSpark ? 0.85 : 1.0);
+      (isSpark ? 0.85 : 1.0) * cfg.duracion;
     p.life = p.maxLife;
     p.angle = (Math.random() - 0.5) * Math.PI * 0.65;
-    p.angularVel = (Math.random() - 0.5) * 2.0 * preset.angularVel;
+    p.angularVel = (Math.random() - 0.5) * 2.0 * preset.angularVel * cfg.giro;
     p.baseScale =
       (isSpark ? preset.sparkSize : preset.baseSize) *
       this.cfg.sizeMultiplier *
       this.scaleMult *
-      (0.82 + Math.random() * 0.36);
+      (0.82 + Math.random() * 0.36) * cfg.tamano;
     p.frameOffset = Math.floor(Math.random() * 4);
+    p.forma = forma;
+    p.giro = cfg.giro;
+    p.brillo = cfg.brillo;
+    p.seed = Math.random();
   }
 
-  private pickNextActivePreset(): StatusParticlePreset {
+  private pickNextActiveKind(): StatusVisualKind {
     const kind = this.activeKinds[this.kindCursor % this.activeKinds.length];
     this.kindCursor = (this.kindCursor + 1) % Math.max(1, this.activeKinds.length);
-    return STATUS_PARTICLE_PRESETS[kind] ?? STATUS_PARTICLE_PRESETS.burn;
+    return kind ?? 'burn';
   }
 
   /** Scale curve: born at 0.3, rises rapidly to 1.0 around t=0.22, tapers to 0.08 at end */
@@ -587,15 +619,17 @@ export class StatusParticleRig {
     // 1. Spawn new particles when emitting
     if (this.emitting && this.activeKinds.length > 0) {
       const avgLife = 0.5;
-      const baseRate = this.cfg.baseAmount / avgLife;
-      const sparkRate = (this.cfg.sparkAmount * 0.72) / avgLife;
+      const cant = this.activeKinds.reduce((n, k) => n + cantidadDeEstado(k), 0) / Math.max(1, this.activeKinds.length);
+      const baseRate = (this.cfg.baseAmount * cant) / avgLife;
+      const sparkRate = (this.cfg.sparkAmount * 0.72 * cant) / avgLife;
 
       this.baseSpawnAccum += dt * baseRate;
       while (this.baseSpawnAccum >= 1) {
         this.baseSpawnAccum -= 1;
         const slot = this.baseParticles.find((p) => !p.active);
         if (slot) {
-          this.spawnParticle(slot, this.pickNextActivePreset(), false);
+          const kind = this.pickNextActiveKind();
+          this.spawnParticle(slot, STATUS_PARTICLE_PRESETS[kind] ?? STATUS_PARTICLE_PRESETS.burn, false, 1.0, kind);
         } else {
           break;
         }
@@ -606,7 +640,8 @@ export class StatusParticleRig {
         this.sparkSpawnAccum -= 1;
         const slot = this.sparkParticles.find((p) => !p.active);
         if (slot) {
-          this.spawnParticle(slot, this.pickNextActivePreset(), true);
+          const kind = this.pickNextActiveKind();
+          this.spawnParticle(slot, STATUS_PARTICLE_PRESETS[kind] ?? STATUS_PARTICLE_PRESETS.burn, true, 1.0, kind);
         } else {
           break;
         }
@@ -660,7 +695,6 @@ export class StatusParticleRig {
       const alpha = t < 0.14 ? t / 0.14 : Math.max(0, 1 - Math.pow((t - 0.14) / 0.86, 1.5));
 
       const scale = p.baseScale * this.evaluateScaleCurve(t);
-      const frame = (p.frameOffset + Math.floor(t * p.maxLife * p.preset.flipbookFps)) % 4;
 
       this.baseLayer.offsets[i * 3] = p.x;
       this.baseLayer.offsets[i * 3 + 1] = p.y;
@@ -672,8 +706,12 @@ export class StatusParticleRig {
       this.baseLayer.colors[i * 4 + 3] = alpha * 0.94;
 
       this.baseLayer.params[i * 3] = scale;
-      this.baseLayer.params[i * 3 + 1] = p.angle;
-      this.baseLayer.params[i * 3 + 2] = frame;
+      this.baseLayer.params[i * 3 + 1] = p.forma === CODIGO_FORMA.estela ? Math.atan2(-p.vy, p.vx) : p.angle;
+      this.baseLayer.params[i * 3 + 2] = t;
+      this.baseLayer.formas[i] = p.forma;
+      this.baseLayer.extras[i * 3] = p.seed;
+      this.baseLayer.extras[i * 3 + 1] = p.giro;
+      this.baseLayer.extras[i * 3 + 2] = p.brillo;
     }
 
     // 3. Simulate & upload secondary additive sparks layer
@@ -716,19 +754,20 @@ export class StatusParticleRig {
       this.sparkLayer.colors[i * 4 + 3] = alpha;
 
       this.sparkLayer.params[i * 3] = scale;
-      this.sparkLayer.params[i * 3 + 1] = p.angle;
-      this.sparkLayer.params[i * 3 + 2] = 0;
+      this.sparkLayer.params[i * 3 + 1] = p.forma === CODIGO_FORMA.estela ? Math.atan2(-p.vy, p.vx) : p.angle;
+      this.sparkLayer.params[i * 3 + 2] = t;
+      this.sparkLayer.formas[i] = p.forma;
+      this.sparkLayer.extras[i * 3] = p.seed;
+      this.sparkLayer.extras[i * 3 + 1] = p.giro;
+      this.sparkLayer.extras[i * 3 + 2] = p.brillo;
     }
 
     this.group.visible = anyAlive;
     if (anyAlive) {
-      (this.baseLayer.geo.getAttribute('aOffset') as THREE.InstancedBufferAttribute).needsUpdate = true;
-      (this.baseLayer.geo.getAttribute('aColor') as THREE.InstancedBufferAttribute).needsUpdate = true;
-      (this.baseLayer.geo.getAttribute('aParams') as THREE.InstancedBufferAttribute).needsUpdate = true;
-
-      (this.sparkLayer.geo.getAttribute('aOffset') as THREE.InstancedBufferAttribute).needsUpdate = true;
-      (this.sparkLayer.geo.getAttribute('aColor') as THREE.InstancedBufferAttribute).needsUpdate = true;
-      (this.sparkLayer.geo.getAttribute('aParams') as THREE.InstancedBufferAttribute).needsUpdate = true;
+      for (const k of ['aOffset', 'aColor', 'aParams', 'aForma', 'aExtra']) {
+        (this.baseLayer.geo.getAttribute(k) as THREE.InstancedBufferAttribute).needsUpdate = true;
+        (this.sparkLayer.geo.getAttribute(k) as THREE.InstancedBufferAttribute).needsUpdate = true;
+      }
     }
   }
 

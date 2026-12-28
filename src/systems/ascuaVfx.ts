@@ -1,9 +1,10 @@
 import * as THREE from 'three';
-import { FORMA, daForma } from './formas';
+import { FORMA, FORMAS_PARTICULA, daForma, resuelveForma } from './formas';
 
 /** Radio del campo que deja el ascua: los enemigos no pasan de aqui */
 export const RADIO_ASCUA = 2.7;
 const PLUMAS = 34, ESTRELLAS = 30, N = PLUMAS + ESTRELLAS;
+const RES_ORO = resuelveForma('chispa');
 const COLOR = { pluma: new THREE.Color(0xfff6e2), dorada: new THREE.Color(0xffe2a0), estrella: new THREE.Color(0xffd77a), clara: new THREE.Color(0xd8f6ff) };
 const sube = (a: number, b: number, x: number): number => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -20,6 +21,10 @@ export class AscuaVfx {
   private readonly puntos: THREE.Points;
   private readonly pos = new Float32Array(N * 3).fill(-99);
   private readonly col = new Float32Array(N * 3);
+  private readonly vidas = new Float32Array(N).fill(1);
+  private readonly datos = new Float32Array(N * 4);
+  private readonly giros = new Float32Array(N);
+  private readonly vels = new Float32Array(N * 3);
   private readonly dat: { x: number; z: number; y: number; v: number; f: number; t0: number; vida: number }[] = [];
   private t = -1;
 
@@ -67,14 +72,22 @@ export class AscuaVfx {
     this.suelo.rotation.x = -Math.PI / 2; this.suelo.position.y = 0.06; this.suelo.renderOrder = 8;
 
     const formas = new Float32Array(N), geo = new THREE.BufferGeometry();
+    const cfgPluma = { forma: 'luz' as const, tamano: 1, brillo: 1, duracion: 1, cantidad: 1, giro: 1 };
     for (let i = 0; i < N; i++) {
-      const pluma = i < PLUMAS;
-      formas[i] = (pluma ? FORMA.pluma : FORMA.chispa) + Math.random() * 0.98;
+      const pluma = i < PLUMAS, res = pluma ? { codigo: FORMA.pluma, cfg: cfgPluma, silueta: true } : RES_ORO;
+      formas[i] = res.codigo;
+      this.datos[i * 4] = Math.random(); this.datos[i * 4 + 1] = Math.random() * 6.283;
+      this.datos[i * 4 + 2] = res.cfg.tamano; this.datos[i * 4 + 3] = res.cfg.brillo;
+      this.giros[i] = pluma ? res.cfg.giro : res.cfg.giro;
       this.dat.push({ x: 0, y: 0, z: 0, v: 0, f: 0, t0: 0, vida: 1 });
     }
     geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(this.col, 3));
     geo.setAttribute('aForma', new THREE.BufferAttribute(formas, 1));
+    geo.setAttribute('aVida', new THREE.BufferAttribute(this.vidas, 1));
+    geo.setAttribute('aDatos', new THREE.BufferAttribute(this.datos, 4));
+    geo.setAttribute('aGiro', new THREE.BufferAttribute(this.giros, 1));
+    geo.setAttribute('aVel', new THREE.BufferAttribute(this.vels, 3));
     const mat = new THREE.PointsMaterial({ size: 0.66, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     daForma(mat, true);
     this.puntos = new THREE.Points(geo, mat);
@@ -86,11 +99,13 @@ export class AscuaVfx {
   empieza(): void {
     this.t = 0;
     this.group.visible = true;
+    const estrellas = Math.max(0, Math.min(ESTRELLAS, Math.round(ESTRELLAS * RES_ORO.cfg.cantidad)));
     for (let i = 0; i < N; i++) {
       const p = this.dat[i], g = Math.random() * 6.283, r = Math.sqrt(Math.random());
       p.f = Math.random() * 6.283;
       if (i < PLUMAS) { p.x = Math.cos(g) * r * 2.3; p.z = Math.sin(g) * r * 1.5; p.y = 4.2 + Math.random() * 2; p.v = 0.95 + Math.random() * 0.55; p.t0 = 0.25 + Math.random() * 2.2; p.vida = p.y / p.v + 0.5; }
-      else { p.x = Math.cos(g) * r * 1.5; p.z = Math.sin(g) * r; p.y = 0.1; p.v = 1 + Math.random() * 0.9; p.t0 = 0.8 + Math.random() * 2.4; p.vida = 1.5 + Math.random() * 0.9; }
+      else if (i < PLUMAS + estrellas) { p.x = Math.cos(g) * r * 1.5; p.z = Math.sin(g) * r; p.y = 0.1; p.v = 1 + Math.random() * 0.9; p.t0 = 0.8 + Math.random() * 2.4; p.vida = (1.5 + Math.random() * 0.9) * RES_ORO.cfg.duracion; }
+      else { p.x = 0; p.z = 0; p.y = 0; p.v = 0; p.t0 = 99; p.vida = 0.001; }
     }
   }
 
@@ -109,8 +124,10 @@ export class AscuaVfx {
     this.halo.position.set(0, 2.2 + Math.sin(t * 2.4) * 0.03 + (1 - sube(1.2, 1.8, t)) * 0.5, 0.05);
     for (let i = 0; i < N; i++) {
       const p = this.dat[i], q = t - p.t0, k = i * 3;
-      if (q < 0 || q > p.vida) { this.pos[k + 1] = -99; continue; }
+      if (q < 0 || q > p.vida) { this.pos[k + 1] = -99; this.vidas[i] = 1; continue; }
       const pluma = i < PLUMAS, y = pluma ? Math.max(0.12, p.y - p.v * q) : p.y + p.v * q;
+      this.vidas[i] = Math.min(1, Math.max(0, q / p.vida));
+      this.vels[k] = 0; this.vels[k + 1] = pluma ? -p.v : p.v; this.vels[k + 2] = 0;
       const quieta = pluma && y <= 0.12; // la pluma que llega al suelo se posa y se apaga
       this.pos[k] = p.x + (pluma ? Math.sin((quieta ? (p.y - 0.12) / p.v : q) * 1.9 + p.f) * 0.42 : Math.sin(q * 3 + p.f) * 0.1);
       this.pos[k + 1] = y; this.pos[k + 2] = p.z;
@@ -120,6 +137,8 @@ export class AscuaVfx {
     }
     this.puntos.geometry.attributes.position.needsUpdate = true;
     this.puntos.geometry.attributes.color.needsUpdate = true;
+    this.puntos.geometry.attributes.aVida.needsUpdate = true;
+    this.puntos.geometry.attributes.aVel.needsUpdate = true;
     if (campo <= 0 && t > 5) this.apaga();
   }
 }

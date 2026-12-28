@@ -125,3 +125,13 @@ Pon `marca:mia_perdono` en la opción elegida y pregunta después con `"si": "ma
 ## Status: DONE
 ```
 Si algo del encargo no se puede hacer con el vocabulario (un rival nuevo, una zona nueva, una animación), no lo simules: escríbelo en «Dudas».
+
+## Partículas (`contenido/particulas.json`)
+
+- `contenido/particulas.json` regula las partículas de seis elementos: `fuego`, `hielo`, `cuarzo`, `noche`, `oro` y `curacion`.
+- Cada elemento tiene `forma`, que puede ser `luz`, `estela`, `cristal`, `voluta` o `destello`.
+- `tamano`, `brillo`, `duracion`, `cantidad` y `giro` son multiplicadores: valen `1` por defecto (suben o bajan el tamaño, el brillo, lo que dura, cuántas salen y lo que giran).
+- Los colores no se tocan aquí: siguen en el código de cada efecto.
+- Para cambiar una partícula, edita solo su número o su `forma` y guarda el JSON.
+- Ejecuta `npm run contenido`: si falta un elemento, un campo o una forma no vale, dice cuál y cómo arreglarlo.
+- No borres elementos ni añadas campos: el juego y el comprobador esperan exactamente esos seis y esos seis campos.
