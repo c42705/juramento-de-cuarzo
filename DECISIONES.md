@@ -239,3 +239,4 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 - **Muñeco de práctica (28-12):** «Paja y arpillera»: espantapájaros de poste, brazos en cruz y saco atado con cuerdas. Falta el borrador de Gemini y su visto bueno.
 - **ElevenLabs (28-12):** el usuario confirma que la cuenta «pago» tenía suscripción activa el 26 y 27-12.
 - **Abadesa (28-12):** «Guardarla para el final»: la frase de Maren y el pozo pasa a la revelación, tras el Rey Ciego; antes solo da el encargo. Mostrar el texto nuevo antes de usarlo.
+- **Repositorio (28-12):** «Dejarlo público». c42705/juramento-de-cuarzo es público a propósito: todo lo que se sube se ve. Revisar siempre con el escáner antes de subir.
