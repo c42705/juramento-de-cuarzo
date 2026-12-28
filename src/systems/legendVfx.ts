@@ -71,8 +71,14 @@ const PF = `
   uniform sampler2D uN; float ruido(vec2 p) { return texture2D(uN, (p + uSem) / 64.0).r; }
   float seg(vec2 p, vec2 a, vec2 b) { vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0.0, 1.0)); }
   float liso(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
-  float jagDer(float x) { return (ruido(vec2(x * 4.5 + uSem, 2.0)) - 0.5) * 0.42 + (h2(vec2(floor(x * 11.0 + 20.0), 4.0)) - 0.5) * 0.18; }
-  void main() {
+  float borde8(vec2 u) { float dx = min(u.x, 1.0 - u.x), dy = min(u.y, 1.0 - u.y); return smoothstep(0.08, 0.18, min(dx, dy)); }
+  float jagDer(float x) {
+    float q = x * 5.2 + 10.0, i = floor(q), f = fract(q);
+    float a = h2(vec2(i, 4.0)) - 0.5, b = h2(vec2(i + 1.0, 4.0)) - 0.5;
+    float zig = mix(a, b, abs(f * 2.0 - 1.0)) * 0.62;
+    return zig + (ruido(vec2(x * 2.6 + uSem, 2.0)) - 0.5) * 0.22 + 0.03 * sin(x * 23.0 + uSem);
+  }
+  vec4 efectoFx() {
     vec2 u = vUv, p = u * 2.0 - 1.0; float k = 0.0, luz = 0.0, alfa = 1.0;
     if (uTipo < 0.5) { // columna de fuego
       float sube = 1.0 - pow(1.0 - min(uT * 2.8, 1.0), 3.0), baja = smoothstep(0.42, 1.0, uT), y = u.y / max(sube, 0.02);
@@ -88,7 +94,7 @@ const PF = `
       c = mix(c, uA, smoothstep(0.27 - aa, 0.27 + aa, k));
       c = mix(c, vec3(1.0, 0.70, 0.22), smoothstep(0.46 - aa, 0.46 + aa, k));
       c = mix(c, vec3(1.0, 0.93, 0.66), smoothstep(0.68 - aa, 0.68 + aa, k));
-      gl_FragColor = vec4(c * (0.74 - baja * 0.25) * mask, mix(0.75, 1.0, smoothstep(0.10 - aa, 0.10 + aa, k)) * mask); return;
+      return vec4(c * (0.74 - baja * 0.25) * mask, mix(0.75, 1.0, smoothstep(0.10 - aa, 0.10 + aa, k)) * mask);
     } else if (uTipo < 1.5) { // circulo de runas en el suelo
       float r = length(p), a = atan(p.y, p.x) + uT * 0.9, s = a * 12.0 / 6.28318, c = fract(s) - 0.5; float ab = smoothstep(0.0, 0.25, uT);
       float aa = max(fwidth(r) * 0.8, 0.004);
@@ -133,7 +139,7 @@ const PF = `
         alpha *= smoothstep(0.0, 0.12, uT) * (1.0 - smoothstep(0.76, 1.0, uT));
         if (alpha < 0.01) discard;
         vec3 col = mix(uA, uB, clamp(est * 0.55 + cruz * 0.5 + mella * 0.72 + chispas, 0.0, 1.0));
-        gl_FragColor = vec4(col, alpha * 0.84); return;
+        return vec4(col, alpha * 0.84);
       } else if (uFase < 1.5) {
         float ang = atan(p.y, p.x), r = length(p), halfA = 1.42;
         if (ang < -halfA - 0.04 || ang > halfA + 0.04) discard;
@@ -166,7 +172,7 @@ const PF = `
         col = mix(col, borde, clamp(filo * 1.05, 0.0, 1.0));
         float alpha = clamp(body * 0.9 + filo * 0.22, 0.0, 1.0) * fade;
         if (alpha < 0.01) discard;
-        gl_FragColor = vec4(col * (0.95 + 0.15 * filo), alpha); return;
+        return vec4(col * (0.95 + 0.15 * filo), alpha);
       } else {
         float gy = -0.76;
         float tt = clamp(uT * 1.25, 0.0, 1.0);
@@ -193,94 +199,180 @@ const PF = `
           acc = acc * (1.0 - a2) + sc * a2; al = al * (1.0 - a2) + a2;
         }
         if (al < 0.01) discard;
-        gl_FragColor = vec4(acc / max(al, 0.001), al * 0.92); return;
+        return vec4(acc / max(al, 0.001), al * 0.92);
       }
-    } else if (uTipo < 5.5) { // corriente del vado: lineas de laton, cinco arcos y cinta
+    } else if (uTipo < 5.5) { // corriente del vado: agua translucida con filo de laton, reflejos y espuma
       float L = max(uP.x, 0.1), W = max(uP.y, 0.1);
+      float borde = borde8(u);
+      vec3 agua = vec3(0.13, 0.42, 0.56);
+      vec3 aguaClaro = vec3(0.34, 0.70, 0.84);
       if (uFase < 0.5) {
-        float a = (p.x + 1.0) * 1.5, b = p.y * 1.5;
+        // hilos de agua a los pies, no rayas
+        vec2 q = p * 1.5;
+        float x = q.x, y = q.y;
+        float head = mix(-0.50, 1.25, smoothstep(0.0, 0.45, uT));
         vec3 acc = vec3(0.0); float al = 0.0;
-        float head = smoothstep(0.0, 0.7, uT);
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 6; i++) {
           float fi = float(i);
-          float bi = (fi - 2.0) * 0.28 + 0.10 * sin(a * 2.7 + fi * 1.3 + uSem);
-          float d = abs(b - bi);
-          float w = 0.028 + 0.014 * sin(a * 5.0 + fi * 2.0);
-          float aa = max(fwidth(d) * 1.0, 0.005);
-          float m = (1.0 - smoothstep(w, w + aa * 2.0, d)) * (1.0 - smoothstep(head * 1.6 - 0.25, head * 1.6, a));
-          m *= smoothstep(-0.1, 0.18, a);
-          float core = 1.0 - smoothstep(0.0, w * 0.45, d);
-          float nb = ruido(vec2(a * 4.0, fi * 3.0));
-          vec3 brass = mix(uA * uA * 0.72, uC * uC * 0.85, 0.48 + 0.28 * smoothstep(0.2, 0.8, nb));
-          vec3 lc = mix(brass, uB, core * 0.35);
-          acc = acc * (1.0 - m) + lc * m; al = al * (1.0 - m) + m;
+          float by = (fi - 2.5) * 0.155;
+          float wob = 0.14 * sin(x * 4.2 + fi * 1.7 + uSem) + 0.06 * sin(x * 8.8 - fi * 2.3 + 1.0);
+          float d = abs(y - (by + wob));
+          float tip = smoothstep(-0.55, -0.22, x) * smoothstep(head + 0.05, head - 0.22, x);
+          float w = (0.032 + 0.030 * ruido(vec2(x * 6.0, fi * 3.0))) * (0.25 + 0.75 * tip);
+          float aa = max(fwidth(d) * 1.0, 0.004);
+          float cuerpo = (1.0 - smoothstep(w, w + aa, d)) * tip;
+          float filo = exp(-pow((d - w) / 0.011, 2.0)) * tip;
+          float flujo = ruido(vec2(x * 3.2 - uT * 8.0, fi * 2.0));
+          float brillo = smoothstep(0.62, 0.88, flujo) * (1.0 - smoothstep(0.0, w * 0.45, d)) * tip;
+          vec3 cuerpoCol = mix(agua, aguaClaro, 0.15 + 0.55 * flujo);
+          float aC = cuerpo * (0.40 + 0.18 * flujo);
+          acc = acc * (1.0 - aC) + cuerpoCol * aC; al = al * (1.0 - aC) + aC;
+          float aF = clamp(filo * 0.85, 0.0, 1.0);
+          acc = acc * (1.0 - aF) + uA * aF; al = al * (1.0 - aF) + aF;
+          float aB = clamp(brillo * 0.62, 0.0, 1.0);
+          acc = acc * (1.0 - aB) + uB * aB; al = al * (1.0 - aB) + aB;
         }
-        al *= smoothstep(0.0, 0.1, uT) * (1.0 - smoothstep(0.8, 1.0, uT));
+        // gotas y ondas alrededor de los pies
+        for (int i = 0; i < 12; i++) {
+          float fi = float(i);
+          float ang = h2(vec2(fi, 3.0)) * 6.2832 + uT * 0.8;
+          float rad = 0.14 + 0.60 * h2(vec2(fi, 5.0)) + 0.25 * smoothstep(0.1, 0.7, uT);
+          vec2 pos = vec2(cos(ang), sin(ang) * 0.85) * rad;
+          float r = 0.022 + 0.032 * h2(vec2(fi, 7.0));
+          float d = length(q - pos);
+          float aa = max(fwidth(d) * 1.0, 0.004);
+          float m = (1.0 - smoothstep(r - aa, r + aa, d)) * smoothstep(0.02, 0.16, uT);
+          float aG = m * 0.78;
+          acc = acc * (1.0 - aG) + mix(uB, aguaClaro, 0.35) * aG; al = al * (1.0 - aG) + aG;
+        }
+        float fade = smoothstep(0.0, 0.10, uT) * (1.0 - smoothstep(0.78, 1.0, uT)) * borde;
+        al *= fade;
         if (al < 0.02) discard;
-        gl_FragColor = vec4(acc / max(al, 0.001), al * 0.88); return;
+        return vec4(acc / max(al, 0.001), al);
       } else if (uFase < 1.5) {
         float a = (p.x + 1.0) * 0.5 * L, b = p.y * 0.5 * W;
         float headA = L * smoothstep(0.02, 0.72, uT);
-        float fade = 1.0 - smoothstep(0.88, 1.0, uT);
+        float fade = (1.0 - smoothstep(0.88, 1.0, uT)) * borde;
+        float visX = smoothstep(-0.25, 0.25, a) * (1.0 - smoothstep(headA, headA + 0.25, a));
         vec3 acc = vec3(0.0); float al = 0.0;
+        // cinta de corriente: ancho variable de 0.15 a 0.7 m, con puntas en aguja
         float bc = 0.34 * sin(a * 1.45 + 0.6 + uSem * 0.1) + 0.16 * sin(a * 3.7 - 0.7);
         float rb = abs(b - bc);
-        float rw = 0.085 + 0.038 * ruido(vec2(a * 2.0, 3.0));
+        float anchoR = ruido(vec2(a * 1.6 + 2.0, 3.0)) * 0.55 + ruido(vec2(a * 0.8, 7.0)) * 0.45;
+        float rw = 0.075 + 0.275 * anchoR;
+        float punta = smoothstep(-0.2, 0.55, a) * smoothstep(headA + 0.1, headA - 0.55, a);
+        rw *= punta;
         float aaR = max(fwidth(rb) * 1.0, 0.006);
-        float visible = (1.0 - smoothstep(headA - 0.16, headA + 0.04, a)) * smoothstep(-0.15, 0.12, a);
-        float mRib = (1.0 - smoothstep(rw, rw + aaR * 1.6, rb)) * visible;
-        float flow = ruido(vec2(a * 2.4 - uT * 5.0, b * 3.2));
-        float coreR = 1.0 - smoothstep(0.0, 0.018, rb);
-        vec3 cRib = mix(uA * uA * 0.72, uC * uC * 0.82, 0.46 + 0.28 * flow);
-        cRib = mix(cRib, uB, clamp(coreR * 0.36 + smoothstep(0.78, 0.96, flow) * 0.08, 0.0, 1.0));
-        cRib = mix(cRib, uC, 0.16 * smoothstep(0.55, 0.9, ruido(vec2(a * 6.0, b * 6.0))));
-        float aRib = mRib * 0.86 * fade;
+        float mRib = (1.0 - smoothstep(rw - aaR, rw + aaR, rb)) * visX * punta;
+        float flow = ruido(vec2(a * 2.6 - uT * 9.0, b * 3.4));
+        float flow2 = ruido(vec2(a * 4.2 - uT * 15.0, b * 6.5 + 2.0));
+        vec3 cRib = mix(agua, aguaClaro, 0.18 + 0.62 * flow);
+        cRib = mix(cRib, uB, 0.14 * smoothstep(0.74, 0.96, flow2));
+        float aRib = mRib * (0.36 + 0.22 * flow);
         acc = acc * (1.0 - aRib) + cRib * aRib; al = al * (1.0 - aRib) + aRib;
+        float filoRib = exp(-pow((rb - rw) / 0.024, 2.0)) * mRib;
+        float aFilo = clamp(filoRib * 0.92, 0.0, 1.0);
+        acc = acc * (1.0 - aFilo) + uA * 1.12 * aFilo; al = al * (1.0 - aFilo) + aFilo;
+        float refl = smoothstep(0.66, 0.92, flow2) * (1.0 - smoothstep(0.0, rw * 0.50, rb)) * mRib;
+        float aRef = clamp(refl * 0.72, 0.0, 1.0);
+        acc = acc * (1.0 - aRef) + uB * aRef; al = al * (1.0 - aRef) + aRef;
+        // cinco tajos de agua con puntas en aguja
         for (int i = 0; i < 5; i++) {
           float fi = float(i);
           float ai = 0.95 + fi * 1.0;
           float sg = mod(fi, 2.0) < 0.5 ? 1.0 : -1.0;
           float x = a - ai;
-          float on = smoothstep(fi * 0.105, fi * 0.105 + 0.14, uT);
-          if (on > 0.001 && abs(x) < 0.5) {
-            float xn = x / 0.5;
-            float curve = sg * 0.62 * cos(xn * 1.5708);
+          float on = smoothstep(fi * 0.105, fi * 0.105 + 0.16, uT);
+          if (on > 0.001 && abs(x) < 0.62) {
+            float xn = x / 0.62;
+            float curve = sg * 0.64 * cos(xn * 1.5708);
             float d = abs(b - curve);
             float h = max(0.0, 1.0 - xn * xn);
-            float aw = (0.12 * pow(h, 0.55) + 0.014) * (0.78 + 0.36 * ruido(vec2(x * 8.0, fi * 3.0)));
-            float aa = max(fwidth(d) * 1.0, 0.006);
-            float m = (1.0 - smoothstep(aw, aw + aa * 1.6, d)) * on * smoothstep(-0.7, -0.48, x) * (1.0 - smoothstep(0.48, 0.7, x));
-            float core = 1.0 - smoothstep(0.0, aw * 0.17, d);
-            float n = ruido(vec2(x * 9.0 + fi, uSem * 0.2));
-            vec3 brass = mix(uA * uA * 0.72, uC * uC * 0.85, 0.48 + 0.28 * n);
-            vec3 ac = mix(brass, uB, clamp(core * 0.35 + 0.05 * n, 0.0, 1.0));
-            ac = mix(ac, uC, 0.18 * smoothstep(0.5, 0.9, n));
-            float aA = m * 0.88 * fade;
+            float aw = (0.075 + 0.255 * ruido(vec2(x * 4.0 + fi * 2.0, 3.0))) * pow(h, 0.85);
+            float aa = max(fwidth(d) * 1.0, 0.005);
+            float m = (1.0 - smoothstep(aw, aw + aa * 1.4, d)) * on * smoothstep(-0.75, -0.55, x) * (1.0 - smoothstep(0.55, 0.75, x));
+            float fl = ruido(vec2(x * 5.0 - fi, uT * 3.0 + fi));
+            float core = 1.0 - smoothstep(0.0, aw * 0.22, d);
+            float bordeA = exp(-pow((d - aw) / 0.022, 2.0)) * m;
+            vec3 ac = mix(agua, aguaClaro, 0.22 + 0.60 * fl);
+            ac = mix(ac, uB, clamp(core * 0.26 + 0.08 * fl, 0.0, 0.45));
+            float aA = m * (0.36 + 0.22 * fl);
             acc = acc * (1.0 - aA) + ac * aA; al = al * (1.0 - aA) + aA;
+            float aF = clamp(bordeA * 0.92, 0.0, 1.0);
+            acc = acc * (1.0 - aF) + uA * 1.12 * aF; al = al * (1.0 - aF) + aF;
+            float aW = clamp(smoothstep(0.58, 0.9, fl) * core * 0.70, 0.0, 1.0);
+            acc = acc * (1.0 - aW) + uB * aW; al = al * (1.0 - aW) + aW;
           }
         }
+        // gotas y espuma que saltan en cada uno de los cinco tajos
+        for (int i = 0; i < 15; i++) {
+          float fi = float(i);
+          float k = floor(fi / 3.0);
+          float tn = (uT - k * 0.105) / 0.34;
+          if (tn > 0.0 && tn < 1.35) {
+            float hx = h2(vec2(fi, 2.0));
+            float hy = h2(vec2(fi, 4.0));
+            float x0 = (hx - 0.5) * 0.95;
+            float sg = mod(k, 2.0) < 0.5 ? 1.0 : -1.0;
+            float curve = sg * 0.64 * cos(clamp(x0 / 0.62, -1.0, 1.0) * 1.5708);
+            float life = clamp(tn, 0.0, 1.0);
+            float fall = life * life;
+            vec2 pos = vec2(0.95 + k + x0 + 0.12 * (hy - 0.5) * life, curve + (hy - 0.5) * 0.55 + sg * 0.28 * life);
+            float radio = (0.026 + 0.045 * h2(vec2(fi, 6.0))) * (1.0 - 0.35 * fall);
+            vec2 qq = vec2(a - pos.x, b - pos.y);
+            float d = length(qq);
+            float aa = max(fwidth(d) * 1.0, 0.004);
+            float m = (1.0 - smoothstep(radio - aa, radio + aa, d)) * smoothstep(0.0, 0.12, tn) * (1.0 - smoothstep(0.70, 1.0, tn));
+            float aG = clamp(m * 0.86, 0.0, 1.0);
+            acc = acc * (1.0 - aG) + mix(uB, uA, 0.18 * h2(vec2(fi, 8.0))) * aG; al = al * (1.0 - aG) + aG;
+          }
+        }
+        al *= fade;
         if (al < 0.02) discard;
-        gl_FragColor = vec4(acc / max(al, 0.001), al); return;
+        return vec4(acc / max(al, 0.001), al);
       } else {
         float a = (p.x + 1.0) * 0.5 * L, b = p.y * 0.5 * W;
         float headA = L * (1.0 - smoothstep(0.04, 0.94, uT));
-        if (a > headA + 0.2) discard;
+        if (a > headA + 0.35) discard;
+        float fade = (1.0 - smoothstep(0.70, 1.0, uT)) * borde;
+        vec3 acc = vec3(0.0); float al = 0.0;
         float bc = 0.34 * sin(a * 1.45 + 0.6 + uSem * 0.1) + 0.16 * sin(a * 3.7 - 0.7);
         float rb = abs(b - bc);
-        float rw = 0.075 + 0.032 * ruido(vec2(a * 2.0, 3.0));
+        float rw = (0.075 + 0.275 * (ruido(vec2(a * 1.6 + 2.0, 3.0)) * 0.55 + ruido(vec2(a * 0.8, 7.0)) * 0.45));
+        float punta = smoothstep(-0.15, 0.45, a) * smoothstep(headA + 0.1, headA - 0.55, a);
+        rw *= punta;
         float aaR = max(fwidth(rb) * 1.0, 0.006);
-        float vis = (1.0 - smoothstep(headA - 0.22, headA + 0.05, a)) * smoothstep(-0.15, 0.05, a);
-        float er = ruido(vec2(a * 3.2, b * 4.8 + uT * 2.6));
-        float keep = smoothstep(0.18 + uT * 0.58, 0.48 + uT * 0.58, er);
-        float mRib = (1.0 - smoothstep(rw, rw + aaR * 1.6, rb)) * vis * keep;
-        float flow = ruido(vec2(a * 2.4 - uT * 4.0, b * 3.2));
-        float coreR = 1.0 - smoothstep(0.0, 0.016, rb);
-        vec3 cRib = mix(uA * uA * 0.72, uC * uC * 0.8, 0.44 + 0.28 * flow);
-        cRib = mix(cRib, uB, clamp(coreR * 0.32 + 0.06 * flow, 0.0, 1.0));
-        cRib = mix(cRib, uC, 0.14 * smoothstep(0.5, 0.9, er));
-        float alpha = mRib * 0.82 * (1.0 - smoothstep(0.7, 1.0, uT));
-        if (alpha < 0.01) discard;
-        gl_FragColor = vec4(cRib, alpha); return;
+        float vis = smoothstep(-0.2, 0.25, a) * (1.0 - smoothstep(headA - 0.15, headA + 0.15, a));
+        float er = ruido(vec2(a * 3.0 - uT * 2.0, b * 4.8 + uT * 2.4));
+        float keep = smoothstep(0.16 + uT * 0.62, 0.46 + uT * 0.62, er);
+        float mRib = (1.0 - smoothstep(rw - aaR, rw + aaR, rb)) * vis * keep * punta;
+        float flow = ruido(vec2(a * 2.5 - uT * 7.0, b * 3.2));
+        float flow2 = ruido(vec2(a * 4.0 - uT * 11.0, b * 6.0 + 1.0));
+        vec3 cRib = mix(agua, aguaClaro, 0.18 + 0.60 * flow);
+        cRib = mix(cRib, uB, 0.14 * smoothstep(0.74, 0.96, flow2));
+        float aRib = mRib * (0.36 + 0.22 * flow);
+        acc = acc * (1.0 - aRib) + cRib * aRib; al = al * (1.0 - aRib) + aRib;
+        float filoRib = exp(-pow((rb - rw) / 0.022, 2.0)) * mRib;
+        float aFilo = clamp(filoRib * 0.90, 0.0, 1.0);
+        acc = acc * (1.0 - aFilo) + uA * 1.10 * aFilo; al = al * (1.0 - aFilo) + aFilo;
+        float refl = smoothstep(0.68, 0.92, flow2) * (1.0 - smoothstep(0.0, rw * 0.5, rb)) * mRib;
+        float aRef = clamp(refl * 0.70, 0.0, 1.0);
+        acc = acc * (1.0 - aRef) + uB * aRef; al = al * (1.0 - aRef) + aRef;
+        // gotas y espuma sueltas que quedan secandose
+        for (int i = 0; i < 12; i++) {
+          float fi = float(i);
+          float ai = 0.5 + h2(vec2(fi, 22.0)) * 5.6;
+          float bi = 0.34 * sin(ai * 1.45 + 0.6 + uSem * 0.1) + 0.16 * sin(ai * 3.7 - 0.7) + (h2(vec2(fi, 24.0)) - 0.5) * 0.85;
+          float radio = (0.026 + 0.045 * h2(vec2(fi, 26.0))) * (0.7 + 0.3 * h2(vec2(fi, 27.0)));
+          float d = length(vec2(a - ai, b - bi));
+          float aa = max(fwidth(d) * 1.0, 0.004);
+          float m = (1.0 - smoothstep(radio - aa, radio + aa, d)) * vis * (1.0 - smoothstep(0.45, 0.95, uT));
+          float aG = clamp(m * 0.80, 0.0, 1.0);
+          acc = acc * (1.0 - aG) + mix(uB, aguaClaro, 0.30 * h2(vec2(fi, 28.0))) * aG; al = al * (1.0 - aG) + aG;
+        }
+        al *= fade;
+        if (al < 0.02) discard;
+        return vec4(acc / max(al, 0.001), al);
       }
     } else if (uTipo < 6.5) { // mil facetas: Sela en facetas, ocho lineas y estallido
       if (uFase < 0.5) {
@@ -306,7 +398,7 @@ const PF = `
           acc = acc * (1.0 - a2) + fc * a2; al = al * (1.0 - a2) + a2;
         }
         if (al < 0.01) discard;
-        gl_FragColor = vec4(acc / max(al, 0.001), al * 0.86); return;
+        return vec4(acc / max(al, 0.001), al * 0.86);
       } else if (uFase < 1.5) {
         float fadeG = 1.0 - smoothstep(0.93, 1.0, uT);
         vec3 acc = vec3(0.0); float al = 0.0;
@@ -337,7 +429,7 @@ const PF = `
           acc = acc * (1.0 - a2) + (lc + uB * tip * 0.35) * a2; al = al * (1.0 - a2) + a2;
         }
         if (al < 0.01) discard;
-        gl_FragColor = vec4(acc / max(al, 0.001), al); return;
+        return vec4(acc / max(al, 0.001), al);
       } else {
         vec3 acc = vec3(0.0); float al = 0.0;
         float lf = 1.0 - smoothstep(0.0, 0.12, uT);
@@ -379,98 +471,195 @@ const PF = `
           acc = acc * (1.0 - a2) + fc * a2; al = al * (1.0 - a2) + a2;
         }
         if (al < 0.01) discard;
-        gl_FragColor = vec4(acc / max(al, 0.001), al); return;
+        return vec4(acc / max(al, 0.001), al);
       }
-    } else if (uTipo < 7.5) { // marea blanca: espuma, ola con cresta y estela de sal
+    } else if (uTipo < 7.5) { // marea blanca: encaje de espuma, ola con volumen y sal que se seca en granos
+      float borde = borde8(u);
       if (uFase < 0.5) {
-        vec3 acc = vec3(0.0); float al = 0.0;
-        float wob = 0.10 * sin(p.y * 6.5 + uSem) + 0.05 * sin(p.y * 15.0 + 1.3);
-        float d = abs(p.x - wob);
-        float w = 0.10 + 0.055 * ruido(vec2(p.y * 8.0, 2.0 + uT * 1.5));
-        float aa = max(fwidth(d) * 1.0, 0.006);
+        // linea de espuma: burbujas y encaje, no un gusano liso
+        vec2 q = vec2(p.x * 1.2, p.y * 2.8);
+        float x = q.x, y = q.y;
+        float wob = 0.16 * sin(y * 1.7 + uSem) + 0.07 * sin(y * 4.3 + 1.3);
+        float d = abs(x - wob);
         float head = clamp(uT * 2.2, 0.0, 1.0);
         float reveal = 1.0 - smoothstep(head * 1.06 - 0.18, head * 1.06, abs(p.y));
-        float foam = (1.0 - smoothstep(w, w + aa * 2.4, d)) * reveal;
-        float n = ruido(vec2(p.y * 16.0, p.x * 9.0 + uSem));
-        foam *= 0.55 + 0.45 * smoothstep(0.18, 0.7, n + 0.32 * (1.0 - d / max(w, 0.01)));
-        float alpha = foam * smoothstep(0.0, 0.12, uT) * (1.0 - smoothstep(0.78, 1.0, uT)) * 0.82;
-        vec3 col = mix(uA, uB, clamp(0.55 + 0.45 * n - d * 0.4, 0.0, 1.0));
-        col = mix(col, uC, 0.22 * smoothstep(0.55, 0.9, ruido(vec2(p.y * 22.0, 7.0))));
-        if (alpha < 0.01) discard;
-        gl_FragColor = vec4(col, alpha); return;
-      } else if (uFase < 1.5) {
-        vec3 acc = vec3(0.0); float al = 0.0;
-        float x = p.x;
-        float nn = ruido(vec2(x * 6.0 + uSem, p.y * 5.0 - uT * 2.0));
-        float sube = smoothstep(-0.94, 0.08, x);
-        float cresta = -1.0 + 1.46 * sube + (nn - 0.5) * 0.05 * sube;
-        float masa = (1.0 - smoothstep(cresta - 0.022, cresta + 0.026, p.y)) * (1.0 - smoothstep(0.0, 0.22, x)) * smoothstep(-0.99, -0.9, x);
-        vec2 cR = vec2(0.22, 0.12);
-        vec2 dq = vec2(p.x - cR.x, p.y - cR.y);
-        float rH = length(dq * vec2(1.0, 1.12));
-        float an = atan(dq.y, dq.x);
-        float am = smoothstep(-0.95, -0.35, an) * (1.0 - smoothstep(2.15, 2.8, an));
-        float tubo = (1.0 - smoothstep(0.115, 0.185, abs(rH - 0.44))) * am;
-        float lado = 1.0 - smoothstep(0.90, 0.995, abs(x));
-        float shape = max(masa, tubo) * lado;
-        float grad = clamp((p.y + 1.0) * 0.55, 0.0, 1.0);
-        vec3 agua = uA * vec3(0.56, 0.80, 0.94);
-        vec3 cBody = mix(agua * 0.32, agua * 0.98, grad);
-        float estr = smoothstep(0.60, 0.86, ruido(vec2(x * 8.0 + 2.0, p.y * 12.0 - uT * 4.0))) * smoothstep(0.05, 0.45, grad);
-        cBody = mix(cBody, agua * 1.18, estr * 0.48);
-        float sal = ruido(vec2(x * 15.0 + uSem, p.y * 17.0 - uT * 5.0));
-        float foamM = (1.0 - smoothstep(0.0, 0.15 + 0.06 * nn, cresta - p.y)) * masa;
-        float foamT = smoothstep(0.385, 0.44, rH) * tubo + (1.0 - smoothstep(0.18, 0.25, abs(rH - 0.44))) * tubo * 0.35;
-        float espuma = max(foamM, foamT) * (0.48 + 0.52 * smoothstep(0.14, 0.62, sal)) * lado;
-        vec3 cEsp = mix(agua * 1.25, uB, smoothstep(0.18, 0.65, sal));
-        cEsp = mix(cEsp, uC, 0.18 * smoothstep(0.60, 0.94, ruido(vec2(x * 27.0, p.y * 19.0))));
-        float aBody = shape * 0.80;
-        acc = acc * (1.0 - aBody) + cBody * aBody; al = al * (1.0 - aBody) + aBody;
-        float aEsp = clamp(espuma * 0.92, 0.0, 1.0) * shape;
-        acc = acc * (1.0 - aEsp) + cEsp * aEsp; al = al * (1.0 - aEsp) + aEsp;
-        // gotas y sal en la cresta y en el rizo
-        float gotas = smoothstep(0.64, 0.85, ruido(vec2(x * 21.0 + uSem, p.y * 23.0 - uT * 6.0))) * (smoothstep(0.18, 0.02, abs(p.y - cresta - 0.08)) * sube + smoothstep(0.09, 0.02, abs(rH - 0.50)) * am) * lado;
-        float aGot = clamp(gotas, 0.0, 1.0) * 0.72;
-        acc = acc * (1.0 - aGot) + mix(uB, uC, 0.22) * aGot; al = al * (1.0 - aGot) + aGot;
-        float fade = smoothstep(0.0, 0.08, uT) * (1.0 - smoothstep(0.86, 1.0, uT));
+        float fade = smoothstep(0.0, 0.12, uT) * (1.0 - smoothstep(0.78, 1.0, uT)) * reveal * borde;
+        if (fade < 0.004) discard;
+        float n1 = ruido(vec2(y * 4.5 + uSem, x * 8.0 + 1.0));
+        float n2 = ruido(vec2(y * 11.0 + 3.0, x * 18.0 - 2.0));
+        float ancho = 0.055 + 0.075 * n1;
+        float banda = 1.0 - smoothstep(ancho - 0.02, ancho + 0.02, d);
+        float encaje = smoothstep(0.48, 0.62, n1 * 0.55 + n2 * 0.45);
+        float filo = exp(-pow((d - ancho) / 0.022, 2.0)) * 0.75;
+        float mFoam = clamp(max(banda * encaje * 0.75, filo * 0.55), 0.0, 1.0);
+        vec3 col0 = mix(uC * 0.92, uA, 0.40);
+        float a0 = mFoam * 0.72;
+        vec3 acc = col0 * a0; float al = a0;
+        for (int i = 0; i < 18; i++) {
+          float fi = float(i);
+          float yi = mix(-2.45, 2.45, (fi + 0.5) / 18.0) + (h2(vec2(fi, 2.0)) - 0.5) * 0.22;
+          float revB = smoothstep(0.0, 0.3, head * 2.95 - abs(yi));
+          if (revB > 0.001) {
+            float wi = 0.16 * sin(yi * 1.7 + uSem) + 0.07 * sin(yi * 4.3 + 1.3);
+            float xi = wi + (h2(vec2(fi, 4.0)) - 0.5) * 0.26;
+            float rb = max(0.025 + 0.085 * h2(vec2(fi, 6.0)) * (0.55 + 0.45 * sin(uT * 6.0 + fi)), 0.018);
+            float db = length(vec2(x - xi, y - yi));
+            float aa = max(fwidth(db) * 1.0, 0.004);
+            float ring = exp(-pow((db - rb) / 0.014, 2.0));
+            float cuerpo = 1.0 - smoothstep(rb - aa, rb + aa, db);
+            float aB = clamp(max(cuerpo * 0.45, ring * 0.85) * revB * smoothstep(0.0, 0.1, uT), 0.0, 1.0);
+            vec3 cb = mix(uA, uB, clamp(ring * 0.8 + cuerpo * 0.35, 0.0, 1.0));
+            cb = mix(cb, uC, 0.12 * h2(vec2(fi, 8.0)));
+            acc = acc * (1.0 - aB) + cb * aB; al = al * (1.0 - aB) + aB;
+          }
+        }
+        float espuma = smoothstep(0.74, 0.9, ruido(vec2(y * 15.0, x * 21.0 + uT * 2.0))) * (1.0 - smoothstep(0.25, 0.5, d));
+        float aE = clamp(espuma * 0.70, 0.0, 1.0);
+        acc = acc * (1.0 - aE) + mix(uB, uC, 0.2) * aE; al = al * (1.0 - aE) + aE;
         al *= fade;
         if (al < 0.02) discard;
-        gl_FragColor = vec4(acc / max(al, 0.001), al); return;
+        return vec4(acc / max(al, 0.001), al);
+      } else if (uFase < 1.5) {
+        float W = max(uP.y, 2.0), sx = W * 0.5;
+        float x = p.x, y = p.y;
+        float nn = ruido(vec2(x * 6.0 + uSem, y * 5.0 - uT * 2.0));
+        float sube = smoothstep(-0.94, 0.08, x);
+        float cresta = -1.0 + 1.46 * sube + (nn - 0.5) * 0.05 * sube;
+        float frente = 0.20 + 0.22 * sqrt(max(0.0, 1.0 - pow((y + 0.05) / 0.95, 2.0)));
+        float masa = (1.0 - smoothstep(cresta - 0.022, cresta + 0.026, y)) * (1.0 - smoothstep(frente - 0.07, frente + 0.03, x)) * smoothstep(-0.97, -0.88, x);
+        vec2 cR = vec2(0.22, 0.12);
+        vec2 dq = vec2(x - cR.x, y - cR.y);
+        float rH = length(dq * vec2(1.0, 1.12));
+        float an = atan(dq.y, dq.x);
+        float am = smoothstep(-0.95, -0.35, an) * (1.0 - smoothstep(2.15, 2.80, an));
+        float tubo = (1.0 - smoothstep(0.095, 0.175, abs(rH - 0.44))) * am;
+        float bordeOla = (1.0 - smoothstep(0.84, 0.98, abs(x))) * (1.0 - smoothstep(0.85, 0.985, abs(y)));
+        float shape = max(masa, tubo) * bordeOla;
+        if (shape < 0.004) discard;
+        float grad = clamp((y + 1.0) * 0.55, 0.0, 1.0);
+        vec3 agua = uA * vec3(0.42, 0.70, 0.90);
+        float vetas = smoothstep(0.44, 0.78, ruido(vec2(x * 13.0 + uSem * 0.5, y * 1.7 - uT * 2.6)));
+        float vetas2 = smoothstep(0.58, 0.86, ruido(vec2(x * 21.0 + 2.0, y * 2.1 - uT * 4.2)));
+        float surco = smoothstep(0.54, 0.82, ruido(vec2(x * 17.0 + 4.0, y * 1.4 + uSem)));
+        vec3 cBody = mix(agua * 0.16, agua * 0.80, grad);
+        cBody = mix(cBody, agua * 1.28, vetas * 0.55);
+        cBody = mix(cBody, agua * 1.10, vetas2 * 0.24);
+        cBody = mix(cBody, agua * 0.30, surco * 0.30);
+        float aBody = shape * (0.24 + 0.26 * grad + 0.12 * vetas);
+        vec3 acc = cBody * aBody; float al = aBody;
+        float sal = ruido(vec2(x * 14.0 + uSem, y * 17.0 - uT * 5.0));
+        float foamM = (1.0 - smoothstep(0.0, 0.095 + 0.04 * nn, cresta - y)) * masa;
+        float foamT = smoothstep(0.385, 0.44, rH) * tubo + (1.0 - smoothstep(0.17, 0.24, abs(rH - 0.44))) * tubo * 0.30;
+        float espuma = max(foamM, foamT) * (0.48 + 0.52 * smoothstep(0.12, 0.60, sal)) * bordeOla;
+        vec3 cEsp = mix(agua * 1.30, uB, smoothstep(0.18, 0.62, sal));
+        cEsp = mix(cEsp, uC, 0.16 * smoothstep(0.60, 0.94, ruido(vec2(x * 27.0, y * 19.0))));
+        float aEsp = clamp(espuma * 0.85, 0.0, 1.0) * bordeOla;
+        acc = acc * (1.0 - aEsp) + cEsp * aEsp; al = al * (1.0 - aEsp) + aEsp;
+        // cresta que rompe en gotas (redondas en metros)
+        for (int i = 0; i < 18; i++) {
+          float fi = float(i);
+          float hx = h2(vec2(fi, 2.0)), hy = h2(vec2(fi, 4.0));
+          float x0 = mix(-0.16, 0.56, (fi + 0.5) / 18.0) + (hx - 0.5) * 0.14;
+          float crest0 = -1.0 + 1.46 * smoothstep(-0.94, 0.08, min(x0, 0.08));
+          float ph = fract(hy + uT * (0.7 + 0.5 * h2(vec2(fi, 6.0))));
+          float yoff = (0.14 + 0.34 * hy) * sin(min(ph * 3.2, 1.0) * 1.6);
+          vec2 pos = vec2(x0 + (0.05 + 0.24 * hx + 0.14 * ph) * 0.5, crest0 + 0.12 + yoff);
+          float radio = 0.050 + 0.055 * h2(vec2(fi, 8.0));
+          vec2 qm = vec2((x - pos.x) * sx, (y - pos.y) * 0.8);
+          float dd = length(qm);
+          float aa = max(fwidth(dd) * 1.0, 0.004);
+          float m = 1.0 - smoothstep(radio - aa, radio + aa, dd);
+          float aG = clamp(m * 0.92 * smoothstep(0.0, 0.12, uT), 0.0, 1.0);
+          if (aG > 0.01) {
+            acc = acc * (1.0 - aG) + mix(uB, agua * 1.3, 0.28 * hy) * aG;
+            al = al * (1.0 - aG) + aG;
+          }
+        }
+        float fade = smoothstep(0.0, 0.08, uT) * (1.0 - smoothstep(0.86, 1.0, uT)) * borde;
+        al *= fade;
+        if (al < 0.02) discard;
+        return vec4(acc / max(al, 0.001), al);
       } else {
-        vec3 acc = vec3(0.0); float al = 0.0;
-        float n1 = ruido(vec2(p.x * 3.2 + uSem, p.y * 2.6));
-        float n2 = ruido(vec2(p.x * 8.0 - uSem, p.y * 7.5 + 3.0));
-        float n3 = ruido(vec2(p.x * 17.0, p.y * 15.0 + uSem));
+        // estela de sal: contorno organico siguiendo la ola, 0.55 de opacidad max, se seca en granos sueltos
+        float L = max(uP.x, 0.1), W = max(uP.y, 0.1);
+        float a = (p.x + 1.0) * 0.5 * L, b = p.y * 0.5 * W;
+        float an = clamp(a / max(L, 0.001), 0.0, 1.0);
+        float semi = 0.5 * W * (0.56 + 0.13 * sin(an * 5.2 + 1.0 + uSem * 0.2) + 0.08 * sin(an * 11.0 - 0.7));
+        float perfil = pow(max(sin(3.1416 * an), 0.0), 0.46);
+        float radioB = max(semi * perfil, 0.01);
+        float aExt = smoothstep(0.0, 0.14, an) * (1.0 - smoothstep(0.86, 1.0, an));
+        float n1 = ruido(vec2(a * 1.2 + uSem, b * 1.6));
+        float n2 = ruido(vec2(a * 3.0 - uSem, b * 4.2 + 3.0));
+        float n3 = ruido(vec2(a * 9.0, b * 9.0 + uSem));
         float mancha = n1 * 0.45 + n2 * 0.35 + n3 * 0.20;
-        float bandas = 0.5 + 0.5 * sin(p.x * 7.0 + 1.1 * sin(p.y * 5.0 + uSem));
-        float bordeX = smoothstep(-1.0, -0.8, p.x) * (1.0 - smoothstep(0.8, 1.0, p.x));
-        float bordeY = smoothstep(-1.0, -0.7, p.y) * (1.0 - smoothstep(0.7, 1.0, p.y));
-        float lim = bordeX * bordeY;
-        float foam = smoothstep(0.50, 0.74, mancha + 0.14 * bandas) * lim;
-        float dryEdge = uT * 1.02 - 0.05;
-        float keep = smoothstep(dryEdge - 0.10, dryEdge + 0.10, mancha * 0.55 + n2 * 0.45);
-        float alpha = foam * keep * (1.0 - smoothstep(0.84, 1.0, uT)) * 0.5;
-        vec3 agua = uA * vec3(0.86, 0.98, 1.03);
-        vec3 col = mix(agua * 0.88, uB, smoothstep(0.35, 0.78, n2) * 0.5 + smoothstep(0.7, 0.92, n3) * 0.18);
-        col = mix(col, uC, 0.24 * smoothstep(0.55, 0.9, n3));
-        float grano = smoothstep(0.70, 0.84, n3) * smoothstep(0.38, 0.58, mancha) * lim;
-        alpha = max(alpha, grano * keep * 0.6);
-        if (alpha < 0.01) discard;
-        gl_FragColor = vec4(col, alpha); return;
+        // contorno organico: lobulos redondeados en 2D que siguen el paso de la ola
+        float lobo = 0.72 + 0.34 * ruido(vec2(a * 1.5 + uSem * 0.3, b * 1.8 + 4.0)) + 0.20 * ruido(vec2(a * 3.0 - 2.0, b * 3.3 + uSem));
+        float radioEff = max(radioB * max(lobo, 0.25), 0.05);
+        float radial = 1.0 - pow(clamp(abs(b) / radioEff, 0.0, 1.6), 1.45);
+        float dentro = smoothstep(0.08, 0.34, radial * 0.86 + (ruido(vec2(a * 2.2 + 1.0, b * 2.5 - uSem)) - 0.5) * 0.55) * aExt;
+        if (dentro < 0.004) discard;
+        float densAtras = mix(1.0, 0.16, smoothstep(0.04, 0.92, an));
+        float vetas = smoothstep(0.42, 0.68, ruido(vec2(a * 0.85 - uT * 1.4, b * 5.2 + 1.0)));
+        float cuerpo = dentro * smoothstep(0.40, 0.60, mancha + 0.13 * vetas);
+        vec3 agua = uA * vec3(0.84, 0.97, 1.04);
+        vec3 col = mix(agua * 0.86, uB, smoothstep(0.30, 0.76, n2) * 0.42 + vetas * 0.38);
+        col = mix(col, uC, 0.18 * smoothstep(0.55, 0.9, n3));
+        float dry = uT * 1.08 - 0.04;
+        float score = mancha * 0.40 + n2 * 0.32 + vetas * 0.28;
+        float keep = smoothstep(dry - 0.10, dry + 0.08, score);
+        float aCuerpo = min(cuerpo * (0.22 + 0.38 * smoothstep(0.35, 0.85, mancha)) * (0.30 + 0.70 * densAtras) * (0.35 + 0.65 * vetas), 0.55) * keep;
+        vec3 acc = col * aCuerpo; float al = aCuerpo;
+        // granos redondos que quedan al secarse, en grupos sueltos
+        vec2 cg = vec2(a, b) * 3.8;
+        vec2 idg = floor(cg);
+        vec2 fg = fract(cg) - 0.5 - (vec2(h2(idg + 1.3), h2(idg + 4.7)) - 0.5) * 0.45;
+        float rg = 0.07 + 0.11 * h2(idg + 7.1);
+        float gr = 1.0 - smoothstep(rg - 0.03, rg + 0.03, length(fg));
+        float racimos = smoothstep(0.50, 0.68, ruido(vec2(a * 1.5 + uSem, b * 1.7 + 5.0)));
+        float aGran = gr * dentro * racimos * smoothstep(0.20, 0.60, dry) * smoothstep(0.25, 0.62, mancha) * 0.46;
+        vec3 cGran = mix(uB, uA * 1.05, 0.25 + 0.25 * n3);
+        aGran = min(aGran, 0.55);
+        acc = acc * (1.0 - aGran) + cGran * aGran; al = al * (1.0 - aGran) + aGran;
+        float fade = smoothstep(0.0, 0.06, uT) * (1.0 - smoothstep(0.85, 1.0, uT)) * borde;
+        al = min(al, 0.55) * fade;
+        if (al < 0.01) discard;
+        return vec4(acc / max(al, 0.001), al);
       }
-    } else if (uTipo < 8.5) { // derrumbe: polvo, grieta oscura con borde ceniza y lajas
+    } else if (uTipo < 8.5) { // derrumbe: nubes de polvo redondeadas, grieta en zigzag con ramas y lajas
+      float borde = borde8(u);
       if (uFase < 0.5) {
-        float n1 = ruido(vec2(p.x * 3.2 + uSem, p.y * 2.6 - uT * 2.2));
-        float n2 = ruido(vec2(p.x * 7.0, p.y * 6.0 - uT * 3.2)) * 0.62 + ruido(vec2(p.x * 13.0 + 5.0, p.y * 11.0 - uT * 4.0)) * 0.38;
-        float sy = (p.y + 1.0) * 0.5;
-        float rise = smoothstep(0.0, 0.35, sy + uT * 0.35) * (1.0 - smoothstep(0.55 + uT * 0.35, 0.9 + uT * 0.2, sy));
-        float nube = smoothstep(0.36, 0.74, n1 * 0.55 + n2 * 0.45 + 0.12);
-        float lateral = 0.65 + 0.35 * sin(p.x * 3.6 + 0.7) * sin(p.x * 1.9 - 0.4);
-        float alpha = nube * rise * lateral * smoothstep(0.0, 0.18, uT) * (1.0 - smoothstep(0.72, 1.0, uT)) * 0.52;
-        if (alpha < 0.01) discard;
-        vec3 col = mix(uA * 0.72, uA * 1.18, n2);
-        col = mix(col, uB, 0.15 * smoothstep(0.55, 0.9, n2));
-        gl_FragColor = vec4(col, alpha); return;
+        // nubes redondeadas que nacen del suelo, crecen y se disipan antes de tocar los bordes
+        float pxm = (p.x + 1.0) * 3.6;
+        float pym = (p.y + 1.0) * 1.175;
+        vec3 acc = vec3(0.0); float al = 0.0;
+        for (int i = 0; i < 7; i++) {
+          float fi = float(i);
+          float hx = h2(vec2(fi, 2.0));
+          float hs = h2(vec2(fi, 5.0));
+          float cx = 0.85 + (fi + 0.5) / 7.0 * 5.5 + (hx - 0.5) * 0.40;
+          float tb = 0.02 + 0.12 * (cx / 7.2) + 0.05 * hs;
+          float age = clamp((uT - tb) / 0.78, 0.0, 1.0);
+          if (age > 0.001 && age < 0.999) {
+            float env = smoothstep(0.0, 0.16, age) * (1.0 - smoothstep(0.56, 0.95, age));
+            float grow = smoothstep(0.0, 0.40, age);
+            float cy = 0.18 + (0.22 + 0.68 * hs) * grow + 0.30 * age;
+            float rad = (0.42 + 0.30 * hs) * (0.40 + 0.78 * grow) * (1.0 - 0.34 * smoothstep(0.46, 1.0, age));
+            float rx = rad * (1.00 + 0.28 * hx);
+            float ry = rad * (0.88 + 0.24 * hs);
+            vec2 qq = vec2((pxm - cx) / max(rx, 0.05), (pym - cy) / max(ry, 0.05));
+            float dn = length(qq);
+            float nv = ruido(vec2(pxm * 1.8 + fi * 2.3, pym * 2.0 - uT * 2.2)) * 0.62 + ruido(vec2(pxm * 4.4, pym * 4.2 + fi)) * 0.38;
+            float m = 1.0 - smoothstep(0.36, 0.94, dn + (nv - 0.5) * 0.42);
+            if (m > 0.004) {
+              float aN = m * env * (0.30 + 0.20 * hs) * borde;
+              vec3 cN = mix(uA * 0.74, mix(uA, uB, 0.42), smoothstep(0.22, 0.86, nv + 0.28 * (cy / 2.35)));
+              acc = acc * (1.0 - aN) + cN * aN; al = al * (1.0 - aN) + aN;
+            }
+          }
+        }
+        al *= (1.0 - smoothstep(0.90, 1.0, uT)) * borde;
+        if (al < 0.02) discard;
+        return vec4(acc / max(al, 0.001), al);
       } else {
         float cerrando = uFase > 1.5 ? 1.0 : 0.0;
         float open = cerrando > 0.5 ? 1.0 - smoothstep(0.04, 0.95, uT) : smoothstep(0.0, 0.52, uT);
@@ -479,61 +668,88 @@ const PF = `
         float jag = jagDer(p.x);
         float d = abs(p.y - jag);
         float aa = max(fwidth(d) * 1.0, 0.004);
-        float taper = 0.22 + 0.78 * pow(sin(3.1416 * clamp(fx, 0.0, 1.0)), 0.30);
-        float w = (0.19 + 0.09 * ruido(vec2(p.x * 7.0, 3.0))) * open * taper;
-        float ew = (0.055 + 0.035 * ruido(vec2(p.x * 9.0, 6.0))) * open * taper;
-        float visX = (1.0 - smoothstep(head - 0.07, head + 0.02, fx + abs(jag) * 0.05)) * smoothstep(-0.02, 0.04, fx);
+        float taper = 0.10 + 0.90 * pow(max(sin(3.1416 * clamp(fx, 0.0, 1.0)), 0.0), 0.78);
+        float w = (0.145 + 0.075 * ruido(vec2(p.x * 7.0, 3.0))) * open * taper;
+        float ew = (0.048 + 0.030 * ruido(vec2(p.x * 9.0, 6.0))) * open * taper;
+        float visX = (1.0 - smoothstep(head - 0.07, head + 0.02, fx + abs(jag) * 0.04)) * smoothstep(-0.02, 0.04, fx);
         if (open < 0.01 || visX < 0.004) discard;
         vec3 acc = vec3(0.0); float al = 0.0;
-        // lajas levantadas a ambos lados
+        // lajas angulosas que se levantan y caen
         for (int i = 0; i < 8; i++) {
           float fi = float(i);
           float lado = mod(fi, 2.0) < 0.5 ? 1.0 : -1.0;
           float j = floor(fi * 0.5);
-          float fxi = 0.14 + j * 0.22 + (h2(vec2(fi, 2.0)) - 0.5) * 0.06;
+          float fxi = 0.13 + j * 0.23 + (h2(vec2(fi, 2.0)) - 0.5) * 0.07;
           float visL = 1.0 - smoothstep(head - 0.04, head + 0.01, fxi);
           if (visL < 0.01) continue;
           float jxi = jagDer(fxi * 2.0 - 1.0);
           float lift = open * (0.55 + 0.45 * h2(vec2(fi, 3.0)));
-          vec2 cen = vec2(fxi * 2.0 - 1.0 + 0.05 * lado * lift, jxi + lado * (ew + w + (0.13 + 0.10 * h2(vec2(fi, 4.0))) * lift));
+          vec2 cen = vec2(fxi * 2.0 - 1.0 + 0.06 * lado * lift, jxi + lado * (ew * 0.6 + w + (0.14 + 0.12 * h2(vec2(fi, 4.0))) * lift));
           vec2 q = p - cen;
-          float rot = (h2(vec2(fi, 5.0)) - 0.5) * 0.7 + lado * 0.26 * lift;
+          float rot = (h2(vec2(fi, 5.0)) - 0.5) * 0.85 + lado * 0.30 * lift;
           float c = cos(rot), s = sin(rot); q = mat2(c, -s, s, c) * q;
-          float esc = 0.5 + 0.5 * lift;
-          float sx = (0.10 + 0.10 * h2(vec2(fi, 6.0))) * esc;
-          float sy = (0.035 + 0.050 * h2(vec2(fi, 7.0))) * esc;
-          float sd = max(abs(q.x) / max(sx, 0.01), abs(q.y) / max(sy, 0.008));
-          float aaS = max(fwidth(sd) * 1.1, 0.02);
-          float m = (1.0 - smoothstep(0.82 - aaS, 1.02 + aaS, sd)) * visL;
-          float aS = m * 0.84 * smoothstep(0.08, 0.4, open);
-          float tono = 0.38 + 0.34 * h2(vec2(fi, 8.0)) + 0.16 * smoothstep(-sy, sy, q.y);
-          vec3 sc = mix(uA * 0.5, mix(uA, uB, 0.36), tono);
-          sc *= 0.68 + 0.34 * (1.0 - smoothstep(0.25, 0.95, sd));
-          sc = mix(sc, uA * 0.3, smoothstep(0.72, 1.0, sd) * 0.6);
+          float esc = 0.50 + 0.55 * lift;
+          float sx = (0.125 + 0.115 * h2(vec2(fi, 6.0))) * esc;
+          float sy = (0.052 + 0.070 * h2(vec2(fi, 7.0))) * esc;
+          // sombra del hueco que deja la laja al levantarse
+          vec2 qsh = p - (cen - vec2(0.015, lado * 0.055 * lift));
+          float dsh = length(qsh / vec2(sx * 1.05, sy * 1.35));
+          float mSh = (1.0 - smoothstep(0.65, 1.05, dsh)) * visL * lift;
+          float aSh = mSh * 0.42;
+          acc = acc * (1.0 - aSh) + vec3(0.02, 0.018, 0.016) * aSh; al = al * (1.0 - aSh) + aSh;
+          vec2 qa = vec2(abs(q.x) / max(sx, 0.01), abs(q.y) / max(sy, 0.008));
+          float sd = qa.x + qa.y * 0.86 + 0.14 * (h2(vec2(fi, 9.0)) - 0.5) * smoothstep(0.15, 0.75, qa.x);
+          float aaS = max(fwidth(sd) * 1.1, 0.03);
+          float m = (1.0 - smoothstep(0.90 - aaS, 1.06 + aaS, sd)) * visL;
+          float aS = m * 0.95 * smoothstep(0.04, 0.32, open);
+          float tono = 0.44 + 0.34 * h2(vec2(fi, 8.0)) + 0.20 * smoothstep(-sy, sy, q.y);
+          vec3 sc = mix(uA * 0.62, mix(uA, uB, 0.50), tono);
+          sc *= 0.70 + 0.40 * (1.0 - smoothstep(0.22, 0.95, sd));
+          sc = mix(sc, uA * 0.30, smoothstep(0.72, 1.0, sd) * 0.55);
+          sc = mix(sc, uB * 1.05, smoothstep(0.0, sy * 0.55, q.y) * 0.22);
           acc = acc * (1.0 - aS) + sc * aS; al = al * (1.0 - aS) + aS;
+        }
+        // ramas cortas y quebradas de la grieta
+        for (int i = 0; i < 4; i++) {
+          float fi = float(i);
+          float lado = mod(fi, 2.0) < 0.5 ? 1.0 : -1.0;
+          float bx = 0.20 + fi * 0.19 + (h2(vec2(fi, 14.0)) - 0.5) * 0.06;
+          float by = jagDer(bx * 2.0 - 1.0);
+          vec2 A = vec2(bx * 2.0 - 1.0, by);
+          float len = 0.14 + 0.10 * h2(vec2(fi, 16.0));
+          vec2 B = A + vec2(len * 0.55, lado * (0.10 + 0.05 * h2(vec2(fi, 17.0))));
+          vec2 C = B + vec2(len * 0.55, lado * (0.07 + 0.05 * h2(vec2(fi, 18.0))) + 0.03 * sin(bx * 17.0));
+          float dBr = min(seg(p, A, B), seg(p, B, C));
+          float wBr = (0.038 + 0.022 * ruido(vec2(p.x * 12.0, fi))) * open * taper;
+          float visB = (1.0 - smoothstep(head - 0.05, head + 0.02, bx + 0.12)) * smoothstep(0.0, 0.08, open);
+          float mBr = (1.0 - smoothstep(wBr - aa, wBr + aa, dBr)) * visB;
+          float aBr = mBr * 0.92;
+          vec3 cBr = mix(vec3(0.020, 0.017, 0.015), uA * 0.22, 0.25 + 0.20 * ruido(vec2(p.x * 10.0, p.y * 9.0)));
+          acc = acc * (1.0 - aBr) + cBr * aBr; al = al * (1.0 - aBr) + aBr;
         }
         // borde ceniza
         float nEdge = ruido(vec2(p.x * 8.0, p.y * 7.0 + uSem));
         float mEdge = smoothstep(w - aa, w + aa, d) * (1.0 - smoothstep(w + ew - aa, w + ew + aa, d)) * visX;
-        float aE = mEdge * 0.88;
-        vec3 cE = mix(uA * 0.82, uB, 0.12 + 0.22 * nEdge);
-        cE *= 0.78 + 0.22 * nEdge;
+        float aE = mEdge * 0.90;
+        vec3 cE = mix(uA * 0.82, uB, 0.12 + 0.24 * nEdge);
+        cE *= 0.76 + 0.24 * nEdge;
         acc = acc * (1.0 - aE) + cE * aE; al = al * (1.0 - aE) + aE;
         // interior oscuro
         float mDark = (1.0 - smoothstep(w - aa, w + aa, d)) * visX;
         float aD = mDark * 0.97;
-        vec3 cD = mix(vec3(0.020, 0.017, 0.015), uA * 0.16, 0.2 + 0.25 * nEdge);
+        vec3 cD = mix(vec3(0.020, 0.017, 0.015), uA * 0.15, 0.2 + 0.24 * nEdge);
         acc = acc * (1.0 - aD) + cD * aD; al = al * (1.0 - aD) + aD;
-        // grietas secundarias finas
-        float d2 = abs(p.y - (jag * 0.75 + 0.22 * sin(p.x * 8.0 + 2.0) * step(0.0, p.y)));
-        float mB = (1.0 - smoothstep(w * 0.22, w * 0.22 + aa * 1.4, d2)) * visX * smoothstep(0.35, 0.55, fx) * (0.5 + 0.5 * nEdge);
-        mB *= 0.55;
+        // grieta fina secundaria
+        float d2 = abs(p.y - (jag * 0.72 + 0.16 * sin(p.x * 10.0 + 2.0)));
+        float mB = (1.0 - smoothstep(w * 0.20, w * 0.20 + aa * 1.4, d2)) * visX * smoothstep(0.30, 0.50, fx) * (0.45 + 0.55 * nEdge);
+        mB *= 0.50;
         float aB = mB;
         vec3 cB = mix(uA * 0.35, uB * 0.38, 0.25 + 0.25 * nEdge);
         acc = acc * (1.0 - aB) + cB * aB; al = al * (1.0 - aB) + aB;
-        al *= cerrando > 0.5 ? (1.0 - smoothstep(0.9, 1.0, uT)) : 1.0;
+        al *= cerrando > 0.5 ? (1.0 - smoothstep(0.90, 1.0, uT)) : 1.0;
+        al *= borde;
         if (al < 0.01) discard;
-        gl_FragColor = vec4(acc / max(al, 0.001), al); return;
+        return vec4(acc / max(al, 0.001), al);
       }
     } else { // aguja del cuarzo: punto, haz finisimo con anillos y cristales
       if (uFase < 0.5) {
@@ -546,7 +762,7 @@ const PF = `
         if (alpha < 0.01) discard;
         vec3 hielo = uA * vec3(0.58, 0.88, 1.12);
         vec3 col = mix(hielo, uB, clamp(core * 1.25 + cruz * 0.8, 0.0, 1.0));
-        gl_FragColor = vec4(col, alpha * 0.9); return;
+        return vec4(col, alpha * 0.9);
       } else if (uFase < 1.5) {
         float head = -1.0 + 2.0 * clamp(uT * 2.6, 0.0, 1.0);
         float tail = -1.0 + 2.0 * clamp((uT - 0.28) * 1.35, 0.0, 1.0);
@@ -585,7 +801,7 @@ const PF = `
         }
         alpha *= maskX * fade;
         if (alpha < 0.01) discard;
-        gl_FragColor = vec4(col, alpha); return;
+        return vec4(col, alpha);
       } else {
         vec3 acc = vec3(0.0); float al = 0.0;
         vec3 hielo = uA * vec3(0.58, 0.88, 1.12);
@@ -609,11 +825,20 @@ const PF = `
           acc = acc * (1.0 - a2) + cc * a2; al = al * (1.0 - a2) + a2;
         }
         if (al < 0.01) discard;
-        gl_FragColor = vec4(acc / max(al, 0.001), al); return;
+        return vec4(acc / max(al, 0.001), al);
       }
     }
     if (luz < 0.03 || alfa < 0.004) discard;
-    gl_FragColor = vec4(mix(uA, uB, clamp(luz * 0.8 - 0.2, 0.0, 1.0)) * min(luz, 1.4) * (uTipo < 1.5 ? 0.42 : uTipo < 2.5 ? 0.8 : 0.4), alfa);
+    return vec4(mix(uA, uB, clamp(luz * 0.8 - 0.2, 0.0, 1.0)) * min(luz, 1.4) * (uTipo < 1.5 ? 0.42 : uTipo < 2.5 ? 0.8 : 0.4), alfa);
+  }
+  void main() {
+    vec4 c = efectoFx();
+    if (uTipo > 3.5) {
+      float dm = min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y));
+      c.a *= smoothstep(0.08, 0.18, dm);
+    }
+    if (c.a < 0.004) discard;
+    gl_FragColor = c;
   }
 `;
 

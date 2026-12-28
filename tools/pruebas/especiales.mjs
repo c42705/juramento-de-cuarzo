@@ -463,6 +463,57 @@ try {
   ok('capturas de los seis especiales en .pruebas/especiales/', fotosBien.length === 6, fotosBien.map(([, n]) => n));
   ok('tiras de seis fotogramas (aviso, golpe y resto) por arma', tiras.length === 6 && tiras.every((f) => fs.existsSync(f) && fs.statSync(f).size > 10000), tiras.map((f) => path.basename(f)));
 
+  // 10. Alfa 0 en el 8 % exterior de la malla de los seis especiales (4..9), en las tres fases
+  const borde = await ev(`(() => {
+    const mat = game.interno.magia.piezas.map((q) => q.m.material).find((m) => m && m.fragmentShader && m.uniforms && m.uniforms.uN);
+    if (!mat) return { error: 'sin material' };
+    const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+    const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+    if (!gl) return { error: 'sin webgl' };
+    gl.getExtension('OES_standard_derivatives');
+    const vs = 'attribute vec2 p; varying vec2 vUv; void main(){vUv=p*0.5+0.5;gl_Position=vec4(p,0.0,1.0);}';
+    const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return [x, gl.getShaderParameter(x, gl.COMPILE_STATUS), gl.getShaderInfoLog(x)]; };
+    const [fv, okf, logf] = sh(gl.FRAGMENT_SHADER, 'precision highp float;\\n#extension GL_OES_standard_derivatives : enable\\n' + mat.fragmentShader);
+    const [vv, okv, logv] = sh(gl.VERTEX_SHADER, vs);
+    if (!okf || !okv) return { error: String(logf || logv).slice(0, 200) };
+    const pr = gl.createProgram(); gl.attachShader(pr, fv); gl.attachShader(pr, vv); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return { error: 'link' };
+    gl.useProgram(pr);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const lp = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
+    const U = (n) => gl.getUniformLocation(pr, n);
+    const N = new Uint8Array(64 * 64 * 4); for (let i = 0; i < N.length; i++) N[i] = (i * 73 + 41) % 256;
+    const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 64, 64, 0, gl.RGBA, gl.UNSIGNED_BYTE, N);
+    gl.uniform1i(U('uN'), 0); gl.disable(gl.BLEND);
+    const S = 64, pts = [];
+    for (let iy = 0; iy < S; iy += 2) for (let ix = 0; ix < S; ix += 2) {
+      const u = (ix + 0.5) / S, v = (iy + 0.5) / S;
+      if (u <= 0.08 || u >= 0.92 || v <= 0.08 || v >= 0.92) pts.push([ix, iy]);
+    }
+    const ups = { 4: [0, 0, 0, 0], 5: [6.4, 3.4, 0, 0], 6: [0, 0, 0, 0], 7: [8, 5.2, 0, 0], 8: [7, 2.2, 1, 0], 9: [9, 1, 6, 0] };
+    const out = {};
+    for (let tipo = 4; tipo <= 9; tipo++) {
+      let max = 0, fallosBorde = 0;
+      for (const fase of [0, 1, 2]) for (const ut of [0.08, 0.25, 0.5, 0.75, 0.95]) {
+        gl.viewport(0, 0, S, S); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform1f(U('uT'), ut); gl.uniform1f(U('uTipo'), tipo); gl.uniform1f(U('uFase'), fase); gl.uniform1f(U('uSem'), 7.3);
+        gl.uniform3f(U('uA'), 0.8, 0.7, 0.5); gl.uniform3f(U('uB'), 1, 1, 1); gl.uniform3f(U('uC'), 0.9, 0.8, 0.6);
+        gl.uniform4f(U('uP'), ...ups[tipo]);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        const px = new Uint8Array(S * S * 4); gl.readPixels(0, 0, S, S, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        for (const [ix, iy] of pts) { const a = px[(iy * S + ix) * 4 + 3]; if (a > 0) { fallosBorde++; if (a > max) max = a; } }
+      }
+      out[tipo] = { max, fallosBorde };
+    }
+    return { out };
+  })()`);
+  const bordeOk = borde && borde.out && [4, 5, 6, 7, 8, 9].every((t) => borde.out[t] && borde.out[t].max === 0);
+  ok('alfa 0 en el 8 % exterior de las mallas de los seis especiales (avisos, golpes y restos)', bordeOk, borde.error ?? (borde.out ? Object.fromEntries(Object.entries(borde.out).map(([k, v]) => [k, v.max])) : borde));
+
   console.log(`RESUMEN especiales: ${fallos} fallos · errores consola:`, JSON.stringify([...new Set(logs)].slice(0, 6)));
   ok('0 errores de consola', logs.length === 0, [...new Set(logs)].slice(0, 4));
 } catch (e) { fallos++; console.log('ERROR', e.message); } finally { ch.kill(); srv.kill(); await w(400); limpiarPerfil(); process.exit(fallos || logs.length ? 1 : 0); }

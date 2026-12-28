@@ -29,5 +29,5 @@ export function comparaEquipo(id: string, caja: HTMLElement, p: PersistentProgre
   const filas = [['hpBonus', 'Vida'], ['atk', 'Ataque'], ['def', 'Defensa'], ['mag', 'Magia'], ['spd', 'Velocidad']]
     .map(([k, n]) => [n, x[k] ?? 0, (x[k] ?? 0) - (y?.[k] ?? 0)] as [string, number, number])
     .filter(([, v, d]) => v || d);
-  f.outerHTML = `<div class="cuenta">${filas.map(([n, v, d]) => `<div>${n}<b>${v ? '+' + v : '0'}${d ? `<small class="${d > 0 ? 'sube' : 'baja'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}</small>` : ''}</b></div>`).join('')}</div>`;
+  f.outerHTML = `<div class="cuenta compara">${filas.map(([n, v, d]) => `<div>${n}<b>${v ? '+' + v : '0'}${d ? `<small class="${d > 0 ? 'sube' : 'baja'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}</small>` : ''}</b></div>`).join('')}</div>`;
 }
