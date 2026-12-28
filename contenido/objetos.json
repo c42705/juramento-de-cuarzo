@@ -138,7 +138,7 @@
       "rarity": "LEGENDARY",
       "description": "Acero ennegrecido usado por los alguaciles del Sello para cobrar deudas impagadas al caer la noche.",
       "passive": "Los golpes acumulan Marcado (+50 % monedas) y los remates lo cobran en daño y vida (Veredicto). +20 % ATK de noche. Arte (L o R2): Juicio Nocturno.",
-      "nextAction": "Equipa [[gold:Veredicto Nocturno]] antes de ascender a [[gold:Alto Sello]]; su filo gana poder en la penumbra frente a [[gold:El Rey Ciego]].",
+      "nextAction": "Equipa [[gold:Veredicto Nocturno]] antes de ascender a [[gold:Alto Sello]]; su filo gana poder en la penumbra frente al [[gold:Rey Ciego]].",
       "nextActionQuestType": "main"
     }
   },
@@ -444,7 +444,7 @@
       "tier": 2,
       "rarity": "RARE",
       "icon": "assets/icons/item_crystal_splinter.png",
-      "description": "Otorga +1.0 de barra ATB al instante y limpia el estado Marcado. Solo utilizable en batalla.",
+      "description": "Otorga +1,0 de barra ATB al instante y limpia el estado Marcado. Solo utilizable en batalla.",
       "price": 45,
       "baseValue": 45,
       "sellPrice": 11,
@@ -534,7 +534,7 @@
       "popupCategory": "Objeto Clave",
       "icon": "assets/icons/item_crystal_shard_main.png",
       "description": "Reliquia arrancada del corazón de la Sima. No puede venderse ni consumirse; late al ritmo de tu palma izquierda.",
-      "nextAction": "Ahora asciende desde [[gold:Vega de Cuarzo]] hacia [[gold:Alto Sello]] por el portal norte, derrota a [[gold:El Rey Ciego]] y presenta [[gold:la Esquirla del Sello]] ante el [[gold:Altar del Cristal Madre]].",
+      "nextAction": "Ahora asciende desde [[gold:Vega de Cuarzo]] hacia [[gold:Alto Sello]] por el portal norte, derrota al [[gold:Rey Ciego]] y presenta [[gold:la Esquirla del Sello]] ante el [[gold:Altar del Cristal Madre]].",
       "nextActionQuestType": "main",
       "price": 0,
       "sellPrice": 0,

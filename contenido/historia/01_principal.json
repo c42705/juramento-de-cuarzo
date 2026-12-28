@@ -53,13 +53,13 @@
       "tipo": "principal",
       "titulo": "Tercer Custodio · El Rey Ciego",
       "resumen": "Asciende a Alto Sello (norte de Vega) y derrota al Rey Ciego",
-      "descripcion": "Asciende al norte de Vega de Cuarzo hacia [[q:mq_rey_ciego:Alto Sello]] y vence a [[q:mq_rey_ciego:El Rey Ciego]] frente al altar.",
+      "descripcion": "Asciende al norte de Vega de Cuarzo hacia [[q:mq_rey_ciego:Alto Sello]] y vence al [[q:mq_rey_ciego:Rey Ciego]] frente al altar.",
       "zona": "alto_sello",
       "jefe": "rey_ciego",
       "disponible": ["vencido:maren o vencido:rey_ciego", "vencido:centinela o vencido:rey_ciego"],
       "completa": "vencido:rey_ciego",
       "pasos": [
-        { "si": "en:alto_sello", "texto": "Enfrenta y derrota a El Rey Ciego frente al altar carmesí (débil a Cristal y Fuego)." },
+        { "si": "en:alto_sello", "texto": "Enfrenta y derrota al Rey Ciego frente al altar carmesí (débil a Cristal y Fuego)." },
         { "si": "en:vega_cuarzo", "texto": "Toma el portal carmesí al norte de Vega de Cuarzo para subir a Alto Sello." },
         { "texto": "Ve a Vega de Cuarzo y cruza el portal norte hacia Alto Sello." }
       ]

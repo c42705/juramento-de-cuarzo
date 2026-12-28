@@ -8,7 +8,7 @@
       "zona": "vado_ceniza",
       "senala": "vado_merchant",
       "disponible": "siempre",
-      "completa": "tiene:weapon.quartz_dagger o tiene:armor.ash_vest o tiene:acc.swift_boots",
+      "completa": "tiene:weapon.vado_blade o tiene:weapon.quartz_dagger o tiene:armor.ash_vest o tiene:acc.swift_boots",
       "pasos": [
         { "si": "en:vado_ceniza", "texto": "Habla con el Mercader junto al puesto del lado este y adquiere un filo o pieza de equipo." },
         { "texto": "Regresa a Vado Ceniza y visita al Mercader en su puesto del lado derecho de la plaza." }

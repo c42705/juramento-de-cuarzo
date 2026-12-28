@@ -598,6 +598,199 @@ try {
   const bordeOk = borde && borde.out && [4, 5, 6, 7, 8, 9].every((t) => borde.out[t] && borde.out[t].max === 0);
   ok('alfa 0 en el 8 % exterior de las mallas de los seis especiales (avisos, golpes y restos)', bordeOk, borde.error ?? (borde.out ? Object.fromEntries(Object.entries(borde.out).map(([k, v]) => [k, v.max])) : borde));
 
+  // 10c. Láminas: volteo vertical solo en los tajos, tajos aéreos, UV de un solo cuadro, resplandor y luz sutiles, partículas
+  await ev(`(() => {
+    window.HT = {
+      paso(n) { const g = game.interno; for (let i = 0; i < n; i++) { g.paused = false; g.hitstopTimer = 0; g.zoomGolpe = 0; g.shakeTimer = 0; g.stepSimulation(1 / 60); } g.paused = true; },
+      corre(arma, tipo) {
+        const g = game.interno;
+        const lucesAntes = g.scene.children.filter((o) => o.isPointLight).length;
+        CAP.arranca(arma, {});
+        const out = { tipo, maxAct: 0, maxLuz: 0, maxLuzAlpha: 0, maxGlow: 0, luzOk: 0, luzTotal: 0, malCuadro: 0, malEscala: 0, minY: 99, flips: [0, 0], frames: 0 };
+        let vistos = 0;
+        for (let f = 0; f < 140; f++) {
+          this.paso(1);
+          out.frames++;
+          const h = g.magia.hojas;
+          const ins = h.inspeccion(tipo);
+          if (ins.length) vistos = 1; else if (vistos && f > 20) break;
+          if (ins.length > out.maxAct) out.maxAct = ins.length;
+          const mg = h.sistemas[tipo].matGlow.uniforms.uIntensidad.value;
+          if (mg > out.maxGlow) out.maxGlow = mg;
+          for (const q of ins) {
+            if (q.scaleY <= 0) out.malEscala++;
+            if (q.flipV) out.flips[0]++; else out.flips[1]++;
+            if (Math.floor(q.cuadro) !== q.cuadro) out.malCuadro++;
+            if (q.minY < out.minY) out.minY = q.minY;
+            const cell = (1 - Math.floor(q.cuadro / 4)) * 4 + (Math.floor(q.cuadro + 0.5) % 4);
+            for (const uv of q.uvs) {
+              const cc = Math.floor(uv[1] * 2) * 4 + Math.floor(uv[0] * 4);
+              if (cc !== cell) out.malCuadro++;
+            }
+          }
+          if (h.luzMesh.visible) {
+            if (h.luzMesh.count > out.maxLuz) out.maxLuz = h.luzMesh.count;
+            const cols = h.luzColor.array;
+            for (let k = 0; k < h.luzMesh.count; k++) { const a = cols[k * 4 + 3]; if (a > out.maxLuzAlpha) out.maxLuzAlpha = a; }
+            if (ins.length) {
+              const m = h.luzMesh.instanceMatrix.array;
+              let match = 0;
+              for (let k = 0; k < h.luzMesh.count; k++) {
+                for (const q of ins) if (Math.abs(m[k * 16 + 12] - q.x) < 0.06 && Math.abs(m[k * 16 + 14] - q.z) < 0.06) { match++; break; }
+              }
+              out.luzOk += match; out.luzTotal += ins.length;
+            }
+          }
+        }
+        out.lucesDespues = g.scene.children.filter((o) => o.isPointLight).length;
+        out.lucesAntes = lucesAntes;
+        return out;
+      },
+      particulas(arma, tipo) {
+        const g = game.interno;
+        ESP.preparar(arma, 1);
+        const p = g.progress; p.atb = 4; p.hp = p.maxHp;
+        g.playerGroup.position.set(0, 0, 6); g.playerFacing.set(1, 0); g.rig.side = 1; g.rig.face?.(1, 0);
+        ESP.dummy(4, 6, { hp: 1e9 });
+        const origUpd = g.updateEnemies; g.updateEnemies = () => {};
+        g.paused = false; g.hitstopTimer = 0; g.zoomGolpe = 0; g.shakeTimer = 0;
+        const v = g.vfxParticles;
+        for (const q of v.particles) q.active = false;
+        v.update(0.02);
+        const orig = v.burst;
+        let total = 0; const xs = [], ys = [], zs = []; const cods = new Set();
+        v.burst = function () {
+          const opts = arguments[5];
+          if (!opts || opts.factorReducido !== 1) return orig.apply(v, arguments);
+          const antes = v.particles.map((q) => q.active);
+          orig.apply(v, arguments);
+          for (let i = 0; i < v.maxParticles; i++) if (v.particles[i].active && !antes[i]) {
+            total++; xs.push(v.particles[i].x); ys.push(v.particles[i].y); zs.push(v.particles[i].z); cods.add(v.formas[i]);
+          }
+        };
+        g.arteLegendario();
+        for (let i = 0; i < Math.round(3.5 * 60); i++) { g.hitstopTimer = 0; g.zoomGolpe = 0; g.stepSimulation(1 / 60); }
+        v.burst = orig; g.updateEnemies = origUpd; g.paused = true;
+        const rango = (a) => a.length ? [+Math.min(...a).toFixed(2), +Math.max(...a).toFixed(2)] : [0, 0];
+        return { tipo, total, x: rango(xs), y: rango(ys), z: rango(zs), cods: [...cods].sort((a, b) => a - b) };
+      },
+    };
+    return true;
+  })()`);
+  const hVadoT = await J(`return HT.corre('weapon.vado_blade', 'corriente')`);
+  const hMareaT = await J(`return HT.corre('weapon.salt_saber', 'marea')`);
+  const hDerrumbeT = await J(`return HT.corre('weapon.ash_greatsword', 'derrumbe')`);
+  ok('derrumbe: las 5 columnas salen con escala Y positiva y sin volteo vertical (base en el suelo, punta arriba)',
+    hDerrumbeT.maxAct === 5 && hDerrumbeT.malEscala === 0 && hDerrumbeT.flips[0] === 0 && hDerrumbeT.minY > -0.25, hDerrumbeT);
+  ok('corriente: los tajos van a 1,3 m o más de altura y su borde inferior queda por encima del suelo en los dos volteos',
+    hVadoT.maxAct === 5 && hVadoT.minY > 0.01 && hVadoT.flips[0] > 0 && hVadoT.flips[1] > 0, { maxAct: hVadoT.maxAct, minY: hVadoT.minY, flips: hVadoT.flips });
+  ok('marea: la lámina se apoya en el suelo (borde inferior por encima)',
+    hMareaT.maxAct === 1 && hMareaT.minY >= 0 && hMareaT.malEscala === 0, hMareaT);
+  ok('las UV de las 4 esquinas de cada lámina caen en un solo cuadro entero (sin rayas)',
+    [hVadoT, hMareaT, hDerrumbeT].every((x) => x.malCuadro === 0), { vado: hVadoT.malCuadro, marea: hMareaT.malCuadro, derrumbe: hDerrumbeT.malCuadro });
+  const shaderOk = await ev(`(() => {
+    const g = game.interno, h = g.magia.hojas;
+    return ['corriente', 'marea', 'derrumbe'].every((t) => {
+      const m = h.sistemas[t].matNormal;
+      return m.vertexShader.includes('floor(aHoja.x + 0.5)') && !m.fragmentShader.includes('floor(') && !m.fragmentShader.includes('mod(');
+    });
+  })()`);
+  ok('el cuadro se redondea en el vértice y la UV de atlas se pasa al fragmento (el fragmento no hace floor/mod)', shaderOk);
+  ok('resplandor máximo 0,25; luz del suelo máxima 0,35 y sigue a la ola, a cada tajo y a cada columna',
+    [hVadoT, hMareaT, hDerrumbeT].every((x) => x.maxGlow <= 0.25 + 1e-6 && x.maxLuzAlpha <= 0.35 + 1e-6 && x.maxLuzAlpha > 0.2 && x.luzOk > 0 && x.luzOk >= x.luzTotal * 0.85),
+    { vado: [hVadoT.maxGlow, hVadoT.maxLuzAlpha, hVadoT.luzOk, hVadoT.luzTotal, hVadoT.maxLuz], marea: [hMareaT.maxGlow, hMareaT.maxLuzAlpha, hMareaT.luzOk, hMareaT.luzTotal, hMareaT.maxLuz], derrumbe: [hDerrumbeT.maxGlow, hDerrumbeT.maxLuzAlpha, hDerrumbeT.luzOk, hDerrumbeT.luzTotal, hDerrumbeT.maxLuz] });
+  ok('no se crean luces nuevas: la luz puntual de los especiales es la reutilizable del sistema',
+    [hVadoT, hMareaT, hDerrumbeT].every((x) => x.lucesAntes === x.lucesDespues),
+    { vado: [hVadoT.lucesAntes, hVadoT.lucesDespues], marea: [hMareaT.lucesAntes, hMareaT.lucesDespues], derrumbe: [hDerrumbeT.lucesAntes, hDerrumbeT.lucesDespues] });
+
+  // Partículas 3D de los especiales: pocas (<=60), con volumen delante y detrás, forma lisa y 1/3 con efectos reducidos
+  const partFull = {};
+  for (const [arma, tipo] of [['weapon.vado_blade', 'corriente'], ['weapon.salt_saber', 'marea'], ['weapon.ash_greatsword', 'derrumbe']]) partFull[tipo] = await J(`return HT.particulas('${arma}', '${tipo}')`);
+  ok('partículas de los tres especiales: máximo 60, en volumen (delante y detrás del dibujo), formas lisas del sistema',
+    Object.values(partFull).every((r) => r.total > 0 && r.total <= 60 && r.cods.length > 0 && r.cods.every((c) => c >= 101 && c <= 105) && r.z[1] - r.z[0] > 0.4 && r.z[0] < 6 - 0.15 && r.z[1] > 6 + 0.15 && r.y[1] - r.y[0] > 0.3),
+    partFull);
+  await c('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  const partRed = {};
+  for (const [arma, tipo] of [['weapon.vado_blade', 'corriente'], ['weapon.salt_saber', 'marea'], ['weapon.ash_greatsword', 'derrumbe']]) partRed[tipo] = await J(`return HT.particulas('${arma}', '${tipo}')`);
+  await c('Emulation.setEmulatedMedia', { features: [] });
+  ok('con efectos reducidos sale un tercio de las partículas',
+    ['corriente', 'marea', 'derrumbe'].every((t) => Math.abs(partRed[t].total - Math.round(partFull[t].total / 3)) <= 1),
+    { full: Object.fromEntries(Object.entries(partFull).map(([k, v]) => [k, v.total])), red: Object.fromEntries(Object.entries(partRed).map(([k, v]) => [k, v.total])) });
+
+  // 10d. Captura del cuadro 4 de Marea contra el PNG compuesto sobre el mismo fondo, y suelo visible a través
+  const capPrep = await ev(`(() => {
+    const g = game.interno;
+    ESP.limpiar();
+    g.screen = 'playing'; g.paused = true; g.weather = 'despejado';
+    if (g.rainLines) g.rainLines.visible = false;
+    g.npcMeshes.forEach((n) => { n.visible = false; });
+    for (const id of ['ui-root','toast-banner','interact-prompt','perfect-dodge-banner']) { const el = document.getElementById(id); if (el) el.style.display = 'none'; }
+    const h = g.magia.hojas;
+    h.reset(); h.vfx = undefined;
+    h.lanzarMarea(0, 6, 1, 0, 8, 5.2, 0.79, 0xdfe6ea, 0xffffff, 0xf2c9d2);
+    h.update(0.3);
+    h.sal.activa = false; h.sal.mesh.visible = false;
+    const arr = h.sistemas.marea.normal.instanceMatrix.array;
+    const e = arr.subarray(0, 16);
+    const centro = [e[12] + e[4] * 0.5, e[13] + e[5] * 0.5, e[14] + e[6] * 0.5];
+    const nrm = [e[8], e[9], e[10]];
+    const cam = g.camera;
+    cam.position.set(centro[0] + nrm[0] * 17.5, centro[1] + nrm[1] * 17.5, centro[2] + nrm[2] * 17.5);
+    cam.up.set(e[4], e[5], e[6]);
+    cam.lookAt(centro[0], centro[1], centro[2]);
+    cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+    const r = document.getElementById('game-canvas').getBoundingClientRect();
+    const proj = (wx, wy, wz) => { const v = cam.position.clone().set(wx, wy, wz); v.project(cam); return { x: r.left + (v.x * 0.5 + 0.5) * r.width, y: r.top + (1 - (v.y * 0.5 + 0.5)) * r.height }; };
+    const cs = [[-0.5,0],[0.5,0],[-0.5,1],[0.5,1]].map(([lx,ly]) => proj(e[0]*lx + e[4]*ly + e[12], e[1]*lx + e[5]*ly + e[13], e[2]*lx + e[6]*ly + e[14]));
+    const bbox = { x0: Math.min(...cs.map(c => c.x)), y0: Math.min(...cs.map(c => c.y)), x1: Math.max(...cs.map(c => c.x)), y1: Math.max(...cs.map(c => c.y)) };
+    g.postfx.composer.render();
+    return { rect: { x: r.left, y: r.top, w: r.width, h: r.height }, bbox };
+  })()`);
+  const clipP = { x: Math.round(capPrep.rect.x + capPrep.rect.w / 2 - 320), y: Math.round(capPrep.rect.y + capPrep.rect.h / 2 - 200), width: 640, height: 400, scale: 1 };
+  await w(80);
+  const capFx = await c('Page.captureScreenshot', { format: 'png', clip: clipP });
+  const fxUrl = 'data:image/png;base64,' + Buffer.from(capFx.result.data, 'base64').toString('base64');
+  await ev(`game.interno.magia.hojas.reset(); game.interno.postfx.composer.render();`);
+  await w(80);
+  const capBg = await c('Page.captureScreenshot', { format: 'png', clip: clipP });
+  const bgUrl = 'data:image/png;base64,' + Buffer.from(capBg.result.data, 'base64').toString('base64');
+  const comp = await ev(`(async () => {
+    const load = async (u) => { const im = new Image(); im.src = u; await im.decode(); return im; };
+    const [imgFx, imgBg, atlas] = await Promise.all([load(${JSON.stringify(fxUrl)}), load(${JSON.stringify(bgUrl)}), load('assets/efectos/marea.png')]);
+    const r = ${JSON.stringify(capPrep.bbox)}, clip = ${JSON.stringify(clipP)};
+    const rx = r.x0 - clip.x, ry = r.y0 - clip.y, rw = r.x1 - r.x0, rh = r.y1 - r.y0;
+    const pix = (im) => { const cv = document.createElement('canvas'); cv.width = 640; cv.height = 400; const x = cv.getContext('2d'); x.drawImage(im, 0, 0); return x.getImageData(0, 0, 640, 400).data; };
+    const bgD = pix(imgBg), fxD = pix(imgFx);
+    const cv = document.createElement('canvas'); cv.width = 640; cv.height = 400; const x = cv.getContext('2d');
+    x.drawImage(imgBg, 0, 0); x.drawImage(atlas, 3 * 384, 0, 384, 384, rx, ry, rw, rh);
+    const expD = x.getImageData(0, 0, 640, 400).data;
+    const cta = document.createElement('canvas'); cta.width = 640; cta.height = 400; const xa = cta.getContext('2d'); xa.drawImage(atlas, 3 * 384, 0, 384, 384, rx, ry, rw, rh);
+    const atD = xa.getImageData(0, 0, 640, 400).data;
+    const x0 = Math.max(0, Math.floor(rx)), y0 = Math.max(0, Math.floor(ry)), x1 = Math.min(640, Math.ceil(rx + rw)), y1 = Math.min(400, Math.ceil(ry + rh));
+    let diff = 0, n = 0, aSum = 0, aN = 0;
+    for (let y = y0; y < y1; y++) for (let xx = x0; xx < x1; xx++) {
+      const i = (y * 640 + xx) * 4;
+      diff += (Math.abs(fxD[i] - expD[i]) + Math.abs(fxD[i+1] - expD[i+1]) + Math.abs(fxD[i+2] - expD[i+2])) / (3 * 255);
+      n++;
+      if (atD[i+3] > 20) { aSum += atD[i+3] / 255; aN++; }
+    }
+    const meanDiff = diff / Math.max(1, n);
+    // Zona del cuerpo de la ola (rectángulo de la lámina proyectada): regresión del color con efecto
+    // sobre el color sin efecto = fracción de color que aporta el suelo.
+    const gs = [], cs = [];
+    for (let y = y0; y < y1; y++) for (let xx = x0; xx < x1; xx++) {
+      const i = (y * 640 + xx) * 4;
+      gs.push(0.299 * bgD[i] + 0.587 * bgD[i+1] + 0.114 * bgD[i+2]);
+      cs.push(0.299 * fxD[i] + 0.587 * fxD[i+1] + 0.114 * fxD[i+2]);
+    }
+    const mg = gs.reduce((a, b) => a + b, 0) / gs.length, mc = cs.reduce((a, b) => a + b, 0) / cs.length;
+    let num = 0, den = 0;
+    for (let k = 0; k < gs.length; k++) { num += (gs[k] - mg) * (cs[k] - mc); den += (gs[k] - mg) * (gs[k] - mg); }
+    return { meanDiff: +meanDiff.toFixed(4), slope: +(den > 1e-6 ? num / den : 0).toFixed(3), alphaMedio: +(aN ? aSum / aN : 0).toFixed(3), region: [x0, y0, x1, y1], bbox: [Math.round(rx), Math.round(ry), Math.round(rw), Math.round(rh)] };
+  })()`);
+  ok('captura del cuadro 4 de Marea casi igual al PNG compuesto sobre el mismo fondo (diferencia media < 0,12)', comp.meanDiff < 0.12, comp);
+  ok('durante el cuadro 4 el suelo aporta al menos el 40 % del color en el cuerpo de la ola (se ve a través)', comp.slope >= 0.4, comp);
+
   console.log(`RESUMEN especiales: ${fallos} fallos · errores consola:`, JSON.stringify([...new Set(logs)].slice(0, 6)));
   ok('0 errores de consola', logs.length === 0, [...new Set(logs)].slice(0, 4));
 } catch (e) { fallos++; console.log('ERROR', e.message); } finally { ch.kill(); srv.kill(); await w(400); limpiarPerfil(); process.exit(fallos || logs.length ? 1 : 0); }

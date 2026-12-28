@@ -34,7 +34,7 @@
         {
           "quien": "clerigo",
           "gesto": "inquieto",
-          "texto": "Detente en la antesala, forastera. No cruces ese umbral a la ligera: tras las columnas heladas aguarda [[q:mq_rey_ciego:El Rey Ciego]]."
+          "texto": "Detente en la antesala, forastera. No cruces ese umbral a la ligera: tras las columnas heladas aguardal [[q:mq_rey_ciego:Rey Ciego]]."
         },
         { "quien": "sela", "gesto": "serio", "texto": "El frío del cuarzo se siente incluso desde aquí. ¿Por qué te quedas fuera de la cámara?" },
         {
@@ -65,7 +65,7 @@
         {
           "quien": "sela",
           "gesto": "serio",
-          "texto": "La veta carmesí rechaza tu mano. Vuelve cuando hayas derrotado a [[q:mq_rey_ciego:El Rey Ciego]] frente a este altar."
+          "texto": "La veta carmesí rechaza tu mano. Vuelve cuando hayas derrotado al [[q:mq_rey_ciego:Rey Ciego]] frente a este altar."
         }
       ],
       "opciones": [{ "texto": "Retroceder." }]

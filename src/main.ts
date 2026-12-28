@@ -272,6 +272,7 @@ export class JuramentoGame {
     this.initRenderer();
     this.initLightsAndParticles();
     this.vfxParticles = new ParticleVfxSystem(this.scene);
+    this.magia.hojas.vfx = this.vfxParticles;
     this.scene.add(this.questMarkersGroup);
     this.scene.add(this.bossDropsGroup);
     this.scene.add(this.coinPickupsGroup);

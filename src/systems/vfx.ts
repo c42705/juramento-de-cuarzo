@@ -230,6 +230,17 @@ export class ParticleVfxSystem {
     this.flashLight.intensity = intensity;
   }
 
+  /** Luz puntual reutilizable y tenue para los especiales (la misma linterna del sistema, sin crear luces). */
+  luzSutil(x: number, y: number, z: number, colorHex: number, intensity = 2.2, duration = 0.5): void {
+    if (REDUCIDO_MEDIA?.matches) return;
+    this.flashLight.position.set(x, y, z);
+    this.flashLight.color.setHex(colorHex);
+    this.flashPeakIntensity = intensity;
+    this.flashMaxLife = Math.max(0.05, duration);
+    this.flashLife = this.flashMaxLife;
+    this.flashLight.intensity = intensity;
+  }
+
   /**
    * Stylized crimson blood droplets bursting directionally on impact.
    */
@@ -400,17 +411,23 @@ export class ParticleVfxSystem {
       elemento?: ElementoParticula | 'escarcha';
       /** conserva el color pedido aunque el JSON del elemento traiga otro */
       colorPropio?: boolean;
+      /** direccion del golpe para las particulas normales (gota), con cono alrededor */
+      dir?: { x: number; y: number; z: number };
+      /** factor que multiplica la cantidad con efectos reducidos (por defecto 0,5; los especiales usan 1 para controlar su 1/3) */
+      factorReducido?: number;
     }
   ): void {
     const res = opts?.elemento ? resuelveElemento(opts.elemento) : resuelveForma(opts?.forma ?? formaDe(colorHex));
     const cfg = res.cfg;
     const reducido = REDUCIDO_MEDIA?.matches ?? false;
-    const total = Math.max(0, Math.round(count * cfg.cantidad * (reducido ? 0.5 : 1)));
+    const total = Math.max(0, Math.round(count * cfg.cantidad * (reducido ? (opts?.factorReducido ?? 0.5) : 1)));
     const speed = opts?.speed ?? 4.2;
     const upward = opts?.upward ?? 2.8;
     const gravity = opts?.gravity ?? 6.5;
     const baseLife = opts?.life ?? 0.55;
     const spread = opts?.spread ?? 0.35;
+    const dir = opts?.dir;
+    const dirLen = dir ? Math.max(0.001, Math.hypot(dir.x, dir.y, dir.z)) : 1;
 
     let spawned = 0;
     for (let i = 0; i < this.maxParticles && spawned < total; i++) {
@@ -421,7 +438,14 @@ export class ParticleVfxSystem {
       const px = x + (Math.random() - 0.5) * spread;
       const py = y + (Math.random() - 0.5) * spread * 0.5;
       const pz = z + (Math.random() - 0.5) * spread;
-      this.nace(i, p, colorHex, res, px, py, pz, Math.cos(ang) * spd, upward * (0.4 + Math.random() * 0.85), Math.sin(ang) * spd, baseLife, gravity, false, Boolean(opts?.colorPropio));
+      let vx = Math.cos(ang) * spd, vy = upward * (0.4 + Math.random() * 0.85), vz = Math.sin(ang) * spd;
+      if (dir) {
+        const d = spd / dirLen;
+        vx = dir.x * d + (Math.random() - 0.5) * spread * 2.2;
+        vy = dir.y * d + upward * (0.25 + Math.random() * 0.55);
+        vz = dir.z * d + (Math.random() - 0.5) * spread * 2.2;
+      }
+      this.nace(i, p, colorHex, res, px, py, pz, vx, vy, vz, baseLife, gravity, false, Boolean(opts?.colorPropio));
       spawned++;
     }
     if (spawned) {

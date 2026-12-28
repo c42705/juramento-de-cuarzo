@@ -610,11 +610,8 @@ export function arteLegendario(this: JuramentoGame): void {
       this.audio.playSwordSfx('swish', { volume: 0.6, rate: SON_ARMA[wid].rate * 1.04 });
     } else if (def.tipo === 'derrumbe') {
       const total = Math.round(baseD * def.mult * dm), len = (def.alcance ?? 7) * alc * grande, half = (def.anchura ?? 1.1) * alc * grande;
-      const cx = x0 + f.x * len * 0.5, cz = z0 + f.y * len * 0.5;
       this.magia.golpeEspecial('derrumbe', x0, z0, f.x, f.y, prof.outerHex, prof.coreHex, prof.sparkHex, { largo: len, ancho: half * 2 });
       this.magia.restoEspecial('derrumbe', x0, z0, f.x, f.y, prof.outerHex, prof.coreHex, prof.sparkHex, { largo: len, ancho: half * 2, espera: 0.55 });
-      this.vfxParticles.burst(cx, 0.6, cz, prof.outerHex, 22, { speed: 3.0, upward: 1.8, life: 0.55, forma: 'ceniza', colorPropio: true });
-      this.vfxParticles.burst(cx, 0.7, cz, prof.sparkHex, 10, { speed: 4.0, upward: 2.0, life: 0.48, forma: 'ceniza', colorPropio: true });
       this.audio.playSwordSfx('swoosh', { volume: 0.92, rate: SON_ARMA[wid].rate });
       this.audio.playSwordSfx('blam', { volume: 0.96, rate: 0.8 });
       for (const e of this.enemies) {
