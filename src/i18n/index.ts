@@ -21,10 +21,13 @@ function guardado(): string | null {
   }
 }
 
-/** Español por defecto; sin ajustes guardados, inglés solo si el navegador no está en español. */
+/** Cuando el usuario apruebe el inglés, ponerlo en true: sin ajustes guardados se seguirá el idioma del navegador. */
+const SIGUE_AL_NAVEGADOR = false;
+/** Español por defecto, salvo que haya otro idioma guardado. */
 export function idiomaInicial(): Idioma {
   const g = guardado();
   if (g === 'es' || g === 'en') return g;
+  if (!SIGUE_AL_NAVEGADOR) return 'es';
   const nav = (typeof navigator !== 'undefined' ? navigator.language || '' : 'es').toLowerCase();
   return nav.startsWith('es') ? 'es' : 'en';
 }

@@ -1,0 +1,18 @@
+{
+  "personajes.mother_altar.etiqueta.0.pon": "Touch the Altar of the Mother Crystal (Decide the Ending)",
+  "personajes.mother_altar.etiqueta.1.pon": "Altar of the Mother Crystal (Sealed)",
+  "personajes.alto_cleric.etiqueta": "Speak with the Cleric (Antechamber · Storehouse)",
+  "dialogos.alto_cleric.lineas.0.texto": "Stop at the antechamber, outsider. Do not cross that threshold lightly: behind the frozen columns waits the [[q:mq_rey_ciego:Blind King]].",
+  "dialogos.alto_cleric.lineas.1.texto": "The cold of the quartz can be felt even from here. Why do you stay outside the chamber?",
+  "dialogos.alto_cleric.lineas.2.texto": "Because no one without the mark survives the King's second awakening. If he falls to his knees, step away: the seal's pulse will repel you before he rises with double the fury. Stock up here before crossing the door.",
+  "dialogos.alto_cleric.opciones.0.texto": "\"Show me the Seal's storehouse before I enter.\"",
+  "dialogos.alto_cleric.opciones.1.texto": "\"What do I need to touch the Altar?\"",
+  "dialogos.alto_cleric.opciones.2.texto": "\"I will cross the threshold now.\"",
+  "dialogos.alto_cleric_2.lineas.0.texto": "As long as [[q:mq_rey_ciego:the Blind King]] still guards the inner nave, the [[q:mq_altar:Altar of the Mother Crystal]] will reject your hand. Prepare fire, crystal and balms in this antechamber before crossing the arch.",
+  "dialogos.alto_cleric_2.opciones.0.texto": "\"We shall see before the stone.\"",
+  "dialogos.altar_locked.lineas.0.texto": "The crimson vein rejects your hand. Return when you have defeated the [[q:mq_rey_ciego:Blind King]] before this altar.",
+  "dialogos.altar_locked.opciones.0.texto": "Step back.",
+  "dialogos.altar_ready.lineas.0.texto": "The wardens have fallen. The [[q:mq_altar:Altar of the Mother Crystal]] pulses within a hand's breadth of your left hand. The time has come to decide the fate of the seal.",
+  "dialogos.altar_ready.opciones.0.texto": "Press your marked palm upon the Mother Crystal.",
+  "dialogos.altar_ready.opciones.1.texto": "Not yet."
+}

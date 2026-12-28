@@ -155,6 +155,7 @@ try {
   {
     const r = await ev(`(()=>{
       const g=game.interno;
+      if(g.screen==='gameover') g.hud.confirmEndingAction(); // la prueba anterior puede dejarla caida
       if(!g.progress.unlockedWeapons.includes('weapon.sun_edge')) g.progress.unlockedWeapons.push('weapon.sun_edge');
       g.progress.equippedWeapon='weapon.sun_edge';
       g.loadZone('vado_ceniza', 0, 5.5); g.progress.atb=4; g.arteCd=0; g.attackCooldown=0;
