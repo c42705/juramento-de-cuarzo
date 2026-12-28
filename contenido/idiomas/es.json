@@ -589,7 +589,7 @@
   "menu.el_que_vence_hace_la": "El que vence hace la mitad más de daño.",
   "menu.estados": "Estados",
   "menu.aparecen_sobre_sela_y_sobre": "Aparecen sobre Sela y sobre sus enemigos.",
-  "menu.mision_activa": "Misión activa",
+  "menu.mision_activa": "ACTIVA",
   "menu.arma": "Arma",
   "menu.forjar": "Forjar",
   "menu.forjar__2": "Forjar {p0}",
@@ -1019,5 +1019,13 @@
   "finales.gameover_bloque": "<p>El cuarzo reclama a Sela antes de cerrar su inventario. La deuda permanece abierta en Vado Ceniza.</p>\n      <div style=\"margin-top:14px;display:flex;justify-content:flex-end\">\n        <button id=\"btn-retry-gameover\" class=\"rpg-action-btn\" type=\"button\">{p0} Volver a Vado Ceniza</button>\n      </div>",
   "hud.hueco_aria": "Hueco {p0}: {p1}{p2}",
   "hud.en_mano_baja": ", en mano",
-  "menu.conexiones_dinamicas": "Conexiones dinámicas"
+  "menu.conexiones_dinamicas": "Conexiones dinámicas",
+  "rotulo.weak": "¡DÉBIL!",
+  "rotulo.resist": "RES",
+  "rotulo.immune": "INVULNERABLE",
+  "rotulo.block": "BLOQUEO",
+  "juego.medidor_ascua": "ASCUA",
+  "juego.medidor_escarcha": "ESCARCHA",
+  "juego.medidor_deuda": "DEUDA",
+  "rotulo.escudo": "ESCUDO"
 }

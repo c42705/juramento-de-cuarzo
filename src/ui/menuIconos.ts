@@ -23,6 +23,7 @@ export const ESTADO: Record<string, string[]> = {
 };
 const dibujo = (k: string, glifo: string) => { const src = imagenEstado(k); return src ? `<img class="est-icono" src="${src}" alt="">` : statusIcon(k as StatusIconType, glifo); };
 export const estado = (k: string, nombre = true) => `<span class="est s-${k}">${dibujo(k, '1.15em')}${nombre ? ESTADO[k][0] : ''}</span>`;
-const PAL: Record<string, string> = { Quemadura: 'burn', Congelado: 'frozen', 'Frío': 'chill', Tambaleo: 'stagger', Marcado: 'marked', Celeridad: 'haste', Prisa: 'haste', Salitre: 'brine', 'Petrificación': 'petrify', Silencio: 'silence', Sangrado: 'bleed' };
+const PAL: Record<string, string> = { Quemadura: 'burn', Congelado: 'frozen', 'Frío': 'chill', Tambaleo: 'stagger', Marcado: 'marked', Celeridad: 'haste', Prisa: 'haste', Salitre: 'brine', 'Petrificación': 'petrify', Silencio: 'silence', Sangrado: 'bleed',
+  Burn: 'burn', Frozen: 'frozen', Cold: 'chill', Stagger: 'stagger', Marked: 'marked', Haste: 'haste', Brine: 'brine', Petrification: 'petrify', Silence: 'silence', Bleeding: 'bleed' };
 /** pone el icono delante de cada estado nombrado en un texto */
-export const conEstados = (html: string) => html.replace(/(<[^>]*>)|(Quemadura|Congelado|Frío|Tambaleo|Marcado|Celeridad|Prisa|Salitre|Petrificación|Silencio|Sangrado)/g, (_, t, p) => t ?? `<span class="est s-${PAL[p]}">${dibujo(PAL[p], '1.1em')}${p}</span>`);
+export const conEstados = (html: string) => html.replace(/(<[^>]*>)|(Quemadura|Congelado|Frío|Tambaleo|Marcado|Celeridad|Prisa|Salitre|Petrificación|Silencio|Sangrado|\b(?:Burn|Frozen|Cold|Stagger|Marked|Haste|Brine|Petrification|Silence|Bleeding)\b)/g, (_, t, p) => t ?? `<span class="est s-${PAL[p]}">${dibujo(PAL[p], '1.1em')}${p}</span>`);

@@ -74,6 +74,14 @@ export function tTexto(es: string, traducido: string | undefined): string {
   return actual === 'en' && traducido !== undefined ? traducido : es;
 }
 
+let vuelta: Map<string, string> | null = null;
+/** Devuelve el texto español de uno de interfaz ya traducido. Para lo que se busca por texto (rótulos dibujados), no para mostrar. */
+export function enEspanol(texto: string): string {
+  if (actual !== 'en') return texto;
+  vuelta ??= new Map(Object.entries(EN).map(([k, v]) => [v, ES[k] ?? v]));
+  return vuelta.get(texto) ?? texto;
+}
+
 export function idiomaActual(): Idioma { return actual; }
 export function esIdiomaVisible(i: unknown): i is 'es' | 'en' { return i === 'es' || i === 'en'; }
 

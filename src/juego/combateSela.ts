@@ -699,7 +699,7 @@ export function updateArma(this: JuramentoGame, dt: number, rawDt: number): void
   this.guia.update(rawDt);
   this.botonArte.carga(this.progress.atb >= (leg ? 2 : 1));
   const jefe = this.getActiveBoss();
-  this.guia.medidor(leg ? { fuego: 'ASCUA', escarcha: 'ESCARCHA', noche: 'DEUDA', cuarzo: '', acero: '' }[leg.elemento] : '', leg && jefe ? (hasStatus(jefe.statuses, leg.estado) || (leg.estado === 'chill' && hasStatus(jefe.statuses, 'frozen')) ? 100 : jefe.cargaArma ?? 0) : -1);
+  this.guia.medidor(leg ? { fuego: _t('juego.medidor_ascua'), escarcha: _t('juego.medidor_escarcha'), noche: _t('juego.medidor_deuda'), cuarzo: '', acero: '' }[leg.elemento] : '', leg && jefe ? (hasStatus(jefe.statuses, leg.estado) || (leg.estado === 'chill' && hasStatus(jefe.statuses, 'frozen')) ? 100 : jefe.cargaArma ?? 0) : -1);
 }
 
 export function triggerPerfectDodge(this: JuramentoGame, attacker?: LiveEnemy): void {

@@ -479,7 +479,7 @@ export function buildJournalTab(this: GameHUD, p: PersistentProgress): void {
         name: `${isMain ? '<i class="m1"></i>' : '<i class="m2"></i>'}${q.title}`,
         sub: `${ZONE_META[zona].name} · ${q.shortObjective}`,
         targetZone: zona,
-        badge: isSlotActive ? 'ACTIVA' : isMain ? _t('menu.principal') : _t('menu.secundaria'),
+        badge: isSlotActive ? _t('menu.mision_activa') : isMain ? _t('menu.principal') : _t('menu.secundaria'),
         badgeClass: isMain ? 'quest-main' : 'quest-side',
         cardClass: isMain ? 'quest-main-card' : 'quest-side-card',
         primaryLabel: isSlotActive

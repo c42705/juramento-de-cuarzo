@@ -1,4 +1,4 @@
-import { t as _t } from '../../i18n/index';
+import { enEspanol, t as _t } from '../../i18n/index';
 import { ZONE_META } from '../../data/narrative';
 import type { ZoneId } from '../../types';
 import { rutaAsset } from '../../systems/rutas';
@@ -90,10 +90,11 @@ function palabra(texto: string): HTMLElement | null {
   if (repetido(p.img, p.calla)) return document.createElement('span');
   const im = new Image();
   im.src = rutaAsset(`${BASE}${p.img}.png`);
-  im.alt = texto;
+  const visto = _t(texto === 'ESCUDO' ? 'rotulo.escudo' : `rotulo.${p.img}`);
+  im.alt = visto;
   im.className = 'logo-palabra';
   im.style.setProperty('--ancho', `${p.ancho}px`);
-  im.onerror = () => im.replaceWith(texto);
+  im.onerror = () => im.replaceWith(visto);
   return im;
 }
 
@@ -120,7 +121,7 @@ let quitaAnuncio = 0;
 
 /** Devuelve false si el texto no es un anuncio. El nuevo sustituye al anterior: nunca hay dos a la vez. */
 export function muestraAnuncio(texto: string): boolean {
-  const a = ANUNCIOS[texto], capa = document.getElementById('anuncio');
+  const a = ANUNCIOS[enEspanol(texto)], capa = document.getElementById('anuncio');
   if (!a || !capa) return false;
   // DEFEATED manda sobre todo: subir de nivel espera su turno y lo demas se calla
   if (document.querySelector('#zona-logo .derrota')) {

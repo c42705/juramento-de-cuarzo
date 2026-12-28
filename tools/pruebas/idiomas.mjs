@@ -130,6 +130,11 @@ try {
   ve(await ev(`document.documentElement.lang`) === 'en' && await ev(`!!document.querySelector('#btn-title-options')`), 'al recargar se conserva el inglés');
   ve(await ev(`document.querySelector('#btn-title-options').textContent.length>0`), 'la pantalla de título tiene sus textos al recargar');
   ve(await ev(`JSON.parse(localStorage.getItem('juramento_cuarzo_settings_v1')).idioma`) === 'en', 'idioma inglés persistido en ajustes');
+  // los rótulos dibujados se encuentran también con el texto en inglés
+  for (const [txt, img] of [['CRITICAL!', 'critical'], ['GUARD BROKEN!', 'break'], ['PERFECT PARRY!', 'perfect_parry']]) {
+    await ev(`document.getElementById('anuncio').replaceChildren();game.interno.hud.spawnFloatingNumber(300, 300, '${txt}', 'normal')`);
+    ve(await ev(`(document.querySelector('#anuncio img')?.src ?? '').includes('${img}')`), `inglés: ${txt} sale con su logotipo`);
+  }
   // volver a español para las capturas
   await ev(`(()=>{try{const s=JSON.parse(localStorage.getItem('juramento_cuarzo_settings_v1'));s.idioma='es';localStorage.setItem('juramento_cuarzo_settings_v1',JSON.stringify(s))}catch{};game.interno.setIdioma('es');})()`);
   ve(await ev(`document.documentElement.lang`) === 'es', 'lang vuelve a es');

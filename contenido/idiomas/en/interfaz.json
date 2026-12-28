@@ -397,7 +397,7 @@
   "html.bitacora": "Journal",
   "html.objetos": "Items",
   "html.atributos": "Attributes",
-  "html.equipo_y_filos": "Equipment and Edges",
+  "html.equipo_y_filos": "Equipment & Blades",
   "html.habilidades": "Skills",
   "html.forja": "Forge",
   "html.sistema": "System",
@@ -830,7 +830,7 @@
   "menu.el_que_vence_hace_la": "The winning element deals half again as much damage.",
   "menu.estados": "Statuses",
   "menu.aparecen_sobre_sela_y_sobre": "They appear on Sela and on her enemies.",
-  "menu.mision_activa": "Active quest",
+  "menu.mision_activa": "ACTIVE",
   "menu.arma": "Weapon",
   "menu.forjar": "Forge",
   "menu.forjar__2": "Forge {p0}",
@@ -1019,5 +1019,13 @@
   "menu.div_class_insp_sela_preview": "<div class=\"insp-sela-preview\" title=\"Sela's current look\">\n                  <div class=\"insp-sela-sprite\" style=\"background-image:url('{p0}')\"></div>\n                </div>",
   "menu.div_class_insp_sela_preview__2": "<div class=\"insp-sela-preview\" title=\"Preview of Sela\">\n                  <div class=\"insp-sela-sprite\" style=\"background-image:url('{p0}')\"></div>\n                </div>",
   "menu.button_class_sel_equipo_data": "<button class=\"sel-equipo{p0}\" data-equipo=\"{p1}\" type=\"button\" style=\"--c:{p2}\" aria-pressed=\"{p3}\" aria-label=\"Loadout {p4}: {p5}\">{p6}</button>",
-  "menu.div_class_sel_equipos_role": "<div class=\"sel-equipos\" role=\"group\" aria-label=\"Loadout being prepared\">{p0}{p1}<small>{p2}</small></div>"
+  "menu.div_class_sel_equipos_role": "<div class=\"sel-equipos\" role=\"group\" aria-label=\"Loadout being prepared\">{p0}{p1}<small>{p2}</small></div>",
+  "rotulo.weak": "WEAK!",
+  "rotulo.resist": "RES",
+  "rotulo.immune": "INVULNERABLE",
+  "rotulo.block": "BLOCK",
+  "juego.medidor_ascua": "EMBER",
+  "juego.medidor_escarcha": "FROST",
+  "juego.medidor_deuda": "DEBT",
+  "rotulo.escudo": "SHIELD"
 }
