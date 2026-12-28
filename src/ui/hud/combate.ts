@@ -7,6 +7,7 @@ import { statusDisplayName } from '../../systems/combat';
 import type { PersistentProgress, SpellId, StatusInstance, StatusType } from '../../types';
 import type { Cara } from '../aro';
 import { romboElemento, envPhaseIcon, envWeatherIcon, psGlyph, statusIcon, type StatusIconType } from '../glyphs';
+import { imagenEstado } from '../iconosEstado';
 import { colorRareza, rotuloRecoger } from '../objetos';
 import { inputProfile } from '../../systems/inputProfile';
 import type { EnvHudInfo, BossHudInfo } from './comun';
@@ -295,7 +296,7 @@ export function updateHud(this: GameHUD,
 
     const bossStatusKey = activeBoss.statuses
       .filter((s) => s.remaining > 0)
-      .map((s) => `${s.type}:${Math.ceil(s.remaining)}`)
+      .map((s) => `${s.type}:${Math.ceil(s.remaining)}:${s.charges ?? 0}`)
       .join('|');
     if (bossStatusKey !== this.lastBossStatusKey) {
       this.lastBossStatusKey = bossStatusKey;
@@ -303,22 +304,19 @@ export function updateHud(this: GameHUD,
         .filter((s) => s.remaining > 0)
         .map((s) => {
           const secs = Math.ceil(s.remaining);
-          const label = `${statusDisplayName(s.type)} (${secs}s)`;
-          const pngSrc =
-            s.type === 'burn'
-              ? 'assets/ui/boss/status_fire.png'
-              : s.type === 'chill' || s.type === 'frozen'
-              ? 'assets/ui/boss/status_ice.png'
-              : s.type === 'marked' || s.type === 'stagger'
-              ? 'assets/ui/boss/status_fracture.png'
-              : null;
-          const iconMarkup = pngSrc
-            ? `<img class="boss-status-icon-img" src="${pngSrc}" alt="">`
+          const charges = s.type === 'petrify' ? Math.max(1, s.charges ?? 1) : undefined;
+          const label = charges
+            ? `${statusDisplayName(s.type)} (${charges} ${charges === 1 ? 'carga' : 'cargas'}, ${secs}s)`
+            : `${statusDisplayName(s.type)} (${secs}s)`;
+          const imgSrc = imagenEstado(s.type);
+          const iconMarkup = imgSrc
+            ? `<img class="boss-status-icon-img estado-icon" src="${imgSrc}" alt="">`
             : `<span class="boss-status-icon-svg">${statusIcon(s.type, '16px')}</span>`;
           return (
             `<div class="boss-status-slot status-${s.type}" data-status-type="${s.type}" title="${label}" aria-label="${label}">` +
             iconMarkup +
-            `<img class="boss-status-frame-img" src="assets/ui/boss/status_slot.png" alt="" aria-hidden="true">` +
+            (imgSrc ? '' : `<img class="boss-status-frame-img" src="assets/ui/boss/status_slot.png" alt="" aria-hidden="true">`) +
+            (charges ? `<span class="boss-status-charges">×${charges}</span>` : '') +
             `<span class="boss-status-timer">${secs}</span>` +
             `</div>`
           );
@@ -357,30 +355,31 @@ export function updateHud(this: GameHUD,
     label: string;
     statusType?: StatusType;
     pngSrc?: string;
+    propio?: boolean;
     fallbackType?: StatusIconType;
     secs?: number;
+    charges?: number;
   }> = [];
 
   // Active timed negative ailments first when present
   for (const s of playerStatuses) {
     if (s.type !== 'haste' && s.remaining > 0) {
       const secs = Math.ceil(s.remaining);
-      const pngSrc =
-        s.type === 'chill' || s.type === 'frozen'
-          ? 'assets/ui/player/status_chill_alert.png'
-          : s.type === 'burn'
-          ? 'assets/ui/boss/status_fire.png'
-          : s.type === 'marked' || s.type === 'stagger'
-          ? 'assets/ui/boss/status_fracture.png'
-          : undefined;
+      const charges = s.type === 'petrify' ? Math.max(1, s.charges ?? 1) : undefined;
+      const pngSrc = imagenEstado(s.type) ?? undefined;
+      const label = charges
+        ? `${statusDisplayName(s.type)} (${charges} ${charges === 1 ? 'carga' : 'cargas'}, ${secs}s)`
+        : `${statusDisplayName(s.type)} (${secs}s)`;
       slots.push({
-        key: `neg-${s.type}-${secs}`,
+        key: `neg-${s.type}-${secs}-${charges ?? ''}`,
         positive: false,
-        label: `${statusDisplayName(s.type)} (${secs}s)`,
+        label,
         statusType: s.type,
         pngSrc,
+        propio: Boolean(pngSrc),
         fallbackType: s.type,
         secs,
+        charges,
       });
     }
   }
@@ -405,12 +404,15 @@ export function updateHud(this: GameHUD,
   for (const s of playerStatuses) {
     if (s.type === 'haste' && s.remaining > 0) {
       const secs = Math.ceil(s.remaining);
+      const pngSrc = imagenEstado('haste') ?? undefined;
       slots.push({
         key: `pos-haste-${secs}`,
         positive: true,
         label: `${statusDisplayName(s.type)} (${secs}s)`,
         statusType: s.type,
-        pngSrc: 'assets/ui/player/status_crystal_mark.png',
+        pngSrc,
+        propio: Boolean(pngSrc),
+        fallbackType: s.type,
         secs,
       });
     }
@@ -453,13 +455,18 @@ export function updateHud(this: GameHUD,
             ? 'assets/ui/player/status_slot_critical.png'
             : 'assets/ui/player/status_slot_normal.png';
         const iconMarkup = s.pngSrc
-          ? `<img class="player-status-icon-img" src="${s.pngSrc}" alt="">`
+          ? `<img class="player-status-icon-img${s.propio ? ' estado-icon' : ''}" src="${s.pngSrc}" alt="">`
           : `<span class="player-status-icon-svg">${statusIcon(s.fallbackType ?? 'haste', '16px')}</span>`;
+        const frameMarkup = s.propio
+          ? ''
+          : `<img class="player-status-frame-img" src="${frameSrc}" alt="" aria-hidden="true">`;
+        const chargesMarkup = s.charges ? `<span class="player-status-charges">×${s.charges}</span>` : '';
         const statusAttr = s.statusType ? ` data-status-type="${s.statusType}"` : '';
         return (
           `<div class="player-status-slot ${s.positive ? 'positive' : 'negative'}"${statusAttr} title="${s.label}" aria-label="${s.label}">` +
           iconMarkup +
-          `<img class="player-status-frame-img" src="${frameSrc}" alt="" aria-hidden="true">` +
+          frameMarkup +
+          chargesMarkup +
           `${s.secs !== undefined ? `<span class="player-status-timer">${s.secs}s</span>` : ''}` +
           `</div>`
         );

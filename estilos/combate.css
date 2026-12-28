@@ -359,6 +359,27 @@
   object-fit: cover;
   border-radius: 2px;
 }
+.boss-status-icon-img.estado-icon {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 0;
+}
+.boss-status-charges {
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  padding: 0 3px;
+  border-radius: 2px;
+  background: rgba(10, 8, 8, 0.88);
+  color: #f8e9c8;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px #000;
+}
 
 .boss-status-icon-svg {
   position: absolute;
@@ -838,6 +859,27 @@
   object-fit: cover;
   border-radius: 2px;
 }
+.player-status-icon-img.estado-icon {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 0;
+}
+.player-status-charges {
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  padding: 0 3px;
+  border-radius: 2px;
+  background: rgba(8, 10, 14, 0.9);
+  color: #f6ebd4;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px #000;
+}
 
 .player-status-icon-svg {
   position: absolute;
@@ -913,6 +955,7 @@
   .player-status-slot { width: 28px; height: 28px; }
   .player-status-icon-img,
   .player-status-icon-svg { inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); }
+  .player-status-icon-img.estado-icon { inset: 0; width: 100%; height: 100%; }
   .player-status-timer { font-size: 8px; }
 }
 /* Floating Damage Numbers & Combat Callouts */
@@ -1199,7 +1242,7 @@ body:has(#boss-hud.visible) #toast-banner { top: max(150px, calc(env(safe-area-i
 .boss-bottom-tray { top: 79%; }
 .boss-statuses-row { padding: 0; gap: 7px; background: none; border: 0; box-shadow: none; }
 .boss-status-slot { width: 34px; height: 34px; }
-.boss-status-timer { right: -4px; bottom: -4px; min-width: 17px; padding: 0 3px; text-align: center; font-size: 12px; line-height: 16px; background: #0d0f16; border: 1px solid #a27a48; border-radius: 3px; }
+.boss-status-timer { right: 0; bottom: 0; min-width: 17px; padding: 0 3px; text-align: center; font-size: 12px; line-height: 16px; background: #0d0f16; border: 1px solid #a27a48; border-radius: 3px; }
 @media (max-width: 860px), (pointer: coarse) { .rombo-elemento { width: 22px; height: 22px; } .boss-status-slot { width: 24px; height: 24px; } .boss-overload-sec { font-size: 16px; } }
 /* con un custodio delante no estorban ni el reloj ni los encargos */
 #hud:has(#boss-hud.visible) #quest-tracker, #hud:has(#boss-hud.visible) #hud-env-pill { opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }

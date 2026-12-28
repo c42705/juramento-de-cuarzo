@@ -1,7 +1,7 @@
 // Estados nuevos de Sela, sus objetos, recetas, proteccion y guardado.
 // Uso: PAGINA=.pruebas/lead.html node --experimental-websocket tools/pruebas/estados.mjs
 import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
-import { spawn } from 'child_process'; import path from 'path';
+import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), w = (ms) => new Promise((r) => setTimeout(r, ms));
 const PW = 9300 + process.pid % 200, PD = PW + 300, perfil = crearPerfil();
 const srv = spawn('python3', ['-I', '-m', 'http.server', PW, '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });
@@ -224,6 +224,96 @@ try {
     g.screen='playing';game.sim(0.05);const sels=['brine','petrify','silence','bleed'].map(t=>document.querySelector('#player-hud [data-status-type="'+t+'"]')?true:false);
     return {sels}`);
   ok('los 4 estados nuevos salen con su icono en el HUD', r.sels.every(Boolean), r.sels);
+
+  // ---- 5b. Iconos nuevos de estado: 128x128, medidas, seis a la vez y capturas
+  r = await ev(`(async()=>{const ids=['burn','chill','frozen','marked','stagger','haste','brine','petrify','silence','bleed'];
+    return await Promise.all(ids.map(id=>new Promise(res=>{const i=new Image();const ok=()=>res(i.naturalWidth===128&&i.naturalHeight===128);i.onload=ok;i.onerror=()=>res(false);i.src='assets/ui/estados/'+id+'.png';})))})()`);
+  ok('los 10 dibujos de estado cargan a 128x128', r.length === 10 && r.every(Boolean), r);
+
+  const geometria = () => ev(`(()=>{
+    const out=[];
+    for(const slot of document.querySelectorAll('.player-status-slot,.boss-status-slot')){
+      const s=slot.getBoundingClientRect(), tag=(slot.dataset.statusType||slot.className.split(' ')[0]);
+      const cerca=(r)=>Math.abs(r.left-s.left)<=1&&Math.abs(r.top-s.top)<=1&&Math.abs(r.width-s.width)<=1&&Math.abs(r.height-s.height)<=1;
+      const dentro=(r)=>r.left>=s.left-1&&r.top>=s.top-1&&r.right<=s.right+1&&r.bottom<=s.bottom+1;
+      for(const f of slot.querySelectorAll('.player-status-frame-img,.boss-status-frame-img')){const r=f.getBoundingClientRect();out.push({que:tag,tipo:'marco',ok:cerca(r),d:[+r.left.toFixed(1),+r.top.toFixed(1),+r.width.toFixed(1),+r.height.toFixed(1),+s.width.toFixed(1),+s.height.toFixed(1)]});}
+      for(const i of slot.querySelectorAll('img.estado-icon')){const r=i.getBoundingClientRect();out.push({que:tag,tipo:'icono',ok:cerca(r)&&dentro(r),d:[+r.left.toFixed(1),+r.top.toFixed(1),+r.width.toFixed(1),+r.height.toFixed(1),+s.width.toFixed(1),+s.height.toFixed(1)]});}
+      for(const i of slot.querySelectorAll('img')){const r=i.getBoundingClientRect();if(!dentro(r))out.push({que:tag,tipo:'fuera',ok:false,d:[r.left,r.top,r.right,r.bottom,s.left,s.top,s.right,s.bottom]});}
+    }
+    const fila=(sel,extras)=>{const row=document.querySelector(sel);if(!row)return null;const rr=row.getBoundingClientRect();const slots=[...row.querySelectorAll('.player-status-slot,.boss-status-slot')].map(x=>x.getBoundingClientRect());
+      const dentro=rr.left>=-1&&rr.top>=-1&&rr.right<=innerWidth+1&&rr.bottom<=innerHeight+1&&slots.every(x=>x.left>=rr.left-1&&x.right<=rr.right+1&&x.top>=rr.top-1&&x.bottom<=rr.bottom+1);
+      const desborde=row.scrollWidth>row.clientWidth+1||row.scrollHeight>row.clientHeight+1;
+      const choca=extras.some(sel2=>{const o=document.querySelector(sel2);if(!o)return false;const r=o.getBoundingClientRect();if(!r.width||!r.height)return false;return !(rr.right<=r.left||rr.left>=r.right||rr.bottom<=r.top||rr.top>=r.bottom);});
+      return {n:slots.length,dentro,desborde,choca,rect:[+rr.left.toFixed(1),+rr.top.toFixed(1),+rr.width.toFixed(1),+rr.height.toFixed(1)]};};
+    const player=fila('#hud-statuses',['#aro','.player-bar-stage']);
+    const boss=fila('#boss-hud-statuses',['#boss-hud-name']);
+    const fs=document.querySelector('#hud-statuses .player-status-slot')?.getBoundingClientRect();
+    const iguales=fs?[...document.querySelectorAll('#hud-statuses .player-status-slot')].every(x=>{const r=x.getBoundingClientRect();return Math.abs(r.width-fs.width)<=1&&Math.abs(r.height-fs.height)<=1;}):false;
+    return {malos:out.filter(x=>!x.ok),revisados:out.length,player,boss,iguales};
+  })()`);
+
+  await c('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+  await w(200);
+  await J(`g.loadZone('vado_ceniza',0,6);for(const e of g.enemies){e.dead=true;try{g.scene.remove(e.group)}catch{}}g.enemies=[];g.closeMenu?.(false);g.closeShop?.(false);if(g.screen==='dialogue')g.closeDialogue?.(true);g.screen='playing';g.paused=false;
+    g.playerStatuses=[{type:'brine',remaining:60},{type:'petrify',remaining:60,charges:2},{type:'silence',remaining:60},{type:'bleed',remaining:60},{type:'burn',remaining:60},{type:'chill',remaining:60}];
+    g.statusProtection={};p.hp=p.maxHp;game.sim(0.05);return true`);
+  // jefe con seis estados para medir su fila
+  r = await J(`p.barreraVegaAbierta=true;g.loadZone('vega_cuarzo',-2,0);if(g.screen==='dialogue')g.closeDialogue?.(true);g.screen='playing';g.paused=false;const b=g.getActiveBoss();
+    if(!b)return {boss:false};
+    b.statuses=[{type:'burn',remaining:60},{type:'chill',remaining:60},{type:'frozen',remaining:60},{type:'marked',remaining:60},{type:'stagger',remaining:60},{type:'brine',remaining:60}];
+    g.playerStatuses=[{type:'brine',remaining:60},{type:'petrify',remaining:60,charges:2},{type:'silence',remaining:60},{type:'bleed',remaining:60},{type:'burn',remaining:60},{type:'chill',remaining:60}];
+    g.statusProtection={};p.hp=p.maxHp;game.sim(0.05);return {boss:true,rows:document.querySelectorAll('#boss-hud-statuses .boss-status-slot').length}`);
+  ok('jefe con seis estados y Sela con seis para medir las filas', r.boss && r.rows === 6, r);
+  const pid = ['burn','chill','frozen','marked','stagger','haste','brine','petrify','silence','bleed'];
+  for (const [W, H] of [[1280, 720], [1920, 1080]]) {
+    await c('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+    await w(200);
+    // reafirmar los seis estados de Sela y del jefe tras cambiar el tamaño
+    await J(`g.playerStatuses=[{type:'brine',remaining:60},{type:'petrify',remaining:60,charges:2},{type:'silence',remaining:60},{type:'bleed',remaining:60},{type:'burn',remaining:60},{type:'chill',remaining:60}];g.statusProtection={};p.hp=p.maxHp;const b=g.getActiveBoss();if(b)b.statuses=[{type:'burn',remaining:60},{type:'chill',remaining:60},{type:'frozen',remaining:60},{type:'marked',remaining:60},{type:'stagger',remaining:60},{type:'brine',remaining:60}];game.sim(0.05);return true`);
+    const g = await geometria();
+    ok(`${W}x${H}: marcos e iconos de estado miden lo mismo que su hueco y no se salen`, g.revisados > 0 && g.malos.length === 0, { revisados: g.revisados, malos: g.malos.slice(0, 4) });
+    ok(`${W}x${H}: la fila de Sela con seis estados cabe y no tapa el aro ni la barra`, g.player && g.player.n === 8 && g.player.dentro && !g.player.desborde && !g.player.choca, g.player);
+    ok(`${W}x${H}: la fila del jefe con seis estados cabe y no tapa el nombre`, g.boss && g.boss.n === 6 && g.boss.dentro && !g.boss.desborde && !g.boss.choca, g.boss);
+    ok(`${W}x${H}: escudo y marca miden igual que los iconos nuevos`, g.iguales, null);
+  }
+  // Detalles del slot: imagen nueva, sin marco viejo encima, tiempo, cargas, título y lector
+  r = await J(`const q=document.querySelector('#player-hud [data-status-type="petrify"]');const b=document.querySelector('#player-hud [data-status-type="brine"]');const h=document.querySelector('#player-hud [data-status-type="haste"]');
+    return {img:q?.querySelector('img.estado-icon')?.getAttribute('src'),sinMarco:!q?.querySelector('.player-status-frame-img'),srcB:b?.querySelector('img.estado-icon')?.getAttribute('src'),cargas:q?.querySelector('.player-status-charges')?.textContent,timer:q?.querySelector('.player-status-timer')?.textContent,title:q?.getAttribute('title'),aria:q?.getAttribute('aria-label')}`);
+  ok('Petrificación conserva tiempo, cargas, título y lector; Salitre usa su dibujo y sin marco viejo', r.img === 'assets/ui/estados/petrify.png' && r.sinMarco && r.srcB === 'assets/ui/estados/brine.png' && r.cargas === '×2' && /^\d+s$/.test(r.timer || '') && /2 cargas/.test(r.title || '') && r.title === r.aria, r);
+  // todos los ids usan su imagen en HUD (jugador y jefe)
+  r = await J(`g.playerStatuses=['burn','chill','frozen','marked','stagger','haste','brine','petrify','silence','bleed'].map((t,i)=>({type:t,remaining:60,charges:t==='petrify'?2:undefined}));
+    g.statusProtection={};p.hp=p.maxHp;game.sim(0.05);
+    return [...document.querySelectorAll('#player-hud .player-status-slot[data-status-type]')].map(x=>[x.dataset.statusType,x.querySelector('img.estado-icon')?.getAttribute('src')||''])`);
+  ok('los 10 estados del jugador usan assets/ui/estados/ID.png', pid.every((id) => r.some(([t, s]) => t === id && s === `assets/ui/estados/${id}.png`)), r);
+
+  // Captura real: Sela con Salitre, Petrificación, Silencio y Sangrado
+  await c('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+  await w(200);
+  await J(`g.loadZone('vado_ceniza',0,6);for(const e of g.enemies){e.dead=true;try{g.scene.remove(e.group)}catch{}}g.enemies=[];g.closeMenu?.(false);g.closeShop?.(false);if(g.screen==='dialogue')g.closeDialogue?.(true);g.screen='playing';g.paused=false;
+    g.playerStatuses=[{type:'brine',remaining:30},{type:'petrify',remaining:30,charges:2},{type:'silence',remaining:30},{type:'bleed',remaining:30}];g.statusProtection={};p.hp=p.maxHp;game.sim(0.05);return true`);
+  await w(700);
+  fs.writeFileSync(`${R}/.pruebas/estados/juego.png`, Buffer.from((await c('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'));
+
+  // Menú donde se explican los estados + captura
+  await J(`g.openMenu('attributes');const h=g.hud;const i=h.menuEntries.findIndex(e=>e.id==='attr_estados');if(i>=0){h.menuSelectedIdx=i;h.renderMenuSelection();}return i`);
+  await w(300);
+  for (let k = 0; k < 30; k++) { await w(120); if (await ev(`(()=>{const im=[...document.querySelectorAll('#menu-inspector .est-icono')];return im.length>=10&&im.every(i=>i.complete&&i.naturalWidth===128)})()`)) break; }
+  fs.writeFileSync(`${R}/.pruebas/estados/juego_menu.png`, Buffer.from((await c('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'));
+  r = await J(`const h=g.hud;const im=[...document.querySelectorAll('#menu-inspector .est-icono')];
+    const okEst=im.length===10&&im.every(i=>/assets\\/ui\\/estados\\/[a-z]+\\.png/.test(i.getAttribute('src')||'')&&i.naturalWidth===128&&i.naturalHeight===128);
+    h.setMenuTab('craft');const j=h.menuEntries.findIndex(e=>e.id==='craft_balsamo_sal');if(j>=0){h.menuSelectedIdx=j;h.renderMenuSelection();}
+    const ayuda=[...document.querySelectorAll('#menu-inspector .insp-lore .est-icono')].map(i=>i.getAttribute('src'));
+    g.closeMenu(false);return {okEst,n:im.length,ayuda}`);
+  ok('el menú de Estados y la ayuda de recetas usan los dibujos nuevos', r.okEst && r.ayuda.includes('assets/ui/estados/brine.png'), r);
+
+  // Llaves de todas las hojas de estilos/
+  const hojas = fs.readdirSync(path.join(R, 'estilos')).filter((f) => f.endsWith('.css'));
+  const malas = hojas.filter((f) => {
+    const s = fs.readFileSync(path.join(R, 'estilos', f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""');
+    let d = 0; for (const ch of s) { if (ch === '{') d++; else if (ch === '}') { d--; if (d < 0) return true; } } return d !== 0;
+  });
+  ok('las llaves de todas las hojas de estilos/ cuadran', hojas.length > 0 && malas.length === 0, malas);
+  await c('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
 
   // ---- 6. Guardar y cargar, incluida partida vieja
   await base();

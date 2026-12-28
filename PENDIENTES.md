@@ -2,11 +2,16 @@
 
 Apartados para atender algo de más prioridad. Última versión publicada: `prueba-27-dic-noche` (Prueba 4). Las decisiones ya tomadas están en `DECISIONES.md`; no se vuelven a preguntar.
 
-## Plan propuesto (27-12, tarde; pendiente de que el usuario lo confirme)
-1. **Hasta el jueves 31, delegado:** Abadesa, Ile y Basto (con la confesión del Anciano); finales; fundido entre zonas; Capilla a plazos o por la grieta; borradores de los tres dibujos desde el 29.
-2. **Desde el jueves:** tres cristales y cámara del altar (boceto antes); subjefes 4 a 6, salas y Veredicto por partes; recompensa del Rey Ciego; Partida nueva +.
-3. **Pulido, con borrador:** animación jugosa y rotura visible; minimapa y ayudas.
-4. **Al final:** voces (con los textos cerrados), apertura (espera guion del usuario), Sela 3D, interiores y logotipos.
+## Orden de trabajo (27-12, noche; sustituye al plan de la tarde)
+**Aprobado, en cola para DeepSeek (uno detrás de otro; encargos en `docs/encargos/`):**
+1. Iconos de estado en la barra (35) · 2. Hielo y cuarzo (36) · 3. Seis especiales de armas (33) · 4. Altar Helado (32) · 5. Puerta final con el emblema (sin encargo aún; `.pruebas/lugares/puerta_a.jpg`).
+
+**Aprobado en idea, falta diseño o encargo:**
+6. Subjefes de las tres llaves (Viejo del Ámbar, Perforador, Juez de la Campana), sus salas y las llaves por partes.
+7. Accesorio en que se funden las llaves (potencia al Veredicto), y premio del Rey Ciego: niveles y armadura.
+8. Mejor equipo antes del final: nada nuevo entre los niveles 34 y 99 salvo la Regalia.
+9. Abadesa y Basto en el juego: dibujos hechos; falta decidir la Esquirla.
+10. Finales, Capilla y fundido entre zonas; mapas nuevos: Páramo y molino.
 
 **Abadesa:** diálogos hechos y cotejados con el guion en `contenido/en_espera/20_abadesa.json` (encargo en `docs/encargos/`). No está en el juego: faltan su dibujo aprobado y decidir quién da la Esquirla. Al tenerlos, moverla a `contenido/historia/` y probarla en el navegador.
 
