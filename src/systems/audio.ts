@@ -2,6 +2,7 @@ import { NIVEL, NIVEL_TEMA } from '../data/nivelesSonido';
 import { createAudio } from '@pillowfort/web-kit/audio';
 import { BANCOS } from '../data/bancosSonido';
 import type { EndingId } from '../types';
+import { rutaAsset } from './rutas';
 
 export type BgmTrack = 'pueblo' | 'title' | 'vado' | 'boss' | 'custodian' | 'custodian_p3' | 'rey_ciego_final' | MusicaZona;
 /** Se cargan al sonar por primera vez, no al arrancar */
@@ -54,7 +55,7 @@ const CURVA_ENTRA = Float32Array.from({ length: 33 }, (_, i) => Math.sin((i / 32
 const VOCES_IDS = new Set(['sela_dolor_1', 'sela_dolor_2', 'sela_esfuerzo', 'dialogo']);
 const INTERFAZ_IDS = new Set(['menu_mover', 'menu_aceptar', 'menu_cancelar', 'menu_abrir', 'partida_nueva', 'objeto_nuevo', 'comprar', 'equipar', 'forjar', 'viaje']);
 const BASE_CANAL: Record<Canal, number> = { efectos: 0.82, interfaz: 0.76, voces: 0.82 };
-const rutaBanco = (archivo: string): string => (/^(?:https?:|\/|assets\/)/.test(archivo) ? archivo : `assets/audio/${archivo}`);
+const rutaBanco = (archivo: string): string => rutaAsset(/^(?:https?:|\/|assets\/)/.test(archivo) ? archivo : `assets/audio/${archivo}`);
 const canalDe = (id: string): Canal => (id.startsWith('vo_') || VOCES_IDS.has(id) ? 'voces' : INTERFAZ_IDS.has(id) ? 'interfaz' : 'efectos');
 
 export class GameAudio {
@@ -632,7 +633,7 @@ export class GameAudio {
       track === 'title'
         ? 'bgm_title'
         : track === 'rey_ciego_final'
-        ? 'assets/audio/bgm_rey_ciego_final.mp3'
+        ? rutaAsset('assets/audio/bgm_rey_ciego_final.mp3')
         : track === 'custodian_p3'
         ? 'bgm_custodian_p3'
         : track === 'custodian'
@@ -643,8 +644,8 @@ export class GameAudio {
         ? 'bgm_pueblo'
         : track === 'vado'
         ? 'bgm_vado'
-        : `assets/audio/bgm_${track}.mp3`;
-    const archivo = key.split('/').pop()!.replace('.mp3', '').replace('custodian_p3', 'custodian_phase3').replace(/custodian$/, 'custodian_epic');
+        : rutaAsset(`assets/audio/bgm_${track}.mp3`);
+    const archivo = track === 'custodian_p3' ? 'bgm_custodian_phase3' : track === 'custodian' ? 'bgm_custodian_epic' : track === 'rey_ciego_final' ? 'bgm_rey_ciego_final' : `bgm_${track}`;
     this.audio.playBgm(key, {
       loop: true,
       volume: NIVEL_TEMA[`${archivo}.mp3`] ?? 1,
@@ -689,7 +690,7 @@ export class GameAudio {
     if (!ctx || !bus || this.audio.isMuted() || this.voiceVolume <= 0) return;
     const gen = this.vozFinalGen;
     this.apartaMusica(MUSICA_BAJO_VOZ, 0.5);
-    void this.cargaBuffer(`assets/audio/vo_${endingId}.mp3`).then((buf) => {
+    void this.cargaBuffer(rutaAsset(`assets/audio/vo_${endingId}.mp3`)).then((buf) => {
       if (gen !== this.vozFinalGen) return;
       if (!buf) { this.apartaMusica(1, 0.5); return; }
       const src = ctx.createBufferSource(), gan = ctx.createGain();
@@ -786,7 +787,7 @@ export class GameAudio {
       this.custodianPhaseFallbackTimer = window.setTimeout(finish, 5500);
       return;
     }
-    const src = `assets/audio/vo_${kind}_${cue}.mp3`;
+    const src = rutaAsset(`assets/audio/vo_${kind}_${cue}.mp3`);
     try {
       const el = new Audio(src);
       el.volume = Math.min(1, 1.0 * this.voiceVolume);

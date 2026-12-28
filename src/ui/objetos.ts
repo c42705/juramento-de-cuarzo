@@ -2,6 +2,7 @@ import { EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
 import { ORDEN_RAREZA, RAREZAS } from '../systems/lootTable';
 import { nivelArma, nivelEquipo } from '../systems/progression';
 import { ESPECIALES, mejorasEspecial } from '../data/especiales';
+import { rutaAsset } from '../systems/rutas';
 import type { AccessoryId, ArmorId, ItemRarity, PendingBossDrop, PersistentProgress, WeaponId } from '../types';
 
 /** Como se escriben los objetos en pantalla: precio con moneda, rareza, nivel y comparacion con lo equipado */
@@ -19,7 +20,7 @@ export function precio(n: number, o: { signo?: '+'; falta?: boolean; grande?: bo
   const voz = `${o.signo === '+' ? 'más ' : ''}${v} ${v === 1 ? 'moneda' : 'monedas'}${o.falta ? ', no te alcanza' : ''}`;
   return (
     `<span class="precio${o.falta ? ' falta' : ''}" role="img" aria-label="${voz}">` +
-    `<span class="precio-dibujo"><img src="assets/ui/${dibujo}.png" alt=""></span>${o.signo ?? ''}${v}</span>`
+    `<span class="precio-dibujo"><img src="${rutaAsset(`assets/ui/${dibujo}.png`)}" alt=""></span>${o.signo ?? ''}${v}</span>`
   );
 }
 

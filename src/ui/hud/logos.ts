@@ -1,5 +1,6 @@
 import { ZONE_META } from '../../data/narrative';
 import type { ZoneId } from '../../types';
+import { rutaAsset } from '../../systems/rutas';
 
 /** Logotipos dibujados y números de daño en PNG. Los dibujos se preparan con tools/logos.py. */
 
@@ -67,14 +68,14 @@ function cifras(n: number, tipo: TipoFlotante): HTMLElement {
   if (fondo) {
     const f = document.createElement('b');
     f.className = `cifras-fondo ${fondo}`;
-    f.style.backgroundImage = `url(${BASE}${fondo}.png)`;
+    f.style.backgroundImage = `url(${rutaAsset(`${BASE}${fondo}.png`)})`;
     caja.append(f);
   }
   const signo = tipo === 'cura' ? '+' : tipo === 'player-hit' || tipo === 'block' ? '-' : '';
   [...`${signo}${n}${tipo === 'crit' ? '!' : ''}`].forEach((c, i) => {
     const s = document.createElement('i');
     s.className = c === '!' ? 'cifra fina' : 'cifra';
-    s.style.backgroundImage = `url(${BASE}num_${tira}.png)`;
+    s.style.backgroundImage = `url(${rutaAsset(`${BASE}num_${tira}.png`)})`;
     s.style.backgroundPositionX = `${(GLIFOS.indexOf(c) / (GLIFOS.length - 1)) * 100}%`;
     s.style.animationDelay = `${i * PASO_CIFRA_MS}ms`;
     caja.append(s);
@@ -87,7 +88,7 @@ function palabra(texto: string): HTMLElement | null {
   if (!p) return null;
   if (repetido(p.img, p.calla)) return document.createElement('span');
   const im = new Image();
-  im.src = `${BASE}${p.img}.png`;
+  im.src = rutaAsset(`${BASE}${p.img}.png`);
   im.alt = texto;
   im.className = 'logo-palabra';
   im.style.setProperty('--ancho', `${p.ancho}px`);
@@ -133,8 +134,9 @@ export function muestraAnuncio(texto: string): boolean {
   im.alt = texto;
   im.className = a.tono;
   im.onerror = () => {
-    if (a.respaldo && !im.src.endsWith(`/${a.respaldo}.png`)) {
-      im.src = `${BASE}${a.respaldo}.png`;
+    const respaldo = rutaAsset(`${BASE}${a.respaldo}.png`);
+    if (a.respaldo && !im.src.endsWith(`/${respaldo}`) && !im.src.endsWith(`/${a.respaldo}.png`)) {
+      im.src = respaldo;
       return;
     }
     const t = document.createElement('strong');
@@ -142,7 +144,7 @@ export function muestraAnuncio(texto: string): boolean {
     t.textContent = texto;
     im.replaceWith(t);
   };
-  im.src = `${BASE}${a.img}.png`;
+  im.src = rutaAsset(`${BASE}${a.img}.png`);
   capa.replaceChildren(im);
   quitaAnuncio = window.setTimeout(() => capa.replaceChildren(), 1000);
   return true;
@@ -157,7 +159,7 @@ export function muestraLogoZona(zona: ZoneId, primera: boolean): void {
   window.clearTimeout(quitaZona);
   capa.replaceChildren();
   const im = new Image();
-  im.src = `${BASE}${zona}.png`;
+  im.src = rutaAsset(`${BASE}${zona}.png`);
   im.alt = '';
   // zona sin emblema dibujado: su nombre escrito, en el mismo sitio
   im.onerror = () => {
@@ -179,7 +181,7 @@ export function muestraLogoDerrota(): void {
   capa.replaceChildren();
   document.getElementById('anuncio')?.replaceChildren();
   const im = new Image();
-  im.src = `${BASE}defeated.png`;
+  im.src = rutaAsset(`${BASE}defeated.png`);
   im.alt = '';
   im.className = 'derrota';
   im.onerror = () => im.remove();
@@ -187,4 +189,4 @@ export function muestraLogoDerrota(): void {
   quitaZona = window.setTimeout(() => capa.replaceChildren(), 2700);
 }
 
-export const emblemaZona = (zona: ZoneId): string => `${BASE}${zona}_s.png`;
+export const emblemaZona = (zona: ZoneId): string => rutaAsset(`${BASE}${zona}_s.png`);

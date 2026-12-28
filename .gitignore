@@ -18,3 +18,6 @@ arte/iconos/hojas/
 arte/iconos/ref/
 arte/sonido/opciones/
 arte/sonido/muestras/
+
+# version comprimida para publicar
+/dist/web/

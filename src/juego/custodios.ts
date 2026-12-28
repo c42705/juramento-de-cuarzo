@@ -5,6 +5,7 @@ import { atlasJefe, cenizaDe } from '../systems/jefeRig';
 import { BOSS_TALLA, BOSS_CUERPO, colorJefe, COLOR_DESPERTAR } from './comun';
 import { disposeObject } from '../world/scenery';
 import type { JuramentoGame } from '../main';
+import { cargaTexturaSprite } from './escena';
 
 /** Cuerpo articulado de los custodios: cambio de fase, brillo y derrota en ceniza */
 
@@ -128,7 +129,8 @@ export function agoniza(this: JuramentoGame, e: LiveEnemy, dt: number): void {
 
 /** Dibujo del custodio segun su fase (o la furia de Maren) */
 export function vesteJefe(this: JuramentoGame, e: LiveEnemy): void {
-  const t = this.spriteTexCache.get(atlasJefe(e.arch.kind, e.furia ? 4 : e.phase)), mat = e.spriteMesh.material as THREE.MeshStandardMaterial;
+  const rutaAtlas = atlasJefe(e.arch.kind, e.furia ? 4 : e.phase);
+  const t = this.spriteTexCache.get(rutaAtlas) ?? cargaTexturaSprite.call(this, rutaAtlas), mat = e.spriteMesh.material as THREE.MeshStandardMaterial;
   if (!t || !e.rig) return;
   e.rig.furia = Boolean(e.furia);
   if (e.arch.kind === 'maren') mat.color.setHex(e.phase === 3 && !e.furia ? 0xd2d6de : 0xffffff); // la bata blanca no se quema

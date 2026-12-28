@@ -15,6 +15,7 @@ import { warningTexture, addRimLight } from '../world/scenery';
 import { SPRITE_BOTTOM_PAD, BOSS_TALLA, BOSS_ALCANCE, BOSS_CUERPO, GROUNDED_BILLBOARD_Q, createGroundedSpriteGeometry, createContactShadow, createOcclusionSilhouetteMaterial, colorJefe, BRILLO, COLOR_DESPERTAR, CADENA, empujarDeColisionadores } from './comun';
 import { SALITRE_ENEMIGO, esJefeOSubjefe } from '../data/especiales';
 import type { JuramentoGame } from '../main';
+import { cargaTexturaSprite } from './escena';
 
 /** Aparicion e inteligencia de enemigos y custodios */
 
@@ -29,7 +30,8 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
   const rig = arch.isBoss ? creaRig(arch.kind) : undefined;
   const g = new THREE.Group();
   const bicho = rig ? null : creaBicho(arch.kind, arch.scale, g);
-  const tex = this.spriteTexCache.get(rig ? atlasJefe(arch.kind, 1) : bicho ? (esSubjefeBicho(arch.kind) ? ATLAS_SUBJEFE : ATLAS_BICHO) : arch.spritePath);
+  const rutaTex = rig ? atlasJefe(arch.kind, 1) : bicho ? (esSubjefeBicho(arch.kind) ? ATLAS_SUBJEFE : ATLAS_BICHO) : arch.spritePath;
+  const tex = this.spriteTexCache.get(rutaTex) ?? cargaTexturaSprite.call(this, rutaTex);
   const pad = SPRITE_BOTTOM_PAD[arch.spritePath] ?? 0.06;
   const mat = new THREE.MeshStandardMaterial({
     map: tex ?? null,

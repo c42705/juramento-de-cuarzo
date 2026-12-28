@@ -1,3 +1,4 @@
+import { rutaAsset } from '../../systems/rutas';
 import type { EstiloMundo } from '../../data/estilos';
 import { EQUIPMENT, ITEMS, WEAPONS } from '../../data/items';
 import type { MenuTabId, PersistentProgress, SpellId } from '../../types';
@@ -472,7 +473,7 @@ export function renderMenuSelection(this: GameHUD): void {
     if (this.activeMenuTab === 'journal' && entry.targetZone) {
       const i = this.menuInspector.querySelector('.insp-header');
       i?.querySelector('.insp-icon-box')?.remove();
-      i?.insertAdjacentHTML('beforebegin', `<img class="vista-zona" src="assets/ui/menus/zonas/${entry.targetZone}.jpg" alt="">`);
+      i?.insertAdjacentHTML('beforebegin', `<img class="vista-zona" src="${rutaAsset(`assets/ui/menus/zonas/${entry.targetZone}.jpg`)}" alt="">`);
     }
     if (this.activeMenuTab === 'equipment' && this.lastProgress) comparaEquipo(entry.id, this.menuInspector, progresoDelHueco(this, this.lastProgress));
     if (this.activeMenuTab === 'inventory') {

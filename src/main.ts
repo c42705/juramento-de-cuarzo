@@ -704,6 +704,7 @@ export class JuramentoGame {
   readonly escenarios = new Map<EstiloMundo, Promise<Scenery>>();
 
   startingGame = false;
+  cargaDiferida: Promise<void> | null = null;
   async startGame(reset: boolean): Promise<void> {
     if (!this.textures || this.startingGame) return;
     this.startingGame = true;
@@ -718,6 +719,7 @@ export class JuramentoGame {
         this.audio.playBgm(this.hasActiveBoss() || this.getActiveSubjefe() ? 'boss' : escena.musicaDeZona(this.progress.zone));
       });
 
+      void escena.precargaDiferida.call(this);
       if (reset) {
         await clearProgress();
         this.resetCombatState(true);

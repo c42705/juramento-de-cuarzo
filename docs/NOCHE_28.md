@@ -5,7 +5,7 @@ Nada creativo sin él: se deja listo y anotado para que lo apruebe. No se public
 
 Orden (un solo encargo que escriba a la vez):
 1. [x] Especiales: errores, luz y partículas (encargo 41)
-2. [ ] Compresión del juego para publicar (42)
+2. [x] Compresión del juego para publicar (42)
 3. [ ] Rendimiento: 60 fps medidos por zona y jefe; tirones de carga (43)
 4. [ ] Idiomas: sacar los textos, selector y traducción al inglés (44)
 5. [ ] Refactor de archivos grandes, sin cambiar nada visible (45)
@@ -19,3 +19,4 @@ Si sobra tiempo: Abadesa (40), con los textos nuevos aparte para que él los lea
 - Historia: `docs/revision_historia.md`, 34 puntos; 3 corregidos. Los demás esperan su decisión; primero el 3 (Cripta y Pozo), el 4 (Capilla y peaje), el 19 y 20 (debilidades) y el 31 («vosotros» en los carteles de las Minas).
 - Publicar: `docs/PUBLICAR.md`. Confirmar si la cuenta «pago» de ElevenLabs tenía suscripción activa; cuatro voces del reparto se hicieron con la cuenta gratis.
 - Especiales: capturas reales en .pruebas/especiales/tres.png; falta tu aprobación.
+- Compresión: 175 MB a 79 MB; hasta el título se bajan 14 MB en vez de 54. Son 980 archivos: muy cerca del límite de 1.000 que se cita para itch.io (si hace falta, se unen los sonidos cortos en un solo archivo).

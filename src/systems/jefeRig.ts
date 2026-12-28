@@ -5,7 +5,9 @@ import { RUIDO } from './legendVfx';
 /** Custodio cortado de sus hojas de referencia: varias vistas y un atlas por forma (la 4 es la Furia Abisal de Maren). */
 export type JefeRig = HojaRig;
 export const creaRig = (kind: string): JefeRig => new HojaRig(kind);
-export const atlasJefe = (kind: string, forma: number): string => `assets/jefes/${kind}_f${forma}.webp`;
+import { rutaAsset } from './rutas';
+
+export const atlasJefe = (kind: string, forma: number): string => rutaAsset(`assets/jefes/${kind}_f${forma}.webp`);
 export const atlasesJefe = (kind: string): string[] => (kind === 'maren' ? [1, 2, 3, 4] : [1, 2, 3]).map((f) => atlasJefe(kind, f));
 
 /** Muerte: el cuerpo se vuelve ceniza y se deshace hacia donde sopla el viento. `t` va de 0 a 1; el frente sigue la misma formula que HojaRig.frente */

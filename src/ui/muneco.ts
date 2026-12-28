@@ -1,7 +1,8 @@
 // Sela de verdad (el muneco del juego, por capas) en su hornacina: respira, gira, prueba la ropa y se le ven los accesorios
 import { SelaRig, type SelaAction } from '../systems/selaRig'; import { SELA_PUNTOS, SELA_RECT } from '../data/selaAnim';
 import type { ArmorId, WeaponId } from '../types';
-const A = 'assets/ui/menus/', img = (f: string) => { const i = new Image(); i.src = A + f + '.png'; return i; };
+import { rutaAsset } from '../systems/rutas';
+const A = 'assets/ui/menus/', img = (f: string) => { const i = new Image(); i.src = rutaAsset(A + f + '.png'); return i; };
 export const W = 140, H = 180; const DX = 82, DY = 5; // recorte del lienzo de 304x216
 type Pt = [number, number]; interface Ancla { izq: Pt; pies: [Pt, Pt]; pecho: Pt | null; cinto: Pt; cab: number }
 // donde va cada cosa segun hacia donde mira, en pixeles del lienzo del muneco (reposo). Para el combate habria que exportarlas por cuadro, como SELA_PUNTOS

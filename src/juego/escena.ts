@@ -9,7 +9,7 @@ import { saveProgress } from '../systems/storage';
 import { loadStatusParticleTextures, StatusParticleRig } from '../systems/statusParticles';
 import { daForma, FORMA } from '../systems/formas';
 import type { EstiloMundo } from '../data/estilos';
-import { atlasesJefe } from '../systems/jefeRig';
+import { atlasJefe, atlasesJefe } from '../systems/jefeRig';
 import { ATLAS_BICHO, ATLAS_SUBJEFE } from '../systems/bichoRig';
 import type { ZoneId } from '../types';
 import type { MusicaZona } from '../systems/audio';
@@ -189,15 +189,10 @@ export async function loadCoreAssets(this: JuramentoGame): Promise<void> {
   this.textures = { cobble, grass, sima, stoneWall, pineFoliage, pineBark, bushFoliage, moss, props, scenery };
   await this.rig.equip(this.progress.equippedArmor, this.progress.equippedWeapon);
 
-  // Preload all enemy, awakened boss & NPC sprites
+  // Lo justo para el titulo: atlas de los enemigos comunes, primera forma del Centinela (calienta shaders) y NPCs.
+  // Cualquier custodio de fase posterior, sus hojas y los finales se cargan al entrar en partida (precargaDiferida).
   const spritePaths = [
-    'assets/sprites/boss_centinela.png',
-    'assets/sprites/boss_centinela_awakened.png',
-    'assets/sprites/boss_maren.png',
-    'assets/sprites/boss_maren_awakened.png',
-    'assets/sprites/boss_rey_ciego.png',
-    'assets/sprites/boss_rey_ciego_awakened.png',
-    ...['centinela', 'maren', 'rey_ciego'].flatMap(atlasesJefe),
+    atlasJefe('centinela', 1),
     ATLAS_BICHO,
     ...imagenesDePersonajes(),
   ];
@@ -226,17 +221,8 @@ export async function loadCoreAssets(this: JuramentoGame): Promise<void> {
   }
   this.magia.asignarTexturasHojas({ corriente: hojaCorriente, marea: hojaMarea, derrumbe: hojaDerrumbe });
 
-  // Warm-cache ending illustrations & unified skill icons so menus and battle HUD render instantaneously
+  // Iconos de habilidad (pequenos): calentar ya para que el HUD de combate no parpadee
   for (const url of [
-    'assets/ui/ending_shatter.png',
-    'assets/ui/ending_shatter_2.png',
-    'assets/ui/ending_shatter_3.png',
-    'assets/ui/ending_seal.png',
-    'assets/ui/ending_seal_2.png',
-    'assets/ui/ending_seal_3.png',
-    'assets/ui/ending_ash.png',
-    'assets/ui/ending_ash_2.png',
-    'assets/ui/ending_ash_3.png',
     'assets/ui/atb/icon_ember.png',
     'assets/ui/atb/icon_frost_ring.png',
     'assets/ui/atb/icon_mend.png',
@@ -249,6 +235,63 @@ export async function loadCoreAssets(this: JuramentoGame): Promise<void> {
     const img = new Image();
     img.src = url;
   }
+}
+
+/** Textura de sprite bajo demanda: si aun no estaba en cache la empieza a cargar y la devuelve ya para el material. */
+export function cargaTexturaSprite(this: JuramentoGame, p: string): THREE.Texture {
+  let tex = this.spriteTexCache.get(p);
+  if (!tex) {
+    tex = this.texLoader.load(p, (t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.magFilter = THREE.NearestFilter;
+      t.minFilter = THREE.NearestFilter;
+      t.generateMipmaps = false;
+    });
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.NearestFilter;
+    tex.generateMipmaps = false;
+    tex.userData.shared = true;
+    this.spriteTexCache.set(p, tex);
+  }
+  return tex;
+}
+
+/** Resto de hojas de custodios y finales: no bloquea el titulo, se carga al empezar/continuar partida. */
+export function precargaDiferida(this: JuramentoGame): Promise<void> {
+  if (this.cargaDiferida) return this.cargaDiferida;
+  const spritePaths = [
+    'assets/sprites/boss_centinela.png',
+    'assets/sprites/boss_centinela_awakened.png',
+    'assets/sprites/boss_maren.png',
+    'assets/sprites/boss_maren_awakened.png',
+    'assets/sprites/boss_rey_ciego.png',
+    'assets/sprites/boss_rey_ciego_awakened.png',
+    ...['centinela', 'maren', 'rey_ciego'].flatMap(atlasesJefe),
+  ];
+  this.cargaDiferida = (async () => {
+    await Promise.all(spritePaths.map(async (p) => {
+      if (this.spriteTexCache.has(p)) return;
+      const tex = await this.loadTexture(p, true);
+      tex.userData.shared = true;
+      this.spriteTexCache.set(p, tex);
+    }));
+    for (const url of [
+      'assets/ui/ending_shatter.png',
+      'assets/ui/ending_shatter_2.png',
+      'assets/ui/ending_shatter_3.png',
+      'assets/ui/ending_seal.png',
+      'assets/ui/ending_seal_2.png',
+      'assets/ui/ending_seal_3.png',
+      'assets/ui/ending_ash.png',
+      'assets/ui/ending_ash_2.png',
+      'assets/ui/ending_ash_3.png',
+    ]) {
+      const img = new Image();
+      img.src = url;
+    }
+  })();
+  return this.cargaDiferida;
 }
 
 export function buildPlayerRig(this: JuramentoGame): void {

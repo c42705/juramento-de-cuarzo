@@ -1,3 +1,4 @@
+import { rutaAsset } from '../../systems/rutas';
 import { dibujaFlotante, muestraAnuncio } from './logos';
 import { ITEMS } from '../../data/items';
 import { huecosDe } from '../../data/hechizosArma';
@@ -56,7 +57,7 @@ export function getSpellCardTheme(this: GameHUD, sid: SpellId): {
   costCol: string;
   icon: string;
 } {
-  const icon = `assets/ui/atb/icon_${sid}.png`;
+  const icon = rutaAsset(`assets/ui/atb/icon_${sid}.png`);
   switch (sid) {
     case 'frost_ring':
     case 'ice_wall':

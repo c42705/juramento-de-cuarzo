@@ -1,3 +1,4 @@
+import { rutaAsset } from '../../systems/rutas';
 import { ESTILOS } from '../../data/estilos';
 import { POSTFX_NIVELES } from '../../systems/postfx';
 import { psGlyph, uiIcon } from '../glyphs';
@@ -194,7 +195,7 @@ export function buildSystemTab(this: GameHUD): void {
               </div>
             </div>
             <div class="estilos-mundo">
-              ${ESTILOS.map((e) => `<button type="button" data-estilo="${e.id}" class="${e.id === this.estilo ? 'active' : ''}" aria-pressed="${e.id === this.estilo}"><img src="assets/ui/estilos/${e.id}.webp" alt=""><span>${e.nombre}</span></button>`).join('')}
+              ${ESTILOS.map((e) => `<button type="button" data-estilo="${e.id}" class="${e.id === this.estilo ? 'active' : ''}" aria-pressed="${e.id === this.estilo}"><img src="${rutaAsset(`assets/ui/estilos/${e.id}.webp`)}" alt=""><span>${e.nombre}</span></button>`).join('')}
             </div>
             <p class="insp-lore">${ESTILOS.find((e) => e.id === this.estilo)!.nota}</p>
           `),

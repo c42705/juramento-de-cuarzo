@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { SELA_ANIMS, SELA_CELDA, SELA_LARGO, SELA_PUNTOS, SELA_RECT } from '../data/selaAnim';
 import type { ArmorId, WeaponId } from '../types';
+import { rutaAsset } from './rutas';
 
 /** Lienzo de Sela: el pie cae en (CX, 168). Mas ancho que la celda para poder reflejar sin recortar. */
 export const RIG_W = 304;
@@ -126,7 +127,7 @@ export class SelaRig {
         resolve();
       };
       img.onerror = () => resolve();
-      img.src = `assets/sela/${name}.png`;
+      img.src = rutaAsset(`assets/sela/${name}.png`);
     });
   }
 

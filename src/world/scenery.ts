@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { rutaAsset } from '../systems/rutas';
 
 /**
  * Escenario pintado: suelo que mezcla materiales con una mascara, matas con viento que Sela aparta,
@@ -240,11 +241,11 @@ export class Scenery {
 
   static async load(sima: THREE.Texture, bark: THREE.Texture, aniso: number, piel?: string): Promise<Scenery> {
     const s = new Scenery();
-    if (piel) s.piel = { id: piel, ...((await fetch(`${DIR}pieles/pieles.json`).then((r) => r.json())) as Record<string, Omit<Piel, 'id'>>)[piel] };
+    if (piel) s.piel = { id: piel, ...((await fetch(rutaAsset(`${DIR}pieles/pieles.json`)).then((r) => r.json())) as Record<string, Omit<Piel, 'id'>>)[piel] };
     const pp = s.piel, dir = pp ? `${DIR}pieles/${pp.id}/` : DIR, ext = pp ? 'png' : 'webp';
     const L = new THREE.TextureLoader();
     const tex = async (n: string, srgb: boolean): Promise<THREE.Texture> => {
-      const t = await L.loadAsync(`${dir}${n}.${ext}`);
+      const t = await L.loadAsync(rutaAsset(`${dir}${n}.${ext}`));
       if (pp) t.magFilter = THREE.NearestFilter;
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.anisotropy = aniso;
@@ -254,8 +255,8 @@ export class Scenery {
     const [, , ind, bin] = await Promise.all([
       Promise.all((pp?.sprites ? COLOR_MAPS.filter((n) => n !== 'pino' && n !== 'hoja') : COLOR_MAPS).map(async (n) => (s.map[n] = await tex(n, true)))),
       Promise.all((pp?.sprites ? [] : NORMAL_MAPS).map(async (n) => (s.nor[n] = await tex(`${n}_n`, false)))),
-      fetch(`${DIR}modelos.json`).then((r) => r.json() as Promise<Record<string, ModelEntry>>),
-      fetch(`${DIR}modelos.bin`).then((r) => r.arrayBuffer()),
+      fetch(rutaAsset(`${DIR}modelos.json`)).then((r) => r.json() as Promise<Record<string, ModelEntry>>),
+      fetch(rutaAsset(`${DIR}modelos.bin`)).then((r) => r.arrayBuffer()),
     ]);
     for (const n of ['roca', 'piedra', 'barril', 'caja', 'farol', 'helecho']) {
       s.map[n].flipY = false;
@@ -264,14 +265,14 @@ export class Scenery {
     }
     if (pp?.sprites) await Promise.all(Object.keys(pp.sprites).map(async (n) => (s.map[n] = await tex(n, true))));
     for (const n of ['interior', 'interior_luz']) {
-      const t = (s.map[n] = await L.loadAsync(`${DIR}${n}.png`));
+      const t = (s.map[n] = await L.loadAsync(rutaAsset(`${DIR}${n}.png`)));
       t.magFilter = THREE.NearestFilter;
       t.anisotropy = aniso;
       t.colorSpace = THREE.SRGBColorSpace;
     }
-    const tb = (await fetch(`${DIR}biomas/biomas.json`).then((r) => r.json())) as Record<string, [number, number]>;
+    const tb = (await fetch(rutaAsset(`${DIR}biomas/biomas.json`)).then((r) => r.json())) as Record<string, [number, number]>;
     await Promise.all(Object.keys(tb).map(async (n) => {
-      const t = (s.map[n] = await L.loadAsync(`${DIR}biomas/${pp?.id ?? 'a'}/${n}.png`));
+      const t = (s.map[n] = await L.loadAsync(rutaAsset(`${DIR}biomas/${pp?.id ?? 'a'}/${n}.png`)));
       if (pp) { t.magFilter = THREE.NearestFilter; pp.tam[n] = (t.image as { width: number }).width; }
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.anisotropy = aniso;
