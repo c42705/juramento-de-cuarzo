@@ -100,19 +100,33 @@ export function elementoDeForma(f: Forma): ElementoParticula | undefined {
 }
 export interface FormaResuelta { codigo: number; cfg: ConfigElemento; silueta: boolean; elemento?: ElementoParticula }
 /** Forma final de una particula: las seis familias leen contenido/particulas.json; ceniza, pluma, hoja y gota son su silueta lisa */
+const _cacheForma = new Map<Forma, FormaResuelta>();
+const _cacheElemento = new Map<string, FormaResuelta>();
 export function resuelveForma(forma: Forma): FormaResuelta {
+  let r = _cacheForma.get(forma);
+  if (r) return r;
   const el = ELEMENTO_DE_FORMA[forma];
-  if (!el) return { codigo: FORMA[forma], cfg: CONFIG_NEUTRA, silueta: true };
-  const cfg = CONFIG_PARTICULAS[el];
-  return { codigo: codigoDeForma(cfg.forma), cfg, silueta: false, elemento: el };
+  if (!el) r = { codigo: FORMA[forma], cfg: CONFIG_NEUTRA, silueta: true };
+  else {
+    const cfg = CONFIG_PARTICULAS[el];
+    r = { codigo: codigoDeForma(cfg.forma), cfg, silueta: false, elemento: el };
+  }
+  _cacheForma.set(forma, r);
+  return r;
 }
 /** Igual que resuelveForma pero por elemento explicito de magia/leyenda */
 export function resuelveElemento(el: ElementoParticula | 'escarcha' | 'acero' | null | undefined): FormaResuelta {
-  if (!el) return { codigo: CODIGO_FORMA.estela, cfg: CONFIG_NEUTRA, silueta: false };
+  const clave = el ?? '';
+  let r = _cacheElemento.get(clave);
+  if (r) return r;
   const k = el === 'escarcha' ? 'hielo' : el === 'acero' ? null : el;
-  if (!k) return { codigo: CODIGO_FORMA.estela, cfg: CONFIG_NEUTRA, silueta: false };
-  const cfg = CONFIG_PARTICULAS[k as ElementoParticula];
-  return { codigo: codigoDeForma(cfg.forma), cfg, silueta: false, elemento: k as ElementoParticula };
+  if (!k) r = { codigo: CODIGO_FORMA.estela, cfg: CONFIG_NEUTRA, silueta: false };
+  else {
+    const cfg = CONFIG_PARTICULAS[k as ElementoParticula];
+    r = { codigo: codigoDeForma(cfg.forma), cfg, silueta: false, elemento: k as ElementoParticula };
+  }
+  _cacheElemento.set(clave, r);
+  return r;
 }
 /** Traduce el elemento de un arma/hechizo/estado al elemento de particulas, cuando el codigo si lo sabe */
 const ELEMENTO_DE_TIPO: Record<string, ElementoParticula> = {

@@ -20,3 +20,4 @@ Si sobra tiempo: Abadesa (40), con los textos nuevos aparte para que él los lea
 - Publicar: `docs/PUBLICAR.md`. Confirmar si la cuenta «pago» de ElevenLabs tenía suscripción activa; cuatro voces del reparto se hicieron con la cuenta gratis.
 - Especiales: capturas reales en .pruebas/especiales/tres.png; falta tu aprobación.
 - Compresión: 175 MB a 79 MB; hasta el título se bajan 14 MB en vez de 54. Son 980 archivos: muy cerca del límite de 1.000 que se cita para itch.io (si hace falta, se unen los sonidos cortos en un solo archivo).
+- Pausa de 02:44 a 11:27 (PC suspendida). El encargo 43 se cortó por tiempo; se cierra con 43b_cierre.

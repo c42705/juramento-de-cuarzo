@@ -172,12 +172,15 @@ export function spawnFloatingNumber(this: GameHUD,
 export function updateComboHud(this: GameHUD, hits: number, timerFrac: number, bonusPct: number): void {
   if (!this.comboHudEl) return;
   const visible = hits >= 2 && timerFrac > 0;
-  this.comboHudEl.classList.toggle('visible', visible);
+  if (this.lastComboVisible !== visible) { this.comboHudEl.classList.toggle('visible', visible); this.lastComboVisible = visible; }
   if (!visible) return;
-  if (this.comboNumEl) this.comboNumEl.textContent = `×${hits}`;
-  if (this.comboBonusEl) this.comboBonusEl.textContent = `+${Math.round(bonusPct)}% DAÑO`;
+  const num = `×${hits}`;
+  if (this.comboNumEl && this.lastComboNum !== num) { this.comboNumEl.textContent = num; this.lastComboNum = num; }
+  const bonus = `+${Math.round(bonusPct)}% DAÑO`;
+  if (this.comboBonusEl && this.lastComboBonus !== bonus) { this.comboBonusEl.textContent = bonus; this.lastComboBonus = bonus; }
   if (this.comboBarFillEl) {
-    this.comboBarFillEl.style.width = `${Math.max(0, Math.min(100, timerFrac * 100))}%`;
+    const bar = `${Math.max(0, Math.min(100, timerFrac * 100))}%`;
+    if (this.lastComboBar !== bar) { this.comboBarFillEl.style.width = bar; this.lastComboBar = bar; }
   }
 }
 
@@ -190,9 +193,11 @@ export function updateShieldSkillHud(this: GameHUD,
 ): void {
   const isActive = activeTimer > 0;
   const onCd = !isActive && cooldownTimer > 0;
-  if (this.crystalRingsEl) {
+  const cls = `${isActive ? 1 : 0}|${onCd ? 1 : 0}`;
+  if (this.crystalRingsEl && this.lastShieldCls !== cls) {
     this.crystalRingsEl.classList.toggle('shield-active', isActive);
     this.crystalRingsEl.classList.toggle('shield-cooldown', onCd);
+    this.lastShieldCls = cls;
   }
   if (this.crystalShieldRingEl) {
     const shieldFrac = isActive
@@ -201,13 +206,13 @@ export function updateShieldSkillHud(this: GameHUD,
       ? (maxCooldown - cooldownTimer) / Math.max(0.1, maxCooldown)
       : 1;
     const clamped = Math.max(0, Math.min(1, shieldFrac));
-    const circumInner = 235.619;
-    this.crystalShieldRingEl.style.strokeDashoffset = (circumInner * (1 - clamped)).toFixed(2);
+    const inner = (235.619 * (1 - clamped)).toFixed(2);
+    if (this.lastShieldInner !== inner) { this.crystalShieldRingEl.style.strokeDashoffset = inner; this.lastShieldInner = inner; }
   }
   if (this.crystalPoiseRingEl) {
     const poiseFrac = Math.max(0, Math.min(1, poise / 100));
-    const circumOuter = 282.743;
-    this.crystalPoiseRingEl.style.strokeDashoffset = (circumOuter * (1 - poiseFrac)).toFixed(2);
+    const outer = (282.743 * (1 - poiseFrac)).toFixed(2);
+    if (this.lastPoiseOuter !== outer) { this.crystalPoiseRingEl.style.strokeDashoffset = outer; this.lastPoiseOuter = outer; }
   }
 }
 
@@ -228,13 +233,19 @@ export function updateHud(this: GameHUD,
     p.atb >= 1.0 ||
     frostDiscountRemaining > 0 ||
     playerStatuses.some((s) => s.type === 'haste' && s.remaining > 0);
-  this.hpFillEl.style.width = `${hpPct}%`;
-  this.hpLagEl.style.width = `${hpPct}%`;
-  this.hpNumEl.textContent = `${Math.ceil(p.hp)} / ${p.maxHp}`;
-  this.hpFrameEl.setAttribute('aria-valuenow', String(Math.ceil(p.hp)));
-  this.hpFrameEl.setAttribute('aria-valuemax', String(p.maxHp));
-  this.playerHudEl.classList.toggle('critical', isCritical);
-  this.playerHudEl.classList.toggle('resonant', isResonant && !isCritical);
+  const hpWidth = `${hpPct}%`;
+  if (this.lastHpWidth !== hpWidth) { this.lastHpWidth = hpWidth; this.hpFillEl.style.width = hpWidth; this.hpLagEl.style.width = hpWidth; }
+  const hpNum = `${Math.ceil(p.hp)} / ${p.maxHp}`;
+  if (this.lastHpNum !== hpNum) { this.lastHpNum = hpNum; this.hpNumEl.textContent = hpNum; }
+  const ariaNow = String(Math.ceil(p.hp)), ariaMax = String(p.maxHp);
+  if (this.lastHpAriaNow !== ariaNow) { this.lastHpAriaNow = ariaNow; this.hpFrameEl.setAttribute('aria-valuenow', ariaNow); }
+  if (this.lastHpAriaMax !== ariaMax) { this.lastHpAriaMax = ariaMax; this.hpFrameEl.setAttribute('aria-valuemax', ariaMax); }
+  const hudCls = `${isCritical ? 'C' : ''}${isResonant && !isCritical ? 'R' : ''}`;
+  if (this.lastHudCls !== hudCls) {
+    this.lastHudCls = hudCls;
+    this.playerHudEl.classList.toggle('critical', isCritical);
+    this.playerHudEl.classList.toggle('resonant', isResonant && !isCritical);
+  }
 
   // Compact Clock + Day/Night Icon + Weather Icon pill
   const envKey = `${envInfo.timeText}|${envInfo.isNight}|${envInfo.weather}`;
@@ -273,27 +284,42 @@ export function updateHud(this: GameHUD,
 
   // 1. Boss Health, Posture/Stagger & Statuses (Top-Center when a Custodian is active)
   if (activeBoss) {
-    this.bossHudEl.classList.add('visible');
-    this.bossHudEl.classList.toggle('staggered', activeBoss.staggered);
-    this.bossHudEl.classList.toggle('recargando', activeBoss.recarga !== undefined);
-    if (activeBoss.recarga !== undefined) this.bossHudEl.style.setProperty('--recarga', `#${activeBoss.recarga.toString(16).padStart(6, '0')}`);
-    this.bossNameEl.textContent = activeBoss.name;
-    this.bossPhaseEl.textContent = activeBoss.recarga !== undefined ? activeBoss.phaseName : this.enRush ? this.rotuloRush : '';
-    if (this.bossWeakEl.title !== `Débil: ${activeBoss.weaknessLabel}`) {
-      this.bossWeakEl.title = `Débil: ${activeBoss.weaknessLabel}`;
-      this.bossWeakEl.setAttribute('aria-label', this.bossWeakEl.title);
+    if (!this.lastBossVisible) { this.bossHudEl.classList.add('visible'); this.lastBossVisible = true; }
+    const apura = activeBoss.overloadTimer <= 15 && activeBoss.recarga === undefined;
+    const bCls = `${activeBoss.staggered ? 1 : 0}|${activeBoss.recarga !== undefined ? 1 : 0}|${apura ? 1 : 0}`;
+    if (this.lastBossCls !== bCls) {
+      this.lastBossCls = bCls;
+      this.bossHudEl.classList.toggle('staggered', activeBoss.staggered);
+      this.bossHudEl.classList.toggle('recargando', activeBoss.recarga !== undefined);
+      this.bossHudEl.classList.toggle('apura', apura);
+    }
+    const recarga = activeBoss.recarga !== undefined ? `#${activeBoss.recarga.toString(16).padStart(6, '0')}` : '';
+    if (this.lastBossRecarga !== recarga) {
+      this.lastBossRecarga = recarga;
+      if (recarga) this.bossHudEl.style.setProperty('--recarga', recarga);
+      else this.bossHudEl.style.removeProperty('--recarga');
+    }
+    if (this.lastBossName !== activeBoss.name) { this.lastBossName = activeBoss.name; this.bossNameEl.textContent = activeBoss.name; }
+    const fase = activeBoss.recarga !== undefined ? activeBoss.phaseName : this.enRush ? this.rotuloRush : '';
+    if (this.lastBossPhase !== fase) { this.lastBossPhase = fase; this.bossPhaseEl.textContent = fase; }
+    const debil = `Débil: ${activeBoss.weaknessLabel}`;
+    if (this.lastBossWeakTitle !== debil) {
+      this.lastBossWeakTitle = debil;
+      this.bossWeakEl.title = debil;
+      this.bossWeakEl.setAttribute('aria-label', debil);
       this.bossWeakEl.innerHTML = activeBoss.weaknessLabel.split(' / ').map(romboElemento).join('');
     }
     const bhpPct = Math.max(0, Math.min(100, (activeBoss.hp / Math.max(1, activeBoss.maxHp)) * 100));
-    this.bossHpFillEl.style.width = `${bhpPct}%`;
-    this.bossHpLagEl.style.width = `${bhpPct}%`;
-    this.bossStaggerFillEl.style.width = `${Math.max(0, Math.min(100, activeBoss.staggerPct))}%`;
-    this.bossTitleEl.textContent = activeBoss.custodianTitle;
+    const bhpWidth = `${bhpPct}%`;
+    if (this.lastBossHpWidth !== bhpWidth) { this.lastBossHpWidth = bhpWidth; this.bossHpFillEl.style.width = bhpWidth; this.bossHpLagEl.style.width = bhpWidth; }
+    const stagWidth = `${Math.max(0, Math.min(100, activeBoss.staggerPct))}%`;
+    if (this.lastBossStaggerWidth !== stagWidth) { this.lastBossStaggerWidth = stagWidth; this.bossStaggerFillEl.style.width = stagWidth; }
+    if (this.lastBossTitle !== activeBoss.custodianTitle) { this.lastBossTitle = activeBoss.custodianTitle; this.bossTitleEl.textContent = activeBoss.custodianTitle; }
     const ovPct = Math.max(0, Math.min(100, (activeBoss.overloadTimer / Math.max(1, activeBoss.maxOverloadTime)) * 100));
-    this.bossOverloadFillEl.style.width = `${ovPct}%`;
-    const apura = activeBoss.overloadTimer <= 15 && activeBoss.recarga === undefined;
-    this.bossHudEl.classList.toggle('apura', apura);
-    this.bossOverloadSecEl.textContent = apura ? String(Math.ceil(activeBoss.overloadTimer)) : '';
+    const ovWidth = `${ovPct}%`;
+    if (this.lastBossOvWidth !== ovWidth) { this.lastBossOvWidth = ovWidth; this.bossOverloadFillEl.style.width = ovWidth; }
+    const ovSec = apura ? String(Math.ceil(activeBoss.overloadTimer)) : '';
+    if (this.lastBossOvSec !== ovSec) { this.lastBossOvSec = ovSec; this.bossOverloadSecEl.textContent = ovSec; }
 
     const bossStatusKey = activeBoss.statuses
       .filter((s) => s.remaining > 0)
@@ -324,9 +350,12 @@ export function updateHud(this: GameHUD,
         })
         .join('');
     }
-  } else {
+  } else if (this.lastBossVisible) {
     this.bossHudEl.classList.remove('visible');
     this.bossHudEl.classList.remove('staggered');
+    this.lastBossVisible = false;
+    this.lastBossCls = '';
+    this.lastBossStatusKey = '';
   }
 
   // 3. Aro de combate: arma, cargas y los cuatro iconos de habilidades u objetos
@@ -337,118 +366,95 @@ export function updateHud(this: GameHUD,
   const objetos = activeModifier === 'items' || (activeModifier === 'none' && this.aro.bolsa);
   const rebaja = frostDiscountRemaining > 0 ? 1 : 0;
   const silenciado = playerStatuses.some((s) => s.type === 'silence' && s.remaining > 0);
-  const cerrados = huecosDe(p.equippedWeapon, p.level).filter((h) => !h.abierto);
-  let ci = 0;
-  const caras: Cara[] = objetos
-    ? p.quickItems.map((id) => ({ icono: ITEMS[id]?.icon || 'assets/icons/item_potion_minor.png', nombre: ITEMS[id]?.name ?? 'Ranura vacía', quedan: p.inventory[id] ?? 0, borde: ITEMS[id] ? colorRareza(ITEMS[id].rarity) : '' }))
-    : Array.from({ length: 4 }, (_, i) => {
-        const sid = p.equippedSpells[i];
-        if (sid && SPELLS[sid]) return { icono: this.getSpellCardTheme(sid).icon, nombre: SPELLS[sid].name, coste: Math.max(0.5, SPELLS[sid].atbCost - rebaja), apagado: silenciado };
-        const h = cerrados[ci++];
-        return h ? { icono: '', nombre: SPELLS[h.hechizo].name, nivel: h.nivel, bloqueado: true } : { icono: '', nombre: 'Ranura vacía', nivel: 0, bloqueado: true };
-      });
-  this.aro.pinta(p, caras, inBattle, activeBoss?.staggered ?? false, this.conMando);
+  const carasKey = `${objetos ? 1 : 0}|${rebaja}|${silenciado ? 1 : 0}|${p.equippedWeapon}|${p.level}|${(p.equippedSpells ?? []).join(',')}|${objetos ? p.quickItems.map((id) => `${id}:${p.inventory[id] ?? 0}`).join(',') : ''}`;
+  if (carasKey !== this.lastAroKey) {
+    this.lastAroKey = carasKey;
+    const cerrados = huecosDe(p.equippedWeapon, p.level).filter((h) => !h.abierto);
+    let ci = 0;
+    this.carasCache = objetos
+      ? p.quickItems.map((id) => ({ icono: ITEMS[id]?.icon || 'assets/icons/item_potion_minor.png', nombre: ITEMS[id]?.name ?? 'Ranura vacía', quedan: p.inventory[id] ?? 0, borde: ITEMS[id] ? colorRareza(ITEMS[id].rarity) : '' }))
+      : Array.from({ length: 4 }, (_, i) => {
+          const sid = p.equippedSpells[i];
+          if (sid && SPELLS[sid]) return { icono: this.getSpellCardTheme(sid).icon, nombre: SPELLS[sid].name, coste: Math.max(0.5, SPELLS[sid].atbCost - rebaja), apagado: silenciado };
+          const h = cerrados[ci++];
+          return h ? { icono: '', nombre: SPELLS[h.hechizo].name, nivel: h.nivel, bloqueado: true } : { icono: '', nombre: 'Ranura vacía', nivel: 0, bloqueado: true };
+        });
+  }
+  this.aro.pinta(p, this.carasCache, inBattle, activeBoss?.staggered ?? false, this.conMando);
 
-  // Build PlayerHUD PNG Status Icon Slots (Crystal Mark, Shield, Timed Buffs & Debuffs / Critical Alert)
-  const slots: Array<{
-    key: string;
-    positive: boolean;
-    label: string;
-    statusType?: StatusType;
-    pngSrc?: string;
-    propio?: boolean;
-    fallbackType?: StatusIconType;
-    secs?: number;
-    charges?: number;
-  }> = [];
-
-  // Active timed negative ailments first when present
+  // Clave barata de los iconos de estado: solo se reconstruye el DOM cuando cambia algo
+  let statusKey = `${isCritical ? 'C' : 'N'}|`;
+  let negCount = 0;
   for (const s of playerStatuses) {
     if (s.type !== 'haste' && s.remaining > 0) {
       const secs = Math.ceil(s.remaining);
       const charges = s.type === 'petrify' ? Math.max(1, s.charges ?? 1) : undefined;
-      const pngSrc = imagenEstado(s.type) ?? undefined;
-      const label = charges
-        ? `${statusDisplayName(s.type)} (${charges} ${charges === 1 ? 'carga' : 'cargas'}, ${secs}s)`
-        : `${statusDisplayName(s.type)} (${secs}s)`;
-      slots.push({
-        key: `neg-${s.type}-${secs}-${charges ?? ''}`,
-        positive: false,
-        label,
-        statusType: s.type,
-        pngSrc,
-        propio: Boolean(pngSrc),
-        fallbackType: s.type,
-        secs,
-        charges,
-      });
+      statusKey += `neg-${s.type}-${secs}-${charges ?? ''}|`;
+      negCount++;
     }
   }
+  if (stormActive) statusKey += 'neg-storm|';
+  else if (isCritical && negCount === 0) statusKey += 'neg-critical|';
+  for (const s of playerStatuses) if (s.type === 'haste' && s.remaining > 0) statusKey += `pos-haste-${Math.ceil(s.remaining)}|`;
+  if (frostDiscountRemaining > 0) statusKey += `pos-frost-${Math.ceil(frostDiscountRemaining)}|`;
+  if (!(frostDiscountRemaining > 0) && !isCritical) statusKey += isResonant ? 'base-mark-on|' : 'base-mark-ready|';
+  statusKey += isCritical ? 'base-shield-dim' : 'base-shield-on';
 
-  if (stormActive) {
-    slots.push({
-      key: 'neg-storm',
-      positive: false,
-      label: 'Tormenta de cuarzo',
-      pngSrc: 'assets/ui/player/status_chill_alert.png',
-    });
-  } else if (isCritical && slots.length === 0) {
-    slots.push({
-      key: 'neg-critical',
-      positive: false,
-      label: 'Peligro crítico (PV ≤ 25%)',
-      pngSrc: 'assets/ui/player/status_chill_alert.png',
-    });
-  }
-
-  // Active timed positive buffs
-  for (const s of playerStatuses) {
-    if (s.type === 'haste' && s.remaining > 0) {
-      const secs = Math.ceil(s.remaining);
-      const pngSrc = imagenEstado('haste') ?? undefined;
-      slots.push({
-        key: `pos-haste-${secs}`,
+  if (statusKey !== this.lastStatusKey) {
+    this.lastStatusKey = statusKey;
+    const slots: Array<{
+      key: string;
+      positive: boolean;
+      label: string;
+      statusType?: StatusType;
+      pngSrc?: string;
+      propio?: boolean;
+      fallbackType?: StatusIconType;
+      secs?: number;
+      charges?: number;
+    }> = [];
+    for (const s of playerStatuses) {
+      if (s.type !== 'haste' && s.remaining > 0) {
+        const secs = Math.ceil(s.remaining);
+        const charges = s.type === 'petrify' ? Math.max(1, s.charges ?? 1) : undefined;
+        const pngSrc = imagenEstado(s.type) ?? undefined;
+        const label = charges
+          ? `${statusDisplayName(s.type)} (${charges} ${charges === 1 ? 'carga' : 'cargas'}, ${secs}s)`
+          : `${statusDisplayName(s.type)} (${secs}s)`;
+        slots.push({ key: `neg-${s.type}-${secs}-${charges ?? ''}`, positive: false, label, statusType: s.type, pngSrc, propio: Boolean(pngSrc), fallbackType: s.type, secs, charges });
+      }
+    }
+    if (stormActive) {
+      slots.push({ key: 'neg-storm', positive: false, label: 'Tormenta de cuarzo', pngSrc: 'assets/ui/player/status_chill_alert.png' });
+    } else if (isCritical && slots.length === 0) {
+      slots.push({ key: 'neg-critical', positive: false, label: 'Peligro crítico (PV ≤ 25%)', pngSrc: 'assets/ui/player/status_chill_alert.png' });
+    }
+    for (const s of playerStatuses) {
+      if (s.type === 'haste' && s.remaining > 0) {
+        const secs = Math.ceil(s.remaining);
+        const pngSrc = imagenEstado('haste') ?? undefined;
+        slots.push({ key: `pos-haste-${secs}`, positive: true, label: `${statusDisplayName(s.type)} (${secs}s)`, statusType: s.type, pngSrc, propio: Boolean(pngSrc), fallbackType: s.type, secs });
+      }
+    }
+    if (frostDiscountRemaining > 0) {
+      const secs = Math.ceil(frostDiscountRemaining);
+      slots.push({ key: `pos-frost-${secs}`, positive: true, label: `Ventaja elemental · -1 ATB (${secs}s)`, pngSrc: 'assets/ui/player/status_crystal_mark.png', secs });
+    }
+    const hasMarkSlot = frostDiscountRemaining > 0;
+    if (!hasMarkSlot && !isCritical) {
+      slots.unshift({
+        key: isResonant ? 'base-mark-on' : 'base-mark-ready',
         positive: true,
-        label: `${statusDisplayName(s.type)} (${secs}s)`,
-        statusType: s.type,
-        pngSrc,
-        propio: Boolean(pngSrc),
-        fallbackType: s.type,
-        secs,
+        label: isResonant ? 'Marca de Cristal en resonancia' : 'Marca de Cristal',
+        pngSrc: 'assets/ui/player/status_crystal_mark.png',
       });
     }
-  }
-  if (frostDiscountRemaining > 0) {
-    const secs = Math.ceil(frostDiscountRemaining);
     slots.push({
-      key: `pos-frost-${secs}`,
-      positive: true,
-      label: `Ventaja elemental · -1 ATB (${secs}s)`,
-      pngSrc: 'assets/ui/player/status_crystal_mark.png',
-      secs,
+      key: isCritical ? 'base-shield-dim' : 'base-shield-on',
+      positive: !isCritical,
+      label: isCritical ? 'Guardia debilitada' : 'Guardia lista',
+      pngSrc: isCritical ? 'assets/ui/player/status_shield_dim.png' : 'assets/ui/player/status_shield.png',
     });
-  }
-
-  // Baseline ornamental Crystal Mark & Guard slots matching the PlayerHUD reference
-  const hasMarkSlot = slots.some((s) => s.pngSrc === 'assets/ui/player/status_crystal_mark.png');
-  if (!hasMarkSlot && !isCritical) {
-    slots.unshift({
-      key: isResonant ? 'base-mark-on' : 'base-mark-ready',
-      positive: true,
-      label: isResonant ? 'Marca de Cristal en resonancia' : 'Marca de Cristal',
-      pngSrc: 'assets/ui/player/status_crystal_mark.png',
-    });
-  }
-  slots.push({
-    key: isCritical ? 'base-shield-dim' : 'base-shield-on',
-    positive: !isCritical,
-    label: isCritical ? 'Guardia debilitada' : 'Guardia lista',
-    pngSrc: isCritical ? 'assets/ui/player/status_shield_dim.png' : 'assets/ui/player/status_shield.png',
-  });
-
-  const renderKey = `${isCritical ? 'C' : 'N'}|` + slots.map((s) => s.key).join('|');
-  if (renderKey !== this.lastStatusKey) {
-    this.lastStatusKey = renderKey;
     this.statusesEl.innerHTML = slots
       .map((s) => {
         const frameSrc =
@@ -477,9 +483,15 @@ export function updateHud(this: GameHUD,
 
   this.lastInteractLabel = interactLabel;
   if (interactLabel) {
-    this.interactBtn.innerHTML = `${inputProfile.get_glyph_for_action('interact')} <span class="battle-key">E</span> <span>${rotuloRecoger(interactLabel)}</span>`;
-    this.interactBtn.classList.add('visible');
-  } else {
+    const key = rotuloRecoger(interactLabel);
+    if (this.lastInteractKey !== key) {
+      this.lastInteractKey = key;
+      this.interactBtn.innerHTML = `${inputProfile.get_glyph_for_action('interact')} <span class="battle-key">E</span> <span>${key}</span>`;
+    }
+    if (!this.lastInteractVisible) { this.interactBtn.classList.add('visible'); this.lastInteractVisible = true; }
+  } else if (this.lastInteractVisible) {
     this.interactBtn.classList.remove('visible');
+    this.lastInteractVisible = false;
+    this.lastInteractKey = '';
   }
 }

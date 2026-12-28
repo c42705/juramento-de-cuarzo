@@ -67,6 +67,9 @@ export class Aro {
   private readonly claves = ['', '', '', '', ''];
   private readonly valores = Array.from({ length: 12 }, () => -1);
   private activo = -1;
+  private verClase: boolean | null = null;
+  private rotaClase: boolean | null = null;
+  private readonly noClases: Array<boolean | undefined> = [];
 
   constructor(avisa: { habilidad(i: number): void; objeto(i: number): void; cambia(): void }) {
     const s = document.createElement('style');
@@ -92,9 +95,9 @@ export class Aro {
   }
 
   pinta(p: PersistentProgress, caras: Cara[], pelea: boolean, rota: boolean, mando: boolean): void {
-    this.el.classList.toggle('ver', pelea);
+    if (this.verClase !== pelea) { this.el.classList.toggle('ver', pelea); this.verClase = pelea; }
     if (!pelea) return;
-    this.el.classList.toggle('rota', rota);
+    if (this.rotaClase !== rota) { this.el.classList.toggle('rota', rota); this.rotaClase = rota; }
     const n = p.equipos.length, a = p.equipoActivo, sig = (a + 1) % n, ant = (a + n - 1) % n;
     const clave = `${a}|${p.equipos.map((e) => e.arma).join()}|${p.equippedWeapon}`;
     if (clave !== this.claves[4]) {
@@ -142,7 +145,8 @@ export class Aro {
         b.classList.toggle('objeto', !x.bloqueado && x.quedan !== undefined);
         b.setAttribute('aria-label', x.bloqueado ? `${x.nombre}, Nv. ${x.nivel}` : x.coste !== undefined ? `${x.nombre}, ${x.coste} de carga${x.apagado ? ', silenciado' : ''}` : `${x.nombre}, quedan ${x.quedan}`);
       }
-      b.classList.toggle('no', x.bloqueado ? true : x.coste !== undefined ? p.atb < x.coste || Boolean(x.apagado) : !x.quedan);
+      const no = x.bloqueado ? true : x.coste !== undefined ? p.atb < x.coste || Boolean(x.apagado) : !x.quedan;
+      if (this.noClases[i] !== no) { b.classList.toggle('no', no); this.noClases[i] = no; }
     });
   }
 

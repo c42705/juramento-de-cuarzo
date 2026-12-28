@@ -245,42 +245,51 @@ function createAudio(options = {}) {
       if (disposed) return { loaded: [], failed: Object.keys(tracks) };
       const loaded = [];
       const failed = [];
-      await Promise.all(
-        Object.entries(tracks).map(([key, url]) => {
-          registeredKeys.add(key);
-          const task = (async () => {
+      const entries = Object.entries(tracks);
+      const cola = entries.slice();
+      // Peticiones/decodificaciones en paralelo limitado: cargar cientos de golpe satura la CPU y da tirones
+      const LIMITE = 4;
+      const resolvers = new Map();
+      for (const [key] of entries) {
+        registeredKeys.add(key);
+        const p = new Promise((r) => resolvers.set(key, r));
+        pendingLoads.set(key, p);
+      }
+      const trabajador = async () => {
+        while (cola.length) {
+          const [key, url] = cola.shift();
+          try {
             const bytes = await fetchBytes(url);
             if (!bytes || disposed) {
               failed.push(key);
-              return;
+              continue;
             }
             if (ctx) {
               try {
                 const buf = await ctx.decodeAudioData(bytes.slice(0));
                 if (disposed) {
                   failed.push(key);
-                  return;
+                  continue;
                 }
                 decoded.set(key, buf);
                 loaded.push(key);
-                return;
+                continue;
               } catch {
                 failed.push(key);
-                return;
+                continue;
               }
             }
             rawBytes.set(key, bytes);
             loaded.push(key);
-          })();
-          const tracked = task.finally(() => {
-            if (pendingLoads.get(key) === tracked) {
-              pendingLoads.delete(key);
-            }
-          });
-          pendingLoads.set(key, tracked);
-          return tracked;
-        })
-      );
+          } finally {
+            if (pendingLoads.get(key)) pendingLoads.delete(key);
+            const r = resolvers.get(key);
+            resolvers.delete(key);
+            r?.();
+          }
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(LIMITE, entries.length) }, trabajador));
       return { loaded, failed };
     },
     playBgm,

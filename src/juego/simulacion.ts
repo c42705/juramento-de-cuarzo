@@ -700,7 +700,6 @@ export function updateQuartzStorm(this: JuramentoGame, dt: number): void {
   const velAttr = geom.getAttribute('aVel') as THREE.BufferAttribute, velArr = velAttr.array as Float32Array;
   const dxWind = (this.weather === 'tormenta' ? 6.8 : this.weather === 'ceniza' ? 2.2 : 0.9) * dt;
   const dyFall = (this.weather === 'ceniza' ? 0.65 : 0.4) * dt;
-  const vvx = dxWind / Math.max(dt, 0.0001), vvy = -dyFall / Math.max(dt, 0.0001);
   for (let i = 0, len = pos.count * 3; i < len; i += 3) {
     let x = pArr[i] + dxWind;
     let y = pArr[i + 1] - dyFall;
@@ -708,36 +707,39 @@ export function updateQuartzStorm(this: JuramentoGame, dt: number): void {
     if (y < 0.2) y = 6.2;
     pArr[i] = x;
     pArr[i + 1] = y;
-    const k = i / 3;
-    vidaArr[k] = (vidaArr[k] + dt * 0.35) % 1;
-    velArr[i] = vvx; velArr[i + 1] = vvy; velArr[i + 2] = 0;
+    vidaArr[i / 3] = (vidaArr[i / 3] + dt * 0.35) % 1;
   }
   pos.needsUpdate = true;
   vidaAttr.needsUpdate = true;
-  velAttr.needsUpdate = true;
 
   const pMat = this.stormPoints.material as THREE.PointsMaterial;
   // cuarzo en la tormenta, ceniza que cae, gotas con lluvia y polen en calma
   const viejaFora = this.weather === 'tormenta' ? 'esquirla' : this.weather === 'ceniza' ? 'ceniza' : this.weather === 'lluvia' ? 'gota' : 'mota';
   const resClima = resuelveForma(viejaFora);
-  this.formaClima.value = resClima.codigo;
-  if (pMat.size !== 0.2 * resClima.cfg.tamano) pMat.size = 0.2 * resClima.cfg.tamano;
-  for (let i = 0; i < giroArr.length; i++) giroArr[i] = resClima.cfg.giro;
-  for (let i = 0; i < datosArr.length; i += 4) { datosArr[i + 2] = resClima.cfg.tamano; datosArr[i + 3] = resClima.cfg.brillo; }
-  giroAttr.needsUpdate = true; datosAttr.needsUpdate = true;
-  const brillo = resClima.cfg.brillo;
-  if (this.weather === 'tormenta') {
-    pMat.color.setHex(resClima.cfg.color ?? 0x9ceeff);
-    pMat.opacity = Math.min(1, 0.86 * brillo);
-  } else if (this.weather === 'ceniza') {
-    pMat.color.setHex(0xd8cfc4);
-    pMat.opacity = Math.min(1, 0.44 * brillo);
-  } else if (this.weather === 'lluvia') {
-    pMat.color.setHex(0x9ec8e8);
-    pMat.opacity = Math.min(1, 0.14 * brillo);
-  } else {
-    pMat.color.setHex(0x9ceeff);
-    pMat.opacity = Math.min(1, 0.16 * brillo);
+  if (this.formaClima.value !== resClima.codigo || this.climaPintado !== this.weather) {
+    this.formaClima.value = resClima.codigo;
+    this.climaPintado = this.weather;
+    const vvx = (this.weather === 'tormenta' ? 6.8 : this.weather === 'ceniza' ? 2.2 : 0.9);
+    const vvy = -(this.weather === 'ceniza' ? 0.65 : 0.4);
+    pMat.size = 0.2 * resClima.cfg.tamano;
+    for (let i = 0; i < giroArr.length; i++) giroArr[i] = resClima.cfg.giro;
+    for (let i = 0; i < datosArr.length; i += 4) { datosArr[i + 2] = resClima.cfg.tamano; datosArr[i + 3] = resClima.cfg.brillo; }
+    for (let i = 0; i < velArr.length; i += 3) { velArr[i] = vvx; velArr[i + 1] = vvy; velArr[i + 2] = 0; }
+    giroAttr.needsUpdate = true; datosAttr.needsUpdate = true; velAttr.needsUpdate = true;
+    const brillo = resClima.cfg.brillo;
+    if (this.weather === 'tormenta') {
+      pMat.color.setHex(resClima.cfg.color ?? 0x9ceeff);
+      pMat.opacity = Math.min(1, 0.86 * brillo);
+    } else if (this.weather === 'ceniza') {
+      pMat.color.setHex(0xd8cfc4);
+      pMat.opacity = Math.min(1, 0.44 * brillo);
+    } else if (this.weather === 'lluvia') {
+      pMat.color.setHex(0x9ec8e8);
+      pMat.opacity = Math.min(1, 0.14 * brillo);
+    } else {
+      pMat.color.setHex(0x9ceeff);
+      pMat.opacity = Math.min(1, 0.16 * brillo);
+    }
   }
 
   // Animate falling rain streaks when Rain (Lluvia) is active

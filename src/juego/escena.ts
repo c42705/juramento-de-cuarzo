@@ -24,6 +24,9 @@ import { liberaProyectil } from '../systems/proyectiles';
 import { GROUNDED_BILLBOARD_Q, createGroundedSpriteGeometry, createContactShadow, createOcclusionSilhouetteMaterial, acercaProfundidad } from './comun';
 import { sesionMaz } from './mazmorra';
 import type { JuramentoGame } from '../main';
+import { cubierta } from '../world/zonas/piezas';
+import { brilloCristal } from '../systems/jefeRig';
+import type { Obra } from '../world/zonas/comun';
 
 /** Escena: luces, carga de texturas, estilo del mundo, zonas y Sela */
 
@@ -184,7 +187,10 @@ export async function loadCoreAssets(this: JuramentoGame): Promise<void> {
     this.loadTexture('assets/textures/tex_moss.png'),
   ]);
   const props = createProceduralPropTextures();
-  for (const t of [cobble, grass, sima, stoneWall, pineFoliage, pineBark, bushFoliage, moss, ...Object.values(props)]) t.userData.shared = true;
+  for (const t of [cobble, grass, sima, stoneWall, pineFoliage, pineBark, bushFoliage, moss, ...Object.values(props)]) {
+    t.userData.shared = true;
+    this.renderer.initTexture(t);
+  }
   const scenery = await this.cargaEscenario(this.estilo, sima, pineBark);
   this.textures = { cobble, grass, sima, stoneWall, pineFoliage, pineBark, bushFoliage, moss, props, scenery };
   await this.rig.equip(this.progress.equippedArmor, this.progress.equippedWeapon);
@@ -200,6 +206,7 @@ export async function loadCoreAssets(this: JuramentoGame): Promise<void> {
     spritePaths.map(async (p) => {
       const tex = await this.loadTexture(p, true);
       tex.userData.shared = true;
+      this.renderer.initTexture(tex);
       this.spriteTexCache.set(p, tex);
     })
   );
@@ -246,6 +253,7 @@ export function cargaTexturaSprite(this: JuramentoGame, p: string): THREE.Textur
       t.magFilter = THREE.NearestFilter;
       t.minFilter = THREE.NearestFilter;
       t.generateMipmaps = false;
+      this.renderer.initTexture(t);
     });
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.magFilter = THREE.NearestFilter;
@@ -274,22 +282,9 @@ export function precargaDiferida(this: JuramentoGame): Promise<void> {
       if (this.spriteTexCache.has(p)) return;
       const tex = await this.loadTexture(p, true);
       tex.userData.shared = true;
+      this.renderer.initTexture(tex);
       this.spriteTexCache.set(p, tex);
     }));
-    for (const url of [
-      'assets/ui/ending_shatter.png',
-      'assets/ui/ending_shatter_2.png',
-      'assets/ui/ending_shatter_3.png',
-      'assets/ui/ending_seal.png',
-      'assets/ui/ending_seal_2.png',
-      'assets/ui/ending_seal_3.png',
-      'assets/ui/ending_ash.png',
-      'assets/ui/ending_ash_2.png',
-      'assets/ui/ending_ash_3.png',
-    ]) {
-      const img = new Image();
-      img.src = url;
-    }
   })();
   return this.cargaDiferida;
 }
@@ -424,7 +419,7 @@ export function montaDecorado(this: JuramentoGame, zoneId: ZoneId): BuiltZone {
 export function cargaAtlasSubjefes(this: JuramentoGame): THREE.Texture {
   let tex = this.spriteTexCache.get(ATLAS_SUBJEFE);
   if (!tex) {
-    tex = this.texLoader.load(ATLAS_SUBJEFE, (t) => { t.colorSpace = THREE.SRGBColorSpace; });
+    tex = this.texLoader.load(ATLAS_SUBJEFE, (t) => { t.colorSpace = THREE.SRGBColorSpace; this.renderer.initTexture(t); });
     tex.colorSpace = THREE.SRGBColorSpace;
     this.spriteTexCache.set(ATLAS_SUBJEFE, tex);
   }
@@ -582,4 +577,152 @@ export function alignAllBillboardsToCamera(this: JuramentoGame): void {
   for (const ghost of this.dashAfterimages) {
     ghost.mesh.quaternion.copy(q);
   }
+}
+
+/**
+ * Precompila con compileAsync los programas de todas las zonas (incluidos los materiales propios de cada
+ * bioma, los de profundidad de sombras y el cristal de los rivales) antes de mostrar el titulo, para que no
+ * se compile ningun shader al entrar en una zona o en pleno combate. Los materiales de muestra se conservan
+ * para no liberar los programas de la cache de Three.
+ */
+export async function precalientaMateriales(this: JuramentoGame): Promise<void> {
+  const esc = this.textures.scenery;
+  const mats = new Set<THREE.Material>();
+  for (const m of Object.values(esc.mats)) mats.add(m);
+  // cubierta (nieve/sal/ceniza sobre roca) con su onBeforeCompile real, en sus variantes de color y relieve
+  const encima = Object.keys(esc.bioma).find((k) => esc.map[k]) ?? Object.keys(esc.map)[0];
+  const roca = Object.keys(esc.map).find((k) => k !== encima && esc.map[k]) ?? encima;
+  for (const p of [{ color: 0xffffff }, { vertexColors: true }, { flatShading: false }, { vertexColors: true, flatShading: false }]) {
+    mats.add(cubierta({ esc } as unknown as Obra, roca, encima, p, 0.5, 0xffffff));
+  }
+
+  const mapA = this.textures.cobble, mapB = this.textures.sima;
+  const std = (o: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ roughness: 0.9, ...o });
+  const basic = (o: THREE.MeshBasicMaterialParameters): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial(o);
+  const lambert = (o: THREE.MeshLambertMaterialParameters): THREE.MeshLambertMaterial => new THREE.MeshLambertMaterial({ map: mapA, ...o });
+  const puntos = (o: THREE.PointsMaterialParameters): THREE.PointsMaterial => new THREE.PointsMaterial({ transparent: true, depthWrite: false, ...o });
+  const S = THREE.DoubleSide, A = THREE.AdditiveBlending;
+  const paleta: THREE.Material[] = [
+    std({ map: mapA }), std({ map: mapA, vertexColors: true }), std({ map: mapA, flatShading: true }), std({ map: mapA, vertexColors: true, flatShading: true }),
+    std({ map: mapA, side: S }), std({ map: mapA, vertexColors: true, side: S }),
+    std({ map: mapA, alphaTest: 0.5, side: S }),
+    std({ map: mapA, emissiveMap: mapB, emissive: 0xffffff, emissiveIntensity: 1 }),
+    std({ map: mapA, emissiveMap: mapB, emissive: 0xffffff, emissiveIntensity: 1, side: S }),
+    std({ map: mapA, transparent: true, depthWrite: true }),
+    std({ map: mapA, transparent: true, depthWrite: false }),
+    std({ map: mapA, vertexColors: true, transparent: true, side: S, alphaTest: 0.5, emissiveMap: mapB, emissive: 0xffffff }),
+    std({ map: mapA, emissiveMap: mapB, emissive: 0xffffff, transparent: true, alphaTest: 0.45, side: S }),
+    std({}), std({ vertexColors: true }), std({ transparent: true, depthWrite: true }), std({ transparent: true, depthWrite: false }),
+    basic({}), basic({ map: mapA, transparent: true, blending: A, depthWrite: false }),
+    basic({ map: mapA, transparent: true, side: S, blending: A, depthWrite: false }),
+    basic({ map: mapA, transparent: true, side: S, depthWrite: false }),
+    basic({ map: mapA, transparent: true, alphaTest: 0.1, side: S, depthWrite: false }),
+    basic({ transparent: true, depthWrite: false }),
+    basic({ transparent: true }),
+    basic({ vertexColors: true, transparent: true, side: S, blending: A, depthWrite: false }),
+    basic({ transparent: true, side: S, blending: A, depthWrite: false }),
+    basic({ transparent: true, blending: A, depthWrite: false }),
+    lambert({ alphaTest: 0.5, side: S }), lambert({ alphaTest: 0.5, side: S, vertexColors: true }),
+    puntos({ vertexColors: true, blending: A }), puntos({ map: mapA, blending: THREE.NormalBlending }),
+  ];
+  for (const m of paleta) { m.userData.shared = true; mats.add(m); }
+
+  // Cristal de rivales/custodios (brilloCristal): mismo material que crea spawnEnemy
+  const matCristal = new THREE.MeshStandardMaterial({ map: mapA, transparent: true, alphaTest: 0.3, side: S, roughness: 0.8, emissive: 0x000000, emissiveMap: mapB });
+  brilloCristal(matCristal, this.relojJefe);
+  matCristal.userData.shared = true;
+  mats.add(matCristal);
+  // NPC y enemigos sin esqueleto: material con contraluz (addRimLight)
+  const matNpc = new THREE.MeshStandardMaterial({ map: mapA, transparent: true, alphaTest: 0.45, side: S, roughness: 0.85 });
+  addRimLight(matNpc);
+  matNpc.userData.shared = true;
+  mats.add(matNpc);
+  if (this.selaMesh) mats.add(this.selaMesh.material as THREE.Material);
+  // Siluetas de oclusion (NPC y enemigos) y la de Sela con acercaProfundidad
+  const silEnemigo = createOcclusionSilhouetteMaterial(mapA, 0x72e8ff, 0.62);
+  silEnemigo.userData.shared = true;
+  mats.add(silEnemigo);
+  mats.add(createOcclusionSilhouetteMaterial(mapA, 0x72e8ff, 0.62, 1, 1, true));
+
+  // Escena de muestra con las mismas luces que la escena real (la clave de programa incluye su numero)
+  const escena = new THREE.Scene();
+  escena.fog = new THREE.FogExp2(0x161b22, 0.015);
+  const hemi = new THREE.HemisphereLight(0x70849c, 0x2c2926, 1.4);
+  const dir = new THREE.DirectionalLight(0xffd7a8, 2.3);
+  dir.position.set(2, 4, 3);
+  dir.castShadow = true;
+  dir.shadow.mapSize.set(256, 256);
+  dir.shadow.camera.left = dir.shadow.camera.bottom = -3;
+  dir.shadow.camera.right = dir.shadow.camera.top = 3;
+  dir.shadow.camera.near = 0.5; dir.shadow.camera.far = 12;
+  escena.add(hemi, dir, dir.target);
+  for (let i = 0; i < 4; i++) escena.add(new THREE.PointLight(0xffaa44, 0, 18, 1.6));
+  const geo = new THREE.PlaneGeometry(1, 1);
+  geo.setAttribute('suave', new THREE.BufferAttribute(new Float32Array(12), 3));
+  geo.setAttribute('aCell', new THREE.BufferAttribute(new Float32Array(8), 2));
+  const geoPuntos = new THREE.BufferGeometry();
+  geoPuntos.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
+  const grupo = new THREE.Group();
+  for (const m of mats) {
+    const mesh = m instanceof THREE.PointsMaterial ? new THREE.Points(geoPuntos, m) : new THREE.Mesh(geo, m);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    grupo.add(mesh);
+  }
+  escena.add(grupo);
+  const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 50);
+  cam.position.set(0, 0, 4);
+  cam.lookAt(0, 0, 0);
+  // Materiales de profundidad de sombra (alphaTest/mapa) que Three crea al vuelo para los recortes:
+  // se compilan en una escena sin niebla, igual que el pase de sombras
+  const escenaProf = new THREE.Scene();
+  escenaProf.add(new THREE.HemisphereLight(0x70849c, 0x2c2926, 1.4));
+  const dirProf = new THREE.DirectionalLight(0xffd7a8, 2.3);
+  dirProf.position.set(2, 4, 3);
+  dirProf.castShadow = true;
+  escenaProf.add(dirProf, dirProf.target);
+  for (let i = 0; i < 4; i++) escenaProf.add(new THREE.PointLight(0xffaa44, 0, 18, 1.6));
+  for (const alphaTest of [0, 0.5]) for (const side of [THREE.FrontSide, THREE.BackSide, THREE.DoubleSide]) for (const map of [null, mapA]) {
+    const dm = new THREE.MeshDepthMaterial({ map, alphaTest, side });
+    (dm as unknown as { fog: boolean }).fog = false;
+    dm.userData.shared = true;
+    mats.add(dm);
+    escenaProf.add(new THREE.Mesh(geo, dm));
+  }
+  // Los materiales de la escena se dibujan en el RenderTarget lineal del compositor: compilamos igual
+  const previo = this.renderer.getRenderTarget();
+  const rt = new THREE.WebGLRenderTarget(1, 1);
+  this.renderer.setRenderTarget(rt);
+  await this.renderer.compileAsync(escena, cam);
+  // Un dibujo minimo con sombras compila tambien los materiales de profundidad y sube las texturas compartidas
+  this.renderer.render(escena, cam);
+  await this.renderer.compileAsync(escenaProf, cam);
+  this.renderer.setRenderTarget(previo);
+  rt.dispose();
+  geo.dispose();
+  geoPuntos.dispose();
+  this.materialesPrecalentados = [...mats];
+  calientaProgramas.call(this, mats);
+}
+
+/** Fuerza la consulta de uniformes/atributos de cada programa (ACTIVE_UNIFORMS/ACTIVE_ATTRIBUTES)
+ *  durante la carga, no en el primer disparo en partida. */
+export function calientaProgramas(this: JuramentoGame, mats: Iterable<THREE.Material>): void {
+  const props = (this.renderer as unknown as { properties?: { get(m: THREE.Material): { currentProgram?: { getUniforms(): unknown } } } }).properties;
+  if (!props) return;
+  for (const m of mats) {
+    const prog = props.get(m)?.currentProgram;
+    if (prog) prog.getUniforms();
+  }
+}
+
+/** Materiales de todos los objetos de la escena (incluidos los ocultos) */
+export function materialesDeEscena(this: JuramentoGame): Set<THREE.Material> {
+  const mats = new Set<THREE.Material>();
+  this.scene.traverse((o) => {
+    const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+    if (Array.isArray(m)) for (const x of m) mats.add(x);
+    else if (m) mats.add(m);
+  });
+  return mats;
 }

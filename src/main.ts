@@ -60,6 +60,8 @@ export class JuramentoGame {
   fog = new THREE.FogExp2(0x161b22, 0.018);
 
   textures!: SharedTextures;
+  /** Materiales de muestra que mantienen vivos los programas ya compilados de todas las zonas */
+  materialesPrecalentados: THREE.Material[] = [];
   spriteTexCache = new Map<string, THREE.Texture>();
   texLoader = new THREE.TextureLoader();
 
@@ -270,6 +272,9 @@ export class JuramentoGame {
 
   async boot(): Promise<void> {
     this.initRenderer();
+    // La musica y los efectos se decodifican durante la carga del titulo, no al entrar en partida
+    void this.audio.unlock();
+    const cargaAudio = this.audio.init();
     this.initLightsAndParticles();
     this.vfxParticles = new ParticleVfxSystem(this.scene);
     this.magia.hojas.vfx = this.vfxParticles;
@@ -506,6 +511,8 @@ export class JuramentoGame {
 
     await this.loadCoreAssets();
     this.buildPlayerRig();
+    await Promise.all([this.precalientaMateriales(), this.precargaDiferida()]);
+    await cargaAudio;
 
     const loaded = await loadProgress();
     this.progress = loaded.data;
@@ -513,13 +520,12 @@ export class JuramentoGame {
     this.loadZone(this.progress.zone, this.progress.playerX, this.progress.playerZ);
 
     this.bindInputs();
-    this.registerWindowGame();
 
     // Precalentado de texturas y shaders criticos antes de mostrar el boton de inicio (evita tirones en primer golpe/conjuro/derrota/clima)
     this.renderer.initTexture(warningTexture());
 
     const ocultos: THREE.Object3D[] = [];
-    for (const g of [this.impactVfx.group, this.magia.group, this.escudo.mesh, this.rainLines, this.playerStatusParticles.group]) g.traverse((o) => {
+    for (const g of [this.impactVfx.group, this.magia.group, this.escudo.mesh, this.ascua.group, this.rainLines, this.playerStatusParticles.group]) g.traverse((o) => {
       if (!o.visible) {
         o.visible = true;
         ocultos.push(o);
@@ -540,7 +546,14 @@ export class JuramentoGame {
     this.scene.add(aroCal);
     tmpCal.push(aroCal);
     for (const k of ['sabueso', 'errante', 'acolito', 'centinela'] as const) this.spawnEnemy('calienta', k, jx, jz);
+    const previoRt = this.renderer.getRenderTarget();
+    const rtCal = new THREE.WebGLRenderTarget(1, 1);
+    this.renderer.setRenderTarget(rtCal);
+    await this.renderer.compileAsync(this.scene, this.camera);
+    this.renderer.setRenderTarget(previoRt);
+    rtCal.dispose();
     this.postfx.composer.render();
+    escena.calientaProgramas.call(this, escena.materialesDeEscena.call(this));
     this.renderer.getContext().finish();
     for (const m of tmpCal) {
       this.scene.remove(m);
@@ -563,6 +576,7 @@ export class JuramentoGame {
     }
     for (const o of ocultos) o.visible = false;
     await compruebaRush(this);
+    this.registerWindowGame();
     this.hud.setReady(loaded.hasSave);
 
     this.timer.reset();
@@ -788,6 +802,7 @@ export class JuramentoGame {
   prevStickDirY = 0;
   colorGuia = 0;
   formaClima = { value: 0 };
+  climaPintado: WeatherType | null = null;
 
   /** Enemigo que acaba de encadenar otro golpe este cuadro (para lanzar la animacion siguiente) */
   enCadena: LiveEnemy | null = null;

@@ -1,4 +1,5 @@
 import { Aro } from './aro';
+import type { Cara } from './aro';
 import { ESTILO_INICIAL, type EstiloMundo } from '../data/estilos';
 import { CoinDisplay } from './coinDisplay';
 import { rotuloRecoger } from './objetos';
@@ -54,6 +55,33 @@ export class GameHUD {
   lastStatusKey = '';
   lastBossStatusKey = '';
   lastEnvKey = '';
+  lastHpWidth = '';
+  lastHpNum = '';
+  lastHpAriaNow = '';
+  lastHpAriaMax = '';
+  lastHudCls = '';
+  lastBossVisible = false;
+  lastBossCls = '';
+  lastBossRecarga = '';
+  lastBossName = '';
+  lastBossPhase = '';
+  lastBossWeakTitle = '';
+  lastBossHpWidth = '';
+  lastBossStaggerWidth = '';
+  lastBossTitle = '';
+  lastBossOvWidth = '';
+  lastBossOvSec = '';
+  lastInteractKey = '';
+  lastInteractVisible = false;
+  lastShieldCls = '';
+  lastShieldInner = '';
+  lastPoiseOuter = '';
+  lastComboVisible = false;
+  lastComboNum = '';
+  lastComboBonus = '';
+  lastComboBar = '';
+  lastAroKey = '';
+  carasCache: Cara[] = [];
 
   // Quest Tracker
   questTrackerEl = document.getElementById('quest-tracker')!;
