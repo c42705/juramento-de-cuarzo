@@ -131,7 +131,8 @@ Si algo del encargo no se puede hacer con el vocabulario (un rival nuevo, una zo
 - `contenido/particulas.json` regula las partículas de seis elementos: `fuego`, `hielo`, `cuarzo`, `noche`, `oro` y `curacion`.
 - Cada elemento tiene `forma`, que puede ser `luz`, `estela`, `cristal`, `voluta` o `destello`.
 - `tamano`, `brillo`, `duracion`, `cantidad` y `giro` son multiplicadores: valen `1` por defecto (suben o bajan el tamaño, el brillo, lo que dura, cuántas salen y lo que giran).
-- Los colores no se tocan aquí: siguen en el código de cada efecto.
-- Para cambiar una partícula, edita solo su número o su `forma` y guarda el JSON.
-- Ejecuta `npm run contenido`: si falta un elemento, un campo o una forma no vale, dice cuál y cómo arreglarlo.
-- No borres elementos ni añadas campos: el juego y el comprobador esperan exactamente esos seis y esos seis campos.
+- Opcionales: `destellos` es la proporción de destellos que acompañan a la forma (entre `0` y `1`; por ejemplo `0.7` son siete de cada diez), `color` y `colorDestello` son colores `"#rrggbb"` para el cristal y para el destello (si faltan, se queda el color de siempre) y `movimiento` puede ser `normal`, `sube` (estalla, frena, sube meciéndose) o `cae` (salta, cae, rebota y queda en el suelo).
+- Los cristales se dibujan con mezcla normal y los destellos suman luz; si no se indican colores, siguen en el código de cada efecto.
+- Para cambiar una partícula, edita solo sus números, su `forma`, sus colores o su `movimiento` y guarda el JSON.
+- Ejecuta `npm run contenido`: si falta un elemento o un campo, un número se sale de rango, un color no es `"#rrggbb"` o un movimiento no vale, dice cuál y cómo arreglarlo.
+- No borres elementos ni inventes campos: el juego y el comprobador esperan esos seis elementos y solo esos campos (los seis obligatorios y los cuatro opcionales).

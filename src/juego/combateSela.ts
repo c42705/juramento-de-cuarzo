@@ -12,6 +12,7 @@ import { aguante, crecimiento } from '../systems/nivel';
 import type { ElementType } from '../types';
 import { COMBOS, CONTRA, FUGAZ, LEGENDARIAS, elementoDe, encadena, type Efecto, type Golpe, type Pulso } from '../data/combos';
 import { NUM_ELEM } from '../systems/legendVfx';
+import { elementoDeTipo } from '../systems/formas';
 import { WEAPON_VFX_PROFILES, SON_ARMA, type ActiveVfx, BOSS_ALCANCE, BOSS_CUERPO, empujarDeColisionadores } from './comun';
 import type { JuramentoGame } from '../main';
 
@@ -539,7 +540,7 @@ export function triggerPerfectDodge(this: JuramentoGame, attacker?: LiveEnemy): 
   // Clear visual feedback: crystal flash on Sela + expanding shockwave + elemental sparks
   this.playerFlashTimer = 0.24;
   this.playerFlashColor = adv.colorHex;
-  this.vfxParticles.ringBurst(px, 0.55, pz, 3.2, adv.colorHex, 30);
+  this.vfxParticles.ringBurst(px, 0.55, pz, 3.2, adv.colorHex, 30, { elemento: elementoDeTipo(adv.element) });
   this.vfxParticles.burst(px, 1.15, pz, 0xffffff, 18, {
     speed: 6.4,
     upward: 2.8,

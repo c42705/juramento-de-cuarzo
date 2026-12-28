@@ -336,7 +336,7 @@ const BILLBOARD_FRAGMENT_SHADER = `
       vec3 col = (vColor.rgb * (0.35 + 0.75 * fg.x) + vColor.rgb * liso(0.7, 1.0, fg.x) * 0.5) * vBrillo;
       gl_FragColor = vec4(col, fg.y * vColor.a);
     } else {
-      vec2 fw = formaLisa(cod - 100.0, q * 2.0 - 1.0, vVida, vSeed, vAng, vGiro);
+      vec2 fw = formaLisa(cod - 100.0, q * 2.0 - 1.0, vVida, vSeed, vAng, vGiro, vVida * vGiro);
       if (fw.x + fw.y < 0.004) discard;
       vec3 raw = (vColor.rgb * (fw.x * 0.9) + vec3(1.0) * fw.y) * vBrillo;
       float inten = clamp(fw.x * 0.9 + fw.y, 0.0, 1.0);

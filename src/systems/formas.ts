@@ -51,6 +51,8 @@ export const FORMAS_PARTICULA = ['luz', 'estela', 'cristal', 'voluta', 'destello
 export type FormaParticula = (typeof FORMAS_PARTICULA)[number];
 export const ELEMENTOS_PARTICULA = ['fuego', 'hielo', 'cuarzo', 'noche', 'oro', 'curacion'] as const;
 export type ElementoParticula = (typeof ELEMENTOS_PARTICULA)[number];
+export const MOVIMIENTOS_PARTICULA = ['normal', 'sube', 'cae'] as const;
+export type MovimientoParticula = (typeof MOVIMIENTOS_PARTICULA)[number];
 export interface ConfigElemento {
   forma: FormaParticula;
   tamano: number;
@@ -58,15 +60,28 @@ export interface ConfigElemento {
   duracion: number;
   cantidad: number;
   giro: number;
+  /** Proporcion (0-1) de particulas que salen como destello en vez de la forma base */
+  destellos: number;
+  /** Color del cristal "#rrggbb" ya convertido a numero; si falta se usa el color de siempre */
+  color?: number;
+  /** Color del destello "#rrggbb" ya convertido a numero; si falta se usa el color de siempre */
+  colorDestello?: number;
+  movimiento: MovimientoParticula;
 }
-export const CONFIG_NEUTRA: ConfigElemento = { forma: 'luz', tamano: 1, brillo: 1, duracion: 1, cantidad: 1, giro: 1 };
+export const CONFIG_NEUTRA: ConfigElemento = { forma: 'luz', tamano: 1, brillo: 1, duracion: 1, cantidad: 1, giro: 1, destellos: 0, movimiento: 'normal' };
 const POR_DEFECTO: Record<ElementoParticula, FormaParticula> = { fuego: 'voluta', hielo: 'cristal', cuarzo: 'cristal', noche: 'voluta', oro: 'estela', curacion: 'luz' };
-const CRUDO = (datos ?? {}) as Record<string, Partial<ConfigElemento>>;
+const CRUDO = (datos ?? {}) as unknown as Record<string, Partial<Omit<ConfigElemento, 'color' | 'colorDestello' | 'movimiento' | 'destellos'>> & { color?: unknown; colorDestello?: unknown; movimiento?: unknown; destellos?: unknown }>;
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 1);
+const prop = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1 ? v : 0);
+const hex = (v: unknown): number | undefined => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? parseInt(v.slice(1), 16) : undefined);
+const mov = (v: unknown): MovimientoParticula => (MOVIMIENTOS_PARTICULA.includes(v as MovimientoParticula) ? (v as MovimientoParticula) : 'normal');
 function leeConfig(el: ElementoParticula): ConfigElemento {
   const c = CRUDO[el] ?? {};
   const forma = FORMAS_PARTICULA.includes(c.forma as FormaParticula) ? (c.forma as FormaParticula) : POR_DEFECTO[el];
-  return { forma, tamano: num(c.tamano), brillo: num(c.brillo), duracion: num(c.duracion), cantidad: num(c.cantidad), giro: num(c.giro) };
+  return {
+    forma, tamano: num(c.tamano), brillo: num(c.brillo), duracion: num(c.duracion), cantidad: num(c.cantidad), giro: num(c.giro),
+    destellos: prop(c.destellos), color: hex(c.color), colorDestello: hex(c.colorDestello), movimiento: mov(c.movimiento),
+  };
 }
 export const CONFIG_PARTICULAS: Record<ElementoParticula, ConfigElemento> = {
   fuego: leeConfig('fuego'), hielo: leeConfig('hielo'), cuarzo: leeConfig('cuarzo'),
@@ -83,13 +98,13 @@ const ELEMENTO_DE_FORMA: Partial<Record<Forma, ElementoParticula>> = {
 export function elementoDeForma(f: Forma): ElementoParticula | undefined {
   return ELEMENTO_DE_FORMA[f];
 }
-export interface FormaResuelta { codigo: number; cfg: ConfigElemento; silueta: boolean }
+export interface FormaResuelta { codigo: number; cfg: ConfigElemento; silueta: boolean; elemento?: ElementoParticula }
 /** Forma final de una particula: las seis familias leen contenido/particulas.json; ceniza, pluma, hoja y gota son su silueta lisa */
 export function resuelveForma(forma: Forma): FormaResuelta {
   const el = ELEMENTO_DE_FORMA[forma];
   if (!el) return { codigo: FORMA[forma], cfg: CONFIG_NEUTRA, silueta: true };
   const cfg = CONFIG_PARTICULAS[el];
-  return { codigo: codigoDeForma(cfg.forma), cfg, silueta: false };
+  return { codigo: codigoDeForma(cfg.forma), cfg, silueta: false, elemento: el };
 }
 /** Igual que resuelveForma pero por elemento explicito de magia/leyenda */
 export function resuelveElemento(el: ElementoParticula | 'escarcha' | 'acero' | null | undefined): FormaResuelta {
@@ -97,7 +112,15 @@ export function resuelveElemento(el: ElementoParticula | 'escarcha' | 'acero' | 
   const k = el === 'escarcha' ? 'hielo' : el === 'acero' ? null : el;
   if (!k) return { codigo: CODIGO_FORMA.estela, cfg: CONFIG_NEUTRA, silueta: false };
   const cfg = CONFIG_PARTICULAS[k as ElementoParticula];
-  return { codigo: codigoDeForma(cfg.forma), cfg, silueta: false };
+  return { codigo: codigoDeForma(cfg.forma), cfg, silueta: false, elemento: k as ElementoParticula };
+}
+/** Traduce el elemento de un arma/hechizo/estado al elemento de particulas, cuando el codigo si lo sabe */
+const ELEMENTO_DE_TIPO: Record<string, ElementoParticula> = {
+  fuego: 'fuego', fire: 'fuego', hielo: 'hielo', escarcha: 'hielo', frost: 'hielo', frio: 'hielo',
+  cuarzo: 'cuarzo', crystal: 'cuarzo', noche: 'noche', night: 'noche', oro: 'oro', lightning: 'oro', curacion: 'curacion',
+};
+export function elementoDeTipo(tipo: string | null | undefined): ElementoParticula | undefined {
+  return tipo ? ELEMENTO_DE_TIPO[tipo] : undefined;
 }
 export function codigoDe(forma: Forma): number {
   return resuelveForma(forma).codigo;
@@ -123,7 +146,7 @@ export const GLSL_FIGURA = `
  *  Devuelve (intensidad de color, intensidad de blanco). p = [-1,1] con y hacia abajo; t = vida 0..1; sd = semilla; ang = giro/direccion */
 export const GLSL_LISA = `
   float liso(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
-  vec2 formaLisa(float op, vec2 p, float t, float sd, float ang, float giro) {
+  vec2 formaLisa(float op, vec2 p, float t, float sd, float ang, float giro, float fase) {
     float fin = 1.0 - liso(0.55, 1.0, t);
     float r = length(p);
     float k = 0.0, w = 0.0;
@@ -145,7 +168,7 @@ export const GLSL_LISA = `
       k = exp(-qv * qv) * kk * fin * 1.1;
       w = exp(-qw * qw) * kk * liso(0.45, 0.95, h) * fin;
     } else if (op < 3.5) { // cristal: esquirla lisa que gira
-      float tr = t * giro;
+      float tr = fase;
       float c = cos(sd * 6.0 + tr * 5.0), s = sin(sd * 6.0 + tr * 5.0);
       float u = x * c + y * s, v = -x * s + y * c;
       float z = 1.0 - 0.35 * liso(0.6, 1.0, t);
@@ -198,9 +221,11 @@ export function formaDe(color: number): Forma {
 
 /** Da forma a los puntos de un PointsMaterial con las formas lisas. Atributos por particula:
  *  aForma (codigo), aVida (0..1), aDatos (semilla, angulo, tamano, brillo), aGiro, aVel (para la estela).
+ *  Con extra.vfx anade aVfx (x = fase de giro del cristal, <0 usa la de siempre; y = 1 halo de nieve).
  *  Sin atributo aForma manda `uForma`. */
-export function daForma(mat: THREE.PointsMaterial, propia: boolean): { value: number } {
+export function daForma(mat: THREE.PointsMaterial, propia: boolean, extra?: { vfx?: boolean }): { value: number } {
   const u = { value: propia ? 0 : FORMA.gota };
+  const vfx = Boolean(extra?.vfx);
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uFormas = { value: ATLAS_FORMAS };
     sh.uniforms.uForma = u;
@@ -208,13 +233,15 @@ export function daForma(mat: THREE.PointsMaterial, propia: boolean): { value: nu
       .replace('#include <common>', `#include <common>
         uniform float uForma;
         ${propia ? 'attribute float aForma;' : ''}
+        ${vfx ? 'attribute vec2 aVfx;' : ''}
         attribute float aVida; attribute vec4 aDatos; attribute float aGiro; attribute vec3 aVel;
-        varying float vForma; varying float vVida; varying float vBrillo; varying float vAng; varying float vSeed; varying float vGiro;`)
+        varying float vForma; varying float vVida; varying float vBrillo; varying float vAng; varying float vSeed; varying float vGiro; varying vec2 vVfx;`)
       .replace('gl_PointSize = size;', 'gl_PointSize = size * max(aDatos.z, 0.001);')
       .replace('#include <project_vertex>', `#include <project_vertex>
         vForma = ${propia ? 'aForma' : 'uForma'};
         vVida = clamp(aVida, 0.0, 1.0);
         vBrillo = aDatos.w; vSeed = fract(aDatos.x); vGiro = aGiro;
+        vVfx = ${vfx ? 'aVfx' : 'vec2(-1.0, 0.0)'};
         float ang = aDatos.y + vVida * aGiro * 6.2831853;
         if (vForma > 101.5 && vForma < 102.5) {
           vec4 p1 = modelViewMatrix * vec4(position + aVel * 0.06, 1.0);
@@ -225,19 +252,31 @@ export function daForma(mat: THREE.PointsMaterial, propia: boolean): { value: nu
         }
         vAng = ang;`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${GLSL_FORMAS}\nvarying float vForma; varying float vVida; varying float vBrillo; varying float vAng; varying float vSeed; varying float vGiro;`)
+      .replace('#include <common>', `#include <common>\n${GLSL_FORMAS}\nvarying float vForma; varying float vVida; varying float vBrillo; varying float vAng; varying float vSeed; varying float vGiro; varying vec2 vVfx;`)
       .replace('#include <map_particle_fragment>', `vec2 qp = gl_PointCoord; float cod = floor(vForma + 0.5);
         if (cod < 50.0) {
           vec2 fg = figura(cod, qp, vAng); if (fg.y < 0.02) discard;
           diffuseColor.rgb = (diffuseColor.rgb * (0.35 + 0.75 * fg.x) + diffuseColor.rgb * liso(0.7, 1.0, fg.x) * 0.5) * vBrillo;
           diffuseColor.a *= fg.y;
         } else {
-          vec2 fw = formaLisa(cod - 100.0, qp * 2.0 - 1.0, vVida, vSeed, vAng, vGiro);
-          if (fw.x + fw.y < 0.004) discard;
-          diffuseColor.rgb = (diffuseColor.rgb * (fw.x * 0.9) + vec3(1.0) * fw.y) * vBrillo;
-          diffuseColor.a *= clamp(fw.x * 0.9 + fw.y, 0.0, 1.0);
+          float fase = vVfx.x >= 0.0 ? vVfx.x : vVida * vGiro;
+          vec2 fw = formaLisa(cod - 100.0, qp * 2.0 - 1.0, vVida, vSeed, vAng, vGiro, fase);
+          float halo = 0.0;
+          if (vVfx.y > 0.5) {
+            vec2 ph = (qp * 2.0 - 1.0) / 0.8;
+            if (max(abs(ph.x), abs(ph.y)) <= 1.0) halo = exp(-dot(ph, ph) * 6.0) * (1.0 - vVida) * 0.42;
+          }
+          if (fw.x + fw.y + halo < 0.004) discard;
+          float inten = clamp(fw.x * 0.9 + fw.y, 0.0, 1.0);
+          if (vVfx.y > 0.5) {
+            diffuseColor.rgb = (diffuseColor.rgb * (fw.x * 0.9) + vec3(1.0) * fw.y) * vBrillo * inten + vec3(0.86, 0.93, 1.0) * halo;
+            diffuseColor.a = 1.0;
+          } else {
+            diffuseColor.rgb = (diffuseColor.rgb * (fw.x * 0.9) + vec3(1.0) * fw.y) * vBrillo;
+            diffuseColor.a *= inten;
+          }
         }`);
   };
-  mat.customProgramCacheKey = () => `forma${propia}`;
+  mat.customProgramCacheKey = () => `forma${propia}${vfx ? 'v' : ''}`;
   return u;
 }

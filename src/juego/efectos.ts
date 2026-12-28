@@ -4,6 +4,7 @@ import { creaProyectil, liberaProyectil, type Forma } from '../systems/proyectil
 import { RIG_W, RIG_H, RIG_M_POR_PX, RIG_PAD } from '../systems/selaRig';
 import type { ElementType } from '../types';
 import { elementoDe } from '../data/combos';
+import { elementoDeTipo } from '../systems/formas';
 import { golpeRival } from '../systems/nivel';
 import { disposeObject, warningTexture } from '../world/scenery';
 import { type ActiveVfx, BOSS_CUERPO, GROUNDED_BILLBOARD_Q, createGroundedSpriteGeometry } from './comun';
@@ -93,12 +94,14 @@ export function spawnSlashVfx(this: JuramentoGame,
   this.vfxGroup.add(slashGroup);
 
   const pCount = opts?.particleCount ?? 12, conMagia = opts?.carga !== undefined && elementoDe(this.progress.equippedWeapon) !== 'acero';
-  if (!conMagia) this.vfxParticles.burst(x, 0.95, z, color, pCount, { speed: 4.8, upward: 2.2, life: 0.38 });
+  const elP = elementoDeTipo(element);
+  if (!conMagia) this.vfxParticles.burst(x, 0.95, z, color, pCount, { speed: 4.8, upward: 2.2, life: 0.38, elemento: elP });
   if (opts?.sparkHex && !conMagia) {
     this.vfxParticles.burst(x, 1.05, z, opts.sparkHex, Math.max(6, Math.round(pCount * 0.5)), {
       speed: 6.0,
       upward: 2.8,
       life: 0.34,
+      elemento: elP,
     });
   }
   if (!conMagia) this.vfxParticles.flash(x, 1.4, z, color, 4, 0.14);
@@ -150,7 +153,7 @@ export function spawnRingVfx(this: JuramentoGame,
   mesh.position.set(x, 0.35, z);
   this.vfxGroup.add(mesh);
 
-  this.vfxParticles.ringBurst(x, 0.45, z, radius, color, 26);
+  this.vfxParticles.ringBurst(x, 0.45, z, radius, color, 26, { elemento: elementoDeTipo(element) });
   this.vfxParticles.flash(x, 1.8, z, color, 26, 0.32);
 
   const owner = fromEnemy ? this.atacante : undefined;
@@ -197,7 +200,7 @@ export function spawnProjectileVfx(this: JuramentoGame,
   mesh.position.set(x, 0.95, z);
   this.vfxGroup.add(mesh);
 
-  this.vfxParticles.burst(x, 1.0, z, color, 8, { speed: 2.8, upward: 1.4, life: 0.32 });
+  this.vfxParticles.burst(x, 1.0, z, color, 8, { speed: 2.8, upward: 1.4, life: 0.32, elemento: elementoDeTipo(element) });
   if (!fromEnemy) {
     this.vfxParticles.flash(x, 1.5, z, color, 18, 0.22);
   }
@@ -243,7 +246,7 @@ export function spawnBossWeaponSlashVfx(this: JuramentoGame,
   const lado = dirX < 0 ? -1 : 1, alto = Math.max(1, radius * 0.36), filo = unblockable ? 0xff3b42 : color;
   this.impactVfx.crescent(x - dirX * radius * 0.35, alto, z - dirZ * radius * 0.35 + 0.25, lado, radius * 0.95, 2.35, -0.95, filo);
   this.impactVfx.dust(x + dirX * 0.6, z + dirZ * 0.6, lado, 4);
-  this.vfxParticles.burst(x, 0.8, z, filo, 12, { speed: 6.2, upward: 2.6, life: 0.42 });
+  this.vfxParticles.burst(x, 0.8, z, filo, 12, { speed: 6.2, upward: 2.6, life: 0.42, elemento: elementoDeTipo(element) });
 
   const owner = this.atacante;
   this.vfxList.push({
@@ -290,6 +293,7 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
           gravity: 1.5,
           life: 0.25,
           spread: 0.15,
+          elemento: elementoDeTipo(v.element),
         });
       }
     }

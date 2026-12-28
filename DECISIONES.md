@@ -221,3 +221,8 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 - Los trazos de `glyphs.ts` para los estados nuevos son provisionales: se cambian por dibujos con el marco de bronce de la barra de vida, para los diez estados.
 - **Los diez iconos aprobados** (`.pruebas/estados/estado_*.png`, original `iconos_a.jpg`): sustituyen a los de hoy junto a la vida de Sela, en la barra de jefes y en los menús. Encargo 35.
 - **Hielo y cuarzo aprobados** (`.pruebas/particulas/duo3.py` y `duo3.mp4`): hielo, cristal azul suave (112,156,240) con destellos nieve (150,190,255) y halo, sube despacio meciéndose; cuarzo, cristal turquesa (84,240,216) con destellos aguamarina (88,242,196), cae, rebota una vez y queda en el suelo. No hace falta vídeo de confirmación.
+
+### La Esquirla en dos mitades (27-12, noche)
+> La esquirla (la mitad) La da la abadesa, con algún tipo de misión super corta. Que tome apenas un minuto haciendo algo, ella busca algo, se lo das, y te da información sobre dónde encontrar la otra mitad. Información tiene que ser dada en forma de pistas para poder ir a buscar a los otros jefes y hacer claro que tienes que buscar las piezas que faltan, tienes que "arrancaserlas" a los que las guardan.
+> Te pide las velas de la vigilia y al ir encendiendo las 3 velas alrededor de la puerta, por ahí vas a encontrar la página del libro que también le puedes devolver o quedártela. Si te la quedas y la lees, pues ya. Y si se la entregas, te recompensa con algo de oro. Y a lo mejor te dice qué bueno que no la leíste, no era el momento o algo así como críptico.
+- La Abadesa espera en Vega de Cuarzo, al pie de la subida; tras el Rey Ciego está en Alto Sello para la revelación. La otra mitad la guarda Maren (**confirmado**).

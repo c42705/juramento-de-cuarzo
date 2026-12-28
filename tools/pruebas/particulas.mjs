@@ -42,7 +42,7 @@ try {
     const v = g.vfxParticles;
     for (const q of v.particles) q.active = false;
     for (const q of v.blood) q.active = false;
-    const attrs = Object.fromEntries(['position','color','aForma','aVida','aDatos','aGiro','aVel'].map(k => [k, !!v.geo.getAttribute(k)]));
+    const attrs = Object.fromEntries(['position','color','aForma','aVida','aDatos','aGiro','aVel','aVfx'].map(k => [k, !!v.geo.getAttribute(k)]));
     const casos = [
       ['fuego', 'brasa', 0xff6a14, 104],
       ['hielo', 'copo', 0x8fdcff, 103],
@@ -80,10 +80,19 @@ try {
     const magiaAttrs = { vel: !!g.magia.geo.getAttribute('aVel'), extra: !!g.magia.geo.getAttribute('aExtra'), geo: g.magia.geo.getAttribute('aDato').count };
     return JSON.stringify({ attrs, salida, estela, magiaPorEl, magiaAttrs, puntosMax: v.maxParticles, bloodMax: v.maxBlood, motas: 760 });
   `);
-  ok('vfx tiene aForma, aVida, aDatos, aGiro y aVel sin cambiar sus maximos', Object.values(res.attrs).every(Boolean) && res.puntosMax === 380 && res.bloodMax === 160, res.attrs);
-  for (const [el, r] of Object.entries(res.salida)) ok(`${el} sale con forma ${r.esperado}`, r.cods.length > 0 && r.cods.every((x) => x === r.esperado) && r.activos > 0 && r.okVida, r);
+  ok('vfx tiene aForma, aVida, aDatos, aGiro, aVel y aVfx sin cambiar sus maximos', Object.values(res.attrs).every(Boolean) && res.puntosMax === 380 && res.bloodMax === 160, res.attrs);
+  for (const [el, r] of Object.entries(res.salida)) {
+    const mixto = el === 'hielo' || el === 'cuarzo';
+    const valido = mixto
+      ? r.cods.length > 0 && r.cods.every((x) => x === 103 || x === 105) && r.cods.includes(103) && r.cods.includes(105)
+      : r.cods.length > 0 && r.cods.every((x) => x === r.esperado);
+    ok(mixto ? `${el} mezcla cristal (103) y destellos (105)` : `${el} sale con forma ${r.esperado}`, valido && r.activos > 0 && r.okVida, r);
+  }
   ok('la estela recibe su velocidad para orientarse en pantalla', res.estela.cod === 102 && res.estela.vel.some((x) => Math.abs(x) > 0.001), res.estela);
-  ok('legendVfx tiene aVel y aExtra y cada elemento sale con su forma', res.magiaAttrs.vel && res.magiaAttrs.extra && Object.entries(res.magiaPorEl).every(([, r]) => r.cs.length > 0 && r.cs.every((x) => x === r.esp)), res.magiaPorEl);
+  ok('legendVfx tiene aVel y aExtra y cada elemento sale con su forma', res.magiaAttrs.vel && res.magiaAttrs.extra && Object.entries(res.magiaPorEl).every(([el, r]) => {
+    if (el === 'escarcha' || el === 'cuarzo') return r.cs.length > 0 && r.cs.every((x) => x === 103 || x === 105);
+    return r.cs.length > 0 && r.cs.every((x) => x === r.esp);
+  }), res.magiaPorEl);
 
   // 2. Estados: llama/chispa lisas segun elemento
   const est = await J(`
@@ -149,6 +158,73 @@ try {
     await carga();
   }
 
+  // 4b. Hielo y cuarzo: colores y mezcla del JSON, movimiento y mezcla normal/aditiva
+  const duo = await J(`
+    const TAM_HIELO = ${JSON.parse(fs.readFileSync(path.join(R, 'contenido/particulas.json'), 'utf8')).hielo.tamano};
+    g.paused = true; const v = g.vfxParticles;
+    for (const q of v.particles) q.active = false;
+    v.burst(0, 1, 0, 0x123456, 100, { forma: 'copo', speed: 0.1, upward: 0, gravity: 0, life: 2 });
+    const activos = [];
+    for (let i = 0; i < v.particles.length; i++) if (v.particles[i].active) activos.push(i);
+    const lin = (x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); };
+    let dest = 0, cris = 0, colOk = true, tamOk = true;
+    for (const i of activos) {
+      const q = v.particles[i], c = v.formas[i];
+      if (c === 105) { dest++; if (Math.abs(q.r - lin(150)) > 1e-4 || Math.abs(q.g - lin(190)) > 1e-4 || Math.abs(q.b - lin(255)) > 1e-4) colOk = false; }
+      else if (c === 103) { cris++; if (Math.abs(q.r - lin(112)) > 1e-4 || Math.abs(q.g - lin(156)) > 1e-4 || Math.abs(q.b - lin(240)) > 1e-4) colOk = false; }
+      else colOk = false;
+      if (!(v.datos[i*4+2] > 0.2 * TAM_HIELO && v.datos[i*4+2] <= 1.21 * TAM_HIELO)) tamOk = false; // en proporcion al tamano del JSON
+    }
+    const halo = Array.from({ length: v.maxParticles }, (_, i) => v.avfx[i*2+1]).filter((x, i) => v.particles[i].active && v.formas[i] === 105 && x > 0.5).length;
+    const mezclaHielo = { n: activos.length, dest, cris, colOk, tamOk, halo, add: v.points.material.blending === 2, norm: v.crystalPoints.material.blending === 1, dur: 1.3 };
+
+    for (const q of v.particles) q.active = false;
+    v.burst(0, 1.0, 0, 0x8fdcff, 60, { forma: 'copo', speed: 0.1, upward: 0, gravity: 0, life: 2 });
+    const hielo = v.particles.filter(q => q.active);
+    const yNace = hielo.reduce((a, q) => a + q.y, 0) / hielo.length;
+    const vidaHielo = hielo.reduce((a, q) => a + q.maxLife, 0) / hielo.length;
+    for (let k = 0; k < 20; k++) v.update(0.05);
+    const activosH = v.particles.filter(q => q.active);
+    const yAlto = activosH.reduce((a, q) => a + q.y, 0) / activosH.length;
+    const todosSuben = activosH.length > 0 && activosH.every(q => q.y > 1.0);
+    const hieloMov = { n: activosH.length, yNace: +yNace.toFixed(3), yAlto: +yAlto.toFixed(3), todosSuben, vidaHielo: +vidaHielo.toFixed(3) };
+
+    for (const q of v.particles) q.active = false;
+    v.burst(0, 1.4, 0, 0x5ef0e2, 60, { forma: 'esquirla', speed: 0.1, upward: 0, gravity: 0, life: 2 });
+    const idsC = [];
+    for (let i = 0; i < v.particles.length; i++) if (v.particles[i].active) idsC.push(i);
+    let cColOk = true, cCris = 0, cDest = 0;
+    for (const i of idsC) {
+      const q = v.particles[i], c = v.formas[i];
+      if (c === 105) { cDest++; if (Math.abs(q.r - lin(88)) > 1e-4 || Math.abs(q.g - lin(242)) > 1e-4 || Math.abs(q.b - lin(196)) > 1e-4) cColOk = false; }
+      else if (c === 103) { cCris++; if (Math.abs(q.r - lin(84)) > 1e-4 || Math.abs(q.g - lin(240)) > 1e-4 || Math.abs(q.b - lin(216)) > 1e-4) cColOk = false; }
+      else cColOk = false;
+    }
+    const A = new Array(v.maxParticles), B = new Array(v.maxParticles);
+    for (let paso = 0; paso < 260; paso++) {
+      for (const i of idsC) {
+        const q = v.particles[i];
+        if (!q.active) continue;
+        if (q.life <= 0.25 && !A[i]) A[i] = { x: q.x, y: q.y, z: q.z, rot: v.avfx[i*2] };
+        if (q.life <= 0.05 && !B[i]) B[i] = { x: q.x, y: q.y, z: q.z, rot: v.avfx[i*2], vx: q.vx, vy: q.vy, vz: q.vz };
+      }
+      v.update(0.02);
+    }
+    let suelo = true, quieto = true, sinGiro = true;
+    for (const i of idsC) {
+      if (!A[i] || !B[i]) { suelo = false; quieto = false; sinGiro = false; continue; }
+      if (Math.abs(B[i].y - 0.05) > 0.002) suelo = false;
+      if (Math.abs(A[i].x - B[i].x) > 1e-4 || Math.abs(A[i].y - B[i].y) > 1e-4 || Math.abs(A[i].z - B[i].z) > 1e-4 || Math.abs(B[i].vx) + Math.abs(B[i].vy) + Math.abs(B[i].vz) > 1e-5) quieto = false;
+      if (Math.abs(A[i].rot - B[i].rot) > 1e-5) sinGiro = false;
+    }
+    const cuarzo = { n: idsC.length, cris: cCris, dest: cDest, colOk: cColOk, suelo, quieto, sinGiro };
+    return JSON.stringify({ mezclaHielo, hieloMov, cuarzo });
+  `);
+  ok('hielo y cuarzo toman colores y mezcla del JSON (0,7 destellos, halo de nieve en hielo)', duo.mezclaHielo.n >= 90 && duo.mezclaHielo.dest / duo.mezclaHielo.n >= 0.6 && duo.mezclaHielo.dest / duo.mezclaHielo.n <= 0.8 && duo.mezclaHielo.cris > 0 && duo.mezclaHielo.colOk && duo.mezclaHielo.tamOk && duo.mezclaHielo.halo > 0, duo.mezclaHielo);
+  ok('cristales con mezcla normal y destellos aditivos (una llamada extra)', duo.mezclaHielo.add && duo.mezclaHielo.norm, duo.mezclaHielo);
+  ok('hielo sube: acaba mas alto que donde nace (vida x1,3)', duo.mezclaHielo.dur === 1.3 && duo.hieloMov.todosSuben && duo.hieloMov.yAlto > duo.hieloMov.yNace, duo.hieloMov);
+  ok('cuarzo cae: acaba en el suelo, quieto y sin girar', duo.cuarzo.colOk && duo.cuarzo.suelo && duo.cuarzo.quieto && duo.cuarzo.sinGiro && duo.cuarzo.cris > 0 && duo.cuarzo.dest > 0, duo.cuarzo);
+
   // 5. Capturas 1920x1080: golpe de cada elemento, proyectil, tajo, cura y clima
   const viz = await ev(`(()=>{const g=game.interno;g.loadZone('prados_ceniza',0,2);g.paused=false;g.enemies.forEach(e=>{e.dead=true;try{g.scene.remove(e.group)}catch{}});g.enemies=[];g.weather='despejado';g.stormClock=0;g.progress.hp=g.progress.maxHp;document.getElementById('zona-logo')?.replaceChildren();return true})()`);
   await w(3800);
@@ -175,6 +251,13 @@ try {
       ${leg ? `g.magia.soltar('${leg}',px,1.0,pz+0.2,40,0,0.8,2.2,0.8); g.magia.update(0.06);` : ''}
       return 1})()`);
     await w(90); await foto(`golpe_${el}`);
+  }
+  for (const [el, forma, color] of [['hielo', 'copo', 0x8fdcff], ['cuarzo', 'esquirla', 0x5ef0e2]]) {
+    await ev(`(()=>{const g=game.interno,p=g.playerGroup.position;g.vfxParticles.update(5);g.impactVfx.update(5);g.magia.update(5);
+      g.vfxParticles.burst(p.x,0.06,p.z+0.35,${color},72,{forma:'${forma}',speed:0.1,upward:0,gravity:0,life:2,spread:0.55});
+      g.vfxParticles.update(0.8);
+      return 1})()`);
+    await w(90); await foto(`${el}_nuevo`);
   }
   // proyectil (a media trayectoria, quieto)
   await ev(`(()=>{const g=game.interno,o=g.playerGroup.position;g.vfxParticles.update(5);g.impactVfx.update(5);g.magia.update(5);g.vfxList.forEach(v=>{try{g.vfxGroup.remove(v.mesh)}catch{}});g.vfxList=[];

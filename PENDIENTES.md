@@ -10,7 +10,7 @@ Apartados para atender algo de más prioridad. Última versión publicada: `prue
 6. Subjefes de las tres llaves (Viejo del Ámbar, Perforador, Juez de la Campana), sus salas y las llaves por partes.
 7. Accesorio en que se funden las llaves (potencia al Veredicto), y premio del Rey Ciego: niveles y armadura.
 8. Mejor equipo antes del final: nada nuevo entre los niveles 34 y 99 salvo la Regalia.
-9. Abadesa y Basto en el juego: dibujos hechos; falta decidir la Esquirla.
+9. Abadesa, tres velas y media Esquirla: encargo 40 listo (va tras los especiales). Basto: faltan sus diálogos y la confesión del Anciano.
 10. Finales, Capilla y fundido entre zonas; mapas nuevos: Páramo y molino.
 
 **Abadesa:** diálogos hechos y cotejados con el guion en `contenido/en_espera/20_abadesa.json` (encargo en `docs/encargos/`). No está en el juego: faltan su dibujo aprobado y decidir quién da la Esquirla. Al tenerlos, moverla a `contenido/historia/` y probarla en el navegador.

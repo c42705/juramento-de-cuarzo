@@ -39,7 +39,7 @@ const MF = `
       vec2 fg = figura(cod, q, vAng); if (fg.y < 0.02) discard;
       gl_FragColor = vec4((vC * (0.35 + 0.75 * fg.x) + vC * liso(0.7, 1.0, fg.x) * 0.5) * vBrillo, fg.y);
     } else {
-      vec2 fw = formaLisa(cod - 100.0, q * 2.0 - 1.0, vD.y, fract(vD.w), vAng, vGiro);
+      vec2 fw = formaLisa(cod - 100.0, q * 2.0 - 1.0, vD.y, fract(vD.w), vAng, vGiro, vD.y * vGiro);
       if (fw.x + fw.y < 0.004) discard;
       gl_FragColor = vec4((vC * (fw.x * 0.9) + vec3(1.0) * fw.y) * vBrillo, clamp(fw.x * 0.9 + fw.y, 0.0, 1.0));
     }
@@ -108,7 +108,7 @@ const PF = `
   }
 `;
 
-interface Mota { x: number; y: number; z: number; vx: number; vy: number; vz: number; t: number; vida: number; g: number; freno: number; onda: number }
+interface Mota { x: number; y: number; z: number; vx: number; vy: number; vz: number; t: number; vida: number; g: number; freno: number; onda: number; modo: number; rebotes: number; parado: boolean; giroFijo: number; giroCfg: number }
 interface Pieza { m: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>; t: number; vida: number; espera: number }
 interface Pico { x: number; z: number; yaw: number; incl: number; alto: number; ancho: number; t: number; vida: number; espera: number; roto: boolean; color: THREE.Color }
 
@@ -131,12 +131,13 @@ export class LegendVfx {
   private sigPico = 0;
   private aura = 0;
   private motasSucias = false;
+  private accDestello = 0;
   /** Al romperse un pico: esquirlas */
   alRomper?: (x: number, y: number, z: number, color: number) => void;
 
   constructor(private readonly billboard: THREE.Quaternion) {
     for (let i = 0; i < MOTAS; i++) {
-      this.motas.push({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, t: 0, vida: 0, g: 0, freno: 0, onda: 0 });
+      this.motas.push({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, t: 0, vida: 0, g: 0, freno: 0, onda: 0, modo: 0, rebotes: 0, parado: false, giroFijo: 0, giroCfg: 1 });
       this.dato[i * 4 + 1] = 1;
       this.extra[i * 2] = 1; this.extra[i * 2 + 1] = 1;
     }
@@ -182,10 +183,28 @@ export class LegendVfx {
     this.group.add(this.picoMesh);
   }
 
+  private tocaDestello(proporcion: number): boolean {
+    if (proporcion <= 0) return false;
+    if (proporcion >= 1) return true;
+    this.accDestello += proporcion;
+    if (this.accDestello >= 1) { this.accDestello -= 1; return true; }
+    return false;
+  }
+
   private mota(codigo: number, cfg: ConfigElemento, x: number, y: number, z: number, vx: number, vy: number, vz: number, tam: number, vida: number, color: number, g = 0, freno = 1.6, onda = 0): void {
     const i = this.sig;
     this.sig = (i + 1) % MOTAS;
     const m = this.motas[i];
+    m.modo = cfg.movimiento === 'sube' ? 1 : cfg.movimiento === 'cae' ? 2 : 0;
+    m.rebotes = 0; m.parado = false; m.giroFijo = 0; m.giroCfg = cfg.giro;
+    if (m.modo === 1) { // hielo: frena y sube despacio meciendose
+      g = -0.35; freno = 2.4; onda = Math.max(onda, 1.1);
+      vy = Math.max(0.25, Math.abs(vy) * 0.25 + 0.25 + Math.random() * 0.5);
+      vx *= 0.55; vz *= 0.55;
+    } else if (m.modo === 2) { // cuarzo: cae, rebota una vez y se queda en el suelo
+      g = 9.2; freno = 0.5; onda = 0;
+      vy = Math.max(0.4, vy);
+    }
     m.x = x; m.y = y; m.z = z; m.vx = vx; m.vy = vy; m.vz = vz; m.t = 0; m.vida = vida * cfg.duracion; m.g = g; m.freno = freno; m.onda = onda;
     this.dato.set([codigo, 0, tam * cfg.tamano, Math.random() * 10], i * 4);
     this.extra[i * 2] = cfg.giro; this.extra[i * 2 + 1] = cfg.brillo;
@@ -201,12 +220,19 @@ export class LegendVfx {
     const res = resuelveElemento(el);
     const cfg = res.cfg, cod = res.codigo, total = Math.max(0, Math.round(n * cfg.cantidad));
     for (let i = 0; i < total; i++) {
-      const ang = R() * 6.283, v = (0.5 + R()) * fuerza, ox = Math.cos(ang) * radio * R(), oz = Math.sin(ang) * radio * R(), c = R() < 0.35 ? b : a;
-      if (el === 'fuego') this.mota(cod, cfg, x + ox, y + (R() - 0.5) * radio, z + oz, dx * v + Math.cos(ang) * 0.9 * v, dy * v + 0.8 + R() * 1.6, Math.sin(ang) * 0.5 * v, 0.16 + R() * 0.26, 0.35 + R() * 0.5, c, -2.2, 2.2, 1.2);
-      else if (el === 'escarcha') this.mota(cod, cfg, x + ox, y + (R() - 0.5) * radio, z + oz, dx * v + Math.cos(ang) * 1.3 * v, dy * v + R() * 1.6, Math.sin(ang) * 0.8 * v, 0.13 + R() * 0.2, 0.6 + R() * 0.8, c, 1.5, 2.4, 0.8);
-      else if (el === 'noche') this.mota(cod, cfg, x + ox, y + (R() - 0.5) * radio, z + oz, dx * v + Math.cos(ang) * 1.1 * v, dy * v + 0.3 + R(), Math.sin(ang) * 0.7 * v, 0.15 + R() * 0.24, 0.45 + R() * 0.6, c, -0.8, 2.6, 2.2);
-      else if (el === 'cuarzo') this.mota(cod, cfg, x + ox, y + (R() - 0.5) * radio, z + oz, dx * v + Math.cos(ang) * 1.6 * v, dy * v + R() * 2, Math.sin(ang) * v, 0.16 + R() * 0.24, 0.35 + R() * 0.4, c, 1.2, 2.2);
-      else this.mota(cod, cfg, x + ox, y, z + oz, dx * v * 1.6 + Math.cos(ang) * 2.2 * v, dy * v + R() * 3, Math.sin(ang) * v, 0.1 + R() * 0.1, 0.22 + R() * 0.25, R() < 0.5 ? 0xffd890 : a, 9, 0.8);
+      const ang = R() * 6.283, v = (0.5 + R()) * fuerza, ox = Math.cos(ang) * radio * R(), oz = Math.sin(ang) * radio * R();
+      const destello = this.tocaDestello(cfg.destellos);
+      const codigo = destello ? CODIGO_FORMA.destello : cod;
+      const colorCfg = destello ? cfg.colorDestello : cfg.color;
+      const c = colorCfg !== undefined ? colorCfg : (R() < 0.35 ? b : a);
+      const esMov = cfg.movimiento !== 'normal';
+      const tamFactor = esMov && !destello && res.codigo === CODIGO_FORMA.cristal ? 52 / 64 : 1;
+      const vidaBase = esMov ? 0.9 + R() * 0.85 : 0;
+      if (el === 'fuego') this.mota(codigo, cfg, x + ox, y + (R() - 0.5) * radio, z + oz, dx * v + Math.cos(ang) * 0.9 * v, dy * v + 0.8 + R() * 1.6, Math.sin(ang) * 0.5 * v, (0.16 + R() * 0.26) * tamFactor, 0.35 + R() * 0.5, c, -2.2, 2.2, 1.2);
+      else if (el === 'escarcha') this.mota(codigo, cfg, x + ox, y + (R() - 0.5) * radio, z + oz, dx * v + Math.cos(ang) * 1.3 * v, dy * v + R() * 1.6, Math.sin(ang) * 0.8 * v, (0.13 + R() * 0.2) * tamFactor, esMov ? vidaBase : 0.6 + R() * 0.8, c, 1.5, 2.4, 0.8);
+      else if (el === 'noche') this.mota(codigo, cfg, x + ox, y + (R() - 0.5) * radio, z + oz, dx * v + Math.cos(ang) * 1.1 * v, dy * v + 0.3 + R(), Math.sin(ang) * 0.7 * v, (0.15 + R() * 0.24) * tamFactor, 0.45 + R() * 0.6, c, -0.8, 2.6, 2.2);
+      else if (el === 'cuarzo') this.mota(codigo, cfg, x + ox, y + (R() - 0.5) * radio, z + oz, dx * v + Math.cos(ang) * 1.6 * v, dy * v + R() * 2, Math.sin(ang) * v, (0.16 + R() * 0.24) * tamFactor, esMov ? vidaBase : 0.35 + R() * 0.4, c, 1.2, 2.2);
+      else this.mota(codigo, cfg, x + ox, y, z + oz, dx * v * 1.6 + Math.cos(ang) * 2.2 * v, dy * v + R() * 3, Math.sin(ang) * v, (0.1 + R() * 0.1) * tamFactor, esMov ? vidaBase : 0.22 + R() * 0.25, colorCfg !== undefined ? c : (R() < 0.5 ? 0xffd890 : a), 9, 0.8);
     }
   }
 
@@ -330,13 +356,30 @@ export class LegendVfx {
       hayMotas = true;
       m.t += dt;
       if (m.t >= m.vida) { m.vida = 0; this.dato[i * 4 + 1] = 1; continue; }
-      const f = Math.exp(-m.freno * dt);
-      m.vx *= f; m.vz *= f; m.vy = m.vy * f - m.g * dt;
-      m.x += (m.vx + Math.sin(m.t * 9 + i) * m.onda * 0.5) * dt; m.y += m.vy * dt; m.z += m.vz * dt;
-      if (m.y < 0.05) { m.y = 0.05; m.vy *= -0.3; }
+      if (!m.parado) {
+        const f = Math.exp(-m.freno * dt);
+        m.vx *= f; m.vz *= f; m.vy = m.vy * f - m.g * dt;
+        m.x += (m.vx + Math.sin(m.t * 9 + i) * m.onda * 0.5) * dt; m.y += m.vy * dt; m.z += m.vz * dt;
+        if (m.y < 0.05) {
+          m.y = 0.05;
+          if (m.modo === 2) {
+            if (!m.rebotes && m.vy < -0.15) {
+              m.rebotes = 1; m.vy = -m.vy * 0.36; m.vx *= 0.5; m.vz *= 0.5;
+            } else {
+              m.parado = true; m.vy = 0; m.vx = 0; m.vz = 0;
+              m.giroFijo = this.extra[i * 2] * (m.t / m.vida);
+            }
+          } else m.vy *= -0.3;
+        }
+      }
+      const frac = Math.min(1, m.t / m.vida);
+      if (m.parado) {
+        this.extra[i * 2] = m.giroCfg === 0 ? 0 : m.giroFijo / Math.max(0.0001, frac);
+        this.motasSucias = true;
+      }
       this.pos[i * 3] = m.x; this.pos[i * 3 + 1] = m.y; this.pos[i * 3 + 2] = m.z;
       this.vel[i * 3] = m.vx; this.vel[i * 3 + 1] = m.vy; this.vel[i * 3 + 2] = m.vz;
-      this.dato[i * 4 + 1] = Math.min(1, m.t / m.vida);
+      this.dato[i * 4 + 1] = frac;
     }
     if (hayMotas || this.motasSucias) {
       this.geo.attributes.position.needsUpdate = true;

@@ -81,7 +81,10 @@ const parecida = (x, lista) => {
 // ---------- 1d. particulas (contenido/particulas.json) ----------
 const ELEMENTOS_PART = ['fuego', 'hielo', 'cuarzo', 'noche', 'oro', 'curacion'];
 const FORMAS_PART = ['luz', 'estela', 'cristal', 'voluta', 'destello'];
+const MOVIMIENTOS_PART = ['normal', 'sube', 'cae'];
 const CAMPOS_PART = ['forma', 'tamano', 'brillo', 'duracion', 'cantidad', 'giro'];
+const CAMPOS_PART_OPC = ['destellos', 'color', 'colorDestello', 'movimiento'];
+const TODOS_CAMPOS_PART = [...CAMPOS_PART, ...CAMPOS_PART_OPC];
 try {
   const crudo = JSON.parse(fs.readFileSync(R + '/contenido/particulas.json', 'utf8'));
   if (!crudo || typeof crudo !== 'object' || Array.isArray(crudo)) mal('contenido/particulas.json', 'tiene que ser un objeto con los elementos fuego, hielo, cuarzo, noche, oro y curacion');
@@ -92,13 +95,20 @@ try {
       const x = crudo[el], d = `contenido/particulas.json › ${el}`;
       if (!x || typeof x !== 'object' || Array.isArray(x)) { if (el in crudo) mal(d, 'tiene que ser un objeto con forma, tamano, brillo, duracion, cantidad y giro'); continue; }
       for (const c of CAMPOS_PART) if (!(c in x)) mal(d, `falta el campo "${c}". Arreglo: anade "${c}": ${c === 'forma' ? `"${el === 'fuego' || el === 'noche' ? 'voluta' : el === 'hielo' || el === 'cuarzo' ? 'cristal' : el === 'oro' ? 'estela' : 'luz'}"` : '1'}`);
-      for (const c of Object.keys(x)) if (!CAMPOS_PART.includes(c)) mal(d, `no se admite el campo "${c}".${parecida(c, CAMPOS_PART)} Los campos son: ${CAMPOS_PART.join(', ')}`);
+      for (const c of Object.keys(x)) if (!TODOS_CAMPOS_PART.includes(c)) mal(d, `no se admite el campo "${c}".${parecida(c, TODOS_CAMPOS_PART)} Los campos son: ${CAMPOS_PART.join(', ')} y opcionales ${CAMPOS_PART_OPC.join(', ')}`);
       if ('forma' in x && !FORMAS_PART.includes(x.forma)) mal(`${d} › forma`, `"${x.forma}" no es una forma valida. Las formas son: ${FORMAS_PART.join(', ')}`);
       for (const c of ['tamano', 'brillo', 'duracion', 'cantidad', 'giro']) if (c in x) {
         if (typeof x[c] !== 'number' || !Number.isFinite(x[c])) mal(`${d} › ${c}`, `tiene que ser un numero multiplicador (empieza en 1), no "${x[c]}"`);
         else if (x[c] < 0) mal(`${d} › ${c}`, `es ${x[c]} y no puede ser negativo. Es un multiplicador y empieza en 1`);
         else if (c !== 'giro' && x[c] === 0) mal(`${d} › ${c}`, `es 0 y dejaria sin efecto ese elemento. Es un multiplicador y empieza en 1`);
       }
+      if ('destellos' in x) {
+        if (typeof x.destellos !== 'number' || !Number.isFinite(x.destellos) || x.destellos < 0 || x.destellos > 1) mal(`${d} › destellos`, `tiene que ser una proporcion entre 0 y 1 (por ejemplo 0.7), no "${x.destellos}"`);
+      }
+      for (const c of ['color', 'colorDestello']) if (c in x) {
+        if (typeof x[c] !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(x[c])) mal(`${d} › ${c}`, `tiene que ser un color "#rrggbb" de seis cifras hexadecimales, no "${x[c]}"`);
+      }
+      if ('movimiento' in x && !MOVIMIENTOS_PART.includes(x.movimiento)) mal(`${d} › movimiento`, `"${x.movimiento}" no es un movimiento valido. Los movimientos son: ${MOVIMIENTOS_PART.join(', ')}`);
     }
   }
 } catch (e) { mal('contenido/particulas.json', `no se pudo leer o el JSON esta roto (${e.message.split(' in JSON')[0]}). Arreglo: revisa comas y comillas alrededor de esa posicion`); }

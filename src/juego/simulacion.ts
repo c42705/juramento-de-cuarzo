@@ -724,7 +724,7 @@ export function updateQuartzStorm(this: JuramentoGame, dt: number): void {
   giroAttr.needsUpdate = true; datosAttr.needsUpdate = true;
   const brillo = resClima.cfg.brillo;
   if (this.weather === 'tormenta') {
-    pMat.color.setHex(0x9ceeff);
+    pMat.color.setHex(resClima.cfg.color ?? 0x9ceeff);
     pMat.opacity = Math.min(1, 0.86 * brillo);
   } else if (this.weather === 'ceniza') {
     pMat.color.setHex(0xd8cfc4);
