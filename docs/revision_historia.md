@@ -2,7 +2,7 @@
 
 Corregido ya por ser inequívoco: 15 (la misión del Mercader ahora se completa con la Hoja de Vado), 32 («al Rey Ciego») y el decimal de 34 («+1,0»).
 Notas del lead: el 8 es falsa alarma (el nivel escala la vida; está medido en ~4 min). El 1, 7, 9 y parte del 5 ya están decididos y faltan por programar (Abadesa, llaves, puerta).
-**Lo más importante para jugar hoy:** 3 (la Cripta exige romper el Pozo) y 4 (quien rechaza el peaje no puede entrar a la Capilla).
+Falsas alarmas comprobadas en `src/world/mapData.ts`: 3 (la Cripta siempre está abierta) y 4 (la Capilla también abre al rechazar el peaje).
 
 ## Findings
 

@@ -230,3 +230,7 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 - **Especiales (27-12, noche):** Corriente del Vado, Marea Blanca y Derrumbe «siguen flojos»: NO aprobados. Referencias del usuario: https://pin.it/4dKhkYcu0. Primero opciones basadas en ellas, después programar.
 - **Especiales, diseño elegido (28-12, hoja `.pruebas/especiales/opciones.png`):** Marea Blanca = A, gran ola; Corriente del Vado = A, cinco tajos de agua con filo de latón; Derrumbe = B, columnas de ceniza con anillos rotos y piedras. Se hacen con dibujos por etapas, según `docs/estilo_efectos.md`.
 - **Efectos, regla general (28-12):** más transparencia y menos carga; no deben tapar el juego. Llevan luz sutil en el suelo y las partículas 3D ya elegidas por elemento. **Marea Blanca:** volteada, la cresta rompe hacia el rival; más traslúcida, con más huecos.
+
+- **Especiales dibujados (28-12):** «Aprobar los tres»: Corriente del Vado, Marea Blanca y Derrumbe quedan como están en el juego.
+- **Carteles de las Minas (28-12):** «Dejarlos como están»: conservan el «vosotros» antiguo (Apagad, despertéis, Apartaos).
+- **Boss Rush (28-12):** «Solo la mejor marca». Sin recompensa.

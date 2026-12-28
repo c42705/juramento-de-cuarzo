@@ -42,8 +42,6 @@ Apartados para atender algo de más prioridad. Última versión publicada: `prue
 ## Falta el visto bueno del usuario (preguntar de una en una)
 - [ ] Dibujo del muñeco del tutorial.
 - [ ] Subjefes de noche: colores (azul, morado, rojo) y premio (Núcleo de Veta y doble de monedas).
-- [ ] Si el Boss Rush da alguna recompensa.
-- [ ] Papel de la Abadesa con la Esquirla, y qué queda en el Altar Helado.
 - [ ] Barrido del Confesor: `docs/apartado/confesor_barrido.patch`.
 
 ## Imágenes por generar con Gemini (una por encargo)

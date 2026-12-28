@@ -106,6 +106,8 @@ export interface ActiveVfx {
   secondaryStatus?: StatusType;
   ignoresDefRatio?: number;
   hitIds: Set<string>;
+  /** Retirado de vfxList (para no tocarlo dos veces en el mismo cuadro) */
+  retirado?: boolean;
   expand?: boolean;
   fromEnemy?: boolean;
   /** Quien lanzo el golpe: sin esto el parry no aturde a nadie */

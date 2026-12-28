@@ -384,6 +384,7 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
       if (v.fromEnemy && v.owner === enemy) {
         this.vfxGroup.remove(v.mesh);
         if (!liberaProyectil(v.mesh)) disposeObject(v.mesh);
+        v.retirado = true;
         this.vfxList.splice(i, 1);
       }
     }

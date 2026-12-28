@@ -313,10 +313,9 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
   const px = this.playerGroup.position.x;
   const pz = this.playerGroup.position.z;
 
-  const total = this.vfxList.length;
-  for (let vi = 0; vi < total; vi++) {
-    const v = this.vfxList[vi];
-    if (!v) continue;
+  const lista = this.vfxList.slice();
+  for (const v of lista) {
+    if (v.retirado) continue;
     v.life -= dt;
     v.mesh.position.x += v.vx * dt;
     v.mesh.position.z += v.vz * dt;
@@ -396,8 +395,8 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
         this.vfxGroup.remove(v.mesh);
         if (!liberaProyectil(v.mesh)) disposeObject(v.mesh);
         this.vfxList.splice(idx, 1);
-        vi--;
       }
+      v.retirado = true;
     }
   }
 }

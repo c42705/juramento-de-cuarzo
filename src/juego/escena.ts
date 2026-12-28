@@ -448,6 +448,7 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
   for (const v of this.vfxList) {
     this.vfxGroup.remove(v.mesh);
     if (!liberaProyectil(v.mesh)) disposeObject(v.mesh);
+    v.retirado = true;
   }
   this.vfxList = [];
   for (const a of this.dashAfterimages) {
@@ -592,40 +593,12 @@ export async function precalientaMateriales(this: JuramentoGame): Promise<void> 
   // cubierta (nieve/sal/ceniza sobre roca) con su onBeforeCompile real, en sus variantes de color y relieve
   const encima = Object.keys(esc.bioma).find((k) => esc.map[k]) ?? Object.keys(esc.map)[0];
   const roca = Object.keys(esc.map).find((k) => k !== encima && esc.map[k]) ?? encima;
-  for (const p of [{ color: 0xffffff }, { vertexColors: true }, { flatShading: false }, { vertexColors: true, flatShading: false }]) {
+  for (const p of [{ color: 0xffffff }, { vertexColors: true }]) {
     mats.add(cubierta({ esc } as unknown as Obra, roca, encima, p, 0.5, 0xffffff));
   }
 
   const mapA = this.textures.cobble, mapB = this.textures.sima;
-  const std = (o: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ roughness: 0.9, ...o });
-  const basic = (o: THREE.MeshBasicMaterialParameters): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial(o);
-  const lambert = (o: THREE.MeshLambertMaterialParameters): THREE.MeshLambertMaterial => new THREE.MeshLambertMaterial({ map: mapA, ...o });
-  const puntos = (o: THREE.PointsMaterialParameters): THREE.PointsMaterial => new THREE.PointsMaterial({ transparent: true, depthWrite: false, ...o });
-  const S = THREE.DoubleSide, A = THREE.AdditiveBlending;
-  const paleta: THREE.Material[] = [
-    std({ map: mapA }), std({ map: mapA, vertexColors: true }), std({ map: mapA, flatShading: true }), std({ map: mapA, vertexColors: true, flatShading: true }),
-    std({ map: mapA, side: S }), std({ map: mapA, vertexColors: true, side: S }),
-    std({ map: mapA, alphaTest: 0.5, side: S }),
-    std({ map: mapA, emissiveMap: mapB, emissive: 0xffffff, emissiveIntensity: 1 }),
-    std({ map: mapA, emissiveMap: mapB, emissive: 0xffffff, emissiveIntensity: 1, side: S }),
-    std({ map: mapA, transparent: true, depthWrite: true }),
-    std({ map: mapA, transparent: true, depthWrite: false }),
-    std({ map: mapA, vertexColors: true, transparent: true, side: S, alphaTest: 0.5, emissiveMap: mapB, emissive: 0xffffff }),
-    std({ map: mapA, emissiveMap: mapB, emissive: 0xffffff, transparent: true, alphaTest: 0.45, side: S }),
-    std({}), std({ vertexColors: true }), std({ transparent: true, depthWrite: true }), std({ transparent: true, depthWrite: false }),
-    basic({}), basic({ map: mapA, transparent: true, blending: A, depthWrite: false }),
-    basic({ map: mapA, transparent: true, side: S, blending: A, depthWrite: false }),
-    basic({ map: mapA, transparent: true, side: S, depthWrite: false }),
-    basic({ map: mapA, transparent: true, alphaTest: 0.1, side: S, depthWrite: false }),
-    basic({ transparent: true, depthWrite: false }),
-    basic({ transparent: true }),
-    basic({ vertexColors: true, transparent: true, side: S, blending: A, depthWrite: false }),
-    basic({ transparent: true, side: S, blending: A, depthWrite: false }),
-    basic({ transparent: true, blending: A, depthWrite: false }),
-    lambert({ alphaTest: 0.5, side: S }), lambert({ alphaTest: 0.5, side: S, vertexColors: true }),
-    puntos({ vertexColors: true, blending: A }), puntos({ map: mapA, blending: THREE.NormalBlending }),
-  ];
-  for (const m of paleta) { m.userData.shared = true; mats.add(m); }
+  const S = THREE.DoubleSide;
 
   // Cristal de rivales/custodios (brilloCristal): mismo material que crea spawnEnemy
   const matCristal = new THREE.MeshStandardMaterial({ map: mapA, transparent: true, alphaTest: 0.3, side: S, roughness: 0.8, emissive: 0x000000, emissiveMap: mapB });
@@ -673,30 +646,12 @@ export async function precalientaMateriales(this: JuramentoGame): Promise<void> 
   const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 50);
   cam.position.set(0, 0, 4);
   cam.lookAt(0, 0, 0);
-  // Materiales de profundidad de sombra (alphaTest/mapa) que Three crea al vuelo para los recortes:
-  // se compilan en una escena sin niebla, igual que el pase de sombras
-  const escenaProf = new THREE.Scene();
-  escenaProf.add(new THREE.HemisphereLight(0x70849c, 0x2c2926, 1.4));
-  const dirProf = new THREE.DirectionalLight(0xffd7a8, 2.3);
-  dirProf.position.set(2, 4, 3);
-  dirProf.castShadow = true;
-  escenaProf.add(dirProf, dirProf.target);
-  for (let i = 0; i < 4; i++) escenaProf.add(new THREE.PointLight(0xffaa44, 0, 18, 1.6));
-  for (const alphaTest of [0, 0.5]) for (const side of [THREE.FrontSide, THREE.BackSide, THREE.DoubleSide]) for (const map of [null, mapA]) {
-    const dm = new THREE.MeshDepthMaterial({ map, alphaTest, side });
-    (dm as unknown as { fog: boolean }).fog = false;
-    dm.userData.shared = true;
-    mats.add(dm);
-    escenaProf.add(new THREE.Mesh(geo, dm));
-  }
-  // Los materiales de la escena se dibujan en el RenderTarget lineal del compositor: compilamos igual
+  // Los materiales de la escena se dibujan en el RenderTarget lineal del compositor: compilamos igual.
+  // Los materiales de profundidad de sombra se compilan al primer dibujo real (no multiplicar la carga).
   const previo = this.renderer.getRenderTarget();
   const rt = new THREE.WebGLRenderTarget(1, 1);
   this.renderer.setRenderTarget(rt);
   await this.renderer.compileAsync(escena, cam);
-  // Un dibujo minimo con sombras compila tambien los materiales de profundidad y sube las texturas compartidas
-  this.renderer.render(escena, cam);
-  await this.renderer.compileAsync(escenaProf, cam);
   this.renderer.setRenderTarget(previo);
   rt.dispose();
   geo.dispose();

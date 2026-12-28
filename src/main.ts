@@ -272,9 +272,6 @@ export class JuramentoGame {
 
   async boot(): Promise<void> {
     this.initRenderer();
-    // La musica y los efectos se decodifican durante la carga del titulo, no al entrar en partida
-    void this.audio.unlock();
-    const cargaAudio = this.audio.init();
     this.initLightsAndParticles();
     this.vfxParticles = new ParticleVfxSystem(this.scene);
     this.magia.hojas.vfx = this.vfxParticles;
@@ -511,8 +508,7 @@ export class JuramentoGame {
 
     await this.loadCoreAssets();
     this.buildPlayerRig();
-    await Promise.all([this.precalientaMateriales(), this.precargaDiferida()]);
-    await cargaAudio;
+    await this.precalientaMateriales();
 
     const loaded = await loadProgress();
     this.progress = loaded.data;
