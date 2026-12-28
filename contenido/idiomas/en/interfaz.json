@@ -1039,8 +1039,10 @@
   "mundo.altarHelado.brasero_apagado": "Brazier out",
   "mundo.altarHelado.falta_llama": "Take the flame from a lit brazier.",
   "mundo.altarHelado.altar_helado": "Frozen Altar",
-  "mundo.altarHelado.falta_hielo": "The ice block still guards the sword. Light the four braziers and defeat the waves.",
+  "mundo.altarHelado.falta_hielo": "The ice block still guards the sword. Light the six braziers and defeat the waves.",
   "mundo.altarHelado.oleada_comienza": "Wave {p0} of 3",
   "mundo.altarHelado.oleada_superada": "The waves cease: the altar ice shatters.",
-  "mundo.altarHelado.llama_se_apaga": "The flame goes out."
+  "mundo.altarHelado.llama_se_apaga": "The flame goes out.",
+  "mundo.altarHelado.avivar_brasero": "Stoke the brazier",
+  "mundo.altarHelado.hielo_cede": "The ice yields. Keep the two altar braziers lit."
 }

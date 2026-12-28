@@ -483,7 +483,14 @@ try {
     const gAltar=RC.g,mAltar=gAltar.currentZone.mazmorra,ent=mAltar.piezas.find(p=>p.tipo==='i'&&p.parte?.userData.entrada);
     gAltar.playerGroup.position.set(ent.x,0,ent.z+0.7);gAltar.updateProximityPrompts();RC.usa();RC.sim(.05);
     for(const q of mAltar.piezas.filter(p=>p.tipo==='i'&&!p.parte?.userData.entrada&&!p.hecha)){if(q.hecha)continue;gAltar.playerGroup.position.set(q.x,0,q.z+0.7);gAltar.updateProximityPrompts();RC.usa();RC.sim(.05);}
-    for(let v=0;v<30&&!gAltar.altar.resuelto;v++){for(const en of gAltar.enemies)if(!en.dead&&en.id.startsWith('altar_oleada_'))gAltar.damageEnemy(en,99999,'fire');RC.sim(.3);}
+    const enciendeEnAltar=(q)=>{gAltar.playerGroup.position.set(q.x,0,q.z+0.7);gAltar.updateProximityPrompts();RC.usa();};
+    for(let v=0;v<140&&!gAltar.altar.resuelto;v++){
+      for(const en of gAltar.enemies)if(!en.dead&&en.id.startsWith('altar_oleada_'))gAltar.damageEnemy(en,99999,'fire');
+      for(const q of mAltar.piezas.filter(p=>p.tipo==='i'&&!p.parte?.userData.entrada&&Math.abs(Math.abs(p.x)-5)<.01&&Math.abs(p.z+15)<.01)){
+        if(!q.hecha||(gAltar.altarSesion.braseros[q.id]??24)<20){if(gAltar.altar.llama<=0)enciendeEnAltar(ent);enciendeEnAltar(q);}
+      }
+      RC.sim(.5);
+    }
     RC.avisos();
     const es=RC.portal('sendero_molino'); if(es) return es;
     const e2=RC.portal('capilla_escarcha'); if(e2) return e2;

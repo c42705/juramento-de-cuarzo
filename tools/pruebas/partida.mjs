@@ -96,7 +96,14 @@ try {
       const m=g.currentZone.mazmorra,ent=m.piezas.find(p=>p.tipo==='i'&&p.parte?.userData.entrada);
       g.playerGroup.position.set(ent.x,0,ent.z+0.7);g.updateProximityPrompts();g.triggerInteract();
       for(const q of m.piezas.filter(p=>p.tipo==='i'&&!p.parte?.userData.entrada&&!p.hecha)){if(q.hecha)continue;g.playerGroup.position.set(q.x,0,q.z+0.7);g.updateProximityPrompts();g.triggerInteract();}
-      for(let v=0;v<30&&!g.altar.resuelto;v++){for(const en of g.enemies)if(!en.dead&&en.id.startsWith('altar_oleada_'))g.damageEnemy(en,99999,'fire');RB.sim(.3);}
+      const enciendeEnAltar=(q)=>{g.playerGroup.position.set(q.x,0,q.z+0.7);g.updateProximityPrompts();g.triggerInteract();};
+      for(let v=0;v<140&&!g.altar.resuelto;v++){
+        for(const en of g.enemies)if(!en.dead&&en.id.startsWith('altar_oleada_'))g.damageEnemy(en,99999,'fire');
+        for(const q of m.piezas.filter(p=>p.tipo==='i'&&!p.parte?.userData.entrada&&Math.abs(Math.abs(p.x)-5)<.01&&Math.abs(p.z+15)<.01)){
+          if(!q.hecha||(g.altarSesion.braseros[q.id]??24)<20){if(g.altar.llama<=0)enciendeEnAltar(ent);enciendeEnAltar(q);}
+        }
+        RB.sim(.5);
+      }
       RB.avisos();return RB.portal('sendero_molino');})()`, `${S}.unlockedWeapons.includes('weapon.frost_fang')`);
     await paso('a la Capilla y vuelta', `RB.portal('capilla_escarcha')||RB.portal('sendero_molino')`);
     await paso('vuelta a Prados', `RB.portal('prados_ceniza')`);

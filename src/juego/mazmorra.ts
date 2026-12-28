@@ -303,6 +303,7 @@ export function interactuaMazmorra(this: JuramentoGame, x: number, z: number): b
   if (interactuaAltar.call(this, x, z)) return true;
   let p: PiezaMaz | undefined, best = 1.5;
   for (const q of m.piezas) {
+    if (this.currentZone?.id === 'altar_helado' && q.tipo === 'i') continue;
     if (!'cDSWitlvXho'.includes(q.tipo) || (q.hecha && q.tipo !== 't')) continue;
     const d = hacia(q, x, z);
     if (d < best) { best = d; p = q; }

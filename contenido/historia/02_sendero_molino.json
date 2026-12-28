@@ -29,7 +29,7 @@
       "disponible": "siempre",
       "completa": "tiene:weapon.frost_fang",
       "pasos": [
-        { "si": "en:altar_helado", "texto": "Coge la llama de los braseros, enciende los cuatro y vence las tres oleadas para romper el hielo del altar." },
+        { "si": "en:altar_helado", "texto": "Coge la llama de los braseros, enciende los seis y vence las tres oleadas para romper el hielo del altar." },
         { "si": "en:sendero_molino", "texto": "Cruza la barrera hacia el extremo este y entra al Altar Helado." },
         { "texto": "Ve a Sendero del Molino (este de Prados de Ceniza) y entra al Altar Helado del extremo este." }
       ]

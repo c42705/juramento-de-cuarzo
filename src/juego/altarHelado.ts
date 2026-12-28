@@ -14,12 +14,27 @@ import type { JuramentoGame } from '../main';
 
 /** Reglas del Altar Helado: frio continuo, llama que se lleva de brasero en brasero, oleadas de hielo y premio */
 
+/** Segundos que dura encendido un brasero del puzle */
+export const DURA_BRASERO = 24;
+/** Segundos que dura la llama que lleva Sela */
+export const DURA_LLAMA = 6;
+/** Metros de alcance para interactuar con un brasero */
+export const ALCANCE = 1.7;
+/** Segundos en total de deshielo con los dos braseros del altar encendidos */
+export const DESHIELO_S = 40;
+/** Por debajo de este tiempo restante se puede avivar un brasero */
+export const AVIVAR_BAJO = 20;
+/** Segundos finales en que la llama del brasero se encoge y parpadea */
+export const AVISO_BRASERO = 6;
+
 export interface EstadoAltar {
   frio: number;
   llama: number;
   encendidos: number;
   oleada: number;
   resuelto: boolean;
+  /** 0 a 1: avance del deshielo mientras los dos braseros del altar estan encendidos */
+  deshielo: number;
 }
 
 export interface SesionAltar {
@@ -30,17 +45,19 @@ export interface SesionAltar {
   /** el antidoto para la subida del frio durante 20 s */
   frioPausa: number;
   chillDeFrio: boolean;
-  fase: 'ninguna' | 'lucha' | 'descanso' | 'resuelto';
+  fase: 'ninguna' | 'lucha' | 'descanso' | 'hielo' | 'resuelto';
   espera: number;
-  /** ids de los cuatro braseros del puzle que estan encendidos */
+  /** ids de los seis braseros del puzle que estan encendidos */
   encendidas: string[];
+  /** segundos que le quedan encendido a cada brasero del puzle */
+  braseros: Record<string, number>;
   flamaSela: THREE.Group | null;
 }
 
-export const estadoAltarInicial = (): EstadoAltar => ({ frio: 0, llama: 0, encendidos: 0, oleada: 0, resuelto: false });
+export const estadoAltarInicial = (): EstadoAltar => ({ frio: 0, llama: 0, encendidos: 0, oleada: 0, resuelto: false, deshielo: 0 });
 export const sesionAltarVacia = (): SesionAltar => ({
   congeladoCd: 0, congeladoRestante: 0, frioPausa: 0, chillDeFrio: false,
-  fase: 'ninguna', espera: 0, encendidas: [], flamaSela: null,
+  fase: 'ninguna', espera: 0, encendidas: [], braseros: {}, flamaSela: null,
 });
 
 export interface AltarSnapshot { estado: EstadoAltar; sesion: SesionAltar; enemigos?: Array<{ id: string; kind: EnemyKind; x: number; z: number; hp: number }> }
@@ -64,6 +81,8 @@ const OLEADAS: Array<Array<{ kind: EnemyKind; x: number; z: number }>> = [
 ];
 
 const esEntrada = (p: PiezaMaz): boolean => Boolean(p.parte?.userData.entrada);
+/** Los dos braseros nuevos que flanquean el altar */
+const esDelAltar = (p: PiezaMaz): boolean => Math.abs(Math.abs(p.x) - 5) < 0.01 && Math.abs(p.z + 15) < 0.01;
 const braseros = (m: Mazmorra): PiezaMaz[] => m.piezas.filter((p) => p.tipo === 'i');
 const puzle = (m: Mazmorra): PiezaMaz[] => m.piezas.filter((p) => p.tipo === 'i' && !esEntrada(p));
 const enAltar = (g: JuramentoGame): boolean => g.currentZone?.id === 'altar_helado' && Boolean(g.currentZone.mazmorra);
@@ -106,19 +125,30 @@ function actualizaInteractableAltar(g: JuramentoGame): void {
     : _t('mundo.altarHelado.altar_helado');
 }
 
+function aplicaDeshielo(g: JuramentoGame): void {
+  const a = g.currentZone?.mazmorra?.altar;
+  if (!a) return;
+  const k = Math.max(0, Math.min(1, g.altar.deshielo));
+  // encoge hasta el 45 % y se aclara sin desaparecer del todo antes de romperse
+  a.hielo.scale.setScalar(1 - 0.55 * k);
+  const mat = a.hielo.material as THREE.MeshStandardMaterial;
+  if (mat) mat.opacity = 0.5 * (1 - 0.72 * k);
+}
+
 function aplicaVisualResuelto(g: JuramentoGame): void {
   const m = g.currentZone?.mazmorra;
   const a = m?.altar;
   if (!a) return;
   const res = g.altar.resuelto;
   a.hielo.visible = !res;
+  if (!res) aplicaDeshielo(g);
   a.trozos.visible = res;
   a.haz.visible = res;
   // al volver, la espada ya la lleva Sela: solo flota en la visita en que se gana
   a.espada.visible = !res;
   a.espada.position.y = a.yEspada;
   a.espada.rotation.y = 0;
-  a.reja.visible = !res && g.altar.oleada > 0;
+  a.reja.visible = !res && g.altar.oleada > 0 && g.altarSesion.fase !== 'hielo';
 }
 
 export function capturaAltar(g: JuramentoGame): AltarSnapshot | null {
@@ -130,7 +160,12 @@ export function capturaAltar(g: JuramentoGame): AltarSnapshot | null {
     : undefined;
   return {
     estado: { ...g.altar },
-    sesion: { ...g.altarSesion, encendidas: [...g.altarSesion.encendidas], flamaSela: g.altarSesion.flamaSela },
+    sesion: {
+      ...g.altarSesion,
+      encendidas: [...g.altarSesion.encendidas],
+      braseros: { ...g.altarSesion.braseros },
+      flamaSela: g.altarSesion.flamaSela,
+    },
     enemigos,
   };
 }
@@ -141,8 +176,13 @@ export function entraAltar(g: JuramentoGame, prev?: AltarSnapshot | null): void 
   const m = g.currentZone!.mazmorra!;
   const res = estaResuelto(g);
   if (prev && !res) {
-    g.altar = { ...prev.estado, resuelto: false };
-    g.altarSesion = { ...prev.sesion, encendidas: [...prev.sesion.encendidas], flamaSela: prev.sesion.flamaSela };
+    g.altar = { ...prev.estado, deshielo: prev.estado.deshielo ?? 0, resuelto: false };
+    g.altarSesion = {
+      ...prev.sesion,
+      encendidas: [...prev.sesion.encendidas],
+      braseros: { ...(prev.sesion.braseros ?? {}) },
+      flamaSela: prev.sesion.flamaSela,
+    };
     if (prev.enemigos?.length) {
       for (const q of prev.enemigos) {
         g.spawnEnemy(q.id, q.kind, q.x, q.z);
@@ -153,12 +193,13 @@ export function entraAltar(g: JuramentoGame, prev?: AltarSnapshot | null): void 
   } else {
     const flama = g.altarSesion.flamaSela;
     if (flama) { flama.parent?.remove(flama); flama.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); }
-    g.altar = { frio: 0, llama: 0, encendidos: res ? puzle(m).length : 0, oleada: res ? 3 : 0, resuelto: res };
+    g.altar = { frio: 0, llama: 0, encendidos: res ? puzle(m).length : 0, oleada: res ? 3 : 0, resuelto: res, deshielo: res ? 1 : 0 };
     g.altarSesion = sesionAltarVacia();
   }
   if (res) {
     g.altar.resuelto = true;
     g.altar.oleada = 3;
+    g.altar.deshielo = 1;
     g.altar.encendidos = puzle(m).length;
     g.altarSesion.encendidas = puzle(m).map((p) => p.id);
     g.altarSesion.fase = 'resuelto';
@@ -171,6 +212,7 @@ export function entraAltar(g: JuramentoGame, prev?: AltarSnapshot | null): void 
   }
   g.altar.encendidos = puzle(m).filter((p) => p.hecha).length;
   g.altarSesion.encendidas = puzle(m).filter((p) => p.hecha).map((p) => p.id);
+  if (!g.altar.resuelto) for (const p of puzle(m)) if (p.hecha && !(p.id in g.altarSesion.braseros)) g.altarSesion.braseros[p.id] = DURA_BRASERO;
   if (g.altar.llama > 0 || prev) {
     const f = aseguraFlamaSela(g);
     f.visible = g.altar.llama > 0;
@@ -191,6 +233,7 @@ export function vaciaAltar(g: JuramentoGame): void {
   g.altar.llama = 0;
   g.altar.encendidos = 0;
   g.altar.oleada = 0;
+  g.altar.deshielo = 0;
   g.altar.resuelto = estaResuelto(g);
   g.altarSesion = sesionAltarVacia();
   const m = g.currentZone?.id === 'altar_helado' ? g.currentZone.mazmorra : undefined;
@@ -259,28 +302,46 @@ function actualizaEncendidos(g: JuramentoGame): void {
 }
 
 function cogeLlamaAltar(g: JuramentoGame): void {
-  g.altar.llama = 9;
+  g.altar.llama = DURA_LLAMA;
   const f = aseguraFlamaSela(g);
   f.visible = true;
   g.audio.suena('cristal_enciende', { volume: 0.5, rate: 0.8, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('heal', { volume: 0.5, rate: 0.85 }));
 }
 
+function avivaBraseroAltar(g: JuramentoGame, p: PiezaMaz): void {
+  if (!p.hecha || esEntrada(p)) return;
+  g.altarSesion.braseros[p.id] = DURA_BRASERO;
+  if (p.parte) p.parte.children.forEach((c) => c.scale.set(1, 1, 1));
+  g.impactVfx.ring(p.x, p.z, 1.8, 0xffb648);
+  g.vfxParticles.burst(p.x, 1.35, p.z, 0xffb648, 10, { speed: 1.8, upward: 2.2, gravity: 2, life: 0.55, spread: 0.25 });
+  g.audio.suena('cristal_enciende', { volume: 0.55, rate: 1.05, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('heal', { volume: 0.55, rate: 1 }));
+}
+
 function enciendeBraseroAltar(g: JuramentoGame, p: PiezaMaz): void {
   if (p.hecha) return;
   p.hecha = true;
-  if (p.parte) p.parte.visible = true;
+  if (p.parte) {
+    p.parte.visible = true;
+    p.parte.children.forEach((c) => c.scale.set(1, 1, 1));
+  }
+  if (!esEntrada(p)) g.altarSesion.braseros[p.id] = DURA_BRASERO;
   actualizaEncendidos(g);
   g.impactVfx.ring(p.x, p.z, 2.6, 0xff9a40);
   g.vfxParticles.burst(p.x, 1.3, p.z, 0xffb648, 18, { speed: 2.2, upward: 2.6, gravity: 2, life: 0.7, spread: 0.3 });
   g.vfxParticles.flash(p.x, 1.5, p.z, 0xffb648, 20, 0.22);
   g.audio.suena('cristal_enciende', { volume: 0.72, rate: 1.15, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('heal', { volume: 0.72, rate: 1.1 }));
-  if (g.altar.encendidos >= 4 && g.altar.oleada === 0 && !g.altar.resuelto) iniciaOleadaAltar(g, 1);
+  const m = g.currentZone?.mazmorra;
+  if (m && g.altar.encendidos >= puzle(m).length && g.altar.oleada === 0 && !g.altar.resuelto) iniciaOleadaAltar(g, 1);
 }
 
 function apagaBraseroAltar(g: JuramentoGame, p: PiezaMaz): void {
   if (!p.hecha) return;
   p.hecha = false;
-  if (p.parte) p.parte.visible = false;
+  delete g.altarSesion.braseros[p.id];
+  if (p.parte) {
+    p.parte.visible = false;
+    p.parte.children.forEach((c) => c.scale.set(1, 1, 1));
+  }
   actualizaEncendidos(g);
   g.vfxParticles.burst(p.x, 1.25, p.z, 0x8a8f9c, 12, { speed: 0.9, upward: 1.4, gravity: -0.4, life: 0.9, spread: 0.2 });
 }
@@ -310,7 +371,7 @@ export function antidotoAltar(g: JuramentoGame): void {
 }
 
 export function portalCerradoAltar(g: JuramentoGame, portal: ZonePortal): boolean {
-  return enAltar(g) && portal.targetZone === 'sendero_molino' && g.altar.oleada > 0 && !g.altar.resuelto;
+  return enAltar(g) && portal.targetZone === 'sendero_molino' && g.altar.oleada > 0 && !g.altar.resuelto && g.altarSesion.fase !== 'hielo';
 }
 
 export function premiaAltar(g: JuramentoGame): void {
@@ -337,6 +398,7 @@ function resuelveAltar(g: JuramentoGame): void {
   if (!m) return;
   a.resuelto = true;
   a.oleada = 3;
+  a.deshielo = 1;
   for (const p of puzle(m)) { p.hecha = true; if (p.parte) p.parte.visible = true; }
   actualizaEncendidos(g);
   g.altarSesion.fase = 'resuelto';
@@ -359,7 +421,9 @@ function iniciaOleadaAltar(g: JuramentoGame, n: number): void {
   const m = g.currentZone?.mazmorra;
   if (m) {
     const lit = puzle(m).filter((p) => p.hecha);
-    if (lit.length) apagaBraseroAltar(g, lit[(n - 1) % lit.length]);
+    // en la primera oleada nunca se apaga uno de los dos del altar
+    const candidatos = n === 1 ? lit.filter((p) => !esDelAltar(p)) : lit;
+    if (candidatos.length) apagaBraseroAltar(g, candidatos[(n - 1) % candidatos.length]);
   }
   const wave = OLEADAS[n - 1] ?? [];
   for (let i = 0; i < wave.length; i++) {
@@ -429,11 +493,27 @@ export function updateAltar(this: JuramentoGame, dt: number): void {
 
   const pos = this.playerGroup.position;
   for (const p of braseros(m)) {
+    if (!a.resuelto && !esEntrada(p) && p.hecha) {
+      const rest = Math.max(0, (s.braseros[p.id] ?? DURA_BRASERO) - dt);
+      if (rest <= 0) apagaBraseroAltar(this, p);
+      else s.braseros[p.id] = rest;
+    }
     if (!p.hecha) { if (p.parte) p.parte.visible = false; continue; }
     if (!p.parte) continue;
     p.parte.visible = true;
+    const restante = a.resuelto || esEntrada(p) ? Infinity : (s.braseros[p.id] ?? DURA_BRASERO);
+    const aviso = restante <= AVISO_BRASERO;
+    const k = Math.max(0, restante / AVISO_BRASERO);
     p.parte.children.forEach((c, i) => {
-      c.scale.set(1, 0.84 + 0.26 * Math.sin(t * (9 + i * 2.3) + i * 2) + 0.12 * Math.sin(t * 23 + i), 1);
+      const base = 0.84 + 0.26 * Math.sin(t * (9 + i * 2.3) + i * 2) + 0.12 * Math.sin(t * 23 + i);
+      if (aviso) {
+        const parpadeo = Math.sin(t * 38 + p.x * 0.9 + p.z * 0.3) > 0 ? 1 : 0.45;
+        const encoge = (0.2 + 0.45 * k) * parpadeo;
+        const sxz = (0.55 + 0.25 * k) * parpadeo;
+        c.scale.set(sxz, base * encoge, sxz);
+      } else {
+        c.scale.set(1, base, 1);
+      }
       c.rotation.z = Math.sin(t * 6 + i) * 0.12;
     });
     if (Math.hypot(p.x - pos.x, p.z - pos.z) < 16 && Math.random() < dt * 4) {
@@ -441,9 +521,20 @@ export function updateAltar(this: JuramentoGame, dt: number): void {
     }
   }
 
+  if (!a.resuelto) {
+    const dos = puzle(m).filter(esDelAltar);
+    if (dos.length === 2 && dos.every((p) => p.hecha) && a.deshielo < 1) {
+      a.deshielo = Math.min(1, a.deshielo + dt / DESHIELO_S);
+    }
+    if (a.deshielo > 0 && a.deshielo < 1 && Math.random() < dt * 4) {
+      this.vfxParticles.burst((Math.random() - 0.5) * 1.2, 1.7, -16 + (Math.random() - 0.5) * 0.5, 0x9fdcff, 1, { speed: 0.15, upward: -0.5, gravity: 3.5, life: 0.8, spread: 0.3 });
+    }
+    if (m.altar) aplicaDeshielo(this);
+  }
+
   const alt = m.altar;
   if (alt) {
-    alt.reja.visible = !a.resuelto && a.oleada > 0;
+    alt.reja.visible = !a.resuelto && a.oleada > 0 && s.fase !== 'hielo';
     if (a.resuelto) {
       alt.espada.position.y = alt.yEspada + 0.12 + Math.sin(t * 2.1) * 0.12;
       alt.espada.rotation.y = Math.sin(t * 0.9) * 0.35;
@@ -456,13 +547,25 @@ export function updateAltar(this: JuramentoGame, dt: number): void {
   if (!a.resuelto && a.oleada > 0) {
     if (s.fase === 'lucha') {
       const vivos = this.enemies.some((e) => !e.dead && e.id.startsWith(`altar_oleada_${a.oleada}_`));
-      if (!vivos) { s.fase = 'descanso'; s.espera = 0.4; }
+      if (!vivos) {
+        if (a.oleada >= 3 && a.deshielo < 1) {
+          s.fase = 'hielo';
+          s.espera = 0;
+          this.hud.toast(_t('mundo.altarHelado.hielo_cede'), 3.2);
+        } else {
+          s.fase = 'descanso';
+          s.espera = 0.4;
+        }
+      }
     } else if (s.fase === 'descanso') {
       s.espera -= dt;
       if (s.espera <= 0) {
         if (a.oleada < 3) iniciaOleadaAltar(this, a.oleada + 1);
-        else resuelveAltar(this);
+        else if (a.deshielo >= 1) resuelveAltar(this);
+        else s.fase = 'hielo';
       }
+    } else if (s.fase === 'hielo' && a.deshielo >= 1) {
+      resuelveAltar(this);
     }
   }
 }
@@ -470,10 +573,10 @@ export function updateAltar(this: JuramentoGame, dt: number): void {
 export function interactuaAltar(this: JuramentoGame, x: number, z: number): boolean {
   if (!enAltar(this)) return false;
   const m = this.currentZone!.mazmorra!;
-  let p: PiezaMaz | undefined, best = 2.5;
+  let p: PiezaMaz | undefined, best = ALCANCE;
   for (const q of braseros(m)) {
     const d = Math.hypot(x - q.x, z - q.z);
-    if (d < best) { best = d; p = q; }
+    if (d <= ALCANCE && (!p || d < best)) { best = d; p = q; }
   }
   if (!p) return false;
   const q = p;
@@ -490,6 +593,9 @@ export function interactuaAltar(this: JuramentoGame, x: number, z: number): bool
       this.audio.uiSfx('cancel', 1.0, 'puerta_cerrada');
       this.hud.toast(_t('mundo.altarHelado.falta_llama'), 2.2);
     });
+  }
+  if (this.altar.llama > 0 && !esEntrada(q) && (this.altarSesion.braseros[q.id] ?? DURA_BRASERO) < AVIVAR_BAJO) {
+    return di(_t('mundo.altarHelado.avivar_brasero'), () => avivaBraseroAltar(this, q));
   }
   return di(_t('mundo.altarHelado.coger_llama'), () => cogeLlamaAltar(this));
 }

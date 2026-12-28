@@ -8,7 +8,7 @@
   "misiones.sq_frost_fang.titulo": "Relic of the Frozen Altar",
   "misiones.sq_frost_fang.resumen": "Collect Frost Fang in the Frozen Altar",
   "misiones.sq_frost_fang.descripcion": "A glacial sword sleeps in the [[q:sq_frost_fang:Frozen Altar]], east of [[q:sq_frost_fang:Sendero del Molino]]. Light its braziers, defeat the waves and recover [[q:sq_frost_fang:Frost Fang]].",
-  "misiones.sq_frost_fang.pasos.0.texto": "Take the flame from the braziers, light all four and defeat the three waves to shatter the altar ice.",
+  "misiones.sq_frost_fang.pasos.0.texto": "Take the flame from the braziers, light all six and defeat the three waves to shatter the altar ice.",
   "misiones.sq_frost_fang.pasos.1.texto": "Cross the barrier toward the eastern end and enter the Frozen Altar.",
   "personajes.toll_collector.etiqueta": "Talk to the Toll Collector",
   "dialogos.mill_toll_start.lineas.0.texto": "Halt there, traveler. This bridge on the [[q:sq_mill_toll:Sendero del Molino]] belongs to the Church.",

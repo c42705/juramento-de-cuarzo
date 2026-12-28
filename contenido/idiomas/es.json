@@ -1039,8 +1039,10 @@
   "mundo.altarHelado.brasero_apagado": "Brasero apagado",
   "mundo.altarHelado.falta_llama": "Coge la llama de un brasero encendido.",
   "mundo.altarHelado.altar_helado": "Altar Helado",
-  "mundo.altarHelado.falta_hielo": "El bloque de hielo aún guarda la espada. Enciende los cuatro braseros y vence las oleadas.",
+  "mundo.altarHelado.falta_hielo": "El bloque de hielo aún guarda la espada. Enciende los seis braseros y vence las oleadas.",
   "mundo.altarHelado.oleada_comienza": "Oleada {p0} de 3",
   "mundo.altarHelado.oleada_superada": "Las oleadas cesan: el hielo del altar se rompe.",
-  "mundo.altarHelado.llama_se_apaga": "La llama se apaga."
+  "mundo.altarHelado.llama_se_apaga": "La llama se apaga.",
+  "mundo.altarHelado.avivar_brasero": "Avivar el brasero",
+  "mundo.altarHelado.hielo_cede": "El hielo cede. Mantén encendidos los dos braseros del altar."
 }

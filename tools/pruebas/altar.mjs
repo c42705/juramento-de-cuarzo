@@ -1,6 +1,6 @@
 // El Altar Helado: entrada, frio, antidoto, llama, braseros, oleadas, premio, muerte, carga y partida vieja.
 // Uso: PAGINA=.pruebas/lead.html timeout 290 node --experimental-websocket tools/pruebas/altar.mjs
-// Capturas: .pruebas/altar/{entrada,braseros,oleada,premio}.png
+// Capturas: .pruebas/altar/{entrada,braseros,seis,deshielo_medio,altar_cerca,oleada,premio}.png
 import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas', OA = O + '/altar', w = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -47,7 +47,9 @@ try {
         const puzle = a.filter((p) => p !== ent);
         return {
           ent: ent ? { x: ent.x, z: ent.z, hecha: ent.hecha } : null,
-          puzle: puzle.map((p) => ({ x: p.x, z: p.z, hecha: p.hecha, id: p.id })),
+          puzle: puzle.map((p) => ({ x: p.x, z: p.z, hecha: p.hecha, id: p.id,
+            altar: Math.abs(Math.abs(p.x) - 5) < 0.01 && Math.abs(p.z + 15) < 0.01,
+            restante: p.hecha ? (g.altarSesion.braseros[p.id] ?? null) : null })),
         };
       },
       state() {
@@ -59,6 +61,7 @@ try {
             congeladoCd: g.altarSesion.congeladoCd, congeladoRestante: g.altarSesion.congeladoRestante,
             frioPausa: g.altarSesion.frioPausa, fase: g.altarSesion.fase,
             encendidas: [...g.altarSesion.encendidas],
+            braseros: { ...g.altarSesion.braseros },
             flama: !!(g.altarSesion.flamaSela && g.altarSesion.flamaSela.visible),
           },
           statuses: g.playerStatuses.map((s) => s.type),
@@ -66,6 +69,8 @@ try {
           enemigos: g.enemies.filter((e) => !e.dead).map((e) => ({ id: e.id, kind: e.arch.kind })),
           reja: !!al?.reja?.visible, hielo: !!al?.hielo?.visible, trozos: !!al?.trozos?.visible,
           haz: !!al?.haz?.visible, espada: !!al?.espada?.visible,
+          hieloEscala: al?.hielo ? al.hielo.scale.x : 1,
+          hieloOpacidad: al?.hielo?.material ? al.hielo.material.opacity : 0,
           etiqueta: g.nearestInteractLabel,
           pos: [g.playerGroup.position.x, g.playerGroup.position.z],
         };
@@ -92,6 +97,100 @@ try {
       fresh() { const g = G(); g.loadZone('sendero_molino', 0, 0); g.loadZone('altar_helado', 0, 17); },
       recompensa() { const p = G().progress; return { score: p.score, armas: p.unlockedWeapons.filter((x) => x === 'weapon.frost_fang').length, tieneArma: p.unlockedWeapons.includes('weapon.frost_fang'), recetas: p.discoveredRecipes.includes('craft_ash_vest_t2'), notas: p.journalNotes.length, mazmorras: p.mazmorras.filter((x) => x.startsWith('altar_helado')).length }; },
       dismiss() { const h = G().hud; let n = 0; while (h.isAcquisitionPopupOpen() && n++ < 20) h.dismissAcquisitionPopup(); return n; },
+      vuelta() {
+        const g = G(), P = () => g.playerGroup.position;
+        const tk = (t, code) => window.dispatchEvent(new KeyboardEvent(t, { code, bubbles: true }));
+        const suelta = () => { for (const k of ['KeyW', 'KeyA', 'KeyS', 'KeyD']) if (g.keys.has(k)) tk('keyup', k); };
+        const rumbo = (dx, dz) => {
+          const h = Math.hypot(dx, dz) || 1, q = { KeyD: dx / h > 0.38, KeyA: dx / h < -0.38, KeyS: dz / h > 0.38, KeyW: dz / h < -0.38 };
+          for (const k in q) if (q[k] !== g.keys.has(k)) tk(q[k] ? 'keydown' : 'keyup', k);
+        };
+        let t = 0;
+        const paso = (sec) => { const n = Math.max(1, Math.round(sec * 60)); for (let i = 0; i < n; i++) { game.sim(1 / 60); t += 1 / 60; } };
+        const camino = (x, z) => {
+          const b = g.currentZone.bounds, C = g.currentZone.colliders, cs = 0.25;
+          const W = Math.ceil((b.maxX - b.minX) / cs) + 1, H = Math.ceil((b.maxZ - b.minZ) / cs) + 1;
+          const px = (i) => b.minX + (i % W) * cs, pz = (i) => b.minZ + ((i / W) | 0) * cs;
+          const id = (ax, az) => Math.max(0, Math.min(W - 1, Math.round((ax - b.minX) / cs))) + W * Math.max(0, Math.min(H - 1, Math.round((az - b.minZ) / cs)));
+          const M = g.currentZone.mazmorra.solido;
+          const muro = (xx, zz) => {
+            for (let r = Math.floor(zz / 2 + 11) - 1, R = r + 2; r <= R; r++) for (let c = Math.floor(xx / 2 + 11) - 1, F = c + 2; c <= F; c++) {
+              const q = r < 0 || c < 0 || r > 21 || c > 21 ? 1 : M[r * 22 + c], h = q === 1 ? 1 : 0.5;
+              if (q && Math.hypot(Math.max(0, Math.abs(xx - (c - 10.5) * 2) - h), Math.max(0, Math.abs(zz - (r - 10.5) * 2) - h)) < 0.47) return true;
+            }
+            return false;
+          };
+          const libre = (i) => !muro(px(i), pz(i)) && C.every((c) => Math.hypot(px(i) - c.x, pz(i) - c.z) > c.r + 0.47);
+          const a = id(P().x, P().z), v = new Map([[a, -1]]), q = [a]; let mejor = a, dm = 1e9;
+          for (let k = 0; k < q.length; k++) {
+            const u = q[k], d = Math.hypot(px(u) - x, pz(u) - z);
+            if (d < dm) { dm = d; mejor = u; }
+            if (d < 0.35) break;
+            for (const [ux, uz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+              const i = u % W + ux, j = ((u / W) | 0) + uz, nn = j * W + i;
+              if (i >= 0 && j >= 0 && i < W && j < H && !v.has(nn) && libre(nn)) { v.set(nn, u); q.push(nn); }
+            }
+          }
+          const r = []; for (let k = mejor; k !== -1; k = v.get(k)) r.unshift([px(k), pz(k)]);
+          return { r, falta: dm };
+        };
+        const avisos = () => { if (g.hud.isAcquisitionPopupOpen()) { suelta(); while (g.hud.isAcquisitionPopupOpen()) g.hud.dismissAcquisitionPopup(); } };
+        const ir = (x, z, r = 0.45) => {
+          let n = 0, quieto = 0, c = camino(x, z), k = 0, a = { x: P().x, z: P().z };
+          while (Math.hypot(P().x - x, P().z - z) > r && n++ < 1800) {
+            avisos();
+            while (k < c.r.length - 1 && Math.hypot(c.r[k][0] - P().x, c.r[k][1] - P().z) < 0.3) k++;
+            const m = c.r[Math.min(k, c.r.length - 1)];
+            rumbo(m[0] - P().x, m[1] - P().z); paso(1 / 60);
+            if (n % 25 === 0) {
+              if (Math.hypot(P().x - a.x, P().z - a.z) < 0.15) { if (++quieto > 6) break; c = camino(x, z); k = 0; }
+              a = { x: P().x, z: P().z };
+            }
+          }
+          suelta(); paso(0.03);
+          return Math.hypot(P().x - x, P().z - z);
+        };
+        const pulsaE = () => {
+          g.updateProximityPrompts(); const l = g.nearestInteractLabel;
+          tk('keydown', 'KeyE'); paso(0.03); tk('keyup', 'KeyE'); paso(0.03);
+          return l;
+        };
+        const acerca = (p) => {
+          const cands = [[p.x + 1.1, p.z], [p.x - 1.1, p.z], [p.x, p.z + 1.1], [p.x, p.z - 1.1], [p.x + 0.85, p.z + 0.85], [p.x - 0.85, p.z + 0.85], [p.x + 0.85, p.z - 0.85], [p.x - 0.85, p.z - 0.85]];
+          let best = null;
+          for (const [x, z] of cands) { const c = camino(x, z); if (c.falta < 0.9 && (!best || c.r.length < best.c.r.length)) best = { x, z, c }; }
+          if (!best) return -1;
+          ir(best.x, best.z, 0.3);
+          return Math.hypot(P().x - p.x, P().z - p.z);
+        };
+        AT.fresh(); AT.clearFrio(); suelta();
+        const e = AT.lights().ent;
+        acerca(e);
+        pulsaE();
+        const llamaInicial = Math.round(g.altar.llama + 4 / 60);
+        let duraBrasero = 0, maxLeg = 0;
+        const orden = [[-9, 7], [-9, -5], [-5, -15], [5, -15], [9, -11], [9, 1]];
+        const tiempos = [], labels = [], dists = [];
+        let tAntes = t;
+        for (const [ox, oz] of orden) {
+          const p = AT.lights().puzle.find((q) => Math.abs(q.x - ox) < 0.01 && Math.abs(q.z - oz) < 0.01);
+          const d = acerca(p);
+          const l = pulsaE();
+          const rest = g.altarSesion.braseros[p.id];
+          if (!duraBrasero && typeof rest === 'number') duraBrasero = Math.round(rest + 4 / 60);
+          const dtLeg = t - tAntes;
+          if (dtLeg > maxLeg) maxLeg = dtLeg;
+          const hecha = AT.lights().puzle.find((q) => q.id === p.id).hecha;
+          tiempos.push({ x: p.x, z: p.z, dt: +dtLeg.toFixed(2), hecha, rest: +((g.altarSesion.braseros[p.id] ?? 0).toFixed(2)) });
+          labels.push(l); dists.push(+d.toFixed(2));
+          if (g.altar.llama > 0) pulsaE();
+          tAntes = t;
+        }
+        const estado = AT.state();
+        suelta();
+        return JSON.stringify({ t: +t.toFixed(2), llamaInicial, duraBrasero, labels, dists, tiempos,
+          maxTramo: +maxLeg.toFixed(2), altar: estado.altar, enemigos: estado.enemigos, lights: AT.lights() });
+      },
     };
   })()`;
   await c('Page.addScriptToEvaluateOnNewDocument', { source: AYUDA });
@@ -111,8 +210,8 @@ try {
 
   const l0 = JSON.parse(await ev('JSON.stringify(AT.lights())'));
   const s0 = await est();
-  ve(l0.ent && l0.ent.hecha && l0.puzle.length === 4 && l0.puzle.every((p) => !p.hecha), 'brasero de la entrada encendido y cuatro apagados', l0);
-  ve(oE.altar.frio === 0 && oE.altar.llama === 0 && oE.altar.encendidos === 0 && oE.altar.oleada === 0 && oE.altar.resuelto === false, 'estado inicial del altar expuesto en g.altar', oE.altar);
+  ve(l0.ent && l0.ent.hecha && l0.puzle.length === 6 && l0.puzle.every((p) => !p.hecha) && l0.puzle.filter((p) => p.altar).length === 2, 'brasero de la entrada encendido y seis apagados, dos junto al altar', l0);
+  ve(oE.altar.frio === 0 && oE.altar.llama === 0 && oE.altar.encendidos === 0 && oE.altar.oleada === 0 && oE.altar.resuelto === false && oE.altar.deshielo === 0, 'estado inicial del altar expuesto en g.altar', oE.altar);
   ve(s0.hielo && !s0.trozos && !s0.haz && !s0.reja, 'hielo entero y salida abierta al entrar', s0);
 
   // 2. El frio sube en 14 s, Frío a mitad, Congelado 1,5 s y vuelve a la mitad; no quita vida
@@ -150,7 +249,7 @@ try {
     g.closeMenu(false);game.sim(1);return JSON.stringify({enMenu,fuera:g.altar.frio});})()`));
   ve(menu.enMenu.screen === 'menu' && menu.enMenu.frio === 0.2 && menu.fuera > 0.2, 'con el menu abierto el frio no sube', menu);
 
-  // 5. La llama: se coge con E, dura 9 s, no deja subir el frio, se pierde al expirar, por golpe y por esquiva
+  // 5. La llama: se coge con E, dura 6 s, no deja subir el frio, se pierde al expirar, por golpe y por esquiva
   const llama = JSON.parse(await ev(`(()=>{const g=game.interno;AT.clearFrio();g.altar.llama=0;const e=AT.lights().ent;
     const l=AT.usar(e.x,e.z);const trasCoger={label:l,llama:g.altar.llama,flama:!!(g.altarSesion.flamaSela&&g.altarSesion.flamaSela.visible),padre:g.altarSesion.flamaSela?.parent===g.playerGroup};
     g.playerGroup.position.set(6,0,-2);game.sim(4);const lejos={frio:g.altar.frio,llama:g.altar.llama};
@@ -160,9 +259,9 @@ try {
     AT.usar(e.x,e.z);g.invulnTimer=0;g.parryWindowTimer=0;g.blockActive=false;g.damagePlayer(5);const golpe={llama:g.altar.llama,flama:!!(g.altarSesion.flamaSela&&g.altarSesion.flamaSela.visible)};
     AT.usar(e.x,e.z);g.dodgeCooldown=0;g.dodgeTimer=0;g.staggerBlock=0;g.stoneTimer=0;g.performDodge();const esq={llama:g.altar.llama,flama:!!(g.altarSesion.flamaSela&&g.altarSesion.flamaSela.visible)};
     return JSON.stringify({trasCoger,lejos,fin,golpe,esq});})()`));
-  ve(/Coger la llama/.test(llama.trasCoger.label || '') && llama.trasCoger.llama === 9 && llama.trasCoger.flama && llama.trasCoger.padre, 'con E se coge la llama y se ve sobre Sela', llama.trasCoger);
-  ve(llama.lejos.frio === 0 && llama.lejos.llama > 4, 'llevando la llama el frio no sube', llama.lejos);
-  ve(llama.fin.t > 8.85 && llama.fin.t < 9.25 && llama.fin.llama === 0 && !llama.fin.flama && llama.fin.frio > 0, 'la llama se pierde a los 9 s y el frio vuelve a subir', llama.fin);
+  ve(/Coger la llama/.test(llama.trasCoger.label || '') && llama.trasCoger.llama === 6 && llama.trasCoger.flama && llama.trasCoger.padre, 'con E se coge la llama (dura 6 s) y se ve sobre Sela', llama.trasCoger);
+  ve(llama.lejos.frio === 0 && llama.lejos.llama > 1.5, 'llevando la llama el frio no sube', llama.lejos);
+  ve(llama.fin.t > 5.85 && llama.fin.t < 6.25 && llama.fin.llama === 0 && !llama.fin.flama && llama.fin.frio > 0, 'la llama se pierde a los 6 s y el frio vuelve a subir', llama.fin);
   ve(llama.golpe.llama === 0 && !llama.golpe.flama, 'la llama se pierde al recibir un golpe', llama.golpe);
   ve(llama.esq.llama === 0 && !llama.esq.flama, 'la llama se pierde al esquivar', llama.esq);
 
@@ -174,7 +273,7 @@ try {
     AT.usar(e.x,e.z);const l1=AT.usar(p1.x,p1.z);
     game.setCameraDistance(130);g.playerGroup.position.set((p0.x+p1.x)/2,0,(p0.z+p1.z)/2);g.updateProximityPrompts();
     return JSON.stringify({p0,p1,tras0,l1,enc:g.altar.encendidos,llama:g.altar.llama,flama:!!(g.altarSesion.flamaSela&&g.altarSesion.flamaSela.visible)});})()`));
-  ve(dos.tras0.hecha && /Encender/.test(dos.tras0.label || '') && dos.tras0.llama > 7.5, 'con E junto a un brasero apagado se enciende sin gastar la llama', dos.tras0);
+  ve(dos.tras0.hecha && /Encender/.test(dos.tras0.label || '') && dos.tras0.llama > 5.5, 'con E junto a un brasero apagado se enciende sin gastar la llama', dos.tras0);
   ve(dos.enc === 2 && dos.llama > 5 && dos.flama, 'dos braseros del puzle encendidos y Sela con la llama', dos);
   await w(700); await foto('braseros');
   await ev(`game.setCameraDistance(100)`);
@@ -186,15 +285,15 @@ try {
 
   // 7. Cambiar de zona y volver no deja medidor, llama ni enemigos
   const salirVolver = JSON.parse(await ev(`(()=>{const g=game.interno;const e=AT.lights().ent;
-    AT.clearFrio();g.altar.frio=0.55;AT.usar(e.x,e.z);
+    AT.clearFrio();g.altar.frio=0.55;g.altar.deshielo=0.35;AT.usar(e.x,e.z);
     const p=g.currentZone.portals.find(p=>p.targetZone==='sendero_molino');
     g.playerGroup.position.set(p.x,0,p.z);g.updateProximityPrompts();const lab=g.nearestInteractLabel;g.triggerInteract();
-    const fuera={zone:g.currentZone.id,altar:{...g.altar},flama:!!g.altarSesion.flamaSela,enemigos:g.enemies.filter(q=>!q.dead&&q.id.startsWith('altar_oleada_')).length,lab};
+    const fuera={zone:g.currentZone.id,altar:{...g.altar},flama:!!g.altarSesion.flamaSela,braseros:Object.keys(g.altarSesion.braseros).length,enemigos:g.enemies.filter(q=>!q.dead&&q.id.startsWith('altar_oleada_')).length,lab};
     const v=g.currentZone.portals.find(p=>p.targetZone==='altar_helado');g.enemies=[];g.playerGroup.position.set(v.x,0,v.z);g.updateProximityPrompts();g.triggerInteract();
-    const vuelta={zone:g.currentZone.id,altar:{...g.altar},flama:!!(g.altarSesion.flamaSela&&g.altarSesion.flamaSela.visible),enemigos:g.enemies.filter(q=>!q.dead&&q.id.startsWith('altar_oleada_')).length,lights:AT.lights()};
+    const vuelta={zone:g.currentZone.id,altar:{...g.altar},flama:!!(g.altarSesion.flamaSela&&g.altarSesion.flamaSela.visible),braseros:Object.keys(g.altarSesion.braseros).length,enemigos:g.enemies.filter(q=>!q.dead&&q.id.startsWith('altar_oleada_')).length,lights:AT.lights()};
     return JSON.stringify({fuera,vuelta});})()`));
-  ve(salirVolver.fuera.zone === 'sendero_molino' && /Volver/.test(salirVolver.fuera.lab || '') && salirVolver.fuera.altar.frio === 0 && salirVolver.fuera.altar.llama === 0 && salirVolver.fuera.altar.encendidos === 0 && salirVolver.fuera.altar.oleada === 0 && !salirVolver.fuera.flama && salirVolver.fuera.enemigos === 0, 'al salir de la zona se limpia medidor, llama y enemigos', salirVolver.fuera);
-  ve(salirVolver.vuelta.zone === 'altar_helado' && salirVolver.vuelta.altar.frio === 0 && salirVolver.vuelta.altar.llama === 0 && salirVolver.vuelta.altar.encendidos === 0 && salirVolver.vuelta.altar.oleada === 0 && !salirVolver.vuelta.flama && salirVolver.vuelta.enemigos === 0 && salirVolver.vuelta.lights.puzle.every((p) => !p.hecha) && salirVolver.vuelta.lights.ent.hecha, 'al volver la sala arranca limpia y sin enemigos', salirVolver.vuelta);
+  ve(salirVolver.fuera.zone === 'sendero_molino' && /Volver/.test(salirVolver.fuera.lab || '') && salirVolver.fuera.altar.frio === 0 && salirVolver.fuera.altar.llama === 0 && salirVolver.fuera.altar.encendidos === 0 && salirVolver.fuera.altar.oleada === 0 && salirVolver.fuera.altar.deshielo === 0 && salirVolver.fuera.braseros === 0 && !salirVolver.fuera.flama && salirVolver.fuera.enemigos === 0, 'al salir de la zona se limpian medidor, llama, deshielo, tiempos y enemigos', salirVolver.fuera);
+  ve(salirVolver.vuelta.zone === 'altar_helado' && salirVolver.vuelta.altar.frio === 0 && salirVolver.vuelta.altar.llama === 0 && salirVolver.vuelta.altar.encendidos === 0 && salirVolver.vuelta.altar.oleada === 0 && salirVolver.vuelta.altar.deshielo === 0 && salirVolver.vuelta.braseros === 0 && !salirVolver.vuelta.flama && salirVolver.vuelta.enemigos === 0 && salirVolver.vuelta.lights.puzle.every((p) => !p.hecha) && salirVolver.vuelta.lights.ent.hecha, 'al volver la sala arranca limpia y sin enemigos', salirVolver.vuelta);
 
   // 8. Antes de vencer, el altar no da el Colmillo
   const relicia = JSON.parse(await ev(`(()=>{const g=game.interno;const i=g.currentZone.interactables.find(i=>i.id==='shrine_frost_fang');
@@ -202,16 +301,145 @@ try {
     return JSON.stringify({lab,toast:document.querySelector('#toast-banner')?.textContent||'',arma:g.progress.unlockedWeapons.includes('weapon.frost_fang')});})()`));
   ve(/Altar Helado/.test(relicia.lab || '') && /hielo/i.test(relicia.toast) && !relicia.arma, 'el altar con hielo no da el Colmillo', relicia);
 
-  // 9. Cuatro braseros abren las tres oleadas; cada tanda apaga uno que se puede volver a encender
-  const ola1 = JSON.parse(await ev(`(()=>{const g=game.interno;AT.fresh();AT.clearFrio();const L=AT.lights();const e=L.ent;const ps=L.puzle;
+  // 8b. Un brasero encendido se consume y se apaga a su hora; el de la entrada no se consume
+  const consumo = JSON.parse(await ev(`(()=>{const g=game.interno;AT.fresh();AT.clearFrio();g.altarSesion.frioPausa=120;
+    const L=AT.lights();const e=L.ent;const p=L.puzle[0];
+    AT.usar(e.x,e.z);const lab=AT.usar(p.x,p.z);
+    g.playerGroup.position.set(e.x+1,0,e.z);g.updateProximityPrompts();
+    game.sim(23.4);const pieza=g.currentZone.mazmorra.piezas.find(q=>q.id===p.id);
+    const casi={hecha:pieza.hecha,rest:g.altarSesion.braseros[p.id],enc:g.altar.encendidos};
+    game.sim(0.9);const fin=AT.lights();
+    const apag={hecha:fin.puzle.find(q=>q.id===p.id).hecha,visible:pieza.parte.visible,enc:g.altar.encendidos,rest:g.altarSesion.braseros[p.id]??null};
+    game.sim(30);const ent=AT.lights().ent.hecha;
+    return JSON.stringify({lab,casi,apag,ent});})()`));
+  ve(/Encender/.test(consumo.lab||'') && consumo.casi.hecha && consumo.casi.rest > 0.35 && consumo.casi.rest < 0.85 && consumo.casi.enc === 1, 'el brasero encendido sigue vivo justo antes de cumplir 24 s', consumo.casi);
+  ve(!consumo.apag.hecha && !consumo.apag.visible && consumo.apag.enc === 0 && consumo.apag.rest === null, 'el brasero encendido se consume y se apaga a su hora', consumo.apag);
+  ve(consumo.ent === true, 'el brasero de la entrada no se consume', consumo.ent);
+
+  // 8c. En los ultimos 6 s la llama del brasero se encoge y parpadea
+  const aviso = JSON.parse(await ev(`(()=>{const g=game.interno;AT.fresh();AT.clearFrio();g.altarSesion.frioPausa=120;
+    const L=AT.lights();const e=L.ent;const p=L.puzle[0];
+    AT.usar(e.x,e.z);AT.usar(p.x,p.z);
+    const pieza=g.currentZone.mazmorra.piezas.find(q=>q.id===p.id);
+    game.sim(17.4);const restAntes=pieza.parte.children.map(c=>c.scale.x);const resta=g.altarSesion.braseros[p.id];
+    game.sim(1.2);const restB=g.altarSesion.braseros[p.id];const xs=[];
+    for(let i=0;i<24;i++){game.sim(1/60);xs.push(Math.max(...pieza.parte.children.map(c=>c.scale.x)));}
+    return JSON.stringify({resta,restB,normal:Math.max(...restAntes),min:Math.min(...xs),max:Math.max(...xs),hecha:pieza.hecha});})()`));
+  ve(aviso.resta > 6 && aviso.normal === 1 && aviso.restB < 6 && aviso.max < 0.9 && aviso.max - aviso.min > 0.15 && aviso.hecha, 'en los ultimos 6 s la llama del brasero se encoge y parpadea', aviso);
+
+  // 8d. Avivar con la llama en la mano; sin llama se coge, como antes
+  const avivar = JSON.parse(await ev(`(()=>{const g=game.interno;AT.fresh();AT.clearFrio();g.altarSesion.frioPausa=120;
+    const L=AT.lights();const e=L.ent;const p=L.puzle[0];
+    AT.usar(e.x,e.z);AT.usar(p.x,p.z);
+    game.sim(5);const restBajo=g.altarSesion.braseros[p.id];
+    AT.usar(e.x,e.z);const lab=AT.usar(p.x,p.z);
+    const tras={label:lab,rest:g.altarSesion.braseros[p.id],llama:g.altar.llama,hecha:AT.lights().puzle.find(q=>q.id===p.id).hecha};
+    g.altar.llama=0;const sinLlama=AT.usar(p.x,p.z);const trasSin={label:sinLlama,llama:g.altar.llama};
+    const conLlama=AT.usar(p.x,p.z);const trasCon={label:conLlama,llama:g.altar.llama,rest:g.altarSesion.braseros[p.id]};
+    return JSON.stringify({restBajo,tras,trasSin,trasCon});})()`));
+  ve(avivar.restBajo < 20 && avivar.restBajo > 18, 'el brasero baja de 20 s antes de poder avivarse', avivar.restBajo);
+  ve(/Avivar el brasero/.test(avivar.tras.label||'') && avivar.tras.rest > 23.8 && avivar.tras.llama > 5.5 && avivar.tras.hecha, 'con llama, E aviva el brasero y lo devuelve a su duracion', avivar.tras);
+  ve(/Coger la llama/.test(avivar.trasSin.label||'') && avivar.trasSin.llama === 6, 'sin llama, E sobre un brasero encendido coge la llama', avivar.trasSin);
+  ve(/Coger la llama/.test(avivar.trasCon.label||'') && !/Avivar/.test(avivar.trasCon.label||''), 'con llama y mas de 20 s no aparece Avivar', avivar.trasCon);
+
+  // 8e. Alcance 1,7 m y siempre el brasero mas cercano
+  const alcance = JSON.parse(await ev(`(()=>{const g=game.interno;AT.fresh();AT.clearFrio();g.altarSesion.frioPausa=120;
+    const p=AT.lights().puzle.find(q=>Math.abs(q.x-9)<.01&&Math.abs(q.z-1)<.01);
+    g.altar.llama=0;
+    const lejos=AT.nea(p.x,p.z,1.72,0);
+    const cerca=AT.nea(p.x,p.z,1.65,0);
+    const m=g.currentZone.mazmorra;const ps=AT.lights().puzle;
+    const a=m.piezas.find(q=>q.id===ps[2].id), b=m.piezas.find(q=>q.id===ps[5].id);
+    const orig={ax:a.x,az:a.z,agx:a.g.position.x,agz:a.g.position.z,bx:b.x,bz:b.z,bgx:b.g.position.x,bgz:b.g.position.z};
+    a.x=0;a.z=-8;a.g.position.set(0,0,-8);b.x=.9;b.z=-8;b.g.position.set(.9,0,-8);
+    const e=AT.lights().ent;AT.usar(e.x,e.z);g.playerGroup.position.set(0,0,-7.3);g.updateProximityPrompts();g.triggerInteract();
+    g.altar.llama=0;
+    g.playerGroup.position.set(0,0,-7.3);g.updateProximityPrompts();const labCercaA=g.nearestInteractLabel;
+    g.playerGroup.position.set(.9,0,-7.3);g.updateProximityPrompts();const labCercaB=g.nearestInteractLabel;
+    a.x=orig.ax;a.z=orig.az;a.g.position.set(orig.agx,0,orig.agz);b.x=orig.bx;b.z=orig.bz;b.g.position.set(orig.bgx,0,orig.bgz);
+    return JSON.stringify({lejos,cerca,labCercaA,labCercaB});})()`));
+  ve(!/Brasero apagado|Encender/.test(alcance.lejos||'') && /Brasero apagado/.test(alcance.cerca||''), 'a 1,72 m no se interactua y a 1,65 m si', alcance);
+  ve(/Coger la llama/.test(alcance.labCercaA||'') && /Brasero apagado/.test(alcance.labCercaB||''), 'entre dos braseros en alcance elige siempre el mas cercano', alcance);
+
+  // 8f. Se llega a los siete braseros con 1,7 m con el choque del brasero activo
+  const llega = JSON.parse(await ev(`(()=>{const g=game.interno;AT.fresh();AT.clearFrio();g.altarSesion.frioPausa=120;
+    const tk=(t,code)=>window.dispatchEvent(new KeyboardEvent(t,{code,bubbles:true}));
+    const m=g.currentZone.mazmorra;const todas=m.piezas.filter(p=>p.tipo==='i');
+    const res=[];
+    for(const p of todas){
+      let mejor=null;
+      for(const [dx,dz,key] of [[1,0,'KeyA'],[-1,0,'KeyD'],[0,1,'KeyW'],[0,-1,'KeyS']]){
+        g.playerGroup.position.set(p.x+dx*1.5,0,p.z+dz*1.5);
+        g.velSela.set(0,0);g.mazSesion.ult.delete('sela');
+        game.sim(1/60);
+        tk('keydown',key);for(let i=0;i<70;i++)game.sim(1/60);tk('keyup',key);game.sim(2/60);
+        const d=Math.hypot(g.playerGroup.position.x-p.x,g.playerGroup.position.z-p.z);
+        g.updateProximityPrompts();const lab=g.nearestInteractLabel;
+        if(lab&&(!mejor||d<mejor.d))mejor={d:+d.toFixed(2),lab,key};
+      }
+      res.push({id:p.id,x:p.x,z:p.z,mejor});
+    }
+    for(const k of ['KeyW','KeyA','KeyS','KeyD'])if(g.keys.has(k))tk('keyup',k);
+    return JSON.stringify({res});})()`));
+  ve(llega.res.length===7 && llega.res.every((r)=>r.mejor && r.mejor.d<=1.7 && r.mejor.lab), 'se llega a los siete braseros con 1,7 m incluso con su choque', llega.res);
+
+  // 8g. Deshielo: solo sube con los dos braseros del altar y se para si falta uno
+  const deshielo = JSON.parse(await ev(`(()=>{const g=game.interno;AT.fresh();AT.clearFrio();g.altarSesion.frioPausa=120;
+    const L=AT.lights();const e=L.ent;const altar=L.puzle.filter(p=>p.altar);
+    const coords=altar.map(p=>[p.x,p.z]);
+    AT.usar(e.x,e.z);AT.usar(altar[0].x,altar[0].z);game.sim(3);
+    const unSolo=g.altar.deshielo;
+    AT.usar(e.x,e.z);AT.usar(altar[1].x,altar[1].z);game.sim(2);
+    const st=AT.state();
+    const dos={deshielo:g.altar.deshielo,escala:st.hieloEscala,opacidad:st.hieloOpacidad};
+    const off=g.currentZone.mazmorra.piezas.find(q=>q.id===altar[1].id);g.altarSesion.braseros[off.id]=0.01;game.sim(0.2);
+    const d1=g.altar.deshielo;game.sim(2);const d2=g.altar.deshielo;
+    return JSON.stringify({coords,unSolo,dos,d1,d2,offHecha:off.hecha});})()`));
+  ve(deshielo.coords.length === 2 && deshielo.coords.every((c) => Math.abs(c[0]) === 5 && c[1] === -15) && deshielo.coords[0][0] !== deshielo.coords[1][0], 'dos braseros flanquean el altar en x +-5, z -15', deshielo.coords);
+  ve(deshielo.unSolo === 0, 'con un solo brasero del altar el deshielo no sube', deshielo.unSolo);
+  ve(deshielo.dos.deshielo > 0.04 && deshielo.dos.deshielo < 0.06 && deshielo.dos.escala < 1 && deshielo.dos.opacidad < 0.5, 'con los dos braseros del altar el deshielo sube', deshielo.dos);
+  ve(!deshielo.offHecha && Math.abs(deshielo.d2 - deshielo.d1) < 1e-6 && deshielo.d2 > 0, 'si falta uno de los dos el deshielo se para y no retrocede', deshielo);
+
+  // 8h. Foto del deshielo a la mitad, con el bloque encogido, aclarado y goteando
+  const medio = JSON.parse(await ev(`(()=>{const g=game.interno;AT.fresh();AT.clearFrio();g.altarSesion.frioPausa=300;
+    const L=AT.lights();const e=L.ent;const altar=L.puzle.filter(p=>p.altar);
+    AT.usar(e.x,e.z);for(const a of altar){AT.usar(a.x,a.z);}
+    let gotas=0;const orig=g.vfxParticles.burst.bind(g.vfxParticles);
+    g.vfxParticles.burst=(...args)=>{if(args[3]===0x9fdcff)gotas++;return orig(...args);};
+    game.sim(20);
+    g.vfxParticles.burst=orig;
+    const st=AT.state();
+    return JSON.stringify({deshielo:g.altar.deshielo,escala:st.hieloEscala,opacidad:st.hieloOpacidad,gotas,espada:st.espada,hielo:st.hielo,enc:st.altar.encendidos,rest:Object.values(g.altarSesion.braseros)});})()`));
+  ve(medio.deshielo > 0.48 && medio.deshielo < 0.52 && medio.enc === 2 && medio.rest.every((v)=>v>3.0), 'a los 20 s con los dos del altar el deshielo va por la mitad', medio);
+  ve(medio.escala > 0.70 && medio.escala < 0.75 && medio.opacidad > 0.25 && medio.opacidad < 0.4 && medio.hielo && medio.espada, 'el bloque de hielo encoge y se aclara sin destapar la espada', medio);
+  ve(medio.gotas > 0, 'el hielo que se derrite gotea con particulas', medio.gotas);
+  await ev(`(()=>{const g=game.interno;g.altarSesion.frioPausa=300;g.altar.frio=0;g.playerGroup.position.set(0,0,-11.2);g.camFocusX=0;g.camFocusZ=-11.2;game.setCameraDistance(100);return 1;})()`);
+  await w(450); await foto('deshielo_medio');
+  await ev(`(()=>{const g=game.interno;AT.fresh();AT.clearFrio();g.altarSesion.frioPausa=300;const L=AT.lights();const e=L.ent;
+    AT.usar(e.x,e.z);for(const a of L.puzle.filter(p=>p.altar)){AT.usar(a.x,a.z);}
+    g.playerGroup.position.set(0,0,-12.3);g.camFocusX=0;g.camFocusZ=-12.3;game.setCameraDistance(75);return 1;})()`);
+  await w(500); await foto('altar_cerca');
+  await ev(`game.setCameraDistance(100)`);
+
+  // 8i. Justeza: robot con entradas reales enciende los seis sin rivales
+  const vuelta = JSON.parse(await ev('AT.vuelta()'));
+  const ratio = vuelta.t / vuelta.duraBrasero;
+  ve(vuelta.altar.oleada === 1 && vuelta.labels.length === 6 && vuelta.labels.every((l)=>/Encender/.test(l||'')), 'el robot enciende los seis con E real y abre la primera oleada', {t:vuelta.t,labels:vuelta.labels,dists:vuelta.dists});
+  ve(Math.abs(vuelta.llamaInicial-6)<0.1 && vuelta.duraBrasero>0, 'la llama dura 6 s y el brasero marca su duracion', {llama:vuelta.llamaInicial,dura:vuelta.duraBrasero});
+  ve(ratio>=0.55 && ratio<=0.75, 'la vuelta completa ocupa entre el 55 % y el 75 % de DURA_BRASERO', {t:vuelta.t,dura:vuelta.duraBrasero,ratio:+ratio.toFixed(3)});
+  ve(vuelta.maxTramo <= 0.75*vuelta.llamaInicial, 'ningun tramo entre braseros vecinos gasta mas del 75 % de la llama', {max:vuelta.maxTramo,limite:+(0.75*vuelta.llamaInicial).toFixed(2),tiempos:vuelta.tiempos});
+
+  // 9. Seis braseros abren las tres oleadas; cada tanda apaga uno que se puede volver a encender
+  const ola1 = JSON.parse(await ev(`(()=>{const g=game.interno;AT.fresh();AT.clearFrio();g.altarSesion.frioPausa=200;const L=AT.lights();const e=L.ent;const ps=L.puzle;
     const enc=[];let llamaTrasEncender=0;
-    for(let i=0;i<4;i++){AT.usar(e.x,e.z);const l=AT.usar(ps[i].x,ps[i].z);enc.push({label:l,hecha:AT.lights().puzle[i].hecha,enc:g.altar.encendidos,oleada:g.altar.oleada});if(i===3)llamaTrasEncender=g.altar.llama;}
+    for(let i=0;i<ps.length;i++){AT.usar(e.x,e.z);const l=AT.usar(ps[i].x,ps[i].z);const q=AT.lights().puzle.find(z=>z.id===ps[i].id);enc.push({label:l,hecha:q.hecha,enc:g.altar.encendidos,oleada:g.altar.oleada,altar:ps[i].altar});if(i===ps.length-1)llamaTrasEncender=g.altar.llama;}
     game.sim(.15);const st=AT.state();
     return JSON.stringify({enc,llamaTrasEncender,altar:st.altar,enemigos:st.enemigos,reja:st.reja,lights:AT.lights()});})()`));
-  ve(ola1.enc.slice(0,3).every((x) => x.hecha && x.oleada === 0) && ola1.enc[2].enc === 3 && ola1.enc[3].oleada === 1, 'cuatro braseros: los tres primeros no abren oleada y el cuarto inicia la 1', ola1.enc);
+  ve(ola1.enc.slice(0,-1).every((x) => x.oleada === 0) && ola1.enc.at(-2).enc === 5 && ola1.enc.at(-1).oleada === 1, 'seis braseros: los cinco primeros no abren oleada y el sexto inicia la 1', ola1.enc);
   const en1 = ola1.enemigos.filter((e) => e.id.startsWith('altar_oleada_1_'));
   ve(ola1.altar.oleada === 1 && en1.length === 3 && en1.every((e) => e.kind === 'sabueso_tormenta'), 'oleada 1: 3 sabuesos', en1);
-  ve(ola1.reja && ola1.altar.encendidos === 3 && ola1.lights.puzle.filter((p) => p.hecha).length === 3, 'al empezar la oleada se apaga un brasero y la reja cierra la salida', { reja: ola1.reja, enc: ola1.altar.encendidos, lights: ola1.lights.puzle });
+  ve(ola1.reja && ola1.altar.encendidos === 5 && ola1.lights.puzle.filter((p) => p.hecha).length === 5, 'al empezar la oleada se apaga un brasero y la reja cierra la salida', { reja: ola1.reja, enc: ola1.altar.encendidos, lights: ola1.lights.puzle });
+  ve(ola1.lights.puzle.filter((p) => p.altar).every((p) => p.hecha), 'la primera oleada no apaga ninguno de los dos braseros del altar', ola1.lights.puzle.filter((p) => p.altar));
   const portalCerrado = JSON.parse(await ev(`(()=>{const g=game.interno;const p=g.currentZone.portals.find(p=>p.targetZone==='sendero_molino');
     g.playerGroup.position.set(p.x,0,p.z);g.updateProximityPrompts();const lab=g.nearestInteractLabel;g.triggerInteract();
     return JSON.stringify({lab,zone:g.currentZone.id});})()`));
@@ -220,24 +448,49 @@ try {
   await ev(`(()=>{const g=game.interno;g.playerGroup.position.set(0,0,1);g.progress.hp=g.progress.maxHp;})()`);
   await w(650); await foto('oleada');
   const reencender = JSON.parse(await ev(`(()=>{const g=game.interno;const apag=AT.lights().puzle.find(p=>!p.hecha),e=AT.lights().ent;
-    AT.usar(e.x,e.z);const l=AT.usar(apag.x,apag.z);return JSON.stringify({l,hecha:AT.lights().puzle.find(p=>p.x===apag.x&&p.z===apag.z).hecha,enc:g.altar.encendidos,oleada:g.altar.oleada});})()`));
-  ve(reencender.hecha && reencender.enc === 4 && reencender.oleada === 1, 'durante la oleada se puede volver a encender el brasero apagado', reencender);
+    AT.usar(e.x,e.z);const l=AT.usar(apag.x,apag.z);return JSON.stringify({l,hecha:AT.lights().puzle.find(p=>p.id===apag.id).hecha,enc:g.altar.encendidos,oleada:g.altar.oleada});})()`));
+  ve(reencender.hecha && reencender.enc === 6 && reencender.oleada === 1, 'durante la oleada se puede volver a encender el brasero apagado', reencender);
+  // Foto de los seis braseros encendidos a la vez durante la oleada 1
+  await ev(`(()=>{const g=game.interno;g.playerGroup.position.set(0,0,-2);g.camFocusX=0;g.camFocusZ=-2;g.altarSesion.frioPausa=200;
+    g.cameraDistancePercent=215;g.smoothCamDist=11.8*2.15;
+    for(const s of ['#ui-root','#interact-prompt','#toast-banner']){const h=document.querySelector(s);if(h)h.style.visibility='hidden';}
+    return 1;})()`);
+  await w(500); await foto('seis');
+  await ev(`(()=>{for(const s of ['#ui-root','#interact-prompt','#toast-banner']){const h=document.querySelector(s);if(h)h.style.visibility='';}
+    game.interno.cameraDistancePercent=100;game.interno.smoothCamDist=11.8;game.setCameraDistance(100);return 1;})()`);
 
   const ola2 = JSON.parse(await ev(`(()=>{const g=game.interno;const n=AT.matarOleada(1);game.sim(.9);const st=AT.state();return JSON.stringify({n,altar:st.altar,enemigos:st.enemigos,lights:AT.lights()});})()`));
   const en2 = ola2.enemigos.filter((e) => e.id.startsWith('altar_oleada_2_'));
   ve(ola2.altar.oleada === 2 && en2.length === 3 && en2.filter((e) => e.kind === 'sabueso_tormenta').length === 2 && en2.filter((e) => e.kind === 'vigia_escarcha').length === 1, 'oleada 2: 2 sabuesos y 1 Vigía Glacial', en2);
-  ve(ola2.altar.encendidos === 3, 'al empezar la oleada 2 se apaga otro brasero', ola2.altar);
+  ve(ola2.altar.encendidos === 5, 'al empezar la oleada 2 se apaga otro brasero', ola2.altar);
   const ola3 = JSON.parse(await ev(`(()=>{const g=game.interno;const n=AT.matarOleada(2);game.sim(.9);const st=AT.state();return JSON.stringify({n,altar:st.altar,enemigos:st.enemigos});})()`));
   const en3 = ola3.enemigos.filter((e) => e.id.startsWith('altar_oleada_3_'));
   ve(ola3.altar.oleada === 3 && en3.length === 3 && en3.filter((e) => e.kind === 'guardian').length === 2 && en3.filter((e) => e.kind === 'vigia_escarcha').length === 1, 'oleada 3: 2 Guardianes Congelados y 1 Vigía', en3);
 
-  // 10. Premio una sola vez y sala resuelta
-  const premio = JSON.parse(await ev(`(()=>{const g=game.interno;g.playerGroup.position.set(0,0,17);const n=AT.matarOleada(3);game.sim(1.0);
-    const st=AT.state(),rec=AT.recompensa(),toast=document.querySelector('#toast-banner')?.textContent||'';
+  // 10. Tercera oleada con deshielo a medias: avisa una vez, abre la salida, y luego se completa el deshielo
+  const parcial = JSON.parse(await ev(`(()=>{const g=game.interno;AT.clearFrio();g.altarSesion.frioPausa=200;
+    g.altar.deshielo=0.4;
+    const L=AT.lights();const e=L.ent;const altar=L.puzle.filter(p=>p.altar);
+    for(const a of altar){const q=g.currentZone.mazmorra.piezas.find(p=>p.id===a.id);if(!q.hecha){AT.usar(e.x,e.z);AT.usar(a.x,a.z);}if(g.altarSesion.braseros[q.id]!=null)g.altarSesion.braseros[q.id]=24;}
+    const orig=g.hud.toast;const aviso={n:0,txt:''};
+    g.hud.toast=function(txt,dur,...rest){if(/El hielo cede/.test(String(txt))){aviso.n++;aviso.txt=String(txt);}return orig.call(g.hud,txt,dur,...rest);};
+    const n=AT.matarOleada(3);game.sim(1.0);
+    const st=AT.state(),rec=AT.recompensa();
+    game.sim(1.0);
+    const portal=g.currentZone.portals.find(q=>q.targetZone==='sendero_molino');
+    g.playerGroup.position.set(portal.x,0,portal.z);g.updateProximityPrompts();const labPortal=g.nearestInteractLabel;
+    return JSON.stringify({n,altar:st.altar,sesionFase:st.sesion.fase,reja:st.reja,hielo:st.hielo,trozos:st.trozos,haz:st.haz,espada:st.espada,rec,aviso,labPortal,enemigos:st.enemigos});})()`));
+  ve(parcial.n === 3 && parcial.altar.oleada === 3 && parcial.altar.resuelto === false && parcial.sesionFase === 'hielo' && parcial.enemigos.length === 0, 'tercera oleada vencida con el deshielo a medias: no resuelve ni salen mas rivales', parcial);
+  ve(parcial.reja === false && /Volver/.test(parcial.labPortal || '') && parcial.aviso.n === 1 && /El hielo cede\. Mantén encendidos los dos braseros del altar\./.test(parcial.aviso.txt) && parcial.rec.tieneArma === false, 'al vencer la tercera con deshielo a medias avisa una vez y abre la salida', {aviso:parcial.aviso,reja:parcial.reja,lab:parcial.labPortal,rec:parcial.rec});
+  const completoP = JSON.parse(await ev(`(()=>{const g=game.interno;const L=AT.lights();const e=L.ent;const altar=L.puzle.filter(p=>p.altar);
+    for(const a of altar){const q=g.currentZone.mazmorra.piezas.find(p=>p.id===a.id);if(!q.hecha){AT.usar(e.x,e.z);AT.usar(a.x,a.z);}if(g.altarSesion.braseros[q.id]!=null)g.altarSesion.braseros[q.id]=24;}
+    let t=0;while(t<30&&!g.altar.resuelto){game.sim(.5);t+=.5;if(!g.altar.resuelto){for(const a of altar){const q=g.currentZone.mazmorra.piezas.find(p=>p.id===a.id);if(!q.hecha||(g.altarSesion.braseros[q.id]??0)<2){if(g.altar.llama<=0)AT.usar(e.x,e.z);AT.usar(a.x,a.z);}}}}
+    const st=AT.state(),rec=AT.recompensa();
+    const toast=document.querySelector('#toast-banner')?.textContent||'';
     const notaNueva=g.progress.journalNotes.filter(x=>/Colmillo|escarcha/i.test(x)).length;
-    return JSON.stringify({n,altar:st.altar,reja:st.reja,hielo:st.hielo,trozos:st.trozos,haz:st.haz,espada:st.espada,rec,toast,notaNueva,enemigos:st.enemigos});})()`));
-  ve(premio.altar.resuelto && premio.altar.oleada === 3 && premio.hielo === false && premio.trozos && premio.haz && premio.espada && !premio.reja, 'al vencer se rompe el hielo, aparece el haz y flota la espada', premio);
-  ve(premio.rec.tieneArma && premio.rec.armas === 1 && premio.rec.recetas && premio.rec.notas > 0 && premio.rec.mazmorras === 1, 'el premio da el Colmillo, la nota y su receta una vez', premio.rec);
+    return JSON.stringify({t,altar:st.altar,reja:st.reja,hielo:st.hielo,trozos:st.trozos,haz:st.haz,espada:st.espada,rec,toast,notaNueva,enemigos:st.enemigos});})()`));
+  ve(completoP.altar.resuelto && completoP.altar.oleada === 3 && completoP.altar.deshielo === 1 && completoP.hielo === false && completoP.trozos && completoP.haz && completoP.espada && !completoP.reja, 'al completar el deshielo se rompe el hielo, aparece el haz y flota la espada', completoP);
+  ve(completoP.rec.tieneArma && completoP.rec.armas === 1 && completoP.rec.recetas && completoP.rec.notas > 0 && completoP.rec.mazmorras === 1, 'el premio da el Colmillo, la nota y su receta una vez', completoP.rec);
   await ev(`(()=>{const g=game.interno;AT.dismiss();g.altar.frio=0;g.playerGroup.position.set(0,0,-11);})()`);
   await w(700); await foto('premio');
   const premioUna = JSON.parse(await ev(`(()=>{const g=game.interno;const antes=AT.recompensa();const i=g.currentZone.interactables.find(i=>i.id==='shrine_frost_fang');
@@ -264,7 +517,7 @@ try {
     localStorage.setItem('juramento_cuarzo_save_v1',JSON.stringify(s));})()`);
   await carga('#btn-continue');
   const vieja = JSON.parse(await ev(`(()=>{const st=AT.state();const p=game.interno.progress;return JSON.stringify({zone:st.zone,altar:st.altar,hielo:st.hielo,trozos:st.trozos,haz:st.haz,espada:st.espada,reja:st.reja,enemigos:st.enemigos,receta:p.discoveredRecipes.includes('craft_ash_vest_t2'),arma:p.unlockedWeapons.filter(w=>w==='weapon.frost_fang').length});})()`));
-  ve(vieja.zone === 'altar_helado' && vieja.altar.resuelto && vieja.altar.oleada === 3 && vieja.altar.encendidos === 4 && !vieja.hielo && vieja.trozos && vieja.haz && !vieja.reja && vieja.enemigos.length === 0 && vieja.receta, 'partida vieja con el Colmillo: la sala sale resuelta y con su receta', vieja);
+  ve(vieja.zone === 'altar_helado' && vieja.altar.resuelto && vieja.altar.oleada === 3 && vieja.altar.encendidos === 6 && !vieja.hielo && vieja.trozos && vieja.haz && !vieja.reja && vieja.enemigos.length === 0 && vieja.receta, 'partida vieja con el Colmillo: la sala sale resuelta y con su receta', vieja);
 
   // 12. Morir en la oleada no encierra; reintentar deja la sala al principio
   const muerte = JSON.parse(await ev(`(()=>{const g=game.interno;
