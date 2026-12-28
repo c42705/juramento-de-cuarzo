@@ -62,6 +62,31 @@ export function actualizaCamara(g: JuramentoGame, rawDt: number, camDist: number
     targetAlza = (Math.max(0, liveBoss.talla - BOSS_TALLA[0]) * 0.5 + liveBoss.aire * 0.3) * junto; // sube la mirada con el gigante
   }
 
+  // Puerta del emblema: de cerca la camara se aleja por la diagonal de 45 grados y sube la mirada
+  // para encuadrar la puerta entera y el roseton, con Sela en el tercio de abajo. 1,2 s suave.
+  const enVega = g.currentZone?.id === 'vega_cuarzo';
+  if (!enVega) {
+    g.camFachadaT = 0;
+  } else {
+    const distPuerta = Math.hypot(px, pz + 19.6);
+    const quiere = distPuerta < 12 && !liveBoss;
+    if (efectosReducidos()) g.camFachadaT = quiere ? 1 : 0;
+    else {
+      const paso = rawDt / 1.2;
+      g.camFachadaT = Math.max(0, Math.min(1, g.camFachadaT + (quiere ? paso : -paso)));
+    }
+  }
+  const fc = g.camFachadaT;
+  const f = fc * fc * (3 - 2 * fc);
+  g.camFachada = f;
+  if (f > 0) {
+    const D = Math.max(0, pz + 20.6);
+    const distCerca = Math.max(camDist, 16.5 + 0.34 * Math.max(0, D - 3.6));
+    const alzaCerca = distCerca * 0.536;
+    targetCamDist += (distCerca - targetCamDist) * f;
+    targetAlza += (alzaCerca - targetAlza) * f;
+  }
+
   const camLerp = Math.min(1, rawDt * (liveBoss ? 5.2 : 7.5));
   g.camFocusX += (targetFocusX - g.camFocusX) * camLerp;
   g.camFocusZ += (targetFocusZ - g.camFocusZ) * camLerp;

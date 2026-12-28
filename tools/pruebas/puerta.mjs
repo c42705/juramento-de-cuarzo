@@ -82,6 +82,48 @@ const AYUDA = `(() => {
     limpia() { const g = G(); document.getElementById('zona-logo')?.replaceChildren(); document.getElementById('anuncio')?.replaceChildren(); g.hud.toastEl?.classList.remove('visible'); g.hud.toastTimer = 0; },
     cerrarUI() { const g = G(); if (g.screen !== 'playing') { g.closeDialogue?.(true); g.closeMenu?.(false); g.screen = 'playing'; g.hud.showTitle(false); g.updateTouchControls?.(); } },
     recuerda() { const inf = G().renderer.info.memory; return { geo: inf.geometries, tex: inf.textures }; },
+    fachada() {
+      const r = G().currentZone?.group?.getObjectByName('fachada_catedral');
+      if (!r) return null;
+      let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, mallas = 0, luces = 0;
+      r.traverse((o) => {
+        if (o.isPointLight) luces++;
+        if (!o.isMesh) return;
+        mallas++;
+        o.geometry.computeBoundingBox();
+        const b = o.geometry.boundingBox;
+        minX = Math.min(minX, b.min.x); maxX = Math.max(maxX, b.max.x);
+        minY = Math.min(minY, b.min.y); maxY = Math.max(maxY, b.max.y);
+      });
+      const tramo = r.getObjectByName('fachada_tramos'), centro = r.getObjectByName('fachada_centro');
+      const manchas = r.getObjectByName('fachada_manchas'), piedra = r.getObjectByName('fachada_piedra');
+      const f = r.userData.fachada ?? {};
+      return {
+        minX: +minX.toFixed(2), maxX: +maxX.toFixed(2), minY: +minY.toFixed(2), maxY: +maxY.toFixed(2),
+        mallas, tramos: f.tramos, contrafuertes: f.contrafuertes, manchas: f.manchas,
+        unaMallaTramos: !!tramo && tramo.name === 'fachada_tramos',
+        mapasCompartidos: !!tramo?.material?.map?.userData?.shared && !!centro?.material?.map?.userData?.shared && !!piedra,
+        emisivos: !!tramo?.material?.emissiveMap && !!centro?.material?.emissiveMap && tramo?.material?.emissive?.getHex?.() === 0xffffff,
+        opacidadManchas: +(manchas?.material?.opacity ?? 0).toFixed(3),
+        manchasAditivas: manchas?.material?.blending === 2 && manchas?.material?.depthWrite === false,
+        puntoLuz: luces,
+      };
+    },
+    lucesEscena() { let n = 0; G().scene.traverse((o) => { if (o.isPointLight) n++; }); return n; },
+    proyecta(x, y, z) {
+      const g = G(); g.camera.updateMatrixWorld();
+      const V = g.camera.position.constructor;
+      const v = new V(x, y, z).project(g.camera);
+      return { x: +v.x.toFixed(3), y: +v.y.toFixed(3), z: +v.z.toFixed(3) };
+    },
+    camaraFachada() {
+      const g = G();
+      return {
+        dist: +g.smoothCamDist.toFixed(2), alza: +g.camAlza.toFixed(2), f: +g.camFachada.toFixed(3),
+        dirY: +(g.camera.position.y - (0.85 + g.camAlza)).toFixed(2),
+        dirZ: +(g.camera.position.z - g.camFocusZ).toFixed(2),
+      };
+    },
   };
   return true;
 })()`;
@@ -213,6 +255,68 @@ try {
     v2.grupos === 1 && v2.hojasIzq === 1 && v2.hojasDer === 1 && v2.unaSolaTextura && v2.luz === false, JSON.stringify(v2));
   ok('segunda vuelta no crece la memoria de la zona',
     mem2.geo <= mem1.geo && mem2.tex <= mem1.tex + 2, JSON.stringify({ mem1, mem2 }));
+
+  // 6. Fachada de catedral: cubre todo el ancho, relieve, vidrios y manchas; choque en los lados
+  const fach = await J(`JSON.stringify(PT.fachada())`);
+  ok('el muro de catedral existe con centro, 12 tramos en una malla por material y relieve de piedra',
+    !!fach && fach.unaMallaTramos && fach.tramos === 12 && fach.contrafuertes >= 12 && fach.mallas === 4 && fach.mapasCompartidos && fach.emisivos,
+    JSON.stringify(fach));
+  ok('el muro cubre de punta a punta los limites de la zona y tiene remate arriba',
+    !!fach && fach.minX <= -22 && fach.maxX >= 22 && fach.maxY >= 16.1 && Math.abs(fach.minY) < 0.01,
+    JSON.stringify(fach ?? {}));
+  ok('manchas de vidrio aditivas y muy tenues (opacidad <= 0.18), sin PointLight en la fachada',
+    !!fach && fach.manchasAditivas && fach.opacidadManchas > 0 && fach.opacidadManchas <= 0.18 && fach.puntoLuz === 0 && (await ev('PT.lucesEscena()')) <= 4,
+    JSON.stringify({ fach, luces: await ev('PT.lucesEscena()') }));
+  const empujes = [];
+  for (const x of [-20, -12, -6, 6, 12, 20]) {
+    const r = await J(`(()=>{const g=game.interno; PT.cerrarUI(); g.screen='playing'; g.playerGroup.position.set(${x},0,-17); g.camFocusX=${x}; g.camFocusZ=-17; g.invulnTimer=99;
+      window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW',bubbles:true}));
+      for(let i=0;i<180;i++) g.stepSimulation(1/60);
+      window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW',bubbles:true}));
+      return JSON.stringify({x:${x}, z:+g.playerGroup.position.z.toFixed(2), px:+g.playerGroup.position.x.toFixed(2)});})()`);
+    empujes.push(r);
+  }
+  ok('empujando contra el muro en x = -20, -12, -6, 6, 12, 20 Sela no pasa',
+    empujes.every((r) => r.z > -20.0 && r.z < -18.6 && Math.abs(r.px - r.x) < 0.6), JSON.stringify(empujes));
+
+  // Camara: de cerca encuadra puerta y roseton con Sela abajo; al alejarse vuelve
+  const camCerca = await J(`(()=>{const g=game.interno; PT.cerrarUI(); g.screen='playing'; PT.camara(100); g.enemies.forEach((e)=>{e.pasiva=true;}); g.invulnTimer=99;
+    g.playerGroup.position.set(0,0,-17); g.camFocusX=0; g.camFocusZ=-17; g.worldTimeHours=10.5;
+    for(let i=0;i<180;i++) g.stepSimulation(1/60);
+    return JSON.stringify({cam:PT.camaraFachada(), pies:PT.proyecta(0,0,-17), cabeza:PT.proyecta(0,1.7,-17), roseton:PT.proyecta(0,11.76,-20.6), puertaAbajo:PT.proyecta(0,0,-20.6), puertaArriba:PT.proyecta(0,6.4,-20.6)});})()`);
+  const camOK = camCerca.cam.dist > 12 && camCerca.cam.f > 0.99 && Math.abs(camCerca.cam.dirY - camCerca.cam.dirZ) < 0.05
+    && Math.abs(camCerca.roseton.x) <= 1 && Math.abs(camCerca.roseton.y) <= 1 && camCerca.roseton.z < 1
+    && camCerca.puertaAbajo.y > -1 && camCerca.puertaArriba.y < 1
+    && camCerca.pies.y < -0.33 && camCerca.cabeza.y < -0.33 && camCerca.pies.y > -1 && Math.abs(camCerca.pies.x) <= 1;
+  ok('cerca de la puerta la camara se aleja a 45 grados, muestra roseton y puerta con Sela abajo',
+    camOK, JSON.stringify(camCerca));
+  const camLejos = await J(`(()=>{const g=game.interno; g.playerGroup.position.set(0,0,4); g.camFocusX=0; g.camFocusZ=4;
+    for(let i=0;i<180;i++) g.stepSimulation(1/60);
+    return JSON.stringify({cam:PT.camaraFachada(), pref:g.cameraDistancePercent});})()`);
+  ok('al alejarse vuelve la camara normal sin tocar la preferencia de distancia',
+    camLejos.cam.dist <= 11.95 && Math.abs(camLejos.cam.alza) < 0.15 && camLejos.cam.f === 0 && Math.abs(camLejos.cam.dirY - camLejos.cam.dirZ) < 0.05 && camLejos.pref === 100,
+    JSON.stringify(camLejos));
+
+  // Fotos de la fachada
+  const OF = O + '/fachada';
+  fs.mkdirSync(OF, { recursive: true });
+  const fotoF = async (n) => { await ev(`PT.limpia()`); await w(450); await ev(`PT.limpia()`); fs.writeFileSync(`${OF}/${n}.png`, Buffer.from((await c('Page.captureScreenshot', { format: 'png' })).result.data, 'base64')); };
+  const pon = async (x, z, horas = 12) => {
+    await ev(`(()=>{const g=game.interno; PT.cerrarUI(); g.screen='playing'; PT.camara(100); g.invulnTimer=999; g.progress.worldTimeHours=${horas}; g.playerGroup.position.set(${x},0,${z}); g.camFocusX=${x}; g.camFocusZ=${z}; game.sim(2.5); return 1;})()`);
+    await w(200);
+  };
+  await ev(`(()=>{const g=game.interno; g.progress.marcas=[]; g.progress.inventory.crystal_shard_main=0; game.sim(2.2); return 1;})()`);
+  await pon(0, -8, 10.5); await fotoF('lejos');
+  await pon(0, -17, 10.5); await fotoF('cerca');
+  await pon(-14, -17, 10.5); await fotoF('lado_izq');
+  await pon(14, -17, 10.5); await fotoF('lado_der');
+  await pon(0, -17, 22.5); await fotoF('noche');
+  await ev(`(()=>{const g=game.interno; g.progress.marcas=['llave_bosque','llave_minas','llave_cumbres']; g.progress.bossesDefeated.centinela=true; g.progress.inventory.crystal_shard_main=1; game.sim(2.2); return 1;})()`);
+  await pon(0, -17, 10.5); await fotoF('abierta');
+
+  // El portal sigue cruzando tras el muro nuevo
+  const pFin2 = await J(`(async()=>JSON.stringify(await PT.portal()))()`);
+  ok('tras el muro el portal de Alto Sello sigue cruzando', pFin2.zone === 'alto_sello' && pFin2.label === 'Ascender a Alto Sello', JSON.stringify(pFin2));
 
   ok('sin errores ni recursos fallidos en consola', logs.length === 0, JSON.stringify(logs));
   console.log('RESULTADO puerta:', fallos, 'fallos');

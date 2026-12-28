@@ -92,23 +92,7 @@ function pintaHueco(
 }
 
 export function puertaEmblema(o: Obra): void {
-  const { group, progress, animatedObjects, deco } = o;
-
-  // Marco de piedra: dos pilares de sillares y dintel, con las piezas y texturas que ya tiene el mundo
-  const Z_MARCO = -20.45;
-  for (const s of [-1, 1]) {
-    const x = s * 3.74;
-    deco.bloque('cantera', 1.44, 0.34, 1.44, x, 0.17, Z_MARCO);
-    for (let i = 0; i < 8; i++) {
-      const w = 1.06 - (i % 2) * 0.05;
-      deco.bloque('muro', w, 0.735, w, x, 0.34 + 0.735 * (i + 0.5), Z_MARCO, 0, (i % 2 ? 1 : -1) * 0.012 * s);
-    }
-    deco.bloque('cantera', 1.32, 0.22, 1.32, x, 6.33, Z_MARCO);
-    deco.sombra(x, Z_MARCO + 0.55, 0.9);
-  }
-  // el dintel va a ras de la puerta: mas adelante taparia el hueco de arriba, porque la camara mira desde lo alto
-  deco.bloque('muro', 9.2, 0.62, 0.7, 0, 6.75, Z_PUERTA - 0.2);
-  deco.bloque('cantera', 9.6, 0.18, 0.84, 0, 7.15, Z_PUERTA - 0.2);
+  const { group, progress, animatedObjects } = o;
 
   // Lienzo unico de 1024 x 1024 con las dos imagenes ya recortadas y alineadas
   const canvas = document.createElement('canvas');

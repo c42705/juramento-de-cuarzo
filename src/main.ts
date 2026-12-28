@@ -256,6 +256,8 @@ turnoBicho = 0;
 avisoEscudo = false;
 atacante: LiveEnemy | undefined;
 camAlza = 0;
+camFachadaT = 0;
+camFachada = 0;
 readonly relojJefe = { value: 0 };
 calidad = 1;
 msMedio = 16.7;
