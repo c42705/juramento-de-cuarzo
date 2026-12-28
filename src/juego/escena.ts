@@ -209,6 +209,23 @@ export async function loadCoreAssets(this: JuramentoGame): Promise<void> {
     })
   );
 
+  // Láminas cuadro a cuadro de los especiales: carga anticipada y subida a la GPU antes de empezar
+  const [hojaCorriente, hojaMarea, hojaDerrumbe] = await Promise.all([
+    this.loadTexture('assets/efectos/corriente.png'),
+    this.loadTexture('assets/efectos/marea.png'),
+    this.loadTexture('assets/efectos/derrumbe.png'),
+  ]);
+  for (const t of [hojaCorriente, hojaMarea, hojaDerrumbe]) {
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.magFilter = THREE.LinearFilter;
+    t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.generateMipmaps = true;
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    t.needsUpdate = true;
+    this.renderer.initTexture(t);
+  }
+  this.magia.asignarTexturasHojas({ corriente: hojaCorriente, marea: hojaMarea, derrumbe: hojaDerrumbe });
+
   // Warm-cache ending illustrations & unified skill icons so menus and battle HUD render instantaneously
   for (const url of [
     'assets/ui/ending_shatter.png',

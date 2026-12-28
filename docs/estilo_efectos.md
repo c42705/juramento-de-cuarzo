@@ -9,3 +9,8 @@ Lo que comparten:
 5. **Altura:** columna, remolino o lanza que se eleva; el suelo solo la remata con un anillo.
 6. **Ritmo:** carga pequeña y quieta, un destello, golpe enorme de inmediato, se sostiene un momento y se rompe en pedazos nítidos que se encogen. No se desvanece por transparencia.
 7. **Capas:** forma principal + anillos + chispas alargadas en la dirección del golpe + luz en el suelo.
+
+## Regla del usuario (28-12): que dejen ver el juego
+- Trazos claros y filos: casi opacos. Cuerpo del efecto: traslúcido (30-55 %) y con huecos. Se tienen que ver Sela, el rival y el suelo a través.
+- Luz sutil en el suelo y partículas 3D del elemento (`contenido/particulas.json`) acompañando al dibujo.
+- El cuerpo se aligera con `tools/recorta_efecto.py` (`cuerpo`, `huecos`), no a mano.

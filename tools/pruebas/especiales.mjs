@@ -215,6 +215,80 @@ try {
     })();
   `);
 
+  // Láminas cuadro a cuadro de Corriente, Marea y Derrumbe: recuento, volteo, dibujo y fin
+  await ev(`(() => {
+    window.HOJAS = {
+      correr(arma, cfg = {}) {
+        const g = game.interno, p = g.progress;
+        ESP.preparar(arma, 1);
+        p.atb = 4; p.hp = p.maxHp;
+        const tipo = cfg.tipo;
+        const cod = { corriente: 5, marea: 7, derrumbe: 8 }[tipo];
+        const fx = cfg.fx ?? 1, fz = cfg.fz ?? 0;
+        g.playerGroup.position.set(0, 0, 6); g.playerFacing.set(fx, fz); g.rig.side = 1; g.rig.face?.(fx, fz);
+        ESP.dummy(cfg.ex ?? 4 * fx, cfg.ez ?? 6 + 4 * fz, { hp: 1e9 });
+        const origUpd = g.updateEnemies; g.updateEnemies = () => {};
+        const rr = Math.random; Math.random = () => 0.9;
+        g.paused = false; g.hitstopTimer = 0; g.zoomGolpe = 0; g.shakeTimer = 0;
+        g.arteLegendario();
+        let maxAct = 0, maxVis = 0, maxDib = 0, maxDibTotal = 0, maxResplandor = false, maxLuz = false, maxShake = 0;
+        let seVolteo = false, noVolteo = false;
+        const n = Math.round((cfg.t ?? 3.5) * 60);
+        for (let i = 0; i < n; i++) {
+          g.hitstopTimer = 0; g.zoomGolpe = 0;
+          g.stepSimulation(1 / 60);
+          // sacudida real de la camara: desplazamiento extra sobre el foco (sx, sz)
+          const sxCam = Math.abs(g.camera.position.x - g.camFocusX);
+          const cerca3 = g.camera.position.y - 0.85 - g.camAlza;
+          const szCam = Math.abs(g.camera.position.z - g.camFocusZ - cerca3);
+          if (sxCam + szCam > maxShake) maxShake = sxCam + szCam;
+          const e = g.magia.hojas.estado(tipo);
+          if (e.activas > maxAct) maxAct = e.activas;
+          if (e.visibles > maxVis) maxVis = e.visibles;
+          if (e.dibujos > maxDib) maxDib = e.dibujos;
+          if (e.resplandor) maxResplandor = true;
+          if (e.luz) maxLuz = true;
+          let avisos = 0;
+          for (const q of g.magia.piezas) if (q.m.visible && q.m.material.uniforms.uTipo.value === cod) avisos++;
+          if (e.dibujos + avisos > maxDibTotal) maxDibTotal = e.dibujos + avisos;
+          if (e.enPantalla > 0) { if (e.volteoH[0]) seVolteo = true; else noVolteo = true; }
+        }
+        const fin = g.magia.hojas.estado(tipo);
+        let viejasFin = 0;
+        for (const q of g.magia.piezas) if (q.m.visible && q.m.material.uniforms.uTipo.value === cod) viejasFin++;
+        let hojasVisiblesFin = 0;
+        g.magia.hojas.group.traverse((o) => { if (o.isMesh && o.visible && (o.count === undefined || o.count > 0)) hojasVisiblesFin++; });
+        g.updateEnemies = origUpd; Math.random = rr; g.paused = true;
+        return { tipo, maxAct, maxVis, maxDib, maxDibTotal, maxResplandor, maxLuz, maxShake: +maxShake.toFixed(3), seVolteo, noVolteo, fin, viejasFin, hojasVisiblesFin };
+      },
+    };
+    return true;
+  })()`);
+
+  // 10b. Láminas de efectos: texturas, recuento, volteo, dibujo y fin
+  const texHojas = await J(`return game.interno.magia.hojas.infoTexturas()`);
+  ok('láminas de especiales: tres texturas 1536x768 cargadas, sRGB, filtro lineal y mipmaps',
+    ['corriente', 'marea', 'derrumbe'].every((k) => { const t = texHojas[k]; return t.listo && t.ancho === 1536 && t.alto === 768 && t.colorSpace === 'srgb' && t.magFilter === 1006 && t.minFilter === 1008 && t.mipmaps; }), texHojas);
+  const hVado = await J(`return HOJAS.correr('weapon.vado_blade', { tipo: 'corriente' })`);
+  const hMarea = await J(`return HOJAS.correr('weapon.salt_saber', { tipo: 'marea' })`);
+  const hDerrumbe = await J(`return HOJAS.correr('weapon.ash_greatsword', { tipo: 'derrumbe' })`);
+  ok('número de láminas por especial: Marea 1, Corriente 5, Derrumbe 5', hMarea.maxAct === 1 && hVado.maxAct === 5 && hDerrumbe.maxAct === 5, { marea: hMarea.maxAct, corriente: hVado.maxAct, derrumbe: hDerrumbe.maxAct });
+  ok('máximo 12 llamadas de dibujo por especial (hojas + avisos)', [hVado, hMarea, hDerrumbe].every((x) => x.maxDibTotal <= 12), { corriente: hVado.maxDibTotal, marea: hMarea.maxDibTotal, derrumbe: hDerrumbe.maxDibTotal });
+  ok('al acabar no queda ninguna lámina ni aviso visible', [hVado, hMarea, hDerrumbe].every((x) => x.fin.activas === 0 && x.fin.visibles === 0 && x.fin.dibujos === 0 && x.viejasFin === 0 && x.hojasVisiblesFin === 0), { corriente: hVado.fin, marea: hMarea.fin, derrumbe: hDerrumbe.fin });
+  ok('hay resplandor y luz en el suelo con el efecto; la sacudida es leve', [hVado, hMarea, hDerrumbe].every((x) => x.maxResplandor && x.maxLuz) && [hVado, hMarea, hDerrumbe].every((x) => x.maxShake > 0 && x.maxShake <= 0.4), { vado: [hVado.maxResplandor, hVado.maxLuz, hVado.maxShake], marea: [hMarea.maxResplandor, hMarea.maxLuz, hMarea.maxShake], derrumbe: [hDerrumbe.maxResplandor, hDerrumbe.maxLuz, hDerrumbe.maxShake] });
+  const hIzq = {};
+  for (const [arma, tipo] of [['weapon.vado_blade', 'corriente'], ['weapon.salt_saber', 'marea'], ['weapon.ash_greatsword', 'derrumbe']]) hIzq[tipo] = await J(`return HOJAS.correr('${arma}', { tipo: '${tipo}', fx: -1, fz: 0, ex: -4, ez: 6, t: 1.6 })`);
+  const hDer = {};
+  for (const [arma, tipo] of [['weapon.vado_blade', 'corriente'], ['weapon.salt_saber', 'marea'], ['weapon.ash_greatsword', 'derrumbe']]) hDer[tipo] = await J(`return HOJAS.correr('${arma}', { tipo: '${tipo}', fx: 1, fz: 0, ex: 4, ez: 6, t: 1.6 })`);
+  ok('se voltean en horizontal al golpear a la izquierda de la pantalla (y no a la derecha)',
+    ['corriente', 'marea', 'derrumbe'].every((t) => hIzq[t].seVolteo && !hIzq[t].noVolteo && !hDer[t].seVolteo && hDer[t].noVolteo),
+    { izq: Object.fromEntries(Object.entries(hIzq).map(([k, v]) => [k, [v.seVolteo, v.noVolteo]])), der: Object.fromEntries(Object.entries(hDer).map(([k, v]) => [k, [v.seVolteo, v.noVolteo]])) });
+  await c('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  const hRed = await J(`return HOJAS.correr('weapon.salt_saber', { tipo: 'marea', t: 1.6 })`);
+  await c('Emulation.setEmulatedMedia', { features: [] });
+  ok('con efectos reducidos sale la lámina pero sin resplandor, luz ni sacudida', hRed.maxAct === 1 && !hRed.maxResplandor && !hRed.maxLuz && hRed.maxDib <= 2 && hRed.maxShake === 0, hRed);
+
+
   // 1. Las nueve armas lanzan SU especial (coste y nombre)
   const NOMBRES = {
     'weapon.cracked_sword': ['Último Filo', 1, 0.8],
@@ -383,7 +457,8 @@ try {
       const el = document.getElementById(id); if (el) { el.dataset.verAntes = el.style.display || ''; el.style.display = 'none'; }
     }
     window.CAP = {
-      arranca(arma) {
+      foco: { x: 0, z: 6 },
+      arranca(arma, cfg = {}) {
         const g = ESP.preparar(arma, 1), p = g.progress;
         for (const q of g.magia.piezas) { q.vida = 0; q.espera = 0; q.m.visible = false; q.mov = undefined; }
         for (let i = 0; i < g.magia.motas.length; i++) { g.magia.motas[i].vida = 0; g.magia.dato[i * 4 + 1] = 1; }
@@ -392,23 +467,25 @@ try {
         p.atb = 4; p.hp = p.maxHp; p.xp = 0;
         if (!p.unlockedWeapons.includes(arma)) p.unlockedWeapons.push(arma);
         game.equipa(arma);
-        g.playerGroup.position.set(0, 0, 6); g.playerFacing.set(1, 0); g.rig.side = 1; g.rig.face?.(1, 0);
+        const dx = cfg.dx ?? 1, dz = cfg.dz ?? 0, px = cfg.px ?? 0, pz = cfg.pz ?? 6, cx = cfg.cx ?? 0, cz = cfg.cz ?? 6;
+        CAP.foco = { x: cx, z: cz };
+        g.playerGroup.position.set(px, 0, pz); g.playerFacing.set(dx, dz); g.rig.side = 1; g.rig.face?.(dx, dz);
         g.velSela.set(0, 0); g.playerKbVx = 0; g.playerKbVz = 0;
-        ESP.dummy(4, 6, { hp: 1e9 });
+        ESP.dummy(cfg.ex ?? px + 4 * dx, cfg.ez ?? pz + 4 * dz, { hp: 1e9 });
         g.updateEnemies = () => {};
-        g.cameraDistancePercent = 140; g.smoothCamDist = 11.8 * 1.4; g.camFocusX = 0; g.camFocusZ = 6; g.camAlza = 0;
+        g.cameraDistancePercent = 140; g.smoothCamDist = 11.8 * 1.4; g.camFocusX = cx; g.camFocusZ = cz; g.camAlza = 0;
         g.zoomGolpe = 0; g.shakeTimer = 0; g.hitstopTimer = 0;
-        g.camera.position.set(0, 0.85 + 11.8 * 1.4, 6 + 11.8 * 1.4); g.camera.lookAt(0, 0.85, 6);
+        g.camera.position.set(cx, 0.85 + 11.8 * 1.4, cz + 11.8 * 1.4); g.camera.lookAt(cx, 0.85, cz);
         g.paused = false;
         for (let i = 0; i < 10; i++) { g.zoomGolpe = 0; g.shakeTimer = 0; g.stepSimulation(1 / 60); }
-        g.playerGroup.position.set(0, 0, 6); g.playerFacing.set(1, 0);
-        g.camera.position.set(0, 0.85 + 11.8 * 1.4, 6 + 11.8 * 1.4); g.camera.lookAt(0, 0.85, 6);
+        g.playerGroup.position.set(px, 0, pz); g.playerFacing.set(dx, dz); g.rig.face?.(dx, dz);
+        g.camera.position.set(cx, 0.85 + 11.8 * 1.4, cz + 11.8 * 1.4); g.camera.lookAt(cx, 0.85, cz);
         g.paused = true; g.hitstopTimer = 0; g.zoomGolpe = 0; g.shakeTimer = 0;
         g.arteLegendario();
         return true;
       },
       paso(n) {
-        const g = game.interno;
+        const g = game.interno, cx = CAP.foco.x, cz = CAP.foco.z;
         for (let i = 0; i < n; i++) {
           g.paused = false; g.hitstopTimer = 0; g.zoomGolpe = 0; g.shakeTimer = 0;
           g.stepSimulation(1 / 60);
@@ -416,7 +493,7 @@ try {
         }
         g.hitstopTimer = 0; g.zoomGolpe = 0; g.shakeTimer = 0;
         g.weather = 'despejado'; if (g.rainLines) { g.rainLines.visible = false; g.rainLines.material.opacity = 0; }
-        g.camera.position.set(0, 0.85 + 11.8 * 1.4, 6 + 11.8 * 1.4); g.camera.lookAt(0, 0.85, 6);
+        g.camera.position.set(cx, 0.85 + 11.8 * 1.4, cz + 11.8 * 1.4); g.camera.lookAt(cx, 0.85, cz);
         g.postfx.composer.render();
         return true;
       },
@@ -425,43 +502,50 @@ try {
   })()`);
   const fotos = [
     ['weapon.cracked_sword', 'espada_mellada', [8, 19, 31, 42, 63, 93]],
-    ['weapon.vado_blade', 'hoja_de_vado', [8, 19, 33, 45, 70, 88]],
+    ['weapon.vado_blade', 'hoja_de_vado', [8, 27, 33, 41, 51, 64]],
     ['weapon.quartz_dagger', 'daga_de_cuarzo', [8, 19, 37, 57, 65, 76]],
-    ['weapon.salt_saber', 'sable_salino', [8, 19, 34, 49, 82, 176]],
-    ['weapon.ash_greatsword', 'mandoble_de_ceniza', [8, 19, 31, 41, 66, 128]],
+    ['weapon.salt_saber', 'sable_salino', [8, 28, 38, 46, 58, 66]],
+    ['weapon.ash_greatsword', 'mandoble_de_ceniza', [8, 26, 35, 45, 55, 68]],
     ['weapon.quartz_estoc', 'estoque_de_cuarzo', [8, 19, 31, 39, 70, 99]],
   ];
   const rect = await ev(`(()=>{const r=document.getElementById('game-canvas').getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height};})()`);
   const clip = { x: Math.round(rect.x + rect.w / 2 - 90), y: Math.round(rect.y + rect.h / 2 - 250), width: 640, height: 400, scale: 1 };
   const foto = async (n) => { const s = await c('Page.captureScreenshot', { format: 'png', clip }); fs.writeFileSync(`${D}/${n}.png`, Buffer.from(s.result.data, 'base64')); };
-  const tiras = [];
-  for (const [arma, nombre, tomas] of fotos) {
-    await ev(`CAP.arranca('${arma}')`);
+  const clipCentrado = { x: Math.round(rect.x + rect.w / 2 - 320), y: Math.round(rect.y + rect.h / 2 - 250), width: 640, height: 400, scale: 1 };
+  const tira = async (arma, cfg, tomas, nombre, recorte = clip, suelta = false) => {
+    await ev(`CAP.arranca('${arma}', ${JSON.stringify(cfg)})`);
     const trozos = [];
     let previo = 0;
     for (let i = 0; i < tomas.length; i++) {
       await ev(`CAP.paso(${tomas[i] - previo})`);
       previo = tomas[i];
       await w(70);
-      const s = await c('Page.captureScreenshot', { format: 'png', clip });
+      const s = await c('Page.captureScreenshot', { format: 'png', clip: recorte });
       const buf = Buffer.from(s.result.data, 'base64');
       trozos.push(buf);
-      if (i === 2) fs.writeFileSync(`${D}/${nombre}.png`, buf);
+      if (suelta && i === 2) fs.writeFileSync(`${D}/${nombre}.png`, buf);
     }
     const urls = trozos.map((b) => 'data:image/png;base64,' + b.toString('base64'));
     const dataUrl = await ev(`new Promise(async (res) => {
-      const cv = document.createElement('canvas'); cv.width = 3840; cv.height = 400;
+      const cv = document.createElement('canvas'); cv.width = ${trozos.length * 640}; cv.height = 400;
       const ctx = cv.getContext('2d'); const srcs = ${JSON.stringify(urls)};
       for (let i = 0; i < srcs.length; i++) { const img = new Image(); img.src = srcs[i]; await img.decode(); ctx.drawImage(img, i * 640, 0); }
       res(cv.toDataURL('image/png'));
     })`);
     const salida = `${D}/tira_${nombre}.png`;
     fs.writeFileSync(salida, Buffer.from(dataUrl.split(',')[1], 'base64'));
-    tiras.push(salida);
-  }
+    return salida;
+  };
+  const tiras = [];
+  for (const [arma, nombre, tomas] of fotos) tiras.push(await tira(arma, {}, tomas, nombre, clip, true));
   const fotosBien = fotos.filter(([, n]) => fs.existsSync(`${D}/${n}.png`) && fs.statSync(`${D}/${n}.png`).size > 10000);
   ok('capturas de los seis especiales en .pruebas/especiales/', fotosBien.length === 6, fotosBien.map(([, n]) => n));
   ok('tiras de seis fotogramas (aviso, golpe y resto) por arma', tiras.length === 6 && tiras.every((f) => fs.existsSync(f) && fs.statSync(f).size > 10000), tiras.map((f) => path.basename(f)));
+  // Marea hacia la izquierda de la pantalla y hacia arriba: misma lámina, colocada a lo largo del camino
+  const tirasMarea = [];
+  tirasMarea.push(await tira('weapon.salt_saber', { px: 4, pz: 6, dx: -1, dz: 0, ex: 0, ez: 6, cx: 0, cz: 6 }, [8, 28, 38, 46, 58, 66], 'marea_izquierda', clipCentrado));
+  tirasMarea.push(await tira('weapon.salt_saber', { px: 2.83, pz: 8.83, dx: -Math.SQRT1_2, dz: -Math.SQRT1_2, ex: 0, ez: 6, cx: 0, cz: 6 }, [8, 28, 38, 46, 58, 66], 'marea_arriba', clipCentrado));
+  ok('tiras de Marea hacia la izquierda y hacia arriba', tirasMarea.every((f) => fs.existsSync(f) && fs.statSync(f).size > 10000), tirasMarea.map((f) => path.basename(f)));
 
   // 10. Alfa 0 en el 8 % exterior de la malla de los seis especiales (4..9), en las tres fases
   const borde = await ev(`(() => {

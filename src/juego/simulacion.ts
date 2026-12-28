@@ -4,6 +4,7 @@ import { llevaNocturnos } from './nocturnos';
 import { tutorialAbierto } from '../ui/tutorial';
 import { llevaPractica } from './practica';
 import { aguante } from '../systems/nivel';
+import { efectosReducidos } from '../systems/legendVfx';
 import { preparaEquipos, RECARGA_ACTIVA, recargaReserva } from '../systems/equipos';
 import { agarre, lastre } from './clima';
 import * as THREE from 'three';
@@ -478,8 +479,10 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   let sz = 0;
   if (this.shakeTimer > 0) {
     this.shakeTimer -= rawDt;
-    sx = (Math.random() - 0.5) * 0.36;
-    sz = (Math.random() - 0.5) * 0.36;
+    if (!efectosReducidos()) {
+      sx = (Math.random() - 0.5) * 0.36;
+      sz = (Math.random() - 0.5) * 0.36;
+    }
   }
   const liveBoss = this.getActiveBoss() ?? this.getActiveSubjefe() ?? this.enemies.find((e) => e.agonia !== undefined && e.agonia < 4.9) ?? null;
 

@@ -11,7 +11,7 @@ import { calculateAbilityEffect, ProgressionTier } from '../systems/progression'
 import { aguante, crecimiento } from '../systems/nivel';
 import type { ElementType } from '../types';
 import { COMBOS, CONTRA, FUGAZ, LEGENDARIAS, elementoDe, encadena, type Efecto, type Golpe, type Pulso } from '../data/combos';
-import { NUM_ELEM } from '../systems/legendVfx';
+import { NUM_ELEM, efectosReducidos } from '../systems/legendVfx';
 import { elementoDeTipo } from '../systems/formas';
 import { WEAPON_VFX_PROFILES, SON_ARMA, GOLPE_ARMA, type ActiveVfx, BOSS_ALCANCE, BOSS_CUERPO, empujarDeColisionadores } from './comun';
 import { ESPECIALES, danoBaseEspecial, multDanoEspecial, multAlcanceEspecial, recargaEspecial, escalaFinalEspecial, multUltimoFilo, reparteDano, PASIVA_VADO } from '../data/especiales';
@@ -460,7 +460,8 @@ export function arteLegendario(this: JuramentoGame): void {
   };
   this.rig.play('arte', () => {
     const x0 = pos.x, z0 = pos.z;
-    this.shakeTimer = Math.max(this.shakeTimer, 0.24);
+    const hojasReducidas = efectosReducidos() && (def.tipo === 'corriente' || def.tipo === 'marea' || def.tipo === 'derrumbe');
+    if (!hojasReducidas) this.shakeTimer = Math.max(this.shakeTimer, 0.24);
     if (wid === 'weapon.sun_edge') {
       this.magia.soltar(el, x0, 1.8, z0 + 0.1, 40, 0, 1.6, 2.6, 0.5);
       this.impactVfx.ring(x0, z0, 5 * alc, prof.outerHex);
@@ -542,6 +543,7 @@ export function arteLegendario(this: JuramentoGame): void {
         this.spawnSlashVfx(sx, sz, r, partes[i], WEAPONS[wid].element, undefined, prof.outerHex, {
           coreHex: prof.coreHex, sparkHex: prof.sparkHex, particleCount: 0, breaksParry: true, carga: 0, noCombo: true, recargaAtb: token, sinVfx: true,
         });
+        this.magia.tajoCorriente(sx, sz, f.x, f.y, prof.outerHex, i, pasos);
         this.audio.playSwordSfx('swoosh', { volume: 0.78, rate: SON_ARMA[wid].rate * (0.94 + i * 0.03) });
         empujaSela(f.x * paso, f.y * paso);
       } });
