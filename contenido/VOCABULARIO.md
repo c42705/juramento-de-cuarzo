@@ -61,6 +61,7 @@ Con `no ` delante se niegan. Con ` o ` en medio basta una. En una lista tienen q
 - `losa_camino` Losa del camino (sin retrato)
 - `pizarra` Pizarra de la cuadrilla (sin retrato)
 - `aviso_puntal` Aviso clavado en un puntal (sin retrato)
+- `ile` Hermana Ile (sin retrato)
 
 Gestos: solemne, serio, cauteloso, inquieto, severo, reverente.
 
@@ -69,6 +70,7 @@ Gestos: solemne, serio, cauteloso, inquieto, severo, reverente.
 - `assets/sprites/npc_recaudador.png`
 - `assets/sprites/npc_clerigo.png`
 - `assets/sprites/npc_mercader.png`
+- `ile`
 
 ## Objetos
 
@@ -151,8 +153,8 @@ x crece hacia el este y z hacia el sur. Para poner a alguien, copia uno de los s
 
 - Rivales: ninguno
 - Salidas: `prados_ceniza`, `bosque_petrificado`, `marisma_sal`
-- Personajes y letreros: `vado_altar_custodian`, `vado_well`, `vado_elder`, `vado_merchant`
-- Sitios libres: x 0, z 0 (centro, cerca de vado_elder); x 2, z -6 (norte, cerca de vado_elder); x -2, z 6 (sur); x 4, z 5 (centro, cerca de vado_merchant); x -5, z -6 (norte, cerca de vado_elder); x -8, z 2 (oeste, cerca de vado_well); x 8, z -5 (este, cerca de vado_merchant); x 10, z 4 (este, cerca de vado_merchant)
+- Personajes y letreros: `vado_altar_custodian`, `vado_well`, `vado_elder`, `vado_merchant`, `ile`
+- Sitios libres: x 0, z 0 (centro, cerca de vado_elder); x 2, z -6 (norte, cerca de vado_elder); x -2, z 6 (sur, cerca de ile); x 4, z 5 (centro, cerca de vado_merchant); x -5, z -6 (norte, cerca de vado_elder); x 8, z -5 (este, cerca de vado_merchant); x -8, z 6 (sur oeste, cerca de ile); x 10, z 4 (este, cerca de vado_merchant)
 
 ### `prados_ceniza` Prados de Ceniza
 

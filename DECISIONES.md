@@ -176,3 +176,25 @@ A rehacer a la vez: curva de EXP, niveles de zona, niveles a los que se abre cad
 - **Cofres:** 31 sueltos en 13 zonas, con objeto y monedas.
 - **Subjefes de noche:** vuelven a su sala entre las 20 y las 5, un día del juego (5 minutos) después de caer. Ocho niveles más como mínimo, un 35 % más de vida y un ataque propio (Garza: lluvia de hielo que sigue a Sela; Mastín: cerco que se cierra; Confesor: aspa de fuego). Mismo dibujo con otra luz. Premio: un Núcleo de Veta y el doble de monedas. **Por aprobar:** colores (azul, morado, rojo) y el premio.
 - **Boss Rush:** en el menú al ver cualquier final. Seis jefes seguidos por nivel, a la altura de Sela como mínimo; vida y barras llenas en cada uno, objetos sin reponer, reloj por combate y mejor marca. No toca la partida. **Por decidir:** si da alguna recompensa.
+
+## Historia más larga y progresión a nivel alto (27-12, tarde)
+**Retratos de la Abadesa, Ile y Basto: aprobados** (`.pruebas/personajes/*_a.png`). Faltan sus figuras.
+
+Pregunta: cuántas piezas pide la puerta de Alto Sello (Viejo del Ámbar, Perforador, Juez de la Campana). Respuesta, verbatim:
+> Las tres son requeridas para hacer lo que habíamos pensado de la puerta que se relaciona con el logotipo. Entonces, para abrir el alto sello tienes que haber puesto las tres llaves y así poder acceder al jefe final, y así ya vas a tener el juramento, que es el arma más fuerte que tenemos, y también su armadura. O sea, creo que el jefe final sí puede dar la armadura y un boost de vida para el juego nuevo Plus, pero antes de eso creo que también necesitamos equipamiento más chido antes del jefe final. Y como había dicho, que el jefe final sea más o menos nivel 80, 90 o 100, dependiendo de cómo llegue Cela después de cruzar la puerta. Entonces hay que procurar que la progresión del juego lleve a Cela hacia esos altos niveles, porque me gustaría ver números más exigentes de daño. Obviamente los enemigos también van a tener que escalar con el nivel de Cela en cuanto a vida y a daño, porque ahorita no hay muchos ítems que se utilicen y eso también se está desperdiciando. Los estados que afectan a Cela deberían de ser más variados. Creo que ahorita solamente tenemos congelación y fuego, no estoy seguro de los demás, pero para eso debería de haber algo que lo contrarreste como ítems.
+
+- La puerta del emblema pasa a estar **antes** del jefe final (sustituye a la cámara tras el Rey Ciego del punto 7b de `docs/HISTORIA.md`). Tres llaves, una por subjefe, las tres obligatorias.
+- **Por aclarar:** si «el juramento» (arma más fuerte) es el Veredicto Nocturno forjado o un arma nueva; dónde quedan los tres cristales del altar.
+
+### Proporciones de los personajes (27-12)
+> Los 3 sprites tienden el estilo, pero la proporción de sus cabezas y sus cuerpos es diferente. Entonces yo creo que hay que rehacerlos para que coincidan más al estilo de Cela también. Todos los sprites del juego deben de conservar proporciones y distancia. Y sí, haz más joven a Ile, no mucho, o cámbiale de sus colores o el cabello, algo que la haga distintiva. También hay que tratar de mantener la diferenciación de los personajes.
+- Figuras de la Abadesa, Ile y Basto: **aprobadas** (`.pruebas/personajes/*_figura2`). Patrón de proporciones: Sela, 3,3 cabezas (`.pruebas/personajes/reglas.md`). Retrato de Ile: rehacer con pelo cobrizo.
+
+### Qué pasa con las tres llaves (27-12)
+> La última idea me gusta. Después de que las 3 piezas se unen y abren la puerta, continúan su propósito fundiéndose y convirtiéndose en una nueva arma o en algún accesorio que complemente al arma más fuerte que ya teníamos prevista. Así llegas con el mejor equipamiento disponible. Y el jefe, el rey ciego, pues ya te va a dar tu mejora de boost de niveles y su armadura.
+
+- El Rey Ciego da la mejora de niveles y su armadura. **Por decidir:** si las llaves se vuelven arma o accesorio.
+
+### Estados nuevos para Sela (27-12)
+Elegidos los cuatro, cada uno con su objeto: **Salitre** (veneno; Marisma y Garza; vida poco a poco y curas a la mitad; Bálsamo de sal), **Petrificación** (Bosque y Viejo del Ámbar; lenta por fases y de piedra un instante; Resina templada), **Silencio** (Claustro, Capilla y Juez de la Campana; sin hechizos unos segundos; Diapasón de cuarzo), **Sangrado** (Minas y Perforador; pierde vida al correr y esquivar; Venda de ceniza). Además Marcado (recibe más daño) y Tambaleo (pierde el paso) empiezan a afectar a Sela. Faltan sus iconos y colores: visto bueno del usuario.
+Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve hacia el 1 de enero).

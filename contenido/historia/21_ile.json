@@ -1,0 +1,98 @@
+{
+  "voces": {
+    "ile": { "nombre": "Hermana Ile" }
+  },
+  "personajes": {
+    "ile": {
+      "zona": "vado_ceniza",
+      "x": -8,
+      "z": 2,
+      "etiqueta": "Hablar con la hermana Ile",
+      "imagen": "ile",
+      "dialogo": [
+        { "si": "vencido:rey_ciego", "pon": "ile_final" },
+        { "si": ["vencido:maren", "vencido:centinela"], "pon": "ile_ambos" },
+        { "si": "vencido:maren", "pon": "ile_tras_sima" },
+        { "si": "vencido:centinela", "pon": "ile_tras_vega" },
+        { "si": "marca:pozo_abierto", "pon": "ile_tras_sello" },
+        { "si": "marca:ile_conocida", "pon": "ile_espera" },
+        { "pon": "ile_saludo" }
+      ]
+    }
+  },
+  "dialogos": {
+    "ile_saludo": {
+      "lineas": [
+        { "quien": "ile", "texto": "Así que eres tú la forastera de la marca de cristal. No hace falta que me enseñes la palma; se te nota en cómo cierras el puño. Escúchame bien: no te acerques al pozo." },
+        { "quien": "ile", "texto": "El sello que lo cubre no es una superstición de pueblo. Debajo hay algo que la Iglesia prefirió enterrar cuando dejó de saber contenerlo. Y las marcadas que vuelven, forastera, nunca traen buenas noticias." }
+      ],
+      "opciones": [
+        { "texto": "«¿Qué es el sello?»", "haz": ["marca:ile_conocida"], "va": "ile_sello" },
+        { "texto": "«Me voy»", "haz": ["marca:ile_conocida"] }
+      ]
+    },
+    "ile_sello": {
+      "lineas": [
+        { "quien": "ile", "texto": "Cuarzo vivo. No es piedra que espera: crece donde la gente reza demasiado, donde la deuda se apila y donde el suelo deja de ser suelo. La Iglesia lo llama milagro cuando le conviene y lo sella cuando le estorba." },
+        { "quien": "ile", "texto": "El anciano cree que la fe lo contiene. Yo llevo diez años aquí y solo sé que la llave la guardó él, y que quien guarda una llave también guarda el motivo. Si quieres abrir el pozo, pregúntale qué esconde." }
+      ],
+      "opciones": [
+        { "texto": "Marcharse" }
+      ]
+    },
+    "ile_espera": {
+      "lineas": [
+        { "quien": "ile", "texto": "El sello sigue intacto, y no aguantará mucho el ritmo del eco. Las marcadas que vuelven no traen buenas noticias, forastera. Si el anciano te habló del cofre del molino, tráeme la llave de cuarzo. Sin ella no abro el pozo ni aunque me lo pidas de rodillas." }
+      ],
+      "opciones": [
+        { "texto": "Entregar la llave de cuarzo", "si": "tiene:quartz_key", "va": "vado_well_key" },
+        { "texto": "«Todavía no»" }
+      ]
+    },
+    "ile_tras_sello": {
+      "lineas": [
+        { "quien": "ile", "texto": "El sello ha caído. Llevo diez años rezando para que aguantara y un solo gesto tuyo lo ha abierto. Lo que baje por la Sima ya no será culpa mía... ni tuya, si tienes suerte. La suerte no es lo que más abunda aquí abajo." }
+      ],
+      "opciones": [
+        { "texto": "Marcharse" }
+      ]
+    },
+    "ile_tras_sima": {
+      "lineas": [
+        { "quien": "ile", "texto": "Has vuelto de la Sima y traes el frío pegado a la ropa. Dime, ¿cómo era? La Iglesia lleva veinte años predicando garras y escarcha. Seguro que has encontrado justo eso." },
+        { "quien": "ile", "texto": "Pero era una mujer marcada, ¿verdad? Como tú. Como todas las que este pueblo entrega y luego llama monstruos. Y no preguntaste su nombre. Claro que no: a los monstruos no se les pregunta; a las hijas de aquí, tampoco." }
+      ],
+      "opciones": [
+        { "texto": "Marcharse" }
+      ]
+    },
+    "ile_tras_vega": {
+      "lineas": [
+        { "quien": "ile", "texto": "Vienes de la Vega con el filo todavía caliente. El Filo del Alba. No lo digas, lo huelo en tu casaca y en el polvo de las botas. Ese hombre no era una cueva, por mucho que la Iglesia lo predique como tal." },
+        { "quien": "ile", "texto": "Fue un hombre que guardaba la primera vigilia, la del alba, y tú le has quitado lo que juraba guardar. No sé si sabes lo que eso significa. Yo rezo por lo que queda del juramento; no por quien lo arranca de cuajo." }
+      ],
+      "opciones": [
+        { "texto": "Marcharse" }
+      ]
+    },
+    "ile_ambos": {
+      "lineas": [
+        { "quien": "ile", "texto": "La Sima y la Vega. Las dos, una detrás de otra. La mujer del fondo, el hombre que guardaba el alba. Estás haciendo un inventario, forastera, y no es el de una peregrina." },
+        { "quien": "ile", "texto": "He rezado para que el sello aguantara y te he visto abrirlo sin temblar. Ahora rezo para entender qué estás juntando. No me contestes todavía; lo que tengo en la cabeza no sabría perdonarlo aún." }
+      ],
+      "opciones": [
+        { "texto": "Marcharse" }
+      ]
+    },
+    "ile_final": {
+      "lineas": [
+        { "quien": "ile", "texto": "Te reconocí el primer día. No por la espada mellada ni por la casaca: por cómo cerraste el puño sobre la marca cuando me oíste decir «sello». Fui novicia en la abadía de Alto Sello. Te cuidé de niña, Sela. Te daba la cena cuando la Abadesa te dejaba sin ella por hacer preguntas." },
+        { "quien": "ile", "texto": "Tu madre tenía un nombre antes de ser la Nodriza, y el hombre que guardaba el alba también; tú no preguntaste ninguno. No espero que reces por ella." },
+        { "quien": "ile", "texto": "Yo llevo diez años velando este pozo como penitencia por no haberte retenido. Vuelve a Alto Sello. Ya sabes qué altar te espera. Y que la Madre te reciba como mereces." }
+      ],
+      "opciones": [
+        { "texto": "Marcharse" }
+      ]
+    }
+  }
+}

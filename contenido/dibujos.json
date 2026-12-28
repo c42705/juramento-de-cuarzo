@@ -1,5 +1,7 @@
 {
   "retrato": {
+    "abadesa": "assets/ui/portrait_abadesa.png",
+    "basto": "assets/ui/portrait_basto.png",
     "cleric": "assets/ui/portrait_cleric.png",
     "collector": "assets/ui/portrait_collector.png",
     "elder": "assets/ui/portrait_elder.png",
@@ -7,7 +9,10 @@
     "sela": "assets/ui/portrait_sela.png"
   },
   "personaje": {
+    "abadesa": "assets/sprites/npc_abadesa.png",
+    "basto": "assets/sprites/npc_basto.png",
     "clerigo": "assets/sprites/npc_clerigo.png",
+    "ile": "assets/sprites/npc_ile.png",
     "mercader": "assets/sprites/npc_mercader.png",
     "recaudador": "assets/sprites/npc_recaudador.png"
   },
