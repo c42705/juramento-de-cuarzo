@@ -55,7 +55,7 @@ const FILAS = filtro.split(',').flatMap((q) => {
 });
 
 const cliente = `
-import { SelaRig, RIG_W, RIG_H, RIG_M_POR_PX } from './src/systems/selaRig';
+import { SelaRig, RIG_W, RIG_H, RIG_M_POR_PX, SELA_ZANCADA_CAMINAR, SELA_ZANCADA_CORRER } from './src/systems/selaRig';
 import { SELA_CELDA } from './src/data/selaAnim';
 declare const FILAS: [string, string, string, string][], CEL: number, PUNTOS: boolean;
 const N = 9, A = CEL, B = Math.round(CEL * 0.85), W = N * A + 10, H = FILAS.length * B;
@@ -97,8 +97,8 @@ const DIRS: Record<string, [number, number]> = {
     const sueloY = fi * B + Math.round(B * 0.86);
     for (let k = 0; k < N; k++) {
       if (esMov) {
-        if (que === 'andar') rig.update(0.08, 1.05 / N, true);
-        else if (que === 'correr') rig.update(0.06, 2.35 / N, false);
+        if (que === 'andar') rig.update(0.08, SELA_ZANCADA_CAMINAR / N, true);
+        else if (que === 'correr') rig.update(0.06, SELA_ZANCADA_CORRER / N, false);
         else rig.update(1 / 7, 0, false);
       } else {
         const dt = k === 0 ? 0.001 : (dur / (N - 1));

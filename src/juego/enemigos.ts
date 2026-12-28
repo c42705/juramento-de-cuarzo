@@ -357,7 +357,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
       e.arch.isBoss &&
       (e.phaseTransitionState === 'kneeling_voice' || e.phaseTransitionState === 'kneeling_wait')
     ) {
-      const nowSec = performance.now() * 0.001;
+      const nowSec = this.relojJefe.value;
       const sx = e.talla;
       const sy = e.talla;
       const yOff = 0.04;
@@ -494,7 +494,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
         mat.emissiveIntensity = 0.3;
         } else {
         mat.emissive.setHex(e.bicho ? e.arch.tintHex ?? 0xffffff : 0x000000);
-        mat.emissiveIntensity = e.bicho ? LUZ_BICHO[figuraBicho(e.arch.kind)!] + (e.nocturno ? 0.3 + Math.sin(performance.now() * 0.0026) * 0.12 : 0) : 0;
+        mat.emissiveIntensity = e.bicho ? LUZ_BICHO[figuraBicho(e.arch.kind)!] + (e.nocturno ? 0.3 + Math.sin(this.relojJefe.value * 2.6) * 0.12 : 0) : 0;
       }
     }
 
@@ -560,7 +560,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
       e.parryStanceTimer = Math.max(0, e.parryStanceTimer - dt);
       if (e.parryTellRing) {
         (e.parryTellRing.material as THREE.MeshBasicMaterial).opacity =
-          0.55 + Math.sin(performance.now() * 0.025) * 0.35;
+          0.55 + Math.sin(this.relojJefe.value * 25) * 0.35;
         e.parryTellRing.rotation.y += dt * 6.5;
       }
     } else if (e.parryTellRing) {
@@ -768,7 +768,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
             this.audio.playCustodianVoice(e.arch.kind, 'attack', e.phase);
           }
           for (let k = 0; k < count; k++) {
-            const ang = (k / count) * Math.PI * 2 + performance.now() * 0.002;
+            const ang = (k / count) * Math.PI * 2 + this.relojJefe.value * 2;
             this.spawnProjectileVfx(
               e.x,
               e.z,

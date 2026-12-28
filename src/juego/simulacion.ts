@@ -375,16 +375,11 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   if (this.velSela.lengthSq() < 0.02) this.velSela.set(0, 0);
   nx += this.velSela.x * dt;
   nz += this.velSela.y * dt;
-  this.playerMoved = len > 0.05 || this.velSela.lengthSq() > 1.2 ? this.velSela.length() * dt : 0;
   {
     // cuerpo hacia donde va: se ladea en lateral y gira el plano en diagonal
     const vx = this.velSela.x / 6, vz = this.velSela.y / 6, diag = Math.min(1, Math.abs(vx * vz) * 3), k = 1 - Math.exp(-11 * dt), act = acting ? 0.35 : 1;
     this.ladeo.x += ((-vx * 0.085 - Math.sign(vx) * diag * 0.05) * act - this.ladeo.x) * k;
     this.ladeo.y += (Math.sign(vx) * Math.sign(vz) * diag * 0.12 * act - this.ladeo.y) * k;
-  }
-  if (this.rig.update(dt, this.playerMoved, speed < 3) && this.dodgeTimer <= 0) {
-    this.audio.suena(idPaso(this), { volume: 0.28, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('step', { volume: 0.28 }));
-    if (speed >= 3) this.impactVfx.dust(this.playerGroup.position.x, this.playerGroup.position.z, -this.rig.side * 0.4, 1);
   }
 
   // Apply player knockback impulse with smooth exponential damping
@@ -403,9 +398,17 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   this.playerGroup.position.x = nx;
   this.playerGroup.position.z = nz;
 
+  // El paso se mide con la distancia real recorrida (tras choques y empujones): contra una pared
+  // o al frenar, los pies se quedan quietos en vez de correr en el sitio.
+  const corrido = Math.hypot(nx - prevX, nz - prevZ);
+  this.playerMoved = corrido;
+  if (this.rig.update(dt, corrido, speed < 3) && this.dodgeTimer <= 0) {
+    this.audio.suena(idPaso(this), { volume: 0.28, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('step', { volume: 0.28 }));
+    if (speed >= 3) this.impactVfx.dust(nx, nz, -this.rig.side * 0.4, 1);
+  }
+
   // Sangrado: 0,5 % de la vida maxima por cada metro corrido; quieta no hace nada
   if (hasStatus(this.playerStatuses, 'bleed') && this.dodgeTimer <= 0) {
-    const corrido = Math.hypot(nx - prevX, nz - prevZ);
     if (corrido > 0) {
       this.progress.hp = Math.max(1, this.progress.hp - this.progress.maxHp * 0.005 * corrido);
     }

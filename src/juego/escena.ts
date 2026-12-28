@@ -363,8 +363,14 @@ export function applyEquippedArmorSprite(this: JuramentoGame): void {
 
 export function updateDirectionRow(this: JuramentoGame, dx: number, dz: number): void {
   const angle = Math.atan2(dz, dx); // 0 = +X (East), PI/2 = +Z (South)
+  const u = angle / (Math.PI / 4);
   // Map to 8 rows: 0=S, 1=SW, 2=W, 3=NW, 4=N, 5=NE, 6=E, 7=SE
-  const octant = Math.round(angle / (Math.PI / 4));
+  const centros = [2, 3, 4, -3, -2, -1, 0, 1]; // octante central de cada fila
+  let d = u - centros[this.playerDirRow]!;
+  d = ((d + 4) % 8 + 8) % 8 - 4;
+  // histeresis pequena: solo cambia de fila al pasar 0.58 del centro (0.5 + margen)
+  if (Math.abs(d) <= 0.58) return;
+  const octant = ((Math.round(u) + 4) % 8 + 8) % 8 - 4;
   const map: Record<number, number> = {
     2: 0,  // S
     3: 1,  // SW

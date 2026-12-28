@@ -203,6 +203,39 @@ try {
         JSON.stringify({ maxVarPct: +x.maxVar.toFixed(4), minAll: +x.minAll.toFixed(4), minArma: +x.minArma.toFixed(4), minMano: +x.minMano.toFixed(4) }));
     }
   }
+  // 4) Segunda debilidad de los custodios: Escarcha x1,5 al Centinela y Fuego x1,5 al Rey Ciego; otro elemento sigue igual
+  {
+    const r = await ev(`(()=>{
+      const g=game.interno, p=g.progress, A=Math.random;
+      __caidasPrep();
+      g.screen='playing'; g.loadZone('vado_ceniza',0,5.5);
+      for(const e of g.enemies){ e.dead=true; try{g.scene.remove(e.group)}catch{} } g.enemies=[];
+      const medir=(kind,el)=>{
+        g.spawnEnemy('weak_'+kind+'_'+el, kind, 2, 6);
+        const e=g.enemies[g.enemies.length-1];
+        e.maxHp=e.hp=999999; e.nivel=28; e.phase=1; e.invulnerable=false; e.phaseTransitionState='none';
+        e.statuses=[]; e.staggerGauge=0; e.parryStanceTimer=0; e.flashTimer=0;
+        g.progress.level=1; g.hitComboCount=0; g.hitComboTimer=0;
+        Math.random=()=>0.99;
+        const h0=e.hp; g.damageEnemy(e, 20, el, undefined, true);
+        const dmg=h0-e.hp;
+        e.dead=true; try{g.scene.remove(e.group)}catch{};
+        return dmg;
+      };
+      try {
+        const baseC=medir('centinela','physical'), baseR=medir('rey_ciego','physical');
+        const r={
+          centFisico:baseC, centEscarcha:medir('centinela','frost'), centSombra:medir('centinela','night'),
+          reyFisico:baseR, reyFuego:medir('rey_ciego','fire'), reyEscarcha:medir('rey_ciego','frost')
+        };
+        g.enemies=g.enemies.filter(e=>!e.id.startsWith('weak_'));
+        return JSON.stringify(r);
+      } finally { Math.random=A; }
+    })()`);
+    const o = JSON.parse(r);
+    ok('Escarcha contra el Centinela hace x1,5 y Sombra no cambia', o.centEscarcha === Math.round(o.centFisico * 1.5) && o.centSombra === o.centFisico, JSON.stringify(o));
+    ok('Fuego contra el Rey Ciego hace x1,5 y Escarcha no cambia', o.reyFuego === Math.round(o.reyFisico * 1.5) && o.reyEscarcha === o.reyFisico, JSON.stringify(o));
+  }
   console.log(`RESUMEN caidas: ${fallos} fallos · errores consola:`, JSON.stringify([...new Set(logs)].slice(0, 6)));
   process.exitCode = fallos || logs.length ? 1 : 0;
 } catch (e) { console.log('ERROR', e.message); process.exitCode = 1; }

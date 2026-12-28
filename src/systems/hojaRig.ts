@@ -135,6 +135,8 @@ export class HojaRig {
   }
 
   preparar(c: BossClip, segundos: number): void {
+    // si ya estamos preparando justo este golpe, no reiniciarlo
+    if (this.clip === c && this.fase === 'w' && this.reloj < this.previo) return;
     this.clip = c;
     this.fase = 'w';
     this.reloj = 0;

@@ -9,6 +9,12 @@ export const RIG_H = SELA_CELDA.h;
 const CX = RIG_W / 2;
 export const RIG_M_POR_PX = 0.0174;
 export const RIG_PAD = (SELA_CELDA.h - SELA_CELDA.oy) / SELA_CELDA.h;
+/** Metros que avanza Sela por ciclo de paso, medidos en los dibujos (dos pasos): 26 px por apoyo */
+export const SELA_ZANCADA_CAMINAR = 0.905;
+/** Correr: 2,35 m por ciclo, el ritmo aprobado por el usuario (el dibujo mide 1,148 m; igualarlo duplica la cadencia) */
+export const SELA_ZANCADA_CORRER = 2.35;
+/** Desplazamiento (px) para que el centro de los pies y la linea de suelo coincidan con (ox, oy) en cada animacion */
+const SELA_ANCLA: Record<string, [number, number]> = {"idle":[0,0],"run":[-5,2],"walk":[-5,2],"atk1":[-2,0],"atk2":[-6,1],"atk3":[-2,0],"heavy":[-2,0],"dash":[-2,2],"hurt":[4,0],"cast":[0,0],"reves":[-3,1],"alza":[-5,3],"rafaga":[-4,1],"molinete":[2,0],"martillo":[-2,0],"clavar":[-2,0],"arte":[-1,0],"caida":[2,0],"caidaAtras":[10,0],"idleS":[0,0],"walkS":[0,1],"runS":[-1,1],"idleN":[-1,1],"walkN":[0,1],"runN":[0,2],"atk1S":[0,-2],"atk2S":[-2,-2],"atk3S":[0,-2],"heavyS":[0,-2],"revesS":[0,-2],"alzaS":[0,1],"rafagaS":[0,-2],"martilloS":[-2,-2],"clavarS":[-2,-2],"arteS":[0,-2],"castS":[0,-2],"dashS":[0,-2],"hurtS":[0,2],"caidaS":[-13,0],"caidaAtrasS":[10,0],"atk1N":[0,-1],"atk2N":[0,-2],"atk3N":[-1,-2],"heavyN":[0,-1],"revesN":[0,-2],"alzaN":[0,2],"rafagaN":[1,-2],"martilloN":[0,-2],"clavarN":[0,-2],"arteN":[1,-1],"castN":[0,-1],"dashN":[0,1],"hurtN":[0,-2],"caidaN":[9,0],"caidaAtrasN":[-12,0],"walkD":[-5,2],"runD":[-9,2],"idleU":[0,-1],"walkU":[1,0],"runU":[6,1]};
 
 export type SelaAction =
   | 'atk1' | 'atk2' | 'atk3' | 'heavy' | 'cast' | 'dash' | 'hurt' | 'parry' | 'riposte' | 'encaja'
@@ -93,6 +99,9 @@ export class SelaRig {
   private phase = 0;
   private idleTime = 0;
   private frame = 0;
+  /** animacion de la hoja a la que pertenece el cuadro actual (para su ancla) */
+  private frameAnim = 'idle';
+  private haMirado = false;
   private drawnKey = '';
   private onHit: ((k: number) => void) | null = null;
   private speedMult = 1;
@@ -146,7 +155,12 @@ export class SelaRig {
 
   /** Orienta el sprite segun el movimiento: perfil para laterales y diagonales, frente/espalda en vertical. */
   face(dx: number, dz: number): void {
-    if (Math.abs(dx) > 0.12) this.side = dx > 0 ? 1 : -1;
+    // histeresis pequena al cambiar de lado: evita parpadeos con dx temblando cerca de 0
+    const umbral = this.haMirado ? 0.2 : 0.12;
+    if ((dx > 0.12 && this.side < 0) || (dx < -0.12 && this.side > 0)) {
+      if (Math.abs(dx) >= umbral) this.side = dx > 0 ? 1 : -1;
+    }
+    if (Math.abs(dx) > 0.12) this.haMirado = true;
     const ax = Math.abs(dx), az = Math.abs(dz), recto = this.view === 'S' || this.view === 'N';
     const h = recto ? 0.46 : 0.34, k = this.view === '' ? 2 : 2.5; // histeresis: no parpadea entre vistas
     this.view = ax < az * h ? (dz > 0 ? 'S' : 'N') : ax < az * k ? (dz > 0 ? 'D' : 'U') : '';
@@ -164,6 +178,12 @@ export class SelaRig {
   }
 
   play(name: SelaAction, onHit?: (k: number) => void, speedMult = 1): void {
+    // misma orden repetida en el mismo cuadro: no reiniciar la animacion sin motivo
+    if (this.action === name && this.step === 0 && this.stepTime === 0) {
+      if (onHit) this.onHit = onHit;
+      this.speedMult = speedMult;
+      return;
+    }
     this.action = name;
     this.speedMult = speedMult;
     this.vistaGolpe = this.mira;
@@ -203,6 +223,7 @@ export class SelaRig {
     this.extra = a.steps[this.step][2] ?? {};
     const n = this.extra.de ?? a.de ?? this.action, v = SELA_ANIMS[n + this.vistaGolpe];
     this.frontal = (this.vistaGolpe !== '' && Boolean(v)) || n === 'idleN' || n === 'idleS';
+    this.frameAnim = v ? n + this.vistaGolpe : n;
     this.frame = (v ?? SELA_ANIMS[n])[0] + a.steps[this.step][0];
   }
 
@@ -212,16 +233,23 @@ export class SelaRig {
     if (this.action) {
       const act = this.action, a = ACTIONS[act];
       this.stepTime += dt * a.speed * this.speedMult;
+      // Avanza los pasos uno a uno aunque dt sea grande: no se salta ningun cuadro ni ningun golpe,
+      // y el ultimo cuadro se queda su tiempo entero antes de cerrar la accion.
       while (this.action === act && this.stepTime >= a.steps[this.step][1]) {
         this.stepTime -= a.steps[this.step][1];
         this.step += 1;
-        if (this.step >= a.steps.length || (this.step >= a.cut && meters > 0.001 && this.action !== 'dash')) {
-          if (a.queda && this.step >= a.steps.length) {
+        if (this.step >= a.steps.length) {
+          if (a.queda) {
             this.step = a.steps.length - 1;
             this.stepTime = 0;
             this.applyActionFrame();
-            break;
+          } else {
+            this.action = null;
+            this.speedMult = 1;
           }
+          break;
+        }
+        if (this.step >= a.cut && meters > 0.001 && this.action !== 'dash') {
           // al moverse, la recuperacion se cancela en cuanto se puede encadenar
           this.action = null;
           this.speedMult = 1;
@@ -239,21 +267,26 @@ export class SelaRig {
     this.altura += ((this.extra.y ?? 0) - this.altura) * (1 - Math.exp(-dt * 26));
     if (!this.action) {
       if (meters > 0.0005) {
-        const [start, n] = SELA_ANIMS[(walking ? 'walk' : 'run') + this.view];
+        const clave = (walking ? 'walk' : 'run') + this.view;
+        const [start, n] = SELA_ANIMS[clave];
         const before = Math.floor(this.phase * 2);
-        this.phase = (this.phase + meters / (walking ? 1.05 : 2.35)) % 1;
+        this.phase = (this.phase + meters / (walking ? SELA_ZANCADA_CAMINAR : SELA_ZANCADA_CORRER)) % 1;
         footfall = Math.floor(this.phase * 2) !== before;
+        this.frameAnim = clave;
         this.frame = start + Math.floor(this.phase * n);
         this.idleTime = 0;
       } else if (this.guardia) {
         this.view = this.mira;
         this.idleTime += dt;
         this.phase = 0;
+        this.frameAnim = 'atk2' + this.mira;
         this.frame = SELA_ANIMS['atk2' + this.mira][0] + (Math.floor(this.idleTime * 2.2) % 2 ? 5 : 4);
       } else {
-        const [start, n] = SELA_ANIMS['idle' + (this.view === 'D' ? '' : this.view)]; // la guardia de perfil ya esta dibujada en tres cuartos
+        const clave = 'idle' + (this.view === 'D' ? '' : this.view); // la guardia de perfil ya esta dibujada en tres cuartos
+        const [start, n] = SELA_ANIMS[clave];
         this.idleTime += dt;
         this.phase = 0;
+        this.frameAnim = clave;
         this.frame = start + (Math.floor(this.idleTime * 7) % n);
       }
     }
@@ -263,11 +296,10 @@ export class SelaRig {
 
   /** Punta del arma respecto a los pies, en metros (x a la derecha de la pantalla, y hacia arriba). u: 0 mano, 1 punta. */
   weaponPoint(u = 1): { x: number; y: number } {
-    const i = this.frame * 4;
-    const l = (SELA_LARGO[this.weapon] ?? 56) * u;
+    const i = this.frame * 4, l = (SELA_LARGO[this.weapon] ?? 56) * u, [ax, ay] = SELA_ANCLA[this.frameAnim] ?? [0, 0];
     return {
-      x: this.flip() * (SELA_PUNTOS[i] + SELA_PUNTOS[i + 2] * l) * RIG_M_POR_PX,
-      y: -(SELA_PUNTOS[i + 1] + SELA_PUNTOS[i + 3] * l) * RIG_M_POR_PX + this.altura,
+      x: this.flip() * (SELA_PUNTOS[i] + ax + SELA_PUNTOS[i + 2] * l) * RIG_M_POR_PX,
+      y: -(SELA_PUNTOS[i + 1] + ay + SELA_PUNTOS[i + 3] * l) * RIG_M_POR_PX + this.altura,
     };
   }
 
@@ -278,13 +310,13 @@ export class SelaRig {
   }
   /** Metros que la hoja baja por debajo de los pies cuando apunta a la camara: lo que hay que acercar el dibujo para que el suelo no la tape */
   get hundido(): number {
-    const i = this.frame * 4, y = SELA_PUNTOS[i + 1] + SELA_PUNTOS[i + 3] * (SELA_LARGO[this.weapon] ?? 56);
+    const ay = (SELA_ANCLA[this.frameAnim] ?? [0, 0])[1], i = this.frame * 4, y = SELA_PUNTOS[i + 1] + ay + SELA_PUNTOS[i + 3] * (SELA_LARGO[this.weapon] ?? 56);
     return Math.max(0, Math.min(0.85, (y + 5) * RIG_M_POR_PX));
   }
 
   private redraw(): void {
-    const flip = this.flip();
-    const key = `${this.frame}|${flip}|${this.armor}|${this.weapon}`;
+    const flip = this.flip(), [ax, ay] = SELA_ANCLA[this.frameAnim] ?? [0, 0];
+    const key = `${this.frame}|${ax}|${ay}|${flip}|${this.armor}|${this.weapon}`;
     if (key === this.drawnKey) return;
     const layers = [`cuerpo_${this.armor}_a`, `arma_${this.weapon}`, `cuerpo_${this.armor}_b`];
     if (!layers.every((n) => this.sheets.has(n))) return;
@@ -296,7 +328,7 @@ export class SelaRig {
     for (const n of layers) {
       const r = SELA_RECT[n];
       const i = this.frame * 6;
-      if (r[i + 2] > 0) c.drawImage(this.sheets.get(n)!, r[i], r[i + 1], r[i + 2], r[i + 3], r[i + 4] - SELA_CELDA.ox, r[i + 5], r[i + 2], r[i + 3]);
+      if (r[i + 2] > 0) c.drawImage(this.sheets.get(n)!, r[i], r[i + 1], r[i + 2], r[i + 3], r[i + 4] - SELA_CELDA.ox + ax, r[i + 5] + ay, r[i + 2], r[i + 3]);
     }
     this.texture.needsUpdate = true;
   }

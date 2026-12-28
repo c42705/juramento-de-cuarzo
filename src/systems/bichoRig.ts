@@ -123,7 +123,10 @@ export class BichoRig {
 
   /** aviso del ataque: toma la postura en `segundos` y espera a soltar() */
   preparar(clave: string, segundos: number): void {
-    this.clip = this.lib.clips[clave] ?? null;
+    const clip = this.lib.clips[clave] ?? null;
+    // misma orden mientras ya se esta preparando: no reiniciar la animacion
+    if (clip && this.clip === clip && !this.soltado && this.reloj < this.previo) return;
+    this.clip = clip;
     this.clave = clave;
     this.soltado = false;
     this.reloj = 0;
@@ -184,7 +187,11 @@ export class BichoRig {
     const L = this.lib;
     this.t += dt;
     this.reloj += dt;
-    if (Math.abs(o.dirX) > 0.12 && this.caida === 0 && !(this.clip && this.soltado)) this.mira = o.dirX > 0 ? 1 : -1;
+    // histeresis pequena: para mirar al otro lado hay que cruzar 0.18; asi no parpadea en diagonales
+    if (this.caida === 0 && !(this.clip && this.soltado)) {
+      if (o.dirX > 0.18) this.mira = 1;
+      else if (o.dirX < -0.18) this.mira = -1;
+    }
     const v = dt > 0 ? o.metros / dt : 0, vx = v;
     this.acel = Math.max(-18, Math.min(18, this.acel + ((vx - this.velX) / Math.max(dt, 1e-3) - this.acel) * Math.min(1, dt * 18)));
     this.velX = vx;

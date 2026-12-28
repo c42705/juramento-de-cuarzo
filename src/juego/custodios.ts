@@ -206,7 +206,7 @@ export function updateBossRigs(this: JuramentoGame, dt: number): void {
     e.antesZ = e.z;
     // crece a golpes, no de forma lineal
     const meta = BOSS_TALLA[e.phase - 1], falta = meta - e.talla;
-    if (Math.abs(falta) > 0.01) e.talla += falta * Math.min(1, dt * (1.1 + 2.6 * Math.max(0, Math.sin(performance.now() * 0.011))));
+    if (Math.abs(falta) > 0.01) e.talla += falta * Math.min(1, dt * (1.1 + 2.6 * Math.max(0, Math.sin(this.relojJefe.value * 11))));
     e.rig.update(helado ? 0 : dt, { metros: Math.min(metros, 0.3), dirX: this.playerGroup.position.x - e.x, dirZ: this.playerGroup.position.z - e.z, talla: e.talla, fase: e.phase, estado: rodillas ? 'arrodillado' : roto ? 'aturdido' : e.parryStanceTimer > 0 ? 'guardia' : 'reposo' });
     this.ardeJefe(e, dt);
     for (const m of [e.spriteMesh, e.silhouetteMesh]) if (m) m.position.y = 0.04 + e.aire;

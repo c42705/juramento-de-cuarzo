@@ -7,11 +7,11 @@ Orden (un solo encargo que escriba a la vez):
 1. [x] Especiales: errores, luz y partículas (encargo 41)
 2. [x] Compresión del juego para publicar (42)
 3. [x] Rendimiento: 60 fps medidos por zona y jefe; tirones de carga (43)
-4. [ ] Idiomas: sacar los textos, selector y traducción al inglés (44)
+4. [~] Idiomas: sacar los textos, selector y traducción al inglés (44)
 5. [ ] Refactor de archivos grandes, sin cambiar nada visible (45)
 6. [x] Revisión de inconsistencias de la historia: solo informe (Gemini)
 7. [ ] Preparar la publicación web / tienda: guía, licencias, página de descarga (46)
-8. [ ] Animaciones: informe y arreglos técnicos (transiciones, saltos)
+8. [x] Animaciones: informe y arreglos técnicos (transiciones, saltos)
 9. [ ] Versión jugable: zip probado
 Si sobra tiempo: Abadesa (40), con los textos nuevos aparte para que él los lea.
 
@@ -22,3 +22,4 @@ Si sobra tiempo: Abadesa (40), con los textos nuevos aparte para que él los lea
 - Compresión: 175 MB a 79 MB; hasta el título se bajan 14 MB en vez de 54. Son 980 archivos: muy cerca del límite de 1.000 que se cita para itch.io (si hace falta, se unen los sonidos cortos en un solo archivo).
 - Pausa de 02:44 a 11:27 (PC suspendida). El encargo 43 se cortó por tiempo; se cierra con 43b_cierre.
 - Por preguntar (de una en una): 12 (pista del cofre antes de la confesión), 14 (quién abre el Pozo, Ile o Sela), 23 (descuento del Clérigo), 25 («segundo despertar»), 28 (dónde reaparece Sela al salir de las salas), icono del Núcleo de Veta (faltan borradores), textos en inglés.
+- Correr de Sela: los pies patinan porque la zancada dibujada es corta (1,15 m contra 2,35 m que avanza). Opciones: dejarlo, un ritmo intermedio (se vería más rápido) o dibujar una zancada más larga.

@@ -11,6 +11,8 @@ const MIN_DIST_SELA = 1.15;
 const MIN_DIST_NPC = 1.1;
 /** Secuencia cíclica de poses fijas de caminata (paso A, cruce A, paso B, cruce B) */
 const CICLO_CAMINATA = [1, 2, 3, 4] as const;
+/** Metros por pose del ciclo (4 poses = 2 pasos, ~0,9 m por ciclo) */
+const ZANCADA_POSE = 0.225;
 
 export interface NpcPatrulla {
   id: string;
@@ -290,9 +292,9 @@ export function updateNpcs(this: JuramentoGame, dt: number): void {
     p.inter.x = p.x;
     p.inter.z = p.z;
 
-    // Animación de caminata por poses fijas (ritmo ligado a la velocidad)
-    const cadencia = 5.4 * (ruta.velocidad / 1.2);
-    p.relojPaso += dt * cadencia;
+    // Animación de caminata por poses fijas: avanza con los metros recorridos de verdad,
+    // no con el reloj; al frenar o chocar contra algo se para en vez de patinar.
+    p.relojPaso += movio / ZANCADA_POSE;
     const cuadro = CICLO_CAMINATA[Math.floor(p.relojPaso) % CICLO_CAMINATA.length];
     p.rig.ponPose(cuadro, p.miraX);
   }
