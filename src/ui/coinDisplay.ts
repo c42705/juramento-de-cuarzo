@@ -10,6 +10,7 @@ export class CoinDisplay {
   private readonly host: HTMLElement;
   private readonly rootEl: HTMLElement;
   private pulseTimer: number | null = null;
+  private ultimo = 0;
   private readonly onCoinsChanged: (newBalance: number) => void;
 
   constructor(host: HTMLElement) {
@@ -30,6 +31,7 @@ export class CoinDisplay {
   }
 
   updateDisplay(amount: number, animate = false): void {
+    this.ultimo = amount;
     this.rootEl.innerHTML = precio(amount, { grande: true });
     if (animate) {
       this.rootEl.classList.remove('coin-pulse');
@@ -45,6 +47,8 @@ export class CoinDisplay {
       }, 360);
     }
   }
+
+  refresh(): void { this.updateDisplay(this.ultimo, false); }
 
   dispose(): void {
     playerEconomy.off('coins_changed', this.onCoinsChanged);

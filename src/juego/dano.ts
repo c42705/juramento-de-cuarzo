@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import { revisaMisiones } from './historia';
 import { caeEnRush, caidaRush } from './bossRush';
 import { tonoRival } from './bichos';
@@ -93,10 +94,10 @@ export function damageEnemy(this: JuramentoGame,
         enemy.x,
         enemy.arch.isBoss ? 3.0 : 1.9,
         enemy.z,
-        '¡PARRY ENEMIGO!',
+        _t('combate.parry_enemigo'),
         'parry'
       );
-      this.hud.toast(`¡${enemy.arch.name} hizo Parry! Esquiva o rompe su guardia`, 1.8);
+      this.hud.toast(_t('combate.hizo_parry_esquiva_o_rompe', { p0: enemy.arch.name }), 1.8);
       // Telegraphed riposte window so Sela can Perfect Dodge or Shield-Parry
       if (enemy.bicho) {
         this.contraataqueBicho(enemy);
@@ -118,6 +119,7 @@ export function damageEnemy(this: JuramentoGame,
   if (enemy.esSubjefe && enemy.arch.weakness === element) {
     elemMult = Math.max(elemMult, 1.5);
   }
+  if (enemy.arch.weakness2 === element) elemMult = Math.max(elemMult, 1.5);
   if (elemMult === 1.0 && (enemy.arch.weakness === element || (enemy.arch.kind === 'rey_ciego' && element === 'crystal'))) {
     elemMult = 1.5;
   }
@@ -129,7 +131,7 @@ export function damageEnemy(this: JuramentoGame,
     enemy.statuses = enemy.statuses.filter((s) => s.type !== 'frozen');
     if (!(esMastin && (enemy.sinQuemadura ?? 0) > 0)) applyStatus(enemy.statuses, 'burn', getStatusDurationDefault('burn'));
     elemMult = Math.max(elemMult, 1.5);
-    this.spawnWorldFloatingText(enemy.x, enemy.arch.isBoss ? 3.3 : 2.15, enemy.z, '¡DERRETIDO!', 'weak');
+    this.spawnWorldFloatingText(enemy.x, enemy.arch.isBoss ? 3.3 : 2.15, enemy.z, _t('combate.derretido'), 'weak');
   }
 
   // El Mastin ardiendo pierde la quemadura 6 s al recibir escarcha
@@ -192,7 +194,7 @@ export function damageEnemy(this: JuramentoGame,
   if (isCrit) {
     this.spawnWorldFloatingText(enemy.x, floatY, enemy.z, `${finalDmg}`, 'crit');
   } else if (isWeak) {
-    this.spawnWorldFloatingText(enemy.x, floatY, enemy.z, `${finalDmg} ¡DÉBIL!`, 'weak');
+    this.spawnWorldFloatingText(enemy.x, floatY, enemy.z, _t('combate.debil', { p0: finalDmg }), 'weak');
   } else if (elemMult < 0.95) {
     this.spawnWorldFloatingText(enemy.x, floatY, enemy.z, `${finalDmg} RES`, 'normal');
   } else {
@@ -244,7 +246,7 @@ export function damageEnemy(this: JuramentoGame,
       rota = true;
       this.audio.suena('tambaleo', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('crit'));
       if (enemy.arch.isBoss) {
-        this.hud.toast(`¡${enemy.arch.name} en Tambaleo! ×1.25 DAÑO`, 2.4);
+        this.hud.toast(_t('combate.en_tambaleo_1_25_dano', { p0: enemy.arch.name }), 2.4);
       }
     }
   }
@@ -317,7 +319,7 @@ export function damageEnemy(this: JuramentoGame,
       enemy.phaseTransitionState = 'kneeling_voice';
       enemy.vozT = 0;
       enemy.vozPendiente = false;
-      this.hud.toast(`${enemy.arch.name} cae de rodillas... ¡Aléjate del pulso de repulsión!`, 3.2);
+      this.hud.toast(_t('combate.cae_de_rodillas_alejate_del', { p0: enemy.arch.name }), 3.2);
 
       const beginWait = () => {
         if (enemy.dead || enemy.phaseTransitionState !== 'kneeling_voice') return;
@@ -342,7 +344,7 @@ export function damageEnemy(this: JuramentoGame,
       this.empiezaRecarga(enemy, 3);
       enemy.phaseTransitionState = 'kneeling_wait';
       enemy.phaseTransitionWaitTimer = 4.2;
-      this.hud.toast(`${enemy.arch.name} reúne sus últimas fuerzas... ¡Aléjate del pulso de repulsión!`, 3.0);
+      this.hud.toast(_t('combate.reune_sus_ultimas_fuerzas_alejate', { p0: enemy.arch.name }), 3.0);
     }
 
     if (!phaseTransitioned && !enemy.invulnerable && (isCrit || status === 'stagger') && isCustodianKind(enemy.arch.kind)) {
@@ -449,7 +451,7 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
       zone: zoneId,
       x: dropX,
       z: dropZ,
-      label: 'Recoger · Reliquia del Centinela (Filo del Alba y Coraza)',
+      get label() { return _t('combate.recoger_reliquia_del_centinela_filo'); },
       colorHex: 0xffb347,
       iconPath: 'assets/icons/weapon_sun_edge.png',
       itemIds: [],
@@ -461,9 +463,9 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
       this.spawnBossDropMesh(drop);
     }
     this.progress.journalNotes.push(
-      'Centinela de Cuarzo derrotado: La primera vigilia ha cedido. Recoge su reliquia luminosa en el suelo para reclamar Filo del Alba y la Coraza del Centinela.'
+      _t('combate.centinela_de_cuarzo_derrotado_la')
     );
-    this.hud.toast('¡Centinela derrotado! Recoge su reliquia brillante en el suelo', 3.8);
+    this.hud.toast(_t('combate.centinela_derrotado_recoge_su_reliquia'), 3.8);
     this.audio.playCustodianVoice('centinela', 'death', enemy.phase);
     this.audio.playBgm(musicaDeZona(this.progress.zone), 1600);
   } else if (enemy.arch.kind === 'maren') {
@@ -474,7 +476,7 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
       zone: zoneId,
       x: dropX,
       z: dropZ,
-      label: 'Recoger · Esquirla del Sello y Manto de Escarcha',
+      get label() { return _t('combate.recoger_esquirla_del_sello_y'); },
       colorHex: 0x72e8ff,
       iconPath: ITEMS.crystal_shard_main.icon,
       itemIds: ['crystal_shard_main'],
@@ -486,9 +488,9 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
       this.spawnBossDropMesh(drop);
     }
     this.progress.journalNotes.push(
-      'Maren, Nodriza de la Sima, derrotada: El frío de la espera se apaga. Recoge el destello en el suelo para obtener la Esquirla del Sello, Veredicto Nocturno y el Manto de Escarcha.'
+      _t('combate.maren_nodriza_de_la_sima')
     );
-    this.hud.toast('¡Maren derrotada! Recoge la Esquirla del Sello brillante en el suelo', 3.8);
+    this.hud.toast(_t('combate.maren_derrotada_recoge_la_esquirla'), 3.8);
     this.audio.playCustodianVoice('maren', 'death', enemy.phase);
     this.audio.playBgm(musicaDeZona(this.progress.zone), 1600);
   } else if (enemy.arch.kind === 'rey_ciego') {
@@ -499,7 +501,7 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
       zone: zoneId,
       x: dropX,
       z: dropZ,
-      label: 'Recoger · Corona del Rey Ciego y Regalia del Sello Eterno',
+      get label() { return _t('combate.recoger_corona_del_rey_ciego'); },
       colorHex: 0xd896ff,
       iconPath: ITEMS.blind_king_crown.icon,
       itemIds: ['blind_king_crown'],
@@ -510,9 +512,9 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
       this.spawnBossDropMesh(drop);
     }
     this.progress.journalNotes.push(
-      'El Rey Ciego derrotado: Recoge la Corona del Rey Ciego y la Regalia del Sello Eterno en el suelo para abrir el Altar del Cristal Madre.'
+      _t('combate.el_rey_ciego_derrotado_recoge')
     );
-    this.hud.toast('¡El Rey Ciego cae! Recoge su corona y regalia brillantes en el suelo', 4.0);
+    this.hud.toast(_t('combate.el_rey_ciego_cae_recoge'), 4.0);
     this.audio.playCustodianVoice('rey_ciego', 'death', enemy.phase);
     this.audio.playBgm(musicaDeZona(this.progress.zone), 1600);
   } else {
@@ -668,7 +670,7 @@ export function damagePlayer(this: JuramentoGame,
     this.vfxParticles.burst(px, 1.2, pz, 0xffe9b0, 14, { speed: 6.5, upward: 3.0, life: 0.4 });
     attacker?.rig?.herir(ladoP, 1.4);
     attacker?.bicho?.rig.herir(ladoP, 1.4);
-    this.spawnWorldFloatingText(px, 1.9, pz, '¡PARRY PERFECTO!', 'parry');
+    this.spawnWorldFloatingText(px, 1.9, pz, _t('combate.parry_perfecto'), 'parry');
     if (attacker && !attacker.dead) {
       applyStatus(attacker.statuses, 'stagger', 3.0);
       if (attacker.arch.kind === 'confesor_pendulo' && attacker.ultimoAtaque === 'pendulo') {
@@ -685,7 +687,7 @@ export function damagePlayer(this: JuramentoGame,
       attacker.kbVx += (adx / ad) * 8.5;
       attacker.kbVz += (adz / ad) * 8.5;
     }
-    this.hud.toast('¡Parry Perfecto! +0.65 ATB · Guardia quebrada', 1.8);
+    this.hud.toast(_t('combate.parry_perfecto_0_65_atb'), 1.8);
     return;
   }
 
@@ -731,8 +733,8 @@ export function damagePlayer(this: JuramentoGame,
       this.aplicaEstadoSela('stagger', 1.25);
       this.playerRecoilTimer = 0.45;
       this.audio.playSwordSfx('blam', { volume: 0.9, rate: 0.78 }, 'escudo_roto');
-      this.spawnWorldFloatingText(px, 1.9, pz, '¡ESCUDO QUEBRADO!', 'guard-break');
-      this.hud.toast('¡Escudo quebrado por postura agotada! (10 s enfriamiento)', 2.0);
+      this.spawnWorldFloatingText(px, 1.9, pz, _t('combate.escudo_quebrado'), 'guard-break');
+      this.hud.toast(_t('combate.escudo_quebrado_por_postura_agotada'), 2.0);
     } else {
       this.spawnWorldFloatingText(px, 1.75, pz, `BLOQUEO -${dmg}`, 'block');
     }
@@ -743,8 +745,8 @@ export function damagePlayer(this: JuramentoGame,
     this.deactivateShield(true);
     this.escudo.romper();
     this.audio.suena('escudo_roto');
-    this.spawnWorldFloatingText(px, 2.0, pz, '¡ATAQUE IMPARABLE!', 'guard-break');
-    this.hud.toast('¡Ataque rojo imparable! El Escudo no lo detiene', 1.9);
+    this.spawnWorldFloatingText(px, 2.0, pz, _t('combate.ataque_imparable'), 'guard-break');
+    this.hud.toast(_t('combate.ataque_rojo_imparable_el_escudo'), 1.9);
   }
 
   // 3. Direct Hit on Sela: resets active combo, knockback, pain vocal, blood particles, floating red number!

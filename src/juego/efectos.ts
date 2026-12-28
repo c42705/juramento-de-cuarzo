@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import type { LiveEnemy } from '../systems/combat';
 import * as THREE from 'three';
 import { creaProyectil, liberaProyectil, type Forma } from '../systems/proyectiles';
@@ -42,7 +43,7 @@ export function spawnWorldFloatingText(this: JuramentoGame,
 
 /** Guardia rota: BREAK, la pantalla en blanco y todo el mundo parado un instante */
 export function impactoRotura(this: JuramentoGame, enemy: LiveEnemy): void {
-  this.spawnWorldFloatingText(enemy.x, 2, enemy.z, '¡GUARDIA ROTA!', 'guard-break');
+  this.spawnWorldFloatingText(enemy.x, 2, enemy.z, _t('juego.efectos.guardia_rota'), 'guard-break');
   const grande = enemy.arch.isBoss || Boolean(enemy.esSubjefe);
   this.hitstopTimer = grande ? 0.42 : 0.3;
   this.shakeTimer = Math.max(this.shakeTimer, grande ? 0.34 : 0.24);

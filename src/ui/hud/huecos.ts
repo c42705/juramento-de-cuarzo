@@ -1,3 +1,4 @@
+import { t as _t } from '../../i18n/index';
 import { WEAPONS } from '../../data/items';
 import { equiposAbiertos } from '../../systems/equipos';
 import type { PersistentProgress, WeaponId } from '../../types';
@@ -93,16 +94,16 @@ export function pintaHuecos(this: GameHUD): void {
   caja.classList.toggle('eligiendo', this.huecoFoco >= 0);
   const falta = [
     '',
-    p.bossesDefeated.centinela || p.bossesDefeated.maren ? 'Consigue otra arma' : 'Vence al Centinela',
-    p.bossesDefeated.centinela && p.bossesDefeated.maren ? 'Consigue otra arma' : p.bossesDefeated.maren ? 'Vence al Centinela' : 'Vence a Maren',
+    p.bossesDefeated.centinela || p.bossesDefeated.maren ? _t('hud.consigue_otra_arma') : _t('hud.vence_al_centinela'),
+    p.bossesDefeated.centinela && p.bossesDefeated.maren ? _t('hud.consigue_otra_arma') : p.bossesDefeated.maren ? _t('hud.vence_al_centinela') : _t('hud.vence_a_maren'),
   ];
   caja.innerHTML = [0, 1, 2].map((i) => {
     const w = armas[i] && WEAPONS[armas[i]];
     if (!w || i >= abiertos) return `<div class="hueco-arma cerrado" title="${falta[i]}"><i></i><b>${ROM[i]}</b><small>${falta[i]}</small></div>`;
     const c = [i === this.huecoFoco ? 'foco' : '', i === this.huecoDestino ? 'destino' : '', armas[i] === mirada ? 'mirada' : ''].join(' ');
     const activa = armas.length > 1 && i === p.equipoActivo;
-    return `<button type="button" class="hueco-arma ${c}" data-hueco="${i}" style="${colorRareza(w.rarity)}" title="${w.name}" aria-label="Hueco ${i + 1}: ${w.name}${activa ? ', en mano' : ''}"><i><img src="${w.icon}" alt=""></i><b>${ROM[i]}</b><small>${activa ? 'En mano' : ''}</small></button>`;
-  }).join('') + `<p>${this.armaPendiente ? `¿Dónde pones <b>${WEAPONS[this.armaPendiente].name}</b>?` : this.huecoDestino >= 0 ? `Elige el arma del hueco <b>${ROM[this.huecoDestino]}</b>` : ''}</p>`;
+    return `<button type="button" class="hueco-arma ${c}" data-hueco="${i}" style="${colorRareza(w.rarity)}" title="${w.name}" aria-label="${_t('hud.hueco_aria', { p0: i + 1, p1: w.name, p2: activa ? _t('hud.en_mano_baja') : '' })}"><i><img src="${w.icon}" alt=""></i><b>${ROM[i]}</b><small>${activa ? _t('hud.en_mano') : ''}</small></button>`;
+  }).join('') + `<p>${this.armaPendiente ? _t('hud.donde_pones_b_b', { p0: WEAPONS[this.armaPendiente].name }) : this.huecoDestino >= 0 ? _t('hud.elige_el_arma_del_hueco', { p0: ROM[this.huecoDestino] }) : ''}</p>`;
   caja.querySelectorAll<HTMLButtonElement>('[data-hueco]').forEach((b) => b.addEventListener('click', () => {
     if (this.equipSubCat !== 'weapons') { this.equipSubCat = 'weapons'; this.menuSelectedIdx = 0; this.refreshMenuView(); }
     this.eligeHueco(Number(b.dataset.hueco));

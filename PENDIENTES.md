@@ -40,8 +40,7 @@ Apartados para atender algo de más prioridad. Última versión publicada: `prue
 - [ ] Interiores de casas en maqueta abierta y mapa de fondo en el menú.
 
 ## Falta el visto bueno del usuario (preguntar de una en una)
-- [ ] Dibujo del muñeco del tutorial.
-- [ ] Subjefes de noche: colores (azul, morado, rojo) y premio (Núcleo de Veta y doble de monedas).
+- [ ] Dibujo del muñeco del tutorial: idea «Paja y arpillera» elegida; falta el borrador (Gemini).
 - [ ] Barrido del Confesor: `docs/apartado/confesor_barrido.patch`.
 
 ## Imágenes por generar con Gemini (una por encargo)

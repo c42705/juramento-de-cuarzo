@@ -1,3 +1,4 @@
+import { t as _t } from '../../i18n/index';
 import * as THREE from 'three';
 import { SUBJEFES } from '../../data/subjefes';
 import { createLanternPillar, createCrystalSpire, type Obra } from './comun';
@@ -82,8 +83,8 @@ export function vegaCuarzo(o: Obra): void {
           z: Math.sin(a) * (R + 1.1),
           radius: 2.0,
           label: faltan.length
-            ? `Barrera de cristal · faltan ${faltan.length} fragmento${faltan.length > 1 ? 's' : ''}`
-            : 'Barrera de cristal · abrir con los tres fragmentos',
+            ? _t('mundo.vegaCuarzo.barrera_de_cristal_faltan_fragmento', { p0: faltan.length, p1: faltan.length > 1 ? 's' : '' })
+            : _t('mundo.vegaCuarzo.barrera_de_cristal_abrir_con'),
           accion: 'barrera_vega',
         });
       }

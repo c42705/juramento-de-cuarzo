@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import type { GateId, PersistentProgress, ZoneId } from '../types';
 
 export interface MapVec2 {
@@ -95,9 +96,9 @@ export interface MapConnector {
 export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
   vado_ceniza: {
     id: 'vado_ceniza',
-    name: 'Vado Ceniza',
-    subtitle: 'Asentamiento endeudado',
-    lore: 'Plaza empedrada rodeada de pinos y ceniza. Aquí reposan el Pozo Sellado y el puesto del mercader; el Centinela aguarda en Vega de Cuarzo.',
+    get name() { return _t('mapa.vado_ceniza'); },
+    get subtitle() { return _t('mapa.asentamiento_endeudado'); },
+    get lore() { return _t('mapa.plaza_empedrada_rodeada_de_pinos'); },
     center: { x: 0, y: 155 },
     accentColor: '#72e0ee',
     polygon_points: [
@@ -140,8 +141,8 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         local_pos: { x: -8, y: 158 },
         spawnX: 0,
         spawnZ: 5.5,
-        title: 'Plaza del Pozo Sellado',
-        description: 'Punto seguro junto a los faroles cálidos de Vado Ceniza y el puesto del mercader.',
+        get title() { return _t('mapa.plaza_del_pozo_sellado'); },
+        get description() { return _t('mapa.punto_seguro_junto_a_los'); },
         unlocked: true,
       },
     ],
@@ -149,9 +150,9 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
 
   prados_ceniza: {
     id: 'prados_ceniza',
-    name: 'Prados de Ceniza',
-    subtitle: 'Cruce del Camino del Norte',
-    lore: 'Pradera brumosa barrida por tormentas de cuarzo. Su calzada bifurca hacia el peaje oriental y las ruinas de la Vigilia.',
+    get name() { return _t('mapa.prados_de_ceniza'); },
+    get subtitle() { return _t('mapa.cruce_del_camino_del_norte'); },
+    get lore() { return _t('mapa.pradera_brumosa_barrida_por_tormentas'); },
     center: { x: 0, y: 42 },
     accentColor: '#98c4a6',
     hasQuartzStorm: true,
@@ -194,7 +195,7 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         target_door_id: 'cripta_este',
         is_locked: true,
         gateId: 'gate.ash_crypt',
-        lockedReason: 'La reja de la Cripta de la Ceniza se abre desde los Prados.',
+        get lockedReason() { return _t('mapa.la_reja_de_la_cripta'); },
       },
     ],
     fast_travel_points: [
@@ -203,8 +204,8 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         local_pos: { x: 4, y: 44 },
         spawnX: 0,
         spawnZ: 8.0,
-        title: 'Cruce de Faroles',
-        description: 'Encrucijada empedrada entre Vado Ceniza, Vega de Cuarzo, Cripta de la Ceniza y el Sendero del Molino.',
+        get title() { return _t('mapa.cruce_de_faroles'); },
+        get description() { return _t('mapa.encrucijada_empedrada_entre_vado_ceniza'); },
         unlocked: false,
       },
     ],
@@ -212,9 +213,9 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
 
   sendero_molino: {
     id: 'sendero_molino',
-    name: 'Sendero del Molino',
-    subtitle: 'Peaje de la Iglesia',
-    lore: 'Calzada vigilada por el Recaudador del Sello. En su recodo oriental reposa un altar helado y al sur se abre la Capilla de la Escarcha.',
+    get name() { return _t('mapa.sendero_del_molino'); },
+    get subtitle() { return _t('mapa.peaje_de_la_iglesia'); },
+    get lore() { return _t('mapa.calzada_vigilada_por_el_recaudador'); },
     center: { x: 184, y: 42 },
     accentColor: '#d6b67c',
     hasQuartzStorm: true,
@@ -243,7 +244,7 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         is_locked: true,
         gateId: 'gate.frost_chapel',
         requiresKeyItem: 'seal_pass',
-        lockedReason: 'Sellado (gate.frost_chapel): paga el Peaje del Molino o recházalo.',
+        get lockedReason() { return _t('mapa.sellado_gate_frost_chapel_paga'); },
       },
     ],
     fast_travel_points: [
@@ -252,8 +253,8 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         local_pos: { x: 178, y: 42 },
         spawnX: -8.5,
         spawnZ: 0,
-        title: 'Posta del Peaje',
-        description: 'Puesto de cobro de la Iglesia en el camino hacia el recodo helado.',
+        get title() { return _t('mapa.posta_del_peaje'); },
+        get description() { return _t('mapa.puesto_de_cobro_de_la'); },
         unlocked: false,
       },
     ],
@@ -261,9 +262,9 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
 
   vega_cuarzo: {
     id: 'vega_cuarzo',
-    name: 'Vega de Cuarzo',
-    subtitle: 'Ruinas de la Vigilia',
-    lore: 'Anfiteatro de piedra antigua erizado de vetas ámbar. El Centinela de Cuarzo espera tras una barrera de cristal; desde aquí se baja a La Sima, se cruza al Claustro o se asciende a Alto Sello.',
+    get name() { return _t('mapa.vega_de_cuarzo'); },
+    get subtitle() { return _t('mapa.ruinas_de_la_vigilia'); },
+    get lore() { return _t('mapa.anfiteatro_de_piedra_antigua_erizado'); },
     center: { x: 0, y: -74 },
     accentColor: '#f2a444',
     hasQuartzStorm: true,
@@ -292,7 +293,7 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         target_door_id: 'sima_este',
         is_locked: true,
         gateId: 'gate.sima_descent',
-        lockedReason: 'Se abre desde dentro: baja antes por el Pozo de Vado Ceniza.',
+        get lockedReason() { return _t('mapa.se_abre_desde_dentro_baja'); },
       },
       {
         door_id: 'vega_este',
@@ -301,7 +302,7 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         target_door_id: 'claustro_oeste',
         is_locked: true,
         gateId: 'gate.judgment_cloister',
-        lockedReason: 'Sellado: vence al Centinela de Cuarzo o trae la Esquirla del Sello.',
+        get lockedReason() { return _t('mapa.sellado_vence_al_centinela_de'); },
       },
       {
         door_id: 'vega_norte',
@@ -311,7 +312,7 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         is_locked: true,
         gateId: 'gate.alto_sello_ascent',
         requiresKeyItem: 'crystal_shard_main',
-        lockedReason: 'Sellado (gate.alto_sello_ascent): requiere Esquirla del Sello de La Sima.',
+        get lockedReason() { return _t('mapa.sellado_gate_alto_sello_ascent'); },
       },
     ],
     fast_travel_points: [
@@ -320,8 +321,8 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         local_pos: { x: 0, y: -72 },
         spawnX: 0,
         spawnZ: 12.0,
-        title: 'Anfiteatro de la Vigilia',
-        description: 'Círculo de piedra donde aguardó el Centinela de Cuarzo.',
+        get title() { return _t('mapa.anfiteatro_de_la_vigilia'); },
+        get description() { return _t('mapa.circulo_de_piedra_donde_aguardo'); },
         unlocked: false,
       },
     ],
@@ -329,9 +330,9 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
 
   sima_cuarzo: {
     id: 'sima_cuarzo',
-    name: 'La Sima de Cuarzo',
-    subtitle: 'Mazmorra · Veta Profunda',
-    lore: 'Caverna subterránea de cristal azulado y escarcha perpetua. En su núcleo duerme Maren, Nodriza de la Sima.',
+    get name() { return _t('mapa.la_sima_de_cuarzo'); },
+    get subtitle() { return _t('mapa.mazmorra_veta_profunda'); },
+    get lore() { return _t('mapa.caverna_subterranea_de_cristal_azulado'); },
     center: { x: -186, y: -74 },
     accentColor: '#62d9f2',
     polygon_points: [
@@ -359,7 +360,7 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         target_door_id: 'minas_sur',
         is_locked: false,
         gateId: 'gate.quartz_mines',
-        lockedReason: 'El latido de Maren sella el derrumbe. Vence a la Nodriza para abrir las Minas.',
+        get lockedReason() { return _t('mapa.el_latido_de_maren_sella'); },
       },
     ],
     fast_travel_points: [
@@ -368,8 +369,8 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         local_pos: { x: -186, y: -74 },
         spawnX: 12.5,
         spawnZ: 0,
-        title: 'Umbral de la Veta Profunda',
-        description: 'Entrada cristalina de la caverna subterránea bajo Vega de Cuarzo.',
+        get title() { return _t('mapa.umbral_de_la_veta_profunda'); },
+        get description() { return _t('mapa.entrada_cristalina_de_la_caverna'); },
         unlocked: false,
       },
     ],
@@ -377,9 +378,9 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
 
   alto_sello: {
     id: 'alto_sello',
-    name: 'Alto Sello',
-    subtitle: 'Sede de la Iglesia · Altar Madre',
-    lore: 'Santuario carmesí donde late el Cristal Madre y aguarda el juicio del Rey Ciego.',
+    get name() { return _t('mapa.alto_sello'); },
+    get subtitle() { return _t('mapa.sede_de_la_iglesia_altar'); },
+    get lore() { return _t('mapa.santuario_carmesi_donde_late_el'); },
     center: { x: 0, y: -188 },
     accentColor: '#ff5a62',
     polygon_points: [
@@ -407,8 +408,8 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         local_pos: { x: 0, y: -184 },
         spawnX: 0,
         spawnZ: 12.5,
-        title: 'Atrio del Cristal Madre',
-        description: 'Escalinata principal frente al altar carmesí y el almacén del Clérigo.',
+        get title() { return _t('mapa.atrio_del_cristal_madre'); },
+        get description() { return _t('mapa.escalinata_principal_frente_al_altar'); },
         unlocked: false,
       },
     ],
@@ -416,9 +417,9 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
 
   cripta_ceniza: {
     id: 'cripta_ceniza',
-    name: 'Cripta de la Ceniza',
-    subtitle: 'Catacumba · Brasas y Tambaleo',
-    lore: 'Osario subterráneo bajo los prados donde moran Errantes de Brasa y Sabuesos ardientes que infligen Quemadura y Tambaleo.',
+    get name() { return _t('mapa.cripta_de_la_ceniza'); },
+    get subtitle() { return _t('mapa.catacumba_brasas_y_tambaleo'); },
+    get lore() { return _t('mapa.osario_subterraneo_bajo_los_prados'); },
     center: { x: -184, y: 42 },
     accentColor: '#ff7a38',
     polygon_points: [
@@ -453,8 +454,8 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         local_pos: { x: -184, y: 42 },
         spawnX: 12.0,
         spawnZ: 0,
-        title: 'Bóveda de Brasas',
-        description: 'Entrada de la catacumba de ceniza al oeste de los Prados.',
+        get title() { return _t('mapa.boveda_de_brasas'); },
+        get description() { return _t('mapa.entrada_de_la_catacumba_de'); },
         unlocked: false,
       },
     ],
@@ -462,9 +463,9 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
 
   capilla_escarcha: {
     id: 'capilla_escarcha',
-    name: 'Capilla de la Escarcha',
-    subtitle: 'Nave Helada · Frío y Celeridad',
-    lore: 'Antigua nave eclesiástica sepultada en escarcha. Sus vigías glaciales y sabuesos de tormenta dominan Frío, Congelado y Celeridad.',
+    get name() { return _t('mapa.capilla_de_la_escarcha'); },
+    get subtitle() { return _t('mapa.nave_helada_frio_y_celeridad'); },
+    get lore() { return _t('mapa.antigua_nave_eclesiastica_sepultada_en'); },
     center: { x: 184, y: 155 },
     accentColor: '#6ee8ff',
     hasQuartzStorm: true,
@@ -499,8 +500,8 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         local_pos: { x: 184, y: 155 },
         spawnX: 0,
         spawnZ: -12.0,
-        title: 'Nave de Escarcha',
-        description: 'Capilla sellada por la Iglesia al sur del Sendero del Molino.',
+        get title() { return _t('mapa.nave_de_escarcha'); },
+        get description() { return _t('mapa.capilla_sellada_por_la_iglesia'); },
         unlocked: false,
       },
     ],
@@ -508,9 +509,9 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
 
   claustro_juicio: {
     id: 'claustro_juicio',
-    name: 'Claustro del Juicio',
-    subtitle: 'Patio Inquisitorial · Marca y Tormenta',
-    lore: 'Patio de los inquisidores del Sello. Sus guardianes de élite combinan Marcado, Celeridad, Quemadura y Tambaleo.',
+    get name() { return _t('mapa.claustro_del_juicio'); },
+    get subtitle() { return _t('mapa.patio_inquisitorial_marca_y_tormenta'); },
+    get lore() { return _t('mapa.patio_de_los_inquisidores_del'); },
     center: { x: 184, y: -74 },
     accentColor: '#c87aff',
     hasQuartzStorm: true,
@@ -546,8 +547,8 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         local_pos: { x: 184, y: -74 },
         spawnX: -12.0,
         spawnZ: 0,
-        title: 'Atrio Inquisitorial',
-        description: 'Claustro de élite al este de Vega de Cuarzo.',
+        get title() { return _t('mapa.atrio_inquisitorial'); },
+        get description() { return _t('mapa.claustro_de_elite_al_este'); },
         unlocked: false,
       },
     ],
@@ -555,9 +556,9 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
 
   bosque_petrificado: {
     id: 'bosque_petrificado',
-    name: 'Bosque Petrificado',
-    subtitle: 'Arboleda de Piedra · Ceniza y Ámbar',
-    lore: 'La resonancia secó los árboles en una sola noche. Por dentro, la savia sigue encendida.',
+    get name() { return _t('mapa.bosque_petrificado'); },
+    get subtitle() { return _t('mapa.arboleda_de_piedra_ceniza_y'); },
+    get lore() { return _t('mapa.la_resonancia_seco_los_arboles'); },
     center: { x: 0, y: 250 },
     accentColor: '#ffb060',
     polygon_points: [
@@ -585,8 +586,8 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         local_pos: { x: 0, y: 250 },
         spawnX: 0,
         spawnZ: -15,
-        title: 'Claro del Norte',
-        description: 'Entrada al bosque de piedra, al sur de Vado Ceniza.',
+        get title() { return _t('mapa.claro_del_norte'); },
+        get description() { return _t('mapa.entrada_al_bosque_de_piedra'); },
         unlocked: false,
       },
     ],
@@ -594,9 +595,9 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
 
   marisma_sal: {
     id: 'marisma_sal',
-    name: 'Marisma de Sal',
-    subtitle: 'Salinas Viejas · Costra y Marea',
-    lore: 'Cuando el río dejó de llegar al mar, la sal se quedó con todo: los muelles, las barcas y los nombres.',
+    get name() { return _t('mapa.marisma_de_sal'); },
+    get subtitle() { return _t('mapa.salinas_viejas_costra_y_marea'); },
+    get lore() { return _t('mapa.cuando_el_rio_dejo_de'); },
     center: { x: -186, y: 160 },
     accentColor: '#ffb8c8',
     polygon_points: [
@@ -631,8 +632,8 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         local_pos: { x: -186, y: 160 },
         spawnX: 15,
         spawnZ: 0,
-        title: 'Muelle del Salinero',
-        description: 'Orilla de la marisma, al oeste de Vado Ceniza.',
+        get title() { return _t('mapa.muelle_del_salinero'); },
+        get description() { return _t('mapa.orilla_de_la_marisma_al'); },
         unlocked: false,
       },
     ],
@@ -640,9 +641,9 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
 
   balsa_hundida: {
     id: 'balsa_hundida',
-    name: 'Balsa Hundida',
-    subtitle: 'Sala de subjefe · Marisma de Sal',
-    lore: 'El fondo de la balsa seca guarda la guarida de la Garza Blanca.',
+    get name() { return _t('mapa.balsa_hundida'); },
+    get subtitle() { return _t('mapa.sala_de_subjefe_marisma_de'); },
+    get lore() { return _t('mapa.el_fondo_de_la_balsa'); },
     center: { x: -186, y: 214 },
     accentColor: '#ffb8c8',
     polygon_points: [
@@ -655,9 +656,9 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
   },
   camara_horno: {
     id: 'camara_horno',
-    name: 'Cámara del Horno',
-    subtitle: 'Sala de subjefe · Cripta de la Ceniza',
-    lore: 'Tras la reja oeste de la cripta arde la cámara del Mastín de Brasas.',
+    get name() { return _t('mapa.camara_del_horno'); },
+    get subtitle() { return _t('mapa.sala_de_subjefe_cripta_de'); },
+    get lore() { return _t('mapa.tras_la_reja_oeste_de'); },
     center: { x: -246, y: 42 },
     accentColor: '#ff7a38',
     polygon_points: [
@@ -670,9 +671,9 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
   },
   abside_coro: {
     id: 'abside_coro',
-    name: 'Ábside del Coro',
-    subtitle: 'Sala de subjefe · Capilla de la Escarcha',
-    lore: 'Al sur de la nave, tras la reja, el Confesor del Péndulo aguarda en el ábside.',
+    get name() { return _t('mapa.abside_del_coro'); },
+    get subtitle() { return _t('mapa.sala_de_subjefe_capilla_de'); },
+    get lore() { return _t('mapa.al_sur_de_la_nave'); },
     center: { x: 184, y: 214 },
     accentColor: '#6ee8ff',
     polygon_points: [
@@ -685,9 +686,9 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
   },
   cumbres_heladas: {
     id: 'cumbres_heladas',
-    name: 'Cumbres Heladas',
-    subtitle: 'Santuario Alto · Hielo y Ventisca',
-    lore: 'El santuario más alto de la comarca. Los pendones siguen en pie; los monjes, no.',
+    get name() { return _t('mapa.cumbres_heladas'); },
+    get subtitle() { return _t('mapa.santuario_alto_hielo_y_ventisca'); },
+    get lore() { return _t('mapa.el_santuario_mas_alto_de'); },
     center: { x: 186, y: -188 },
     accentColor: '#a8dcff',
     polygon_points: [
@@ -715,8 +716,8 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         local_pos: { x: 186, y: -186 },
         spawnX: 0.5,
         spawnZ: 14.5,
-        title: 'Senda del Peregrino',
-        description: 'Subida al santuario, al norte del Claustro del Juicio.',
+        get title() { return _t('mapa.senda_del_peregrino'); },
+        get description() { return _t('mapa.subida_al_santuario_al_norte'); },
         unlocked: false,
       },
     ],
@@ -724,9 +725,9 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
 
   minas_cuarzo: {
     id: 'minas_cuarzo',
-    name: 'Minas de Cuarzo',
-    subtitle: 'Galerías · Vías y Vetas Vivas',
-    lore: 'De aquí salió el cuarzo del Sello. Las vagonetas siguen pasando sin nadie que las empuje.',
+    get name() { return _t('mapa.minas_de_cuarzo'); },
+    get subtitle() { return _t('mapa.galerias_vias_y_vetas_vivas'); },
+    get lore() { return _t('mapa.de_aqui_salio_el_cuarzo'); },
     center: { x: -186, y: -188 },
     accentColor: '#58c8f0',
     polygon_points: [
@@ -754,8 +755,8 @@ export const MAP_ROOMS: Record<ZoneId, MapRoomData> = {
         local_pos: { x: -186, y: -186 },
         spawnX: 0.5,
         spawnZ: 14.5,
-        title: 'Bocamina',
-        description: 'Entrada de las galerías, al norte de la Sima de Cuarzo.',
+        get title() { return _t('mapa.bocamina'); },
+        get description() { return _t('mapa.entrada_de_las_galerias_al'); },
         unlocked: false,
       },
     ],

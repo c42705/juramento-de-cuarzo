@@ -2,6 +2,7 @@
 //   npm run contenido -- lee 20_mi_historia     la cuenta como un guion corto, para revisarla
 import fs from 'fs'; import path from 'path';
 import { carga } from './foto.mjs'; import { indice } from './indice.mjs'; import { vocabulario } from './vocabulario.mjs';
+import { revisaIdiomas } from './idiomas.mjs';
 const R = path.resolve(import.meta.dirname, '../..'), H = R + '/contenido/historia/', [orden, que] = process.argv.slice(2);
 const errores = [], avisos = [], mal = (d, t) => errores.push(`${d}: ${t}`), ojo = (d, t) => avisos.push(`${d}: ${t}`);
 const fin = () => {
@@ -367,6 +368,11 @@ if (orden === 'lee') {
   for (const [id, x] of Object.entries(a.dialogos ?? {})) { console.log(`— ${id}`); for (const l of x.lineas) console.log(`  ${l.quien}: ${l.texto}`); op(x.opciones); }
 }
 fs.writeFileSync(R + '/contenido/VOCABULARIO.md', vocabulario(m, mundo, T, NUEVO, HAY));
+const avisosIdiomas = revisaIdiomas();
+if (avisosIdiomas.length) {
+  const faltan = avisosIdiomas.filter((a) => a.includes('falta la traducción')).length;
+  ojo('idiomas', `${faltan} textos sin traducir al inglés y ${avisosIdiomas.length - faltan} avisos más (ejecuta node tools/contenido/idiomas.mjs revisa)`);
+}
 console.log(`${Object.keys(A).length} archivos · ${Object.keys(T.misiones).length} misiones · ${Object.keys(T.personajes).length} personajes · ${Object.keys(T.dialogos).length} dialogos · ${Object.keys(T.rivales).length} rivales · ${Object.keys(T.cofres).length} cofres · ${Object.keys(T.salidas).length} salidas`);
 if (informe.length) console.log('MISIONES JUGADAS\n' + informe.map((x) => '  ' + x).join('\n'));
 fin();

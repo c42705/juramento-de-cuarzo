@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import * as THREE from 'three';
 import { LADO, type Premio } from '../data/mazmorras';
 import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload } from '../data/items';
@@ -198,7 +199,7 @@ function abreCofre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   }
   if (monedas) {
     playerEconomy.addCoins(monedas);
-    g.hud.toast(`Cofre: ${precio(monedas, { signo: '+' })}`, 2, true);
+    g.hud.toast(_t('mazmorra.cofre', { p0: precio(monedas, { signo: '+' }) }), 2, true);
   }
   g.progress.score += 120;
   g.audio.suena('cofre', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('heal'));
@@ -211,7 +212,7 @@ function abreCofre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   if (sub) {
     if (!g.progress.fragmentos[sub.fragmento]) {
       g.progress.fragmentos[sub.fragmento] = true;
-      g.hud.toast(`Fragmento del sello: ${sub.nombre}`, 2.8);
+      g.hud.toast(_t('mazmorra.fragmento_del_sello', { p0: sub.nombre }), 2.8);
     }
     if (sub.receta) descubreReceta(g, sub.receta);
   }
@@ -233,7 +234,7 @@ function enciende(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   if (!propia(p)) (p.parte as THREE.Mesh).material = g.textures.scenery.crystalMaterial(m.color);
   else g.audio.suena('cristal_enciende', { volume: 0.5, rate: 0.6, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('heal', { volume: 0.5, rate: 0.6 }));
   const T = m.plano.textos, faltan = m.piezas.filter((q) => q.tipo === 'i' && !q.hecha).length;
-  if (faltan) g.hud.toast(m.plano.tema === 'sal' ? 'El agua empieza a moverse. Falta la otra compuerta' : faltan === 1 ? `Falta un ${T?.luz ?? 'cristal'} por encender` : `Faltan ${faltan} ${T?.luces ?? 'cristales'} por encender`, 2.2);
+  if (faltan) g.hud.toast(m.plano.tema === 'sal' ? _t('mazmorra.el_agua_empieza_a_moverse') : faltan === 1 ? _t('mazmorra.falta_un_por_encender', { p0: T?.luz ?? 'cristal' }) : _t('mazmorra.faltan_por_encender', { p0: faltan, p1: T?.luces ?? 'cristales' }), 2.2);
 }
 function abre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz, aviso: string): void {
   marca(g, m, p);
@@ -312,16 +313,16 @@ export function interactuaMazmorra(this: JuramentoGame, x: number, z: number): b
   switch (q.tipo) {
     case 'c': {
       const sub = subjefeDeZona(m.zona);
-      if (sub && !this.progress.subjefesVencidos[sub.fragmento]) return di('Cofre sellado', no('El cofre solo se abre al vencer al subjefe de la sala.'));
-      return di('Abrir el cofre', () => abreCofre(this, m, q));
+      if (sub && !this.progress.subjefesVencidos[sub.fragmento]) return di(_t('mazmorra.cofre_sellado'), no(_t('mazmorra.el_cofre_solo_se_abre')));
+      return di(_t('mazmorra.abrir_el_cofre'), () => abreCofre(this, m, q));
     }
-    case 'o': return di(`Despertar el tocón · ${q.anos} anillos`, () => despierta(this, m, q));
-    case 'h': return di('Cofre preso en el hielo', no('El hielo es demasiado grueso para el acero. Una llama lo fundiría.'));
-    case 'i': return di(m.plano.tema === 'sal' ? 'Girar la compuerta' : `Encender el ${m.plano.textos?.luz ?? 'cristal'}`, () => enciende(this, m, q));
-    case 't': return di('Golpear el cristal: cambia las barreras', () => enciende(this, m, q));
-    case 'D': return llaves(this, m) > 0 ? di('Abrir con la llave', () => abre(this, m, q, 'La puerta se hunde en la piedra')) : di('Puerta cerrada · falta la llave', no('Hace falta una llave. Tiene que estar en esta mazmorra.'));
-    case 'S': return di(m.plano.textos?.reja ?? 'Reja sellada · enciende los cristales', no(m.plano.textos?.pista ?? 'La reja responde a los cristales de las alas. Golpéalos para encenderlos.'));
-    default: return di('Reja de los guardianes', no('Se abrirá cuando caigan los guardianes de esta sala.'));
+    case 'o': return di(_t('mazmorra.despertar_el_tocon_anillos', { p0: q.anos }), () => despierta(this, m, q));
+    case 'h': return di(_t('mazmorra.cofre_preso_en_el_hielo'), no(_t('mazmorra.el_hielo_es_demasiado_grueso')));
+    case 'i': return di(m.plano.tema === 'sal' ? _t('mazmorra.girar_la_compuerta') : _t('mazmorra.encender_el', { p0: m.plano.textos?.luz ?? 'cristal' }), () => enciende(this, m, q));
+    case 't': return di(_t('mazmorra.golpear_el_cristal_cambia_las'), () => enciende(this, m, q));
+    case 'D': return llaves(this, m) > 0 ? di(_t('mazmorra.abrir_con_la_llave'), () => abre(this, m, q, _t('mazmorra.la_puerta_se_hunde_en'))) : di(_t('mazmorra.puerta_cerrada_falta_la_llave'), no(_t('mazmorra.hace_falta_una_llave_tiene')));
+    case 'S': return di(m.plano.textos?.reja ?? _t('mazmorra.reja_sellada_enciende_los_cristales'), no(m.plano.textos?.pista ?? _t('mazmorra.la_reja_responde_a_los')));
+    default: return di(_t('mazmorra.reja_de_los_guardianes'), no(_t('mazmorra.se_abrira_cuando_caigan_los')));
   }
 }
 
@@ -363,8 +364,8 @@ export function updateMazmorra(this: JuramentoGame, dt: number): void {
         p.g.position.y = -k * (alterna ? 1.08 : 2.7); // las barreras bajadas dejan asomar la punta
         p.g.visible = alterna || p.anim < 0.999;
         if (p.anim > 0 && p.anim < 1 && vel < 2) p.g.position.x = p.x + Math.sin(S.reloj * 60) * 0.02;
-        if (p.tipo === 'S' && !p.hecha && cristales && encendidos === cristales) abre(this, m, p, m.plano.textos?.abre ?? 'Los cristales responden: la reja se abre');
-        if (p.tipo === 'W' && !p.hecha && this.mazGuardas && !this.enemies.some((e) => !e.dead && m.guardas.has(e.id))) abre(this, m, p, 'Los guardianes han caído: la reja se abre');
+        if (p.tipo === 'S' && !p.hecha && cristales && encendidos === cristales) abre(this, m, p, m.plano.textos?.abre ?? _t('mazmorra.los_cristales_responden_la_reja'));
+        if (p.tipo === 'W' && !p.hecha && this.mazGuardas && !this.enemies.some((e) => !e.dead && m.guardas.has(e.id))) abre(this, m, p, _t('mazmorra.los_guardianes_han_caido_la'));
         break;
       }
       case 'k':
@@ -377,7 +378,7 @@ export function updateMazmorra(this: JuramentoGame, dt: number): void {
           this.audio.suena('llave', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('atb_full'));
           this.impactVfx.ring(p.x, p.z, 3, 0xffd46a);
           this.vfxParticles.burst(p.x, 1, p.z, 0xffd46a, 20, { speed: 2.6, upward: 2.4, gravity: 4, life: 0.7, spread: 0.3 });
-          this.hud.toast('Llave de la mazmorra: abre la puerta cerrada', 2.8);
+          this.hud.toast(_t('mazmorra.llave_de_la_mazmorra_abre'), 2.8);
         }
         break;
       case 'c':

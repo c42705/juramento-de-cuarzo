@@ -1,3 +1,4 @@
+import { t as _t } from '../../i18n/index';
 import { createCrystalSpire, colisionaTramo, type Obra } from './comun';
 
 export function senderoMolino(o: Obra): void {
@@ -64,8 +65,8 @@ export function senderoMolino(o: Obra): void {
       z: 0,
       radius: 2.8,
       label: progress.unlockedWeapons.includes('weapon.frost_fang')
-        ? 'Altar helado (Colmillo ya recogido)'
-        : 'Recoger Colmillo de Escarcha',
+        ? _t('mundo.senderoMolino.altar_helado_colmillo_ya_recogido')
+        : _t('mundo.senderoMolino.recoger_colmillo_de_escarcha'),
       chestWeapon: 'weapon.frost_fang',
     }
   );

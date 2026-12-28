@@ -1,3 +1,4 @@
+import { t as _t } from '../../i18n/index';
 import { ITEMS } from '../../data/items';
 import { CRAFT_RECIPES, nombreResultado } from '../../data/recipes';
 import { fuentesDe } from '../../data/fuentesMaterial';
@@ -32,18 +33,7 @@ export function creaFichaDom(this: GameHUD): void {
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-labelledby', 'ficha-titulo');
-  el.innerHTML = `
-      <div class="modal-panel ficha-panel">
-        <div class="modal-header">
-          <h2 class="modal-title" id="ficha-titulo">Ficha de material</h2>
-          <button class="dlg-history-close" data-ficha-cancel type="button">Cerrar</button>
-        </div>
-        <div class="modal-body" id="ficha-body"></div>
-        <div class="rpg-bottombar">
-          <div class="rpg-prompts" id="ficha-prompts"></div>
-        </div>
-      </div>
-    `;
+  el.innerHTML = _t('hud.div_class_modal_panel_ficha');
   el.addEventListener('click', (e) => {
     if (e.target === el) this.cierraFicha();
   });
@@ -140,11 +130,11 @@ function filasZona(hud: GameHUD, p: PersistentProgress, matId: string): FilaZona
     let motivo: string | null = null;
     if (descubierta) {
       if (fog === 'current') {
-        motivo = 'Te encuentras actualmente en esta región.';
+        motivo = _t('hud.te_encuentras_actualmente_en_esta');
       } else if (hud.lastCustodianCombat) {
-        motivo = 'Viaje rápido bloqueado durante combate contra un Custodio.';
+        motivo = _t('hud.viaje_rapido_bloqueado_durante_combate');
       } else if (!poi || !poiUnlocked) {
-        motivo = 'Punto de viaje rápido aún bloqueado.';
+        motivo = _t('hud.punto_de_viaje_rapido_aun');
       } else {
         canTravel = true;
       }
@@ -184,14 +174,7 @@ export function renderFicha(this: GameHUD): void {
     .map(([id, qty], i) => {
       const def = ITEMS[id];
       const tengo = p.inventory[id] ?? 0;
-      return `<button class="rpg-item-card${i === this.fichaMatIdx ? ' selected' : ''}" data-ficha-mat="${i}" type="button">
-          ${def?.icon ? `<div class="rpg-card-icon"><img src="${def.icon}" alt=""></div>` : ''}
-          <div class="rpg-card-text">
-            <span class="rpg-card-name">${def?.name ?? id}</span>
-            <span class="rpg-card-sub">Tienes ${tengo}/${qty}</span>
-          </div>
-          <span class="rpg-card-badge${tengo >= qty ? ' gold' : ''}">${tengo}/${qty}</span>
-        </button>`;
+      return _t('hud.button_class_rpg_item_card', { p0: i === this.fichaMatIdx ? ' selected' : '', p1: i, p2: def?.icon ? `<div class="rpg-card-icon"><img src="${def.icon}" alt=""></div>` : '', p3: def?.name ?? id, p4: tengo, p5: qty, p6: tengo >= qty ? ' gold' : '', p7: tengo, p8: qty });
     })
     .join('');
 
@@ -214,7 +197,7 @@ export function renderFicha(this: GameHUD): void {
           const cofres = z.cofres > 0 ? ` · ${z.cofres} cofre${z.cofres > 1 ? 's' : ''}` : '';
           const boton = z.descubierta
             ? `<button class="rpg-action-btn" data-ficha-travel="${z.id}" type="button" ${z.canTravel ? '' : 'disabled'}>${inputProfile.get_glyph_for_action('menu_confirm')} ${
-                z.fog === 'current' ? 'Estás aquí' : 'Viajar'
+                z.fog === 'current' ? _t('hud.estas_aqui') : _t('hud.viajar')
               }</button>`
             : '';
           const aviso = z.motivo ? `<span class="insp-nota">${z.motivo}</span>` : '';
@@ -240,26 +223,7 @@ export function renderFicha(this: GameHUD): void {
 
   const body = this.fichaModal.querySelector<HTMLElement>('#ficha-body');
   if (!body) return;
-  body.innerHTML = `
-      <div class="insp-header">
-        ${rec.icon ? `<div class="insp-icon-box"><img src="${rec.icon}" alt="${rec.name}"></div>` : ''}
-        <div class="insp-title-block">
-          <h3 class="insp-name">${rec.name}</h3>
-          <div class="insp-type">${nombreResultado(rec)} · Materiales de la receta</div>
-        </div>
-      </div>
-      <div class="ficha-mats">${matsHtml}</div>
-      <div class="insp-header">
-        <div class="insp-title-block">
-          <h4 class="insp-name">${item?.name ?? matId}</h4>
-          <div class="insp-type">Tienes ${owned} · Necesitas ${needed}</div>
-        </div>
-      </div>
-      <div class="insp-passive"><strong>Monstruos:</strong> ${monstruosHtml}</div>
-      <div class="insp-passive"><strong>Zonas:</strong>${zonasHtml}</div>
-      <div class="insp-passive"><strong>Cofres:</strong> ${cofresHtml}</div>
-      ${fuentes.tienda ? '<div class="insp-passive"><strong>Tienda:</strong> Sí</div>' : ''}
-    `;
+  body.innerHTML = _t('hud.div_class_insp_header_div', { p0: rec.icon ? `<div class="insp-icon-box"><img src="${rec.icon}" alt="${rec.name}"></div>` : '', p1: rec.name, p2: nombreResultado(rec), p3: matsHtml, p4: item?.name ?? matId, p5: owned, p6: needed, p7: monstruosHtml, p8: zonasHtml, p9: cofresHtml, p10: fuentes.tienda ? _t('hud.div_class_insp_passive_strong') : '' });
 
   body.querySelectorAll<HTMLButtonElement>('[data-ficha-mat]').forEach((b) => {
     b.addEventListener('click', () => {
@@ -281,11 +245,7 @@ export function renderFicha(this: GameHUD): void {
 
   const prompts = this.fichaModal.querySelector<HTMLElement>('#ficha-prompts');
   if (prompts) {
-    prompts.innerHTML = `
-        <span class="rpg-prompt-btn">${psGlyph('dpad')} Material / Zona</span>
-        <button class="rpg-prompt-btn" data-ficha-confirm type="button">${inputProfile.get_glyph_for_action('menu_confirm')} Viajar</button>
-        <button class="rpg-prompt-btn" data-ficha-closeprompt type="button">${inputProfile.get_glyph_for_action('menu_cancel')} Cerrar</button>
-      `;
+    prompts.innerHTML = _t('hud.span_class_rpg_prompt_btn', { p0: psGlyph('dpad'), p1: inputProfile.get_glyph_for_action('menu_confirm'), p2: inputProfile.get_glyph_for_action('menu_cancel') });
     prompts.querySelector('[data-ficha-confirm]')?.addEventListener('click', () => this.confirmFicha());
     prompts.querySelector('[data-ficha-closeprompt]')?.addEventListener('click', () => this.cierraFicha());
   }

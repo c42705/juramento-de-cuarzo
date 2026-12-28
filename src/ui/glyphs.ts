@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 export type PsGlyphType =
   | 'cross'
   | 'circle'
@@ -32,13 +33,13 @@ export function psGlyph(type: PsGlyphType, extraClass = ''): string {
   const cls = `ps-glyph ps-glyph-${type}${extraClass ? ` ${extraClass}` : ''}`;
   switch (type) {
     case 'cross':
-      return `<span class="${cls}" aria-label="Equis"><svg viewBox="0 0 24 24" width="1em" height="1em"><circle cx="12" cy="12" r="10.5" fill="#181c24" stroke="#8fb8e8" stroke-width="1.5"/><path d="M7.8 7.8L16.2 16.2M16.2 7.8L7.8 16.2" stroke="#7ec4ff" stroke-width="2.2" stroke-linecap="round"/></svg></span>`;
+      return _t('ui.glyphs.span_class_aria_label_equis', { p0: cls });
     case 'circle':
-      return `<span class="${cls}" aria-label="Círculo"><svg viewBox="0 0 24 24" width="1em" height="1em"><circle cx="12" cy="12" r="10.5" fill="#181c24" stroke="#e28c8c" stroke-width="1.5"/><circle cx="12" cy="12" r="4.8" fill="none" stroke="#ff7c7c" stroke-width="2.1"/></svg></span>`;
+      return _t('ui.glyphs.span_class_aria_label_circulo', { p0: cls });
     case 'square':
-      return `<span class="${cls}" aria-label="Cuadro"><svg viewBox="0 0 24 24" width="1em" height="1em"><circle cx="12" cy="12" r="10.5" fill="#181c24" stroke="#d99cd9" stroke-width="1.5"/><rect x="7.6" y="7.6" width="8.8" height="8.8" rx="1" fill="none" stroke="#eb99eb" stroke-width="2"/></svg></span>`;
+      return _t('ui.glyphs.span_class_aria_label_cuadro', { p0: cls });
     case 'triangle':
-      return `<span class="${cls}" aria-label="Triángulo"><svg viewBox="0 0 24 24" width="1em" height="1em"><circle cx="12" cy="12" r="10.5" fill="#181c24" stroke="#7fd8b8" stroke-width="1.5"/><polygon points="12,6.8 17.2,16.1 6.8,16.1" fill="none" stroke="#6ee6b8" stroke-width="2" stroke-linejoin="round"/></svg></span>`;
+      return _t('ui.glyphs.span_class_aria_label_triangulo', { p0: cls });
     case 'l1':
       return `<span class="ps-shoulder ${extraClass}" aria-label="L1">L1</span>`;
     case 'r1':
@@ -52,11 +53,11 @@ export function psGlyph(type: PsGlyphType, extraClass = ''): string {
     case 'r3':
       return `<span class="ps-shoulder ${extraClass}" aria-label="R3">R3</span>`;
     case 'touchpad':
-      return `<span class="ps-shoulder ps-touchpad ${extraClass}" aria-label="Panel táctil">PAD</span>`;
+      return _t('ui.glyphs.span_class_ps_shoulder_ps', { p0: extraClass });
     case 'options':
-      return `<span class="ps-shoulder ps-options ${extraClass}" aria-label="Options">OPT</span>`;
+      return _t('ui.glyphs.span_class_ps_shoulder_ps__2', { p0: extraClass });
     case 'dpad':
-      return `<span class="${cls}" aria-label="Cruceta"><svg viewBox="0 0 24 24" width="1.1em" height="1.1em"><path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z" fill="#1a1e26" stroke="#c8b48c" stroke-width="1.5" stroke-linejoin="round"/></svg></span>`;
+      return _t('ui.glyphs.span_class_aria_label_cruceta', { p0: cls });
   }
 }
 
@@ -170,7 +171,9 @@ const ELEMENTO: Record<string, [string, string, boolean]> = {
   Cuarzo: ['#4fe0c0', 'M18 4l8 10-8 18-8-18ZM10 14h16M18 4v28', false],
   Alba: ['#ffd873', 'M18 12a6 6 0 1 0 .01 0ZM18 3v4M18 29v4M3 18h4M29 18h4M7.5 7.500l3 3M25.5 25.500l3 3M28.5 7.500l-3 3M10.5 25.500l-3 3', false],
 };
+/** nombres en inglés de los elementos, para que el icono no dependa del idioma */
+const ELEMENTO_EN: Record<string, string> = { Fire: 'Fuego', Frost: 'Escarcha', Storm: 'Tormenta', Shadow: 'Sombra', Quartz: 'Cuarzo', Dawn: 'Alba' };
 export function romboElemento(nombre: string): string {
-  const [c, d, macizo] = ELEMENTO[nombre] ?? ELEMENTO.Cuarzo;
+  const [c, d, macizo] = ELEMENTO[ELEMENTO_EN[nombre] ?? nombre] ?? ELEMENTO.Cuarzo;
   return `<svg class="rombo-elemento" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 .8 35.2 18 18 35.2 .8 18Z" fill="color-mix(in srgb,${c} 32%,#0b0f18)" stroke="#d3a565" stroke-width="1.5"/><path transform="translate(18 18) scale(.58) translate(-18 -18)" d="${d}" ${macizo ? 'fill="#fbf7ee"' : 'fill="none" stroke="#fbf7ee" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"'}/></svg>`;
 }

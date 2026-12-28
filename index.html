@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="pillowfort:mobile-ready" content="landscape">
-  <title>Finalcristal · El Juramento de los Ojos Abiertos</title>
+  <title data-i18n="html.finalcristal_el_juramento_de_los"></title>
   <script src="https://www.gstatic.com/pillowfort/touch-gamepad/v1.js" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="estilos/base.css">
   <link rel="stylesheet" href="estilos/titulo.css">
@@ -47,15 +47,15 @@
 
     <div class="title-stage">
       <div class="title-logo-wrap">
-        <img src="assets/ui/logo_sin_fondo.png" alt="Finalcristal · El Juramento de los Ojos Abiertos" class="title-logo">
+        <img src="assets/ui/logo_sin_fondo.png" alt="" data-i18n-alt="html.finalcristal_el_juramento_de_los" class="title-logo">
         <div class="title-logo-glint" aria-hidden="true"></div>
       </div>
 
       <div id="title-menu" class="title-menu">
-        <button id="btn-start" class="title-btn focused" type="button">Nueva Partida</button>
-        <button id="btn-continue" class="title-btn" type="button" style="display:none;">Continuar</button>
-        <button id="btn-rush" class="title-btn" type="button" style="display:none;">Boss Rush</button>
-        <button id="btn-title-options" class="title-btn" type="button">Opciones</button>
+        <button id="btn-start" class="title-btn focused" type="button" data-i18n="html.nueva_partida"></button>
+        <button id="btn-continue" class="title-btn" type="button" style="display:none;" data-i18n="html.continuar"></button>
+        <button id="btn-rush" class="title-btn" type="button" style="display:none;" data-i18n="html.boss_rush"></button>
+        <button id="btn-title-options" class="title-btn" type="button" data-i18n="html.opciones"></button>
       </div>
     </div>
 
@@ -72,34 +72,34 @@
       <div id="zona-logo" aria-hidden="true"></div>
 
       <!-- Left-Edge Active Combo Counter & Damage Bonus -->
-      <div id="combo-hud" aria-live="polite" aria-label="Contador de combo">
+      <div id="combo-hud" aria-live="polite" aria-label="" data-i18n-aria-label="html.contador_de_combo">
         <div class="combo-count-row">
           <span id="combo-num" class="combo-num">×2</span>
-          <span class="combo-label">COMBO</span>
+          <span class="combo-label" data-i18n="html.combo"></span>
         </div>
-        <div id="combo-bonus-pill" class="combo-bonus-pill">+8% DAÑO</div>
+        <div id="combo-bonus-pill" class="combo-bonus-pill" data-i18n="html.8_da_o"></div>
         <div class="combo-bar-track"><div id="combo-bar-fill" class="combo-bar-fill"></div></div>
       </div>
 
       <!-- Top-Left Time/Weather Pill -->
-      <div id="hud-env-pill" class="hud-env-pill" aria-label="Hora y clima">10:30</div>
+      <div id="hud-env-pill" class="hud-env-pill" aria-label="" data-i18n-aria-label="html.hora_y_clima">10:30</div>
 
       <!-- Top-Right Quest Tracker (action-only yellow main / blue side boxes) -->
-      <div id="quest-tracker" role="button" tabindex="0" title="Abrir Bitácora"></div>
+      <div id="quest-tracker" role="button" tabindex="0" title="" data-i18n-title="html.abrir_bitacora"></div>
 
       <!-- 1. BOSS HUD (Top-Center: Ornate PNG Bronze Frame + Eye Emblem + Dynamic HP/Stagger Bars + PNG Statuses & x1.5 DAÑO) -->
-      <div id="boss-hud" aria-label="Estado del Custodio">
+      <div id="boss-hud" aria-label="" data-i18n-aria-label="html.estado_del_custodio">
         <div class="boss-bar-stage">
           <!-- Centered Boss Name + PNG Flourishes + Stagger Subtitle ("Aturdido") -->
           <div class="boss-title-wrap">
             <div class="boss-name-row">
               <img class="boss-flourish boss-flourish-l" src="assets/ui/boss/flourish_left.png" alt="" aria-hidden="true">
-              <span id="boss-hud-name" class="boss-hud-name">Centinela de Cuarzo</span>
+              <span id="boss-hud-name" class="boss-hud-name" data-i18n="html.centinela_de_cuarzo"></span>
               <img class="boss-flourish boss-flourish-r" src="assets/ui/boss/flourish_right.png" alt="" aria-hidden="true">
             </div>
             <div id="boss-stagger-subtitle" class="boss-stagger-subtitle" aria-live="polite">
               <img class="boss-stagger-flare" src="assets/ui/boss/stagger_flare_left.png" alt="" aria-hidden="true">
-              <span class="boss-stagger-label">Aturdido</span>
+              <span class="boss-stagger-label" data-i18n="html.aturdido"></span>
               <img class="boss-stagger-flare" src="assets/ui/boss/stagger_flare_right.png" alt="" aria-hidden="true">
             </div>
           </div>
@@ -111,7 +111,7 @@
           </div>
 
           <!-- Dynamic Stagger / Posture Bar Track (+ Golden Quartz Cracks PNG when staggered) -->
-          <div class="boss-stagger-track" aria-label="Barra de postura">
+          <div class="boss-stagger-track" aria-label="" data-i18n-aria-label="html.barra_de_postura">
             <div id="boss-stagger-fill" class="boss-stagger-fill"></div>
             <img class="boss-stagger-cracks" src="assets/ui/boss/stagger_cracks.png" alt="" aria-hidden="true">
           </div>
@@ -128,28 +128,28 @@
 
           <!-- Bottom-Right Tray: PNG Status Slots & Golden x1.5 DAÑO Plaque -->
           <div class="boss-bottom-tray">
-            <div id="boss-hud-statuses" class="boss-statuses-row" aria-label="Estados del jefe"></div>
+            <div id="boss-hud-statuses" class="boss-statuses-row" aria-label="" data-i18n-aria-label="html.estados_del_jefe"></div>
             <div id="boss-stagger-mult" class="boss-stagger-mult">
               <img class="boss-mult-bg" src="assets/ui/boss/mult_plaque.png" alt="" aria-hidden="true">
-              <span class="boss-mult-text">×1.5 DAÑO</span>
+              <span class="boss-mult-text" data-i18n="html.1_5_da_o"></span>
             </div>
           </div>
         </div>
 
-        <span id="boss-hud-title" style="display:none;">Primer Custodio</span>
+        <span id="boss-hud-title" style="display:none;" data-i18n="html.primer_custodio"></span>
         <div id="boss-overload-fill" style="display:none;"></div>
       </div>
 
       <!-- 2. PLAYER HUD (Bottom-Left: Ornate PNG Bronze Frame + Crystal Mark Emblem with Integrated Circular Rings + Sela Mini-Portrait + Dynamic HP & Critical ECG + PNG Status Slots) -->
-      <div id="player-hud" aria-label="Estado de Sela">
+      <div id="player-hud" aria-label="" data-i18n-aria-label="html.estado_de_sela">
         <div class="player-bar-stage">
           <!-- Sela Pixel-Art Mini-Portrait inside bottom-right bronze square cutout -->
           <div class="player-mini-portrait-wrap">
-            <img class="player-mini-portrait" src="assets/ui/player/sela_mini_portrait.png" alt="Sela">
+            <img class="player-mini-portrait" src="assets/ui/player/sela_mini_portrait.png" alt="" data-i18n-alt="html.sela">
           </div>
 
           <!-- Dynamic HP Bar Track (Lag + Emerald-Cyan / Crimson Fill + Critical ECG Heartbeat) -->
-          <div id="hud-hp-frame" class="hp-bar-frame" role="progressbar" aria-label="Barra de vida" aria-valuemin="0" aria-valuemax="120" aria-valuenow="120">
+          <div id="hud-hp-frame" class="hp-bar-frame" role="progressbar" aria-label="" data-i18n-aria-label="html.barra_de_vida" aria-valuemin="0" aria-valuemax="120" aria-valuenow="120">
             <div id="hud-hp-lag" class="player-hp-lag"></div>
             <div id="hud-hp-fill" class="hp-bar-fill"></div>
             <div class="player-ecg-wrap" aria-hidden="true">
@@ -159,7 +159,7 @@
               </svg>
             </div>
             <div class="player-hp-overlay">
-              <span class="player-hp-tag">HP</span>
+              <span class="player-hp-tag" data-i18n="html.hp"></span>
               <span id="hud-hp-num" class="player-hp-val">120 / 120</span>
             </div>
           </div>
@@ -183,38 +183,38 @@
         </div>
 
         <!-- Right-Side Ornamental PNG Status Icon Slots -->
-        <div id="hud-statuses" class="hud-status-row" aria-label="Estados activos"></div>
+        <div id="hud-statuses" class="hud-status-row" aria-label="" data-i18n-aria-label="html.estados_activos"></div>
       </div>
 
       <!-- 3. Aro de combate: lo dibuja src/ui/aro.ts -->
-      <div id="aro" aria-label="Arma, carga y habilidades"></div>
+      <div id="aro" aria-label="" data-i18n-aria-label="html.arma_carga_y_habilidades"></div>
     </div>
   </div>
 
-  <button id="interact-prompt" type="button">Interactuar</button>
+  <button id="interact-prompt" type="button" data-i18n="html.interactuar"></button>
   <div id="toast-banner"></div>
   <div id="perfect-dodge-banner" aria-live="polite">
-    <span class="pd-title">¡Esquiva Perfecta!</span>
-    <span class="pd-sub" id="pd-banner-sub">Ventaja Elemental</span>
+    <span class="pd-title" data-i18n="html.esquiva_perfecta"></span>
+    <span class="pd-sub" id="pd-banner-sub" data-i18n="html.ventaja_elemental"></span>
   </div>
 
   <!-- Dark Mineral Frosted-Glass Dialogue Layer -->
-  <div id="dialogue-layer" role="dialog" aria-modal="true" aria-label="Diálogo">
+  <div id="dialogue-layer" role="dialog" aria-modal="true" aria-label="" data-i18n-aria-label="html.dialogo">
     <div id="dlg-dim-backdrop" aria-hidden="true"></div>
 
     <div id="dlg-portraits-root" aria-hidden="true">
       <div id="dlg-portrait-left" class="dlg-bust hidden">
-        <img id="dlg-portrait-left-img" class="dlg-bust-img" src="assets/ui/portrait_sela.png" alt="Sela">
+        <img id="dlg-portrait-left-img" class="dlg-bust-img" src="assets/ui/portrait_sela.png" alt="" data-i18n-alt="html.sela">
       </div>
       <div id="dlg-portrait-right" class="dlg-bust hidden">
-        <img id="dlg-portrait-right-img" class="dlg-bust-img" src="assets/ui/portrait_elder.png" alt="Personaje">
+        <img id="dlg-portrait-right-img" class="dlg-bust-img" src="assets/ui/portrait_elder.png" alt="" data-i18n-alt="html.personaje">
       </div>
     </div>
 
     <div id="dlg-root">
       <div id="dlg-nameplate" data-side="right">
         <span id="dlg-speaker" class="dlg-speaker"></span>
-        <span id="dlg-expr-badge" class="dlg-expr-badge">Solemne</span>
+        <span id="dlg-expr-badge" class="dlg-expr-badge" data-i18n="html.solemne"></span>
       </div>
 
       <div id="dlg-message-box">
@@ -228,27 +228,27 @@
     </div>
 
     <div id="dlg-corner-actions">
-      <button id="dlg-btn-auto" class="dlg-corner-btn" type="button" title="Alternar avance automático" aria-label="Avance automático" aria-pressed="false">
+      <button id="dlg-btn-auto" class="dlg-corner-btn" type="button" title="" data-i18n-title="html.alternar_avance_automatico" aria-label="" data-i18n-aria-label="html.avance_automatico" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polygon points="6,5 14,12 6,19" fill="currentColor" fill-opacity="0.25" />
           <polygon points="13,5 21,12 13,19" fill="currentColor" fill-opacity="0.25" />
         </svg>
-        <span class="dlg-corner-label">Auto</span>
+        <span class="dlg-corner-label" data-i18n="html.auto"></span>
       </button>
-      <button id="dlg-btn-log" class="dlg-corner-btn" type="button" title="Historial de diálogo (H)" aria-label="Historial de diálogo">
+      <button id="dlg-btn-log" class="dlg-corner-btn" type="button" title="" data-i18n-title="html.historial_de_dialogo_h" aria-label="" data-i18n-aria-label="html.historial_de_dialogo">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 6h14M5 12h14M5 18h9" />
           <circle cx="18.5" cy="18" r="2.2" fill="currentColor" fill-opacity="0.35" />
         </svg>
-        <span class="dlg-corner-label">Reg.</span>
+        <span class="dlg-corner-label" data-i18n="html.reg"></span>
       </button>
     </div>
 
-    <div id="dlg-history-modal" role="dialog" aria-label="Historial de diálogo">
+    <div id="dlg-history-modal" role="dialog" aria-label="" data-i18n-aria-label="html.historial_de_dialogo">
       <div class="dlg-history-panel">
         <div class="dlg-history-header">
-          <span class="dlg-history-title">Registro de diálogo</span>
-          <button id="dlg-history-close" class="dlg-history-close" type="button">Cerrar</button>
+          <span class="dlg-history-title" data-i18n="html.registro_de_dialogo"></span>
+          <button id="dlg-history-close" class="dlg-history-close" type="button" data-i18n="html.cerrar"></button>
         </div>
         <div id="dlg-history-list" class="dlg-history-list"></div>
       </div>
@@ -269,14 +269,14 @@
     <div class="rpg-topbar">
       <span id="menu-l1"></span>
       <div id="menu-tabs" class="rpg-tabs-strip">
-        <button class="rpg-tab" data-tab="map" type="button">Mapa</button>
-        <button class="rpg-tab" data-tab="journal" type="button">Bitácora</button>
-        <button class="rpg-tab" data-tab="inventory" type="button">Objetos</button>
-        <button class="rpg-tab" data-tab="attributes" type="button">Atributos</button>
-        <button class="rpg-tab active" data-tab="equipment" type="button">Equipo y Filos</button>
-        <button class="rpg-tab" data-tab="skills" type="button">Habilidades</button>
-        <button class="rpg-tab" data-tab="craft" type="button">Forja</button>
-        <button class="rpg-tab" data-tab="system" type="button">Sistema</button>
+        <button class="rpg-tab" data-tab="map" type="button" data-i18n="html.mapa"></button>
+        <button class="rpg-tab" data-tab="journal" type="button" data-i18n="html.bitacora"></button>
+        <button class="rpg-tab" data-tab="inventory" type="button" data-i18n="html.objetos"></button>
+        <button class="rpg-tab" data-tab="attributes" type="button" data-i18n="html.atributos"></button>
+        <button class="rpg-tab active" data-tab="equipment" type="button" data-i18n="html.equipo_y_filos"></button>
+        <button class="rpg-tab" data-tab="skills" type="button" data-i18n="html.habilidades"></button>
+        <button class="rpg-tab" data-tab="craft" type="button" data-i18n="html.forja"></button>
+        <button class="rpg-tab" data-tab="system" type="button" data-i18n="html.sistema"></button>
       </div>
       <span id="menu-r1"></span>
     </div>
@@ -285,7 +285,7 @@
       <div class="rpg-left-col">
         <div class="rpg-section-head">
           <span id="menu-section-icon"></span>
-          <h2 id="menu-section-title" class="rpg-section-title">Equipo y Filos</h2>
+          <h2 id="menu-section-title" class="rpg-section-title" data-i18n="html.equipo_y_filos"></h2>
         </div>
         <div id="menu-subbar" class="rpg-subbar"></div>
         <div id="menu-list" class="rpg-card-list"></div>
@@ -296,11 +296,11 @@
       </div>
 
       <div class="rpg-stage-col">
-        <div id="sela-armas" role="group" aria-label="Armas que lleva Sela" hidden></div>
+        <div id="sela-armas" role="group" aria-label="" data-i18n-aria-label="html.armas_que_lleva_sela" hidden></div>
         <div class="sela-stage-figure">
           <div class="sela-contact-shadow"></div>
           <div class="sela-hand-glow"></div>
-          <img src="assets/ui/sela_portrait.png" alt="Sela" class="sela-stage-img">
+          <img src="assets/ui/sela_portrait.png" alt="" data-i18n-alt="html.sela" class="sela-stage-img">
         </div>
       </div>
     </div>
@@ -324,9 +324,9 @@
     <div class="rpg-topbar">
       <span id="shop-l1"></span>
       <div id="shop-tabs" class="rpg-tabs-strip">
-        <button class="rpg-tab active" data-shop-tab="buy" type="button">Comprar</button>
-        <button class="rpg-tab" data-shop-tab="sell" type="button">Vender</button>
-        <button class="rpg-tab" data-shop-tab="craft" type="button">Forja</button>
+        <button class="rpg-tab active" data-shop-tab="buy" type="button" data-i18n="html.comprar"></button>
+        <button class="rpg-tab" data-shop-tab="sell" type="button" data-i18n="html.vender"></button>
+        <button class="rpg-tab" data-shop-tab="craft" type="button" data-i18n="html.forja"></button>
       </div>
       <span id="shop-r1"></span>
     </div>
@@ -335,7 +335,7 @@
       <div class="rpg-left-col">
         <div class="rpg-section-head">
           <span id="shop-section-icon"></span>
-          <h2 id="shop-section-title" class="rpg-section-title">Puesto de Vado Ceniza</h2>
+          <h2 id="shop-section-title" class="rpg-section-title" data-i18n="html.puesto_de_vado_ceniza"></h2>
         </div>
         <div id="shop-subbar" class="rpg-subbar"></div>
         <div id="shop-list" class="rpg-card-list"></div>
@@ -349,7 +349,7 @@
         <div class="sela-stage-figure">
           <div class="sela-contact-shadow"></div>
           <div class="sela-hand-glow"></div>
-          <img src="assets/ui/sela_portrait.png" alt="Sela" class="sela-stage-img">
+          <img src="assets/ui/sela_portrait.png" alt="" data-i18n-alt="html.sela" class="sela-stage-img">
         </div>
       </div>
     </div>
@@ -365,7 +365,7 @@
   <div id="ending-modal" class="modal-backdrop">
     <div class="modal-panel">
       <div class="modal-header">
-        <h2 id="ending-title" class="modal-title">Epílogo</h2>
+        <h2 id="ending-title" class="modal-title" data-i18n="html.epilogo"></h2>
       </div>
       <div id="ending-body" class="modal-body"></div>
     </div>
@@ -378,9 +378,9 @@
         <path d="M180 0 L138 36 L114 42 L86 78 L58 88 M138 36 L148 80 L168 112 M114 42 L98 18 L68 8" stroke="#D0E8F5" stroke-width="1.3" />
       </svg>
       <div class="acq-header-row">
-        <span id="acq-eyebrow" class="acq-eyebrow">Objeto obtenido</span>
+        <span id="acq-eyebrow" class="acq-eyebrow" data-i18n="html.objeto_obtenido"></span>
         <div class="acq-badges-right">
-          <span id="acq-category-badge" class="acq-category-badge">Objeto Clave</span>
+          <span id="acq-category-badge" class="acq-category-badge" data-i18n="html.objeto_clave"></span>
           <span id="acq-queue-pill" class="acq-queue-pill" style="display:none;">1 / 2</span>
         </div>
       </div>
@@ -396,13 +396,13 @@
         </div>
       </div>
       <div id="acq-next-action" class="acq-next-action" data-quest-type="main" style="display:none;">
-        <span id="acq-next-label" class="acq-next-label">Siguiente acción</span>
+        <span id="acq-next-label" class="acq-next-label" data-i18n="html.siguiente_accion"></span>
         <p id="acq-next-text" class="acq-next-text"></p>
       </div>
       <div class="acq-footer">
-        <span id="acq-hint" class="acq-hint">Pulsa E, Enter o Espacio para continuar</span>
-        <button id="btn-acq-equip" class="acq-accept-btn" type="button" style="display:none;">Equipar</button>
-        <button id="btn-acq-accept" class="acq-accept-btn" type="button">Aceptar</button>
+        <span id="acq-hint" class="acq-hint" data-i18n="html.pulsa_e_enter_o_espacio"></span>
+        <button id="btn-acq-equip" class="acq-accept-btn" type="button" style="display:none;" data-i18n="html.equipar"></button>
+        <button id="btn-acq-accept" class="acq-accept-btn" type="button" data-i18n="html.aceptar"></button>
       </div>
     </div>
   </div>

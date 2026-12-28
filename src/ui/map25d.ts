@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import type { PersistentProgress, ZoneId } from '../types';
 import {
   buildDynamicConnectors,
@@ -167,7 +168,7 @@ export class Map25DView {
     const sel = this.computeSelection();
     if (!sel.room || !sel.poi) {
       this.cb.onUiSfx('cancel');
-      this.cb.onBlockedNotice('Selecciona una región descubierta con punto de viaje rápido.');
+      this.cb.onBlockedNotice(_t('ui.map25d.selecciona_una_region_descubierta_con'));
       return false;
     }
     if (!sel.canFastTravel) {
@@ -365,7 +366,7 @@ export class Map25DView {
         poi: null,
         poiUnlocked: false,
         canFastTravel: false,
-        blockedReason: 'Mueve el cursor sobre una región del mapa.',
+        get blockedReason() { return _t('ui.map25d.mueve_el_cursor_sobre_una'); },
       };
     }
 
@@ -384,13 +385,13 @@ export class Map25DView {
     let blockedReason: string | null = null;
 
     if (fogState === 'undiscovered' || fogState === 'adjacent_hint') {
-      blockedReason = 'Región aún cubierta por la niebla. Explórala a pie para desbloquear su viaje rápido.';
+      blockedReason = _t('ui.map25d.region_aun_cubierta_por_la');
     } else if (fogState === 'current') {
-      blockedReason = 'Te encuentras actualmente en esta región.';
+      blockedReason = _t('ui.map25d.te_encuentras_actualmente_en_esta');
     } else if (this.custodianCombatActive) {
-      blockedReason = 'Viaje rápido bloqueado durante combate contra un Custodio.';
+      blockedReason = _t('ui.map25d.viaje_rapido_bloqueado_durante_combate');
     } else if (!poi || !poiUnlocked) {
-      blockedReason = 'Punto de viaje rápido aún bloqueado.';
+      blockedReason = _t('ui.map25d.punto_de_viaje_rapido_aun');
     } else {
       canFastTravel = true;
     }
@@ -546,7 +547,7 @@ export class Map25DView {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = 'rgba(8, 10, 14, 0.85)';
-      const titleText = fog === 'adjacent_hint' ? '??? (Inexplorado)' : room.name;
+      const titleText = fog === 'adjacent_hint' ? _t('ui.map25d.inexplorado') : room.name;
       ctx.fillText(titleText, labelPos.x + 1, labelPos.y + 1);
       ctx.fillStyle =
         fog === 'current'

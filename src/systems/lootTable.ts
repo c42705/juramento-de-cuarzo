@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import { ITEMS } from '../data/items';
 import type { ItemRarity } from '../types';
 
@@ -22,11 +23,11 @@ export interface LootDropResult {
 
 /** Unica lista de rarezas: nombre y color de menus, avisos, tienda, forja y botin del suelo */
 export const RAREZAS: Record<ItemRarity, { nombre: string; color: string; hex: number }> = {
-  COMMON: { nombre: 'Común', color: '#b9bec7', hex: 0xb9bec7 },
-  UNCOMMON: { nombre: 'Poco común', color: '#45c463', hex: 0x45c463 },
-  RARE: { nombre: 'Raro', color: '#3f9bff', hex: 0x3f9bff },
-  EPIC: { nombre: 'Épico', color: '#b266ff', hex: 0xb266ff },
-  LEGENDARY: { nombre: 'Legendario', color: '#ff9d2e', hex: 0xff9d2e },
+  COMMON: { get nombre() { return _t('sistemas.lootTable.comun'); }, color: '#b9bec7', hex: 0xb9bec7 },
+  UNCOMMON: { get nombre() { return _t('sistemas.lootTable.poco_comun'); }, color: '#45c463', hex: 0x45c463 },
+  RARE: { get nombre() { return _t('sistemas.lootTable.raro'); }, color: '#3f9bff', hex: 0x3f9bff },
+  EPIC: { get nombre() { return _t('sistemas.lootTable.epico'); }, color: '#b266ff', hex: 0xb266ff },
+  LEGENDARY: { get nombre() { return _t('sistemas.lootTable.legendario'); }, color: '#ff9d2e', hex: 0xff9d2e },
 };
 
 export const ORDEN_RAREZA: ItemRarity[] = ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'];

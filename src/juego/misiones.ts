@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import { DIALOGOS } from '../contenido/carga';
 import { cumple, rellena } from '../contenido/motor';
 import { hazEfectos, nivelDeDialogo, ponAlDia, revisaMisiones, terminaCharla } from './historia';
@@ -44,8 +45,8 @@ export function ganaExperiencia(this: JuramentoGame, cantidad: number): number {
     const mejoras = mejorasNuevasDeEspecial(this.progress.equippedWeapon, nivelAntes, this.progress.level);
     const avisos = [...nombres, ...mejoras];
     this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
-    this.spawnWorldFloatingText(this.playerGroup.position.x, 2.6, this.playerGroup.position.z, '¡SUBE DE NIVEL!', 'parry');
-    this.hud.toast(`Nivel ${this.progress.level}${avisos.length ? ` · ${avisos.join(' · ')}` : ''}`, 2.4);
+    this.spawnWorldFloatingText(this.playerGroup.position.x, 2.6, this.playerGroup.position.z, _t('juego.misiones.sube_de_nivel'), 'parry');
+    this.hud.toast(_t('juego.misiones.nivel', { p0: this.progress.level, p1: avisos.length ? ` · ${avisos.join(' · ')}` : '' }), 2.4);
     // la muerte, el cofre y la mision ya guardan por su cuenta
     void saveProgress(this.snapshotProgress());
   }
@@ -64,7 +65,7 @@ export function prioritizeQuest(this: JuramentoGame, questId: string): void {
   if (!res) return;
   this.audio.sfx('ui');
   this.refreshQuestMarkers();
-  const slotLabel = res.quest.type === 'main' ? 'Principal activa' : 'Secundaria activa';
+  const slotLabel = res.quest.type === 'main' ? _t('juego.misiones.principal_activa') : _t('juego.misiones.secundaria_activa');
   const msg = res.replacedTitle
     ? `${slotLabel}: ${res.quest.title} (reemplaza a ${res.replacedTitle})`
     : `${slotLabel}: ${res.quest.title}`;
@@ -160,7 +161,7 @@ export function triggerInteract(this: JuramentoGame): void {
 
 /** Aviso discreto de nivel recomendado (solo si faltan 5 o mas niveles) */
 export function avisaNivel(this: JuramentoGame, recomendado: number): void {
-  if (recomendado - this.progress.level >= 5) this.hud.toast(`Nivel recomendado ${recomendado}`, 2.8);
+  if (recomendado - this.progress.level >= 5) this.hud.toast(_t('juego.misiones.nivel_recomendado', { p0: recomendado }), 2.8);
 }
 
 export function openDialogue(this: JuramentoGame, nodeId: string, npcId?: string, inter?: string): void {
@@ -218,9 +219,9 @@ function abreCofreSuelto(g: JuramentoGame, inter: ZoneInteractable): void {
   g.progress.score += 120;
   if (c.monedas) {
     playerEconomy.addCoins(c.monedas);
-    g.hud.toast(`Cofre: ${precio(c.monedas, { signo: '+' })}`, 2, true);
+    g.hud.toast(_t('juego.misiones.cofre', { p0: precio(c.monedas, { signo: '+' }) }), 2, true);
   }
-  inter.label = 'Cofre vacío';
+  inter.label = _t('juego.misiones.cofre_vacio');
   g.hud.enqueueAcquisitionPopup(buildItemAcquisitionPayload(c.item));
   g.audio.suena('cofre', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('heal'));
   g.impactVfx.ring(inter.x, inter.z, 2.6, 0xffd46a);
@@ -240,7 +241,7 @@ export function abreBarreraVega(this: JuramentoGame): void {
   if (faltan.length) {
     this.audio.uiSfx('cancel');
     const donde = faltan.map((s) => `${s.nombre} (${ZONE_META[s.zona].name})`).join(', ');
-    this.hud.toast(`Faltan ${faltan.length} fragmento${faltan.length > 1 ? 's' : ''}: ${donde}`, 3.8);
+    this.hud.toast(_t('juego.misiones.faltan_fragmento', { p0: faltan.length, p1: faltan.length > 1 ? 's' : '', p2: donde }), 3.8);
     return;
   }
   p.barreraVegaAbierta = true;
@@ -256,7 +257,7 @@ export function abreBarreraVega(this: JuramentoGame): void {
     }
     this.syncArenaNpcsForBossBattle();
     this.audio.playBossPhaseBgm(1);
-    this.hud.toast('La barrera de cristal se abre: el Centinela despierta', 3);
+    this.hud.toast(_t('juego.misiones.la_barrera_de_cristal_se'), 3);
   }
   void saveProgress(this.snapshotProgress());
 }
@@ -312,18 +313,18 @@ export function updateProximityPrompts(this: JuramentoGame): void {
             this.progress.unlockedWeapons.push(inter.chestWeapon);
             this.progress.score += 300;
             this.progress.journalNotes.push(
-              'Colmillo de Escarcha obtenido: Reliquia hallada junto al Sendero del Molino.'
+              _t('juego.misiones.colmillo_de_escarcha_obtenido_reliquia')
             );
             this.audio.suena('cofre', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
-            this.hud.toast('¡Obtienes Colmillo de Escarcha!', 2.6);
+            this.hud.toast(_t('juego.misiones.obtienes_colmillo_de_escarcha'), 2.6);
             this.hud.enqueueAcquisitionPopup(buildWeaponAcquisitionPayload(inter.chestWeapon));
-            inter.label = 'Altar helado (Colmillo ya recogido)';
+            inter.label = _t('juego.misiones.altar_helado_colmillo_ya_recogido');
             this.refreshQuestMarkers();
             revisaMisiones(this);
             descubreReceta(this, RECETA_ALTAR_HELADO);
             void saveProgress(this.snapshotProgress());
           } else {
-            this.hud.toast('Ya llevas Colmillo de Escarcha en tu equipo.', 1.8);
+            this.hud.toast(_t('juego.misiones.ya_llevas_colmillo_de_escarcha'), 1.8);
           }
         } else if (inter.cofre) {
           abreCofreSuelto(this, inter);
@@ -346,11 +347,11 @@ export function updateProximityPrompts(this: JuramentoGame): void {
         : !portal.requiresKeyItem || (this.progress.inventory[portal.requiresKeyItem] ?? 0) > 0;
       if (!gateUnlocked) {
         const reqKey = portal.requiresKeyItem;
-        const keyName = reqKey ? ITEMS[reqKey]?.name ?? 'Objeto Clave' : 'romper antes su sello';
-        this.nearestInteractLabel = `Sellado · ${portal.gateId ? `Requiere ${keyName}` : keyName}`;
+        const keyName = reqKey ? ITEMS[reqKey]?.name ?? _t('juego.misiones.objeto_clave') : _t('juego.misiones.romper_antes_su_sello');
+        this.nearestInteractLabel = _t('juego.misiones.sellado', { p0: portal.gateId ? _t('juego.misiones.requiere', { p0: keyName }) : keyName });
         this.nearestInteractAction = () => {
           this.audio.uiSfx('cancel', 1.0, 'puerta_cerrada');
-          this.hud.toast(portal.lockedReason ?? `Paso sellado: requiere ${keyName} para avanzar.`, 2.8);
+          this.hud.toast(portal.lockedReason ?? _t('juego.misiones.paso_sellado_requiere_para_avanzar', { p0: keyName }), 2.8);
         };
         return;
       }

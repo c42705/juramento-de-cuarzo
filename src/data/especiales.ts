@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import type { StatusType, WeaponId } from '../types';
 
 /**
@@ -52,48 +53,48 @@ export interface EspecialDef {
 
 export const ESPECIALES: Record<WeaponId, EspecialDef> = {
   'weapon.cracked_sword': {
-    nombre: 'Último Filo',
-    texto: 'Un solo tajo enorme al frente; pega más cuanto menos vida queda a Sela.',
+    get nombre() { return _t('especiales.ultimo_filo'); },
+    get texto() { return _t('especiales.un_solo_tajo_enorme_al'); },
     tipo: 'ultimoFilo', mult: 0.8, multMax: 1.6, vidaMinima: 0.1, alcance: 4.6, radio: 2.2, centro: 2.4,
   },
   'weapon.vado_blade': {
-    nombre: 'Corriente del Vado',
-    texto: 'Cinco tajos seguidos avanzando cinco metros.',
+    get nombre() { return _t('especiales.corriente_del_vado'); },
+    get texto() { return _t('especiales.cinco_tajos_seguidos_avanzando_cinco'); },
     tipo: 'corriente', mult: 1, golpes: 5, avance: 5, radio: 2.8,
   },
   'weapon.quartz_dagger': {
-    nombre: 'Mil Facetas',
-    texto: 'Aparece tras el rival más cercano y le da ocho puñaladas.',
+    get nombre() { return _t('especiales.mil_facetas'); },
+    get texto() { return _t('especiales.aparece_tras_el_rival_mas'); },
     tipo: 'facetas', mult: 1.1, golpes: 8, buscaRival: 6, radio: 1.5, trasRival: 0.75,
   },
   'weapon.salt_saber': {
-    nombre: 'Marea Blanca',
-    texto: 'Una ola ancha avanza ocho metros y deja Salitre seis segundos.',
+    get nombre() { return _t('especiales.marea_blanca'); },
+    get texto() { return _t('especiales.una_ola_ancha_avanza_ocho'); },
     tipo: 'marea', mult: 0.8, alcance: 8, radio: 2.6, velocidad: 10, estado: { id: 'brine', duracion: 6 },
   },
   'weapon.ash_greatsword': {
-    nombre: 'Derrumbe',
-    texto: 'Una grieta recta de siete metros que rompe la postura al triple.',
+    get nombre() { return _t('especiales.derrumbe'); },
+    get texto() { return _t('especiales.una_grieta_recta_de_siete'); },
     tipo: 'derrumbe', mult: 0.9, alcance: 7, anchura: 1.1, posturaMult: 3,
   },
   'weapon.quartz_estoc': {
-    nombre: 'Aguja del Cuarzo',
-    texto: 'Una estocada que atraviesa a todos en una línea de nueve metros.',
+    get nombre() { return _t('especiales.aguja_del_cuarzo'); },
+    get texto() { return _t('especiales.una_estocada_que_atraviesa_a'); },
     tipo: 'aguja', mult: 1, alcance: 9, anchura: 0.9, velocidad: 18,
   },
   'weapon.sun_edge': {
-    nombre: 'Amanecer',
-    texto: 'Columnas de fuego avanzan hacia el rival',
+    get nombre() { return _t('especiales.amanecer'); },
+    get texto() { return _t('especiales.columnas_de_fuego_avanzan_hacia'); },
     tipo: 'legendario', mult: 1,
   },
   'weapon.frost_fang': {
-    nombre: 'Invierno de la Sima',
-    texto: 'Un bosque de hielo congela lo que toca',
+    get nombre() { return _t('especiales.invierno_de_la_sima'); },
+    get texto() { return _t('especiales.un_bosque_de_hielo_congela'); },
     tipo: 'legendario', mult: 1,
   },
   'weapon.night_verdict': {
-    nombre: 'Juicio Nocturno',
-    texto: 'Cruza al rival y seis cortes caen después',
+    get nombre() { return _t('especiales.juicio_nocturno'); },
+    get texto() { return _t('especiales.cruza_al_rival_y_seis'); },
     tipo: 'legendario', mult: 1,
   },
 };
@@ -104,11 +105,11 @@ export const esJefeOSubjefe = (e: { arch: { isBoss: boolean }; esSubjefe?: boole
 
 /** Mejoras por nivel de Sela, iguales para las nueve armas (se suman al llegar al nivel). */
 export const MEJORAS_ESPECIAL = [
-  { nivel: 55, dano: 0.1, texto: '+10 % de daño del especial' },
-  { nivel: 65, alcance: 0.15, texto: '+15 % de alcance o anchura' },
-  { nivel: 75, dano: 0.1, texto: 'otro +10 % de daño' },
-  { nivel: 82, recarga: 0.5, texto: 'devuelve 0,5 de ATB si alcanza a alguien' },
-  { nivel: 88, dano: 0.1, grande: 1.35, texto: '+10 % de daño y el golpe final sale más grande' },
+  { nivel: 55, dano: 0.1, get texto() { return _t('especiales.10_de_dano_del_especial'); } },
+  { nivel: 65, alcance: 0.15, get texto() { return _t('especiales.15_de_alcance_o_anchura'); } },
+  { nivel: 75, dano: 0.1, get texto() { return _t('especiales.otro_10_de_dano'); } },
+  { nivel: 82, recarga: 0.5, get texto() { return _t('especiales.devuelve_0_5_de_atb'); } },
+  { nivel: 88, dano: 0.1, grande: 1.35, get texto() { return _t('especiales.10_de_dano_y_el'); } },
 ] as const;
 
 /** Escala visual/area del golpe final al nivel 88. */
@@ -138,7 +139,7 @@ export function mejorasEspecial(nivel: number): { nivel: number; texto: string; 
 
 /** Mejoras que se abren al pasar de un nivel a otro (aviso al subir, como con los hechizos). */
 export function mejorasNuevasDeEspecial(arma: WeaponId, antes: number, ahora: number): string[] {
-  const nombre = ESPECIALES[arma]?.nombre ?? 'Especial';
+  const nombre = ESPECIALES[arma]?.nombre ?? _t('especiales.especial');
   return MEJORAS_ESPECIAL.filter((x) => antes < x.nivel && ahora >= x.nivel).map((x) => `${nombre} · ${x.texto}`);
 }
 

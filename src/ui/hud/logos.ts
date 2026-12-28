@@ -1,3 +1,4 @@
+import { t as _t } from '../../i18n/index';
 import { ZONE_META } from '../../data/narrative';
 import type { ZoneId } from '../../types';
 import { rutaAsset } from '../../systems/rutas';
@@ -110,7 +111,7 @@ export function dibujaFlotante(el: HTMLElement, texto: string, tipo: TipoFlotant
   const p = palabra(m[1] ?? m[3] ?? '');
   if (p) el.append(p);
   // critico enorme: ademas del numero, el logotipo
-  if (tipo === 'crit' && Number(m[2]) >= DANO_GIGANTE) muestraAnuncio('¡CRÍTICO!');
+  if (tipo === 'crit' && Number(m[2]) >= DANO_GIGANTE) muestraAnuncio(_t('hud.critico'));
   el.append(cifras(Number(m[2]), tipo));
   return true;
 }
@@ -123,7 +124,7 @@ export function muestraAnuncio(texto: string): boolean {
   if (!a || !capa) return false;
   // DEFEATED manda sobre todo: subir de nivel espera su turno y lo demas se calla
   if (document.querySelector('#zona-logo .derrota')) {
-    if (texto === '¡SUBE DE NIVEL!') window.setTimeout(() => muestraAnuncio(texto), 2750);
+    if (texto === _t('hud.sube_de_nivel')) window.setTimeout(() => muestraAnuncio(texto), 2750);
     return true;
   }
   if (capa.firstElementChild && Number(capa.dataset.peso) > a.peso) return true;

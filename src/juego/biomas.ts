@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import * as THREE from 'three';
 import { saveProgress } from '../systems/storage';
 import type { Mazmorra, PiezaMaz, Via } from '../world/zonas/plano';
@@ -25,9 +26,9 @@ export function golpeaBioma(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): boolean
   return false;
 }
 export function interactuaBioma(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): [string, () => void] | null {
-  if (p.tipo === 'l') return ['Apagar el farol', () => apaga(g, m, p)];
-  if (p.tipo === 'v') return ['Empujar la vagoneta', () => empuja(g, m, p)];
-  if (p.tipo === 'X') return ['Tapón de roca · ningún filo puede con él', () => { g.audio.uiSfx('cancel'); g.hud.toast('Hace falta un impacto enorme. La vía llega justo hasta aquí.', 2.6); }];
+  if (p.tipo === 'l') return [_t('juego.biomas.apagar_el_farol'), () => apaga(g, m, p)];
+  if (p.tipo === 'v') return [_t('juego.biomas.empujar_la_vagoneta'), () => empuja(g, m, p)];
+  if (p.tipo === 'X') return [_t('juego.biomas.tapon_de_roca_ningun_filo'), () => { g.audio.uiSfx('cancel'); g.hud.toast(_t('juego.biomas.hace_falta_un_impacto_enorme'), 2.6); }];
   return null;
 }
 
@@ -38,9 +39,9 @@ function apaga(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   g.audio.suena('farol_apaga', { volume: 0.5, rate: 1.5, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('block', { volume: 0.5, rate: 1.5 }));
   g.vfxParticles.burst(p.x, 2.5, p.z, 0x8a8f9c, 14, { speed: 0.9, upward: 1.6, gravity: -0.6, life: 1.1, spread: 0.2 });
   const faltan = m.piezas.filter((q) => q.tipo === 'l' && !q.hecha).length;
-  if (faltan) g.hud.toast(faltan === 1 ? 'Queda un farol. La roca zumba.' : `Quedan ${faltan} faroles encendidos`, 2.2);
+  if (faltan) g.hud.toast(faltan === 1 ? _t('juego.biomas.queda_un_farol_la_roca') : _t('juego.biomas.quedan_faroles_encendidos', { p0: faltan }), 2.2);
   else {
-    g.hud.toast('A oscuras, la veta despierta: la roca se abre al sur', 3.2);
+    g.hud.toast(_t('juego.biomas.a_oscuras_la_veta_despierta'), 3.2);
     g.shakeTimer = Math.max(g.shakeTimer, 0.35);
     g.audio.playSwordSfx('crystal', { volume: 0.9, rate: 0.6 });
   }
@@ -134,7 +135,7 @@ export function updateBioma(g: JuramentoGame, m: Mazmorra, dt: number, sx: numbe
     for (const [c, n] of [[0x8a8fa2, 26], [0x55dcff, 16], [0xa778ff, 12], [0x9a6a3c, 14]] as const) g.impactVfx.shatter(x - 0.4, 0.9, z, -1, 0, n, c);
     for (const l of [-1, 1]) for (let i = 0; i < 3; i++) g.impactVfx.dust(t.x + i * 0.5, t.z + l * 0.6, l, 7);
     g.spawnCoinDropCluster(x + 1.6, z, 6);
-    g.hud.toast('El tapón revienta: hay una cámara detrás', 2.8);
+    g.hud.toast(_t('juego.biomas.el_tapon_revienta_hay_una'), 2.8);
     void saveProgress(g.snapshotProgress());
   }
   let faroles = 0, apagados = 0;

@@ -15,18 +15,18 @@ export interface ZoneMeta {
 }
 
 export const ZONE_META = Object.fromEntries(Object.entries(ZONAS_DATOS).map(([id, z]) => [id, {
-  id, name: z.nombre, subtitle: z.subtitulo, isSettlement: z.pueblo, isNight: z.noche, hasQuartzStorm: z.tormenta,
+  id, get name() { return z.nombre; }, get subtitle() { return z.subtitulo; }, isSettlement: z.pueblo, isNight: z.noche, hasQuartzStorm: z.tormenta,
 }])) as Record<ZoneId, ZoneMeta>;
 
 const lado = (voz: string): 'left' | 'right' => (voz === 'sela' ? 'left' : 'right');
 
 export const DIALOGUES: Record<string, DialogueNode> = Object.fromEntries(Object.entries(DIALOGOS).map(([id, d]) => {
-  const lines = d.lineas.map((l) => ({ speaker: VOCES[l.quien]?.nombre ?? l.quien, side: lado(l.quien), portrait: rutaDibujo(VOCES[l.quien]?.retrato, 'retrato'), expression: l.gesto, text: l.texto }));
+  const lines = d.lineas.map((l) => ({ get speaker() { return VOCES[l.quien]?.nombre ?? l.quien; }, side: lado(l.quien), portrait: rutaDibujo(VOCES[l.quien]?.retrato, 'retrato'), expression: l.gesto, get text() { return l.texto; } }));
   const otra = lines.find((l) => l.side === 'right') ?? lines[0];
   return [id, {
-    id, speaker: otra.speaker, side: otra.side, portrait: otra.portrait, npcPortrait: otra.side === 'right' ? otra.portrait : undefined, expression: otra.expression,
-    text: lines[0].text, lines,
-    choices: d.opciones.map((o) => ({ label: o.texto, nextNode: o.va, condition: o.si === undefined ? undefined : (p) => cumple(p, o.si) })),
+    id, get speaker() { return otra.speaker; }, side: otra.side, portrait: otra.portrait, npcPortrait: otra.side === 'right' ? otra.portrait : undefined, expression: otra.expression,
+    get text() { return lines[0].text; }, lines,
+    choices: d.opciones.map((o) => ({ get label() { return o.texto; }, nextNode: o.va, condition: o.si === undefined ? undefined : (p) => cumple(p, o.si) })),
   } satisfies DialogueNode];
 }));
 
@@ -48,6 +48,6 @@ export interface EndingText {
 }
 
 export const ENDINGS = Object.fromEntries(Object.entries(FINALES).map(([id, f]) => [id, {
-  id, title: f.titulo, subtitle: f.subtitulo, imagePath: f.imagen, quote: f.frase, paragraphs: f.parrafos,
-  slides: f.paginas.map((d) => ({ imagePath: d.imagen, captionTitle: d.titulo, quote: d.frase, text: d.texto })),
+  id, get title() { return f.titulo; }, get subtitle() { return f.subtitulo; }, imagePath: f.imagen, get quote() { return f.frase; }, get paragraphs() { return f.parrafos; },
+  get slides() { return f.paginas.map((d) => ({ imagePath: d.imagen, get captionTitle() { return d.titulo; }, get quote() { return d.frase; }, get text() { return d.texto; } })); },
 }])) as Record<EndingId, EndingText>;

@@ -1,5 +1,6 @@
 import type { PersistentProgress, ZoneId } from '../types';
 import datos from '../../contenido/enemigos.json';
+import '../i18n/contenido';
 
 /** Subjefes del primer tramo. Vida ajustada con el robot para que la pelea dure 1,5-2,5 minutos; al aparecer se multiplica por la potencia de su nivel. */
 export interface SubjefeDef {

@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import { revisaMisiones } from './historia';
 import { llevaRush } from './bossRush';
 import { llevaNocturnos } from './nocturnos';
@@ -206,7 +207,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
     this.shieldActiveTimer = Math.max(0, this.shieldActiveTimer - rawDt);
     if (this.shieldActiveTimer <= 0) {
       this.deactivateShield(true);
-      this.hud.toast('Escudo de Cuarzo expirado (10 s enfriamiento)', 1.4);
+      this.hud.toast(_t('simulacion.escudo_de_cuarzo_expirado_10'), 1.4);
     }
   } else if (this.shieldCooldownTimer > 0) {
     this.shieldCooldownTimer = Math.max(0, this.shieldCooldownTimer - rawDt);
@@ -254,7 +255,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   recargaReserva(this.progress, dt, hasteMult);
   const abiertos = preparaEquipos(this.progress);
   llevaPractica(this, dt);
-  if (abiertos > (this.progress.tutorialArmas ? 1 : 2)) this.hud.toast(`${abiertos === 2 ? 'Segundo' : 'Tercer'} equipo: otra arma, otras habilidades y su propia carga · cruceta ◀ ▶ o tecla Q`, 6);
+  if (abiertos > (this.progress.tutorialArmas ? 1 : 2)) this.hud.toast(_t('simulacion.equipo_otra_arma_otras_habilidades', { p0: abiertos === 2 ? _t('simulacion.segundo') : _t('simulacion.tercer') }), 6);
   const curSeg = Math.floor(this.progress.atb);
   if (curSeg > prevSeg && curSeg > this.lastAtbSegment) {
     const rate = 0.96 + curSeg * 0.06;
@@ -550,14 +551,14 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   const bossHud: BossHudInfo | null = liveBoss && !liveBoss.dead
     ? {
         name: liveBoss.arch.name,
-        custodianTitle: liveBoss.arch.custodianTitle ?? 'Custodio',
+        custodianTitle: liveBoss.arch.custodianTitle ?? _t('simulacion.custodio'),
         phase: liveBoss.phase,
         phaseName:
           liveBoss.phaseTransitionState === 'kneeling_voice'
-            ? 'Arrodillado · Invulnerable'
+            ? _t('simulacion.arrodillado_invulnerable')
             : liveBoss.phaseTransitionState === 'kneeling_wait'
-            ? `Recuperando fuerzas · Fase ${'I'.repeat(liveBoss.despierta ?? 2)}`
-            : liveBoss.arch.phaseNames?.[liveBoss.phase - 1] ?? `Fase ${liveBoss.phase}`,
+            ? _t('simulacion.recuperando_fuerzas_fase', { p0: 'I'.repeat(liveBoss.despierta ?? 2) })
+            : liveBoss.arch.phaseNames?.[liveBoss.phase - 1] ?? _t('simulacion.fase', { p0: liveBoss.phase }),
         weaknessLabel: liveBoss.arch.weaknessLabel,
         hp: Math.max(0, liveBoss.hp),
         maxHp: liveBoss.maxHp,
@@ -674,13 +675,13 @@ export function updateQuartzStorm(this: JuramentoGame, dt: number): void {
   if (isRain !== (prevWeather === 'lluvia')) {
     this.audio.suena('lluvia', { bucle: isRain }, () => this.audio.setRainAmbience(isRain));
     if (isRain) {
-      this.hud.toast('Lluvia · Las quemaduras se extinguen más rápido', 2.5);
+      this.hud.toast(_t('simulacion.lluvia_las_quemaduras_se_extinguen'), 2.5);
     }
   }
 
   if (this.stormActive && !wasStorm) {
     this.audio.suena('tormenta');
-    this.hud.toast('Tormenta de cuarzo · Visibilidad reducida', 2.4);
+    this.hud.toast(_t('simulacion.tormenta_de_cuarzo_visibilidad_reducida'), 2.4);
     if (!this.practica && !this.rush && this.enemies.filter((e) => !e.dead).length < 4) {
       const ang = Math.random() * Math.PI * 2;
       const ex = Math.max(-19, Math.min(19, this.playerGroup.position.x + Math.cos(ang) * 8.5));

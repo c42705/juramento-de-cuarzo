@@ -1,3 +1,4 @@
+import { t as _t } from '../../i18n/index';
 import { rellena } from '../../contenido/motor';
 import { DIALOGUES } from '../../data/narrative';
 import { formatRichText } from '../../data/quests';
@@ -65,7 +66,7 @@ export function showDialogue(this: GameHUD, nodeId: string | null, progress: Per
     (defaultSide === 'right' ? node.portrait : undefined);
 
   this.dlgPortraitLeftImg.src = 'assets/ui/portrait_sela.png';
-  this.dlgPortraitLeftImg.alt = 'Sela';
+  this.dlgPortraitLeftImg.alt = _t('dialogo.sela');
   this.dlgPortraitLeft.classList.remove('hidden');
 
   if (npcPortrait && !npcPortrait.includes('sela')) {
@@ -113,18 +114,18 @@ export function showDialogueLine(this: GameHUD, index: number): void {
   this.dlgLineIdx = index;
 
   const exprLabels: Record<string, string> = {
-    solemne: 'Solemne',
-    serio: 'Serio',
-    cauteloso: 'Cauteloso',
-    inquieto: 'Inquieto',
-    severo: 'Severo',
-    reverente: 'Reverente',
+    get solemne() { return _t('dialogo.solemne'); },
+    get serio() { return _t('dialogo.serio'); },
+    get cauteloso() { return _t('dialogo.cauteloso'); },
+    get inquieto() { return _t('dialogo.inquieto'); },
+    get severo() { return _t('dialogo.severo'); },
+    get reverente() { return _t('dialogo.reverente'); },
   };
 
   this.dlgSpeaker.textContent = line.speaker;
   this.dlgNamePlate.setAttribute('data-side', line.side);
   const expr = line.expression ?? 'solemne';
-  this.dlgExprBadge.textContent = exprLabels[expr] ?? 'Solemne';
+  this.dlgExprBadge.textContent = exprLabels[expr] ?? _t('dialogo.solemne');
 
   // Update portrait textures if a line specifies a custom portrait
   if (line.side === 'left' && line.portrait) {
@@ -176,7 +177,7 @@ export function showDialogueLine(this: GameHUD, index: number): void {
   this.renderTypewriterText(this.dlgFormattedHtml, 0, false);
 
   if (this.dlgLines.length > 1) {
-    this.dlgFooterProgress.textContent = `Línea ${index + 1} / ${this.dlgLines.length}`;
+    this.dlgFooterProgress.textContent = _t('dialogo.linea', { p0: index + 1, p1: this.dlgLines.length });
   } else {
     this.dlgFooterProgress.textContent = '';
   }
@@ -319,16 +320,16 @@ export function syncDialogueFooterPrompts(this: GameHUD): void {
 
   if (this.dlgTyping) {
     this.dlgFooterPrompts.innerHTML = isCoarse
-      ? `<span class="prompt-item">Toca para completar</span>`
-      : `<span class="prompt-item">${psGlyph('cross')} / E Completar</span><span class="prompt-item">${psGlyph('circle')} Cerrar</span>`;
+      ? _t('dialogo.span_class_prompt_item_toca__3')
+      : _t('dialogo.span_class_prompt_item_e__2', { p0: psGlyph('cross'), p1: psGlyph('circle') });
   } else if (choicesVisible) {
     this.dlgFooterPrompts.innerHTML = isCoarse
-      ? `<span class="prompt-item">Toca una opción</span>`
-      : `<span class="prompt-item">${psGlyph('dpad')} Elegir</span><span class="prompt-item">${psGlyph('cross')} Confirmar</span><span class="prompt-item">${psGlyph('circle')} Cerrar</span>`;
+      ? _t('dialogo.span_class_prompt_item_toca')
+      : _t('dialogo.span_class_prompt_item_elegir', { p0: psGlyph('dpad'), p1: psGlyph('cross'), p2: psGlyph('circle') });
   } else {
     this.dlgFooterPrompts.innerHTML = isCoarse
-      ? `<span class="prompt-item">Toca para continuar</span>`
-      : `<span class="prompt-item">${psGlyph('cross')} / E Siguiente</span><span class="prompt-item">${psGlyph('circle')} Cerrar</span>`;
+      ? _t('dialogo.span_class_prompt_item_toca__2')
+      : _t('dialogo.span_class_prompt_item_e', { p0: psGlyph('cross'), p1: psGlyph('circle') });
   }
 }
 
@@ -405,7 +406,7 @@ export function openDialogueHistory(this: GameHUD): void {
   this.dlgBtnLog.classList.add('active');
   this.cb.onUiSfx('move');
   if (this.dlgHistory.length === 0) {
-    this.dlgHistoryList.innerHTML = `<p class="dlg-history-text">Aún no hay líneas registradas.</p>`;
+    this.dlgHistoryList.innerHTML = _t('dialogo.p_class_dlg_history_text');
   } else {
     this.dlgHistoryList.innerHTML = this.dlgHistory
       .map(

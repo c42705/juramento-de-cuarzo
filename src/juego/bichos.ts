@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import { potencia } from '../systems/nivel';
 import * as THREE from 'three';
 import { applyStatus, hasStatus, type LiveEnemy } from '../systems/combat';
@@ -526,7 +527,7 @@ export function paraEscudo(this: JuramentoGame, e: LiveEnemy, dano: number, fueg
   this.audio.suena('guardian_escudo', { volume: 0.6, rate: 0.95, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('block', { volume: 0.6, rate: 0.95 }));
   this.impactVfx.shatter(x, 1.1, e.z + 0.2, e.bicho.rig.mira * 0.5, 0.4, 5, 0xbfeaff);
   this.spawnWorldFloatingText(x, 2.4, e.z, 'ESCUDO', 'block');
-  if (!this.avisoEscudo) { this.avisoEscudo = true; this.hud.toast('El escudo para casi todo de frente: golpea cuando ataque, o rompe su guardia con un golpe cargado', 4); }
+  if (!this.avisoEscudo) { this.avisoEscudo = true; this.hud.toast(_t('juego.bichos.el_escudo_para_casi_todo'), 4); }
   return Math.round(dano * (fuego ? 0.6 : 0.35));
 }
 

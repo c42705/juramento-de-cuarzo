@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import * as THREE from 'three';
 import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
 import { playerEconomy } from '../systems/economy';
@@ -237,7 +238,7 @@ export function spawnWorldLootDrop(this: JuramentoGame, opts: {
 }): void {
   const zone = this.currentZone?.id ?? this.progress.zone;
   const [clampedX, clampedZ] = this.puntoLibreDeBotin(opts.x, opts.z);
-  let name = 'Botín';
+  let name = _t('juego.botin.botin');
   let iconPath = 'assets/icons/item_quartz_dust.png';
   if (opts.weaponId && WEAPONS[opts.weaponId]) {
     name = WEAPONS[opts.weaponId].name;
@@ -259,7 +260,7 @@ export function spawnWorldLootDrop(this: JuramentoGame, opts: {
     zone,
     x: clampedX,
     z: clampedZ,
-    label: `Recoger · ${name}`,
+    get label() { return _t('juego.botin.recoger', { p0: name }); },
     colorHex: opts.colorHex ?? RAREZAS[rarezaBotin(opts.itemId ? { ...opts, itemIds: [opts.itemId] } : opts)].hex,
     iconPath,
     itemIds: opts.itemId ? [opts.itemId] : undefined,
@@ -464,13 +465,13 @@ export function collectBossDrop(this: JuramentoGame, drop: PendingBossDrop): voi
   if (drop.custodian === 'rey_ciego' && this.currentZone?.id === 'alto_sello') {
     const altar = this.currentZone.interactables.find((i) => i.id === 'mother_altar');
     if (altar) {
-      altar.label = 'Tocar el Altar del Cristal Madre (Decidir Final)';
+      altar.label = _t('juego.botin.tocar_el_altar_del_cristal');
       altar.dialogueId = 'altar_ready';
     }
   }
 
   if (grantedNames.length > 0) {
-    this.hud.toast(`Recogido: ${grantedNames.join(', ')}`, 3.0, true);
+    this.hud.toast(_t('juego.botin.recogido', { p0: grantedNames.join(', ') }), 3.0, true);
   }
   this.refreshQuestMarkers();
   void saveProgress(this.snapshotProgress());

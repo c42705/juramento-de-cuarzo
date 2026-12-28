@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 /** Cinematica de apertura: sale al empezar una partida nueva y se salta con cualquier tecla, clic o boton. Para cambiarla basta sustituir el archivo. */
 const VIDEO = 'assets/video/apertura.mp4';
 /** Si en este tiempo no ha empezado a verse, se entra al juego sin ella */
@@ -14,7 +15,7 @@ export function reproduceApertura(): Promise<void> {
     capa.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;cursor:pointer';
     v.style.cssText = 'width:100%;height:100%;object-fit:contain';
     v.src = VIDEO; v.playsInline = true;
-    nota.textContent = 'Pulsa cualquier botón para saltar';
+    nota.textContent = _t('ui.apertura.pulsa_cualquier_boton_para_saltar');
     nota.style.cssText = 'position:absolute;right:2.5vw;bottom:3vh;color:#e9e2cf;opacity:.7;font:600 clamp(12px,1.1vw,18px) inherit;font-family:inherit;text-shadow:0 1px 3px #000';
     capa.append(v, nota); document.body.append(capa);
     let fin = false, cuadro = 0, antes = true; // los botones que ya venian pulsados no cuentan

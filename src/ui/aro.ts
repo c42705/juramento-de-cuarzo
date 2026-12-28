@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import { WEAPONS } from '../data/items';
 import { CARGA_MAX, colorArma } from '../systems/equipos';
 import type { PersistentProgress } from '../types';
@@ -76,7 +77,7 @@ export class Aro {
     s.textContent = CSS;
     document.head.append(s);
     const g = RADIO.map((r, k) => `<g class="g${k}">${[0, 1, 2, 3].map((i) => `${k ? '' : `<path class="filo" d="${arco(r, i)}" stroke-width="${GRUESO[0] + 2.4}"/>`}<path class="hueco" d="${arco(r, i)}" stroke-width="${GRUESO[k]}"/><path class="llena" pathLength="100" d="${arco(r, i)}" stroke-width="${GRUESO[k] - (k ? 0 : 1)}"/>`).join('')}</g>`).join('');
-    this.el.innerHTML = `<button class="arma" type="button"><img alt=""></button><svg class="barras" viewBox="0 0 100 100" aria-hidden="true">${g}</svg><i class="flecha izq"></i><i class="flecha der"></i>${BOTON.map((_, i) => `<button class="b b${i}" type="button"></button>`).join('')}<button class="bolsa" type="button" aria-label="Alternar habilidades y objetos"><img src="assets/icons/item_potion_minor.png" alt=""></button>`;
+    this.el.innerHTML = _t('ui.aro.button_class_arma_type_button', { p0: g, p1: BOTON.map((_, i) => `<button class="b b${i}" type="button"></button>`).join('') });
     this.svg = this.el.querySelector('svg.barras')!;
     this.grupos = [...this.svg.querySelectorAll('g')];
     this.llenas = this.grupos.map((x) => [...x.querySelectorAll<SVGPathElement>('.llena')]);
@@ -134,7 +135,7 @@ export class Aro {
       if (k !== this.claves[i]) {
         this.claves[i] = k;
         const pie = x.bloqueado
-          ? `<span class="nv">Nv. ${x.nivel}</span>`
+          ? _t('ui.aro.span_class_nv_nv_span', { p0: x.nivel })
           : x.coste !== undefined
           ? `<span class="coste">${Array.from({ length: Math.ceil(x.coste) }, (_, j) => `<i${j + 1 > x.coste! ? ' class="medio"' : ''}></i>`).join('')}</span>`
           : `<span class="quedan">${x.quedan}</span>`;

@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import * as THREE from 'three';
 import { LADO } from '../data/mazmorras';
 import { CARGA_MAX } from '../systems/equipos';
@@ -71,7 +72,7 @@ function monta(g: JuramentoGame): void {
   g.spawnEnemy('muneco_practica', 'errante', x, z);
   const muneco = g.enemies[0];
   muneco.pasiva = true;
-  muneco.arch = { ...muneco.arch, name: 'Muñeco de práctica' };
+  muneco.arch = { ...muneco.arch, get name() { return _t('juego.practica.muneco_de_practica'); } };
   muneco.hp = muneco.maxHp = VIDA;
   muneco.spriteMesh.visible = false;
   if (muneco.silhouetteMesh) muneco.silhouetteMesh.visible = false;
@@ -98,11 +99,11 @@ function monta(g: JuramentoGame): void {
 function pinta(p: Practica): void {
   p.aparato = aparatoActual();
   const pasos: Array<[string, string]> = [
-    ['Cambia de arma', botonesArma()],
-    ['Lanza una habilidad', botonesHabilidad(true)],
-    ['Cambia y lanza otra seguida', botonesArma()],
+    [_t('juego.practica.cambia_de_arma'), botonesArma()],
+    [_t('juego.practica.lanza_una_habilidad'), botonesHabilidad(true)],
+    [_t('juego.practica.cambia_y_lanza_otra_seguida'), botonesArma()],
   ];
-  p.panel.innerHTML = `<h3>${p.paso > 2 ? 'Práctica superada' : 'Práctica'}</h3>` + pasos.map(([t, b], i) => `<div class="${i < p.paso ? 'ok' : i === p.paso ? 'ya' : ''}"><i></i>${t}<span class="t">${b}</span></div>`).join('');
+  p.panel.innerHTML = `<h3>${p.paso > 2 ? _t('juego.practica.practica_superada') : _t('juego.practica.practica')}</h3>` + pasos.map(([t, b], i) => `<div class="${i < p.paso ? 'ok' : i === p.paso ? 'ya' : ''}"><i></i>${t}<span class="t">${b}</span></div>`).join('');
 }
 
 function sigue(g: JuramentoGame, p: Practica, dt: number): void {

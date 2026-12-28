@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import type { EnemyKind } from '../systems/combat';
 import type { AccessoryId, StatusType, ZoneId } from '../types';
 
@@ -167,7 +168,7 @@ export const PLANOS: Partial<Record<ZoneId, Plano>> = {
     cofres: [{ item: 'potion_major', cantidad: 1, monedas: 40 }, { item: 'elemental_catalyst', cantidad: 1, monedas: 60 }, { monedas: 90 }, { accesorio: 'acc.amber_heart', monedas: 50 }],
     trampa: { estado: 'stagger', ciclo: 3, nuevo: 'petrify' },
     anillos: [5, 3, 8],
-    textos: { luz: 'tocón', luces: 'tocones', reja: 'Raíces del Árbol Padre', pista: 'Las raíces no ceden. Hay tres tocones con luz dentro, y cada uno tiene su edad.', abre: 'El Árbol Padre reconoce a sus hijos: las raíces se apartan' },
+    textos: { get luz() { return _t('mazmorras.tocon'); }, luces: 'tocones', get reja() { return _t('mazmorras.raices_del_arbol_padre'); }, get pista() { return _t('mazmorras.las_raices_no_ceden_hay'); }, get abre() { return _t('mazmorras.el_arbol_padre_reconoce_a'); } },
   },
   // Dos compuertas vacian la balsa donde se hundio la barca. La costra fina solo aguanta un paso
   marisma_sal: {
@@ -199,7 +200,7 @@ export const PLANOS: Partial<Record<ZoneId, Plano>> = {
     enemigos: { 1: { kind: 'garza' }, 2: { kind: 'garza_vieja' }, 3: { kind: 'garza' } },
     cofres: [{ monedas: 45 }, { item: 'potion_minor', cantidad: 2, monedas: 25 }, { accesorio: 'acc.salt_shell', monedas: 40 }],
     trampa: { estado: 'burn', ciclo: 3, nuevo: 'brine' },
-    textos: { luz: 'compuerta', luces: 'compuertas', reja: 'Balsa honda', pista: 'Demasiado honda. Si las dos compuertas estuvieran abiertas, se vaciaría.', abre: 'La balsa se vacía: asoma una barca en el fondo' },
+    textos: { luz: 'compuerta', luces: 'compuertas', get reja() { return _t('mazmorras.balsa_honda'); }, get pista() { return _t('mazmorras.demasiado_honda_si_las_dos'); }, get abre() { return _t('mazmorras.la_balsa_se_vacia_asoma'); } },
   },
   // Tres braseros abren el santuario del norte: uno en la cornisa del oeste, otro en medio del lago helado y otro en el mirador del sureste
   cumbres_heladas: {
@@ -231,7 +232,7 @@ export const PLANOS: Partial<Record<ZoneId, Plano>> = {
     enemigos: { 1: { kind: 'guardian' }, 2: { kind: 'vigia_escarcha' }, 3: { kind: 'guardian' } },
     cofres: [{ accesorio: 'acc.summit_bell', monedas: 60 }, { item: 'potion_major', cantidad: 1, monedas: 40 }, { item: 'elemental_catalyst', cantidad: 2, monedas: 80 }, { item: 'resurrection_ember', cantidad: 1 }],
     trampa: { estado: 'chill', ciclo: 3.2 },
-    textos: { luz: 'brasero', luces: 'braseros', reja: 'Puerta helada · faltan fuegos', pista: 'El hielo no cede. La losa del camino hablaba de tres fuegos.', abre: 'Los tres fuegos arden: el hielo de la puerta se deshace' },
+    textos: { luz: 'brasero', luces: 'braseros', get reja() { return _t('mazmorras.puerta_helada_faltan_fuegos'); }, get pista() { return _t('mazmorras.el_hielo_no_cede_la'); }, get abre() { return _t('mazmorras.los_tres_fuegos_arden_el'); } },
     viento: 9,
   },
   // Llave al fondo de la galeria por donde pasan las vagonetas; al este, el salon de la geoda; al oeste, la camara tras el tapon

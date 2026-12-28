@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import type { BossClip } from '../data/jefesLibreto';
 import type { JefeRig } from './jefeRig';
 import type { BichoRig } from './bichoRig';
@@ -6,6 +7,7 @@ import type { ElementType, StatusInstance, StatusType } from '../types';
 import type { StatusParticleRig } from './statusParticles';
 import type { EnemyLootTier } from './lootTable';
 import enemigos from '../../contenido/enemigos.json';
+import '../i18n/contenido';
 
 export type EnemyKind =
   | 'errante'
@@ -48,6 +50,8 @@ export interface EnemyArchetype {
   telegraphTime: number;
   element: ElementType;
   weakness: ElementType;
+  /** segunda debilidad (custodios): también x1,5 */
+  weakness2?: ElementType;
   weaknessLabel: string;
   lootTier: EnemyLootTier;
   enemyTier: 1 | 2 | 3;
@@ -187,15 +191,15 @@ export function applyStatus(statuses: StatusInstance[], type: StatusType, durati
 
 export function statusDisplayName(type: StatusType): string {
   switch (type) {
-    case 'burn': return 'Quemadura';
-    case 'chill': return 'Frío';
-    case 'frozen': return 'Congelado';
-    case 'haste': return 'Celeridad';
-    case 'marked': return 'Marcado';
-    case 'stagger': return 'Tambaleo';
-    case 'brine': return 'Salitre';
-    case 'petrify': return 'Petrificación';
-    case 'silence': return 'Silencio';
-    case 'bleed': return 'Sangrado';
+    case 'burn': return _t('sistemas.combat.quemadura');
+    case 'chill': return _t('sistemas.combat.frio');
+    case 'frozen': return _t('sistemas.combat.congelado');
+    case 'haste': return _t('sistemas.combat.celeridad');
+    case 'marked': return _t('sistemas.combat.marcado');
+    case 'stagger': return _t('sistemas.combat.tambaleo');
+    case 'brine': return _t('sistemas.combat.salitre');
+    case 'petrify': return _t('sistemas.combat.petrificacion');
+    case 'silence': return _t('sistemas.combat.silencio');
+    case 'bleed': return _t('sistemas.combat.sangrado');
   }
 }

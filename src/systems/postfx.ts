@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -5,7 +6,8 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import type { PostFxLevel } from '../types';
 
-export const POSTFX_NIVELES = ['No', 'Suave', 'Medio', 'Fuerte'] as const;
+const POSTFX_CLAVES = ['sistemas.postfx.no', 'sistemas.postfx.suave', 'sistemas.postfx.medio', 'sistemas.postfx.fuerte'];
+export const POSTFX_NIVELES = new Proxy(['', '', '', ''], { get: (t, p) => (typeof p === 'string' && /^[0-3]$/.test(p) ? _t(POSTFX_CLAVES[Number(p)]) : Reflect.get(t, p)) }) as unknown as readonly [string, string, string, string];
 const CHROMA_VALS = [0.0, 0.0018, 0.0036, 0.0064] as const;
 const GRAIN_VALS = [0.0, 0.045, 0.095, 0.17] as const;
 

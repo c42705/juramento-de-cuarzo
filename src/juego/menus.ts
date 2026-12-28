@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import { aguante } from '../systems/nivel';
 import { abiertosDe } from '../data/hechizosArma';
 import { aplicaOrden, cambiaEquipo, ordenArma, ponArmaEn } from '../systems/equipos';
@@ -106,7 +107,7 @@ export function applyConsumableEffect(this: JuramentoGame, itemId: string): bool
   } else if (objetoEstado) {
     this.quitaEstadoSela(objetoEstado.estado);
     this.protegeEstadoSela(objetoEstado.estado, 20);
-    this.hud.toast(`${ITEMS[itemId]?.name ?? objetoEstado.nombre}: protegido contra ${objetoEstado.nombre} (20 s)`, 1.9);
+    this.hud.toast(_t('juego.menus.protegido_contra_20_s', { p0: ITEMS[itemId]?.name ?? objetoEstado.nombre, p1: objetoEstado.nombre }), 1.9);
     this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
     const color = itemId === 'balsamo_sal' ? 0xcfe3d8 : itemId === 'resina_templada' ? 0xd99a2b : itemId === 'diapason_cuarzo' ? 0x8d7bb5 : 0xa8323e;
     this.vfxParticles.burst(px, 1.0, pz, color, 14, { speed: 2.8, upward: 2.2, life: 0.4 });
@@ -143,12 +144,12 @@ export function useQuickItemSlot(this: JuramentoGame, slotIndex: number): void {
   const qty = this.progress.inventory[itemId] ?? 0;
   if (!def || qty <= 0) {
     this.audio.uiSfx('cancel');
-    this.hud.toast(`Sin existencias de ${def?.name ?? 'objeto rápido'}.`, 1.8);
+    this.hud.toast(_t('juego.menus.sin_existencias_de', { p0: def?.name ?? _t('juego.menus.objeto_rapido') }), 1.8);
     return;
   }
   if (this.applyConsumableEffect(itemId)) {
     this.hud.flashBattleCommand(`item${slotIndex}` as 'item0' | 'item1' | 'item2' | 'item3');
-    this.hud.toast(`Usado: ${def.name} (×${this.progress.inventory[itemId] ?? 0})`, 1.8);
+    this.hud.toast(_t('juego.menus.usado', { p0: def.name, p1: this.progress.inventory[itemId] ?? 0 }), 1.8);
   }
 }
 
@@ -247,7 +248,7 @@ export function buyFromShop(this: JuramentoGame,
     if (!w || this.progress.unlockedWeapons.includes(w.id) || !playerEconomy.removeCoins(price)) return;
     this.progress.unlockedWeapons.push(w.id);
     ordenArma(this.progress, w.id);
-    this.hud.toast(`Filo adquirido: ${w.name}`, 2.0);
+    this.hud.toast(_t('juego.menus.filo_adquirido', { p0: w.name }), 2.0);
     popupToShow = buildWeaponAcquisitionPayload(w.id);
   } else if (kind === 'equip') {
     const eq = EQUIPMENT[itemId as ArmorId | AccessoryId];
@@ -331,7 +332,7 @@ export function craftRecipe(this: JuramentoGame, recipeId: string): boolean {
   );
   if (!check.ok) {
     this.audio.uiSfx('cancel');
-    this.hud.toast(check.reason ?? 'No se puede forjar esta receta.', 1.8);
+    this.hud.toast(check.reason ?? _t('juego.menus.no_se_puede_forjar_esta'), 1.8);
     return false;
   }
 
@@ -360,7 +361,7 @@ export function craftRecipe(this: JuramentoGame, recipeId: string): boolean {
   }
 
   this.audio.uiSfx('confirm', 1.0, 'forjar');
-  this.hud.toast(`Forja completada: ${rec.name}`, 2.2);
+  this.hud.toast(_t('juego.menus.forja_completada', { p0: rec.name }), 2.2);
   if (this.screen === 'shop' && this.activeShopId) {
     this.hud.showShop(this.activeShopId, this.progress);
   } else if (this.screen === 'menu') {

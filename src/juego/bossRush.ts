@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import { EQUIPMENT } from '../data/items';
 import { SUBJEFES } from '../data/subjefes';
 import type { JuramentoGame } from '../main';
@@ -17,9 +18,9 @@ interface Paso { kind: string; nombre: string; zona: ZoneId; x: number; z: numbe
 const sala = (id: string): Paso => { const s = SUBJEFES.find((q) => q.id === id)!; return { kind: id, nombre: s.nombre, zona: s.zona, x: 0, z: 7 }; };
 export const RUTA: Paso[] = [
   sala('garza_blanca'), sala('mastin_brasas'), sala('confesor_pendulo'),
-  { kind: 'centinela', nombre: 'Centinela de Cuarzo', zona: 'vega_cuarzo', x: 0, z: 5.2 },
-  { kind: 'maren', nombre: 'Maren, Nodriza de la Sima', zona: 'sima_cuarzo', x: 4, z: 3 },
-  { kind: 'rey_ciego', nombre: 'El Rey Ciego', zona: 'alto_sello', x: 0, z: 7 },
+  { kind: 'centinela', get nombre() { return _t('boss_rush.centinela_de_cuarzo'); }, zona: 'vega_cuarzo', x: 0, z: 5.2 },
+  { kind: 'maren', get nombre() { return _t('boss_rush.maren_nodriza_de_la_sima'); }, zona: 'sima_cuarzo', x: 4, z: 3 },
+  { kind: 'rey_ciego', get nombre() { return _t('boss_rush.el_rey_ciego'); }, zona: 'alto_sello', x: 0, z: 7 },
 ];
 /** Respiro tras cada victoria: los custodios tardan mas en deshacerse */
 const RESPIRO = { subjefe: 4.5, custodio: 7.5 };
@@ -102,7 +103,7 @@ function entra(g: JuramentoGame, sela = g.progress): void {
   for (const e of g.enemies) e.arch = { ...e.arch, aggroRange: 40 }; // aqui nadie espera a que se acerquen
   g.updateTouchControls();
   g.audio.playBossPhaseBgm(1);
-  g.hud.toast(`Combate ${r.i + 1} de ${RUTA.length} · ${paso.nombre}`, 3.2);
+  g.hud.toast(_t('boss_rush.combate_de', { p0: r.i + 1, p1: RUTA.length, p2: paso.nombre }), 3.2);
 }
 
 export function llevaRush(g: JuramentoGame, dt: number): void {
@@ -131,15 +132,15 @@ export function caeEnRush(g: JuramentoGame, e: LiveEnemy): void {
   g.hud.toast(`${RUTA[r.i].nombre} · ${reloj(r.tiempos[r.i])}`, 3);
 }
 
-export const rotuloRush = (r: Rush): string => `Boss Rush · ${Math.min(r.i + 1, RUTA.length)} de ${RUTA.length} · ${reloj(r.t)}`;
+export const rotuloRush = (r: Rush): string => _t('boss_rush.boss_rush_de', { p0: Math.min(r.i + 1, RUTA.length), p1: RUTA.length, p2: reloj(r.t) });
 
 const tabla = (r: Rush): string => `<div class="rush-tiempos">${RUTA.map((p, i) => `<div${r.tiempos[i] === undefined ? ' class="falta"' : ''}><span>${p.nombre}</span><b>${r.tiempos[i] === undefined ? '—' : reloj(r.tiempos[i])}</b></div>`).join('')}</div>`;
 
 export function caidaRush(g: JuramentoGame): void {
   const r = g.rush!;
-  g.hud.showOpciones(`Caíste ante ${RUTA[r.i].nombre}`, tabla(r), [
-    { titulo: 'Reintentar este combate', nota: 'Conservas los tiempos y los objetos con que entraste.', hace: () => entra(g) },
-    { titulo: 'Volver al menú principal', nota: 'Tu partida sigue como la dejaste.', hace: () => sale(g) },
+  g.hud.showOpciones(_t('boss_rush.caiste_ante', { p0: RUTA[r.i].nombre }), tabla(r), [
+    { get titulo() { return _t('boss_rush.reintentar_este_combate'); }, get nota() { return _t('boss_rush.conservas_los_tiempos_y_los'); }, hace: () => entra(g) },
+    { get titulo() { return _t('boss_rush.volver_al_menu_principal'); }, get nota() { return _t('boss_rush.tu_partida_sigue_como_la'); }, hace: () => sale(g) },
   ]);
 }
 
@@ -152,9 +153,9 @@ async function acaba(g: JuramentoGame): Promise<void> {
   const mejor = antes === null || r.t < antes;
   if (mejor) await guardaMarca(r.t);
   if (g.rush !== r) return;
-  g.hud.showOpciones('Los seis han caído', `${tabla(r)}<p class="rush-total">Total ${reloj(r.t)} · ${mejor ? 'Tu mejor tiempo' : `Tu mejor tiempo es ${reloj(antes!)}`}</p>`, [
-    { titulo: 'Volver al menú principal', nota: 'Tu partida sigue como la dejaste.', hace: () => sale(g) },
-    { titulo: 'Empezar de nuevo', nota: 'Desde el primer combate.', hace: () => { r.i = 0; r.tiempos = []; entra(g); } },
+  g.hud.showOpciones(_t('boss_rush.los_seis_han_caido'), _t('boss_rush.p_class_rush_total_total', { p0: tabla(r), p1: reloj(r.t), p2: mejor ? _t('boss_rush.tu_mejor_tiempo') : _t('boss_rush.tu_mejor_tiempo_es', { p0: reloj(antes!) }) }), [
+    { get titulo() { return _t('boss_rush.volver_al_menu_principal'); }, get nota() { return _t('boss_rush.tu_partida_sigue_como_la'); }, hace: () => sale(g) },
+    { get titulo() { return _t('boss_rush.empezar_de_nuevo'); }, get nota() { return _t('boss_rush.desde_el_primer_combate'); }, hace: () => { r.i = 0; r.tiempos = []; entra(g); } },
   ]);
 }
 

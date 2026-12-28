@@ -1,3 +1,4 @@
+import { t as _t, idiomaActual } from '../../i18n/index';
 import { rutaAsset } from '../../systems/rutas';
 import { ESTILOS } from '../../data/estilos';
 import { POSTFX_NIVELES } from '../../systems/postfx';
@@ -31,6 +32,15 @@ export function buildSystemTab(this: GameHUD): void {
         }
         return;
       }
+      const ib = t?.closest<HTMLButtonElement>('[data-idioma]');
+      if (ib) {
+        const lang = ib.dataset.idioma;
+        if (lang === 'es' || lang === 'en') {
+          this.cb.onIdiomaChange(lang);
+          this.refreshMenuView();
+        }
+        return;
+      }
       const cb = t?.closest<HTMLButtonElement>('[data-chroma-preset]');
       if (cb) {
         const lv = Number(cb.dataset.chromaPreset) as PostFxLevel;
@@ -59,20 +69,20 @@ export function buildSystemTab(this: GameHUD): void {
   this.menuEntries = [
     {
       id: 'sys_controls',
-      name: 'Controles PlayStation',
+      get name() { return _t('sistema.controles_playstation'); },
       sub: this.controlsDiagramFocused
-        ? 'Editando esquema interactivo (O para volver)'
-        : 'Esquema visual DualSense · Reasignación y swap',
-      badge: inputProfile.hasPendingChanges() ? 'Sin guardar' : 'PS5',
+        ? _t('sistema.editando_esquema_interactivo_o_para')
+        : _t('sistema.esquema_visual_dualsense_reasignacion_y'),
+      badge: inputProfile.hasPendingChanges() ? _t('sistema.sin_guardar') : _t('sistema.ps5'),
       badgeGold: inputProfile.hasPendingChanges(),
-      primaryLabel: this.controlsDiagramFocused ? 'Reasignar botón' : 'Configurar mando',
+      primaryLabel: this.controlsDiagramFocused ? _t('sistema.reasignar_boton') : _t('sistema.configurar_mando'),
       onPrimary: () => {
         this.controlsDiagramFocused = true;
         this.controllerDiagram.enterEditMode();
         this.cb.onUiSfx('confirm');
         this.renderMenuSelection();
       },
-      triangleLabel: 'Predeterminados',
+      get triangleLabel() { return _t('sistema.predeterminados'); },
       onTriangle: () => {
         this.controllerDiagram.restoreDefaults();
         this.refreshMenuView();
@@ -82,54 +92,28 @@ export function buildSystemTab(this: GameHUD): void {
     },
     ...(this.enRush ? [{
       id: 'sys_sale_rush',
-      name: 'Abandonar el Boss Rush',
-      sub: 'Volver al menú principal',
+      get name() { return _t('sistema.abandonar_el_boss_rush'); },
+      get sub() { return _t('sistema.volver_al_menu_principal'); },
       badge: '',
-      primaryLabel: 'Abandonar',
+      get primaryLabel() { return _t('sistema.abandonar'); },
       onPrimary: () => this.cb.onSaleRush(),
-      renderInspector: () => this.wrapInspector(`
-            <div class="insp-header">
-              <div class="insp-title-block">
-                <h3 class="insp-name">Abandonar el Boss Rush</h3>
-                <div class="insp-type">Volver al menú principal</div>
-              </div>
-            </div>
-            <p class="insp-lore">Pierdes los tiempos de este intento. Tu partida sigue como la dejaste.</p>
-            <div class="insp-actions">
-              <button class="rpg-action-btn" data-insp-primary type="button">
-                ${psGlyph('cross')} Abandonar
-              </button>
-            </div>
-          `),
+      renderInspector: () => this.wrapInspector(_t('sistema.div_class_insp_header_div', { p0: psGlyph('cross') })),
     }] : []),
     ...(!this.enRush && (this.lastProgress?.equipos.length ?? 0) > 1 ? [{
       id: 'sys_tutorial_armas',
-      name: 'Tutorial de armas',
-      sub: 'Cambiar de arma y encadenar habilidades',
+      get name() { return _t('sistema.tutorial_de_armas'); },
+      get sub() { return _t('sistema.cambiar_de_arma_y_encadenar'); },
       badge: '',
-      primaryLabel: 'Ver y practicar',
+      get primaryLabel() { return _t('sistema.ver_y_practicar'); },
       onPrimary: () => this.cb.onTutorialArmas(),
-      renderInspector: () => this.wrapInspector(`
-            <div class="insp-header">
-              <div class="insp-title-block">
-                <h3 class="insp-name">Tutorial de armas</h3>
-                <div class="insp-type">El vídeo y la práctica con el muñeco</div>
-              </div>
-            </div>
-            <p class="insp-lore">Cada arma trae sus propias habilidades y su propia carga. Repite aquí cómo se cambia y cómo se encadenan. Al terminar, vuelves donde estabas.</p>
-            <div class="insp-actions">
-              <button class="rpg-action-btn" data-insp-primary type="button">
-                ${psGlyph('cross')} Ver y practicar
-              </button>
-            </div>
-          `),
+      renderInspector: () => this.wrapInspector(_t('sistema.div_class_insp_header_div__2', { p0: psGlyph('cross') })),
     }] : []),
     {
       id: 'sys_timescale',
-      name: 'Velocidad del tiempo',
-      sub: 'Ciclo día/noche y clima (1× = 5 min reales por día)',
+      get name() { return _t('sistema.velocidad_del_tiempo'); },
+      get sub() { return _t('sistema.ciclo_dia_noche_y_clima'); },
       badge: `${this.timeScale}×`,
-      primaryLabel: 'Restablecer 1×',
+      get primaryLabel() { return _t('sistema.restablecer_1'); },
       onPrimary: () => {
         this.cb.onTimeScaleChange(1);
         this.refreshMenuView();
@@ -151,61 +135,31 @@ export function buildSystemTab(this: GameHUD): void {
         this.refreshMenuView();
       },
       renderInspector: () =>
-        this.wrapInspector(`
-            <div class="insp-header">
-              <div class="insp-icon-box">${uiIcon('speed', '36px')}</div>
-              <div class="insp-title-block">
-                <h3 class="insp-name">Velocidad del tiempo</h3>
-                <div class="insp-type">Reloj interno · 1× equivale a ~5 min reales por día completo</div>
-              </div>
-            </div>
-            <div class="settings-slider-wrap">
-              <div class="settings-slider-header">
-                <span>Velocidad actual</span>
-                <span id="timescale-readout" class="settings-value-pill">${this.timeScale}×</span>
-              </div>
-              <div class="settings-presets">
-                ${timeScalePresets
+        this.wrapInspector(_t('sistema.div_class_insp_header_div__7', { p0: uiIcon('speed', '36px'), p1: this.timeScale, p2: timeScalePresets
                 .map(
                   (sc) =>
                     `<button class="preset-chip ${this.timeScale === sc ? 'active' : ''}" data-timescale-preset="${sc}" type="button">${sc}×</button>`
                 )
-                .join('')}
-              </div>
-            </div>
-            <p class="insp-lore">Regula qué tan rápido transcurren el amanecer, el día, el atardecer, la noche y los cambios de clima. De noche, Veredicto Nocturno obtiene +20 % ATK.</p>
-          `),
+                .join('') })),
     },
     {
       id: 'sys_estilo',
-      name: 'Estilo del mundo',
-      sub: 'Cómo se dibujan suelos, casas, árboles y rocas',
+      get name() { return _t('sistema.estilo_del_mundo'); },
+      get sub() { return _t('sistema.como_se_dibujan_suelos_casas'); },
       badge: ESTILOS.find((e) => e.id === this.estilo)!.nombre,
-      primaryLabel: 'Siguiente estilo',
+      get primaryLabel() { return _t('sistema.siguiente_estilo'); },
       onPrimary: () => this.saltaEstilo(1),
       onLeft: () => this.saltaEstilo(-1),
       onRight: () => this.saltaEstilo(1),
       renderInspector: () =>
-        this.wrapInspector(`
-            <div class="insp-header">
-              <div class="insp-icon-box">${uiIcon('eye', '36px')}</div>
-              <div class="insp-title-block">
-                <h3 class="insp-name">Estilo del mundo</h3>
-                <div class="insp-type">Se aplica al momento, sin perder la partida</div>
-              </div>
-            </div>
-            <div class="estilos-mundo">
-              ${ESTILOS.map((e) => `<button type="button" data-estilo="${e.id}" class="${e.id === this.estilo ? 'active' : ''}" aria-pressed="${e.id === this.estilo}"><img src="${rutaAsset(`assets/ui/estilos/${e.id}.webp`)}" alt=""><span>${e.nombre}</span></button>`).join('')}
-            </div>
-            <p class="insp-lore">${ESTILOS.find((e) => e.id === this.estilo)!.nota}</p>
-          `),
+        this.wrapInspector(_t('sistema.div_class_insp_header_div__8', { p0: uiIcon('eye', '36px'), p1: ESTILOS.map((e) => `<button type="button" data-estilo="${e.id}" class="${e.id === this.estilo ? 'active' : ''}" aria-pressed="${e.id === this.estilo}"><img src="${rutaAsset(`assets/ui/estilos/${e.id}.webp`)}" alt=""><span>${e.nombre}</span></button>`).join(''), p2: ESTILOS.find((e) => e.id === this.estilo)!.nota })),
     },
     {
       id: 'sys_dof',
-      name: 'Profundidad de campo (DOF)',
-      sub: 'Intensidad del desenfoque cinematográfico HD-2D (0% – 200%)',
+      get name() { return _t('sistema.profundidad_de_campo_dof'); },
+      get sub() { return _t('sistema.intensidad_del_desenfoque_cinematografico_hd'); },
       badge: `${this.dofIntensityPercent}%`,
-      primaryLabel: 'Restablecer 120%',
+      get primaryLabel() { return _t('sistema.restablecer_120'); },
       onPrimary: () => {
         this.cb.onDofIntensityChange(120);
         this.refreshMenuView();
@@ -224,38 +178,19 @@ export function buildSystemTab(this: GameHUD): void {
         this.refreshMenuView();
       },
       renderInspector: () =>
-        this.wrapInspector(`
-            <div class="insp-header">
-              <div class="insp-icon-box">${uiIcon('eye', '36px')}</div>
-              <div class="insp-title-block">
-                <h3 class="insp-name">Profundidad de campo (DOF)</h3>
-                <div class="insp-type">Enfoque diorama HD-2D · 0% (nítido) a 200% (intenso)</div>
-              </div>
-            </div>
-            <div class="settings-slider-wrap">
-              <div class="settings-slider-header">
-                <span>Intensidad DOF</span>
-                <span id="dof-readout" class="settings-value-pill">${this.dofIntensityPercent}%</span>
-              </div>
-              <input id="dof-slider" class="rpg-range" type="range" min="0" max="200" step="10" value="${this.dofIntensityPercent}">
-              <div class="settings-presets">
-                ${dofPresets
+        this.wrapInspector(_t('sistema.div_class_insp_header_div__9', { p0: uiIcon('eye', '36px'), p1: this.dofIntensityPercent, p2: this.dofIntensityPercent, p3: dofPresets
                 .map(
                   (pct) =>
                     `<button class="preset-chip ${this.dofIntensityPercent === pct ? 'active' : ''}" data-dof-preset="${pct}" type="button">${pct}%</button>`
                 )
-                .join('')}
-              </div>
-            </div>
-            <p class="insp-lore">Intensifica el desenfoque cinematográfico de primer y último plano manteniendo a Sela siempre nítida.</p>
-          `),
+                .join('') })),
     },
     {
       id: 'sys_grain',
-      name: 'Grano',
-      sub: 'Ruido fílmico monocromo en movimiento (No / Suave / Medio / Fuerte)',
+      get name() { return _t('sistema.grano'); },
+      get sub() { return _t('sistema.ruido_filmico_monocromo_en_movimiento'); },
       badge: POSTFX_NIVELES[grainLevel],
-      primaryLabel: 'Restablecer No',
+      get primaryLabel() { return _t('sistema.restablecer_no'); },
       onPrimary: () => {
         this.cb.onFilmGrainChange(0);
         this.refreshMenuView();
@@ -268,44 +203,25 @@ export function buildSystemTab(this: GameHUD): void {
         this.cb.onFilmGrainChange(Math.min(3, grainLevel + 1) as PostFxLevel);
         this.refreshMenuView();
       },
-      triangleLabel: 'No',
+      get triangleLabel() { return _t('sistema.no'); },
       onTriangle: () => {
         this.cb.onFilmGrainChange(0);
         this.refreshMenuView();
       },
       renderInspector: () =>
-        this.wrapInspector(`
-            <div class="insp-header">
-              <div class="insp-icon-box">${uiIcon('eye', '36px')}</div>
-              <div class="insp-title-block">
-                <h3 class="insp-name">Grano</h3>
-                <div class="insp-type">Textura fílmica monocroma · No a Fuerte</div>
-              </div>
-            </div>
-            <div class="settings-slider-wrap">
-              <div class="settings-slider-header">
-                <span>Intensidad del grano</span>
-                <span id="grain-readout" class="settings-value-pill">${POSTFX_NIVELES[grainLevel]}</span>
-              </div>
-              <input id="grain-slider" class="rpg-range" type="range" min="0" max="3" step="1" value="${grainLevel}">
-              <div class="settings-presets">
-                ${postFxPresets
+        this.wrapInspector(_t('sistema.div_class_insp_header_div__10', { p0: uiIcon('eye', '36px'), p1: POSTFX_NIVELES[grainLevel], p2: grainLevel, p3: postFxPresets
                 .map(
                   (lv) =>
                     `<button class="preset-chip ${grainLevel === lv ? 'active' : ''}" data-grain-preset="${lv}" type="button">${POSTFX_NIVELES[lv]}</button>`
                 )
-                .join('')}
-              </div>
-            </div>
-            <p class="insp-lore">Añade grano monocromo en movimiento para dar aire antiguo a la imagen sin ensuciar los negros.</p>
-          `),
+                .join('') })),
     },
     {
       id: 'sys_chroma',
-      name: 'Aberración cromática',
-      sub: 'Desfase óptico en los bordes (No / Suave / Medio / Fuerte)',
+      get name() { return _t('sistema.aberracion_cromatica'); },
+      get sub() { return _t('sistema.desfase_optico_en_los_bordes'); },
       badge: POSTFX_NIVELES[chromaLevel],
-      primaryLabel: 'Restablecer No',
+      get primaryLabel() { return _t('sistema.restablecer_no'); },
       onPrimary: () => {
         this.cb.onChromaticAberrationChange(0);
         this.refreshMenuView();
@@ -318,44 +234,25 @@ export function buildSystemTab(this: GameHUD): void {
         this.cb.onChromaticAberrationChange(Math.min(3, chromaLevel + 1) as PostFxLevel);
         this.refreshMenuView();
       },
-      triangleLabel: 'No',
+      get triangleLabel() { return _t('sistema.no'); },
       onTriangle: () => {
         this.cb.onChromaticAberrationChange(0);
         this.refreshMenuView();
       },
       renderInspector: () =>
-        this.wrapInspector(`
-            <div class="insp-header">
-              <div class="insp-icon-box">${uiIcon('eye', '36px')}</div>
-              <div class="insp-title-block">
-                <h3 class="insp-name">Aberración cromática</h3>
-                <div class="insp-type">Lente antigua radial · No a Fuerte</div>
-              </div>
-            </div>
-            <div class="settings-slider-wrap">
-              <div class="settings-slider-header">
-                <span>Intensidad óptica</span>
-                <span id="chroma-readout" class="settings-value-pill">${POSTFX_NIVELES[chromaLevel]}</span>
-              </div>
-              <input id="chroma-slider" class="rpg-range" type="range" min="0" max="3" step="1" value="${chromaLevel}">
-              <div class="settings-presets">
-                ${postFxPresets
+        this.wrapInspector(_t('sistema.div_class_insp_header_div__11', { p0: uiIcon('eye', '36px'), p1: POSTFX_NIVELES[chromaLevel], p2: chromaLevel, p3: postFxPresets
                 .map(
                   (lv) =>
                     `<button class="preset-chip ${chromaLevel === lv ? 'active' : ''}" data-chroma-preset="${lv}" type="button">${POSTFX_NIVELES[lv]}</button>`
                 )
-                .join('')}
-              </div>
-            </div>
-            <p class="insp-lore">Separa suavemente los canales de color hacia los bordes de la pantalla manteniendo a Sela siempre nítida.</p>
-          `),
+                .join('') })),
     },
     {
       id: 'sys_camera',
-      name: 'Distancia de cámara',
-      sub: 'Ajusta qué tan cerca sigue la cámara a Sela (65% – 150%)',
+      get name() { return _t('sistema.distancia_de_camara'); },
+      get sub() { return _t('sistema.ajusta_que_tan_cerca_sigue'); },
       badge: `${this.cameraDistancePercent}%`,
-      primaryLabel: 'Restablecer 100%',
+      get primaryLabel() { return _t('sistema.restablecer_100'); },
       onPrimary: () => {
         this.cb.onCameraDistanceChange(100);
         this.refreshMenuView();
@@ -374,38 +271,19 @@ export function buildSystemTab(this: GameHUD): void {
         this.refreshMenuView();
       },
       renderInspector: () =>
-        this.wrapInspector(`
-            <div class="insp-header">
-              <div class="insp-icon-box">${uiIcon('eye', '36px')}</div>
-              <div class="insp-title-block">
-                <h3 class="insp-name">Distancia de cámara (45°)</h3>
-                <div class="insp-type">Encuadre diorama · 65% (cerca) a 150% (lejos)</div>
-              </div>
-            </div>
-            <div class="settings-slider-wrap">
-              <div class="settings-slider-header">
-                <span>Distancia actual</span>
-                <span id="cam-dist-readout" class="settings-value-pill">${this.cameraDistancePercent}%</span>
-              </div>
-              <input id="cam-dist-slider" class="rpg-range" type="range" min="65" max="150" step="5" value="${this.cameraDistancePercent}">
-              <div class="settings-presets">
-                ${camPresets
+        this.wrapInspector(_t('sistema.div_class_insp_header_div__12', { p0: uiIcon('eye', '36px'), p1: this.cameraDistancePercent, p2: this.cameraDistancePercent, p3: camPresets
                 .map(
                   (pct) =>
                     `<button class="preset-chip ${this.cameraDistancePercent === pct ? 'active' : ''}" data-cam-preset="${pct}" type="button">${pct}%</button>`
                 )
-                .join('')}
-              </div>
-            </div>
-            <p class="insp-lore">Acerca o aleja la cámara respecto a Sela manteniendo la perspectiva fija de diorama a 45 grados.</p>
-          `),
+                .join('') })),
     },
     {
       id: 'sys_font',
-      name: 'Tamaño de fuente',
-      sub: 'Ajusta el texto de toda la interfaz (50% – 400%)',
+      get name() { return _t('sistema.tamano_de_fuente'); },
+      get sub() { return _t('sistema.ajusta_el_texto_de_toda'); },
       badge: `${this.fontScalePercent}%`,
-      primaryLabel: 'Restablecer 100%',
+      get primaryLabel() { return _t('sistema.restablecer_100'); },
       onPrimary: () => {
         this.cb.onFontScaleChange(100);
         this.refreshMenuView();
@@ -424,41 +302,51 @@ export function buildSystemTab(this: GameHUD): void {
         this.refreshMenuView();
       },
       renderInspector: () =>
-        this.wrapInspector(`
-            <div class="insp-header">
-              <div class="insp-icon-box">${uiIcon('eye', '36px')}</div>
-              <div class="insp-title-block">
-                <h3 class="insp-name">Tamaño de fuente</h3>
-                <div class="insp-type">Accesibilidad y lectura · 50% a 400%</div>
-              </div>
-            </div>
-            <div class="settings-slider-wrap">
-              <div class="settings-slider-header">
-                <span>Escala tipográfica actual</span>
-                <span id="font-scale-readout" class="settings-value-pill">${this.fontScalePercent}%</span>
-              </div>
-              <input id="font-scale-slider" class="rpg-range" type="range" min="50" max="400" step="5" value="${this.fontScalePercent}">
-              <div class="settings-presets">
-                ${presets
+        this.wrapInspector(_t('sistema.div_class_insp_header_div__13', { p0: uiIcon('eye', '36px'), p1: this.fontScalePercent, p2: this.fontScalePercent, p3: presets
                 .map(
                   (pct) =>
                     `<button class="preset-chip ${this.fontScalePercent === pct ? 'active' : ''}" data-font-preset="${pct}" type="button">${pct}%</button>`
                 )
-                .join('')}
-              </div>
-            </div>
-            <p class="insp-lore">Usa ${psGlyph('dpad')} Izquierda / Derecha o arrastra el deslizador para ajustar el tamaño en tiempo real.</p>
-          `),
+                .join(''), p4: psGlyph('dpad') })),
+    },
+    {
+      id: 'sys_idioma',
+      get name() { return _t('sistema.idioma'); },
+      get sub() { return _t('sistema.idioma_sub'); },
+      get badge() { return idiomaActual() === 'en' ? _t('sistema.idioma_english') : _t('sistema.idioma_espanol'); },
+      get primaryLabel() { return idiomaActual() === 'en' ? _t('sistema.idioma_cambiar_a_espanol') : _t('sistema.idioma_cambiar_a_english'); },
+      onPrimary: () => {
+        this.cb.onIdiomaChange(idiomaActual() === 'en' ? 'es' : 'en');
+        this.refreshMenuView();
+      },
+      onLeft: () => {
+        this.cb.onIdiomaChange(idiomaActual() === 'en' ? 'es' : 'en');
+        this.refreshMenuView();
+      },
+      onRight: () => {
+        this.cb.onIdiomaChange(idiomaActual() === 'en' ? 'es' : 'en');
+        this.refreshMenuView();
+      },
+      renderInspector: () => {
+        const actual = idiomaActual();
+        return this.wrapInspector(
+          _t('sistema.div_idioma', {
+            p0: uiIcon('eye', '36px'),
+            p1: actual === 'es' ? 'active' : '',
+            p2: actual === 'en' ? 'active' : '',
+          })
+        );
+      },
     },
     {
       id: 'sys_audio',
-      name: 'Mezcla de Audio (Maestro)',
+      get name() { return _t('sistema.mezcla_de_audio_maestro'); },
       sub: muted
-        ? 'Audio maestro silenciado'
-        : `Música ${this.musicVolumePercent}% · Voces ${this.voiceVolumePercent}% · UI ${this.uiSfxEnabled ? `${this.uiSfxVolumePercent}%` : 'Off'} · SFX ${this.sfxVolumePercent}%`,
-      badge: muted ? 'Silencio' : 'Activo',
+        ? _t('sistema.audio_maestro_silenciado')
+        : _t('sistema.musica_voces_ui_sfx', { p0: this.musicVolumePercent, p1: this.voiceVolumePercent, p2: this.uiSfxEnabled ? `${this.uiSfxVolumePercent}%` : _t('sistema.off'), p3: this.sfxVolumePercent }),
+      badge: muted ? _t('sistema.silencio') : _t('sistema.activo'),
       badgeGold: !muted,
-      primaryLabel: muted ? 'Activar sonido' : 'Silenciar todo',
+      primaryLabel: muted ? _t('sistema.activar_sonido') : _t('sistema.silenciar_todo'),
       onPrimary: () => {
         const m = this.cb.onToggleMute();
         this.syncMuteButton(m);
@@ -474,48 +362,25 @@ export function buildSystemTab(this: GameHUD): void {
         this.syncMuteButton(m);
         this.refreshMenuView();
       },
-      triangleLabel: 'Restablecer mezcla',
+      get triangleLabel() { return _t('sistema.restablecer_mezcla'); },
       onTriangle: () => {
         this.cb.onResetAudioMix?.();
         this.cb.onUiSfx('confirm');
         this.refreshMenuView();
       },
       renderInspector: () =>
-        this.wrapInspector(`
-            <div class="insp-header">
-              <div class="insp-icon-box">${uiIcon('resonance', '36px')}</div>
-              <div class="insp-title-block">
-                <h3 class="insp-name">Mezcla de Audio</h3>
-                <div class="insp-type">Estado maestro: ${muted ? 'Silenciado' : 'Activo'} · 4 canales independientes</div>
-              </div>
-            </div>
-            <div class="settings-slider-wrap">
-              <div class="settings-slider-header"><span>Música</span><span class="settings-value-pill">${this.musicVolumePercent}%</span></div>
-              <div class="settings-slider-header"><span>Voces y Diálogos</span><span class="settings-value-pill">${this.voiceVolumePercent}%</span></div>
-              <div class="settings-slider-header"><span>Sonidos de UI</span><span class="settings-value-pill">${this.uiSfxEnabled ? `${this.uiSfxVolumePercent}%` : 'Desactivado'}</span></div>
-              <div class="settings-slider-header"><span>Efectos (SFX)</span><span class="settings-value-pill">${this.sfxVolumePercent}%</span></div>
-            </div>
-            <p class="insp-lore">Ajusta cada canal de forma independiente abajo para crear tu propia mezcla. Usa ${psGlyph('cross')} para silenciar todo o ${psGlyph('triangle')} para volver a la mezcla predeterminada.</p>
-            <div class="insp-actions">
-              <button class="rpg-action-btn" data-insp-primary type="button">
-                ${psGlyph('cross')} ${muted ? 'Activar sonido' : 'Silenciar todo'}
-              </button>
-              <button class="rpg-action-btn" data-reset-audio-mix type="button">
-                ${psGlyph('triangle')} Restablecer mezcla
-              </button>
-            </div>
-          `),
+        this.wrapInspector(_t('sistema.div_class_insp_header_div__14', { p0: uiIcon('resonance', '36px'), p1: muted ? _t('sistema.silenciado') : _t('sistema.activo'), p2: this.musicVolumePercent, p3: this.voiceVolumePercent, p4: this.uiSfxEnabled ? `${this.uiSfxVolumePercent}%` : _t('sistema.desactivado'), p5: this.sfxVolumePercent, p6: psGlyph('cross'), p7: psGlyph('triangle'), p8: psGlyph('cross'), p9: muted ? _t('sistema.activar_sonido') : _t('sistema.silenciar_todo'), p10: psGlyph('triangle') })),
     },
     {
       id: 'sys_vol_music',
-      name: 'Música',
+      get name() { return _t('sistema.musica'); },
       sub:
         this.musicVolumePercent > 0
-          ? `Banda sonora, exploración y jefes: ${this.musicVolumePercent}%`
-          : 'Canal de música silenciado (0%)',
+          ? _t('sistema.banda_sonora_exploracion_y_jefes', { p0: this.musicVolumePercent })
+          : _t('sistema.canal_de_musica_silenciado_0'),
       badge: this.musicVolumePercent > 0 ? `${this.musicVolumePercent}%` : '0%',
       badgeGold: this.musicVolumePercent > 0 && !muted,
-      primaryLabel: this.musicVolumePercent > 0 ? 'Silenciar música' : 'Restaurar 75%',
+      primaryLabel: this.musicVolumePercent > 0 ? _t('sistema.silenciar_musica') : _t('sistema.restaurar_75'),
       onPrimary: () => {
         const next = this.musicVolumePercent > 0 ? 0 : 75;
         this.cb.onMusicVolumeChange(next);
@@ -542,48 +407,24 @@ export function buildSystemTab(this: GameHUD): void {
       },
       renderInspector: () => {
         const musicPresets = [0, 25, 50, 75, 100];
-        return this.wrapInspector(`
-            <div class="insp-header">
-              <div class="insp-icon-box">${uiIcon('resonance', '36px')}</div>
-              <div class="insp-title-block">
-                <h3 class="insp-name">Música</h3>
-                <div class="insp-type">Canal independiente · Título, exploración, fases de jefe y finales</div>
-              </div>
-            </div>
-            <div class="settings-slider-wrap">
-              <div class="settings-slider-header">
-                <span>Volumen de música</span>
-                <span id="music-vol-readout" class="settings-value-pill">${this.musicVolumePercent}%</span>
-              </div>
-              <input id="music-vol-slider" class="rpg-range" type="range" min="0" max="100" step="5" value="${this.musicVolumePercent}">
-              <div class="settings-presets">
-                ${musicPresets
+        return this.wrapInspector(_t('sistema.div_class_insp_header_div__3', { p0: uiIcon('resonance', '36px'), p1: this.musicVolumePercent, p2: this.musicVolumePercent, p3: musicPresets
                 .map(
                   (pct) =>
                     `<button class="preset-chip ${this.musicVolumePercent === pct ? 'active' : ''}" data-music-vol-preset="${pct}" type="button">${pct}%</button>`
                 )
-                .join('')}
-              </div>
-            </div>
-            <p class="insp-lore">Controla únicamente la banda sonora del título, la exploración en Vado Ceniza, las fases de los Custodios y la música de los finales. Usa ${psGlyph('dpad')} Izquierda / Derecha para mezclar en tiempo real.</p>
-            <div class="insp-actions">
-              <button class="rpg-action-btn" data-insp-primary type="button">
-                ${psGlyph('cross')} ${this.musicVolumePercent > 0 ? 'Silenciar música' : 'Restaurar música (75%)'}
-              </button>
-            </div>
-          `);
+                .join(''), p4: psGlyph('dpad'), p5: psGlyph('cross'), p6: this.musicVolumePercent > 0 ? _t('sistema.silenciar_musica') : _t('sistema.restaurar_musica_75') }));
       },
     },
     {
       id: 'sys_vol_voices',
-      name: 'Voces y Diálogos',
+      get name() { return _t('sistema.voces_y_dialogos'); },
       sub:
         this.voiceVolumePercent > 0
-          ? `Voces, narración y diálogos: ${this.voiceVolumePercent}%`
-          : 'Canal de voces silenciado (0%)',
+          ? _t('sistema.voces_narracion_y_dialogos', { p0: this.voiceVolumePercent })
+          : _t('sistema.canal_de_voces_silenciado_0'),
       badge: this.voiceVolumePercent > 0 ? `${this.voiceVolumePercent}%` : '0%',
       badgeGold: this.voiceVolumePercent > 0 && !muted,
-      primaryLabel: this.voiceVolumePercent > 0 ? 'Silenciar voces' : 'Restaurar 90%',
+      primaryLabel: this.voiceVolumePercent > 0 ? _t('sistema.silenciar_voces') : _t('sistema.restaurar_90'),
       onPrimary: () => {
         const next = this.voiceVolumePercent > 0 ? 0 : 90;
         this.cb.onVoiceVolumeChange(next);
@@ -610,47 +451,23 @@ export function buildSystemTab(this: GameHUD): void {
       },
       renderInspector: () => {
         const voicePresets = [0, 35, 65, 90, 100];
-        return this.wrapInspector(`
-            <div class="insp-header">
-              <div class="insp-icon-box">${uiIcon('eye', '36px')}</div>
-              <div class="insp-title-block">
-                <h3 class="insp-name">Voces y Diálogos</h3>
-                <div class="insp-type">Canal independiente · Custodios, Sela, narración y texto de diálogo</div>
-              </div>
-            </div>
-            <div class="settings-slider-wrap">
-              <div class="settings-slider-header">
-                <span>Volumen de voces y diálogos</span>
-                <span id="voice-vol-readout" class="settings-value-pill">${this.voiceVolumePercent}%</span>
-              </div>
-              <input id="voice-vol-slider" class="rpg-range" type="range" min="0" max="100" step="5" value="${this.voiceVolumePercent}">
-              <div class="settings-presets">
-                ${voicePresets
+        return this.wrapInspector(_t('sistema.div_class_insp_header_div__4', { p0: uiIcon('eye', '36px'), p1: this.voiceVolumePercent, p2: this.voiceVolumePercent, p3: voicePresets
                 .map(
                   (pct) =>
                     `<button class="preset-chip ${this.voiceVolumePercent === pct ? 'active' : ''}" data-voice-vol-preset="${pct}" type="button">${pct}%</button>`
                 )
-                .join('')}
-              </div>
-            </div>
-            <p class="insp-lore">Controla de forma separada las voces y fases de los Custodios, los quejidos de Sela, las narraciones de los finales y el pulso de texto en diálogos.</p>
-            <div class="insp-actions">
-              <button class="rpg-action-btn" data-insp-primary type="button">
-                ${psGlyph('cross')} ${this.voiceVolumePercent > 0 ? 'Silenciar voces' : 'Restaurar voces (90%)'}
-              </button>
-            </div>
-          `);
+                .join(''), p4: psGlyph('cross'), p5: this.voiceVolumePercent > 0 ? _t('sistema.silenciar_voces') : _t('sistema.restaurar_voces_90') }));
       },
     },
     {
       id: 'sys_ui_sfx',
-      name: 'Sonidos de UI',
+      get name() { return _t('sistema.sonidos_de_ui'); },
       sub: this.uiSfxEnabled
-        ? `Navegación, confirmación y avisos: ${this.uiSfxVolumePercent}%`
-        : 'Sonidos de UI desactivados',
-      badge: this.uiSfxEnabled ? `${this.uiSfxVolumePercent}%` : 'Desactivado',
+        ? _t('sistema.navegacion_confirmacion_y_avisos', { p0: this.uiSfxVolumePercent })
+        : _t('sistema.sonidos_de_ui_desactivados'),
+      badge: this.uiSfxEnabled ? `${this.uiSfxVolumePercent}%` : _t('sistema.desactivado'),
       badgeGold: this.uiSfxEnabled && this.uiSfxVolumePercent > 0 && !muted,
-      primaryLabel: this.uiSfxEnabled ? 'Silenciar UI' : 'Activar UI',
+      primaryLabel: this.uiSfxEnabled ? _t('sistema.silenciar_ui') : _t('sistema.activar_ui'),
       onPrimary: () => {
         const next = !this.uiSfxEnabled;
         this.cb.onUiSfxEnabledChange(next);
@@ -680,48 +497,24 @@ export function buildSystemTab(this: GameHUD): void {
       },
       renderInspector: () => {
         const uiPresets = [0, 35, 65, 85, 100];
-        return this.wrapInspector(`
-            <div class="insp-header">
-              <div class="insp-icon-box">${uiIcon('seal', '36px')}</div>
-              <div class="insp-title-block">
-                <h3 class="insp-name">Sonidos de UI</h3>
-                <div class="insp-type">Canal independiente · Cursor, aceptar, cancelar, inicio y avisos</div>
-              </div>
-            </div>
-            <div class="settings-slider-wrap">
-              <div class="settings-slider-header">
-                <span>Volumen de UI (${this.uiSfxEnabled ? 'Activo' : 'Silenciado'})</span>
-                <span id="ui-sfx-readout" class="settings-value-pill">${this.uiSfxVolumePercent}%</span>
-              </div>
-              <input id="ui-sfx-slider" class="rpg-range" type="range" min="0" max="100" step="5" value="${this.uiSfxVolumePercent}">
-              <div class="settings-presets">
-                ${uiPresets
+        return this.wrapInspector(_t('sistema.div_class_insp_header_div__5', { p0: uiIcon('seal', '36px'), p1: this.uiSfxEnabled ? _t('sistema.activo') : _t('sistema.silenciado'), p2: this.uiSfxVolumePercent, p3: this.uiSfxVolumePercent, p4: uiPresets
                 .map(
                   (pct) =>
                     `<button class="preset-chip ${this.uiSfxVolumePercent === pct ? 'active' : ''}" data-ui-sfx-preset="${pct}" type="button">${pct}%</button>`
                 )
-                .join('')}
-              </div>
-            </div>
-            <p class="insp-lore">Regula el volumen o silencia únicamente los sonidos de la interfaz: movimiento de cursor, aceptar, cancelar, inicio de partida y ventanas de objetos obtenidos.</p>
-            <div class="insp-actions">
-              <button class="rpg-action-btn" data-insp-primary type="button">
-                ${psGlyph('cross')} ${this.uiSfxEnabled ? 'Desactivar sonidos UI' : 'Activar sonidos UI'}
-              </button>
-            </div>
-          `);
+                .join(''), p5: psGlyph('cross'), p6: this.uiSfxEnabled ? _t('sistema.desactivar_sonidos_ui') : _t('sistema.activar_sonidos_ui') }));
       },
     },
     {
       id: 'sys_vol_sfx',
-      name: 'Efectos (SFX)',
+      get name() { return _t('sistema.efectos_sfx'); },
       sub:
         this.sfxVolumePercent > 0
-          ? `Combate, conjuros, clima y botín: ${this.sfxVolumePercent}%`
-          : 'Canal de efectos silenciado (0%)',
+          ? _t('sistema.combate_conjuros_clima_y_botin', { p0: this.sfxVolumePercent })
+          : _t('sistema.canal_de_efectos_silenciado_0'),
       badge: this.sfxVolumePercent > 0 ? `${this.sfxVolumePercent}%` : '0%',
       badgeGold: this.sfxVolumePercent > 0 && !muted,
-      primaryLabel: this.sfxVolumePercent > 0 ? 'Silenciar efectos' : 'Restaurar 80%',
+      primaryLabel: this.sfxVolumePercent > 0 ? _t('sistema.silenciar_efectos') : _t('sistema.restaurar_80'),
       onPrimary: () => {
         const next = this.sfxVolumePercent > 0 ? 0 : 80;
         this.cb.onSfxVolumeChange(next);
@@ -748,36 +541,12 @@ export function buildSystemTab(this: GameHUD): void {
       },
       renderInspector: () => {
         const sfxPresets = [0, 35, 65, 80, 100];
-        return this.wrapInspector(`
-            <div class="insp-header">
-              <div class="insp-icon-box">${uiIcon('sword', '36px')}</div>
-              <div class="insp-title-block">
-                <h3 class="insp-name">Efectos (SFX)</h3>
-                <div class="insp-type">Canal independiente · Espada, impactos, bloqueos, esquivas, conjuros y lluvia</div>
-              </div>
-            </div>
-            <div class="settings-slider-wrap">
-              <div class="settings-slider-header">
-                <span>Volumen de efectos</span>
-                <span id="sfx-vol-readout" class="settings-value-pill">${this.sfxVolumePercent}%</span>
-              </div>
-              <input id="sfx-vol-slider" class="rpg-range" type="range" min="0" max="100" step="5" value="${this.sfxVolumePercent}">
-              <div class="settings-presets">
-                ${sfxPresets
+        return this.wrapInspector(_t('sistema.div_class_insp_header_div__6', { p0: uiIcon('sword', '36px'), p1: this.sfxVolumePercent, p2: this.sfxVolumePercent, p3: sfxPresets
                 .map(
                   (pct) =>
                     `<button class="preset-chip ${this.sfxVolumePercent === pct ? 'active' : ''}" data-sfx-vol-preset="${pct}" type="button">${pct}%</button>`
                 )
-                .join('')}
-              </div>
-            </div>
-            <p class="insp-lore">Controla los impactos metálicos, cortes de espada, desvíos, esquivas, conjuros elementales, lluvia de tormentas y destellos de botín.</p>
-            <div class="insp-actions">
-              <button class="rpg-action-btn" data-insp-primary type="button">
-                ${psGlyph('cross')} ${this.sfxVolumePercent > 0 ? 'Silenciar efectos' : 'Restaurar efectos (80%)'}
-              </button>
-            </div>
-          `);
+                .join(''), p4: psGlyph('cross'), p5: this.sfxVolumePercent > 0 ? _t('sistema.silenciar_efectos') : _t('sistema.restaurar_efectos_80') }));
       },
     },
   ];

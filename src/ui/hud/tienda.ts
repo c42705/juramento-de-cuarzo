@@ -1,3 +1,4 @@
+import { t as _t, idiomaActual } from '../../i18n/index';
 import { EQUIPMENT, ITEMS, SHOPS, WEAPONS } from '../../data/items';
 import { CRAFT_RECIPES, RECETAS_TIENDA, nombreResultado } from '../../data/recipes';
 import { getBuyPrice, getEquipmentSellPrice, getItemSellPrice } from '../../systems/economy';
@@ -110,11 +111,11 @@ export function refreshShopView(this: GameHUD): void {
   this.shopSectionTitle.textContent = shop.name;
   const shopSubLabel =
     this.shopTab === 'buy'
-      ? '> Mercancía disponible'
+      ? _t('tienda.mercancia_disponible')
       : this.shopTab === 'sell'
-      ? '> Tus objetos vendibles'
-      : '> Forja de Cuarzo';
-  this.shopSubbar.innerHTML = `<div class="rpg-subbar-label">${shopSubLabel} · Tienes ${precio(p.coins)}</div>`;
+      ? _t('tienda.tus_objetos_vendibles')
+      : _t('tienda.forja_de_cuarzo');
+  this.shopSubbar.innerHTML = _t('tienda.div_class_rpg_subbar_label', { p0: shopSubLabel, p1: precio(p.coins) });
   this.renderBottomStats(this.shopBottomStats, p);
 
   let entries: ListEntry[] = [];
@@ -134,17 +135,17 @@ export function refreshShopView(this: GameHUD): void {
         id: wid,
         name: w.name,
         rareza: w.rarity,
-        sub: `${rareza(w.rarity)} · Nv. ${nivel} · ${bonos(w)}`,
-        badge: owned ? 'Adquirida' : precio(price, { falta }),
+        get sub() { return _t('tienda.nv', { p0: rareza(w.rarity), p1: nivel, p2: bonos(w) }); },
+        badge: owned ? _t('tienda.adquirida') : precio(price, { falta }),
         badgeGold: !owned,
         icon: w.icon,
         sortValue: poderArma(w),
-        primaryLabel: owned ? 'Adquirida' : `Comprar ${precio(price)}`,
+        primaryLabel: owned ? _t('tienda.adquirida') : _t('tienda.comprar__2', { p0: precio(price) }),
         primaryDisabled: !canBuy,
         onPrimary: () => this.cb.onBuyItem(shopId, wid, 'weapon'),
         renderInspector: () =>
           this.wrapInspector(`
-              ${cabeceraObjeto(w, `Arma · Nivel <strong>${nivel}</strong> ${p.equippedWeapon === wid ? '' : comparaNivel(nivel, nivelPuesto(p, 'weapon'))}`)}
+              ${cabeceraObjeto(w, _t('tienda.arma_nivel_strong_strong', { p0: nivel, p1: p.equippedWeapon === wid ? '' : comparaNivel(nivel, nivelPuesto(p, 'weapon')) }))}
               <div class="insp-stats-row">
                 <span class="insp-stat">${uiIcon('sword', '18px')} +${w.atk}</span>
                 <span class="insp-stat">${uiIcon('resonance', '18px')} +${w.mag}</span>
@@ -156,7 +157,7 @@ export function refreshShopView(this: GameHUD): void {
               ${bloqueEspecial(wid, p.level)}
               <div class="insp-actions">
                 <button class="rpg-action-btn" data-shop-primary type="button" ${canBuy ? '' : 'disabled'}>
-                  ${psGlyph('cross')} ${owned ? 'Ya posees este filo' : falta ? teFaltan(price, p.coins) : `Comprar por ${precio(price)}`}
+                  ${psGlyph('cross')} ${owned ? _t('tienda.ya_posees_este_filo') : falta ? teFaltan(price, p.coins) : _t('tienda.comprar_por', { p0: precio(price) })}
                 </button>
               </div>
             `),
@@ -172,23 +173,23 @@ export function refreshShopView(this: GameHUD): void {
       const falta = !owned && p.coins < price;
       const canBuy = !owned && !falta;
       const nivel = nivelEquipo(eq);
-      const slotLabel = eq.slot === 'armor' ? 'Armadura' : 'Reliquia';
+      const slotLabel = eq.slot === 'armor' ? _t('tienda.armadura') : _t('tienda.reliquia');
       const puesta = eqId === p.equippedArmor || eqId === p.equippedAccessory;
       entries.push({
         id: eqId,
         name: eq.name,
         rareza: eq.rarity,
-        sub: `${rareza(eq.rarity)} · Nv. ${nivel} · ${slotLabel}`,
-        badge: owned ? 'Comprado' : precio(price, { falta }),
+        get sub() { return _t('tienda.nv', { p0: rareza(eq.rarity), p1: nivel, p2: slotLabel }); },
+        badge: owned ? _t('tienda.comprado') : precio(price, { falta }),
         badgeGold: !owned,
         icon: eq.icon,
         sortValue: poderEquipo(eq),
-        primaryLabel: owned ? 'Comprado' : `Comprar ${precio(price)}`,
+        primaryLabel: owned ? _t('tienda.comprado') : _t('tienda.comprar__2', { p0: precio(price) }),
         primaryDisabled: !canBuy,
         onPrimary: () => this.cb.onBuyItem(shopId, eqId, 'equip'),
         renderInspector: () =>
           this.wrapInspector(`
-              ${cabeceraObjeto(eq, `${slotLabel} · Nivel <strong>${nivel}</strong> ${puesta ? '' : comparaNivel(nivel, nivelPuesto(p, eq.slot))}`)}
+              ${cabeceraObjeto(eq, _t('tienda.nivel_strong_strong', { p0: slotLabel, p1: nivel, p2: puesta ? '' : comparaNivel(nivel, nivelPuesto(p, eq.slot)) }))}
               <div class="insp-stats-row">
                 <span class="insp-stat">${uiIcon('shield', '18px')} +${eq.def}</span>
                 <span class="insp-stat">${uiIcon('heart', '18px')} +${eq.hpBonus}</span>
@@ -199,7 +200,7 @@ export function refreshShopView(this: GameHUD): void {
               <p class="insp-lore">${eq.description}</p>
               <div class="insp-actions">
                 <button class="rpg-action-btn" data-shop-primary type="button" ${canBuy ? '' : 'disabled'}>
-                  ${psGlyph('cross')} ${owned ? 'Ya comprado' : falta ? teFaltan(price, p.coins) : `Comprar por ${precio(price)}`}
+                  ${psGlyph('cross')} ${owned ? _t('tienda.ya_comprado') : falta ? teFaltan(price, p.coins) : _t('tienda.comprar_por', { p0: precio(price) })}
                 </button>
               </div>
             `),
@@ -219,23 +220,23 @@ export function refreshShopView(this: GameHUD): void {
       const rarity = (arma ?? pieza ?? ITEMS[rec.resultId]).rarity;
       entries.push({
         id: rec.id,
-        name: `Receta: ${nombreResultado(rec)}`,
+        get name() { return _t('tienda.receta', { p0: nombreResultado(rec) }); },
         rareza: rarity,
-        sub: `Receta${aprendida ? ' · Aprendida' : ''}`,
-        badge: aprendida ? 'Aprendida' : precio(price, { falta }),
+        get sub() { return _t('tienda.receta__3', { p0: aprendida ? _t('tienda.aprendida__2') : '' }); },
+        badge: aprendida ? _t('tienda.aprendida') : precio(price, { falta }),
         badgeGold: !aprendida,
         icon: rec.icon,
         sortValue: rec.tier * 100 + price,
-        primaryLabel: aprendida ? 'Aprendida' : `Comprar ${precio(price)}`,
+        primaryLabel: aprendida ? _t('tienda.aprendida') : _t('tienda.comprar__2', { p0: precio(price) }),
         primaryDisabled: !canBuy,
         onPrimary: () => this.cb.onBuyItem(shopId, rec.id, 'recipe'),
         renderInspector: () =>
           this.wrapInspector(`
-              ${cabeceraObjeto({ name: `Receta: ${nombreResultado(rec)}`, icon: rec.icon, rarity }, `Receta · ${precio(price, { falta: falta && !aprendida })}`)}
+              ${cabeceraObjeto({ get name() { return _t('tienda.receta', { p0: nombreResultado(rec) }); }, icon: rec.icon, rarity }, _t('tienda.receta__2', { p0: precio(price, { falta: falta && !aprendida }) }))}
               <p class="insp-lore">${rec.description}</p>
               <div class="insp-actions">
                 <button class="rpg-action-btn" data-shop-primary type="button" ${canBuy ? '' : 'disabled'}>
-                  ${psGlyph('cross')} ${aprendida ? 'Aprendida' : falta ? teFaltan(price, p.coins) : `Comprar por ${precio(price)}`}
+                  ${psGlyph('cross')} ${aprendida ? _t('tienda.aprendida') : falta ? teFaltan(price, p.coins) : _t('tienda.comprar_por', { p0: precio(price) })}
                 </button>
               </div>
             `),
@@ -254,21 +255,21 @@ export function refreshShopView(this: GameHUD): void {
         id: itemId,
         name: def.name,
         rareza: def.rarity,
-        sub: `${rareza(def.rarity)} · En mochila: ${ownedQty}`,
+        get sub() { return _t('tienda.en_mochila', { p0: rareza(def.rarity), p1: ownedQty }); },
         badge: precio(price, { falta }),
         badgeGold: true,
         icon: def.icon,
         sortValue: price,
-        primaryLabel: `Comprar ${precio(price)}`,
+        get primaryLabel() { return _t('tienda.comprar__2', { p0: precio(price) }); },
         primaryDisabled: !canBuy,
         onPrimary: () => this.cb.onBuyItem(shopId, itemId, 'item'),
         renderInspector: () =>
           this.wrapInspector(`
-              ${cabeceraObjeto(def, `Consumible · ${precio(price, { falta })}`)}
+              ${cabeceraObjeto(def, _t('tienda.consumible', { p0: precio(price, { falta }) }))}
               <p class="insp-lore">${def.description}</p>
               <div class="insp-actions">
                 <button class="rpg-action-btn" data-shop-primary type="button" ${canBuy ? '' : 'disabled'}>
-                  ${psGlyph('cross')} ${falta ? teFaltan(price, p.coins) : `Comprar por ${precio(price)}`}
+                  ${psGlyph('cross')} ${falta ? teFaltan(price, p.coins) : _t('tienda.comprar_por', { p0: precio(price) })}
                 </button>
               </div>
             `),
@@ -282,7 +283,7 @@ export function refreshShopView(this: GameHUD): void {
       const sellValue = getItemSellPrice(def);
       if (sellValue <= 0) continue;
       const isMaterial = def.category === 'material';
-      const rateTag = isMaterial ? 'Material · 90 %' : 'Consumible · 25 %';
+      const rateTag = isMaterial ? _t('tienda.material_90') : _t('tienda.consumible_25');
       entries.push({
         id,
         name: def.name,
@@ -292,18 +293,10 @@ export function refreshShopView(this: GameHUD): void {
         badgeGold: isMaterial,
         icon: def.icon,
         sortValue: sellValue,
-        primaryLabel: `Vender ${precio(sellValue, { signo: '+' })}`,
+        get primaryLabel() { return _t('tienda.vender__2', { p0: precio(sellValue, { signo: '+' }) }); },
         onPrimary: () => this.cb.onSellItem(id, 'item'),
         renderInspector: () =>
-          this.wrapInspector(`
-              ${cabeceraObjeto(def, `${rateTag} · ${precio(sellValue, { signo: '+' })} por unidad`)}
-              <p class="insp-lore">${def.description}</p>
-              <div class="insp-actions">
-                <button class="rpg-action-btn" data-shop-primary type="button">
-                  ${psGlyph('cross')} Vender unidad ${precio(sellValue, { signo: '+' })}
-                </button>
-              </div>
-            `),
+          this.wrapInspector(_t('tienda.p_class_insp_lore_p', { p0: cabeceraObjeto(def, _t('tienda.por_unidad', { p0: rateTag, p1: precio(sellValue, { signo: '+' }) })), p1: def.description, p2: psGlyph('cross'), p3: precio(sellValue, { signo: '+' }) })),
       });
     }
 
@@ -314,29 +307,21 @@ export function refreshShopView(this: GameHUD): void {
       if (!eq) continue;
       const sellValue = getEquipmentSellPrice(eq);
       if (sellValue <= 0) continue;
-      const slotLabel = eq.slot === 'armor' ? 'Armadura' : 'Reliquia';
+      const slotLabel = eq.slot === 'armor' ? _t('tienda.armadura') : _t('tienda.reliquia');
       const nivel = nivelEquipo(eq);
       entries.push({
         id: eqId,
         name: eq.name,
         rareza: eq.rarity,
-        sub: `${rareza(eq.rarity)} · Nv. ${nivel} · ${slotLabel} · 25 %`,
+        get sub() { return _t('tienda.nv_25', { p0: rareza(eq.rarity), p1: nivel, p2: slotLabel }); },
         badge: precio(sellValue, { signo: '+' }),
         badgeGold: false,
         icon: eq.icon,
         sortValue: sellValue,
-        primaryLabel: `Vender ${precio(sellValue, { signo: '+' })}`,
+        get primaryLabel() { return _t('tienda.vender__2', { p0: precio(sellValue, { signo: '+' }) }); },
         onPrimary: () => this.cb.onSellItem(eqId, 'equip'),
         renderInspector: () =>
-          this.wrapInspector(`
-              ${cabeceraObjeto(eq, `${slotLabel} usada · Nivel <strong>${nivel}</strong> · ${precio(sellValue, { signo: '+' })} (25 %)`)}
-              <p class="insp-lore">${eq.description}</p>
-              <div class="insp-actions">
-                <button class="rpg-action-btn" data-shop-primary type="button">
-                  ${psGlyph('cross')} Vender equipo ${precio(sellValue, { signo: '+' })}
-                </button>
-              </div>
-            `),
+          this.wrapInspector(_t('tienda.p_class_insp_lore_p__2', { p0: cabeceraObjeto(eq, _t('tienda.usada_nivel_strong_strong_25', { p0: slotLabel, p1: nivel, p2: precio(sellValue, { signo: '+' }) })), p1: eq.description, p2: psGlyph('cross'), p3: precio(sellValue, { signo: '+' }) })),
       });
     }
   }
@@ -348,7 +333,7 @@ export function refreshShopView(this: GameHUD): void {
 
   this.shopList.innerHTML = '';
   if (this.shopEntries.length === 0) {
-    this.shopList.innerHTML = '<div style="color:#9f9888;padding:12px;">No hay artículos disponibles aquí.</div>';
+    this.shopList.innerHTML = _t('tienda.div_style_color_9f9888_padding');
     this.shopInspector.innerHTML = this.wrapInspector(`<p class="insp-lore">${shop.greeting}</p>`);
     this.renderShopPrompts();
     return;
@@ -401,9 +386,9 @@ export function renderShopSelection(this: GameHUD): void {
       const ya = /Adquirida|Comprado/.test(x.badge ?? '');
       b.classList.toggle('tuya', ya);
       const q = b.querySelector('.rpg-card-badge');
-      if (ya && q) q.textContent = 'Ya es tuya';
+      if (ya && q) q.textContent = _t('tienda.ya_es_tuya');
       const s = b.querySelector('.rpg-card-sub');
-      if (s) s.innerHTML = s.innerHTML.replace('En mochila:', 'Tienes').replace('Nv.', 'Nivel').split(' · ').slice(0, 2).join(' · ');
+      if (s && idiomaActual() !== 'zz') s.innerHTML = s.innerHTML.replace(_t('tienda.en_mochila_colon'), _t('tienda.tienes_colon')).replace(_t('tienda.nv_corto'), _t('tienda.nivel_corto')).split(' · ').slice(0, 2).join(' · ');
     });
     this.shopInspector.innerHTML = entry.renderInspector();
     if (p && this.shopTab !== 'craft') {
@@ -415,13 +400,13 @@ export function renderShopSelection(this: GameHUD): void {
       if (esEq) comparaEquipo(entry.id, caja, p);
       else {
         const tp = caja.querySelector('.insp-type');
-        if (tp) tp.innerHTML = `${tp.innerHTML.split(' · ')[0]} · Tienes ${p.inventory[entry.id] ?? 0}`;
+        if (tp) tp.innerHTML = _t('tienda.tienes', { p0: tp.innerHTML.split(' · ')[0], p1: p.inventory[entry.id] ?? 0 });
         caja.querySelector('.insp-stats-row')?.remove();
       }
       if (bt && !ya) {
         const v = valorUnidad.call(this, p, entry.id) * this.shopCantidad, m = p.coins, vende = this.shopTab === 'sell', falta = !vende && v > m;
-        bt.parentElement!.insertAdjacentHTML('beforebegin', `<div class="cuenta pago">${esEq ? '' : `<div>Cantidad<b class="cant"><button type="button" data-q="-1">◀</button><span>${this.shopCantidad}</span><button type="button" data-q="1">▶</button></b></div>`}<div>${vende ? 'Te da' : 'Cuesta'}<b>${precio(v, { falta })}</b></div>${falta ? '' : `<div>Te quedan<b>${precio(vende ? m + v : m - v)}</b></div>`}</div>`);
-        if (!falta) bt.innerHTML = `${psGlyph('cross')} ${vende ? 'Vender' : 'Comprar'}`;
+        bt.parentElement!.insertAdjacentHTML('beforebegin', `<div class="cuenta pago">${esEq ? '' : _t('tienda.div_cantidad_b_class_cant', { p0: this.shopCantidad })}<div>${vende ? _t('tienda.te_da') : _t('tienda.cuesta')}<b>${precio(v, { falta })}</b></div>${falta ? '' : _t('tienda.div_te_quedan_b_b', { p0: precio(vende ? m + v : m - v) })}</div>`);
+        if (!falta) bt.innerHTML = `${psGlyph('cross')} ${vende ? _t('tienda.vender') : _t('tienda.comprar')}`;
         caja.querySelectorAll<HTMLElement>('[data-q]').forEach((b) => b.addEventListener('click', () => this.cambiaCantidadShop(Number(b.dataset.q))));
       }
     }
@@ -448,7 +433,7 @@ export function triggerShopTriangle(this: GameHUD): void {
 export function renderShopPrompts(this: GameHUD): void {
   const entry = this.shopEntries[this.shopSelectedIdx];
   const parts: string[] = [
-    `<button class="rpg-prompt-btn" data-shop-prompt="sort" type="button">${psGlyph('square')} Ordenar</button>`,
+    _t('tienda.button_class_rpg_prompt_btn', { p0: psGlyph('square') }),
   ];
   if (this.shopTab === 'craft' && entry?.triangleLabel && entry.onTriangle) {
     parts.push(`<button class="rpg-prompt-btn" data-shop-prompt="triangle" type="button">${psGlyph('triangle')} ${entry.triangleLabel}</button>`);
@@ -456,7 +441,7 @@ export function renderShopPrompts(this: GameHUD): void {
   if (entry?.primaryLabel && !entry.primaryDisabled) {
     parts.push(`<button class="rpg-prompt-btn" data-shop-prompt="primary" type="button">${psGlyph('cross')} ${entry.primaryLabel}</button>`);
   }
-  parts.push(`<button class="rpg-prompt-btn" data-shop-prompt="close" type="button">${psGlyph('circle')} Cerrar</button>`);
+  parts.push(_t('tienda.button_class_rpg_prompt_btn__2', { p0: psGlyph('circle') }));
   this.shopBottomPrompts.innerHTML = parts.join('');
 
   this.shopBottomPrompts.querySelector('[data-shop-prompt="sort"]')?.addEventListener('click', () => this.triggerShopSort());

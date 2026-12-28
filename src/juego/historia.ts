@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import { MISIONES, PERSONAJES, DIALOGOS, FINALES } from '../contenido/carga';
 import { rutaDibujo } from '../contenido/dibujos';
 import { aplica, cierra, completada, cumple, rellena, segun, sucede, type Senal, type Suceso } from '../contenido/motor';
@@ -52,7 +53,7 @@ export function revisaMisiones(g: JuramentoGame, s: Suceso = { que: 'mira' }): v
     const m = MISIONES[id];
     if (p.misionesHechas.includes(id) || !completada(p, id, m) && !(m.objetivos && (p.misionPasos[id]?.paso ?? 0) >= m.objetivos.length)) continue;
     const S = cierra(p, id, m);
-    if (m.objetivos) S.unshift({ que: 'aviso', texto: `Misión cumplida: ${m.titulo}` });
+    if (m.objetivos) S.unshift({ que: 'aviso', get texto() { return _t('juego.historia.mision_cumplida', { p0: m.titulo }); } });
     ensena(g, S);
     cambia = true;
   }

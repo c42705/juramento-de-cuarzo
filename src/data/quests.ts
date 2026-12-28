@@ -38,9 +38,9 @@ export const QUESTS: QuestDef[] = Object.entries(MISIONES)
   .map(([id, m]): QuestDef => ({
     id,
     type: m.tipo === 'principal' ? 'main' : 'side',
-    title: m.titulo,
-    shortObjective: m.resumen,
-    description: m.descripcion,
+    get title() { return m.titulo; },
+    get shortObjective() { return m.resumen; },
+    get description() { return m.descripcion; },
     targetZone: m.zona,
     targetInteractableId: m.senala,
     alsoMark: m.tambienSenala,

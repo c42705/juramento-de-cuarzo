@@ -1,3 +1,4 @@
+import { t as _t } from '../../i18n/index';
 import type { EstiloMundo } from '../../data/estilos';
 import type { ArmorId, AccessoryId, EndingId, ItemRarity, MenuTabId, PostFxLevel, SpellId, StatusInstance, WeaponId, WeatherType, ZoneId } from '../../types';
 
@@ -67,6 +68,7 @@ export interface HudCallbacks {
   onFilmGrainChange: (level: PostFxLevel) => void;
   onChromaticAberrationChange: (level: PostFxLevel) => void;
   onWorldStyleChange: (estilo: EstiloMundo) => void;
+  onIdiomaChange: (idioma: 'es' | 'en') => void;
   onTimeScaleChange: (scale: number) => void;
   onInputBindingsSaved: () => void;
   onDialogueChoice: (choiceIndex: number) => void;
@@ -102,14 +104,14 @@ export const MENU_TAB_ORDER: MenuTabId[] = [
 ];
 
 export const MENU_TAB_TITLES: Record<MenuTabId, string> = {
-  map: 'Mapa de Vado',
-  journal: 'Bitácora',
-  inventory: 'Objetos',
-  attributes: 'Atributos',
-  equipment: 'Equipo y Filos',
-  skills: 'Habilidades',
-  craft: 'Forja de Cuarzo',
-  system: 'Sistema',
+  get map() { return _t('hud.mapa_de_vado'); },
+  get journal() { return _t('hud.bitacora'); },
+  get inventory() { return _t('hud.objetos'); },
+  get attributes() { return _t('hud.atributos'); },
+  get equipment() { return _t('hud.equipo_y_filos'); },
+  get skills() { return _t('hud.habilidades'); },
+  get craft() { return _t('hud.forja_de_cuarzo'); },
+  get system() { return _t('hud.sistema'); },
 };
 
 export type EquipSubCat = 'weapons' | 'armor' | 'accessory';

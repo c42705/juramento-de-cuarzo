@@ -1,7 +1,9 @@
+import { t as _t, aplicaHtml } from '../../i18n/index';
 import { EQUIPMENT, WEAPONS } from '../../data/items';
 import { formatRichText } from '../../data/quests';
 import type { AcquisitionPopupPayload } from '../../types';
 import { psGlyph, uiIcon } from '../glyphs';
+import { inputProfile } from '../../systems/inputProfile';
 import { colorRareza, rareza } from '../objetos';
 import type { GameHUD } from '../hud';
 
@@ -74,19 +76,19 @@ export function showAcquisitionPayload(this: GameHUD, payload: AcquisitionPopupP
 
   const eyebrowText =
     payload.kind === 'key'
-      ? 'Objeto clave obtenido'
+      ? _t('hud.objeto_clave_obtenido')
       : payload.kind === 'legendary_weapon'
-      ? 'Arma legendaria obtenida'
+      ? _t('hud.arma_legendaria_obtenida')
       : payload.kind === 'weapon'
-      ? 'Nuevo filo adquirido'
-      : 'Reliquia obtenida';
+      ? _t('hud.nuevo_filo_adquirido')
+      : _t('hud.reliquia_obtenida');
   this.acqEyebrow.innerHTML = `${uiIcon('eye', '16px')} ${eyebrowText}`;
   this.acqCategoryBadge.textContent = payload.categoryLabel;
   this.acqIconImg.src = payload.icon;
   this.acqIconImg.alt = payload.name;
   this.acqItemName.textContent = payload.name;
 
-  this.acqStatsRow.innerHTML = [rareza(payload.rarity), payload.nivel ? `Nivel ${payload.nivel}` : '', payload.statsText].filter(Boolean).join(' · ');
+  this.acqStatsRow.innerHTML = [rareza(payload.rarity), payload.nivel ? _t('hud.nivel', { p0: payload.nivel }) : '', payload.statsText].filter(Boolean).join(' · ');
   this.acqStatsRow.style.display = 'inline-block';
 
   this.acqDescription.textContent = payload.description;
@@ -101,7 +103,7 @@ export function showAcquisitionPayload(this: GameHUD, payload: AcquisitionPopupP
   if (payload.nextAction) {
     const qType = payload.nextActionQuestType ?? 'main';
     this.acqNextAction.dataset.questType = qType;
-    this.acqNextLabel.innerHTML = `${uiIcon('resonance', '14px')} Siguiente acción`;
+    this.acqNextLabel.innerHTML = _t('hud.siguiente_accion', { p0: uiIcon('resonance', '14px') });
     this.acqNextText.innerHTML = formatRichText(payload.nextAction);
     this.acqNextAction.style.display = 'flex';
   } else {
@@ -110,8 +112,8 @@ export function showAcquisitionPayload(this: GameHUD, payload: AcquisitionPopupP
 
   const isCoarse = window.matchMedia?.('(pointer: coarse)').matches;
   this.acqHint.textContent = isCoarse
-    ? 'Toca Aceptar para continuar'
-    : 'Pulsa E, Enter o Espacio para continuar';
+    ? _t('hud.toca_aceptar_para_continuar')
+    : _t('hud.pulsa_e_enter_o_espacio');
 
   this.updateAcquisitionQueueBadge();
 
@@ -134,11 +136,11 @@ export function updateAcquisitionQueueBadge(this: GameHUD): void {
   }
   // solo al terminar la tanda, para no saltarse los avisos que faltan
   this.btnAcqEquip.style.display = !remaining && this.acqEquipable ? '' : 'none';
-  this.btnAcqEquip.innerHTML = `${psGlyph('triangle')} Equipar`;
+  this.btnAcqEquip.innerHTML = _t('hud.equipar', { p0: psGlyph('triangle') });
   this.btnAcqAccept.innerHTML =
     remaining > 0
-      ? `${psGlyph('cross')} Siguiente (${remaining})`
-      : `${psGlyph('cross')} Aceptar`;
+      ? _t('hud.siguiente', { p0: psGlyph('cross'), p1: remaining })
+      : _t('hud.aceptar', { p0: psGlyph('cross') });
 }
 
 export function setReady(this: GameHUD, hasSave: boolean): void {
@@ -243,5 +245,21 @@ export function tickToast(this: GameHUD, dt: number): void {
     if (this.perfectDodgeBannerTimer <= 0) {
       this.perfectDodgeBannerEl.classList.remove('visible');
     }
+  }
+}
+
+/** Rehace los textos fijos que se generaron una sola vez fuera del selector de idioma */
+export function refrescaTextosIdioma(this: GameHUD): void {
+  aplicaHtml();
+  this.menuCoinDisplay?.refresh();
+  this.shopCoinDisplay?.refresh();
+  this.lastBossName = ''; this.lastBossPhase = ''; this.lastBossWeakTitle = ''; this.lastBossTitle = ''; this.lastStatusKey = ''; this.lastBossStatusKey = ''; this.lastEnvKey = ''; this.lastInteractKey = ''; this.lastAroKey = ''; this.lastComboBonus = '';
+  this.titleFooterPrompts.innerHTML = _t('ui.hud.span_class_prompt_item_navegar', { p0: psGlyph('dpad'), p1: inputProfile.get_glyph_for_action('menu_confirm') });
+  this.syncDialogueFooterPrompts();
+  if (this.menuModal.classList.contains('visible')) this.refreshMenuView();
+  if (this.shopModal.classList.contains('visible')) this.refreshShopView();
+  if (this.dlgActive && this.dlgLines.length) {
+    const idx = this.dlgLineIdx;
+    this.showDialogueLine(idx);
   }
 }

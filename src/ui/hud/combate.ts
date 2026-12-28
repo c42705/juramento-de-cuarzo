@@ -1,3 +1,4 @@
+import { t as _t } from '../../i18n/index';
 import { rutaAsset } from '../../systems/rutas';
 import { dibujaFlotante, muestraAnuncio } from './logos';
 import { ITEMS } from '../../data/items';
@@ -176,7 +177,7 @@ export function updateComboHud(this: GameHUD, hits: number, timerFrac: number, b
   if (!visible) return;
   const num = `×${hits}`;
   if (this.comboNumEl && this.lastComboNum !== num) { this.comboNumEl.textContent = num; this.lastComboNum = num; }
-  const bonus = `+${Math.round(bonusPct)}% DAÑO`;
+  const bonus = _t('hud.dano', { p0: Math.round(bonusPct) });
   if (this.comboBonusEl && this.lastComboBonus !== bonus) { this.comboBonusEl.textContent = bonus; this.lastComboBonus = bonus; }
   if (this.comboBarFillEl) {
     const bar = `${Math.max(0, Math.min(100, timerFrac * 100))}%`;
@@ -302,7 +303,7 @@ export function updateHud(this: GameHUD,
     if (this.lastBossName !== activeBoss.name) { this.lastBossName = activeBoss.name; this.bossNameEl.textContent = activeBoss.name; }
     const fase = activeBoss.recarga !== undefined ? activeBoss.phaseName : this.enRush ? this.rotuloRush : '';
     if (this.lastBossPhase !== fase) { this.lastBossPhase = fase; this.bossPhaseEl.textContent = fase; }
-    const debil = `Débil: ${activeBoss.weaknessLabel}`;
+    const debil = _t('hud.debil', { p0: activeBoss.weaknessLabel });
     if (this.lastBossWeakTitle !== debil) {
       this.lastBossWeakTitle = debil;
       this.bossWeakEl.title = debil;
@@ -333,7 +334,7 @@ export function updateHud(this: GameHUD,
           const secs = Math.ceil(s.remaining);
           const charges = s.type === 'petrify' ? Math.max(1, s.charges ?? 1) : undefined;
           const label = charges
-            ? `${statusDisplayName(s.type)} (${charges} ${charges === 1 ? 'carga' : 'cargas'}, ${secs}s)`
+            ? `${statusDisplayName(s.type)} (${charges} ${charges === 1 ? _t('hud.carga') : _t('hud.cargas')}, ${secs}s)`
             : `${statusDisplayName(s.type)} (${secs}s)`;
           const imgSrc = imagenEstado(s.type);
           const iconMarkup = imgSrc
@@ -372,12 +373,12 @@ export function updateHud(this: GameHUD,
     const cerrados = huecosDe(p.equippedWeapon, p.level).filter((h) => !h.abierto);
     let ci = 0;
     this.carasCache = objetos
-      ? p.quickItems.map((id) => ({ icono: ITEMS[id]?.icon || 'assets/icons/item_potion_minor.png', nombre: ITEMS[id]?.name ?? 'Ranura vacía', quedan: p.inventory[id] ?? 0, borde: ITEMS[id] ? colorRareza(ITEMS[id].rarity) : '' }))
+      ? p.quickItems.map((id) => ({ icono: ITEMS[id]?.icon || 'assets/icons/item_potion_minor.png', nombre: ITEMS[id]?.name ?? _t('hud.ranura_vacia'), quedan: p.inventory[id] ?? 0, borde: ITEMS[id] ? colorRareza(ITEMS[id].rarity) : '' }))
       : Array.from({ length: 4 }, (_, i) => {
           const sid = p.equippedSpells[i];
           if (sid && SPELLS[sid]) return { icono: this.getSpellCardTheme(sid).icon, nombre: SPELLS[sid].name, coste: Math.max(0.5, SPELLS[sid].atbCost - rebaja), apagado: silenciado };
           const h = cerrados[ci++];
-          return h ? { icono: '', nombre: SPELLS[h.hechizo].name, nivel: h.nivel, bloqueado: true } : { icono: '', nombre: 'Ranura vacía', nivel: 0, bloqueado: true };
+          return h ? { icono: '', nombre: SPELLS[h.hechizo].name, nivel: h.nivel, bloqueado: true } : { icono: '', get nombre() { return _t('hud.ranura_vacia'); }, nivel: 0, bloqueado: true };
         });
   }
   this.aro.pinta(p, this.carasCache, inBattle, activeBoss?.staggered ?? false, this.conMando);
@@ -419,15 +420,15 @@ export function updateHud(this: GameHUD,
         const charges = s.type === 'petrify' ? Math.max(1, s.charges ?? 1) : undefined;
         const pngSrc = imagenEstado(s.type) ?? undefined;
         const label = charges
-          ? `${statusDisplayName(s.type)} (${charges} ${charges === 1 ? 'carga' : 'cargas'}, ${secs}s)`
+          ? `${statusDisplayName(s.type)} (${charges} ${charges === 1 ? _t('hud.carga') : _t('hud.cargas')}, ${secs}s)`
           : `${statusDisplayName(s.type)} (${secs}s)`;
         slots.push({ key: `neg-${s.type}-${secs}-${charges ?? ''}`, positive: false, label, statusType: s.type, pngSrc, propio: Boolean(pngSrc), fallbackType: s.type, secs, charges });
       }
     }
     if (stormActive) {
-      slots.push({ key: 'neg-storm', positive: false, label: 'Tormenta de cuarzo', pngSrc: 'assets/ui/player/status_chill_alert.png' });
+      slots.push({ key: 'neg-storm', positive: false, get label() { return _t('hud.tormenta_de_cuarzo'); }, pngSrc: 'assets/ui/player/status_chill_alert.png' });
     } else if (isCritical && slots.length === 0) {
-      slots.push({ key: 'neg-critical', positive: false, label: 'Peligro crítico (PV ≤ 25%)', pngSrc: 'assets/ui/player/status_chill_alert.png' });
+      slots.push({ key: 'neg-critical', positive: false, get label() { return _t('hud.peligro_critico_pv_25'); }, pngSrc: 'assets/ui/player/status_chill_alert.png' });
     }
     for (const s of playerStatuses) {
       if (s.type === 'haste' && s.remaining > 0) {
@@ -438,21 +439,21 @@ export function updateHud(this: GameHUD,
     }
     if (frostDiscountRemaining > 0) {
       const secs = Math.ceil(frostDiscountRemaining);
-      slots.push({ key: `pos-frost-${secs}`, positive: true, label: `Ventaja elemental · -1 ATB (${secs}s)`, pngSrc: 'assets/ui/player/status_crystal_mark.png', secs });
+      slots.push({ key: `pos-frost-${secs}`, positive: true, get label() { return _t('hud.ventaja_elemental_1_atb_s', { p0: secs }); }, pngSrc: 'assets/ui/player/status_crystal_mark.png', secs });
     }
     const hasMarkSlot = frostDiscountRemaining > 0;
     if (!hasMarkSlot && !isCritical) {
       slots.unshift({
         key: isResonant ? 'base-mark-on' : 'base-mark-ready',
         positive: true,
-        label: isResonant ? 'Marca de Cristal en resonancia' : 'Marca de Cristal',
+        label: isResonant ? _t('hud.marca_de_cristal_en_resonancia') : _t('hud.marca_de_cristal'),
         pngSrc: 'assets/ui/player/status_crystal_mark.png',
       });
     }
     slots.push({
       key: isCritical ? 'base-shield-dim' : 'base-shield-on',
       positive: !isCritical,
-      label: isCritical ? 'Guardia debilitada' : 'Guardia lista',
+      label: isCritical ? _t('hud.guardia_debilitada') : _t('hud.guardia_lista'),
       pngSrc: isCritical ? 'assets/ui/player/status_shield_dim.png' : 'assets/ui/player/status_shield.png',
     });
     this.statusesEl.innerHTML = slots

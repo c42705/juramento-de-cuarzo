@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import * as THREE from 'three';
 import { isCustodianKind } from '../systems/audio';
 import { applyStatus, ENEMY_ARCHETYPES, hasStatus, type LiveEnemy } from '../systems/combat';
@@ -440,7 +441,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
           this.impactVfx.dust(e.x, e.z, -1, 4);
           this.vfxParticles.ringBurst(e.x, 0.7, e.z, 7.0, p2Col, 54);
           this.vfxParticles.flash(e.x, 2.9, e.z, p2Col, 48, 0.54);
-          this.hud.toast(`${e.arch.name} · ¡${e.arch.phaseNames?.[destino - 1] ?? 'Fase ' + 'I'.repeat(destino)}!`, 3.0);
+          this.hud.toast(`${e.arch.name} · ¡${e.arch.phaseNames?.[destino - 1] ?? _t('juego.enemigos.fase') + 'I'.repeat(destino)}!`, 3.0);
         }
       }
       continue;
@@ -532,7 +533,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
         this.vfxParticles.ringBurst(e.x, 0.7, e.z, 7.2, 0xb45cff, 54);
         this.vfxParticles.flash(e.x, 3.0, e.z, 0xb45cff, 48, 0.56);
         this.magia.soltar('noche', e.x, e.talla * 0.55, e.z, 40, 0, 2.2, 2.6, 1.4);
-        this.hud.toast(`${e.arch.name} · ¡Furia Abisal!`, 2.6);
+        this.hud.toast(_t('juego.enemigos.furia_abisal', { p0: e.arch.name }), 2.6);
       }
       e.overloadTimer -= dt;
       if (e.overloadTimer <= 0) {
@@ -546,7 +547,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
         const ovCol = e.arch.kind === 'maren' ? 0x72e0ee : e.arch.kind === 'rey_ciego' ? 0xb558ff : 0xff4655;
         this.vfxParticles.ringBurst(e.x, 0.5, e.z, 7.8, ovCol, 42);
         this.vfxParticles.flash(e.x, 2.2, e.z, ovCol, 42, 0.48);
-        this.hud.toast(`¡Sobrecarga imparable de ${e.arch.name}!`, 2.0);
+        this.hud.toast(_t('juego.enemigos.sobrecarga_imparable_de', { p0: e.arch.name }), 2.0);
         if (Math.hypot(px - e.x, pz - e.z) < 8.2) {
           const ovStatus = e.arch.kind === 'maren' ? 'chill' : e.arch.kind === 'rey_ciego' ? 'marked' : 'burn';
           this.damagePlayer(e.scaledAtk * 1.15, ovStatus, e.x, e.z, e, true);

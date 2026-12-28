@@ -88,6 +88,7 @@ export type WeatherType = 'despejado' | 'ceniza' | 'lluvia' | 'tormenta';
 export type PostFxLevel = 0 | 1 | 2 | 3;
 
 export interface UserSettings {
+  idioma: 'es' | 'en';
   worldStyle: import('./data/estilos').EstiloMundo;
   fontScale: number; // Percentage 50..400
   cameraDistance: number; // Percentage 65..150 (100 = default 45° diorama distance)

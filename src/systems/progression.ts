@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import type { ElementType, StatusInstance, StatusType } from '../types';
 import { crecimiento } from './nivel';
 
@@ -11,20 +12,20 @@ export enum ProgressionTier {
 
 /** Veta de la que sale cada conjuro. Es lo unico del escalon que ve el jugador: el numero se queda en el codigo. */
 export const VETA_LABELS: Record<ProgressionTier, string> = {
-  [ProgressionTier.T1_CENIZA]: 'Ceniza',
-  [ProgressionTier.T2_CUARZO]: 'Cuarzo Puro',
-  [ProgressionTier.T3_ESQUIRLA]: 'Esquirla',
-  [ProgressionTier.T4_VETA]: 'Veta Antigua',
-  [ProgressionTier.T5_MADRE]: 'Cristal Madre',
+  get [ProgressionTier.T1_CENIZA]() { return _t('progreso.ceniza'); },
+  get [ProgressionTier.T2_CUARZO]() { return _t('progreso.cuarzo_puro'); },
+  get [ProgressionTier.T3_ESQUIRLA]() { return _t('progreso.esquirla'); },
+  get [ProgressionTier.T4_VETA]() { return _t('progreso.veta_antigua'); },
+  get [ProgressionTier.T5_MADRE]() { return _t('progreso.cristal_madre'); },
 };
 
 export const ELEMENT_LABELS_ES: Record<ElementType, string> = {
-  physical: 'Físico',
-  fire: 'Fuego',
-  frost: 'Escarcha',
-  lightning: 'Tormenta',
-  night: 'Sombra',
-  crystal: 'Cuarzo',
+  get physical() { return _t('progreso.fisico'); },
+  get fire() { return _t('progreso.fuego'); },
+  get frost() { return _t('progreso.escarcha'); },
+  get lightning() { return _t('progreso.tormenta'); },
+  get night() { return _t('progreso.sombra'); },
+  get crystal() { return _t('progreso.cuarzo'); },
 };
 
 /**

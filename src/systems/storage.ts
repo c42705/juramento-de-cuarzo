@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import { MISIONES } from '../contenido/carga';
 import { completada } from '../contenido/motor';
 import { ESTILO_INICIAL, estiloValido, type EstiloMundo } from '../data/estilos';
@@ -5,6 +6,7 @@ import { EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
 import { ordenValido } from '../data/hechizosArma';
 import { CRAFT_RECIPES, RECETAS_INICIALES, recetasHeredadas } from '../data/recipes';
 import { deleteState, loadState, saveState } from '@pillowfort/web-kit/platform';
+import { idiomaInicial } from '../i18n';
 import type { AccessoryId, ArmorId, PersistentProgress, PostFxLevel, SpellId, UserSettings, WeaponId, ZoneId } from '../types';
 import { leeEquipos } from './equipos';
 import { deEscalaVieja, expParaSubir, nivelInicial, NIVEL_MAX } from './nivel';
@@ -80,7 +82,7 @@ export function createDefaultProgress(): PersistentProgress {
     centinelaEnfurecido: false,
     pendingBossDrops: [],
     journalNotes: [
-      'Llegada a Vado Ceniza: El pueblo sobrevive a la sombra de las deudas de la Iglesia del Sello. El pozo de la plaza sigue sellado con cuarzo.',
+      _t('sistemas.storage.llegada_a_vado_ceniza_el'),
     ],
     prioritizedQuestId: 'mq_well',
     activeMainQuestId: 'mq_well',
@@ -437,6 +439,7 @@ export async function loadSettings(): Promise<UserSettings> {
   try {
     const raw = await loadState<Partial<UserSettings> | null>(SETTINGS_KEY, null);
     return {
+      idioma: raw?.idioma === 'en' ? 'en' : raw?.idioma === 'es' ? 'es' : idiomaInicial() === 'en' ? 'en' : 'es',
       fontScale: clampFontScale(raw?.fontScale ?? 100),
       cameraDistance: clampCameraDistance(raw?.cameraDistance ?? 100),
       dofIntensity: clampDofIntensity(raw?.dofIntensity ?? 120),
@@ -454,6 +457,7 @@ export async function loadSettings(): Promise<UserSettings> {
     };
   } catch {
     return {
+      idioma: idiomaInicial() === 'en' ? 'en' : 'es',
       fontScale: 100,
       cameraDistance: 100,
       dofIntensity: 120,
@@ -473,6 +477,7 @@ export async function loadSettings(): Promise<UserSettings> {
 export async function saveSettings(settings: UserSettings): Promise<void> {
   try {
     await saveState(SETTINGS_KEY, {
+      idioma: settings.idioma === 'en' ? 'en' : 'es',
       fontScale: clampFontScale(settings.fontScale),
       cameraDistance: clampCameraDistance(settings.cameraDistance),
       dofIntensity: clampDofIntensity(settings.dofIntensity),

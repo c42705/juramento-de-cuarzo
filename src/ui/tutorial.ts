@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import { inputProfile } from '../systems/inputProfile';
 import { psGlyph } from './glyphs';
 
@@ -43,11 +44,11 @@ export function abreTutorial(): Promise<void> {
       visto = aparatoActual(); on = -1;
       const pad = visto === 'mando';
       const pasos = [
-        [botonesArma(), 'Cambia de arma', 'Cada arma trae sus propias habilidades.'],
-        [botonesHabilidad(), 'Lanza una habilidad', `${pad ? 'Mantén el gatillo y pulsa un botón.' : 'Un número por habilidad.'} Gasta la carga del aro.`],
-        [`${botonesArma()}<span class="mas">→</span>${botonesHabilidad(true)}`, 'Encadena las dos', 'El arma guardada se recarga más deprisa.'],
+        [botonesArma(), _t('tutorial.cambia_de_arma'), _t('tutorial.cada_arma_trae_sus_propias')],
+        [botonesHabilidad(), _t('tutorial.lanza_una_habilidad'), _t('tutorial.gasta_la_carga_del_aro', { p0: pad ? _t('tutorial.manten_el_gatillo_y_pulsa') : _t('tutorial.un_numero_por_habilidad') })],
+        [`${botonesArma()}<span class="mas">→</span>${botonesHabilidad(true)}`, _t('tutorial.encadena_las_dos'), _t('tutorial.el_arma_guardada_se_recarga')],
       ];
-      capa.innerHTML = `<div class="marco"><h2>Dos armas, dos juegos de habilidades</h2><div class="hueco"></div><div class="pasos">${pasos.map((p) => `<div class="paso"><div class="bot">${p[0]}</div><b>${p[1]}</b><small>${p[2]}</small></div>`).join('')}</div><div class="pie"><span>Podrás volver a verlo en Sistema</span><button type="button">${pad ? inputProfile.get_glyph_for_action('menu_confirm') : '<kbd>Intro</kbd>'} Practicar</button></div></div>`;
+      capa.innerHTML = _t('tutorial.div_class_marco_h2_dos', { p0: pasos.map((p) => `<div class="paso"><div class="bot">${p[0]}</div><b>${p[1]}</b><small>${p[2]}</small></div>`).join(''), p1: pad ? inputProfile.get_glyph_for_action('menu_confirm') : _t('tutorial.kbd_intro_kbd') });
       capa.querySelector('.hueco')!.replaceWith(video);
       capa.querySelector('button')!.addEventListener('click', acaba);
       void video.play().catch(() => undefined);

@@ -1,3 +1,4 @@
+import { t as _t } from '../../i18n/index';
 import { ENDINGS } from '../../data/narrative';
 import type { EndingId } from '../../types';
 import { uiIcon } from '../glyphs';
@@ -28,30 +29,11 @@ export function renderEndingSlide(this: GameHUD): void {
   const isCreditsSlide = this.endingSlideIdx >= totalStorySlides;
 
   this.endingTitle.textContent = isCreditsSlide
-    ? `${end.title} · Créditos`
+    ? _t('finales.creditos', { p0: end.title })
     : `${end.title} (${this.endingSlideIdx + 1}/${totalStorySlides})`;
 
   if (isCreditsSlide) {
-    this.endingBody.innerHTML = `
-        <div class="ending-slideshow">
-          <div class="ending-credits-card">
-            <span class="ending-voice-pill">${uiIcon('seal', '15px')} Epílogo completado</span>
-            <h3 class="ending-credits-title">JURAMENTO DE CUARZO</h3>
-            <p class="ending-credits-sub">${end.title} · ${end.subtitle}</p>
-            <div class="ending-credits-list">
-              <div><strong>Final alcanzado</strong><br>${end.title}</div>
-              <div><strong>Puntuación final</strong><br>${this.endingScore}</div>
-              <div><strong>Crónica de la Cuarta</strong><br>Vado Ceniza · La Sima · Alto Sello</div>
-              <div><strong>Gracias por jugar</strong><br>El sello aguarda tu próxima vigilia</div>
-            </div>
-            <div class="ending-actions-row" style="justify-content:center;margin-top:6px;">
-              <button id="btn-ending-replay-slides" class="rpg-action-btn" type="button">Ver epílogo de nuevo</button>
-              <button id="btn-ending-title" class="rpg-action-btn" type="button">${inputProfile.get_glyph_for_action('menu_cancel')} Menú Principal</button>
-              <button id="btn-ending-restart" class="rpg-action-btn" type="button">${inputProfile.get_glyph_for_action('menu_confirm')} Nueva Vigilia</button>
-            </div>
-          </div>
-        </div>
-      `;
+    this.endingBody.innerHTML = _t('finales.div_class_ending_slideshow_div', { p0: uiIcon('seal', '15px'), p1: end.title, p2: end.subtitle, p3: end.title, p4: this.endingScore, p5: inputProfile.get_glyph_for_action('menu_cancel'), p6: inputProfile.get_glyph_for_action('menu_confirm') });
     this.endingActionCb = () => this.cb.onRestartFromEnding();
     document.getElementById('btn-ending-replay-slides')?.addEventListener('click', () => {
       this.endingSlideIdx = 0;
@@ -74,44 +56,13 @@ export function renderEndingSlide(this: GameHUD): void {
   const dotsHtml = end.slides
     .map(
       (_s, idx) =>
-        `<button class="ending-dot ${idx === this.endingSlideIdx ? 'active' : ''}" data-slide-idx="${idx}" type="button" aria-label="Viñeta ${idx + 1}"></button>`
+        `<button class="ending-dot ${idx === this.endingSlideIdx ? 'active' : ''}" data-slide-idx="${idx}" type="button" aria-label="${_t('finales.vineta', { p0: idx + 1 })}"></button>`
     )
     .join('');
 
-  this.endingBody.innerHTML = `
-      <div class="ending-slideshow">
-        <div class="ending-slide-stage" id="ending-slide-stage" role="button" tabindex="0" title="Haz clic para avanzar">
-          <img class="ending-slide-img" src="${slide.imagePath}" alt="${slide.captionTitle}">
-          <div class="ending-slide-caption">
-            <span class="ending-slide-kicker">${slide.captionTitle} · ${end.subtitle}</span>
-            ${slide.quote ? `<p class="ending-slide-quote">${slide.quote}</p>` : ''}
-            <p class="ending-slide-text">${slide.text}</p>
-          </div>
-        </div>
-        <div class="ending-progress-track">
-          <div id="ending-progress-fill" class="ending-progress-fill" style="width:0%"></div>
-        </div>
-        <div class="ending-slide-footer">
-          <div class="ending-dots">
-            ${dotsHtml}
-            <span class="ending-voice-pill" style="margin-left:6px;">${uiIcon('resonance', '14px')} Narración · Avance automático (6 s)</span>
-          </div>
-          <div class="ending-actions-row" style="margin-top:0;">
-            <button id="btn-ending-replay-voice" class="rpg-action-btn" type="button">Repetir voz</button>
-            ${
-            this.endingSlideIdx > 0
-              ? `<button id="btn-ending-prev" class="rpg-action-btn" type="button">Anterior</button>`
-              : ''
-          }
-            <button id="btn-ending-next" class="rpg-action-btn" type="button">
-              ${inputProfile.get_glyph_for_action('menu_confirm')} ${
-              this.endingSlideIdx >= totalStorySlides - 1 ? 'Ver Créditos' : 'Siguiente'
-            }
-            </button>
-          </div>
-        </div>
-      </div>
-    `;
+  this.endingBody.innerHTML = _t('finales.div_class_ending_slideshow_div__2', { p0: slide.imagePath, p1: slide.captionTitle, p2: slide.captionTitle, p3: end.subtitle, p4: slide.quote ? `<p class="ending-slide-quote">${slide.quote}</p>` : '', p5: slide.text, p6: dotsHtml, p7: uiIcon('resonance', '14px'), p8: this.endingSlideIdx > 0
+              ? _t('finales.button_id_btn_ending_prev')
+              : '', p9: inputProfile.get_glyph_for_action('menu_confirm'), p10: this.endingSlideIdx >= totalStorySlides - 1 ? _t('finales.ver_creditos') : _t('finales.siguiente') });
 
   this.endingActionCb = () => this.advanceEndingSlide();
   document.getElementById('ending-slide-stage')?.addEventListener('click', () => this.advanceEndingSlide());
@@ -172,13 +123,8 @@ export function showGameOver(this: GameHUD, visible: boolean, onRetry: () => voi
   this.endingActionCb = null;
   this.endingCurrentId = null;
   if (!visible) return;
-  this.endingTitle.textContent = 'La vigilia se extingue';
-  this.endingBody.innerHTML = `
-      <p>El cuarzo reclama a Sela antes de cerrar su inventario. La deuda permanece abierta en Vado Ceniza.</p>
-      <div style="margin-top:14px;display:flex;justify-content:flex-end">
-        <button id="btn-retry-gameover" class="rpg-action-btn" type="button">${inputProfile.get_glyph_for_action('menu_confirm')} Volver a Vado Ceniza</button>
-      </div>
-    `;
+  this.endingTitle.textContent = _t('finales.la_vigilia_se_extingue');
+  this.endingBody.innerHTML = _t('finales.gameover_bloque', { p0: inputProfile.get_glyph_for_action('menu_confirm') });
   const runRetry = () => {
     this.endingModal.classList.remove('visible');
     onRetry();
@@ -189,9 +135,9 @@ export function showGameOver(this: GameHUD, visible: boolean, onRetry: () => voi
 
 /** Sela ha caido y lleva ascuas: el jugador elige gastar una o aceptar la muerte. */
 export function showCaida(this: GameHUD, ascuas: number, alRenacer: () => void, alMorir: () => void): void {
-  this.showOpciones('Sela ha muerto', '', [
-    { titulo: 'Usar Ascua de resurrección', nota: `Te quedan ${ascuas}. Vuelves aquí mismo con el 30 % de la vida.`, icono: 'assets/icons/item_resurrection_ember.png', hace: alRenacer },
-    { titulo: 'Aceptar el destino y morir', nota: this.enRush ? 'Acaba este combate.' : 'Despiertas en Vado Ceniza.', hace: alMorir },
+  this.showOpciones(_t('finales.sela_ha_muerto'), '', [
+    { get titulo() { return _t('finales.usar_ascua_de_resurreccion'); }, get nota() { return _t('finales.te_quedan_vuelves_aqui_mismo', { p0: ascuas }); }, icono: 'assets/icons/item_resurrection_ember.png', hace: alRenacer },
+    { get titulo() { return _t('finales.aceptar_el_destino_y_morir'); }, nota: this.enRush ? _t('finales.acaba_este_combate') : _t('finales.despiertas_en_vado_ceniza'), hace: alMorir },
   ]);
 }
 
@@ -200,11 +146,8 @@ export function showOpciones(this: GameHUD, titulo: string, cuerpo: string, opci
   this.endingModal.classList.add('visible');
   this.endingCurrentId = null;
   this.endingTitle.textContent = titulo;
-  this.endingBody.innerHTML = `${cuerpo}
-      <div class="caida-opciones">${opciones.map((o, i) => `
-        <button class="rpg-action-btn${i ? '' : ' sel'}" type="button">${o.icono ? `<img src="${o.icono}" alt="">` : ''}<span><b>${o.titulo}</b><small>${o.nota}</small></span></button>`).join('')}
-      </div>
-      <div class="caida-pie">${inputProfile.get_glyph_for_action('menu_confirm')} Elegir</div>`;
+  this.endingBody.innerHTML = _t('finales.div_class_caida_opciones_div', { p0: cuerpo, p1: opciones.map((o, i) => `
+        <button class="rpg-action-btn${i ? '' : ' sel'}" type="button">${o.icono ? `<img src="${o.icono}" alt="">` : ''}<span><b>${o.titulo}</b><small>${o.nota}</small></span></button>`).join(''), p2: inputProfile.get_glyph_for_action('menu_confirm') });
   const abierta = performance.now(), b = [...this.endingBody.querySelectorAll('button')];
   const elige = (i: number): void => {
     // un golpe que aun se estaba pulsando al caer no decide por el jugador

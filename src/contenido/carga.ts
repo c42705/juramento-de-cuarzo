@@ -1,3 +1,4 @@
+import '../i18n/contenido';
 import finales from '../../contenido/finales.json';
 import zonas from '../../contenido/zonas.json';
 import type { ZoneId } from '../types';

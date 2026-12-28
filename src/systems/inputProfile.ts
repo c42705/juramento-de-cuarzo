@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import EventEmitter from 'eventemitter3';
 import { psGlyph, type PsGlyphType } from '../ui/glyphs';
 
@@ -46,74 +47,73 @@ export interface ActionMeta {
 export const ACTION_META: Record<RemappableActionId, ActionMeta> = {
   attack: {
     id: 'attack',
-    label: 'Atacar',
-    shortLabel: 'Atacar',
+    get label() { return _t('controles.atacar'); },
+    get shortLabel() { return _t('controles.atacar'); },
     keyHint: 'J',
-    description: 'Combo de 3 golpes cuerpo a cuerpo con el filo equipado.',
+    get description() { return _t('controles.combo_de_3_golpes_cuerpo'); },
   },
   charged_attack: {
     id: 'charged_attack',
-    label: 'Ataque Cargado',
-    shortLabel: 'Cargado',
+    get label() { return _t('controles.ataque_cargado'); },
+    get shortLabel() { return _t('controles.cargado'); },
     keyHint: 'K',
-    description: 'Golpe pesado elemental capaz de quebrar la postura enemiga.',
+    get description() { return _t('controles.golpe_pesado_elemental_capaz_de'); },
   },
   weapon_art: {
     id: 'weapon_art',
-    label: 'Arte del Arma',
-    shortLabel: 'Arte',
+    get label() { return _t('controles.arte_del_arma'); },
+    get shortLabel() { return _t('controles.arte'); },
     keyHint: 'L',
-    description: 'Habilidad propia del arma equipada. Gasta 2 tramos de ATB con las legendarias y 1 con las demás.',
+    get description() { return _t('controles.habilidad_propia_del_arma_equipada'); },
   },
   dodge: {
     id: 'dodge',
-    label: 'Esquivar / Dash',
-    shortLabel: 'Dash',
-    keyHint: 'Esp',
-    description: 'Desplazamiento evasivo; en el instante justo activa Esquiva Perfecta.',
+    get label() { return _t('controles.esquivar_dash'); },
+    get shortLabel() { return _t('controles.dash'); },
+    get keyHint() { return _t('controles.esp'); },
+    get description() { return _t('controles.esquivar_descripcion'); },
   },
   interact: {
     id: 'interact',
-    label: 'Interactuar',
-    shortLabel: 'Usar',
+    get label() { return _t('controles.interactuar'); },
+    get shortLabel() { return _t('controles.usar'); },
     keyHint: 'E',
-    description: 'Hablar con habitantes, examinar altares, abrir cofres o cruzar portales.',
+    get description() { return _t('controles.hablar_con_habitantes_examinar_altares'); },
   },
   block_parry: {
     id: 'block_parry',
-    label: 'Habilidad · Escudo de Cuarzo',
-    shortLabel: 'Escudo',
+    get label() { return _t('controles.habilidad_escudo_de_cuarzo'); },
+    get shortLabel() { return _t('controles.escudo'); },
     keyHint: 'F',
-    description:
-      'Habilidad defensiva (8 s máx. · 10 s enfriamiento). Bloquea daño con barra de postura y ejecuta Parry Perfecto al inicio. No detiene ataques rojos imparables.',
+    get description() { return _t('controles.habilidad_defensiva_8_s_max'); },
   },
   skills_modifier: {
     id: 'skills_modifier',
-    label: 'Paleta de Habilidades',
-    shortLabel: 'Habilidades',
+    get label() { return _t('controles.paleta_de_habilidades'); },
+    get shortLabel() { return _t('controles.habilidades'); },
     keyHint: '1–4',
-    description: 'Mantén pulsado junto a los botones frontales para lanzar conjuros ATB.',
+    get description() { return _t('controles.manten_pulsado_junto_a_los'); },
   },
   items_modifier: {
     id: 'items_modifier',
-    label: 'Paleta de Objetos',
-    shortLabel: 'Objetos',
+    get label() { return _t('controles.paleta_de_objetos'); },
+    get shortLabel() { return _t('controles.objetos'); },
     keyHint: '5–8',
-    description: 'Mantén pulsado junto a los botones frontales para usar consumibles rápidos.',
+    get description() { return _t('controles.manten_pulsado_junto_a_los__2'); },
   },
   open_map: {
     id: 'open_map',
-    label: 'Abrir Mapa 2.5D',
-    shortLabel: 'Mapa',
+    get label() { return _t('controles.abrir_mapa_2_5d'); },
+    get shortLabel() { return _t('controles.mapa'); },
     keyHint: 'G',
-    description: 'Abre directamente el mapa inclinado 2.5D con niebla de guerra y viaje rápido.',
+    get description() { return _t('controles.abre_directamente_el_mapa_inclinado'); },
   },
   open_menu: {
     id: 'open_menu',
-    label: 'Menú de Pausa',
-    shortLabel: 'Menú',
+    get label() { return _t('controles.menu_de_pausa'); },
+    get shortLabel() { return _t('controles.menu'); },
     keyHint: 'M',
-    description: 'Abre o cierra el menú principal de pausa y gestión de Sela.',
+    get description() { return _t('controles.abre_o_cierra_el_menu'); },
   },
 };
 
@@ -134,18 +134,18 @@ export const PS_BUTTON_META: Record<
   PsButtonId,
   { label: string; glyph: PsGlyphType; gamepadIndex: number; menuLockedRole?: string }
 > = {
-  ps_cross: { label: 'Equis (×)', glyph: 'cross', gamepadIndex: 0, menuLockedRole: 'Confirmar en menús' },
-  ps_circle: { label: 'Círculo (○)', glyph: 'circle', gamepadIndex: 1, menuLockedRole: 'Cancelar / Volver en menús' },
-  ps_square: { label: 'Cuadrado (□)', glyph: 'square', gamepadIndex: 2 },
-  ps_triangle: { label: 'Triángulo (△)', glyph: 'triangle', gamepadIndex: 3 },
+  ps_cross: { get label() { return _t('controles.equis'); }, glyph: 'cross', gamepadIndex: 0, get menuLockedRole() { return _t('controles.confirmar_en_menus'); } },
+  ps_circle: { get label() { return _t('controles.circulo'); }, glyph: 'circle', gamepadIndex: 1, get menuLockedRole() { return _t('controles.cancelar_volver_en_menus'); } },
+  ps_square: { get label() { return _t('controles.cuadrado'); }, glyph: 'square', gamepadIndex: 2 },
+  ps_triangle: { get label() { return _t('controles.triangulo'); }, glyph: 'triangle', gamepadIndex: 3 },
   ps_l1: { label: 'L1', glyph: 'l1', gamepadIndex: 4 },
   ps_r1: { label: 'R1', glyph: 'r1', gamepadIndex: 5 },
   ps_l2: { label: 'L2', glyph: 'l2', gamepadIndex: 6 },
   ps_r2: { label: 'R2', glyph: 'r2', gamepadIndex: 7 },
-  ps_options: { label: 'Options', glyph: 'options', gamepadIndex: 9 },
+  ps_options: { get label() { return _t('controles.options'); }, glyph: 'options', gamepadIndex: 9 },
   ps_l3: { label: 'L3', glyph: 'l3', gamepadIndex: 10 },
   ps_r3: { label: 'R3', glyph: 'r3', gamepadIndex: 11 },
-  ps_touchpad: { label: 'Panel táctil', glyph: 'touchpad', gamepadIndex: 17 },
+  ps_touchpad: { get label() { return _t('controles.panel_tactil'); }, glyph: 'touchpad', gamepadIndex: 17 },
 };
 
 export const ALL_PS_BUTTONS: PsButtonId[] = [
@@ -291,7 +291,7 @@ class InputProfileSingleton extends EventEmitter<InputProfileEvents> {
     }
 
     const menuLockNotice = this.isMenuLockedButton(targetButton)
-      ? `${PS_BUTTON_META[targetButton].label} sigue bloqueado para ${PS_BUTTON_META[targetButton].menuLockedRole} en menús.`
+      ? _t('controles.sigue_bloqueado_para_en_menus', { p0: PS_BUTTON_META[targetButton].label, p1: PS_BUTTON_META[targetButton].menuLockedRole })
       : null;
 
     if (commitImmediately) {

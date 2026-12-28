@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import {
   ACTION_META,
   ALL_PS_BUTTONS,
@@ -48,7 +49,7 @@ export class ControllerDiagramWidget {
   private focusedIdx = 0;
   private pickingActionForButton: PsButtonId | null = null;
   private actionPickerIdx = 0;
-  private statusBanner = 'Usa D-Pad / Flechas para elegir botón · Pulsa X para reasignar (intercambio automático).';
+  private statusBanner = _t('controles.usa_d_pad_flechas_para');
   private cb: ControllerDiagramCallbacks;
 
   constructor(cb: ControllerDiagramCallbacks) {
@@ -163,9 +164,9 @@ export class ControllerDiagramWidget {
     if (res.swappedAction) {
       const swappedLabel = ACTION_META[res.swappedAction].label;
       const prevBtnLabel = PS_BUTTON_META[res.previousButton].label;
-      this.statusBanner = `Intercambio automático: ${actLabel} → ${btnLabel} · ${swappedLabel} → ${prevBtnLabel}.`;
+      this.statusBanner = _t('controles.intercambio_automatico', { p0: actLabel, p1: btnLabel, p2: swappedLabel, p3: prevBtnLabel });
     } else {
-      this.statusBanner = `${actLabel} asignado a ${btnLabel}. Pulsa Guardar para aplicar.`;
+      this.statusBanner = _t('controles.asignado_a_pulsa_guardar_para', { p0: actLabel, p1: btnLabel });
     }
     if (res.menuLockNotice) {
       this.statusBanner += ` (${res.menuLockNotice})`;
@@ -177,11 +178,11 @@ export class ControllerDiagramWidget {
     this.pickingActionForButton = null;
     this.cb.onUiSfx('confirm');
     this.statusBanner = changed
-      ? 'Configuración guardada. Todos los glifos de PlayStation se actualizaron al instante.'
-      : 'No había cambios pendientes por guardar.';
+      ? _t('controles.configuracion_guardada_todos_los_glifos')
+      : _t('controles.no_habia_cambios_pendientes_por');
     this.cb.onBindingsSaved();
     if (changed) {
-      this.cb.onStatusToast('Controles guardados · Glifos actualizados');
+      this.cb.onStatusToast(_t('controles.controles_guardados_glifos_actualizados'));
     }
   }
 
@@ -191,10 +192,10 @@ export class ControllerDiagramWidget {
     this.pickingActionForButton = null;
     this.cb.onUiSfx('cancel');
     this.statusBanner = had
-      ? 'Cambios descartados. Se restauró la configuración guardada.'
-      : 'Sin cambios pendientes por descartar.';
+      ? _t('controles.cambios_descartados_se_restauro_la')
+      : _t('controles.sin_cambios_pendientes_por_descartar');
     if (had) {
-      this.cb.onStatusToast('Cambios de control descartados');
+      this.cb.onStatusToast(_t('controles.cambios_de_control_descartados'));
     }
   }
 
@@ -202,9 +203,9 @@ export class ControllerDiagramWidget {
     inputProfile.restoreDefaults(true);
     this.pickingActionForButton = null;
     this.cb.onUiSfx('confirm');
-    this.statusBanner = 'Esquema PlayStation restaurado a los valores predeterminados.';
+    this.statusBanner = _t('controles.esquema_playstation_restaurado_a_los');
     this.cb.onBindingsSaved();
-    this.cb.onStatusToast('Controles predeterminados restaurados');
+    this.cb.onStatusToast(_t('controles.controles_predeterminados_restaurados'));
   }
 
   selectButtonById(btnId: PsButtonId): void {
@@ -226,7 +227,7 @@ export class ControllerDiagramWidget {
       const act = inputProfile.get_action_for_button(h.buttonId, true);
       const isLockedMenu = inputProfile.isMenuLockedButton(h.buttonId);
       const meta = PS_BUTTON_META[h.buttonId];
-      const shortTag = act ? ACTION_META[act].shortLabel : 'Libre';
+      const shortTag = act ? ACTION_META[act].shortLabel : _t('controles.libre');
       const fill = isFocused
         ? '#72e0ee'
         : isLockedMenu
@@ -258,20 +259,13 @@ export class ControllerDiagramWidget {
           <circle cx="${h.x}" cy="${h.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isFocused ? 2.2 : 1.5}"/>
           <text x="${h.x}" y="${h.y + 4}" text-anchor="middle" font-size="${badgeText.length > 2 ? '8.5' : '11'}" font-weight="700" fill="${isFocused ? '#0e131b' : '#f4efe2'}">${badgeText}</text>
           ${isLockedMenu ? `<circle cx="${h.x + r - 1}" cy="${h.y - r + 1}" r="4.2" fill="#f2c16b" stroke="#11151d" stroke-width="1"/><text x="${h.x + r - 1}" y="${h.y - r + 3.5}" text-anchor="middle" font-size="6.5" font-weight="800" fill="#11151d">M</text>` : ''}
-          <title>${meta.label}: ${shortTag}${isLockedMenu ? ' (Bloqueado en menús)' : ''}</title>
+          <title>${meta.label}: ${shortTag}${isLockedMenu ? _t('controles.bloqueado_en_menus') : ''}</title>
         </g>
       `;
     }).join('');
 
     const pickerHtml = this.pickingActionForButton
-      ? `
-        <div class="ctrl-picker-box">
-          <div class="ctrl-picker-head">
-            Asignar acción a ${psGlyph(PS_BUTTON_META[this.pickingActionForButton].glyph)} <strong>${PS_BUTTON_META[this.pickingActionForButton].label}</strong>
-            <span class="ctrl-picker-hint">(Intercambio automático si está ocupada)</span>
-          </div>
-          <div class="ctrl-picker-grid">
-            ${REMAPPABLE_ACTIONS.map((act, idx) => {
+      ? _t('controles.div_class_ctrl_picker_box', { p0: psGlyph(PS_BUTTON_META[this.pickingActionForButton].glyph), p1: PS_BUTTON_META[this.pickingActionForButton].label, p2: REMAPPABLE_ACTIONS.map((act, idx) => {
               const curBtn = inputProfile.getButtonForAction(act, true);
               const isSel = idx === this.actionPickerIdx;
               return `
@@ -280,69 +274,12 @@ export class ControllerDiagramWidget {
                   <span class="ctrl-picker-cur">${psGlyph(PS_BUTTON_META[curBtn].glyph)}</span>
                 </button>
               `;
-            }).join('')}
-          </div>
-        </div>
-      `
+            }).join('') })
       : '';
 
-    return `
-      <div class="ctrl-diagram-wrap ${isDiagramActive ? 'active-mode' : ''}">
-        <div class="ctrl-diagram-header">
-          <span class="ctrl-diagram-badge">${isDiagramActive ? 'Navegación de mando activa (350 ms)' : 'Esquema PlayStation DualSense'}</span>
-          ${pending ? '<span class="ctrl-pending-pill">Cambios sin guardar</span>' : ''}
-        </div>
-
-        <svg class="ctrl-svg" viewBox="0 0 420 220" role="img" aria-label="Esquema interactivo del mando PlayStation">
-          <!-- DualSense Silhouette -->
-          <path d="M110 48 C135 42 175 44 210 44 C245 44 285 42 310 48 C345 56 368 85 376 135 C382 170 364 202 338 202 C315 202 298 175 280 156 L140 156 C122 175 105 202 82 202 C56 202 38 170 44 135 C52 85 75 56 110 48 Z"
-            fill="rgba(18, 23, 32, 0.92)" stroke="#b59353" stroke-width="2"/>
-          <!-- Touchpad outline -->
-          <rect x="166" y="54" width="88" height="46" rx="7" fill="rgba(12, 16, 24, 0.85)" stroke="rgba(181,147,83,0.45)" stroke-width="1.4"/>
-          <!-- D-Pad silhouette (menu navigation) -->
-          <path d="M84 96 h16 v16 h16 v16 h-16 v16 h-16 v-16 h-16 v-16 h16 z" fill="rgba(26, 32, 44, 0.9)" stroke="rgba(181,147,83,0.5)" stroke-width="1.3"/>
-          <!-- Analog stick rings -->
-          <circle cx="158" cy="152" r="20" fill="rgba(14, 18, 26, 0.9)" stroke="rgba(181,147,83,0.4)" stroke-width="1.3"/>
-          <circle cx="262" cy="152" r="20" fill="rgba(14, 18, 26, 0.9)" stroke="rgba(181,147,83,0.4)" stroke-width="1.3"/>
-          <!-- Interactive Hotspots -->
-          ${hotspotsSvg}
-        </svg>
-
-        <div class="ctrl-focus-card">
-          <div class="ctrl-focus-main">
-            ${psGlyph(focusedMeta.glyph)}
-            <div class="ctrl-focus-info">
-              <strong>${focusedMeta.label}</strong>
-              <span>Acción en combate/mundo: <b>${focusedAction ? ACTION_META[focusedAction].label : 'Sin asignar'}</b></span>
-              ${
-                focusedMeta.menuLockedRole
-                  ? `<span class="ctrl-lock-note">🔒 Bloqueado en menús: ${focusedMeta.menuLockedRole}</span>`
-                  : ''
-              }
-            </div>
-          </div>
-          <button class="rpg-action-btn" data-ctrl-rebind-focused type="button">
-            ${psGlyph('cross')} Reasignar
-          </button>
-        </div>
-
-        ${pickerHtml}
-
-        <div class="ctrl-status-line">${this.statusBanner}</div>
-
-        <div class="ctrl-footer-actions">
-          <button class="rpg-action-btn" data-ctrl-save type="button" ${pending ? '' : 'disabled'}>
-            Guardar cambios
-          </button>
-          <button class="rpg-action-btn" data-ctrl-discard type="button" ${pending ? '' : 'disabled'}>
-            Cancelar / Descartar
-          </button>
-          <button class="rpg-action-btn" data-ctrl-defaults type="button">
-            Restaurar predeterminados
-          </button>
-        </div>
-      </div>
-    `;
+    return _t('controles.div_class_ctrl_diagram_wrap', { p0: isDiagramActive ? 'active-mode' : '', p1: isDiagramActive ? _t('controles.navegacion_de_mando_activa_350') : _t('controles.esquema_playstation_dualsense'), p2: pending ? _t('controles.span_class_ctrl_pending_pill') : '', p3: hotspotsSvg, p4: psGlyph(focusedMeta.glyph), p5: focusedMeta.label, p6: focusedAction ? ACTION_META[focusedAction].label : _t('controles.sin_asignar'), p7: focusedMeta.menuLockedRole
+                  ? _t('controles.span_class_ctrl_lock_note', { p0: focusedMeta.menuLockedRole })
+                  : '', p8: psGlyph('cross'), p9: pickerHtml, p10: this.statusBanner, p11: pending ? '' : 'disabled', p12: pending ? '' : 'disabled' });
   }
 
   bindDomEvents(container: HTMLElement, onRefresh: () => void): void {

@@ -1,3 +1,5 @@
+import { t as _t } from '../i18n/index';
+import '../i18n/contenido';
 import type {
   AcquisitionPopupPayload,
   ArmorId,
@@ -12,7 +14,7 @@ import { nivelArma, nivelEquipo } from '../systems/progression';
 import { rutaDibujo } from '../contenido/dibujos';
 import datos from '../../contenido/objetos.json';
 
-const conIcono = <T extends { icon?: string }>(x: T): T => (x.icon ? { ...x, icon: rutaDibujo(x.icon, 'icono') } : x);
+const conIcono = <T extends { icon?: string }>(x: T): T => { if (x.icon) x.icon = rutaDibujo(x.icon, 'icono'); return x; };
 const conIconos = <T extends { icon?: string }>(o: Record<string, T>): Record<string, T> =>
   Object.fromEntries(Object.entries(o).map(([k, v]) => [k, conIcono(v)]));
 
@@ -27,12 +29,12 @@ export function getArmorSpriteSheet(armorId: ArmorId): string {
 export const ITEMS: Record<string, ItemDef> = conIconos(datos.objetos as unknown as Record<string, ItemDef>) as Record<string, ItemDef>;
 
 const ELEMENT_LABELS: Record<ElementType, string> = {
-  physical: 'Físico',
-  fire: 'Fuego',
-  frost: 'Escarcha',
-  lightning: 'Rayo',
-  night: 'Noche',
-  crystal: 'Cristal',
+  get physical() { return _t('objetos_ui.fisico'); },
+  get fire() { return _t('objetos_ui.fuego'); },
+  get frost() { return _t('objetos_ui.escarcha'); },
+  get lightning() { return _t('objetos_ui.rayo'); },
+  get night() { return _t('objetos_ui.noche'); },
+  get crystal() { return _t('objetos_ui.cristal'); },
 };
 
 export function buildItemAcquisitionPayload(itemId: string): AcquisitionPopupPayload | null {
@@ -43,7 +45,7 @@ export function buildItemAcquisitionPayload(itemId: string): AcquisitionPopupPay
     id: item.id,
     name: item.name,
     rarity: item.rarity,
-    categoryLabel: item.popupCategory ?? (isKey ? 'Objeto Clave' : 'Tesoro'),
+    categoryLabel: item.popupCategory ?? (isKey ? _t('objetos_ui.objeto_clave') : _t('objetos_ui.tesoro')),
     kind: isKey ? 'key' : 'relic',
     icon: item.icon,
     description: item.description,
@@ -65,7 +67,7 @@ export function buildWeaponAcquisitionPayload(weaponId: WeaponId): AcquisitionPo
     name: w.name,
     rarity: w.rarity,
     nivel: nivelArma(w),
-    categoryLabel: 'Arma',
+    get categoryLabel() { return _t('objetos_ui.arma'); },
     kind: isLegendary ? 'legendary_weapon' : 'weapon',
     icon: w.icon,
     description: w.description,
@@ -91,7 +93,7 @@ export function buildEquipmentAcquisitionPayload(
     name: eq.name,
     rarity: eq.rarity,
     nivel: nivelEquipo(eq),
-    categoryLabel: eq.popupCategory ?? (eq.slot === 'armor' ? 'Armadura' : 'Tesoro · Reliquia'),
+    categoryLabel: eq.popupCategory ?? (eq.slot === 'armor' ? _t('objetos_ui.armadura') : _t('objetos_ui.tesoro_reliquia')),
     kind: 'relic',
     icon: eq.icon,
     description: eq.description,

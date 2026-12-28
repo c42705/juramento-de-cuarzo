@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import { EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
 import { ORDEN_RAREZA, RAREZAS } from '../systems/lootTable';
 import { nivelArma, nivelEquipo } from '../systems/progression';
@@ -17,7 +18,7 @@ const MONTON = 200;
 export function precio(n: number, o: { signo?: '+'; falta?: boolean; grande?: boolean } = {}): string {
   const v = Math.max(0, Math.floor(n));
   const dibujo = v >= MONTON ? 'moneda_monton' : o.grande ? 'moneda_grande' : 'moneda';
-  const voz = `${o.signo === '+' ? 'más ' : ''}${v} ${v === 1 ? 'moneda' : 'monedas'}${o.falta ? ', no te alcanza' : ''}`;
+  const voz = _t('ui.objetos.voz_precio', { p0: o.signo === '+' ? _t('ui.objetos.mas') : '', p1: v, p2: v === 1 ? _t('ui.objetos.moneda') : _t('ui.objetos.monedas'), p3: o.falta ? _t('ui.objetos.no_te_alcanza') : '' });
   return (
     `<span class="precio${o.falta ? ' falta' : ''}" role="img" aria-label="${voz}">` +
     `<span class="precio-dibujo"><img src="${rutaAsset(`assets/ui/${dibujo}.png`)}" alt=""></span>${o.signo ?? ''}${v}</span>`
@@ -25,7 +26,7 @@ export function precio(n: number, o: { signo?: '+'; falta?: boolean; grande?: bo
 }
 
 /** «Te faltan 35» para los botones de lo que no se puede pagar */
-export const teFaltan = (coste: number, monedas: number): string => `Te faltan ${precio(coste - monedas, { falta: true })}`;
+export const teFaltan = (coste: number, monedas: number): string => _t('ui.objetos.te_faltan', { p0: precio(coste - monedas, { falta: true }) });
 
 export const colorRareza = (r: ItemRarity): string => `--rareza:${RAREZAS[r].color}`;
 
@@ -59,8 +60,8 @@ export function nivelPuesto(p: PersistentProgress, ranura: Ranura): number {
 /** Flecha y diferencia de nivel frente a lo equipado */
 export function comparaNivel(nivel: number, puesto: number): string {
   const d = nivel - puesto;
-  if (d === 0) return '<span class="cambio igual" title="Mismo nivel que lo equipado">= Igual</span>';
-  const voz = `${Math.abs(d)} ${Math.abs(d) === 1 ? 'nivel' : 'niveles'} ${d > 0 ? 'más' : 'menos'} que lo equipado`;
+  if (d === 0) return _t('ui.objetos.span_class_cambio_igual_title');
+  const voz = `${Math.abs(d)} ${Math.abs(d) === 1 ? _t('ui.objetos.nivel') : _t('ui.objetos.niveles')} ${d > 0 ? _t('ui.objetos.mas__2') : _t('ui.objetos.menos')} que lo equipado`;
   return `<span class="cambio ${d > 0 ? 'sube' : 'baja'}" role="img" aria-label="${voz}" title="${voz}">${d > 0 ? '▲ +' : '▼ −'}${Math.abs(d)}</span>`;
 }
 
@@ -87,7 +88,7 @@ export function rarezaBotin(d: Pick<PendingBossDrop, 'itemIds' | 'weaponId' | 'a
   return ORDEN_RAREZA[Math.max(0, ...ids.map((q) => ORDEN_RAREZA.indexOf(fichaDe(q)?.rarity ?? 'COMMON')))];
 }
 
-const PORTADA = 'Recoger · ';
+const PORTADA = _t('ui.objetos.recoger');
 let porNombre: Map<string, ItemRarity> | undefined;
 
 /** Rotulo de «Recoger» con el nombre en su color. Los trofeos de custodio, que nombran varias cosas, llevan siempre algo legendario */
@@ -104,7 +105,7 @@ export function bloqueEspecial(wid: WeaponId, nivelSela: number): string {
   const e = ESPECIALES[wid];
   if (!e) return '';
   const mejoras = mejorasEspecial(nivelSela)
-    .map((m) => `<li class="${m.hecha ? 'hecha' : 'falta'}" data-nivel="${m.nivel}">Nv. ${m.nivel} · ${m.texto}${m.hecha ? ' · activa' : ''}</li>`)
+    .map((m) => _t('ui.objetos.li_class_data_nivel_nv', { p0: m.hecha ? 'hecha' : 'falta', p1: m.nivel, p2: m.nivel, p3: m.texto, p4: m.hecha ? ' · activa' : '' }))
     .join('');
-  return `<div class="insp-passive insp-especial" data-especial="${e.nombre}"><strong>Especial (L o R2): ${e.nombre}</strong><div>${e.texto}</div><ul class="insp-mejoras">${mejoras}</ul></div>`;
+  return _t('ui.objetos.div_class_insp_passive_insp', { p0: e.nombre, p1: e.nombre, p2: e.texto, p3: mejoras });
 }

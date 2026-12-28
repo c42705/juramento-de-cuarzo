@@ -1,3 +1,4 @@
+import { t as _t } from './i18n/index';
 import { compruebaRush, empiezaRush, sale as saleRush, type Rush } from './juego/bossRush';
 import type { Marca } from './juego/nocturnos';
 import { empiezaTutorial, type Practica } from './juego/practica';
@@ -7,6 +8,7 @@ import { SelaRig } from './systems/selaRig';
 import { ImpactVfx } from './systems/impactVfx';
 import { setTouchControls } from '@pillowfort/web-kit/platform';
 import { GameAudio } from './systems/audio';
+import { aplicaHtml, esIdiomaVisible, idiomaActual, idiomaInicial, setIdioma } from './i18n';
 import type { LiveEnemy } from './systems/combat';
 import { playerEconomy } from './systems/economy';
 import { createPostFx, type PostFxRig } from './systems/postfx';
@@ -252,8 +254,15 @@ export class JuramentoGame {
   camFocusZ = 5.5;
   smoothCamDist = 11.8;
 
+  setIdioma(lang: 'es' | 'en' | 'zz'): void {
+    setIdioma(lang);
+    aplicaHtml();
+    this.hud?.refrescaTextosIdioma?.();
+  }
+
   persistSettings(): void {
     void saveSettings({
+      idioma: idiomaActual() === 'en' ? 'en' : 'es',
       fontScale: this.hud.getFontScale(),
       cameraDistance: this.cameraDistancePercent,
       dofIntensity: this.dofIntensityPercent,
@@ -271,6 +280,8 @@ export class JuramentoGame {
   }
 
   async boot(): Promise<void> {
+    setIdioma(idiomaInicial());
+    aplicaHtml();
     this.initRenderer();
     this.initLightsAndParticles();
     this.vfxParticles = new ParticleVfxSystem(this.scene);
@@ -404,6 +415,13 @@ export class JuramentoGame {
         this.persistSettings();
       },
       onWorldStyleChange: (estilo) => void this.cambiaEstilo(estilo),
+      onIdiomaChange: (lang) => {
+        if (!esIdiomaVisible(lang)) return;
+        setIdioma(lang);
+        aplicaHtml();
+        this.persistSettings();
+        this.hud.refrescaTextosIdioma();
+      },
       onTimeScaleChange: (scale) => {
         const clamped = clampTimeScale(scale);
         this.timeScale = clamped;
@@ -430,19 +448,19 @@ export class JuramentoGame {
         if (this.menuOpenedFromTitle) return;
         if (this.rush) {
           this.audio.uiSfx('cancel');
-          this.hud.toast('Sin viaje rápido durante el Boss Rush.', 2.6);
+          this.hud.toast(_t('principal.sin_viaje_rapido_durante_el'), 2.6);
           return;
         }
         if (this.hasActiveBoss()) {
           this.audio.uiSfx('cancel');
-          this.hud.toast('Viaje rápido bloqueado durante combate contra un Custodio.', 2.6);
+          this.hud.toast(_t('principal.viaje_rapido_bloqueado_durante_combate'), 2.6);
           return;
         }
         this.audio.uiSfx('confirm', 1.0, 'viaje');
         this.closeMenu(false);
         this.loadZone(zid, spawnX, spawnZ);
         if (poiTitle) {
-          this.hud.toast(`Viaje rápido · ${poiTitle}`, 2.4);
+          this.hud.toast(_t('principal.viaje_rapido', { p0: poiTitle }), 2.4);
         }
       },
       onBuyItem: (shopId, itemId, kind) => this.buyFromShop(shopId, itemId, kind),
@@ -471,6 +489,7 @@ export class JuramentoGame {
     });
 
     const settings = await loadSettings();
+    if (esIdiomaVisible(settings.idioma)) { setIdioma(settings.idioma); aplicaHtml(); }
     inputProfile.loadBindings(settings.inputBindings);
     this.cameraDistancePercent = settings.cameraDistance;
     this.dofIntensityPercent = settings.dofIntensity;
@@ -673,7 +692,7 @@ export class JuramentoGame {
       }
     } catch { veces = 2; }
     if (veces < 2) location.reload();
-    else this.hud.toast('La tarjeta gráfica dejó de responder. Cierra otras pestañas y recarga la página.', 600);
+    else this.hud.toast(_t('principal.la_tarjeta_grafica_dejo_de'), 600);
   }
 
   onResize(): void {
@@ -772,10 +791,10 @@ export class JuramentoGame {
     if (enJuego) {
       setTouchControls({
         dpad: 'wasd',
-        a: { label: 'Atacar', key: 'KeyJ' },
-        b: { label: 'Dash', key: 'Space' },
-        x: { label: 'Usar', key: 'KeyE' },
-        y: { label: 'Parry', key: 'KeyF' },
+        a: { get label() { return _t('principal.atacar'); }, key: 'KeyJ' },
+        b: { get label() { return _t('principal.dash'); }, key: 'Space' },
+        x: { get label() { return _t('principal.usar'); }, key: 'KeyE' },
+        y: { get label() { return _t('principal.parry'); }, key: 'KeyF' },
       });
     } else {
       setTouchControls(null);

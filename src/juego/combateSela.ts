@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import { alCambiarArma, alLanzar } from './practica';
 import { playerEconomy } from '../systems/economy';
 import { abiertosDe } from '../data/hechizosArma';
@@ -115,7 +116,7 @@ export function triggerBlockParry(this: JuramentoGame): void {
   }
   if (this.shieldCooldownTimer > 0) {
     this.audio.uiSfx('cancel', 0.6);
-    this.hud.toast(`Escudo en enfriamiento (${this.shieldCooldownTimer.toFixed(1)} s)`, 1.1);
+    this.hud.toast(_t('juego.combateSela.escudo_en_enfriamiento_s', { p0: this.shieldCooldownTimer.toFixed(1) }), 1.1);
     return;
   }
   this.blockActive = true;
@@ -146,7 +147,7 @@ export function getWeaponElementalAdvantage(this: JuramentoGame): {
         status: 'chill',
         accentCss: '#72e0ee',
         colorHex: 0x72e0ee,
-        label: 'Escarcha · Congela al rival y -1 ATB',
+        get label() { return _t('juego.combateSela.escarcha_congela_al_rival_y'); },
       };
     case 'weapon.sun_edge':
       return {
@@ -154,7 +155,7 @@ export function getWeaponElementalAdvantage(this: JuramentoGame): {
         status: 'burn',
         accentCss: '#ff9442',
         colorHex: 0xff8432,
-        label: 'Ascua · Siguiente golpe inflige Quemadura y -1 ATB',
+        get label() { return _t('juego.combateSela.ascua_siguiente_golpe_inflige_quemadura'); },
       };
     case 'weapon.night_verdict':
       return {
@@ -162,7 +163,7 @@ export function getWeaponElementalAdvantage(this: JuramentoGame): {
         status: 'marked',
         accentCss: '#c880ff',
         colorHex: 0xc270ff,
-        label: 'Penumbra · Siguiente golpe aplica Marcado y -1 ATB',
+        get label() { return _t('juego.combateSela.penumbra_siguiente_golpe_aplica_marcado'); },
       };
     case 'weapon.quartz_dagger':
     case 'weapon.quartz_estoc':
@@ -171,7 +172,7 @@ export function getWeaponElementalAdvantage(this: JuramentoGame): {
         status: 'stagger',
         accentCss: '#9ef4ff',
         colorHex: 0x9ef4ff,
-        label: 'Cuarzo · Siguiente golpe aturde (+45% daño) y -1 ATB',
+        get label() { return _t('juego.combateSela.cuarzo_siguiente_golpe_aturde_45'); },
       };
     default:
       return {
@@ -179,7 +180,7 @@ export function getWeaponElementalAdvantage(this: JuramentoGame): {
         status: 'chill',
         accentCss: '#8ce8ff',
         colorHex: 0x8ce8ff,
-        label: 'Astilla de Cuarzo · Ataque imbuido (+40% daño) y -1 ATB',
+        get label() { return _t('juego.combateSela.astilla_de_cuarzo_ataque_imbuido'); },
       };
   }
 }
@@ -420,7 +421,7 @@ export function arteLegendario(this: JuramentoGame): void {
   if (this.attackCooldown > 0 || this.arteCd > 0 || this.playerRecoilTimer > 0) return;
   const wid = this.progress.equippedWeapon, leg = LEGENDARIAS[wid], def = ESPECIALES[wid], coste = leg ? 2 : 1;
   if (this.progress.atb < coste) {
-    this.hud.toast(`${def.nombre}: hacen falta ${coste} tramos de ATB`, 1.3);
+    this.hud.toast(_t('juego.combateSela.hacen_falta_tramos_de_atb', { p0: def.nombre, p1: coste }), 1.3);
     return;
   }
   const nivel = this.progress.level;
@@ -806,7 +807,7 @@ export function castSpellSlot(this: JuramentoGame, slotIndex: number): void {
   if (this.stoneTimer > 0 || this.staggerBlock > 0) return;
   if (hasStatus(this.playerStatuses, 'silence')) {
     this.audio.uiSfx('cancel');
-    this.hud.toast('Silencio: no puedes lanzar hechizos', 1.6);
+    this.hud.toast(_t('juego.combateSela.silencio_no_puedes_lanzar_hechizos'), 1.6);
     return;
   }
   const spellId = this.progress.equippedSpells[slotIndex] ?? null;
@@ -855,7 +856,7 @@ export function castSpellSlot(this: JuramentoGame, slotIndex: number): void {
     this.playerStatuses = this.playerStatuses.filter((s) => s.type !== 'burn' && s.type !== 'chill');
     this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
     this.spawnRingVfx(px, pz, 2.2, 0, 'crystal', undefined, hexColor);
-    this.hud.toast(`Costura de Luz (+${heal} PV · Limpia Frío/Quemadura)`, 1.7);
+    this.hud.toast(_t('juego.combateSela.costura_de_luz_pv_limpia', { p0: heal }), 1.7);
     return;
   }
 
@@ -863,7 +864,7 @@ export function castSpellSlot(this: JuramentoGame, slotIndex: number): void {
     applyStatus(this.playerStatuses, 'haste', 8.0);
     this.audio.suena('hechizo_noche', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('spell'));
     this.spawnRingVfx(px, pz, 2.2, 0, 'night', undefined, hexColor);
-    this.hud.toast('Velo Nocturno · Prisa activa (8 s)', 1.6);
+    this.hud.toast(_t('juego.combateSela.velo_nocturno_prisa_activa_8'), 1.6);
     return;
   }
 
@@ -873,7 +874,7 @@ export function castSpellSlot(this: JuramentoGame, slotIndex: number): void {
 
   if (spellId === 'ice_wall') {
     this.iceWallDefTimer = 8.0;
-    this.hud.toast('Muro de Glaciar · DEF +5 (8 s)', 1.8);
+    this.hud.toast(_t('juego.combateSela.muro_de_glaciar_def_5'), 1.8);
     this.spawnRingVfx(px, pz, sp.radius, scaledEffect, sp.element, 'frozen', hexColor, false, true);
     return;
   }
@@ -971,7 +972,7 @@ export function castSpellSlot(this: JuramentoGame, slotIndex: number): void {
       sp.secondaryStatus === 'haste' ? undefined : sp.secondaryStatus,
       sp.ignoresDefRatio
     );
-    this.hud.toast('¡Eclipse Abisal desatado!', 2.2);
+    this.hud.toast(_t('juego.combateSela.eclipse_abisal_desatado'), 2.2);
     return;
   }
 

@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import { Aro } from './aro';
 import type { Cara } from './aro';
 import { ESTILO_INICIAL, type EstiloMundo } from '../data/estilos';
@@ -291,10 +292,7 @@ export class GameHUD {
     this.menuSectionIcon.innerHTML = uiIcon('eye', '34px');
     this.shopSectionIcon.innerHTML = uiIcon('eye', '34px');
 
-    this.titleFooterPrompts.innerHTML = `
-      <span class="prompt-item">${psGlyph('dpad')} Navegar</span>
-      <span class="prompt-item">${inputProfile.get_glyph_for_action('menu_confirm')} Confirmar</span>
-    `;
+    this.titleFooterPrompts.innerHTML = _t('ui.hud.span_class_prompt_item_navegar', { p0: psGlyph('dpad'), p1: inputProfile.get_glyph_for_action('menu_confirm') });
     this.syncDialogueFooterPrompts();
 
     this.dlgBackdrop.addEventListener('click', () => this.handleDialogueAccept());

@@ -234,3 +234,8 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 - **Especiales dibujados (28-12):** «Aprobar los tres»: Corriente del Vado, Marea Blanca y Derrumbe quedan como están en el juego.
 - **Carteles de las Minas (28-12):** «Dejarlos como están»: conservan el «vosotros» antiguo (Apagad, despertéis, Apartaos).
 - **Boss Rush (28-12):** «Solo la mejor marca». Sin recompensa.
+- **Debilidades (28-12):** «Que funcionen»: Centinela débil a Tormenta y Escarcha; Rey Ciego a Cuarzo y Fuego (x1,5). Los textos quedan. Hecho: `weakness2` en contenido/enemigos.json.
+- **Subjefes de noche (28-12):** «Aprobar todo»: Garza azul, Mastín morado, Confesor rojo; premio Núcleo de Veta y doble de monedas.
+- **Muñeco de práctica (28-12):** «Paja y arpillera»: espantapájaros de poste, brazos en cruz y saco atado con cuerdas. Falta el borrador de Gemini y su visto bueno.
+- **ElevenLabs (28-12):** el usuario confirma que la cuenta «pago» tenía suscripción activa el 26 y 27-12.
+- **Abadesa (28-12):** «Guardarla para el final»: la frase de Maren y el pozo pasa a la revelación, tras el Rey Ciego; antes solo da el encargo. Mostrar el texto nuevo antes de usarlo.

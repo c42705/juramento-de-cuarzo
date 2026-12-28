@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import type { Mazmorra, PiezaMaz } from '../world/zonas/plano';
 import { casilla } from '../world/zonas/plano';
 import { marca } from './mazmorra';
@@ -62,7 +63,7 @@ export function despierta(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   if (toca !== p) {
     for (const q of T) { q.hecha = false; q.espera = 0.9; }
     g.audio.suena('raices_bosque', { volume: 0.9, rate: 0.5, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('block', { volume: 0.9, rate: 0.5 }));
-    g.hud.toast(`${p.anos} anillos: no le tocaba. Los tocones vuelven a dormirse`, 2.6);
+    g.hud.toast(_t('juego.tierras.anillos_no_le_tocaba_los', { p0: p.anos }), 2.6);
     const s = g.playerGroup.position;
     brota(g, m, s.x, s.z);
     return;
@@ -72,7 +73,7 @@ export function despierta(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   g.impactVfx.ring(p.x, p.z, 3, 0xffa040);
   g.vfxParticles.burst(p.x, 1, p.z, 0xffb050, 24, { speed: 1.4, upward: 2.4, gravity: -0.4, life: 1.2, spread: 0.5 });
   const faltan = T.filter((q) => !q.hecha).length;
-  if (faltan) g.hud.toast(`${p.anos} anillos. ${faltan === 1 ? 'Queda el más viejo' : 'Quedan dos'}`, 2.2);
+  if (faltan) g.hud.toast(`${p.anos} anillos. ${faltan === 1 ? _t('juego.tierras.queda_el_mas_viejo') : _t('juego.tierras.quedan_dos')}`, 2.2);
 }
 
 function costra(g: JuramentoGame, m: Mazmorra, dt: number, sx: number, sz: number, letra: string): void {

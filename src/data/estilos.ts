@@ -1,9 +1,10 @@
+import { t as _t } from '../i18n/index';
 /** Estilos del mundo que el jugador elige en Ajustes. El id es la carpeta de assets/world/pieles/ ('hoy' = texturas pintadas originales) */
 export const ESTILOS = [
-  { id: 'hoy', nombre: 'Pintado', nota: 'Texturas detalladas y árboles con volumen, como en las primeras versiones.' },
-  { id: 'a', nombre: 'Píxel fino', nota: 'El mismo mundo pintado, reducido al píxel de Sela y a pocos colores.' },
-  { id: 'b', nombre: '16 bits', nota: 'Piedra, madera y tejas dibujadas con contorno. El mundo y los personajes parecen de la misma mano.' },
-  { id: 'c', nombre: 'Retro', nota: 'Píxel grande y colores planos. El más limpio: los personajes destacan más en combate.' },
+  { id: 'hoy', get nombre() { return _t('estilos_mundo.pintado'); }, get nota() { return _t('estilos_mundo.texturas_detalladas_y_arboles_con'); } },
+  { id: 'a', get nombre() { return _t('estilos_mundo.pixel_fino'); }, get nota() { return _t('estilos_mundo.el_mismo_mundo_pintado_reducido'); } },
+  { id: 'b', get nombre() { return _t('estilos_mundo.16_bits'); }, get nota() { return _t('estilos_mundo.piedra_madera_y_tejas_dibujadas'); } },
+  { id: 'c', get nombre() { return _t('estilos_mundo.retro'); }, get nota() { return _t('estilos_mundo.pixel_grande_y_colores_planos'); } },
 ] as const;
 export type EstiloMundo = (typeof ESTILOS)[number]['id'];
 export const ESTILO_INICIAL: EstiloMundo = 'b';

@@ -1,3 +1,4 @@
+import { t as _t } from '../../i18n/index';
 import { emblemaZona } from './logos';
 import { colorArma } from '../../systems/equipos';
 import { EQUIPMENT, getArmorSpriteSheet, ITEMS, WEAPONS } from '../../data/items';
@@ -26,9 +27,9 @@ import type { GameHUD } from '../hud';
 /** Selector del equipo que se esta preparando: sale cuando ya hay mas de uno */
 function selectorEquipos(p: PersistentProgress): string {
   if (p.equipos.length < 2) return '';
-  return `<div class="sel-equipos" role="group" aria-label="Equipo que preparas">${psGlyph('r3')}${p.equipos
-    .map((e, i) => `<button class="sel-equipo${i === p.equipoActivo ? ' active' : ''}" data-equipo="${i}" type="button" style="--c:${colorArma(e.arma)}" aria-pressed="${i === p.equipoActivo}" aria-label="Equipo ${i + 1}: ${WEAPONS[e.arma].name}">${ROM[i]}</button>`)
-    .join('')}<small>${WEAPONS[p.equippedWeapon].name}</small></div>`;
+  return _t('menu.div_class_sel_equipos_role', { p0: psGlyph('r3'), p1: p.equipos
+    .map((e, i) => _t('menu.button_class_sel_equipo_data', { p0: i === p.equipoActivo ? ' active' : '', p1: i, p2: colorArma(e.arma), p3: i === p.equipoActivo, p4: i + 1, p5: WEAPONS[e.arma].name, p6: ROM[i] }))
+    .join(''), p2: WEAPONS[p.equippedWeapon].name });
 }
 function escuchaSelector(hud: GameHUD): void {
   hud.menuSubbar.querySelectorAll<HTMLButtonElement>('[data-equipo]').forEach((b) => b.addEventListener('click', () => hud.cb.onEligeEquipo(Number(b.dataset.equipo))));
@@ -36,21 +37,12 @@ function escuchaSelector(hud: GameHUD): void {
 
 export function buildEquipmentTab(this: GameHUD, p: PersistentProgress): void {
   const catLabels: Record<EquipSubCat, string> = {
-    weapons: '> Filos',
-    armor: '> Armaduras',
-    accessory: '> Reliquias y Anillos',
+    get weapons() { return _t('menu.filos'); },
+    get armor() { return _t('menu.armaduras'); },
+    get accessory() { return _t('menu.reliquias_y_anillos'); },
   };
-  const NOM: Record<string, string> = { weapons: 'Arma', armor: 'Armadura', accessory: 'Reliquia' };
-  this.menuSubbar.innerHTML = `
-      <div class="rpg-subbar-label">${catLabels[this.equipSubCat]}</div>
-      <div class="rpg-slot-icons">
-        ${psGlyph('l2')}
-        <button class="rpg-slot-btn ${this.equipSubCat === 'weapons' ? 'active' : ''}" data-cat="weapons" type="button" title="Filos">${NOM.weapons}</button>
-        <button class="rpg-slot-btn ${this.equipSubCat === 'armor' ? 'active' : ''}" data-cat="armor" type="button" title="Armaduras">${NOM.armor}</button>
-        <button class="rpg-slot-btn ${this.equipSubCat === 'accessory' ? 'active' : ''}" data-cat="accessory" type="button" title="Reliquias">${NOM.accessory}</button>
-        ${psGlyph('r2')}
-      </div>
-    `;
+  const NOM: Record<string, string> = { get weapons() { return _t('menu.arma'); }, get armor() { return _t('menu.armadura'); }, get accessory() { return _t('menu.reliquia'); } };
+  this.menuSubbar.innerHTML = _t('menu.div_class_rpg_subbar_label', { p0: catLabels[this.equipSubCat], p1: psGlyph('l2'), p2: this.equipSubCat === 'weapons' ? 'active' : '', p3: NOM.weapons, p4: this.equipSubCat === 'armor' ? 'active' : '', p5: NOM.armor, p6: this.equipSubCat === 'accessory' ? 'active' : '', p7: NOM.accessory, p8: psGlyph('r2') });
   this.menuSubbar.querySelectorAll<HTMLButtonElement>('.rpg-slot-btn').forEach((b) => {
     b.addEventListener('click', () => {
       this.sueltaHueco();
@@ -74,25 +66,23 @@ export function buildEquipmentTab(this: GameHUD, p: PersistentProgress): void {
         id: wid,
         name: w.name,
         rareza: w.rarity,
-        sub: `${rareza(w.rarity)} · Nv. ${nivel} · ${bonos(w)}`,
-        badge: equipped ? (varios ? `Hueco ${ROM[hueco]}` : 'Equipada') : cambio,
-        badgeClass: equipped ? undefined : 'nivel',
+        get sub() { return _t('menu.nv__2', { p0: rareza(w.rarity), p1: nivel, p2: bonos(w) }); },
+        badge: equipped ? (varios ? _t('menu.hueco', { p0: ROM[hueco] }) : _t('menu.equipada')) : cambio,
+        badgeClass: equipped ? undefined : _t('menu.nivel'),
         badgeGold: equipped,
         icon: w.icon,
         sortValue: poderArma(w),
-        primaryLabel: fija ? 'Equipada' : equipped ? 'Cambiar de hueco' : 'Equipar',
+        primaryLabel: fija ? _t('menu.equipada') : equipped ? _t('menu.cambiar_de_hueco') : _t('menu.equipar'),
         primaryDisabled: fija,
         onPrimary: () => this.subeAHuecos(wid),
-        triangleLabel: varios ? 'Elegir hueco' : undefined,
+        triangleLabel: varios ? _t('menu.elegir_hueco') : undefined,
         onTriangle: varios ? () => this.subeAHuecos() : undefined,
         renderInspector: () =>
           this.wrapInspector(`
               ${cabeceraObjeto(
                 w,
-                `${ELEMENT_LABELS_ES[w.element]} · Nivel <strong>${nivel}</strong> ${cambio}`,
-                `<div class="insp-sela-preview" title="Aspecto actual de Sela">
-                  <div class="insp-sela-sprite" style="background-image:url('${equippedSheet}')"></div>
-                </div>`
+                _t('menu.nivel_strong_strong__2', { p0: ELEMENT_LABELS_ES[w.element], p1: nivel, p2: cambio }),
+                _t('menu.div_class_insp_sela_preview', { p0: equippedSheet })
               )}
               <div class="insp-stats-row">
                 <span class="insp-stat">${uiIcon('sword', '18px')} ${12 + w.atk}</span>
@@ -104,7 +94,7 @@ export function buildEquipmentTab(this: GameHUD, p: PersistentProgress): void {
               ${bloqueEspecial(wid, p.level)}
               <div class="insp-actions">
                 <button class="rpg-action-btn" data-insp-primary type="button" ${fija ? 'disabled' : ''}>
-                  ${psGlyph('cross')} ${fija ? 'Equipada' : equipped ? 'Cambiar de hueco' : 'Equipar filo'}
+                  ${psGlyph('cross')} ${fija ? _t('menu.equipada') : equipped ? _t('menu.cambiar_de_hueco') : _t('menu.equipar_filo')}
                 </button>
               </div>
             `),
@@ -124,23 +114,21 @@ export function buildEquipmentTab(this: GameHUD, p: PersistentProgress): void {
         id: gid,
         name: g.name,
         rareza: vacia ? undefined : g.rarity,
-        sub: vacia ? 'Ranura vacía' : `${rareza(g.rarity)} · Nv. ${nivel} · ${bonos(g)}`,
-        badge: equipped ? 'Equipado' : cambio,
-        badgeClass: equipped ? undefined : 'nivel',
+        sub: vacia ? _t('menu.ranura_vacia') : _t('menu.nv__2', { p0: rareza(g.rarity), p1: nivel, p2: bonos(g) }),
+        badge: equipped ? _t('menu.equipado') : cambio,
+        badgeClass: equipped ? undefined : _t('menu.nivel'),
         badgeGold: equipped,
         icon: g.icon,
         sortValue: poderEquipo(g),
-        primaryLabel: equipped ? 'Equipado' : 'Equipar',
+        primaryLabel: equipped ? _t('menu.equipado') : _t('menu.equipar'),
         primaryDisabled: equipped,
         onPrimary: () => this.cb.onEquipGear(gid),
         renderInspector: () =>
           this.wrapInspector(`
               ${cabeceraObjeto(
                 g,
-                vacia ? 'Ranura vacía' : `${g.slot === 'armor' ? 'Armadura' : 'Reliquia'} · Nivel <strong>${nivel}</strong> ${cambio}`,
-                `<div class="insp-sela-preview" title="Vista previa de Sela">
-                  <div class="insp-sela-sprite" style="background-image:url('${previewSheet}')"></div>
-                </div>`
+                vacia ? _t('menu.ranura_vacia') : _t('menu.nivel_strong_strong__2', { p0: g.slot === 'armor' ? _t('menu.armadura') : _t('menu.reliquia'), p1: nivel, p2: cambio }),
+                _t('menu.div_class_insp_sela_preview__2', { p0: previewSheet })
               )}
               <div class="insp-stats-row">
                 <span class="insp-stat">${uiIcon('shield', '18px')} ${g.def}</span>
@@ -151,7 +139,7 @@ export function buildEquipmentTab(this: GameHUD, p: PersistentProgress): void {
               <p class="insp-lore">${g.description}</p>
               <div class="insp-actions">
                 <button class="rpg-action-btn" data-insp-primary type="button" ${equipped ? 'disabled' : ''}>
-                  ${psGlyph('cross')} ${equipped ? 'Equipado' : 'Equipar'}
+                  ${psGlyph('cross')} ${equipped ? _t('menu.equipado') : _t('menu.equipar')}
                 </button>
               </div>
             `),
@@ -163,12 +151,12 @@ export function buildEquipmentTab(this: GameHUD, p: PersistentProgress): void {
 
 export function buildInventoryTab(this: GameHUD, p: PersistentProgress): void {
   const catLabels: Record<InvSubCat, string> = {
-    all: '> Todos los objetos',
-    consumable: '> Consumibles',
-    material: '> Materiales',
-    key: '> Objetos clave',
+    get all() { return _t('menu.todos_los_objetos'); },
+    get consumable() { return _t('menu.consumibles'); },
+    get material() { return _t('menu.materiales'); },
+    get key() { return _t('menu.objetos_clave'); },
   };
-  const NOM: Record<string, string> = { all: 'Todo', consumable: 'Para usar', material: 'Material', key: 'Clave' };
+  const NOM: Record<string, string> = { get all() { return _t('menu.todo'); }, get consumable() { return _t('menu.para_usar'); }, get material() { return _t('menu.material'); }, get key() { return _t('menu.clave'); } };
   this.menuSubbar.innerHTML = `
       <div class="rpg-subbar-label">${catLabels[this.invSubCat]}</div>
       <div class="rpg-slot-icons">
@@ -200,25 +188,25 @@ export function buildInventoryTab(this: GameHUD, p: PersistentProgress): void {
     const quickIdx = quickItems.indexOf(id);
     const venta = getItemSellPrice(def);
     const catEs =
-      def.category === 'consumable' ? 'Consumible' : def.category === 'material' ? 'Material' : 'Objeto Clave';
+      def.category === 'consumable' ? _t('menu.consumible') : def.category === 'material' ? _t('menu.material') : _t('menu.objeto_clave');
     entries.push({
       id,
       name: def.name,
       rareza: def.rarity,
-      sub: `${rareza(def.rarity)} · ${catEs}${quickIdx >= 0 ? ` · Acceso rápido ${quickIdx + 1}` : ''}`,
+      sub: `${rareza(def.rarity)} · ${catEs}${quickIdx >= 0 ? _t('menu.acceso_rapido', { p0: quickIdx + 1 }) : ''}`,
       badge: `×${qty}`,
       badgeGold: def.category === 'key',
       icon: def.icon,
       sortValue: qty,
-      primaryLabel: def.category === 'consumable' ? (canUse ? 'Usar' : 'Solo batalla') : undefined,
+      primaryLabel: def.category === 'consumable' ? (canUse ? _t('menu.usar') : _t('menu.solo_batalla')) : undefined,
       primaryDisabled: !canUse,
       onPrimary: canUse ? () => this.cb.onUseItem(id) : undefined,
       renderInspector: () =>
         this.wrapInspector(`
-            ${cabeceraObjeto(def, `${catEs} · Cantidad: ${qty}`)}
+            ${cabeceraObjeto(def, _t('menu.cantidad', { p0: catEs, p1: qty }))}
             <div class="insp-stats-row">
               <span class="insp-stat">${
-              venta > 0 ? `Venta ${precio(venta)} <small class="insp-nota">(${def.category === 'material' ? '90 %' : '25 %'} de su valor)</small>` : 'No se puede vender'
+              venta > 0 ? _t('menu.venta_small_class_insp_nota', { p0: precio(venta), p1: def.category === 'material' ? '90 %' : '25 %' }) : _t('menu.no_se_puede_vender')
             }</span>
             </div>
             <p class="insp-lore">${def.description}</p>
@@ -226,7 +214,7 @@ export function buildInventoryTab(this: GameHUD, p: PersistentProgress): void {
             def.category === 'consumable'
               ? `<div class="insp-actions">
                     <button class="rpg-action-btn" data-insp-primary type="button" ${canUse ? '' : 'disabled'}>
-                      ${psGlyph('cross')} ${canUse ? 'Usar objeto' : 'Solo en batalla'}
+                      ${psGlyph('cross')} ${canUse ? _t('menu.usar_objeto') : _t('menu.solo_en_batalla')}
                     </button>
                   </div>
                   <div class="insp-actions" style="margin-top:6px;">
@@ -248,7 +236,7 @@ export function buildInventoryTab(this: GameHUD, p: PersistentProgress): void {
 }
 
 export function buildSkillsTab(this: GameHUD, p: PersistentProgress): void {
-  const CARA = ['circle', 'triangle', 'square', 'cross'] as const, NOM = ['Círculo', 'Triángulo', 'Cuadrado', 'Equis'];
+  const CARA = ['circle', 'triangle', 'square', 'cross'] as const, NOM = [_t('menu.circulo'), _t('menu.triangulo'), _t('menu.cuadrado'), _t('menu.equis')];
   const stats = this.cb.getComputedStats(), slots = p.equippedSpells, k = this.skillAssignSlot;
   this.menuSubbar.innerHTML = `${selectorEquipos(p)}`;
   escuchaSelector(this);
@@ -256,7 +244,7 @@ export function buildSkillsTab(this: GameHUD, p: PersistentProgress): void {
   c.className = 'botones';
   c.innerHTML = [1, 0, 2, 3].map((i) => {
     const sid = slots[i], sp = sid ? SPELLS[sid] : null;
-    return `<button type="button" data-r="${i}" class="${i === k ? 'on' : ''}">${psGlyph(CARA[i])}<b>${sp ? sp.name : 'Ranura vacía'}</b>${sp ? cargas(sp.atbCost) : ''}</button>`;
+    return `<button type="button" data-r="${i}" class="${i === k ? 'on' : ''}">${psGlyph(CARA[i])}<b>${sp ? sp.name : _t('menu.ranura_vacia')}</b>${sp ? cargas(sp.atbCost) : ''}</button>`;
   }).join('');
   c.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { this.skillAssignSlot = Number(b.dataset.r); this.refreshMenuView(); }));
   this.menuSubbar.append(c);
@@ -278,22 +266,22 @@ export function buildSkillsTab(this: GameHUD, p: PersistentProgress): void {
     const inspector = () => this.wrapInspector(
       cab +
       `<p class="insp-lore">${HACE[sid]}</p>` +
-      `<div class="cuenta"><div>Cuesta<b>${cargas(sp.atbCost)}</b></div>` +
-      `${estEffect ? `<div>${sid === 'mend' ? 'Cura' : 'Daño'}<b>${estEffect}</b></div>` : ''}` +
-      estado2.map((s) => `<div class="prov"><span>${s === 'haste' ? 'Da' : 'Provoca'}</span><b>${estado(s)}<small>${ESTADO[s][1]}</small></b></div>`).join('') +
-      `${!h.abierto || q === kk || !actual ? '' : `<div>Sustituye a<b>${SPELLS[actual].name}</b></div>`}</div>` +
+      _t('menu.div_class_cuenta_div_cuesta', { p0: cargas(sp.atbCost) }) +
+      `${estEffect ? `<div>${sid === 'mend' ? _t('menu.cura') : _t('menu.dano')}<b>${estEffect}</b></div>` : ''}` +
+      estado2.map((s) => `<div class="prov"><span>${s === 'haste' ? _t('menu.da') : _t('menu.provoca')}</span><b>${estado(s)}<small>${ESTADO[s][1]}</small></b></div>`).join('') +
+      `${!h.abierto || q === kk || !actual ? '' : _t('menu.div_sustituye_a_b_b', { p0: SPELLS[actual].name })}</div>` +
       (h.abierto
         ? q === kk
-          ? '<p class="crece">Ya está en este botón.</p>'
-          : `<button class="rpg-action-btn" data-insp-primary type="button">Poner en ${psGlyph(CARA[kk])}</button>`
-        : `<p class="crece">Se gana: al nivel ${h.nivel}.</p>`)
+          ? _t('menu.p_class_crece_ya_esta')
+          : _t('menu.button_class_rpg_action_btn', { p0: psGlyph(CARA[kk]) })
+        : _t('menu.p_class_crece_se_gana', { p0: h.nivel }))
     );
     if (!h.abierto) {
       return {
         id: sid,
         name: sp.name,
         sub: `${elemento(sp.element)}${ELE[sp.element][0]}`,
-        badge: `Nv. ${h.nivel}`,
+        get badge() { return _t('menu.nv', { p0: h.nivel }); },
         badgeClass: 'nv',
         cardClass: 'aun apagada',
         icon: theme.icon,
@@ -310,7 +298,7 @@ export function buildSkillsTab(this: GameHUD, p: PersistentProgress): void {
       badgeGold: true,
       icon: theme.icon,
       sortValue: estEffect || sp.tier * 10,
-      primaryLabel: `Poner en ${NOM[kk]}`,
+      get primaryLabel() { return _t('menu.poner_en', { p0: NOM[kk] }); },
       onPrimary: () => this.cb.onAssignSpell(sid, this.skillAssignSlot),
       onLeft: () => { this.skillAssignSlot = (this.skillAssignSlot + 3) % 4; this.refreshMenuView(); },
       onRight: () => { this.skillAssignSlot = (this.skillAssignSlot + 1) % 4; this.refreshMenuView(); },
@@ -353,47 +341,32 @@ export function buildCraftEntries(this: GameHUD, p: PersistentProgress, buttonAt
     const rarity = (arma ?? pieza ?? ITEMS[rec.resultId]).rarity;
     const ranura: Ranura | null = arma ? 'weapon' : (pieza?.slot ?? null);
     const nivel = arma ? nivelArma(arma) : pieza ? nivelEquipo(pieza) : 0;
-    const clase = arma ? 'Arma' : pieza ? (pieza.slot === 'armor' ? 'Armadura' : 'Reliquia') : 'Consumible';
+    const clase = arma ? _t('menu.arma') : pieza ? (pieza.slot === 'armor' ? _t('menu.armadura') : _t('menu.reliquia')) : _t('menu.consumible');
     const tuya = arma ? p.unlockedWeapons.includes(arma.id) : pieza ? p.ownedEquipment.includes(pieza.id) : false;
-    const pega = tuya ? check.reason! : falta ? teFaltan(rec.coinCost, p.coins) : (check.reason ?? 'No disponible');
+    const pega = tuya ? check.reason! : falta ? teFaltan(rec.coinCost, p.coins) : (check.reason ?? _t('menu.no_disponible'));
 
     return {
       id: rec.id,
       name: rec.name,
       rareza: rarity,
-      sub: `${rareza(rarity)} · ${nivel ? `Nv. ${nivel}` : clase} · ${precio(rec.coinCost, { falta: falta && !tuya })}`,
-      badge: check.ok ? 'Forjar' : tuya ? 'Adquirida' : falta ? 'Falta oro' : 'Faltan mat.',
+      sub: `${rareza(rarity)} · ${nivel ? _t('menu.nv', { p0: nivel }) : clase} · ${precio(rec.coinCost, { falta: falta && !tuya })}`,
+      badge: check.ok ? _t('menu.forjar') : tuya ? _t('menu.adquirida') : falta ? _t('menu.falta_oro') : _t('menu.faltan_mat'),
       badgeGold: check.ok,
       icon: rec.icon,
       sortValue: rec.tier * 100 + rec.coinCost,
-      primaryLabel: check.ok ? `Forjar ${precio(rec.coinCost)}` : pega,
+      primaryLabel: check.ok ? _t('menu.forjar__2', { p0: precio(rec.coinCost) }) : pega,
       primaryDisabled: !check.ok,
       onPrimary: () => this.cb.onCraftRecipe(rec.id),
-      triangleLabel: 'Ficha de material',
+      get triangleLabel() { return _t('menu.ficha_de_material'); },
       onTriangle: () => this.abreFicha(rec.id),
       renderInspector: () =>
-        this.wrapInspector(`
-            ${cabeceraObjeto({ name: rec.name, icon: rec.icon, rarity }, `${clase}${ranura ? ` · Nivel <strong>${nivel}</strong> ${tuya ? '' : comparaNivel(nivel, nivelPuesto(p, ranura))}` : ''}`)}
-            <div class="insp-stats-row">
-              <span class="insp-stat">Coste ${precio(rec.coinCost, { falta: falta && !tuya })}</span>
-              <span class="insp-stat">Tienes ${precio(p.coins)}</span>
-            </div>
-            <div class="insp-passive" style="margin-bottom:8px;"><strong>Materiales:</strong> ${matLines}</div>
-            <p class="insp-lore">${rec.description}</p>
-            <div class="insp-actions">
-              <button class="rpg-action-btn" ${buttonAttr} type="button" ${check.ok ? '' : 'disabled'}>
-                ${psGlyph('cross')} ${check.ok ? `Forjar por ${precio(rec.coinCost)}` : pega}
-              </button>
-            </div>
-          `),
+        this.wrapInspector(_t('menu.div_class_insp_stats_row', { p0: cabeceraObjeto({ name: rec.name, icon: rec.icon, rarity }, `${clase}${ranura ? _t('menu.nivel_strong_strong', { p0: nivel, p1: tuya ? '' : comparaNivel(nivel, nivelPuesto(p, ranura)) }) : ''}`), p1: precio(rec.coinCost, { falta: falta && !tuya }), p2: precio(p.coins), p3: matLines, p4: rec.description, p5: buttonAttr, p6: check.ok ? '' : 'disabled', p7: psGlyph('cross'), p8: check.ok ? _t('menu.forjar_por', { p0: precio(rec.coinCost) }) : pega })),
     };
   });
 }
 
 export function buildCraftTab(this: GameHUD, p: PersistentProgress): void {
-  this.menuSubbar.innerHTML = `
-      <div class="rpg-subbar-label">> Forja de Cuarzo · Tienes ${precio(p.coins)}</div>
-    `;
+  this.menuSubbar.innerHTML = _t('menu.forja_subbar', { p0: precio(p.coins) });
   this.menuEntries = this.sortEntries(this.buildCraftEntries(p, 'data-insp-primary'));
 }
 
@@ -405,16 +378,16 @@ export function buildAttributesTab(this: GameHUD, p: PersistentProgress): void {
   const expMax = expParaSubir(p.level);
   const expPct = p.level >= NIVEL_MAX ? 100 : Math.max(0, Math.min(100, (p.xp / Math.max(1, expMax)) * 100));
   const defeated = (p.bossesDefeated.centinela ? 1 : 0) + (p.bossesDefeated.maren ? 1 : 0) + (p.bossesDefeated.rey_ciego ? 1 : 0);
-  this.menuSubbar.innerHTML = `<div class="nivel"><b>Nivel ${p.level}</b><span>${p.level >= NIVEL_MAX ? 'Nivel máximo' : `Faltan ${Math.max(0, expMax - p.xp)} de experiencia`}</span></div><div class="hilo"><i style="width:${expPct.toFixed(1)}%"></i></div>`;
+  this.menuSubbar.innerHTML = _t('menu.div_class_nivel_b_nivel', { p0: p.level, p1: p.level >= NIVEL_MAX ? _t('menu.nivel_maximo') : _t('menu.faltan_de_experiencia', { p0: Math.max(0, expMax - p.xp) }), p2: expPct.toFixed(1) });
   const cr1 = crecimiento(p.level), cr2 = crecimiento(p.level + 1);
   const sube: Record<string, string> = { vida: cr2.hp > cr1.hp ? `+${cr2.hp - cr1.hp}` : '', ataque: cr2.atk > cr1.atk ? `+${cr2.atk - cr1.atk}` : '', defensa: cr2.def > cr1.def ? `+${cr2.def - cr1.def}` : '', magia: cr2.mag > cr1.mag ? `+${cr2.mag - cr1.mag}` : '', velocidad: '' };
   const cab = (n: string, tipo: string) => `<div class="insp-header"><div class="insp-title-block"><h3 class="insp-name">${n}</h3><div class="insp-type">${tipo}</div></div></div>`;
   const A: [string, string, number, string, string][] = [
-    ['vida', 'Vida', p.maxHp, 'hpBonus', 'Lo que aguanta Sela antes de caer.'],
-    ['ataque', 'Ataque', stats.atk, 'atk', 'Fuerza de cada tajo y de las técnicas de espada.'],
-    ['defensa', 'Defensa', stats.def, 'def', 'Lo que la armadura resta a cada golpe.'],
-    ['magia', 'Magia', stats.mag, 'mag', 'Fuerza de los conjuros y de las curas.'],
-    ['velocidad', 'Velocidad', (arma.spd ?? 0) + (arm.spd ?? 0) + (acc.spd ?? 0), 'spd', 'Lo que el equipo añade a su paso.'],
+    ['vida', _t('menu.vida'), p.maxHp, 'hpBonus', _t('menu.lo_que_aguanta_sela_antes')],
+    ['ataque', _t('menu.ataque'), stats.atk, 'atk', _t('menu.fuerza_de_cada_tajo_y')],
+    ['defensa', _t('menu.defensa'), stats.def, 'def', _t('menu.lo_que_la_armadura_resta')],
+    ['magia', _t('menu.magia'), stats.mag, 'mag', _t('menu.fuerza_de_los_conjuros_y')],
+    ['velocidad', _t('menu.velocidad'), (arma.spd ?? 0) + (arm.spd ?? 0) + (acc.spd ?? 0), 'spd', _t('menu.lo_que_el_equipo_anade')],
   ];
   const attrEntries: ListEntry[] = A.map(([ic, n, total, k, que]) => {
     const de = [arma, arm, acc].filter((x) => x.id !== 'acc.none').map((x) => [x, x[k] ?? 0] as [typeof arma, number]);
@@ -422,19 +395,19 @@ export function buildAttributesTab(this: GameHUD, p: PersistentProgress): void {
     return {
       id: 'at_' + ic,
       name: n,
-      sub: !eq ? 'Solo de Sela' : total - eq ? `${total - eq} de Sela · ${eq} del equipo` : 'Todo del equipo',
+      sub: !eq ? _t('menu.solo_de_sela') : total - eq ? _t('menu.de_sela_del_equipo', { p0: total - eq, p1: eq }) : _t('menu.todo_del_equipo'),
       badge: `<span class="cifra">${total}</span>`,
       badgeGold: true,
-      primaryLabel: 'Cambiar equipo',
+      get primaryLabel() { return _t('menu.cambiar_equipo'); },
       onPrimary: () => this.setMenuTab('equipment'),
       renderInspector: () =>
         this.wrapInspector(
           cab(n, que) +
-          `<div class="cuenta"><div>Sela, nivel ${p.level}<b>${total - eq}</b></div>` +
+          _t('menu.div_class_cuenta_div_sela', { p0: p.level, p1: total - eq }) +
           de.map(([x, v]) => `<div class="${v ? '' : 'nada'}"><span style="${colorRareza(x.rarity)};color:var(--rareza)">${x.name}</span><b>${v ? '+' + v : '—'}</b></div>`).join('') +
-          `<div class="total">Total<b>${total}</b></div></div>` +
-          `<p class="crece">${sube[ic] ? `Al llegar al nivel ${p.level + 1}: ${sube[ic]}.` : ic === 'velocidad' ? 'No crece con el nivel: depende del equipo.' : p.level >= NIVEL_MAX ? 'Sela ha llegado a su tope.' : 'Crece cada pocos niveles. El daño sube en todos.'}</p>` +
-          `<button class="rpg-action-btn" data-insp-primary type="button">Cambiar equipo</button>`
+          _t('menu.div_class_total_total_b', { p0: total }) +
+          `<p class="crece">${sube[ic] ? _t('menu.al_llegar_al_nivel', { p0: p.level + 1, p1: sube[ic] }) : ic === 'velocidad' ? _t('menu.no_crece_con_el_nivel') : p.level >= NIVEL_MAX ? _t('menu.sela_ha_llegado_a_su') : _t('menu.crece_cada_pocos_niveles_el')}</p>` +
+          _t('menu.button_class_rpg_action_btn__2')
         ),
     };
   });
@@ -442,38 +415,25 @@ export function buildAttributesTab(this: GameHUD, p: PersistentProgress): void {
     ...attrEntries,
     {
       id: 'attr_elementos',
-      name: 'Elementos',
-      sub: 'Cuál vence a cuál',
+      get name() { return _t('menu.elementos'); },
+      get sub() { return _t('menu.cual_vence_a_cual'); },
       cardClass: 'aparte',
       renderInspector: () =>
-        this.wrapInspector(cab('Elementos', 'El que vence hace la mitad más de daño.') + `<div class="cuenta">${[['fire', 'frost'], ['frost', 'lightning'], ['lightning', 'fire'], ['night', 'crystal'], ['crystal', 'night']].map(([a, b]) => `<div class="duelo"><span>${elemento(a)}${ELE[a][0]}</span><i>vence a</i><span>${elemento(b)}${ELE[b][0]}</span></div>`).join('')}</div>`),
+        this.wrapInspector(cab(_t('menu.elementos'), _t('menu.el_que_vence_hace_la')) + `<div class="cuenta">${[['fire', 'frost'], ['frost', 'lightning'], ['lightning', 'fire'], ['night', 'crystal'], ['crystal', 'night']].map(([a, b]) => `<div class="duelo"><span>${elemento(a)}${ELE[a][0]}</span><i>vence a</i><span>${elemento(b)}${ELE[b][0]}</span></div>`).join('')}</div>`),
     },
     {
       id: 'attr_estados',
-      name: 'Estados',
-      sub: 'Qué significa cada señal del combate',
+      get name() { return _t('menu.estados'); },
+      get sub() { return _t('menu.que_significa_cada_senal_del'); },
       renderInspector: () =>
-        this.wrapInspector(cab('Estados', 'Aparecen sobre Sela y sobre sus enemigos.') + `<div class="cuenta">${Object.keys(ESTADO).map((k) => `<div class="glosa">${estado(k)}<small>${ESTADO[k][1]}</small></div>`).join('')}</div>`),
+        this.wrapInspector(cab(_t('menu.estados'), _t('menu.aparecen_sobre_sela_y_sobre')) + `<div class="cuenta">${Object.keys(ESTADO).map((k) => `<div class="glosa">${estado(k)}<small>${ESTADO[k][1]}</small></div>`).join('')}</div>`),
     },
     {
       id: 'attr_vigil',
-      name: 'Estado de la Vigilia',
-      sub: `Custodios vencidos: ${defeated} / 3`,
+      get name() { return _t('menu.estado_de_la_vigilia'); },
+      get sub() { return _t('menu.custodios_vencidos_3', { p0: defeated }); },
       renderInspector: () =>
-        this.wrapInspector(`
-            <div class="insp-header">
-              <div class="insp-icon-box">${uiIcon('eye', '38px')}</div>
-              <div class="insp-title-block">
-                <h3 class="insp-name">Los Tres Custodios</h3>
-                <div class="insp-type">Progreso del Juramento</div>
-              </div>
-            </div>
-            <p class="insp-lore">
-              • Primer Custodio (Centinela de Cuarzo): <strong>${p.bossesDefeated.centinela ? 'Derrotado' : 'En vigilia'}</strong><br>
-              • Segunda Custodia (Maren de la Sima): <strong>${p.bossesDefeated.maren ? 'Derrotada' : 'En espera'}</strong><br>
-              • Tercer Custodio (El Rey Ciego): <strong>${p.bossesDefeated.rey_ciego ? 'Derrotado' : 'En juicio'}</strong>
-            </p>
-          `),
+        this.wrapInspector(_t('menu.div_class_insp_header_div__4', { p0: uiIcon('eye', '38px'), p1: p.bossesDefeated.centinela ? _t('menu.derrotado') : _t('menu.en_vigilia'), p2: p.bossesDefeated.maren ? _t('menu.derrotada') : _t('menu.en_espera'), p3: p.bossesDefeated.rey_ciego ? _t('menu.derrotado') : _t('menu.en_juicio') })),
     },
   ];
 }
@@ -481,10 +441,10 @@ export function buildAttributesTab(this: GameHUD, p: PersistentProgress): void {
 export function buildJournalTab(this: GameHUD, p: PersistentProgress): void {
   const tollLabel =
     p.millToll === 'paid'
-      ? 'Pagado (Registrada en el Libro del Sello)'
+      ? _t('menu.pagado_registrada_en_el_libro')
       : p.millToll === 'refused'
-      ? 'Rechazado (Fuera del Libro del Sello)'
-      : 'Sin resolver';
+      ? _t('menu.rechazado_fuera_del_libro_del')
+      : _t('menu.sin_resolver');
 
   const availableQuests = getActiveQuests(p);
   const completedQuests = getCompletedQuests(p);
@@ -492,24 +452,7 @@ export function buildJournalTab(this: GameHUD, p: PersistentProgress): void {
   const activeSide = getActiveSideQuest(p);
   const totalQuestsCount = availableQuests.length + completedQuests.length;
 
-  this.menuSubbar.innerHTML = `
-      <div class="rpg-subbar-label">
-        Activas (máx. 1+1): <span class="hl-main">★ ${activeMain ? activeMain.title : 'Ninguna'}</span> · <span class="hl-side">◆ ${activeSide ? activeSide.title : 'Ninguna'}</span>
-      </div>
-      <div class="rpg-slot-icons journal-subtabs" role="tablist" aria-label="Filtro de misiones de la Bitácora">
-        ${psGlyph('l2')}
-        <button class="rpg-slot-btn journal-subtab ${this.journalSubCat === 'pending' ? 'active' : ''}" data-cat="pending" role="tab" aria-selected="${this.journalSubCat === 'pending'}" type="button">
-          Pendientes <span class="journal-subtab-count">(${availableQuests.length})</span>
-        </button>
-        <button class="rpg-slot-btn journal-subtab ${this.journalSubCat === 'completed' ? 'active' : ''}" data-cat="completed" role="tab" aria-selected="${this.journalSubCat === 'completed'}" type="button">
-          Completadas <span class="journal-subtab-count">(${completedQuests.length})</span>
-        </button>
-        <button class="rpg-slot-btn journal-subtab ${this.journalSubCat === 'all' ? 'active' : ''}" data-cat="all" role="tab" aria-selected="${this.journalSubCat === 'all'}" type="button">
-          Todas <span class="journal-subtab-count">(${totalQuestsCount})</span>
-        </button>
-        ${psGlyph('r2')}
-      </div>
-    `;
+  this.menuSubbar.innerHTML = _t('menu.div_class_rpg_subbar_label__2', { p0: activeMain ? activeMain.title : _t('menu.ninguna'), p1: activeSide ? activeSide.title : _t('menu.ninguna'), p2: psGlyph('l2'), p3: this.journalSubCat === 'pending' ? 'active' : '', p4: this.journalSubCat === 'pending', p5: availableQuests.length, p6: this.journalSubCat === 'completed' ? 'active' : '', p7: this.journalSubCat === 'completed', p8: completedQuests.length, p9: this.journalSubCat === 'all' ? 'active' : '', p10: this.journalSubCat === 'all', p11: totalQuestsCount, p12: psGlyph('r2') });
   this.menuSubbar.querySelectorAll<HTMLButtonElement>('.rpg-slot-btn').forEach((b) => {
     b.addEventListener('click', () => {
       const nextCat = b.dataset.cat as JournalSubCat;
@@ -536,46 +479,27 @@ export function buildJournalTab(this: GameHUD, p: PersistentProgress): void {
         name: `${isMain ? '<i class="m1"></i>' : '<i class="m2"></i>'}${q.title}`,
         sub: `${ZONE_META[zona].name} · ${q.shortObjective}`,
         targetZone: zona,
-        badge: isSlotActive ? 'ACTIVA' : isMain ? 'Principal' : 'Secundaria',
+        badge: isSlotActive ? 'ACTIVA' : isMain ? _t('menu.principal') : _t('menu.secundaria'),
         badgeClass: isMain ? 'quest-main' : 'quest-side',
         cardClass: isMain ? 'quest-main-card' : 'quest-side-card',
         primaryLabel: isSlotActive
-          ? 'Misión activa'
+          ? _t('menu.mision_activa')
           : isMain
-          ? 'Activar Principal (reemplaza)'
-          : 'Activar Secundaria (reemplaza)',
+          ? _t('menu.activar_principal_reemplaza')
+          : _t('menu.activar_secundaria_reemplaza'),
         primaryDisabled: isSlotActive,
         onPrimary: () => {
           this.cb.onPrioritizeQuest(q.id);
           this.refreshMenuView();
         },
         renderInspector: () =>
-          this.wrapInspector(`
-              <div class="insp-header">
-                <div class="insp-icon-box" style="color:${isMain ? '#FFD700' : '#4DA6FF'}">${uiIcon('eye', '36px')}</div>
-                <div class="insp-title-block">
-                  <h3 class="insp-name" style="color:${isMain ? '#FFD700' : '#4DA6FF'}">${q.title}</h3>
-                  <div class="insp-type">${isMain ? 'Misión Principal' : 'Misión Secundaria'} · Zona: ${ZONE_META[zona].name}</div>
-                </div>
-              </div>
-              <div class="insp-passive" style="border-left-color:${isMain ? '#FFD700' : '#4DA6FF'}">
-                <strong>Siguiente paso:</strong> ${stepText}
-              </div>
-              <p class="insp-lore">${formatRichText(q.description, p)}</p>
-              <div class="insp-actions">
-                <button class="rpg-action-btn" data-insp-primary type="button" ${isSlotActive ? 'disabled' : ''}>
-                  ${inputProfile.get_glyph_for_action('menu_confirm')} ${
-                  isSlotActive
+          this.wrapInspector(_t('menu.div_class_insp_header_div__2', { p0: isMain ? '#FFD700' : '#4DA6FF', p1: uiIcon('eye', '36px'), p2: isMain ? '#FFD700' : '#4DA6FF', p3: q.title, p4: isMain ? _t('menu.mision_principal') : _t('menu.mision_secundaria'), p5: ZONE_META[zona].name, p6: isMain ? '#FFD700' : '#4DA6FF', p7: stepText, p8: formatRichText(q.description, p), p9: isSlotActive ? 'disabled' : '', p10: inputProfile.get_glyph_for_action('menu_confirm'), p11: isSlotActive
                     ? isMain
-                      ? 'Principal activa en HUD'
-                      : 'Secundaria activa en HUD'
+                      ? _t('menu.principal_activa_en_hud')
+                      : _t('menu.secundaria_activa_en_hud')
                     : isMain
-                    ? 'Activar como Principal'
-                    : 'Activar como Secundaria'
-                }
-                </button>
-              </div>
-            `),
+                    ? _t('menu.activar_como_principal')
+                    : _t('menu.activar_como_secundaria') })),
       });
     }
   }
@@ -586,22 +510,13 @@ export function buildJournalTab(this: GameHUD, p: PersistentProgress): void {
       entries.push({
         id: `quest_done_${q.id}`,
         name: `✓ ${q.title}`,
-        sub: `Completada · ${ZONE_META[q.targetZone].name}`,
+        get sub() { return _t('menu.completada', { p0: ZONE_META[q.targetZone].name }); },
         targetZone: q.targetZone,
-        badge: 'Completada',
+        get badge() { return _t('menu.completada__2'); },
         badgeClass: isMain ? 'quest-main' : 'quest-side',
         cardClass: isMain ? 'quest-main-card' : 'quest-side-card',
         renderInspector: () =>
-          this.wrapInspector(`
-              <div class="insp-header">
-                <div class="insp-icon-box" style="color:${isMain ? '#FFD700' : '#4DA6FF'}">${uiIcon('seal', '36px')}</div>
-                <div class="insp-title-block">
-                  <h3 class="insp-name">${q.title}</h3>
-                  <div class="insp-type">Completada · ${isMain ? 'Misión Principal' : 'Misión Secundaria'}</div>
-                </div>
-              </div>
-              <p class="insp-lore">${formatRichText(q.description, p)}</p>
-            `),
+          this.wrapInspector(_t('menu.div_class_insp_header_div__3', { p0: isMain ? '#FFD700' : '#4DA6FF', p1: uiIcon('seal', '36px'), p2: q.title, p3: isMain ? _t('menu.mision_principal') : _t('menu.mision_secundaria'), p4: formatRichText(q.description, p) })),
       });
     }
   }
@@ -611,19 +526,10 @@ export function buildJournalTab(this: GameHUD, p: PersistentProgress): void {
     notes.forEach((note, idx) => {
       entries.push({
         id: `note_${idx}`,
-        name: `Crónica #${notes.length - idx}`,
+        get name() { return _t('menu.cronica', { p0: notes.length - idx }); },
         sub: note.slice(0, 56) + (note.length > 56 ? '…' : ''),
         renderInspector: () =>
-          this.wrapInspector(`
-              <div class="insp-header">
-                <div class="insp-icon-box">${uiIcon('eye', '36px')}</div>
-                <div class="insp-title-block">
-                  <h3 class="insp-name">Entrada de Bitácora</h3>
-                  <div class="insp-type">Peaje del Molino: ${tollLabel}</div>
-                </div>
-              </div>
-              <p class="insp-lore">${note}</p>
-            `),
+          this.wrapInspector(_t('menu.div_class_insp_header_div', { p0: uiIcon('eye', '36px'), p1: tollLabel, p2: note })),
       });
     });
   }
@@ -633,26 +539,9 @@ export function buildJournalTab(this: GameHUD, p: PersistentProgress): void {
 
 export function buildMapTab(this: GameHUD, p: PersistentProgress): void {
   const discoveredCount = (p.discoveredRooms ?? ['vado_ceniza']).filter((id) => MAP_ROOM_IDS.includes(id)).length;
-  this.menuSubbar.innerHTML = `
-      <div class="rpg-subbar-label">
-        Plano inclinado 2.5D · Regiones descubiertas: <strong>${discoveredCount} / ${MAP_ROOM_IDS.length}</strong> · Acceso: ${inputProfile.get_glyph_for_action('open_map')} / G
-      </div>
-    `;
+  this.menuSubbar.innerHTML = _t('menu.div_class_rpg_subbar_label__3', { p0: discoveredCount, p1: MAP_ROOM_IDS.length, p2: inputProfile.get_glyph_for_action('open_map') });
 
-  this.menuList.innerHTML = `
-      <div class="map25d-stage">
-        <canvas id="map25d-canvas" class="map25d-canvas" aria-label="Mapa 2.5D de la comarca de Vado Ceniza"></canvas>
-        <div class="map25d-legend">
-          <div class="map25d-legend-items">
-            <span><i class="map25d-dot cur"></i>Actual</span>
-            <span><i class="map25d-dot disc"></i>Descubierto</span>
-            <span><i class="map25d-dot hint"></i>Indicio adyacente</span>
-            <span><i class="map25d-dot lock"></i>Puerta sellada</span>
-          </div>
-          <span>${psGlyph('dpad')} / Stick Mover cursor</span>
-        </div>
-      </div>
-    `;
+  this.menuList.innerHTML = _t('menu.div_class_map25d_stage_canvas', { p0: psGlyph('dpad') });
 
   const canvas = this.menuList.querySelector<HTMLCanvasElement>('#map25d-canvas');
   if (!canvas) return;
@@ -675,32 +564,23 @@ export function buildMapTab(this: GameHUD, p: PersistentProgress): void {
 
 export function renderMapInspector(this: GameHUD, sel: MapSelectionState, p: PersistentProgress): void {
   if (!sel.room) {
-    this.menuInspector.innerHTML = this.wrapInspector(`
-        <div class="insp-header">
-          <div class="insp-icon-box">${uiIcon('eye', '36px')}</div>
-          <div class="insp-title-block">
-            <h3 class="insp-name">Cartografía de Vado</h3>
-            <div class="insp-type">Sin región seleccionada</div>
-          </div>
-        </div>
-        <p class="insp-lore">Desplaza el cursor con el mando o ratón sobre una región revelada para consultar sus salidas, notas de bitácora y puntos de viaje rápido.</p>
-      `);
+    this.menuInspector.innerHTML = this.wrapInspector(_t('menu.div_class_insp_header_div__5', { p0: uiIcon('eye', '36px') }));
     return;
   }
 
   const room = sel.room;
   const fogLabels: Record<FogState, string> = {
-    current: 'Ubicación actual',
-    discovered: 'Región descubierta',
-    adjacent_hint: 'Indicio adyacente · Niebla de guerra',
-    undiscovered: 'Oculta',
+    get current() { return _t('menu.ubicacion_actual'); },
+    get discovered() { return _t('menu.region_descubierta'); },
+    get adjacent_hint() { return _t('menu.indicio_adyacente_niebla_de_guerra'); },
+    get undiscovered() { return _t('menu.oculta'); },
   };
 
   const isHint = sel.fogState === 'adjacent_hint';
-  const title = isHint ? 'Región inexplorada' : room.name;
-  const subtitle = isHint ? 'Acceso conectado desde una región descubierta' : room.subtitle;
+  const title = isHint ? _t('menu.region_inexplorada') : room.name;
+  const subtitle = isHint ? _t('menu.acceso_conectado_desde_una_region') : room.subtitle;
   const lore = isHint
-    ? 'La niebla de cuarzo oculta los detalles de esta zona. Cruza la conexión a pie para revelar su contorno y desbloquear su punto de viaje rápido.'
+    ? _t('menu.la_niebla_de_cuarzo_oculta')
     : room.lore;
 
   const connectionsHtml = room.doors
@@ -708,8 +588,8 @@ export function renderMapInspector(this: GameHUD, sel: MapSelectionState, p: Per
       const target = MAP_ROOMS[door.target_room_id];
       const locked = isDoorLocked(door, p);
       const targetDiscovered = (p.discoveredRooms ?? ['vado_ceniza']).includes(door.target_room_id);
-      const targetName = targetDiscovered ? target.name : 'Región inexplorada';
-      const statusText = locked ? '🔒 Sellada' : 'Abierta';
+      const targetName = targetDiscovered ? target.name : _t('menu.region_inexplorada');
+      const statusText = locked ? _t('menu.sellada') : _t('menu.abierta');
       return `
           <div class="map25d-conn-row ${locked ? 'locked' : ''}">
             <span>→ ${targetName}</span>
@@ -721,12 +601,7 @@ export function renderMapInspector(this: GameHUD, sel: MapSelectionState, p: Per
 
   const poiHtml =
     !isHint && sel.poi
-      ? `
-          <div class="insp-passive">
-            <strong>Viaje rápido · ${sel.poi.title}</strong><br>
-            ${sel.poi.description}
-          </div>
-        `
+      ? _t('menu.div_class_insp_passive_strong', { p0: sel.poi.title, p1: sel.poi.description })
       : '';
 
   const blockedHtml =
@@ -745,7 +620,7 @@ export function renderMapInspector(this: GameHUD, sel: MapSelectionState, p: Per
       <p class="insp-lore">${lore}</p>
       ${poiHtml}
       <div class="map25d-conn-list">
-        <div style="font-size:calc(12px * var(--ui-font-scale));color:#b59353;font-weight:700;letter-spacing:0.04em;">Conexiones dinámicas</div>
+        <div style="font-size:calc(12px * var(--ui-font-scale));color:#b59353;font-weight:700;letter-spacing:0.04em;">${_t('menu.conexiones_dinamicas')}</div>
         ${connectionsHtml}
       </div>
       ${blockedHtml}
@@ -753,12 +628,12 @@ export function renderMapInspector(this: GameHUD, sel: MapSelectionState, p: Per
         <button class="rpg-action-btn" data-map-travel type="button" ${sel.canFastTravel ? '' : 'disabled'}>
           ${inputProfile.get_glyph_for_action('menu_confirm')} ${
           sel.fogState === 'current'
-            ? 'Estás aquí'
+            ? _t('menu.estas_aqui')
             : sel.canFastTravel
-            ? 'Viajar a este punto'
+            ? _t('menu.viajar_a_este_punto')
             : this.lastCustodianCombat
-            ? 'Bloqueado (Custodio)'
-            : 'Viaje no disponible'
+            ? _t('menu.bloqueado_custodio')
+            : _t('menu.viaje_no_disponible')
         }
         </button>
       </div>

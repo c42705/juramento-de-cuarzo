@@ -16,7 +16,7 @@ Estado: preparado, NO publicado. Crear cuentas, aceptar términos y publicar lo 
 ## Antes de publicar: BLOQUEOS que decide el usuario
 1. **ElevenLabs.** Según `arte/sonido/gasto.json`, casi todo se hizo con la cuenta de PAGO (42734 créditos), y lo generado durante una suscripción de pago sí se puede usar comercialmente, incluso después. Con la cuenta GRATIS se hicieron 1470 créditos: reparto_centinela, reparto_maren, reparto_narracion, reparto_rey_ciego, reparto_sela. Eso no se puede vender y exige crédito.
    - Antes de vender o aceptar donativos: rehacer esos con la cuenta de pago o reemplazarlos, si están en el juego.
-   - El usuario debe confirmar que la cuenta marcada «pago» tenía una suscripción activa el 26 y 27-12.
+   - Confirmado por el usuario (28-12): la cuenta «pago» tenía suscripción activa el 26 y 27-12.
    Fuente: https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform
 2. **Aviso de IA.** Steam pide declarar el contenido generado con IA que ve el jugador. En itch.io es obligatorio para recursos; para juegos, recomendable. Texto propuesto en la ficha.
 3. **Arte de Gemini:** revisar sus términos de uso comercial antes de vender.

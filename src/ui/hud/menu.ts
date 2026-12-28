@@ -1,3 +1,4 @@
+import { t as _t } from '../../i18n/index';
 import { rutaAsset } from '../../systems/rutas';
 import type { EstiloMundo } from '../../data/estilos';
 import { EQUIPMENT, ITEMS, WEAPONS } from '../../data/items';
@@ -244,9 +245,9 @@ export function triggerMenuSort(this: GameHUD): void {
   const modes: SortMode[] = ['default', 'name', 'power'];
   this.sortMode = modes[(modes.indexOf(this.sortMode) + 1) % modes.length];
   const labels: Record<SortMode, string> = {
-    default: 'Orden: Por defecto',
-    name: 'Orden: Alfabético',
-    power: 'Orden: Poder / Valor',
+    get default() { return _t('menu.orden_por_defecto'); },
+    get name() { return _t('menu.orden_alfabetico'); },
+    get power() { return _t('menu.orden_poder_valor'); },
   };
   this.cb.onUiSfx('move');
   this.toast(labels[this.sortMode], 1.4);
@@ -297,24 +298,7 @@ export function showMenu(this: GameHUD,
 
 export function renderBottomStats(this: GameHUD, container: HTMLElement, p: PersistentProgress): void {
   const stats = this.cb.getComputedStats();
-  container.innerHTML = `
-      <div class="rpg-stat-block">
-        <span class="rpg-stat-label">Vida</span>
-        <span class="rpg-stat-value">${Math.ceil(p.hp)}/${p.maxHp}</span>
-      </div>
-      <div class="rpg-stat-block">
-        <span class="rpg-stat-label">Ataque</span>
-        <span class="rpg-stat-value">${stats.atk}</span>
-      </div>
-      <div class="rpg-stat-block">
-        <span class="rpg-stat-label">Defensa</span>
-        <span class="rpg-stat-value">${stats.def}</span>
-      </div>
-      <div class="rpg-stat-block">
-        <span class="rpg-stat-label">Magia</span>
-        <span class="rpg-stat-value">${stats.mag}</span>
-      </div>
-    `;
+  container.innerHTML = _t('menu.div_class_rpg_stat_block', { p0: Math.ceil(p.hp), p1: p.maxHp, p2: stats.atk, p3: stats.def, p4: stats.mag });
 }
 
 export function wrapInspector(this: GameHUD, innerHtml: string): string {
@@ -390,18 +374,18 @@ export function renderMenuListAndSelection(this: GameHUD): void {
   this.menuList.innerHTML = '';
   this.menuList.classList.remove('rejilla');
   if (this.menuEntries.length === 0) {
-    let listEmpty = 'No hay elementos en esta categoría.';
-    let inspEmpty = 'Categoría vacía.';
+    let listEmpty = _t('menu.no_hay_elementos_en_esta');
+    let inspEmpty = _t('menu.categoria_vacia');
     if (this.activeMenuTab === 'journal') {
       if (this.journalSubCat === 'pending') {
-        listEmpty = 'No hay misiones pendientes en este momento.';
-        inspEmpty = 'Todas las misiones disponibles en la comarca han sido completadas.';
+        listEmpty = _t('menu.no_hay_misiones_pendientes_en');
+        inspEmpty = _t('menu.todas_las_misiones_disponibles_en');
       } else if (this.journalSubCat === 'completed') {
-        listEmpty = 'Aún no has completado ninguna misión.';
-        inspEmpty = 'Completa misiones principales o secundarias en Vado Ceniza y sus alrededores para registrarlas aquí.';
+        listEmpty = _t('menu.aun_no_has_completado_ninguna');
+        inspEmpty = _t('menu.completa_misiones_principales_o_secundarias');
       } else {
-        listEmpty = 'La bitácora aún no tiene entradas.';
-        inspEmpty = 'Explora la comarca para registrar misiones y crónicas.';
+        listEmpty = _t('menu.la_bitacora_aun_no_tiene');
+        inspEmpty = _t('menu.explora_la_comarca_para_registrar');
       }
     }
     this.menuList.innerHTML = `<div style="color:#9f9888;padding:12px;">${listEmpty}</div>`;
@@ -479,7 +463,7 @@ export function renderMenuSelection(this: GameHUD): void {
     if (this.activeMenuTab === 'inventory') {
       const l = [...this.menuInspector.querySelectorAll<HTMLElement>('[data-assign-quick-item]')];
       l.forEach((b, i) => (b.innerHTML = psGlyph(CARA[i])));
-      if (l[0]) l[0].parentElement!.insertAdjacentHTML('afterbegin', `<span class="rap">Acceso rápido ${psGlyph('r1')} +</span>`);
+      if (l[0]) l[0].parentElement!.insertAdjacentHTML('afterbegin', _t('menu.span_class_rap_acceso_rapido', { p0: psGlyph('r1') }));
     }
     adorna(this.menuInspector, entry.id);
   }
@@ -720,48 +704,48 @@ export function renderMenuPrompts(this: GameHUD): void {
   if (this.activeMenuTab === 'map') {
     if (this.lastMapSelection?.canFastTravel) {
       parts.push(
-        `<button class="rpg-prompt-btn" data-prompt="primary" type="button">${inputProfile.get_glyph_for_action('menu_confirm')} Viajar aquí</button>`
+        _t('menu.button_class_rpg_prompt_btn__4', { p0: inputProfile.get_glyph_for_action('menu_confirm') })
       );
     }
     parts.push(
-      `<button class="rpg-prompt-btn" data-prompt="close" type="button">${inputProfile.get_glyph_for_action('menu_cancel')} Cerrar</button>`
+      _t('menu.button_class_rpg_prompt_btn__6', { p0: inputProfile.get_glyph_for_action('menu_cancel') })
     );
   } else if (this.isControlsDiagramActive()) {
     parts.push(
       `<button class="rpg-prompt-btn" data-prompt="primary" type="button">${inputProfile.get_glyph_for_action('menu_confirm')} ${
-        this.controllerDiagram.isPickingAction() ? 'Asignar acción' : 'Reasignar botón'
+        this.controllerDiagram.isPickingAction() ? _t('menu.asignar_accion') : _t('menu.reasignar_boton')
       }</button>`
     );
     if (inputProfile.hasPendingChanges()) {
-      parts.push(`<button class="rpg-prompt-btn" data-prompt="sort" type="button">${psGlyph('square')} Guardar</button>`);
+      parts.push(_t('menu.button_class_rpg_prompt_btn__3', { p0: psGlyph('square') }));
     }
-    parts.push(`<button class="rpg-prompt-btn" data-prompt="triangle" type="button">${psGlyph('triangle')} Predeterminados</button>`);
+    parts.push(_t('menu.button_class_rpg_prompt_btn__7', { p0: psGlyph('triangle') }));
     parts.push(
-      `<button class="rpg-prompt-btn" data-prompt="close" type="button">${inputProfile.get_glyph_for_action('menu_cancel')} Volver</button>`
+      _t('menu.button_class_rpg_prompt_btn__5', { p0: inputProfile.get_glyph_for_action('menu_cancel') })
     );
   } else if (this.huecoFoco >= 0) {
-    parts.push(`<button class="rpg-prompt-btn" data-prompt="primary" type="button">${inputProfile.get_glyph_for_action('menu_confirm')} ${this.armaPendiente ? 'Poner aquí' : 'Cambiar esta arma'}</button>`);
-    parts.push(`<button class="rpg-prompt-btn" data-prompt="close" type="button">${inputProfile.get_glyph_for_action('menu_cancel')} Volver</button>`);
+    parts.push(`<button class="rpg-prompt-btn" data-prompt="primary" type="button">${inputProfile.get_glyph_for_action('menu_confirm')} ${this.armaPendiente ? _t('menu.poner_aqui') : _t('menu.cambiar_esta_arma')}</button>`);
+    parts.push(_t('menu.button_class_rpg_prompt_btn__5', { p0: inputProfile.get_glyph_for_action('menu_cancel') }));
   } else {
     const entry = this.menuEntries[this.menuSelectedIdx];
     if (this.activeMenuTab === 'journal') {
       parts.push(
-        `<button class="rpg-prompt-btn" data-prompt="subcat" type="button">${psGlyph('l2')}${psGlyph('r2')} Pestaña</button>`
+        _t('menu.button_class_rpg_prompt_btn', { p0: psGlyph('l2'), p1: psGlyph('r2') })
       );
     }
     if (this.activeMenuTab === 'equipment' || this.activeMenuTab === 'inventory' || this.activeMenuTab === 'skills') {
-      parts.push(`<button class="rpg-prompt-btn" data-prompt="sort" type="button">${psGlyph('square')} Ordenar</button>`);
+      parts.push(_t('menu.button_class_rpg_prompt_btn__2', { p0: psGlyph('square') }));
     }
     if (entry?.triangleLabel && entry.onTriangle) {
       parts.push(`<button class="rpg-prompt-btn" data-prompt="triangle" type="button">${psGlyph('triangle')} ${entry.triangleLabel}</button>`);
     }
     if (entry?.primaryLabel && !entry.primaryDisabled) {
       parts.push(
-        `<button class="rpg-prompt-btn" data-prompt="primary" type="button">${inputProfile.get_glyph_for_action('menu_confirm')} ${this.huecoDestino >= 0 ? `Poner en el hueco ${ROM[this.huecoDestino]}` : entry.primaryLabel}</button>`
+        `<button class="rpg-prompt-btn" data-prompt="primary" type="button">${inputProfile.get_glyph_for_action('menu_confirm')} ${this.huecoDestino >= 0 ? _t('menu.poner_en_el_hueco', { p0: ROM[this.huecoDestino] }) : entry.primaryLabel}</button>`
       );
     }
     parts.push(
-      `<button class="rpg-prompt-btn" data-prompt="close" type="button">${inputProfile.get_glyph_for_action('menu_cancel')} Cerrar</button>`
+      _t('menu.button_class_rpg_prompt_btn__6', { p0: inputProfile.get_glyph_for_action('menu_cancel') })
     );
   }
 

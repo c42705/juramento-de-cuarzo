@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import { imagenesDePersonajes } from './historia';
 import { quitaMarcas } from './nocturnos';
 import { desmonta } from './practica';
@@ -171,7 +172,7 @@ export async function cambiaEstilo(this: JuramentoGame, id: EstiloMundo): Promis
   } catch {
     this.estilo = antes;
     this.hud.applyWorldStyle(antes);
-    this.hud.toast('No se pudo cargar ese estilo del mundo', 2.6);
+    this.hud.toast(_t('juego.escena.no_se_pudo_cargar_ese'), 2.6);
   }
 }
 
@@ -524,7 +525,7 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
       this.audio.playBgm(musicaDeZona(zoneId), 1200);
     }
     if (newlyDiscovered) {
-      if (unlockedNewPoi) this.hud.toast('Región descubierta · Viaje rápido desbloqueado', 2.8);
+      if (unlockedNewPoi) this.hud.toast(_t('juego.escena.region_descubierta_viaje_rapido_desbloqueado'), 2.8);
     }
     if (cambiaDeZona) {
       const primera = !this.progress.zonasPresentadas.includes(zoneId);
@@ -543,10 +544,10 @@ export function isNightTime(this: JuramentoGame): boolean {
 
 export function getTimePhaseLabel(this: JuramentoGame): string {
   const h = this.progress.worldTimeHours;
-  if (h >= 5.0 && h < 7.5) return 'Amanecer';
-  if (h >= 7.5 && h < 17.5) return 'Día';
-  if (h >= 17.5 && h < 20.0) return 'Atardecer';
-  return 'Noche';
+  if (h >= 5.0 && h < 7.5) return _t('juego.escena.amanecer');
+  if (h >= 7.5 && h < 17.5) return _t('juego.escena.dia');
+  if (h >= 17.5 && h < 20.0) return _t('juego.escena.atardecer');
+  return _t('juego.escena.noche');
 }
 
 export function formatClockText(this: JuramentoGame): string {
@@ -557,10 +558,10 @@ export function formatClockText(this: JuramentoGame): string {
 }
 
 export function getWeatherLabel(this: JuramentoGame): string {
-  if (this.weather === 'tormenta') return 'Tormenta de cuarzo';
-  if (this.weather === 'lluvia') return 'Lluvia';
-  if (this.weather === 'ceniza') return 'Ceniza ligera';
-  return 'Despejado';
+  if (this.weather === 'tormenta') return _t('juego.escena.tormenta_de_cuarzo');
+  if (this.weather === 'lluvia') return _t('juego.escena.lluvia');
+  if (this.weather === 'ceniza') return _t('juego.escena.ceniza_ligera');
+  return _t('juego.escena.despejado');
 }
 
 export function alignAllBillboardsToCamera(this: JuramentoGame): void {

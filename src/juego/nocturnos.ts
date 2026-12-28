@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import * as THREE from 'three';
 import type { Elemento } from '../data/combos';
 import type { SubjefeDef } from '../data/subjefes';
@@ -19,7 +20,7 @@ export const NOCTURNOS: Record<string, Nocturno> = {
 export const NIVELES_DE_MAS = 8;
 export const VIDA_NOCTURNA = 1.35;
 export const ATAQUE_NOCTURNO = 1.15;
-export const nombreNocturno = (s: SubjefeDef): string => `${s.nombre} · Noche`;
+export const nombreNocturno = (s: SubjefeDef): string => _t('juego.nocturnos.noche', { p0: s.nombre });
 
 /** Circulo que avisa en el suelo y estalla al cerrarse */
 export interface Marca { x: number; z: number; r: number; t: number; dur: number; mesh: THREE.Mesh; de: LiveEnemy; n: Nocturno }

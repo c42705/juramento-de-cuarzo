@@ -1,3 +1,4 @@
+import { t as _t } from '../i18n/index';
 import type { ArmorId, AccessoryId, WeaponId, ZoneId } from '../types';
 import { EQUIPMENT, ITEMS, WEAPONS } from './items';
 import { PLANOS } from './mazmorras';
@@ -38,7 +39,7 @@ export const CRAFT_RECIPES: CraftRecipeDef[] = [
   // Tier 1 (Ceniza) — 3 base, 1 cat, 0 core, 25 monedas
   {
     id: 'craft_potion_major_t1',
-    name: 'Destilar Poción Mayor (×2)',
+    get name() { return _t('recetas.destilar_pocion_mayor_2'); },
     tier: ProgressionTier.T1_CENIZA,
     resultKind: 'item',
     resultId: 'potion_major',
@@ -46,11 +47,11 @@ export const CRAFT_RECIPES: CraftRecipeDef[] = [
     requiredMaterials: buildTierMaterials(ProgressionTier.T1_CENIZA),
     coinCost: getCraftCoinCost(ProgressionTier.T1_CENIZA),
     icon: 'assets/icons/item_potion_major.png',
-    description: 'Refina polvo de cuarzo y chatarra en dos frascos curativos de alta pureza (+120 PV c/u).',
+    get description() { return _t('recetas.refina_polvo_de_cuarzo_y'); },
   },
   {
     id: 'craft_antidote_t1',
-    name: 'Sal de Purga / Antídoto (×3)',
+    get name() { return _t('recetas.sal_de_purga_antidoto_3'); },
     tier: ProgressionTier.T1_CENIZA,
     resultKind: 'item',
     resultId: 'antidote',
@@ -58,11 +59,11 @@ export const CRAFT_RECIPES: CraftRecipeDef[] = [
     requiredMaterials: buildTierMaterials(ProgressionTier.T1_CENIZA),
     coinCost: getCraftCoinCost(ProgressionTier.T1_CENIZA),
     icon: 'assets/icons/item_antidote.png',
-    description: 'Cristaliza sales purificadoras para disipar Quemadura, Frío, Congelado y Tambaleo al instante.',
+    get description() { return _t('recetas.cristaliza_sales_purificadoras_para_disipar'); },
   },
   {
     id: 'craft_balsamo_sal',
-    name: 'Preparar Bálsamo de sal',
+    get name() { return _t('recetas.preparar_balsamo_de_sal'); },
     tier: ProgressionTier.T1_CENIZA,
     resultKind: 'item',
     resultId: 'balsamo_sal',
@@ -70,11 +71,11 @@ export const CRAFT_RECIPES: CraftRecipeDef[] = [
     requiredMaterials: { quartz_dust: 2, cracked_bolt: 1 },
     coinCost: 10,
     icon: 'assets/icons/item_balsamo_sal.png',
-    description: 'Mezcla polvo de cuarzo con perno molido: quita el Salitre y protege de él 20 s.',
+    get description() { return _t('recetas.mezcla_polvo_de_cuarzo_con'); },
   },
   {
     id: 'craft_resina_templada',
-    name: 'Templar Resina templada',
+    get name() { return _t('recetas.templar_resina_templada'); },
     tier: ProgressionTier.T1_CENIZA,
     resultKind: 'item',
     resultId: 'resina_templada',
@@ -82,11 +83,11 @@ export const CRAFT_RECIPES: CraftRecipeDef[] = [
     requiredMaterials: { quartz_dust: 3, cracked_bolt: 2 },
     coinCost: 15,
     icon: 'assets/icons/item_resina_templada.png',
-    description: 'Cuece resina con polvo de cuarzo: quita la Petrificación y protege de ella 20 s.',
+    get description() { return _t('recetas.cuece_resina_con_polvo_de'); },
   },
   {
     id: 'craft_diapason_cuarzo',
-    name: 'Tallar Diapasón de cuarzo',
+    get name() { return _t('recetas.tallar_diapason_de_cuarzo'); },
     tier: ProgressionTier.T1_CENIZA,
     resultKind: 'item',
     resultId: 'diapason_cuarzo',
@@ -94,11 +95,11 @@ export const CRAFT_RECIPES: CraftRecipeDef[] = [
     requiredMaterials: { quartz_dust: 3, cracked_bolt: 1 },
     coinCost: 12,
     icon: 'assets/icons/item_diapason_cuarzo.png',
-    description: 'Afina una aguja de cuarzo: quita el Silencio y protege de él 20 s.',
+    get description() { return _t('recetas.afina_una_aguja_de_cuarzo'); },
   },
   {
     id: 'craft_venda_ceniza',
-    name: 'Tejer Venda de ceniza',
+    get name() { return _t('recetas.tejer_venda_de_ceniza'); },
     tier: ProgressionTier.T1_CENIZA,
     resultKind: 'item',
     resultId: 'venda_ceniza',
@@ -106,24 +107,24 @@ export const CRAFT_RECIPES: CraftRecipeDef[] = [
     requiredMaterials: { quartz_dust: 2, cracked_bolt: 1 },
     coinCost: 10,
     icon: 'assets/icons/item_venda_ceniza.png',
-    description: 'Impregna tela con ceniza y cuarzo: quita el Sangrado y protege de él 20 s.',
+    get description() { return _t('recetas.impregna_tela_con_ceniza_y'); },
   },
   {
     id: 'craft_vado_blade_t1',
-    name: 'Forjar Hoja de Vado',
+    get name() { return _t('recetas.forjar_hoja_de_vado'); },
     tier: ProgressionTier.T1_CENIZA,
     resultKind: 'weapon',
     resultId: 'weapon.vado_blade' as WeaponId,
     requiredMaterials: buildTierMaterials(ProgressionTier.T1_CENIZA),
     coinCost: getCraftCoinCost(ProgressionTier.T1_CENIZA),
     icon: 'assets/icons/weapon_vado_blade.png',
-    description: 'Templa un sable fronterizo de bronce antiguo equilibrado para golpes ágiles.',
+    get description() { return _t('recetas.templa_un_sable_fronterizo_de'); },
   },
 
   // Tier 2 (Cuarzo Puro) — 5 base, 2 cat, 0 core, 80 monedas
   {
     id: 'craft_crystal_splinter_t2',
-    name: 'Tallar Astilla de Cristal (×2)',
+    get name() { return _t('recetas.tallar_astilla_de_cristal_2'); },
     tier: ProgressionTier.T2_CUARZO,
     resultKind: 'item',
     resultId: 'crystal_splinter',
@@ -131,35 +132,35 @@ export const CRAFT_RECIPES: CraftRecipeDef[] = [
     requiredMaterials: buildTierMaterials(ProgressionTier.T2_CUARZO),
     coinCost: getCraftCoinCost(ProgressionTier.T2_CUARZO),
     icon: 'assets/icons/item_crystal_splinter.png',
-    description: 'Talla dos astillas resonantes que otorgan +1.0 ATB y limpian el estado Marcado.',
+    get description() { return _t('recetas.talla_dos_astillas_resonantes_que'); },
   },
   {
     id: 'craft_quartz_dagger_t2',
-    name: 'Forjar Daga de Cuarzo',
+    get name() { return _t('recetas.forjar_daga_de_cuarzo'); },
     tier: ProgressionTier.T2_CUARZO,
     resultKind: 'weapon',
     resultId: 'weapon.quartz_dagger' as WeaponId,
     requiredMaterials: buildTierMaterials(ProgressionTier.T2_CUARZO),
     coinCost: getCraftCoinCost(ProgressionTier.T2_CUARZO),
     icon: 'assets/icons/weapon_quartz_dagger.png',
-    description: 'Puñal de cuarzo translúcido con alta resonancia mágica (+5 MAG, +3 VEL).',
+    get description() { return _t('recetas.punal_de_cuarzo_translucido_con'); },
   },
   {
     id: 'craft_ash_vest_t2',
-    name: 'Tejer Chaleco de Ceniza',
+    get name() { return _t('recetas.tejer_chaleco_de_ceniza'); },
     tier: ProgressionTier.T2_CUARZO,
     resultKind: 'equip',
     resultId: 'armor.ash_vest' as ArmorId,
     requiredMaterials: buildTierMaterials(ProgressionTier.T2_CUARZO),
     coinCost: getCraftCoinCost(ProgressionTier.T2_CUARZO),
     icon: 'assets/icons/armor_ash_vest.png',
-    description: 'Malla remachada con placas minerales que incrementa DEF +6 y PV +10.',
+    get description() { return _t('recetas.malla_remachada_con_placas_minerales'); },
   },
 
   // Tier 3 (Esquirla) — 8 base, 3 cat, 1 core, 165 monedas
   {
     id: 'craft_revive_ember_t3',
-    name: 'Encender Ascua de Resurrección',
+    get name() { return _t('recetas.encender_ascua_de_resurreccion'); },
     tier: ProgressionTier.T3_ESQUIRLA,
     resultKind: 'item',
     resultId: 'resurrection_ember',
@@ -167,70 +168,70 @@ export const CRAFT_RECIPES: CraftRecipeDef[] = [
     requiredMaterials: buildTierMaterials(ProgressionTier.T3_ESQUIRLA),
     coinCost: getCraftCoinCost(ProgressionTier.T3_ESQUIRLA),
     icon: 'assets/icons/item_resurrection_ember.png',
-    description: 'Encapsula un núcleo de veta ardiente que reanima a Sela al caer con 30 % PV.',
+    get description() { return _t('recetas.encapsula_un_nucleo_de_veta'); },
   },
   {
     id: 'craft_ember_ring_t3',
-    name: 'Engastar Anillo de Ascua',
+    get name() { return _t('recetas.engastar_anillo_de_ascua'); },
     tier: ProgressionTier.T3_ESQUIRLA,
     resultKind: 'equip',
     resultId: 'acc.ember_ring' as AccessoryId,
     requiredMaterials: buildTierMaterials(ProgressionTier.T3_ESQUIRLA),
     coinCost: getCraftCoinCost(ProgressionTier.T3_ESQUIRLA),
     icon: 'assets/icons/acc_ember_ring.png',
-    description: 'Sortija de cobre y brasa viva que eleva el poder de los conjuros (MAG +4).',
+    get description() { return _t('recetas.sortija_de_cobre_y_brasa'); },
   },
   {
     id: 'craft_swift_boots_t3',
-    name: 'Reforzar Botas Veloces',
+    get name() { return _t('recetas.reforzar_botas_veloces'); },
     tier: ProgressionTier.T3_ESQUIRLA,
     resultKind: 'equip',
     resultId: 'acc.swift_boots' as AccessoryId,
     requiredMaterials: buildTierMaterials(ProgressionTier.T3_ESQUIRLA),
     coinCost: getCraftCoinCost(ProgressionTier.T3_ESQUIRLA),
     icon: 'assets/icons/acc_swift_boots.png',
-    description: 'Suelas reforzadas con esquirlas ligeras para ganar movilidad en combate (VEL +2).',
+    get description() { return _t('recetas.suelas_reforzadas_con_esquirlas_ligeras'); },
   },
 
   // Armas de los tres primeros subjefes: docs/armas_subjefes.md
   {
     id: 'craft_salt_saber_t2',
-    name: 'Forjar Sable Salino',
+    get name() { return _t('recetas.forjar_sable_salino'); },
     tier: ProgressionTier.T2_CUARZO,
     resultKind: 'weapon',
     resultId: 'weapon.salt_saber' as WeaponId,
     requiredMaterials: { quartz_dust: 6, elemental_catalyst: 1, cracked_bolt: 2 },
     coinCost: 90,
     icon: 'assets/icons/weapon_salt_saber.png',
-    description: 'Sable ligero de la marisma: sus golpes débiles cargan más ATB.',
+    get description() { return _t('recetas.sable_ligero_de_la_marisma'); },
   },
   {
     id: 'craft_ash_greatsword_t2',
-    name: 'Forjar Mandoble de Ceniza',
+    get name() { return _t('recetas.forjar_mandoble_de_ceniza'); },
     tier: ProgressionTier.T2_CUARZO,
     resultKind: 'weapon',
     resultId: 'weapon.ash_greatsword' as WeaponId,
     requiredMaterials: { quartz_dust: 8, elemental_catalyst: 2, cracked_bolt: 4 },
     coinCost: 130,
     icon: 'assets/icons/weapon_ash_greatsword.png',
-    description: 'Hoja ancha de hierro negro: rompe antes la postura.',
+    get description() { return _t('recetas.hoja_ancha_de_hierro_negro'); },
   },
   {
     id: 'craft_quartz_estoc_t3',
-    name: 'Forjar Estoque de Cuarzo Puro',
+    get name() { return _t('recetas.forjar_estoque_de_cuarzo_puro'); },
     tier: ProgressionTier.T3_ESQUIRLA,
     resultKind: 'weapon',
     resultId: 'weapon.quartz_estoc' as WeaponId,
     requiredMaterials: { quartz_dust: 8, elemental_catalyst: 3, vein_core: 1 },
     coinCost: 180,
     icon: 'assets/icons/weapon_quartz_estoc.png',
-    description: 'Aguja de cuarzo sin color: sus remates devuelven ATB.',
+    get description() { return _t('recetas.aguja_de_cuarzo_sin_color'); },
   },
 
   // Tier 4 (Veta Antigua) — 12 base, 4 cat, 2 core, 280 monedas
   {
     id: 'craft_vein_elixir_pack_t4',
-    name: 'Lote de Veta Antigua (×4 Poción Mayor)',
+    get name() { return _t('recetas.lote_de_veta_antigua_4'); },
     tier: ProgressionTier.T4_VETA,
     resultKind: 'item',
     resultId: 'potion_major',
@@ -238,13 +239,13 @@ export const CRAFT_RECIPES: CraftRecipeDef[] = [
     requiredMaterials: buildTierMaterials(ProgressionTier.T4_VETA),
     coinCost: getCraftCoinCost(ProgressionTier.T4_VETA),
     icon: 'assets/icons/item_potion_major.png',
-    description: 'Destilación de profundidad para largas incursiones contra los Custodios.',
+    get description() { return _t('recetas.destilacion_de_profundidad_para_largas'); },
   },
 
   // Tier 5 (Cristal Madre) — 20 base, 6 cat, 3 core, 425 monedas
   {
     id: 'craft_mother_relic_t5',
-    name: 'Ofrenda del Cristal Madre (×3 Ascua Resurrección)',
+    get name() { return _t('recetas.ofrenda_del_cristal_madre_3'); },
     tier: ProgressionTier.T5_MADRE,
     resultKind: 'item',
     resultId: 'resurrection_ember',
@@ -252,7 +253,7 @@ export const CRAFT_RECIPES: CraftRecipeDef[] = [
     requiredMaterials: buildTierMaterials(ProgressionTier.T5_MADRE),
     coinCost: getCraftCoinCost(ProgressionTier.T5_MADRE),
     icon: 'assets/icons/item_resurrection_ember.png',
-    description: 'Consagración de tres ascuas puras del Cristal Madre para desafiar el Alto Sello.',
+    get description() { return _t('recetas.consagracion_de_tres_ascuas_puras'); },
   },
 ];
 
@@ -331,17 +332,17 @@ export function canCraftRecipe(
   ownedEquipment: Array<ArmorId | AccessoryId>
 ): { ok: boolean; reason?: string } {
   if (recipe.resultKind === 'weapon' && unlockedWeapons.includes(recipe.resultId as WeaponId)) {
-    return { ok: false, reason: 'Ya posees este filo' };
+    return { ok: false, get reason() { return _t('recetas.ya_posees_este_filo'); } };
   }
   if (recipe.resultKind === 'equip' && ownedEquipment.includes(recipe.resultId as ArmorId | AccessoryId)) {
-    return { ok: false, reason: 'Ya posees esta pieza' };
+    return { ok: false, get reason() { return _t('recetas.ya_posees_esta_pieza'); } };
   }
   if (coins < recipe.coinCost) {
-    return { ok: false, reason: 'Monedas insuficientes' };
+    return { ok: false, get reason() { return _t('recetas.monedas_insuficientes'); } };
   }
   for (const [matId, needed] of Object.entries(recipe.requiredMaterials)) {
     if ((inventory[matId] ?? 0) < needed) {
-      return { ok: false, reason: 'Faltan materiales' };
+      return { ok: false, get reason() { return _t('recetas.faltan_materiales'); } };
     }
   }
   return { ok: true };

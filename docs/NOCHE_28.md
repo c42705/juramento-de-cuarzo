@@ -16,8 +16,9 @@ Orden (un solo encargo que escriba a la vez):
 Si sobra tiempo: Abadesa (40), con los textos nuevos aparte para que él los lea.
 
 ## Para que el usuario decida
-- Historia: `docs/revision_historia.md`, 34 puntos; 3 corregidos. Los demás esperan su decisión; primero el 19 y 20 (debilidades).
-- Publicar: `docs/PUBLICAR.md`. Confirmar si la cuenta «pago» de ElevenLabs tenía suscripción activa; cuatro voces del reparto se hicieron con la cuenta gratis.
+- Historia: `docs/revision_historia.md`, 34 puntos; 3 corregidos. Los demás esperan su decisión; el 19 y 20 ya decididos (por programar).
+- Publicar: `docs/PUBLICAR.md`. Suscripción de ElevenLabs confirmada; quedan por revisar las voces de prueba hechas con la cuenta gratis.
 - Especiales: APROBADOS los tres (28-12).
 - Compresión: 175 MB a 79 MB; hasta el título se bajan 14 MB en vez de 54. Son 980 archivos: muy cerca del límite de 1.000 que se cita para itch.io (si hace falta, se unen los sonidos cortos en un solo archivo).
 - Pausa de 02:44 a 11:27 (PC suspendida). El encargo 43 se cortó por tiempo; se cierra con 43b_cierre.
+- Por preguntar (de una en una): 12 (pista del cofre antes de la confesión), 14 (quién abre el Pozo, Ile o Sela), 23 (descuento del Clérigo), 25 («segundo despertar»), 28 (dónde reaparece Sela al salir de las salas), icono del Núcleo de Veta (faltan borradores), textos en inglés.

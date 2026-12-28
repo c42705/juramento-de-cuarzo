@@ -1,10 +1,11 @@
+import { t as _t } from '../i18n/index';
 import type { SpellDef, SpellId } from '../types';
 import { ProgressionTier, getScaledAtbCost, getStatRequirement } from '../systems/progression';
 
 export const SPELLS: Record<SpellId, SpellDef> = {
   ember: {
     id: 'ember',
-    name: 'Chispa',
+    get name() { return _t('hechizos.chispa'); },
     internalName: 'spell.ember',
     tier: ProgressionTier.T1_CENIZA,
     baseAtbCost: 1.0,
@@ -19,13 +20,12 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     radius: 1.6,
     deliveryType: 'projectile',
     appliesStatus: 'burn',
-    description:
-      'Proyectil ígneo que inflige daño de Fuego (1.2×MAG×Potencia) y provoca Quemadura. Derrite Congelado con ×1.5.',
+    get description() { return _t('hechizos.proyectil_igneo_que_inflige_dano'); },
     color: '#f27838',
   },
   frost_ring: {
     id: 'frost_ring',
-    name: 'Anillo de Escarcha',
+    get name() { return _t('hechizos.anillo_de_escarcha'); },
     internalName: 'spell.frost_ring',
     tier: ProgressionTier.T1_CENIZA,
     baseAtbCost: 2.0,
@@ -40,13 +40,12 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     radius: 4.2,
     deliveryType: 'ring',
     appliesStatus: 'chill',
-    description:
-      'Onda helada de 4 m alrededor de Sela (1.0×MAG×Potencia) que aplica Frío (o Congelado si ya sufría Frío).',
+    get description() { return _t('hechizos.onda_helada_de_4_m'); },
     color: '#72e0ee',
   },
   mend: {
     id: 'mend',
-    name: 'Costura de Luz',
+    get name() { return _t('hechizos.costura_de_luz'); },
     internalName: 'spell.mend',
     tier: ProgressionTier.T1_CENIZA,
     baseAtbCost: 1.0,
@@ -60,12 +59,12 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     range: 0,
     radius: 0,
     deliveryType: 'self',
-    description: 'Restaura PV (1.5×MAG×Potencia) y cura al instante los estados de Frío y Quemadura.',
+    get description() { return _t('hechizos.restaura_pv_1_5_mag'); },
     color: '#88e8a8',
   },
   storm_lash: {
     id: 'storm_lash',
-    name: 'Látigo de Tormenta',
+    get name() { return _t('hechizos.latigo_de_tormenta'); },
     internalName: 'spell.storm_lash',
     tier: ProgressionTier.T2_CUARZO,
     baseAtbCost: 1.75,
@@ -81,13 +80,12 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     deliveryType: 'chain',
     chainTargets: 2,
     appliesStatus: 'stagger',
-    description:
-      'Descarga eléctrica que salta en cadena hasta 2 objetivos (1.6×MAG×Potencia) e inflige alto daño de Poise/Tambaleo.',
+    get description() { return _t('hechizos.descarga_electrica_que_salta_en'); },
     color: '#e8dc6b',
   },
   night_veil: {
     id: 'night_veil',
-    name: 'Velo Nocturno',
+    get name() { return _t('hechizos.velo_nocturno'); },
     internalName: 'spell.night_veil',
     tier: ProgressionTier.T2_CUARZO,
     baseAtbCost: 1.75,
@@ -102,12 +100,12 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     radius: 0,
     deliveryType: 'self',
     appliesStatus: 'haste',
-    description: 'Envuelve a Sela en penumbra: otorga Prisa/Celeridad (+35 % velocidad y ATB) durante 8 s.',
+    get description() { return _t('hechizos.envuelve_a_sela_en_penumbra'); },
     color: '#a86ef2',
   },
   inferno_wave: {
     id: 'inferno_wave',
-    name: 'Oleada de Ascuas',
+    get name() { return _t('hechizos.oleada_de_ascuas'); },
     internalName: 'spell.inferno_wave',
     tier: ProgressionTier.T2_CUARZO,
     baseAtbCost: 1.75,
@@ -122,13 +120,12 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     radius: 3.2,
     deliveryType: 'cone',
     appliesStatus: 'burn',
-    description:
-      'Cono abrasador de 6 m (2.0×MAG×Potencia) que incinera a los enemigos al frente y aplica Quemadura.',
+    get description() { return _t('hechizos.cono_abrasador_de_6_m'); },
     color: '#ff6e30',
   },
   ice_wall: {
     id: 'ice_wall',
-    name: 'Muro de Glaciar',
+    get name() { return _t('hechizos.muro_de_glaciar'); },
     internalName: 'spell.ice_wall',
     tier: ProgressionTier.T3_ESQUIRLA,
     baseAtbCost: 1.55,
@@ -144,13 +141,12 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     deliveryType: 'ring',
     grantsDefBonus: 5,
     appliesStatus: 'frozen',
-    description:
-      'Alza un bastión glacial alrededor de Sela (1.8×MAG×Potencia): otorga DEF +5 durante 8 s y aplica Congelado.',
+    get description() { return _t('hechizos.alza_un_bastion_glacial_alrededor'); },
     color: '#6ce4ff',
   },
   shock_burst: {
     id: 'shock_burst',
-    name: 'Descarga de Veta',
+    get name() { return _t('hechizos.descarga_de_veta'); },
     internalName: 'spell.shock_burst',
     tier: ProgressionTier.T3_ESQUIRLA,
     baseAtbCost: 2.3,
@@ -165,13 +161,12 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     radius: 2.1,
     deliveryType: 'line',
     appliesStatus: 'stagger',
-    description:
-      'Lanza un rayo lineal de 10 m (2.8×MAG×Potencia) que atraviesa enemigos y provoca Tambaleo inmediato.',
+    get description() { return _t('hechizos.lanza_un_rayo_lineal_de'); },
     color: '#f5eb78',
   },
   crystal_judgment: {
     id: 'crystal_judgment',
-    name: 'Sentencia de Cristal',
+    get name() { return _t('hechizos.sentencia_de_cristal'); },
     internalName: 'spell.crystal_judgment',
     tier: ProgressionTier.T4_VETA,
     baseAtbCost: 2.05,
@@ -187,13 +182,12 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     deliveryType: 'ring',
     ignoresDefRatio: 0.5,
     appliesStatus: 'marked',
-    description:
-      'Agujas de cuarzo (3.0×MAG×Potencia) que ignoran 50 % de DEF y aplican Marcado (+25 % daño, +50 % monedas).',
+    get description() { return _t('hechizos.agujas_de_cuarzo_3_0'); },
     color: '#d94a6a',
   },
   abyssal_eclipse: {
     id: 'abyssal_eclipse',
-    name: 'Eclipse Abisal',
+    get name() { return _t('hechizos.eclipse_abisal'); },
     internalName: 'spell.abyssal_eclipse',
     tier: ProgressionTier.T5_MADRE,
     baseAtbCost: 2.5,
@@ -209,13 +203,12 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     deliveryType: 'room',
     appliesStatus: 'marked',
     secondaryStatus: 'stagger',
-    description:
-      'Conjuro supremo que cubre toda la sala (4.2×MAG×Potencia), aplicando Marcado y Tambaleo a todos los enemigos.',
+    get description() { return _t('hechizos.conjuro_supremo_que_cubre_toda'); },
     color: '#b064ff',
   },
   guard_break: {
     id: 'guard_break',
-    name: 'Quiebraescudos',
+    get name() { return _t('hechizos.quiebraescudos'); },
     internalName: 'skill.guard_break',
     tier: ProgressionTier.T1_CENIZA,
     baseAtbCost: 1.0,
@@ -230,13 +223,12 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     radius: 2.0,
     deliveryType: 'projectile',
     appliesStatus: 'marked',
-    description:
-      'Estocada perforante que rompe guardias y aplica Marcado (+25 % daño recibido y +50 % monedas).',
+    get description() { return _t('hechizos.estocada_perforante_que_rompe_guardias'); },
     color: '#e3b366',
   },
   whirl: {
     id: 'whirl',
-    name: 'Torbellino',
+    get name() { return _t('hechizos.torbellino'); },
     internalName: 'skill.whirl',
     tier: ProgressionTier.T2_CUARZO,
     baseAtbCost: 1.3,
@@ -250,7 +242,7 @@ export const SPELLS: Record<SpellId, SpellDef> = {
     range: 0,
     radius: 3.8,
     deliveryType: 'ring',
-    description: 'Giro de acero de 360° que barre a todos los enemigos alrededor de Sela.',
+    get description() { return _t('hechizos.giro_de_acero_de_360'); },
     color: '#dce4ec',
   },
 };
