@@ -44,9 +44,9 @@ try {
       return JSON.stringify({t1:mata('errante'),t2:mata('acolito'),t3:mata('errante_ceniza')});
     })()`);
     const justo = (x, xp) => x.tras.xp === xp && x.tras.level === 1 && x.tras.dead && x.dbl.xp === xp && x.dbl.level === 1;
-    ok('matar T1 suma 20 una vez', justo(r.t1, 20), JSON.stringify(r.t1));
-    ok('matar T2 suma 40 una vez', justo(r.t2, 40), JSON.stringify(r.t2));
-    ok('matar T3 suma 75 una vez (sube a 2 con 30)', r.t3.tras.dead && r.t3.tras.level === 2 && r.t3.tras.xp === 30 && JSON.stringify([r.t3.dbl.level, r.t3.dbl.xp]) === '[2,30]', JSON.stringify(r.t3));
+    ok('matar T1 suma 9 una vez (comun Nv. 2)', justo(r.t1, 9), JSON.stringify(r.t1));
+    ok('matar T2 suma 9 una vez (comun Nv. 2)', justo(r.t2, 9), JSON.stringify(r.t2));
+    ok('matar T3 suma 9 una vez (comun Nv. 2, sigue en 1)', r.t3.tras.dead && r.t3.tras.level === 1 && r.t3.tras.xp === 9 && JSON.stringify([r.t3.dbl.level, r.t3.dbl.xp]) === '[1,9]', JSON.stringify(r.t3));
   }
 
   // 3. Subir varios niveles de golpe: xp sobrante, vida maxima y actual, aviso y sonido de recompensa

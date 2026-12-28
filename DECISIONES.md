@@ -198,3 +198,13 @@ Pregunta: cuántas piezas pide la puerta de Alto Sello (Viejo del Ámbar, Perfor
 ### Estados nuevos para Sela (27-12)
 Elegidos los cuatro, cada uno con su objeto: **Salitre** (veneno; Marisma y Garza; vida poco a poco y curas a la mitad; Bálsamo de sal), **Petrificación** (Bosque y Viejo del Ámbar; lenta por fases y de piedra un instante; Resina templada), **Silencio** (Claustro, Capilla y Juez de la Campana; sin hechizos unos segundos; Diapasón de cuarzo), **Sangrado** (Minas y Perforador; pierde vida al correr y esquivar; Venda de ceniza). Además Marcado (recibe más daño) y Tambaleo (pierde el paso) empiezan a afectar a Sela. Faltan sus iconos y colores: visto bueno del usuario.
 Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve hacia el 1 de enero).
+- Retrato nuevo de Ile (`.pruebas/personajes/ile_b.png`) e iconos de Bálsamo de sal, Resina templada, Diapasón de cuarzo y Venda de ceniza (`.pruebas/personajes/icono_*.png`): **aprobados**, hechos en Gemini web.
+
+### Accesorio de las llaves, armas y Altar Helado (27-12, noche)
+> Accesorio que potencia al veredicto. Y también revisa que cada arma tenga sus skills desbloqueables y efectos visuales distintivos.
+> Mejora el altar helado. Vuelvelo una área especial donde tienes. Que resolver un puzzle y vencer una oleada de enemigos helados, que se sienta como una recompensa, después de todo es una legendaria. Que la zona castigue con frío y congelado para que se usen items.
+
+- Las tres llaves se funden en un **accesorio** que potencia al Veredicto Nocturno.
+- El Colmillo de Escarcha **se queda en el Altar Helado** como premio (sustituye a «lo suelta Maren» de `docs/HISTORIA.md`).
+- **Puerta final aprobada** (`.pruebas/lugares/puerta_a.jpg`, Gemini web): es el emblema. Sin llaves, ojo cerrado y tres huecos; con llaves, ámbar arriba (Bosque), violeta abajo izquierda (Minas), celeste abajo derecha (Cumbres), runas encendidas, ojo abierto y la puerta se parte. Falta construirla y enseñar una captura real.
+- Altar Helado: puzle elegido, **llevar el fuego** de brasero en brasero hasta el altar; al encender el último empiezan las oleadas y los braseros se van apagando.

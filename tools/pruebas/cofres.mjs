@@ -57,8 +57,8 @@ try {
   await ev(`game.interno.loadZone('prados_ceniza',0,16.5)`);
   ve(await ev(`game.interno.currentZone.interactables.filter(i=>i.id.startsWith('suelto')).every(i=>i.label==='Cofre vacío')`), 'al volver siguen abiertos');
   // cuantos mas jefes, mas rivales y de mas nivel
-  const mas = JSON.parse(await ev(`(()=>{const g=game.interno,p=g.progress;const a=g.enemies.length,na=g.enemies[0].nivel,va=g.enemies[0].arch.speed;p.bossesDefeated.centinela=p.bossesDefeated.maren=true;p.subjefesVencidos.garza=p.subjefesVencidos.mastin=true;g.loadZone('prados_ceniza',0,16.5);const r={a,na,va,b:g.enemies.length,nb:g.enemies[0].nivel,vb:g.enemies[0].arch.speed};return JSON.stringify(r)})()`));
-  ve(mas.b > mas.a && mas.nb >= 40 && mas.vb > mas.va, 'tras dos custodios y dos subjefes vuelven mas, mas altos y mas rapidos', mas);
+  const mas = JSON.parse(await ev(`(()=>{const g=game.interno,p=g.progress;game.nivel(40);g.loadZone('prados_ceniza',0,16.5);const a=g.enemies.length,na=g.enemies[0].nivel,va=g.enemies[0].arch.speed;p.bossesDefeated.centinela=p.bossesDefeated.maren=true;p.subjefesVencidos.garza=p.subjefesVencidos.mastin=true;game.nivel(50);g.loadZone('prados_ceniza',0,16.5);const r={a,na,va,b:g.enemies.length,nb:g.enemies[0].nivel,vb:g.enemies[0].arch.speed};return JSON.stringify(r)})()`));
+  ve(mas.b > mas.a && mas.nb > mas.na && mas.vb > mas.va, 'tras dos custodios y dos subjefes vuelven mas, mas altos y mas rapidos', mas);
 } catch (e) { roto = e.stack; } finally {
   console.log('errores del juego:', JSON.stringify([...new Set(logs)].slice(0, 6)));
   console.log(`RESULTADO: ${bien} bien, ${mal} fallos${roto ? ', FALLO DEL PROBADOR: ' + roto : ''}`);

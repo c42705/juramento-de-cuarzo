@@ -103,7 +103,7 @@ try {
       const sonOk = dentro.sonidos.includes(sonidoGolpe[s.kind][atk]) || dentro.sons.some((arr) => arr.includes(sonidoGolpe[s.kind][atk]));
       if (atk === 'aullido') {
         const sabs = await J(`(()=>{const g=game.interno; return JSON.stringify(g.enemies.filter(o=>o.arch.kind==='sabueso'&&!o.esSubjefe).map(o=>({hp:o.hp,max:o.maxHp,haste:o.statuses.some(x=>x.type==='haste')})));})()`);
-        ve(aviOk && dentro.hits.length === 0 && sonOk && sabs.length >= 2 && sabs.slice(-2).every((o) => o.hp === 55 && o.max === 55), `${s.nombre} ${atk}: aviso ${s.avisos[atk]}s, sin dano y llama 2 sabuesos de 55 PV`, { ini, hits: dentro.hits.length, son: sonOk, sabs });
+        ve(aviOk && dentro.hits.length === 0 && sonOk && sabs.length >= 2 && sabs.slice(-2).every((o) => o.hp === 48 && o.max === 48), `${s.nombre} ${atk}: aviso ${s.avisos[atk]}s, sin dano y llama 2 sabuesos de 48 PV`, { ini, hits: dentro.hits.length, son: sonOk, sabs });
       } else {
         const unimp = s.impares.includes(atk);
         const zonaOk = dentro.hits.length === 1 && hit && hit.d > 0 && Math.abs(hit.t - ini.dur) <= 0.06 && Boolean(hit.unb) === unimp;
@@ -139,7 +139,7 @@ try {
       
     } else if (s.kind === 'mastin_brasas') {
       const tr1 = await J(`(()=>{const g=game.interno,e=SJ.e; SJ.limpia(); SJ.pon(e,0,0); SJ.player(3.5,0); e.cooldown=0; e.specialCooldown=0; e.parryCooldown=99; const A=Math.random; Math.random=()=>0.9999; let id=''; try{game.sim(1/60); id=e.ataque?.id??'';} finally{Math.random=A;} if(id!=='aullido') return JSON.stringify({id}); let t=0; const dur=e.ataque.dur; while(t<dur+0.08){SJ.fija(3.5,0); g.parryWindowTimer=0; game.sim(1/60); t+=1/60;} const ds=g.enemies.filter(o=>o.arch.kind==='sabueso'&&!o.esSubjefe); return JSON.stringify({id,sabs:ds.map(o=>({hp:o.hp,max:o.maxHp,haste:o.statuses.some(x=>x.type==='haste')})),bossHaste:e.statuses.some(x=>x.type==='haste'),son:window.SON.includes('mastin_aullido')});})()`);
-      ve(tr1.id === 'aullido' && tr1.sabs.length >= 2 && tr1.sabs.every((o) => o.hp === 55 && o.max === 55) && tr1.bossHaste && tr1.son, 'Mastín de Brasas: el aullido entero llama 2 sabuesos débiles de 55 PV y se da Prisa', tr1);
+      ve(tr1.id === 'aullido' && tr1.sabs.length >= 2 && tr1.sabs.every((o) => o.hp === 48 && o.max === 48) && tr1.bossHaste && tr1.son, 'Mastín de Brasas: el aullido entero llama 2 sabuesos débiles de 48 PV y se da Prisa', tr1);
       const tr2 = await J(`(()=>{const g=game.interno,e=SJ.e; SJ.limpia(); SJ.pon(e,0,0); SJ.player(3.5,0); e.cooldown=0; e.specialCooldown=0; const A=Math.random; Math.random=()=>0.9999; let id=''; try{game.sim(1/60); id=e.ataque?.id??'';} finally{Math.random=A;} if(id!=='aullido') return JSON.stringify({id}); game.sim(.2); g.damageEnemy(e,10,'physical',undefined,false,{breaksParry:true}); game.sim(.12); const st=e.statuses.find(s=>s.type==='stagger'); return JSON.stringify({id,ataque:e.ataque?.id??null,tele:+e.telegraph.toFixed(2),st:+st?.remaining??0,sabs:g.enemies.filter(o=>o.arch.kind==='sabueso'&&!o.esSubjefe).length});})()`);
       ve(tr2.id === 'aullido' && tr2.ataque === null && tr2.tele === 0 && tr2.st > 2 && tr2.sabs === 0, 'Mastín de Brasas: un golpe fuerte le corta el aullido y lo tambalea sin llamar sabuesos', tr2);
       // captura aturdida del mastin (aullido cortado + tambaleo)

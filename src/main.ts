@@ -73,6 +73,8 @@ export class JuramentoGame {
   menuOpenedFromTitle = false;
   paused = false;
   currentZone: BuiltZone | null = null;
+  /** Nivel de Sela congelado al entrar en la zona: fija el nivel de los comunes y del Rey Ciego durante la visita */
+  nivelEntradaZona = 1;
   npcMeshes: THREE.Object3D[] = [];
   arenaNpcMeshes: Array<{ id: string; group: THREE.Group; isArenaNpc: boolean }> = [];
   npcSprites: THREE.Mesh[] = [];

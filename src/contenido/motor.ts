@@ -1,5 +1,5 @@
 import { EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
-import { NIVEL_CUSTODIO } from '../systems/nivel';
+import { EXP, NIVEL_CUSTODIO, NIVEL_ZONA } from '../systems/nivel';
 import { ordenArma } from '../systems/equipos';
 import type { PersistentProgress, WeaponId, ZoneId } from '../types';
 import type { Cond, Efecto, MisionDatos, ObjetivoDatos, Segun } from './tipos';
@@ -143,13 +143,13 @@ export function sucede(p: P, misiones: Record<string, MisionDatos>, s: Suceso): 
   return { avanzan, terminan };
 }
 
-/** Experiencia que da una mision secundaria si no dice otra cosa */
-export const EXP_MISION = 80;
+/** Experiencia que da una mision secundaria: la curva del nivel de su zona (apartado 6) */
+export const EXP_MISION = (zona: ZoneId): number => EXP.mision(NIVEL_ZONA[zona][0]);
 /** Cierra una mision ya cumplida y entrega su recompensa. Solo la primera vez */
 export function cierra(p: P, id: string, m: MisionDatos): Senal[] {
   if ((p.misionesHechas ??= []).includes(id)) return [];
   p.misionesHechas.push(id);
   const s = aplica(p, m.alCompletar);
-  if (m.tipo === 'secundaria' && !s.some((x) => x.que === 'exp')) s.push({ que: 'exp', cantidad: EXP_MISION });
+  if (m.tipo === 'secundaria' && !s.some((x) => x.que === 'exp')) s.push({ que: 'exp', cantidad: EXP_MISION(m.zona) });
   return s;
 }

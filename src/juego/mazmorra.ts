@@ -4,6 +4,7 @@ import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload } from '.
 import { recetaDeCofre } from '../data/recipes';
 import { descubreReceta } from './recetas';
 import { playerEconomy } from '../systems/economy';
+import { EXP, NIVEL_ZONA } from '../systems/nivel';
 import { precio } from '../ui/objetos';
 import type { LiveEnemy } from '../systems/combat';
 import { saveProgress } from '../systems/storage';
@@ -203,7 +204,7 @@ function abreCofre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   g.audio.suena('cofre', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('heal'));
   g.impactVfx.ring(p.x, p.z, 2.6, 0xffd46a);
   g.vfxParticles.burst(p.x, 0.8, p.z, 0xffd46a, 22, { speed: 2.4, upward: 3.2, gravity: 5, life: 0.8, spread: 0.4 });
-  if (esCofrePrincipal(m, p)) g.ganaExperiencia(80);
+  if (esCofrePrincipal(m, p)) g.ganaExperiencia(EXP.cofre(NIVEL_ZONA[m.zona][0]));
   const recetaCofre = recetaDeCofre(m.zona, p.premio ?? 0);
   if (recetaCofre) descubreReceta(g, recetaCofre);
   const sub = subjefeDeZona(m.zona);

@@ -51,12 +51,12 @@ igual([1, 28, 70, 99].map((n) => red(N.potencia(n))), [1, 3.03, 17, 55.923], 'po
 igual([1, 28, 70].map((n) => red(N.aguante(n))), [1, 1.616, 1.997], 'aguante de 1, 28 y 70');
 igual(Array.from({ length: 119 }, (_, i) => N.potencia(i + 2) > N.potencia(i + 1)).every(Boolean), true, 'potencia siempre sube, hasta 120');
 
-// golpeRival: igual nivel solo el aguante; +4,5 % por nivel desde 6 de diferencia, tope +60 %
-igual(red(N.golpeRival(28, 28) / N.aguante(28)), 1, 'mismo nivel sin castigo');
-igual(red(N.golpeRival(33, 28) / N.aguante(33)), 1, 'diferencia 5 sin castigo');
-igual(red(N.golpeRival(34, 28) / N.aguante(34)), 1.045, 'diferencia 6: +4,5 %');
-igual(red(N.golpeRival(28, 1) / N.aguante(28)), 1.6, 'diferencia 27: tope +60 %');
-igual(red(N.golpeRival(10, 40) / N.aguante(10)), 1, 'rival debil sin castigo');
+// golpeRival: factor del informe +2 % por nivel del rival; +4,5 % por nivel desde 6 de diferencia, tope +60 %
+igual(red(N.golpeRival(28, 28) / N.aguante(28)), 1.54, 'mismo nivel: +2 % por nivel del rival (1,54 a Nv 28)');
+igual(red(N.golpeRival(33, 28) / N.aguante(33)), 1.64, 'diferencia 5 sin castigo extra (factor 1,64 a Nv 33)');
+igual(red(N.golpeRival(34, 28) / N.aguante(34)), 1.735, 'diferencia 6: +4,5 % sobre el factor por nivel');
+igual(red(N.golpeRival(28, 1) / N.aguante(28)), 2.464, 'diferencia 27: tope +60 % sobre el factor por nivel');
+igual(red(N.golpeRival(10, 40) / N.aguante(10)), 1.18, 'rival debil conserva su factor por nivel (1,18 a Nv 10)');
 
 // avisoNivel
 igual([28, 24, 23, 19, 18, 1].map((n) => N.avisoNivel(28, n)), ['listo', 'listo', 'ambar', 'ambar', 'rojo', 'rojo'], 'aviso: ambar desde 5, rojo desde 10');
@@ -64,21 +64,23 @@ igual([28, 24, 23, 19, 18, 1].map((n) => N.avisoNivel(28, n)), ['listo', 'listo'
 // niveles de la escala antigua
 igual([1, 11, 18, 27, 30].map(N.deEscalaVieja), [1, 28, 46, 70, 78], 'una partida vieja conserva su sitio');
 
-// rivales comunes: suben con custodios y subjefes
-igual([N.nivelDeZona('prados_ceniza'), N.nivelDeZona('prados_ceniza', 1, 3), N.nivelDeZona('prados_ceniza', 2, 3), N.nivelDeZona('alto_sello', 1)], [9, 28, 44, 73], 'suelo de nivel de los rivales');
+// rivales comunes: max(minimo de la zona, nivelSela + 1), tope 100 (120 reservado a Partida nueva +)
+igual([N.nivelDeZona('prados_ceniza'), N.nivelDeZona('prados_ceniza', 1), N.nivelDeZona('prados_ceniza', 12), N.nivelDeZona('alto_sello', 1), N.nivelDeZona('alto_sello', 99), N.nivelDeZona('alto_sello', 120)], [4, 4, 13, 78, 100, 100], 'nivel de los comunes: minimo de zona frente a Sela+1 con tope 100');
 
-// EXP y custodios
-igual(N.EXP, { T1: 20, T2: 40, T3: 75, custodios: { centinela: 500, maren: 900, rey_ciego: 1400 } }, 'EXP de T1/T2/T3 y custodios');
-igual(N.NIVEL_CUSTODIO, { centinela: 28, maren: 46, rey_ciego: 70 }, 'NIVEL_CUSTODIO 28/46/70');
+// EXP por nivel (sin factor global multiplicado dos veces) y custodios
+igual([N.expBase(9), N.expBase(14), N.expBase(21), N.EXP.comun(9), N.EXP.comun(14), N.EXP.subjefe(14), N.EXP.custodio(28), N.EXP.mision(13), N.EXP.cofre(13)], [30, 59, 120, 24, 47, 378, 494, 83, 42], 'EXP base round(10+0,25n^2), factor 0,8 y multiplos por tipo');
+igual(N.EXP_MULT, { subjefe: 8, custodio: 3, mision: 2, cofre: 1 }, 'multiplos de EXP por tipo');
+igual(N.NIVEL_CUSTODIO, { centinela: 28, maren: 50, rey_ciego: 80 }, 'NIVEL_CUSTODIO 28/50/80');
+igual([N.nivelCustodio('centinela', 99), N.nivelCustodio('maren', 1), N.nivelCustodio('rey_ciego', 70), N.nivelCustodio('rey_ciego', 85), N.nivelCustodio('rey_ciego', 120)], [28, 50, 80, 85, 100], 'custodios fijos y Rey Ciego adaptativo 80-100');
 
 // nivelInicial
 igual(N.nivelInicial(), 1, 'partida vieja sin custodios: 1');
 igual(N.nivelInicial({}), 1, 'objeto vacio: 1');
 igual(N.nivelInicial({ centinela: false, maren: false, rey_ciego: false }), 1, 'todos falsos: 1');
 igual(N.nivelInicial({ centinela: true }), 28, 'solo Centinela: 28');
-igual(N.nivelInicial({ centinela: true, maren: true }), 46, 'Centinela y Maren: 46');
-igual(N.nivelInicial({ centinela: true, maren: true, rey_ciego: true }), 70, 'los tres: 70');
-igual(N.nivelInicial({ centinela: true, rey_ciego: true }), 70, 'toma el custodio mayor');
+igual(N.nivelInicial({ centinela: true, maren: true }), 50, 'Centinela y Maren: 50');
+igual(N.nivelInicial({ centinela: true, maren: true, rey_ciego: true }), 80, 'los tres: 80');
+igual(N.nivelInicial({ centinela: true, rey_ciego: true }), 80, 'toma el custodio mayor');
 
 // zonas reales: extraidas de src/types.ts y con rango de 5.3
 const tipos = readFileSync('src/types.ts', 'utf8');
@@ -91,11 +93,11 @@ for (const z of zonas) {
 }
 igual(Object.keys(N.NIVEL_ZONA).sort(), [...zonas].sort(), 'NIVEL_ZONA no inventa ni olvida zonas');
 igual(N.NIVEL_ZONA.vado_ceniza, [1, 1], 'Vado Ceniza 1-1');
-igual(N.NIVEL_ZONA.marisma_sal, [12, 14], 'Marisma de Sal 12-14');
+igual(N.NIVEL_ZONA.marisma_sal, [13, 17], 'Marisma de Sal 13-17');
 igual(N.NIVEL_ZONA.capilla_escarcha, [22, 25], 'Capilla de la Escarcha 22-25');
-igual(N.NIVEL_ZONA.vega_cuarzo, [30, 33], 'Vega de Cuarzo 30-33');
-igual(N.NIVEL_ZONA.sima_cuarzo, [41, 46], 'Sima de Cuarzo 41-46');
-igual(N.NIVEL_ZONA.alto_sello, [67, 73], 'Alto Sello 67-73');
+igual(N.NIVEL_ZONA.vega_cuarzo, [27, 31], 'Vega de Cuarzo 27-31');
+igual(N.NIVEL_ZONA.sima_cuarzo, [46, 54], 'Sima de Cuarzo 46-54');
+igual(N.NIVEL_ZONA.alto_sello, [78, 88], 'Alto Sello 78-88');
 
 console.log(fallos === 0 ? 'OK: todas las comprobaciones pasan' : `FALLOS: ${fallos}`);
 process.exit(fallos ? 1 : 0);

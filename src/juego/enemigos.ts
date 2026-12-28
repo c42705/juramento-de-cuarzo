@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { isCustodianKind } from '../systems/audio';
 import { applyStatus, ENEMY_ARCHETYPES, hasStatus, type LiveEnemy } from '../systems/combat';
-import { ATK_CUSTODIO, escalaNivel, NIVEL_CUSTODIO, NIVEL_MAX, nivelDeZona, potencia, VIDA_CUSTODIO } from '../systems/nivel';
+import { ATK_CUSTODIO, escalaNivel, NIVEL_CUSTODIO, NIVEL_MAX, nivelCustodio, nivelDeZona, potencia, VIDA_CUSTODIO, vidaComun } from '../systems/nivel';
 import { enfurece, vencidos } from './refuerzos';
 import { ATAQUE_NOCTURNO, NIVELES_DE_MAS, NOCTURNOS, nombreNocturno, VIDA_NOCTURNA } from './nocturnos';
 import { nocheEspecial, subjefeDeZona } from '../data/subjefes';
@@ -127,16 +127,16 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
   });
   g.add(statusParticles.group);
 
-  // Vida, dano y cadencia fijos por nivel: custodios con tabla propia y comunes por el nivel de su zona
+  // Vida, dano y cadencia fijos por nivel: custodios con tabla propia y comunes con el nivel congelado al entrar en la zona
   const zona = zonaActual;
-  const cu = Object.values(this.progress.bossesDefeated).filter(Boolean).length, su = Object.values(this.progress.subjefesVencidos).filter(Boolean).length;
-  let nivel = noche ? Math.min(NIVEL_MAX, Math.max(subOk!.nivel + NIVELES_DE_MAS, nivelDeZona(zona, cu, su) + 4)) : subOk ? subOk.nivel : arch.isBoss
-    ? NIVEL_CUSTODIO[arch.kind as keyof typeof NIVEL_CUSTODIO]
-    : nivelDeZona(zona, cu, su);
+  const nivelEntrada = this.nivelEntradaZona;
+  let nivel = noche ? Math.min(NIVEL_MAX, Math.max(subOk!.nivel + NIVELES_DE_MAS, nivelDeZona(zona, nivelEntrada) + 4)) : subOk ? subOk.nivel : arch.isBoss
+    ? nivelCustodio(arch.kind as keyof typeof NIVEL_CUSTODIO, nivelEntrada)
+    : nivelDeZona(zona, nivelEntrada);
   if (this.rush) nivel = Math.max(nivel, this.progress.level); // en el Boss Rush ninguno se queda por debajo de Sela
   const esc = escalaNivel(nivel);
   const boss = arch.isBoss ? arch.kind as keyof typeof VIDA_CUSTODIO : null;
-  let maxHp = Math.round((subOk ? subOk.vida : boss ? VIDA_CUSTODIO[boss] : arch.maxHp * esc.hpMult) * potencia(nivel));
+  let maxHp = subOk ? Math.round(subOk.vida * potencia(nivel)) : boss ? Math.round(VIDA_CUSTODIO[boss] * potencia(nivel)) : vidaComun(arch.maxHp, nivel);
   let scaledAtk = subOk ? subOk.ataque : boss ? ATK_CUSTODIO[boss] : Math.round(arch.atk * esc.dmgMult);
   if (arch.kind === 'centinela' && this.progress.centinelaEnfurecido) {
     maxHp = Math.round(maxHp * 1.4);

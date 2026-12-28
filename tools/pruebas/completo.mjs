@@ -167,7 +167,12 @@ function instalaRobot(modo) {
     const p = g.currentZone.portals.find((p) => p.targetZone === zona);
     if (!p) return 'sin portal a ' + zona;
     const a = ir(p.x, p.z, Math.max(0.6, p.radius - 0.5));
-    const l = usa(); sim(0.35); avisos();
+    let l = '';
+    // si hay botin tirado junto al portal, la primera pulsacion lo recoge y la siguiente cruza
+    for (let k = 0; k < 4 && g.currentZone.id !== zona; k++) {
+      l = usa(); sim(0.35); avisos();
+      if (g.currentZone.id !== zona && !/^Recoger/.test(l ?? '')) break;
+    }
     if (g.currentZone.id === zona) { D.zonas.add(zona); return ''; }
     return `NO PASA a ${zona}: ${l} ${JSON.stringify(a)} en ${P().x.toFixed(1)},${P().z.toFixed(1)}`;
   };

@@ -392,6 +392,7 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
   this.resetCombatState(false);
 
   const cambiaDeZona = this.currentZone?.id !== zoneId || !this.progress.zonasPresentadas.includes(zoneId);
+  this.nivelEntradaZona = this.progress.level;
   this.progress.zone = zoneId;
   if (!Array.isArray(this.progress.discoveredRooms)) {
     this.progress.discoveredRooms = ['vado_ceniza'];

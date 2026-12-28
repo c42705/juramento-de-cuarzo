@@ -147,9 +147,9 @@ try {
 
   // --- Tres salas de subjefe ---
   const salas = [
-    { zona: 'balsa_hundida', padre: 'marisma_sal', frag: 'garza', nombre: 'Garza Blanca del Salar', hp: 8186, atk: 15, foto: 'balsa_hundida', pieza: 'q' },
-    { zona: 'camara_horno', padre: 'cripta_ceniza', frag: 'mastin', nombre: 'Mastín de Brasas', hp: 11782, atk: 17, foto: 'camara_horno', pieza: 'c' },
-    { zona: 'abside_coro', padre: 'capilla_escarcha', frag: 'confesor', nombre: 'Confesor del Péndulo', hp: 16074, atk: 19, foto: 'abside_coro', pieza: 'p' },
+    { zona: 'balsa_hundida', padre: 'marisma_sal', frag: 'garza', nombre: 'Garza Blanca del Salar', hp: 8186, atk: 15, exp: 378, nivelTras: 6, xpTras: 56, foto: 'balsa_hundida', pieza: 'q' },
+    { zona: 'camara_horno', padre: 'cripta_ceniza', frag: 'mastin', nombre: 'Mastín de Brasas', hp: 11782, atk: 17, exp: 704, nivelTras: 9, xpTras: 74, foto: 'camara_horno', pieza: 'c' },
+    { zona: 'abside_coro', padre: 'capilla_escarcha', frag: 'confesor', nombre: 'Confesor del Péndulo', hp: 16074, atk: 19, exp: 1062, nivelTras: 12, xpTras: 38, foto: 'abside_coro', pieza: 'p' },
   ];
   for (const s of salas) {
     const ent = await J(`(()=>{const g=game.interno,p=g.progress;
@@ -177,7 +177,7 @@ try {
       const W=m.piezas.find(p=>p.tipo==='W');
       return JSON.stringify({muerto:Boolean(e.dead),ven:p.subjefesVencidos.${s.frag},nivel:p.level,xp:p.xp,W:Boolean(W&&W.hecha)});
     })()`);
-    ve(vence.muerto && vence.ven && vence.nivel === 5 && vence.xp === 12 && vence.W, `${s.nombre}: vence, da 250 EXP y abre la reja`, vence);
+    ve(vence.muerto && vence.ven && vence.nivel === s.nivelTras && vence.xp === s.xpTras && vence.W, `${s.nombre}: vence, da ${s.exp} EXP y abre la reja`, vence);
     await w(200);
 
     const cofre = await J(`(()=>{const g=game.interno,p=g.progress,m=g.currentZone.mazmorra;

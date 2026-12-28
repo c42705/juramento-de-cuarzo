@@ -62,11 +62,20 @@ export function crecimiento(nivel: number): Crecimiento {
   return { hp: (n - 1) * 7, atk: pasos, mag: pasos, def: Math.floor(pasos / 2) };
 }
 
-/** Lo que multiplica el golpe de un rival: crece con su nivel, y ademas +4,5 % por nivel desde 6 de diferencia (tope +60 %). */
+/**
+ * Lo que multiplica el golpe de un rival: crece con su nivel, +4,5 % por nivel de ventaja desde 6 de diferencia (tope +60 %)
+ * y el factor del informe 6.3 (+2 % por nivel del rival) para que el dano enemigo no se quede plano al subir Sela.
+ */
+export const FACTOR_DANO_NIVEL = 0.02;
 export function golpeRival(nivelEnemigo: number, nivelSela: number): number {
   const pasos = Math.max(0, nivelEnemigo - nivelSela - 5);
-  return aguante(nivelEnemigo) * (1 + Math.min(0.6, 0.045 * pasos));
+  const n = enRango(nivelEnemigo, NIVEL_RIVAL_MAX);
+  return aguante(nivelEnemigo) * (1 + Math.min(0.6, 0.045 * pasos)) * (1 + FACTOR_DANO_NIVEL * (n - 1));
 }
+
+/** Un comun no puede tumbar a Sela en menos de 6 golpes a su mismo nivel con el equipo normal del tramo (apartado 6). */
+export const GOLPES_MIN_COMUN = 6;
+export const topeDanoComun = (maxHp: number): number => Math.max(4, Math.floor(maxHp / GOLPES_MIN_COMUN));
 
 export type AvisoNivel = 'rojo' | 'ambar' | 'listo';
 
@@ -78,39 +87,63 @@ export function avisoNivel(recomendado: number, nivelSela: number): AvisoNivel {
   return 'listo';
 }
 
-/** Cantidades de EXP del apartado 5.1 (enemigos por escalon y custodios). */
+/**
+ * Progresion hasta nivel 80-90 (docs/analisis_progresion.md, apartado 6 y correcciones del encargo).
+ * Todos los numeros de experiencia, niveles de rivales, vida comun y dano enemigo viven aqui, juntos y comentados.
+ *
+ * 1) EXP: base de un comun de nivel n = round(10 + 0,25 * n^2). El factor unico FACTOR_EXP se ajusta con
+ *    tools/contenido/progresion.mjs para que una pasada normal (sin repetir combates) deje a Sela en 28+-3 antes del
+ *    Centinela, 50+-4 antes de Maren y 80-88 antes del Rey Ciego. Subjefes y custodios cobran en proporcion a su nivel;
+ *    misiones y cofres principales, segun el nivel de su zona. Las partidas guardadas conservan su nivel (nivelInicial).
+ */
+export const FACTOR_EXP = 0.8;
+/** EXP base por nivel de un comun: round(10 + 0,25 * nivel^2). */
+export const expBase = (nivel: number): number => Math.round(10 + 0.25 * nivel * nivel);
+/** EXP de un rival comun de nivel n (curva base x factor global). */
+export const expComun = (nivel: number): number => Math.round(expBase(nivel) * FACTOR_EXP);
+/** Multiplos de la curva por tipo de premio: subjefes/custodios con su nivel; misiones/cofres con el de su zona. */
+export const EXP_MULT = { subjefe: 8, custodio: 3, mision: 2, cofre: 1 } as const;
 export const EXP = {
-  T1: 20,
-  T2: 40,
-  T3: 75,
-  custodios: { centinela: 500, maren: 900, rey_ciego: 1400 },
-} as const;
+  comun: expComun,
+  subjefe: (nivel: number): number => Math.round(expBase(nivel) * EXP_MULT.subjefe * FACTOR_EXP),
+  custodio: (nivel: number): number => Math.round(expBase(nivel) * EXP_MULT.custodio * FACTOR_EXP),
+  mision: (nivelZona: number): number => Math.round(expBase(nivelZona) * EXP_MULT.mision * FACTOR_EXP),
+  cofre: (nivelZona: number): number => Math.round(expBase(nivelZona) * EXP_MULT.cofre * FACTOR_EXP),
+};
 
-export const NIVEL_CUSTODIO = { centinela: 28, maren: 46, rey_ciego: 70 } as const;
+/** Custodios: Centinela 28, Maren 50 y Rey Ciego adaptativo 80-100 (su nivel fijo de tabla es el minimo 80). */
+export const NIVEL_CUSTODIO = { centinela: 28, maren: 50, rey_ciego: 80 } as const;
 
-/** Rango de nivel recomendado por zona, segun la tabla 5.3. */
+/** Nivel del custodio al entrar en su zona: Centinela y Maren fijos; Rey Ciego = nivel de Sela al entrar, entre 80 y 100. */
+export function nivelCustodio(kind: keyof typeof NIVEL_CUSTODIO, nivelSela: number): number {
+  if (kind !== 'rey_ciego') return NIVEL_CUSTODIO[kind];
+  const n = Math.round(Number.isFinite(nivelSela) ? nivelSela : NIVEL_CUSTODIO.rey_ciego);
+  return Math.max(80, Math.min(100, n));
+}
+
+/** Rango de nivel recomendado por zona (minimo de la rampa suave del encargo; el maximo solo informa). */
 export const NIVEL_ZONA: Record<ZoneId, [number, number]> = {
   vado_ceniza: [1, 1],
   prados_ceniza: [4, 9],
   sendero_molino: [9, 14],
-  marisma_sal: [12, 14],
-  cripta_ceniza: [17, 20],
+  marisma_sal: [13, 17],
+  cripta_ceniza: [17, 21],
   capilla_escarcha: [22, 25],
-  vega_cuarzo: [30, 33],
-  bosque_petrificado: [36, 41],
-  sima_cuarzo: [41, 46],
-  claustro_juicio: [46, 51],
-  minas_cuarzo: [51, 54],
-  cumbres_heladas: [59, 65],
-  alto_sello: [67, 73],
-  balsa_hundida: [12, 14],
-  camara_horno: [17, 20],
+  vega_cuarzo: [27, 31],
+  claustro_juicio: [34, 39],
+  bosque_petrificado: [40, 45],
+  sima_cuarzo: [46, 54],
+  minas_cuarzo: [55, 64],
+  cumbres_heladas: [65, 77],
+  alto_sello: [78, 88],
+  balsa_hundida: [13, 17],
+  camara_horno: [17, 21],
   abside_coro: [22, 25],
 };
 
 export interface CustodiosVencidos { centinela?: boolean; maren?: boolean; rey_ciego?: boolean; }
 
-/** Nivel inicial para partidas antiguas: 1 sin custodios, y 28/46/70 segun el custodio vencido de mayor nivel. */
+/** Nivel inicial para partidas antiguas: 1 sin custodios, y 28/50/80 segun el custodio vencido de mayor nivel (nunca pierden nivel). */
 export function nivelInicial(bossesDefeated?: CustodiosVencidos | null): number {
   const b = bossesDefeated ?? {};
   if (b.rey_ciego) return NIVEL_CUSTODIO.rey_ciego;
@@ -133,13 +166,27 @@ export function escalaNivel(nivel: number): EscalaNivel {
   };
 }
 
-/** Suelo de los rivales comunes segun los custodios vencidos: las primeras zonas nunca se quedan sin peligro */
-const SUELO_RIVAL = [0, 22, 38, 60];
+/** Tope de nivel de un comun en la partida normal (120 queda reservado para Partida nueva +). */
+export const NIVEL_COMUN_MAX = 100;
 
-/** Nivel de un enemigo comun: el tope recomendado de su zona, o el suelo que dejan los custodios (+2 por subjefe vencido) si es mayor. */
-export function nivelDeZona(zona: ZoneId, custodios = 0, subjefes = 0): number {
-  const suelo = custodios || subjefes ? SUELO_RIVAL[Math.min(3, custodios)] + 2 * subjefes : 0;
-  return Math.max(NIVEL_ZONA[zona][1], suelo);
+/**
+ * Nivel de un enemigo comun al entrar en su zona: maximo entre el minimo de la zona y nivelSela + 1, tope 100.
+ * Se congela al entrar en la zona (enemigos.ts usa el nivel de entrada) para que no cambie a mitad de combate.
+ */
+export function nivelDeZona(zona: ZoneId, nivelSela = 1): number {
+  const sela = Math.round(Number.isFinite(nivelSela) ? nivelSela : 1);
+  return Math.max(1, Math.min(NIVEL_COMUN_MAX, Math.max(NIVEL_ZONA[zona][0], sela + 1)));
+}
+
+/**
+ * Vida de un rival comun: mezcla su PV base (que marca su tipo) comprimido a una horquilla util y luego
+ * escalaNivel.hpMult x potencia(nivel). Ajustada para que a su mismo nivel aguante entre 3 y 6 tajos normales de Sela
+ * con el equipo del tramo: ligeros ~3, medios ~4, pesados ~5-6.
+ */
+const VIDA_COMUN = { baseMin: 72, hpMin: 56, compresion: 0.6, factor: 1.15 } as const;
+export function vidaComun(maxHpBase: number, nivel: number): number {
+  const base = VIDA_COMUN.baseMin + (maxHpBase - VIDA_COMUN.hpMin) * VIDA_COMUN.compresion;
+  return Math.round(base * VIDA_COMUN.factor * escalaNivel(nivel).hpMult * potencia(nivel));
 }
 
 /** Ataque base fijo de cada custodio (sin multiplicador de nivel ni de score). */

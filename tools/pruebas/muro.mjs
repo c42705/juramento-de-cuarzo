@@ -85,7 +85,7 @@ try {
     };
     const r1 = golpeRecibido(1, 28), r2 = golpeRecibido(23, 28);
     res.checks.castigoRecibido = { r1, r2 };
-    res.checks.nivel1Recibido = r1 === 78 && r2 === 44; // a 5 niveles solo queda la DEF, sin castigo
+    res.checks.nivel1Recibido = r1 === 119 && r2 === 71; // factor +2 % por nivel del rival (1,54 a Nv 28); a 5 niveles solo queda la DEF
 
     // Castigo una sola vez en golpe directo, onda y proyectil
     const directo = golpeRecibido(1, 28, 30);
@@ -111,7 +111,7 @@ try {
     h = p.hp; g.damagePlayer(50, undefined, undefined, undefined, undefined, false); const trampa = h - p.hp;
 
     res.checks.unaVez = { directo, onda, proyectil, sinOwner, trampa };
-    res.checks.noDoble = directo === 78 && onda === 78 && proyectil === 78 && sinOwner === 78 && trampa === 50;
+    res.checks.noDoble = directo === 119 && onda === 119 && proyectil === 119 && sinOwner === 119 && trampa === 50;
 
     // Comun de Prados: misma vida con score 0 y 5000
     game.nivel(1); game.equipa('weapon.cracked_sword', 'armor.marked_rags');
@@ -122,7 +122,7 @@ try {
     g.spawnEnemy('muro_c5000', 'errante', 5, 6);
     const e0 = g.enemies.find((e) => e.id === 'muro_c0'), e1 = g.enemies.find((e) => e.id === 'muro_c5000');
     res.checks.comun = { score: p.score, n0: e0.nivel, n1: e1.nivel, hp0: e0.maxHp, hp1: e1.maxHp, atk0: e0.scaledAtk, atk1: e1.scaledAtk };
-    res.checks.comunIgual = e0.maxHp === e1.maxHp && e0.hp === e1.hp && e0.scaledAtk === e1.scaledAtk && e0.nivel === 9 && e1.nivel === 9 && p.score === 5000;
+    res.checks.comunIgual = e0.maxHp === e1.maxHp && e0.hp === e1.hp && e0.scaledAtk === e1.scaledAtk && e0.nivel === 4 && e1.nivel === 4 && p.score === 5000;
 
     Math.random = A;
     return JSON.stringify(res);
@@ -138,7 +138,7 @@ try {
   ok('el golpe crece con el nivel de Sela, nunca con el del rival', o.checks.sinCastigo, JSON.stringify(o.checks.castigoHecho));
   ok('a nivel 1 pega un tercio que a nivel 28 y recibe x1.6', o.checks.nivel1Hecho && o.checks.nivel1Recibido, JSON.stringify([o.checks.castigoHecho, o.checks.castigoRecibido]));
   ok('castigo una sola vez en golpe directo, onda, proyectil y efecto sin owner; trampa sin castigo', o.checks.noDoble, JSON.stringify(o.checks.unaVez));
-  ok('comun de Prados con misma vida con score 0 y 5000 (Nv. 9)', o.checks.comunIgual, JSON.stringify(o.checks.comun));
+  ok('comun de Prados con misma vida con score 0 y 5000 (Nv. 4)', o.checks.comunIgual, JSON.stringify(o.checks.comun));
 
   console.log(`RESUMEN muro: ${fallos} fallos · errores consola:`, JSON.stringify([...new Set(logs)].slice(0, 6)));
 } catch (e) {

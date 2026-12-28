@@ -10,7 +10,7 @@ import { isCustodianKind } from '../systems/audio';
 import { applyStatus, hasStatus, type LiveEnemy } from '../systems/combat';
 import { rollEnemyCoinDrop } from '../systems/economy';
 import { ENEMY_LOOT_TABLES } from '../systems/lootTable';
-import { aguante, DANO_MAX, golpeRival, potencia, EXP } from '../systems/nivel';
+import { aguante, DANO_MAX, golpeRival, potencia, EXP, topeDanoComun } from '../systems/nivel';
 import { subjefeDeZona } from '../data/subjefes';
 import { getElementalMultiplier, getStatusDurationDefault, hasAmplifyingStatus } from '../systems/progression';
 import { saveProgress } from '../systems/storage';
@@ -506,14 +506,10 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
     this.audio.playBgm(musicaDeZona(zoneId), 1600);
   }
   const xp = enemy.esSubjefe
-    ? enemy.nocturno ? 600 : 250
+    ? EXP.subjefe(enemy.nivel) * (enemy.nocturno ? 2 : 1)
     : enemy.arch.isBoss
-    ? (EXP.custodios as Record<string, number>)[enemy.arch.kind] ?? 0
-    : enemy.arch.enemyTier === 1
-    ? EXP.T1
-    : enemy.arch.enemyTier === 2
-    ? EXP.T2
-    : EXP.T3;
+    ? EXP.custodio(enemy.nivel)
+    : EXP.comun(enemy.nivel);
   this.ganaExperiencia(xp);
 
   this.refreshQuestMarkers();
@@ -671,6 +667,10 @@ export function damagePlayer(this: JuramentoGame,
   rawDmg *= golpe ?? 1;
   const stats = this.getStats();
   let dmg = Math.max(4, Math.round(rawDmg - stats.def * 0.65 * (golpe ? aguante(this.progress.level) : 1)));
+  // Suelo de 6 golpes para un comun a la altura de Sela (equipo normal del tramo); los jefes no tienen tope
+  if (attacker && !attacker.arch.isBoss && !attacker.esSubjefe && attacker.nivel <= this.progress.level + 1) {
+    dmg = Math.min(dmg, topeDanoComun(this.progress.maxHp));
+  }
   if (this.blockActive && !unblockable) {
     const poiseDrain = attacker?.arch.isBoss || danoBase >= 22 ? 34 : 20;
     this.shieldPoise = Math.max(0, this.shieldPoise - poiseDrain);
