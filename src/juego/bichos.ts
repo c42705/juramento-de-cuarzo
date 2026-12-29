@@ -918,4 +918,12 @@ export function updateBichos(this: JuramentoGame, dt: number): void {
     // el farol y las garras dejan estela al golpear
     if (e.ataque?.soltado && figuraBicho(e.arch.kind) === 'acolito' && e.ataque.id !== 'conjuro') { const p = b.rig.punto('punta'); this.magia.soltar(ordenDe(e.arch.kind).el, e.x + p.x * e.talla, 0.04 + p.y * e.talla, e.z + 0.1, 1, 0, 0, 0.35, 0.12); }
   }
+  // Retira enemigos comunes muertos cuya agonia ya termino para no retener objetos en memoria entre oleadas
+  let write = 0;
+  for (let i = 0; i < this.enemies.length; i++) {
+    const e = this.enemies[i];
+    if (e.bicho && e.dead && !e.arch.isBoss && !e.esSubjefe && !e.brote && e.agonia === undefined) continue;
+    this.enemies[write++] = e;
+  }
+  this.enemies.length = write;
 }

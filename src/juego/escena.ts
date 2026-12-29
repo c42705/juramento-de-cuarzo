@@ -694,10 +694,13 @@ export async function precalientaMateriales(this: JuramentoGame): Promise<void> 
     new THREE.MeshStandardMaterial({ map: mapA, emissive: 0x4a9ac8, emissiveIntensity: 0.35, roughness: 0.15 }),
     new THREE.MeshStandardMaterial({ map: mapA, emissiveMap: mapB, emissive: 0xffffff, emissiveIntensity: 0.8, roughness: 0.88, side: S }),
     new THREE.MeshStandardMaterial({ map: mapA, emissiveMap: mapB, emissive: 0xffffff, emissiveIntensity: 0.7, roughness: 0.65 }),
+    new THREE.MeshStandardMaterial({ map: mapA, emissiveMap: mapB, emissive: 0xffffff, emissiveIntensity: 0.75, roughness: 0.86, metalness: 0.08 }),
+    new THREE.MeshStandardMaterial({ map: mapA, emissiveMap: mapB, emissive: 0xffffff, emissiveIntensity: 0.75, roughness: 0.86, metalness: 0.08, alphaTest: 0.05 }),
     new THREE.MeshStandardMaterial({ map: mapA, emissiveMap: mapB, emissive: 0xffffff, emissiveIntensity: 1.5, alphaTest: 0.5, vertexColors: true, side: S, roughness: 0.92 }),
   ];
   for (const m of extra) m.userData.shared = true;
   if (esc.map.mata) extra.push(esc.begin(new THREE.Group()).grassMat());
+  extra.push(esc.crystalMaterial(0xffffff));
   // Materiales de efectos, estado, botin, proyectil y halo: se calientan en calientaPorPartes para no compilar en pelea
   const halo = precalientaHaloBicho();
   this.renderer.initTexture(halo.tex);
@@ -716,16 +719,16 @@ export async function calientaPorPartes(this: JuramentoGame): Promise<void> {
   const todos = this.materialesPrecalentados;
   const ctx = creaMuestra(this);
   try {
-    for (let i = 0; i < todos.length; i += 4) {
-      await new Promise<void>((r) => (window.requestIdleCallback ? window.requestIdleCallback(() => r(), { timeout: 120 }) : window.setTimeout(r, 16)));
-      const tanda = todos.slice(i, i + 4);
+    for (let i = 0; i < todos.length; i += 8) {
+      await new Promise<void>((r) => window.setTimeout(r, 4));
+      const tanda = todos.slice(i, i + 8);
       await ejecutaMuestra(this, ctx, tanda, true);
       calientaProgramas.call(this, tanda);
     }
-    await new Promise<void>((r) => (window.requestIdleCallback ? window.requestIdleCallback(() => r(), { timeout: 120 }) : window.setTimeout(r, 16)));
+    await new Promise<void>((r) => window.setTimeout(r, 4));
     const matBotin = materialesBotinPrecalentar()[0];
     for (const geo of geometriasBotinPrecalentar()) ctx.grupo.add(new THREE.Mesh(geo, matBotin));
-    const capasEstado = capasEstadoPrecalentar(12);
+    const capasEstado = capasEstadoPrecalentar(24);
     for (const layer of capasEstado) ctx.grupo.add(layer.mesh);
     const muestrasRel = this.relampago.creaMuestrasPrecalentar();
     for (const m of muestrasRel) ctx.grupo.add(m);
@@ -756,6 +759,23 @@ function creaSubidorGeo(g: JuramentoGame, alTerminar: () => void): SubidorGeo {
   const matBase = esc.mats.madera ?? esc.mats.muro;
   let ctx: MuestraCtx | null = null;
   let vivo = true;
+  let pendientes = 0;
+  const flush = (): void => {
+    if (!vivo || !ctx || pendientes === 0) return;
+    pendientes = 0;
+    const previo = g.renderer.getRenderTarget();
+    const { autoUpdate, needsUpdate } = g.renderer.shadowMap;
+    g.renderer.shadowMap.autoUpdate = false;
+    g.renderer.setRenderTarget(ctx.rt);
+    try {
+      g.renderer.render(ctx.escena, ctx.cam);
+    } finally {
+      g.renderer.setRenderTarget(previo);
+      g.renderer.shadowMap.autoUpdate = autoUpdate;
+      g.renderer.shadowMap.needsUpdate = needsUpdate;
+      ctx.grupo.clear();
+    }
+  };
   return {
     geo(geo) {
       if (!vivo) return;
@@ -766,23 +786,16 @@ function creaSubidorGeo(g: JuramentoGame, alTerminar: () => void): SubidorGeo {
       const mesh = new THREE.Mesh(geo, m);
       mesh.frustumCulled = false;
       ctx.grupo.add(mesh);
-      const previo = g.renderer.getRenderTarget();
-      const { autoUpdate, needsUpdate } = g.renderer.shadowMap;
-      g.renderer.shadowMap.autoUpdate = false;
-      g.renderer.setRenderTarget(ctx.rt);
-      try {
-        g.renderer.render(ctx.escena, ctx.cam);
-      } finally {
-        g.renderer.setRenderTarget(previo);
-        g.renderer.shadowMap.autoUpdate = autoUpdate;
-        g.renderer.shadowMap.needsUpdate = needsUpdate;
-        ctx.grupo.remove(mesh);
-      }
+      pendientes++;
     },
+    flush,
     fin(completo) {
       if (!vivo) return;
+      if (completo) flush();
       vivo = false;
+      pendientes = 0;
       if (ctx) {
+        ctx.grupo.clear();
         liberaMuestra(ctx);
         ctx = null;
       }

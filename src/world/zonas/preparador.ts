@@ -17,7 +17,7 @@ const PESADAS: Partial<Record<ZoneId, { fn: (o: Obra) => void; pref: string }>> 
   cumbres_heladas: { fn: cumbresHeladas, pref: 'ch' },
 };
 const ORDEN_PESADAS: ZoneId[] = ['bosque_petrificado', 'marisma_sal', 'minas_cuarzo', 'cumbres_heladas'];
-const PRESUPUESTO_MS = 6;
+const PRESUPUESTO_MS = 10;
 
 const hechas = new Set<string>();
 const subidas = new WeakSet<THREE.BufferGeometry>();
@@ -29,6 +29,7 @@ let finSubida: ((completo: boolean) => void) | null = null;
 
 export interface SubidorGeo {
   geo(g: THREE.BufferGeometry): void;
+  flush?(): void;
   fin(completo: boolean): void;
 }
 
@@ -67,13 +68,8 @@ function limpiaHandle(): void {
 }
 
 function agenda(cb: () => void): void {
-  if (typeof window.requestIdleCallback === 'function') {
-    usaIdle = true;
-    handle = window.requestIdleCallback(cb, { timeout: 40 });
-  } else {
-    usaIdle = false;
-    handle = window.setTimeout(cb, 16);
-  }
+  usaIdle = false;
+  handle = window.setTimeout(cb, 4);
 }
 
 export function cancelaPreparacion(): void {
@@ -176,14 +172,13 @@ export function programaPreparacion(actual: ZoneId, textures: SharedTextures, pr
             subidor?.geo(g);
             subidas.add(g);
           }
-          // Una geometria por turno para no acumular subidas grandes en el mismo cuadro
-          break;
+          continue;
         }
         hechas.add(`${cola[zonaIdx]}:${pielId}`);
         zonaIdx++;
         fase = 'macizo';
-        if (!siguienteZona()) { enCurso = null; if (finSubida) { const f = finSubida; finSubida = null; f(true); } return; }
-        break;
+        if (!siguienteZona()) { subidor?.flush?.(); enCurso = null; if (finSubida) { const f = finSubida; finSubida = null; f(true); } return; }
+        continue;
       }
       if (tIdx < tareas.length) {
         tareas[tIdx++]!();
@@ -194,9 +189,10 @@ export function programaPreparacion(actual: ZoneId, textures: SharedTextures, pr
       } else {
         fase = 'subir';
       }
-      if (!siguienteZona()) { enCurso = null; if (finSubida) { const f = finSubida; finSubida = null; f(true); } return; }
-      break;
+      if (!siguienteZona()) { subidor?.flush?.(); enCurso = null; if (finSubida) { const f = finSubida; finSubida = null; f(true); } return; }
+      continue;
     }
+    subidor?.flush?.();
     if (miToken === token) agenda(paso);
   };
 

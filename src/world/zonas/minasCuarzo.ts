@@ -80,6 +80,14 @@ export function minasCuarzo(o: Obra): void {
   const KP = `mq_${esc.piel?.id ?? ''}`;
   const ya = tieneGeoFija(`${KP}_R`) && tieneGeoFija(`${KP}_madera`) && tieneGeoFija(`${KP}_hierro`) && tieneGeoFija(`${KP}_roto`) && tieneGeoFija(`${KP}_roto_cap`);
   const madera: THREE.BufferGeometry[] = [], hierro: THREE.BufferGeometry[] = [], roto: THREE.BufferGeometry[] = [];
+  const cristalesPorColor = new Map<number, THREE.BufferGeometry[]>();
+  const meteCristal = (c: number, g: THREE.BufferGeometry, m4: THREE.Matrix4): void => {
+    const q = g.index ? g.toNonIndexed() : g;
+    q.applyMatrix4(m4);
+    let l = cristalesPorColor.get(c);
+    if (!l) { l = []; cristalesPorColor.set(c, l); }
+    l.push(q);
+  };
   const via = (curva: THREE.Curve<THREE.Vector3>): void => {
     const n = Math.round(curva.getLength() / 0.58);
     for (let i = 0; i < n; i++) {
@@ -103,7 +111,10 @@ export function minasCuarzo(o: Obra): void {
   };
   const cristal = (x: number, z: number, k: number, c: number, y = -0.05): void => {
     if (o.recoge) return;
-    const m = createCrystalSpire(x, z, c, esc, k); m.position.y = y; m.rotation.set((r() - 0.5) * 0.3, r() * 6, (r() - 0.5) * 0.3); group.add(m);
+    const rx = (r() - 0.5) * 0.3, ry = r() * 6, rz = (r() - 0.5) * 0.3;
+    const g = esc.crystalGeometry(true, Math.round(x * 7 + z * 13));
+    const m4 = new THREE.Matrix4().compose(V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V3(k, k, k));
+    meteCristal(c, g, m4);
   };
 
   levantaPlano(o, [1, 17], (m: Mazmorra): Ropa => {
@@ -223,6 +234,15 @@ export function minasCuarzo(o: Obra): void {
         pon(o, memoGeoFija(`${KP}_madera`, () => cajaUv(junta(madera), 1.67)), esc.mats.madera);
         pon(o, memoGeoFija(`${KP}_hierro`, () => junta(hierro)), new THREE.MeshStandardMaterial({ color: 0x7a6a64, roughness: 0.45, metalness: 0.5 }));
         const G = memoGeoFija(`${KP}_roto`, () => junta(roto)); pon(o, G, piedra); pon(o, memoGeoFija(`${KP}_roto_cap`, () => capa(G, 0.02, 0.9, lado)), piedra, false);
+        for (const [col, lista] of cristalesPorColor) {
+          const gk = `${KP}_cris_${col}`;
+          const cg = memoGeoFija(gk, () => {
+            const merged = junta(lista);
+            return merged;
+          });
+          for (const g of lista) if (!g.userData?.shared) g.dispose();
+          pon(o, cg, esc.crystalMaterial(col), true);
+        }
       },
     };
   });
