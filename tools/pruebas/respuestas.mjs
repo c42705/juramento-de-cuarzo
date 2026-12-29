@@ -27,7 +27,9 @@ try {
   await ev(`(()=>{const p=game.interno.progress;p.marcas=[];p.inventory.quartz_key=0;p.bossesDefeated.centinela=false})()`);
   const m1 = await mision(); ve(m1.includes(llave) && !m1.includes('cofre del molino'), 'antes de la confesión la misión no nombra el cofre', m1.slice(0, 300));
   const pozo = await ev(`D.abre('vado_well_open')`); ve(pozo.includes('Alguien en Vado tiene que saber') && !pozo.includes('cofre del molino'), 'Sela ante el pozo no sabe dónde está la llave', pozo.slice(-300));
-  await ev(`(()=>{const g=game.interno;g.closeDialogue();D.abre('vado_elder_start')})()`);
+  const cofre = () => ev(`(()=>{const g=game.interno;if(g.activeDialogueId)g.closeDialogue();g.screen='playing';g.progress.mazmorras=g.progress.mazmorras.filter(c=>c!=='sendero_molino:cofre_llave');g.loadZone('sendero_molino',-10,-6);const r=g.currentZone.interactables.some(i=>i.id==='cofre_llave');g.loadZone('vado_ceniza',0,4);return r})()`);
+  ve(!(await cofre()), 'antes de la confesión el cofre del molino no tiene botón');
+  await ev(`(()=>{const g=game.interno;if(g.activeDialogueId)g.closeDialogue();D.abre('vado_elder_start')})()`);
   const n = await ev(`(()=>{const g=game.interno;const L=[...'abcdefgh'].map((_,i)=>i);for(const i of L){g.screen='playing';g.openDialogue('vado_elder_start');g.handleDialogueChoice(i);if(g.activeDialogueId==='vado_elder_oath')return i;if(g.activeDialogueId)g.closeDialogue()}return -1})()`);
   ve(n >= 0 && await ev(`game.interno.progress.marcas.includes('llave_confesada')`), 'la confesión del Anciano queda anotada', n);
   await ev(`game.interno.closeDialogue()`); const m2 = await mision(); ve(m2.includes('cofre del molino') && !m2.includes(llave), 'tras la confesión la misión nombra el cofre', m2.slice(0, 300));
@@ -40,5 +42,15 @@ try {
     ve(r.n === 3, `el Clérigo enseña tres respuestas con el peaje ${peaje}`, r);
     await ev(`(()=>{const g=game.interno;if(g.activeDialogueId)g.closeDialogue();g.screen='playing'})()`);
   }
+  ve(await cofre(), 'tras la confesión el cofre del molino se puede abrir');
+  const conLlave = JSON.parse(await ev(`(()=>{const g=game.interno;g.progress.inventory.quartz_key=1;g.screen='playing';g.openDialogue('ile_espera');g.handleDialogueChoice(0);const id=g.activeDialogueId;const t=D.lee();g.handleDialogueChoice(0);if(g.activeDialogueId)g.closeDialogue();g.screen='playing';return JSON.stringify({id,t,zona:g.currentZone.id})})()`));
+  ve(conLlave.id === 'ile_llave' && conLlave.t.includes('Con ella el Pozo te dejará bajar') && conLlave.zona === 'vado_ceniza', 'Ile avisa y no baja a Sela a la Sima', conLlave);
+  // Altar Helado: cambiar el estilo a mitad del puzle no apaga nada, y con oleada no hay viaje rápido
+  await ev(`(()=>{const g=game.interno;g.progress.unlockedWeapons=g.progress.unlockedWeapons.filter(a=>a!=='weapon.frost_fang');g.progress.mazmorras=g.progress.mazmorras.filter(c=>c!=='altar_helado:resuelto');g.loadZone('altar_helado',0,14);const L=g.currentZone.mazmorra.piezas.filter(p=>p.tipo==='i'&&!p.parte?.userData.entrada);window.BR=()=>g.currentZone.mazmorra.piezas.filter(p=>p.hecha).map(p=>p.id).sort().join();for(const p of L.slice(0,3)){p.hecha=true;if(!g.altarSesion.encendidas.includes(p.id))g.altarSesion.encendidas.push(p.id);g.altarSesion.braseros[p.id]=20}g.altar.encendidos=g.altarSesion.encendidas.length})()`);
+  const antes = await ev('BR()'), est = await ev('game.interno.estilo');
+  await ev(`game.interno.cambiaEstilo('${est === 'hoy' ? 'a' : 'hoy'}').then(()=>true)`);
+  const luego = await ev('BR()'); ve(antes.length > 0 && antes === luego && (await ev('game.interno.estilo')) !== est, 'cambiar el estilo conserva los braseros encendidos', { antes, luego });
+  const viaje = await ev(`(()=>{const g=game.interno;g.altar.oleada=1;g.altarSesion.fase='lucha';g.hud.cb.onFastTravel('vado_ceniza');const z=g.currentZone.id;g.altar.oleada=0;g.altarSesion.fase='ninguna';g.hud.cb.onFastTravel('vado_ceniza');return z+'>'+g.currentZone.id})()`);
+  ve(viaje === 'altar_helado>vado_ceniza', 'no hay viaje rápido durante una oleada del Altar', viaje);
   const ile = await ev(`D.abre('ile_espera')`); ve(ile.includes('te diré cómo usarla para que puedas bajar'), 'Ile explica la llave', ile.slice(-300));
 } catch (e) { fallos++; console.log('ERROR', e.message); } finally { console.log(`RESUMEN respuestas: ${fallos} fallos`); ch.kill(); srv.kill(); await w(300); limpiarPerfil(); process.exit(fallos ? 1 : 0); }

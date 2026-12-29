@@ -113,7 +113,7 @@ try {
   ve(previo.ok, 'copia de la partida antes de probar la llave', previo);
   const llave = await J(`(()=>{const g=game.interno,p=g.progress;
     p.bossesDefeated.centinela=false; p.bossesDefeated.maren=false; p.centinelaEnfurecido=false; p.barreraVegaAbierta=false; p.wellOpened=false; p.pozoForzado=false;
-    p.inventory.quartz_key=0; p.inventory.crystal_splinter=5; p.discoveredRooms=(p.discoveredRooms??[]).filter(r=>r!=='sima_cuarzo'); p.mazmorras=p.mazmorras.filter(c=>c!=='sendero_molino:cofre_llave');
+    p.inventory.quartz_key=0; if(!p.marcas.includes('llave_confesada'))p.marcas.push('llave_confesada'); p.inventory.crystal_splinter=5; p.discoveredRooms=(p.discoveredRooms??[]).filter(r=>r!=='sima_cuarzo'); p.mazmorras=p.mazmorras.filter(c=>c!=='sendero_molino:cofre_llave');
     const usa=(id)=>{const i=g.currentZone.interactables.find(i=>i.id===id);g.playerGroup.position.set(i.x,0,i.z);g.updateProximityPrompts();const l=g.nearestInteractLabel;g.triggerInteract();return l;};
     const cruza=(z)=>{const q=g.currentZone.portals.find(q=>q.targetZone===z);g.playerGroup.position.set(q.x,0,q.z);g.updateProximityPrompts();return g.nearestInteractLabel;};
     g.loadZone('vega_cuarzo',0,12); const vegaAntes=cruza('sima_cuarzo'), claustro=cruza('claustro_juicio');

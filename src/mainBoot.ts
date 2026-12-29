@@ -221,7 +221,8 @@ export async function boot(this: JuramentoGame): Promise<void> {
           this.hud.toast(_t('principal.sin_viaje_rapido_durante_el'), 2.6);
           return;
         }
-        if (this.hasActiveBoss()) {
+        const oleadaAltar = this.currentZone?.id === 'altar_helado' && this.altarSesion.fase !== 'ninguna' && this.altarSesion.fase !== 'hielo' && !this.altar.resuelto;
+        if (this.hasActiveBoss() || oleadaAltar) {
           this.audio.uiSfx('cancel');
           this.hud.toast(_t('principal.viaje_rapido_bloqueado_durante_combate'), 2.6);
           return;

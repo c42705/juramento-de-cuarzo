@@ -169,7 +169,12 @@ export async function cambiaEstilo(this: JuramentoGame, id: EstiloMundo): Promis
     const esc = await this.cargaEscenario(id);
     if (this.estilo !== id) return; // ya se pidio otro
     this.textures.scenery = esc;
-    if (this.currentZone) this.montaDecorado(this.currentZone.id);
+    if (this.currentZone) {
+      // el Altar guarda sus braseros en la sesion: se reponen sobre el decorado nuevo; los enemigos siguen vivos en la escena
+      const altar = capturaAltar(this);
+      this.montaDecorado(this.currentZone.id);
+      if (this.currentZone.id === 'altar_helado') entraAltar(this, altar && { ...altar, enemigos: undefined });
+    }
     this.persistSettings();
   } catch {
     this.estilo = antes;
@@ -446,6 +451,8 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
   quitaMarcas(this);
   this.limpiaNpcs();
   this.audio.stopCustodianPhaseVoice();
+  // antes de vaciar los enemigos: la oleada viva se captura con ellos
+  const altarPrevio = this.currentZone?.id === 'altar_helado' && zoneId === 'altar_helado' ? capturaAltar(this) : null;
   for (const e of this.enemies) {
     e.statusParticles?.dispose();
     this.scene.remove(e.group);
@@ -466,7 +473,6 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
   }
   this.dashAfterimages = [];
   this.resetCombatState(false);
-  const altarPrevio = this.currentZone?.id === 'altar_helado' && zoneId === 'altar_helado' ? capturaAltar(this) : null;
   if (this.currentZone?.id === 'altar_helado' && zoneId !== 'altar_helado') vaciaAltar(this);
 
   const cambiaDeZona = this.currentZone?.id !== zoneId || !this.progress.zonasPresentadas.includes(zoneId);

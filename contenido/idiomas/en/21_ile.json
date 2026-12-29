@@ -9,6 +9,8 @@
   "dialogos.ile_sello.lineas.1.texto": "The Elder believes faith holds it in check. I've been here ten years and I only know that he kept the key, and that whoever keeps a key also keeps the reason. If you want to open the well, ask him what he's hiding.",
   "dialogos.ile_sello.opciones.0.texto": "Leave",
   "dialogos.ile_espera.lineas.0.texto": "The seal still holds, and it won't last long against the rhythm of the echo. Marked women who return bring no good news, outsider. If you find the quartz key, I will tell you how to use it so you can go down. Without it, the well will not open even if you beg it on your knees.",
+  "dialogos.ile_llave.lineas.0.texto": "You found it. With it, the Well will let you go down. Don't go yet if you are not ready: prepare yourself, and be careful. I want to see you again, outsider.",
+  "dialogos.ile_llave.opciones.0.texto": "Leave",
   "dialogos.ile_espera.opciones.0.texto": "Show the quartz key",
   "dialogos.ile_espera.opciones.1.texto": "«Not yet»",
   "dialogos.ile_tras_sello.lineas.0.texto": "The seal has fallen. I spent ten years praying it would hold, and a single gesture of yours opened it. Whatever comes up from the Chasm will no longer be my fault... nor yours, if you're lucky. Luck is not the most plentiful thing down here.",

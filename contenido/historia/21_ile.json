@@ -45,8 +45,16 @@
         { "quien": "ile", "texto": "El sello sigue intacto, y no aguantará mucho el ritmo del eco. Las marcadas que vuelven no traen buenas noticias, forastera. Si encuentras la llave de cuarzo, te diré cómo usarla para que puedas bajar. Sin ella, el pozo no se abrirá aunque se lo pidas de rodillas." }
       ],
       "opciones": [
-        { "texto": "Mostrar la llave de cuarzo", "si": "tiene:quartz_key", "va": "vado_well_key" },
+        { "texto": "Mostrar la llave de cuarzo", "si": "tiene:quartz_key", "va": "ile_llave" },
         { "texto": "«Todavía no»" }
+      ]
+    },
+    "ile_llave": {
+      "lineas": [
+        { "quien": "ile", "texto": "La encontraste. Con ella el Pozo te dejará bajar. No vayas todavía si no estás lista: prepárate, y ten cuidado. Quiero volver a verte, forastera." }
+      ],
+      "opciones": [
+        { "texto": "Marcharse" }
       ]
     },
     "ile_tras_sello": {

@@ -77,7 +77,7 @@ try {
   await c('Runtime.enable'); await c('Page.enable'); await c('Page.addScriptToEvaluateOnNewDocument', { source: `navigator.getGamepads=()=>[];try{if(!localStorage.getItem('juramento_cuarzo_settings_v1'))localStorage.setItem('juramento_cuarzo_settings_v1',JSON.stringify({idioma:'es'}))}catch{}` }); /* un mando enchufado al equipo moveria a Sela */ await c('Network.enable'); await abre('#btn-start');
   if (await ev('game.state.screen') == 'dialogue') await paso('intro', 'RB.habla()');
   const S = `RB.g.progress`;
-  await paso('anciano', `RB.junto('vado_elder')||(RB.usa(),RB.habla('Ábreme paso','abrir'))`, `game.state.screen=='playing'`);
+  await paso('anciano', `RB.junto('vado_elder')||(RB.usa(),RB.habla('Cristal Madre'),RB.usa(),RB.habla('Ábreme paso','abrir'))`, `game.state.screen=='playing'&&${S}.marcas.includes('llave_confesada')`);
   await paso('Bosque aun cerrado', `(()=>{const p=RB.g.currentZone.portals.find(p=>p.targetZone=='bosque_petrificado');return p&&p.gateId=='gate.petrified_forest'?'':'sin puerta'})()`);
   await paso('barrera de Vega con los 3 fragmentos', `(()=>{${S}.fragmentos={garza:true,mastin:true,confesor:true}; return RB.portal('prados_ceniza')||RB.portal('vega_cuarzo')||RB.junto('vega_barrera_0')||(RB.usa(),'')})()`, `${S}.barreraVegaAbierta && RB.g.currentZone.id=='vega_cuarzo'`);
   await paso('Centinela', `RB.jefe('centinela')`, `!${S}.inventory.quartz_key&&${S}.unlockedWeapons.includes('weapon.sun_edge')`);

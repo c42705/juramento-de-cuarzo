@@ -245,6 +245,7 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 - **Llave de cuarzo:** el jugador no sabe que está en el cofre del molino hasta que el Anciano confiesa.
 - **Cofre del molino antes de la confesión (28-12, noche):** se ve, pero no se puede abrir hasta que el Anciano confiesa.
 - **El Pozo lo abre Sela.** Ile solo le explica cómo usar la llave.
+- **Abadesa, encargo (28-12, noche):** se quita la frase repetida; la segunda línea empieza en «Ahora te toca a ti».
 - **Ile al ver la llave (aprobada, 28-12, noche):** «La encontraste. Con ella el Pozo te dejará bajar. No vayas todavía si no estás lista: prepárate, y ten cuidado. Quiero volver a verte, forastera.» Desde Ile no se baja: hay que ir al Pozo.
 - **Clérigo:** avisa del descuento o del recargo según se pagara el peaje. Su frase del «segundo despertar» se queda.
 - **Salas de subjefes:** al salir, Sela aparece frente a la puerta.

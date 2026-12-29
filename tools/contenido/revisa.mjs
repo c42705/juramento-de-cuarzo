@@ -137,7 +137,7 @@ const S = 'texto', N = 'numero', B = 'si o no', L = 'lista', O = 'objeto', C = '
 const FORMA = {
   archivo: { voces: [O], personajes: [O], dialogos: [O], misiones: [O], amplia: [O], rivales: [O], cofres: [O], salidas: [O] },
   rival: { zona: [S, 1], tipo: [S, 1], x: [N, 1], z: [N, 1], aparece: [C] },
-  cofre: { zona: [S, 1], x: [N, 1], z: [N, 1], objeto: [S, 1], cantidad: [N], monedas: [N], radio: [N], etiqueta: [S], giro: [N], aparece: [C], vacio: [C], clave: [S] },
+  cofre: { zona: [S, 1], x: [N, 1], z: [N, 1], objeto: [S, 1], cantidad: [N], monedas: [N], radio: [N], etiqueta: [S], giro: [N], aparece: [C], vacio: [C], abre: [C], clave: [S] },
   salida: { zona: [S, 1], x: [N, 1], z: [N, 1], radio: [N], a: [S, 1], llegaX: [N, 1], llegaZ: [N, 1], etiqueta: [S, 1], luz: [S], puerta: [S], pide: [G], cerrado: [G], aparece: [C] },
   amplia: { personajes: [O], dialogos: [O] },
   voz: { nombre: [S, 1], retrato: [S] },
@@ -277,7 +277,7 @@ const sitio = (d, s, id, v, extra = []) => {
 };
 for (const s of ['rivales', 'cofres', 'salidas']) for (const id in T[s]) {
   const v = T[s][id], d = DE[s + id]; if (!existe(d + ' › zona', 'la zona', v.zona, ZONAS)) { delete T[s][id]; continue; }
-  if (v.aparece !== undefined) cond(d + ' › aparece', v.aparece); if (v.vacio !== undefined) cond(d + ' › vacio', v.vacio); if (typeof v.etiqueta === 'string') texto(d + ' › etiqueta', v.etiqueta, 60);
+  if (v.aparece !== undefined) cond(d + ' › aparece', v.aparece); if (v.vacio !== undefined) cond(d + ' › vacio', v.vacio); if (v.abre !== undefined) cond(d + ' › abre', v.abre); if (typeof v.etiqueta === 'string') texto(d + ' › etiqueta', v.etiqueta, 60);
   if (s === 'rivales') { existe(d + ' › tipo', 'el rival', v.tipo, Object.keys(m.ENEMY_ARCHETYPES)); if (m.ENEMY_ARCHETYPES[v.tipo]?.isBoss || /_(blanca|brasas|pendulo)$/.test(v.tipo)) mal(d, `${v.tipo} es un jefe: solo vive en su sala`); }
   if (s === 'cofres') existe(d + ' › objeto', 'el objeto', v.objeto, Object.keys(m.ITEMS));
   if (s === 'salidas') { existe(d + ' › a', 'la zona', v.a, ZONAS); if (v.luz && !/^#[0-9a-f]{6}$/.test(v.luz)) mal(d + ' › luz', 'el color se escribe como #72e0ee'); if (v.pide) segun(d + ' › pide', v.pide, (q, t) => t && existe(q, 'el objeto', t, Object.keys(m.ITEMS))); if (v.cerrado) segun(d + ' › cerrado', v.cerrado, (q, t) => texto(q, t, 110)); if (v.pide && !v.cerrado) mal(d, 'si pide un objeto necesita "cerrado": lo que se lee cuando no se tiene'); }

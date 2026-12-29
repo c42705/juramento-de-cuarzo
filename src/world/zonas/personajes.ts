@@ -21,6 +21,7 @@ export function colocaLugares(o: Obra): void {
     o.group.add(g);
     if (abierto) tapa.rotation.x = -1.9;
     o.colliders.push({ x: c.x, z: c.z, r: 0.75 });
+    if (!abierto && !cumple(p, c.abre)) continue;
     o.interactables.push({
       id: corto, x: c.x, z: c.z, radius: c.radio ?? 2, label: abierto ? _t('mundo.personajes.cofre_vacio') : c.etiqueta ?? _t('mundo.personajes.abrir_el_cofre'),
       cofre: abierto ? undefined : { item: c.objeto, cantidad: c.cantidad ?? 1, monedas: c.monedas, clave, tapa },

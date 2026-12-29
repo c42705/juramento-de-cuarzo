@@ -85,6 +85,8 @@ export interface CofreDatos {
   aparece?: Cond;
   /** ademas de cuando se abre, sale ya vacio si se cumple */
   vacio?: Cond;
+  /** mientras no se cumpla, el cofre se ve pero no tiene boton */
+  abre?: Cond;
   /** nombre con el que lo recuerdan las partidas guardadas; sin el, su id */
   clave?: string;
 }

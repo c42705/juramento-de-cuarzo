@@ -362,7 +362,7 @@ try {
   const S = 'RC.g.progress';
 
   // 1. Vado Ceniza: Anciano, Pozo, Centinela, 2do equipo
-  await paso('anciano y barrera de Vega', `(()=>{${S}.fragmentos={garza:true,mastin:true,confesor:true};return RC.junto('vado_elder')||(RC.usa(),RC.habla('Ábreme paso','abrir'),RC.portal('prados_ceniza')||RC.portal('vega_cuarzo')||RC.junto('vega_barrera_0')||(RC.usa(),''))})()`, `${S}.barreraVegaAbierta && RC.g.currentZone.id=='vega_cuarzo'`);
+  await paso('anciano y barrera de Vega', `(()=>{${S}.fragmentos={garza:true,mastin:true,confesor:true};return RC.junto('vado_elder')||(RC.usa(),RC.habla('Cristal Madre'),RC.usa(),RC.habla('Ábreme paso','abrir'),RC.portal('prados_ceniza')||RC.portal('vega_cuarzo')||RC.junto('vega_barrera_0')||(RC.usa(),''))})()`, `${S}.barreraVegaAbierta && RC.g.currentZone.id=='vega_cuarzo'`);
   await paso('vencer Centinela', `RC.jefe('centinela')`, `${S}.bossesDefeated.centinela&&!${S}.inventory.quartz_key&&${S}.equipos.length>=2`);
   await paso('cambiar al 2do equipo con entrada real', `(()=>{const a=${S}.equipoActivo;RC.act.equipoSig();return ${S}.equipoActivo!==a?'ok eq '+${S}.equipoActivo:'NO cambio equipo'})()`);
 

@@ -44,7 +44,7 @@
     "bosque_petrificado_suelto_0": { "zona": "bosque_petrificado", "x": 15, "z": 11, "objeto": "potion_major", "cantidad": 1, "monedas": 55, "giro": -0.5, "clave": "suelto_0" },
     "bosque_petrificado_suelto_1": { "zona": "bosque_petrificado", "x": -5, "z": 11, "objeto": "cracked_bolt", "cantidad": 1, "monedas": 60, "giro": 0.4, "clave": "suelto_1" },
     "cofre_perno": { "zona": "prados_ceniza", "x": -17.4, "z": 7.6, "objeto": "cracked_bolt", "cantidad": 1, "radio": 2.1, "giro": 0.5 },
-    "cofre_llave": { "zona": "sendero_molino", "x": -10.5, "z": -9.6, "objeto": "quartz_key", "cantidad": 1, "radio": 2.1, "giro": 0.35, "etiqueta": "Abrir el cofre del molino", "vacio": "tiene:quartz_key" }
+    "cofre_llave": { "zona": "sendero_molino", "x": -10.5, "z": -9.6, "objeto": "quartz_key", "cantidad": 1, "radio": 2.1, "giro": 0.35, "etiqueta": "Abrir el cofre del molino", "vacio": "tiene:quartz_key", "abre": "marca:llave_confesada" }
   },
   "salidas": {
     "salida_vado_ceniza_prados_ceniza": { "zona": "vado_ceniza", "x": 0, "z": -19.2, "a": "prados_ceniza", "llegaX": 0, "llegaZ": 16.5, "etiqueta": "Hacia Prados de Ceniza", "luz": "#72e0ee" },
