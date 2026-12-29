@@ -27,6 +27,9 @@ export type EnemyKind =
   | 'garza_blanca'
   | 'mastin_brasas'
   | 'confesor_pendulo'
+  | 'viejo_ambar'
+  | 'perforador_geoda'
+  | 'juez_campana'
   | 'centinela'
   | 'maren'
   | 'rey_ciego';
@@ -92,6 +95,13 @@ export interface LiveEnemy {
   esSubjefe?: boolean;
   /** mastin: segundos sin quemadura tras apagar sus brasas con escarcha */
   sinQuemadura?: number;
+  /** viejo: segundos que le quedan curandose tras enraizar */
+  enraizando?: number;
+  enraizarTick?: number;
+  /** perforador: segundos vulnerable tras chocar con pilar o muro */
+  abierto?: number;
+  /** segundo aviso en el suelo (p. ej. la segunda pata de la V) */
+  telegraphRing2?: THREE.Mesh;
   /** ya sono la musica de jefes al entrar en combate */
   musicaSubjefe?: boolean;
   /** metros andados desde el ultimo paso sonoro */

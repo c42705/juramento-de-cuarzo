@@ -133,6 +133,19 @@ export function damageEnemy(this: JuramentoGame,
     this.spawnWorldFloatingText(enemy.x, enemy.arch.isBoss ? 3.3 : 2.15, enemy.z, _t('combate.derretido'), 'weak');
   }
 
+  // El Viejo del Ambar enraizado se corta con Fuego: quema y lo deja tambaleando
+  if (!isDot && element === 'fire' && (enemy.enraizando ?? 0) > 0) {
+    enemy.enraizando = 0;
+    enemy.enraizarTick = 0;
+    applyStatus(enemy.statuses, 'burn', getStatusDurationDefault('burn'));
+    applyStatus(enemy.statuses, 'stagger', getStatusDurationDefault('stagger'));
+    enemy.staggerGauge = 100;
+    enemy.bicho?.rig.cancelar();
+    elemMult = Math.max(elemMult, 1.5);
+    this.impactVfx.ring(enemy.x, enemy.z, 3.0, 0xff7a28);
+    this.spawnWorldFloatingText(enemy.x, 3.0, enemy.z, _t('combate.enraizar_roto'), 'weak');
+  }
+
   // El Mastin ardiendo pierde la quemadura 6 s al recibir escarcha
   if (esMastin && element === 'frost' && hasStatus(enemy.statuses, 'burn')) {
     enemy.statuses = enemy.statuses.filter((s) => s.type !== 'burn');

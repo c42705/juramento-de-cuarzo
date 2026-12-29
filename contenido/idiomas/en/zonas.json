@@ -32,5 +32,11 @@
   "abside_coro.nombre": "Choir Apse",
   "abside_coro.subtitulo": "Sub-boss Room · Frost Chapel",
   "altar_helado.nombre": "Frozen Altar",
-  "altar_helado.subtitulo": "Frozen Hall · Cold and Fire"
+  "altar_helado.subtitulo": "Frozen Hall · Cold and Fire",
+  "raiz_padre.nombre": "Root of the Father Tree",
+  "raiz_padre.subtitulo": "Sub-boss Room · Petrified Forest",
+  "veta_madre.nombre": "Chamber of the Mother Vein",
+  "veta_madre.subtitulo": "Sub-boss Room · Quartz Mines",
+  "campanario_viento.nombre": "Belfry of the Wind",
+  "campanario_viento.subtitulo": "Sub-boss Room · Frozen Peaks"
 }

@@ -116,7 +116,7 @@ try {
   {
     const r = await ev(`(()=>{
       const g=game.interno;
-      const ESP={centinela:{itemIds:[],weaponId:'weapon.sun_edge',armorId:'armor.sentinel_cuirass'},maren:{itemIds:['shard_half_maren'],weaponId:'weapon.night_verdict',armorId:'armor.frost_mantle'},rey_ciego:{itemIds:['blind_king_crown'],weaponId:undefined,armorId:'armor.eternal_regalia'}};
+      const ESP={centinela:{itemIds:[],weaponId:'weapon.sun_edge',armorId:'armor.sentinel_cuirass'},maren:{itemIds:['shard_half_maren'],weaponId:undefined,armorId:'armor.frost_mantle'},rey_ciego:{itemIds:['blind_king_crown'],weaponId:undefined,armorId:'armor.eternal_regalia'}};
       const res={};
       for(const kind of ['centinela','maren','rey_ciego']){
         __caidasPrep();

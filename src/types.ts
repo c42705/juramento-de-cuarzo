@@ -27,7 +27,10 @@ export type ZoneId =
   | 'balsa_hundida'
   | 'camara_horno'
   | 'abside_coro'
-  | 'altar_helado';
+  | 'altar_helado'
+  | 'raiz_padre'
+  | 'veta_madre'
+  | 'campanario_viento';
 
 export type GateId =
   | 'gate.quartz_mines'
@@ -39,7 +42,13 @@ export type GateId =
   | 'gate.alto_sello_ascent'
   | 'gate.sala_balsa'
   | 'gate.sala_horno'
-  | 'gate.sala_abside';
+  | 'gate.sala_abside'
+  | 'gate.raiz_padre'
+  | 'gate.veta_madre'
+  | 'gate.campanario_viento'
+  | 'gate.sala_raiz'
+  | 'gate.sala_veta'
+  | 'gate.sala_campanario';
 
 export type StatusType = 'burn' | 'chill' | 'frozen' | 'haste' | 'marked' | 'stagger' | 'brine' | 'petrify' | 'silence' | 'bleed';
 

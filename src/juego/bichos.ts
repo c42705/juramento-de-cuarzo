@@ -5,6 +5,9 @@ import { applyStatus, hasStatus, type LiveEnemy } from '../systems/combat';
 import { BichoRig, esSubjefeBicho, figuraBicho, vistaBicho } from '../systems/bichoRig';
 import { cenizaDe } from '../systems/jefeRig';
 import { getStatusDurationDefault } from '../systems/progression';
+import { consumeCupoImpacto, escalaCantidad } from '../systems/presupuestoVfx';
+import { LADO } from '../data/mazmorras';
+import { casilla } from '../world/zonas/plano';
 import type { StatusType } from '../types';
 import type { Elemento } from '../data/combos';
 import { disposeObject } from '../world/scenery';
@@ -46,13 +49,14 @@ for (const [v, c] of [['capataz', 'minero'], ['talador', 'lenador'], ['garza_vie
 const CORO = 9; // hasta donde se oye el aullido
 
 /** Ataques de los subjefes: aviso y zona de dano del documento, con los clips aprobados */
-type ZonaSub = 'cono' | 'semicirculo' | 'circulo' | 'anillo' | 'franja' | 'aullido';
+type ZonaSub = 'cono' | 'semicirculo' | 'circulo' | 'anillo' | 'franja' | 'falla_v' | 'aullido';
 interface AtaqueSub {
   cerca?: boolean; lejos?: boolean; min: number; max: number;
   aviso: number; dano: number; zona: ZonaSub;
-  radio?: number; radioMin?: number; angulo?: number; ancho?: number;
+  radio?: number; radioMin?: number; angulo?: number; ancho?: number; largo?: number;
   espera?: number; peso?: number; imparable?: boolean; empuja?: number;
 }
+const ANG_FALLA = 0.48; // ~27.5 deg por pata de la V
 const SUB_ATAQUES: Record<string, Record<string, AtaqueSub>> = {
   garza_blanca: {
     picotazo: { cerca: true, min: 0, max: 0.3, aviso: 0.55, dano: 1, zona: 'cono', radio: 3.6, angulo: Math.PI / 5, peso: 0.65 },
@@ -69,14 +73,32 @@ const SUB_ATAQUES: Record<string, Record<string, AtaqueSub>> = {
     barrido: { cerca: true, min: 0, max: 3.5, aviso: 1.0, dano: 1, zona: 'anillo', radio: 6, radioMin: 2.5, peso: 0.45 },
     golpe_suelo: { lejos: true, min: -2.55, max: 4.5, aviso: 0.8, dano: 1, zona: 'franja', ancho: 1.15, imparable: true, espera: 6 },
   },
+  viejo_ambar: {
+    hachazo: { cerca: true, min: 0, max: 0.4, aviso: 0.78, dano: 1.0, zona: 'franja', ancho: 0.9, largo: 3.6, peso: 1 },
+    raices: { lejos: true, min: -2.2, max: 5.5, aviso: 1.05, dano: 1.0, zona: 'franja', ancho: 0.95, largo: 6.6, espera: 6.5, peso: 0.6 },
+    enraizar: { lejos: true, min: -3.0, max: 12.0, aviso: 1.1, dano: 0, zona: 'aullido', radio: 2.8, espera: 11.0, peso: 0.4 },
+  },
+  perforador_geoda: {
+    mazo: { cerca: true, min: 0, max: 0.45, aviso: 0.85, dano: 1.0, zona: 'circulo', radio: 2.4, peso: 1 },
+    falla: { lejos: true, min: -2.0, max: 5.5, aviso: 1.1, dano: 1.0, zona: 'falla_v', ancho: 0.85, largo: 6.2, espera: 6.0, peso: 0.52 },
+    carrera: { lejos: true, min: -2.0, max: 7.5, aviso: 0.95, dano: 1.2, zona: 'franja', ancho: 1.15, largo: 8.5, imparable: true, espera: 7.5, peso: 0.48 },
+  },
+  juez_campana: {
+    lanzada: { cerca: true, min: 0, max: 0.8, aviso: 0.65, dano: 1.0, zona: 'franja', ancho: 0.72, largo: 4.4, peso: 0.55 },
+    tanido: { cerca: true, min: 0, max: 1.8, aviso: 1.05, dano: 0.9, zona: 'circulo', radio: 4.8, empuja: 10, peso: 0.45 },
+    embate: { lejos: true, min: -2.0, max: 6.5, aviso: 0.95, dano: 1.1, zona: 'franja', ancho: 1.05, largo: 7.2, espera: 6.8 },
+  },
 };
 const SUB_SON: Record<string, { aviso: string; paso: string; golpe: Record<string, string>; muere: string }> = {
   garza_blanca: { aviso: 'gblanca_aviso', paso: 'gblanca_paso', golpe: { picotazo: 'gblanca_pico', aletazo: 'gblanca_ala', picado: 'gblanca_clavada' }, muere: 'gblanca_muere' },
   mastin_brasas: { aviso: 'mastin_aviso', paso: 'mastin_paso', golpe: { mordisco: 'mastin_mordisco', embestida: 'mastin_embestida', aullido: 'mastin_aullido' }, muere: 'mastin_muere' },
   confesor_pendulo: { aviso: 'confesor_aviso', paso: 'confesor_paso', golpe: { pendulo: 'confesor_voleo', barrido: 'confesor_voleo', golpe_suelo: 'confesor_suelo' }, muere: 'confesor_muere' },
+  viejo_ambar: { aviso: 'viejo_aviso', paso: 'viejo_paso', golpe: { hachazo: 'viejo_hacha', raices: 'viejo_raices', enraizar: 'viejo_enraizar' }, muere: 'viejo_muere' },
+  perforador_geoda: { aviso: 'perforador_aviso', paso: 'perforador_paso', golpe: { mazo: 'perforador_maza', falla: 'perforador_falla', carrera: 'perforador_choque' }, muere: 'perforador_muere' },
+  juez_campana: { aviso: 'juez_aviso', paso: 'juez_paso', golpe: { lanzada: 'juez_embate', embate: 'juez_embate', tanido: 'juez_tanido' }, muere: 'juez_muere' },
 };
 /** luz propia para que se lean sobre el suelo: los oscuros llevan mas */
-export const LUZ_BICHO: Record<string, number> = { errante: 0.24, sabueso: 0.42, acolito: 0.42, minero: 0.34, capataz: 0.34, guardian: 0.26, lenador: 0.24, talador: 0.24, garza: 0.2, garza_vieja: 0.2, garza_blanca: 0.2, mastin_brasas: 0.42, confesor_pendulo: 0.42 };
+export const LUZ_BICHO: Record<string, number> = { errante: 0.24, sabueso: 0.42, acolito: 0.42, minero: 0.34, capataz: 0.34, guardian: 0.26, lenador: 0.24, talador: 0.24, garza: 0.2, garza_vieja: 0.2, garza_blanca: 0.2, mastin_brasas: 0.42, confesor_pendulo: 0.42, viejo_ambar: 0.26, perforador_geoda: 0.34, juez_campana: 0.28 };
 /** farol y magia de cada orden de acolitos */
 const ORDEN: Record<string, { el: Elemento; luz: number }> = { vigia_escarcha: { el: 'escarcha', luz: 0x6fc8ff }, acolito_inquisidor: { el: 'noche', luz: 0xb070ff } };
 const ordenDe = (kind: string): { el: Elemento; luz: number } => ORDEN[kind] ?? { el: 'fuego', luz: 0xff5a3a };
@@ -90,9 +112,10 @@ const TONO: Record<string, number> = {
   lenador: 0xffa04a, talador: 0xffa04a,
   garza: 0xffa8cc, garza_vieja: 0xffa8cc,
   garza_blanca: 0xffa8cc, mastin_brasas: 0xff8c42, confesor_pendulo: 0x6fc8ff,
+  viejo_ambar: 0xffa04a, perforador_geoda: 0xb078ff, juez_campana: 0x8ae0ff,
 };
 /** lo que brota del suelo: cuarzo, cuarzo morado de las minas, raices del bosque o sal */
-const PUA: Record<string, number> = { minero: 0x7a68ff, capataz: 0x7a68ff, lenador: 0x7a5232, talador: 0x7a5232, garza: 0xff9cc4, garza_vieja: 0xff9cc4, garza_blanca: 0xff9cc4 };
+const PUA: Record<string, number> = { minero: 0x7a68ff, capataz: 0x7a68ff, lenador: 0x7a5232, talador: 0x7a5232, garza: 0xff9cc4, garza_vieja: 0xff9cc4, garza_blanca: 0xff9cc4, viejo_ambar: 0xff9a30, perforador_geoda: 0xa778ff, juez_campana: 0x8ad8ff };
 let brillo: THREE.Texture | null = null;
 const HALO_GEO = new THREE.PlaneGeometry(2.6, 2.6).rotateX(-Math.PI / 2);
 HALO_GEO.userData.shared = true;
@@ -210,12 +233,13 @@ function eligeAtaqueSubjefe(this: JuramentoGame, e: LiveEnemy, dist: number, tap
   let tx = px, tz = pz;
   if (id === 'embestida') { tx = px - dirX * 0.85; tz = pz - dirZ * 0.85; }
   else if (id === 'golpe_suelo') { tx = e.x + dirX * (alcance + 1); tz = e.z + dirZ * (alcance + 1); }
+  else if (a.largo) { tx = e.x + dirX * a.largo; tz = e.z + dirZ * a.largo; }
   e.ataque = { id, dur: e.telegraph, x0: e.x, z0: e.z, tx, tz, soltado: false, dirX, dirZ };
   if (!e.musicaSubjefe) { e.musicaSubjefe = true; this.audio.playBossPhaseBgm(1); }
   this.audio.suena(son.aviso, { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 });
   if (lejos) { e.specialCooldown = (a.espera ?? 6) * e.cadenceMult * (0.85 + Math.random() * 0.4); this.turnoBicho = 1.1; }
   const mat = e.telegraphRing.material as THREE.MeshBasicMaterial;
-  mat.color.setHex(e.unblockableTelegraph ? 0xff1e2d : a.zona === 'aullido' ? 0x7fe8e0 : 0xd94a4a);
+  mat.color.setHex(e.unblockableTelegraph ? 0xff1e2d : id === 'enraizar' ? 0xffb030 : a.zona === 'aullido' ? 0x7fe8e0 : 0xd94a4a);
   b.rig.preparar(id, Math.max(0.15, e.telegraph - b.rig.lib.clips[id].pega));
   return true;
 }
@@ -275,38 +299,107 @@ export function avisaBicho(this: JuramentoGame, e: LiveEnemy, dt: number): void 
 function avisaSubjefe(this: JuramentoGame, e: LiveEnemy, dt: number): void {
   const b = e.bicho!, q = e.ataque!, Q = SUB_ATAQUES[e.arch.kind], a = Q[q.id], pega = b.rig.lib.clips[q.id].pega, anillo = e.telegraphRing, R = e.arch.attackRange;
   if (!a) return;
+  const esCarga = q.id === 'picado' || q.id === 'embestida' || q.id === 'carrera' || q.id === 'embate';
   if (!q.soltado && e.telegraph <= pega) {
     q.soltado = true;
-    b.rig.soltar(q.id === 'picado' || q.id === 'embestida' ? 0 : undefined);
-    if (q.id === 'picado' || q.id === 'embestida') this.impactVfx.dust(e.x, e.z, q.tx >= e.x ? -1 : 1, 6);
+    b.rig.soltar(esCarga ? 0 : undefined);
+    if (esCarga) this.impactVfx.dust(e.x, e.z, q.tx >= e.x ? -1 : 1, 6);
   }
-  if (q.id === 'picado' || q.id === 'embestida') {
+  if (esCarga) {
     if (q.soltado) {
       const k = Math.min(1, 1 - Math.max(0, e.telegraph) / pega);
-      e.x = q.x0 + (q.tx - q.x0) * k;
-      e.z = q.z0 + (q.tz - q.z0) * k;
+      const nx = q.x0 + (q.tx - q.x0) * k, nz = q.z0 + (q.tz - q.z0) * k;
+      // Comprueba choque del Perforador con pilar/muro y del Juez con brasero encendido
+      const mz = this.currentZone?.mazmorra;
+      if (mz && (q.id === 'carrera' || q.id === 'embate')) {
+        const s = mz.solido[casilla(nz) * LADO + casilla(nx)];
+        if (q.id === 'carrera' && s !== 0) {
+          e.abierto = 5.0;
+          applyStatus(e.statuses, 'stagger', 5.0);
+          e.staggerGauge = 100;
+          e.telegraph = 0;
+          this.audio.suena('perforador_choque', { volume: 0.9, rate: 1, jitter: 0.05, minGapMs: 40 });
+          this.shakeTimer = Math.max(this.shakeTimer, 0.28);
+          const cupo = consumeCupoImpacto(e.x, e.z);
+          if (cupo > 0.1) this.impactVfx.shatter(e.x, 0.9, e.z, q.dirX ?? 1, 0, escalaCantidad(14, cupo, 4), 0xb078ff);
+          this.spawnWorldFloatingText(e.x, 2.8, e.z, _t('combate.abierto'), 'weak');
+          b.rig.cancelar();
+          recoge(e);
+          e.cooldown = 1.2;
+          return;
+        }
+        if (q.id === 'embate' && this.currentZone?.id === 'campanario_viento') {
+          const hitBraz = mz.faroles.find((f) => f.color === 0xff9a40 && Math.hypot(f.x - nx, f.z - 0.5 - nz) < 1.55);
+          if (hitBraz) {
+            applyStatus(e.statuses, 'stagger', 3.5);
+            e.staggerGauge = 100;
+            e.telegraph = 0;
+            this.audio.suena('juez_escudo', { volume: 0.9, rate: 0.85, jitter: 0.05, minGapMs: 40 });
+            this.shakeTimer = Math.max(this.shakeTimer, 0.26);
+            const cupo = consumeCupoImpacto(e.x, e.z);
+            if (cupo > 0.1) {
+              this.impactVfx.ring(hitBraz.x, hitBraz.z - 0.5, 2.6, 0xff9a40);
+              this.magia.soltar('fuego', hitBraz.x, 1.0, hitBraz.z - 0.5, escalaCantidad(14, cupo, 4), 0, 1.4, 1.5, 0.5);
+            }
+            this.spawnWorldFloatingText(e.x, 2.9, e.z, _t('combate.escarcha_fundida'), 'weak');
+            b.rig.cancelar();
+            recoge(e);
+            e.cooldown = 1.2;
+            return;
+          }
+        }
+      }
+      e.x = nx;
+      e.z = nz;
       e.group.position.set(e.x, 0, e.z);
-      if (q.id === 'embestida' && Math.random() < dt * 40) this.impactVfx.dust(e.x, e.z, q.tx >= e.x ? -1 : 1, 1);
-    } else { q.x0 = e.x; q.z0 = e.z; }
+      if ((q.id === 'embestida' || q.id === 'carrera' || q.id === 'embate') && Math.random() < dt * 32) this.impactVfx.dust(e.x, e.z, q.tx >= e.x ? -1 : 1, 1);
+    } else {
+      q.x0 = e.x; q.z0 = e.z;
+      if (a.largo && q.dirX !== undefined && q.dirZ !== undefined) {
+        q.tx = e.x + q.dirX * a.largo;
+        q.tz = e.z + q.dirZ * a.largo;
+      }
+    }
   }
   if (q.id === 'picado') {
     anillo.position.set(q.tx - e.x, 0.06, q.tz - e.z);
     anillo.rotation.y = 0;
     anillo.scale.setScalar(a.radio ?? 1.15);
+    if (e.telegraphRing2) e.telegraphRing2.visible = false;
+  } else if (a.zona === 'falla_v') {
+    const L = a.largo ?? 6.2, ang0 = Math.atan2(q.dirZ ?? 0, q.dirX ?? 1), w = a.ancho ?? 0.85;
+    const a1 = ang0 - ANG_FALLA, a2 = ang0 + ANG_FALLA;
+    anillo.position.set(Math.cos(a1) * (L / 2), 0.06, Math.sin(a1) * (L / 2));
+    anillo.rotation.y = -a1;
+    anillo.scale.set(L / 2, 1, w);
+    let r2 = e.telegraphRing2;
+    if (!r2) {
+      r2 = new THREE.Mesh(anillo.geometry, anillo.material);
+      r2.renderOrder = anillo.renderOrder;
+      e.group.add(r2);
+      e.telegraphRing2 = r2;
+    }
+    r2.visible = anillo.visible;
+    r2.position.set(Math.cos(a2) * (L / 2), 0.06, Math.sin(a2) * (L / 2));
+    r2.rotation.y = -a2;
+    r2.scale.set(L / 2, 1, w);
   } else if (a.zona === 'franja') {
     const lx = q.tx - q.x0, lz = q.tz - q.z0, l = Math.max(0.01, Math.hypot(lx, lz));
     anillo.position.set((q.x0 + q.tx) / 2 - e.x, 0.06, (q.z0 + q.tz) / 2 - e.z);
     anillo.rotation.y = -Math.atan2(lz, lx);
     anillo.scale.set(l / 2, 1, a.ancho ?? 1.15);
+    if (e.telegraphRing2) e.telegraphRing2.visible = false;
   } else if (a.zona === 'aullido') {
     anillo.position.set(0, 0.06, 0);
     anillo.rotation.y = 0;
-    anillo.scale.setScalar(0.8 * R);
+    anillo.scale.setScalar(a.radio ?? 0.8 * R);
+    if (e.telegraphRing2) e.telegraphRing2.visible = false;
   } else {
     anillo.position.set(0, 0.06, 0);
     anillo.rotation.y = 0;
     anillo.scale.setScalar(a.radio ?? R);
     if (a.radioMin) marcaHueco(anillo, a.radioMin / (a.radio ?? R));
+    if (e.telegraphRing2) e.telegraphRing2.visible = false;
   }
 }
 /** Segundo círculo dentro del aviso: hasta ahí llega el hueco donde el golpe no alcanza */
@@ -323,6 +416,7 @@ function recoge(e: LiveEnemy): void {
   e.telegraphRing.rotation.y = 0;
   e.telegraphRing.scale.setScalar(e.arch.attackRange);
   if (e.telegraphRing.children[0]) e.telegraphRing.children[0].visible = false;
+  if (e.telegraphRing2) e.telegraphRing2.visible = false;
 }
 function golpeaSubjefe(this: JuramentoGame, e: LiveEnemy, dist: number, estado: StatusType | undefined): void {
   const b = e.bicho!, q = e.ataque!, kind = e.arch.kind, Q = SUB_ATAQUES[kind], a = Q?.[q.id], son = SUB_SON[kind];
@@ -341,6 +435,15 @@ function golpeaSubjefe(this: JuramentoGame, e: LiveEnemy, dist: number, estado: 
       const t = Math.max(0, Math.min(1, ((px - x0) * sx + (pz - z0) * sz) / l2));
       return Math.hypot(px - (x0 + sx * t), pz - (z0 + sz * t)) <= (a.ancho ?? 1) + 0.25;
     }
+    if (a.zona === 'falla_v') {
+      const L = a.largo ?? 6.2, ang0 = Math.atan2(dirZ, dirX), w = (a.ancho ?? 0.85) + 0.25;
+      for (const sgn of [-1, 1]) {
+        const ang = ang0 + sgn * ANG_FALLA, sx = Math.cos(ang) * L, sz = Math.sin(ang) * L;
+        const t = Math.max(0, Math.min(1, ((px - x0) * sx + (pz - z0) * sz) / (L * L)));
+        if (Math.hypot(px - (x0 + sx * t), pz - (z0 + sz * t)) <= w) return true;
+      }
+      return false;
+    }
     const dx = px - x0, dz = pz - z0, d = Math.hypot(dx, dz), radio = (a.radio ?? e.arch.attackRange) + 0.25;
     if (d > radio) return false;
     if (d < 1e-3) return true;
@@ -355,9 +458,10 @@ function golpeaSubjefe(this: JuramentoGame, e: LiveEnemy, dist: number, estado: 
   const golpeSon = son.golpe[id];
   if (golpeSon) this.audio.suena(golpeSon, { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 });
   recoge(e);
-  if (id === 'picado' || id === 'embestida') {
+  if (id === 'picado' || id === 'embestida' || id === 'carrera' || id === 'embate') {
     e.x = q.tx; e.z = q.tz; e.antesX = e.x; e.antesZ = e.z; e.group.position.set(e.x, 0, e.z);
   }
+  const cupo = consumeCupoImpacto(e.x, e.z);
   const p = b.rig.punto(kind === 'mastin_brasas' ? 'boca' : 'punta'), qx = e.x + p.x * e.talla, qy = 0.04 + p.y * e.talla;
   if (id === 'picado') {
     const col = PUA[kind] ?? 0x9ff0e6;
@@ -427,6 +531,81 @@ function golpeaSubjefe(this: JuramentoGame, e: LiveEnemy, dist: number, estado: 
     for (const s of [-1, 1]) V.dust(cx, cz, s, 5);
     this.shakeTimer = Math.max(this.shakeTimer, 0.18);
     if (enZona()) pega();
+  } else if (id === 'hachazo') {
+    V.crescent(e.x + dirX * 1.4, 1.15, z, lado, 1.7, 1.4, -0.75, 0xffdcae);
+    if (cupo > 0.1) {
+      V.dust(qx, e.z, lado, escalaCantidad(6, cupo, 2));
+      V.shatter(qx, 0.2, z, dirX * 0.4, 0.25, escalaCantidad(10, cupo, 3), 0x8a6a48);
+    }
+    this.shakeTimer = Math.max(this.shakeTimer, 0.16);
+    if (enZona()) pega();
+  } else if (id === 'raices') {
+    const L = a.largo ?? 6.6;
+    if (cupo > 0.1) {
+      for (let i = 0; i < escalaCantidad(8, cupo, 3); i++) {
+        const u = 0.16 + (0.84 * i) / 7;
+        m.pico(x0 + dirX * L * u, z0 + dirZ * L * u, 0.8 + u * 0.7, dirX, 'cuarzo', i * 0.03, 0.85, 0x7a5232, 0.48);
+      }
+      V.dust(x0 + dirX * 1.8, z0 + dirZ * 1.8, lado, escalaCantidad(6, cupo, 2));
+    }
+    this.shakeTimer = Math.max(this.shakeTimer, 0.16);
+    if (enZona()) pega();
+  } else if (id === 'enraizar') {
+    e.enraizando = 4.0;
+    e.enraizarTick = 0;
+    V.ring(e.x, e.z, 3.2, 0xffb030);
+    if (cupo > 0.1) m.soltar('fuego', e.x, 0.6, z, escalaCantidad(14, cupo, 4), 0, 1.4, 1.4, 0.5);
+  } else if (id === 'mazo') {
+    V.ring(e.x, e.z, (a.radio ?? 2.4) * 2.0, 0xa778ff);
+    if (cupo > 0.1) {
+      for (let i = 0; i < escalaCantidad(5, cupo, 2); i++) {
+        const g = (i / 5) * 6.283;
+        m.pico(e.x + Math.cos(g) * 1.2, e.z + Math.sin(g) * 1.2, 0.7 + R() * 0.35, Math.cos(g), 'cuarzo', 0.02 * i, 0.7, 0xa778ff);
+      }
+      for (const s of [-1, 1]) V.dust(e.x, e.z, s, escalaCantidad(5, cupo, 2));
+    }
+    this.shakeTimer = Math.max(this.shakeTimer, 0.2);
+    if (enZona()) pega();
+  } else if (id === 'falla') {
+    const L = a.largo ?? 6.2, ang0 = Math.atan2(dirZ, dirX);
+    if (cupo > 0.1) {
+      for (const sgn of [-1, 1]) {
+        const ang = ang0 + sgn * ANG_FALLA, sx = Math.cos(ang), sz = Math.sin(ang);
+        for (let i = 0; i < escalaCantidad(6, cupo, 2); i++) {
+          const u = 0.2 + (0.8 * i) / 5;
+          m.pico(x0 + sx * L * u, z0 + sz * L * u, 0.65 + u * 0.75, sx, 'cuarzo', i * 0.03, 0.85, 0xa778ff);
+        }
+      }
+    }
+    this.shakeTimer = Math.max(this.shakeTimer, 0.18);
+    if (enZona()) pega();
+  } else if (id === 'carrera') {
+    V.ring(e.x, e.z, 2.8, 0xb078ff);
+    if (cupo > 0.1) {
+      V.shatter(e.x, 0.9, z, dirX * 0.6, 0.2, escalaCantidad(12, cupo, 4), 0xb078ff);
+      for (const s of [-1, 1]) V.dust(e.x, e.z, s, escalaCantidad(5, cupo, 2));
+    }
+    this.shakeTimer = Math.max(this.shakeTimer, 0.2);
+    if (enZona()) { pega(); empuja(9); }
+  } else if (id === 'lanzada') {
+    V.crescent(e.x + dirX * 1.9, 1.15, z, lado, 1.1, -0.45, 0.45, 0xd8f4ff, 0.35);
+    if (cupo > 0.1) m.soltar('escarcha', qx, qy, z, escalaCantidad(10, cupo, 3), dirX * 0.8, 0.4);
+    if (enZona()) pega();
+  } else if (id === 'embate') {
+    V.ring(e.x + dirX * 0.5, e.z + dirZ * 0.5, 2.5, 0x8ad8ff);
+    if (cupo > 0.1) {
+      m.soltar('escarcha', e.x + dirX * 0.7, 1.0, z, escalaCantidad(14, cupo, 4), dirX * 0.7, 0.8, 1.4, 0.4);
+      for (const s of [-1, 1]) V.dust(e.x, e.z, s, escalaCantidad(4, cupo, 2));
+    }
+    this.shakeTimer = Math.max(this.shakeTimer, 0.16);
+    if (enZona()) { pega(); empuja(8); }
+  } else if (id === 'tanido') {
+    // Dos ondas expansivas que empujan y aplican Silencio
+    V.ring(e.x, e.z, (a.radio ?? 4.8) * 1.1, 0x8ad8ff);
+    V.ring(e.x, e.z, (a.radio ?? 4.8) * 2.0, 0xc8ecff);
+    if (cupo > 0.1) m.soltar('escarcha', e.x, 1.0, z, escalaCantidad(18, cupo, 5), 0, 1.3, 1.9, 0.6);
+    this.shakeTimer = Math.max(this.shakeTimer, 0.22);
+    if (enZona()) { pega(); empuja(a.empuja ?? 10); }
   }
 }
 
@@ -541,16 +720,25 @@ function corre(j: JuramentoGame, e: LiveEnemy, dt: number): void {
   if (w.t > DURA + 0.2) e.brote = undefined;
 }
 
-/** El Guardian va tapado mientras no ataca ni esta aturdido */
-const cubierto = (e: LiveEnemy, dist = 0): boolean => figuraBicho(e.arch.kind) === 'guardian' && !e.dead && !e.ataque && dist < 5 && !hasStatus(e.statuses, 'stagger') && !hasStatus(e.statuses, 'frozen');
+/** El Guardian y el Juez de la Campana van tapados con su escudo mientras no atacan ni estan aturdidos */
+const cubierto = (e: LiveEnemy, dist = 0): boolean => (figuraBicho(e.arch.kind) === 'guardian' || e.arch.kind === 'juez_campana') && !e.dead && !e.ataque && dist < (e.arch.kind === 'juez_campana' ? 9 : 5) && !hasStatus(e.statuses, 'stagger') && !hasStatus(e.statuses, 'frozen');
 
-/** Su escudo para los golpes de frente: hace poco dano pero le va rompiendo la postura. Devuelve el dano que pasa. */
+/** El escudo del Guardian/Juez para los golpes de frente; el Perforador reduce a la mitad de frente salvo cuando esta abierto. Devuelve el dano que pasa. */
 export function paraEscudo(this: JuramentoGame, e: LiveEnemy, dano: number, fuego: boolean, rompe: boolean): number {
-  if (!e.bicho || !cubierto(e) || (this.playerGroup.position.x - e.x) * e.bicho.rig.mira < -0.3) return dano;
-  if (rompe) { e.staggerGauge = Math.min(99, e.staggerGauge + 30); this.audio.suena('guardian_guardia_rota'); return dano; }
+  if (!e.bicho) return dano;
+  const deFrente = (this.playerGroup.position.x - e.x) * e.bicho.rig.mira >= -0.3;
+  if (e.arch.kind === 'perforador_geoda') {
+    if (!deFrente || (e.abierto ?? 0) > 0 || hasStatus(e.statuses, 'stagger') || hasStatus(e.statuses, 'frozen')) return dano;
+    const x = e.x + e.bicho.rig.mira * 0.65;
+    this.impactVfx.shatter(x, 1.1, e.z + 0.2, e.bicho.rig.mira * 0.5, 0.4, 4, 0xa778ff);
+    return Math.round(dano * 0.5);
+  }
+  if (!cubierto(e) || !deFrente) return dano;
+  const esJuez = e.arch.kind === 'juez_campana';
+  if (rompe) { e.staggerGauge = Math.min(99, e.staggerGauge + 30); this.audio.suena(esJuez ? 'juez_escudo' : 'guardian_guardia_rota'); return dano; }
   const x = e.x + e.bicho.rig.mira * 0.55;
   e.staggerGauge = Math.min(99, e.staggerGauge + (fuego ? 16 : 9));
-  this.audio.suena('guardian_escudo', { volume: 0.6, rate: 0.95, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('block', { volume: 0.6, rate: 0.95 }));
+  this.audio.suena(esJuez ? 'juez_escudo' : 'guardian_escudo', { volume: 0.6, rate: 0.95, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('block', { volume: 0.6, rate: 0.95 }));
   this.impactVfx.shatter(x, 1.1, e.z + 0.2, e.bicho.rig.mira * 0.5, 0.4, 5, 0xbfeaff);
   this.spawnWorldFloatingText(x, 2.4, e.z, 'ESCUDO', 'block');
   if (!this.avisoEscudo) { this.avisoEscudo = true; this.hud.toast(_t('juego.bichos.el_escudo_para_casi_todo'), 4); }
@@ -566,7 +754,7 @@ export function mataBicho(this: JuramentoGame, e: LiveEnemy, haciaX: number): vo
   recoge(e);
   b.rig.herir(haciaX, 1.4);
   b.rig.caer();
-  for (const m of [e.telegraphRing, e.parryTellRing]) if (m) m.visible = false;
+  for (const m of [e.telegraphRing, e.telegraphRing2, e.parryTellRing]) if (m) m.visible = false;
   e.statusParticles?.dispose();
   e.statusParticles = undefined;
 }
@@ -614,6 +802,21 @@ export function updateBichos(this: JuramentoGame, dt: number): void {
     if (e.brote) corre(this, e, dt);
     if (e.dead) { if (e.agonia !== undefined) agonizaBicho(this, e, dt); continue; }
     if (e.specialCooldown > 0) e.specialCooldown -= dt;
+    if (e.abierto && e.abierto > 0) e.abierto = Math.max(0, e.abierto - dt);
+    if (e.enraizando && e.enraizando > 0) {
+      e.enraizando = Math.max(0, e.enraizando - dt);
+      e.enraizarTick = (e.enraizarTick ?? 0) + dt;
+      if (e.enraizarTick >= 0.5) {
+        e.enraizarTick -= 0.5;
+        const cura = Math.round(e.maxHp * 0.02); // 4 % por segundo
+        if (e.hp < e.maxHp) {
+          e.hp = Math.min(e.maxHp, e.hp + cura);
+          this.spawnWorldFloatingText(e.x, 2.7, e.z, `+${cura}`, 'cura');
+        }
+        const cupo = consumeCupoImpacto(e.x, e.z);
+        if (cupo > 0.1) this.magia.soltar('fuego', e.x, 0.6, e.z, escalaCantidad(4, cupo, 1), 0, 1.0, 0.9, 0.35);
+      }
+    }
     if (e.ataque && e.telegraph <= 0) { recoge(e); b.rig.cancelar(); } // lo han interrumpido
     const metros = Math.hypot(e.x - e.antesX, e.z - e.antesZ), dx = pp.x - e.x, d = Math.hypot(dx, pp.z - e.z), helado = hasStatus(e.statuses, 'frozen');
     e.antesX = e.x;

@@ -377,7 +377,10 @@ export function updateProximityPrompts(this: JuramentoGame): void {
       if (!gateUnlocked) {
         const reqKey = portal.requiresKeyItem;
         const keyName = reqKey ? ITEMS[reqKey]?.name ?? _t('juego.misiones.objeto_clave') : _t('juego.misiones.romper_antes_su_sello');
-        this.nearestInteractLabel = _t('juego.misiones.sellado', { p0: portal.gateId ? _t('juego.misiones.requiere', { p0: keyName }) : keyName });
+        const esLlaveSala = portal.gateId === 'gate.raiz_padre' || portal.gateId === 'gate.veta_madre' || portal.gateId === 'gate.campanario_viento';
+        this.nearestInteractLabel = esLlaveSala && portal.lockedReason
+          ? portal.lockedReason
+          : _t('juego.misiones.sellado', { p0: portal.gateId ? _t('juego.misiones.requiere', { p0: keyName }) : keyName });
         this.nearestInteractAction = () => {
           this.audio.uiSfx('cancel', 1.0, 'puerta_cerrada');
           const msg =

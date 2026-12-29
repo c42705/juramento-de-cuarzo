@@ -189,6 +189,78 @@
       "luz": "#6ee8ff",
       "puerta": "gate.sala_abside",
       "cerrado": "La salida se cierra durante el combate contra el Confesor del Péndulo."
+    },
+    "salida_bosque_petrificado_raiz_padre": {
+      "zona": "bosque_petrificado",
+      "x": 1.8,
+      "z": 17.2,
+      "a": "raiz_padre",
+      "llegaX": 0,
+      "llegaZ": 17,
+      "etiqueta": "Entrar a la Raíz del Árbol Padre",
+      "luz": "#ffb030",
+      "puerta": "gate.raiz_padre",
+      "cerrado": "Raíz del Árbol Padre cerrada: despierta los 3 tocones por orden de edad."
+    },
+    "salida_raiz_padre_bosque_petrificado": {
+      "zona": "raiz_padre",
+      "x": 0,
+      "z": 19.5,
+      "a": "bosque_petrificado",
+      "llegaX": 0,
+      "llegaZ": 13.4,
+      "etiqueta": "Volver al Bosque Petrificado",
+      "luz": "#ffb030",
+      "puerta": "gate.sala_raiz",
+      "cerrado": "La salida se cierra durante el combate contra el Viejo del Ámbar."
+    },
+    "salida_minas_cuarzo_veta_madre": {
+      "zona": "minas_cuarzo",
+      "x": -17,
+      "z": -1,
+      "a": "veta_madre",
+      "llegaX": 0,
+      "llegaZ": 17,
+      "etiqueta": "Entrar a la Cámara de la Veta Madre",
+      "luz": "#b070ff",
+      "puerta": "gate.veta_madre",
+      "cerrado": "Cámara de la Veta Madre cerrada: apaga los 3 faroles del salón de la geoda."
+    },
+    "salida_veta_madre_minas_cuarzo": {
+      "zona": "veta_madre",
+      "x": 0,
+      "z": 19.5,
+      "a": "minas_cuarzo",
+      "llegaX": -15.5,
+      "llegaZ": 1,
+      "etiqueta": "Volver a las Minas de Cuarzo",
+      "luz": "#b070ff",
+      "puerta": "gate.sala_veta",
+      "cerrado": "La salida se cierra durante el combate contra el Perforador de la Geoda."
+    },
+    "salida_cumbres_heladas_campanario_viento": {
+      "zona": "cumbres_heladas",
+      "x": 2.6,
+      "z": -14.8,
+      "a": "campanario_viento",
+      "llegaX": 0,
+      "llegaZ": 17,
+      "etiqueta": "Subir al Campanario del Viento",
+      "luz": "#6ee8ff",
+      "puerta": "gate.campanario_viento",
+      "cerrado": "Campanario del Viento cerrado: enciende los 3 braseros."
+    },
+    "salida_campanario_viento_cumbres_heladas": {
+      "zona": "campanario_viento",
+      "x": 0,
+      "z": 19.5,
+      "a": "cumbres_heladas",
+      "llegaX": 0,
+      "llegaZ": -12.8,
+      "etiqueta": "Volver a las Cumbres Heladas",
+      "luz": "#6ee8ff",
+      "puerta": "gate.sala_campanario",
+      "cerrado": "La salida se cierra durante el combate contra el Juez de la Campana."
     }
   }
 }
