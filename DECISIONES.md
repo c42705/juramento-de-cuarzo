@@ -302,3 +302,4 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 - Precio del accesorio «Ascenso» (29-12): las dos cosas. En cada pelea contra un custodio o jefe gasta monedas y polvo de cuarzo (partida: 100 y 1) y, mientras se lleva puesto, baja 15 % la vida máxima; a cambio, 40 % más daño contra ellos. Sin pago no hay daño extra. Cifras ajustables midiendo.
 - Nombre del accesorio de las tres llaves (29-12): «Diezmo de la Tercera Deuda» (combina «Diezmo de Ascenso» y «La Tercera Deuda»). Falta el dibujo.
 - Dibujo del Diezmo de la Tercera Deuda (29-12): C, la balanza con los tres cristales y la moneda.
+- Pistas del Final I (29-12): las define Claude. Pedido del autor: «no seas tan complicado al explicar; un lenguaje un poco más simple, pero que siga el estilo de escritura que llevamos». Vale para todos los textos nuevos. Lista en `docs/encargos/80_pistas_final.md`.
