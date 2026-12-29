@@ -2,6 +2,7 @@ import type { PersonajeDatos } from '../../contenido/tipos';
 import type { Mazmorra } from './plano';
 import * as THREE from 'three';
 import { warningTexture, type Deco, type Scenery } from '../scenery';
+import { memoGeoFija } from './piezas';
 import type { GateId, PersistentProgress, ZoneId } from '../../types';
 import type { EnemyKind } from '../../systems/combat';
 import type { ProceduralPropTextures } from '../proceduralTextures';
@@ -158,8 +159,9 @@ export function makeTiledTex(tex: THREE.Texture, rx: number, ry: number, srgb = 
 export function createLanternPillar(x: number, z: number, deco: Deco, glowColor = 0xffb24c, pilar = true): THREE.Group {
   if (pilar) deco.pillar(x, z);
   const g = new THREE.Group();
+  const pGeo = memoGeoFija('comun_lamp_geo', () => new THREE.CylinderGeometry(0.2, 0.15, 0.42, 6));
   const lamp = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.2, 0.15, 0.42, 6),
+    pGeo,
     new THREE.MeshStandardMaterial({ color: glowColor, emissive: glowColor, emissiveIntensity: 1.8, roughness: 0.3 })
   );
   lamp.position.y = 2.28;

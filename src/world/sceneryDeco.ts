@@ -111,33 +111,43 @@ export class Deco {
   /** Bloque con textura a escala real; m coloca el bloque en el mundo */
   solid(mat: SolidMat, g: THREE.BufferGeometry, m: THREE.Matrix4, uvScale = 0.4, grain: 'y' | 'x' = 'y'): void {
     const q = g.index ? g.toNonIndexed() : g;
-    q.computeVertexNormals();
+    if (!q.attributes.normal) q.computeVertexNormals();
     const p = q.attributes.position;
     const n = q.attributes.normal;
     const uv = new Float32Array(p.count * 2);
     const off = this.rnd() * 5, piel = this.s.piel, lado = piel?.tam[mat === 'puerta' ? 'madera' : mat === 'cantera' ? 'yeso' : mat];
     if (piel && lado) uvScale = 1 / (lado * piel.px);
-    for (let i = 0; i < p.count; i++) {
-      const ax = Math.abs(n.getX(i));
-      const ay = Math.abs(n.getY(i));
-      const az = Math.abs(n.getZ(i));
-      let u = p.getX(i);
-      let v = p.getY(i);
-      if (ay > ax && ay > az) v = p.getZ(i);
-      else if (ax > az) u = p.getZ(i);
-      if (grain === 'x') [u, v] = [v, u];
-      uv[i * 2] = u * uvScale + off;
-      uv[i * 2 + 1] = v * uvScale + off * 0.37;
+    const pArr = p.array, nArr = n.array, pCnt = p.count;
+    for (let i = 0, i3 = 0, i2 = 0; i < pCnt; i++, i3 += 3, i2 += 2) {
+      const ax = Math.abs(nArr[i3]);
+      const ay = Math.abs(nArr[i3 + 1]);
+      const az = Math.abs(nArr[i3 + 2]);
+      let u = pArr[i3];
+      let v = pArr[i3 + 1];
+      if (ay > ax && ay > az) v = pArr[i3 + 2];
+      else if (ax > az) u = pArr[i3 + 2];
+      if (grain === 'x') { const t = u; u = v; v = t; }
+      uv[i2] = u * uvScale + off;
+      uv[i2 + 1] = v * uvScale + off * 0.37;
     }
     q.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     q.applyMatrix4(m);
-    const l = this.solids.get(mat) ?? [];
+    let l = this.solids.get(mat);
+    if (!l) { l = []; this.solids.set(mat, l); }
     l.push(q);
-    this.solids.set(mat, l);
   }
+  private readonly _boxM = new THREE.Matrix4();
+  private readonly _boxP = new THREE.Vector3();
+  private readonly _boxQ = new THREE.Quaternion();
+  private readonly _boxE = new THREE.Euler();
+  private readonly _boxS = new THREE.Vector3(1, 1, 1);
+  private readonly _idM = new THREE.Matrix4();
   box(mat: SolidMat, M: THREE.Matrix4, w: number, h: number, d: number, x: number, y: number, z: number, rz = 0, ry = 0, rx = 0, uvs = 0.4): void {
-    const L = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1));
-    this.solid(mat, new THREE.BoxGeometry(w, h, d), M.clone().multiply(L), uvs, mat === 'madera' && w > h ? 'x' : 'y');
+    this._boxP.set(x, y, z);
+    this._boxE.set(rx, ry, rz);
+    this._boxQ.setFromEuler(this._boxE);
+    this._boxM.compose(this._boxP, this._boxQ, this._boxS).premultiply(M);
+    this.solid(mat, new THREE.BoxGeometry(w, h, d), this._boxM, uvs, mat === 'madera' && w > h ? 'x' : 'y');
   }
   at(x: number, z: number, ry = 0): THREE.Matrix4 {
     return new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(UP, ry), new THREE.Vector3(1, 1, 1));
@@ -145,11 +155,12 @@ export class Deco {
 
   /** Bloque suelto con la textura del decorado, centrado en (x, y, z) */
   bloque(mat: SolidMat, w: number, h: number, d: number, x: number, y: number, z: number, rz = 0, ry = 0): void {
-    this.box(mat, new THREE.Matrix4(), w, h, d, x, y, z, rz, ry);
+    this.box(mat, this._idM, w, h, d, x, y, z, rz, ry);
   }
   /** Fuste o tambor vertical con la base en y */
   cilindro(mat: SolidMat, abajo: number, arriba: number, h: number, x: number, y: number, z: number, lados = 10): void {
-    this.solid(mat, new THREE.CylinderGeometry(arriba, abajo, h, lados), new THREE.Matrix4().makeTranslation(x, y + h / 2, z));
+    this._boxM.makeTranslation(x, y + h / 2, z);
+    this.solid(mat, new THREE.CylinderGeometry(arriba, abajo, h, lados), this._boxM);
   }
   get laminas(): THREE.Material {
     return this.s.mats.interior;

@@ -385,7 +385,7 @@ export function encolaMacizoSuave(o: Obra, k: string, libre: (c: number, r: numb
   const grid = new Uint8Array(casillas * casillas);
   for (let r = 0; r < casillas; r++) for (let c = 0; c < casillas; c++) if (libre(c, r)) grid[r * casillas + c] = 1;
   const invC = 1 / casilla, sube = q.sube ?? 0, apaga = q.apaga ?? 1, surK = q.sur ?? 0.4;
-  const PASO = 12;
+  const PASO = 32;
   for (let j0 = 0; j0 <= N; j0 += PASO) {
     const jEnd = Math.min(N, j0 + PASO - 1);
     o.recoge.push(() => {

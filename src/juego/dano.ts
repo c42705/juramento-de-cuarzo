@@ -50,7 +50,12 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
     this.zoomGolpe = 1;
   } else if (enemy.bicho) {
     this.mataBicho(enemy, enemy.x - this.playerGroup.position.x);
-  } else this.scene.remove(enemy.group);
+  } else {
+    enemy.statusParticles?.dispose();
+    enemy.statusParticles = undefined;
+    this.scene.remove(enemy.group);
+    disposeObject(enemy.group);
+  }
   if (enemy.arch.isBoss) {
     this.audio.stopCustodianPhaseVoice();
     this.syncArenaNpcsForBossBattle();

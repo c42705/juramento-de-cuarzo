@@ -3,13 +3,14 @@ import { t as _t } from '../../i18n/index';
 import { rutaAsset } from '../../systems/rutas';
 import { CASILLA, LADO, PLANOS } from '../../data/mazmorras';
 import { createPortalBeacon, type Obra } from './comun';
-import { alturas, azar, caja, cajaUv, cubierta, junta, macizo, mate, motas, pon, roca, suaves } from './piezas';
+import { alturas, azar, caja, cajaUv, cubierta, junta, macizo, mate, memoGeoFija, motas, pon, roca, suaves, tieneGeoFija } from './piezas';
 import { centro, levantaPlano, type Mazmorra, type Ropa } from './plano';
 
 /** Altar Helado: sala alta de columnas con nieve, braseros de hierro y el altar del norte. Reglas en src/juego/altarHelado.ts */
 const FUEGO = 0xff9a40;
 const GIRO_COLMILLO = Math.PI / 4;
 let fuegoMats: THREE.MeshBasicMaterial[] | null = null;
+let texColmilloCache: THREE.Texture | null = null;
 const matsFuego = (): THREE.MeshBasicMaterial[] =>
   (fuegoMats ??= [0xff7a22, 0xffb648, 0xffe9a0].map((k) => {
     const m = new THREE.MeshBasicMaterial({ color: k });
@@ -41,6 +42,8 @@ export function altarHelado(o: Obra): void {
     },
   });
 
+  const KP = `ah_${esc.piel?.id ?? ''}`;
+  const ya = tieneGeoFija(`${KP}_mac`) && tieneGeoFija(`${KP}_nieve`) && tieneGeoFija(`${KP}_arcos`) && tieneGeoFija(`${KP}_carambanos`);
   const nieveGeos: THREE.BufferGeometry[] = [];
   const arcos: THREE.BufferGeometry[] = [];
   const carambanos: THREE.BufferGeometry[] = [];
@@ -56,8 +59,9 @@ export function altarHelado(o: Obra): void {
     const monte = cubierta(o, 'pared_monte', 'nieve16', { vertexColors: true, color: 0xb4bed6 }, 0.7, 0xe2ebff);
     return {
       muros: () => {
-        const g = macizo(libre, LADO, CASILLA, { alto: 3.05, bajo: 0.72, rugoso: 0.8, semilla: 41, lado, sube: 0.24, apaga: 0.12, sur: 0.86 });
-        pon(o, suaves(g), monte);
+        const g = memoGeoFija(`${KP}_mac`, () => suaves(macizo(libre, LADO, CASILLA, { alto: 3.05, bajo: 0.72, rugoso: 0.8, semilla: 41, lado, sube: 0.24, apaga: 0.12, sur: 0.86 })));
+        pon(o, g, monte);
+        if (ya) return;
         // nieve apilada al pie de la pared
         const alto = alturas(g);
         let k = 60;
@@ -82,8 +86,10 @@ export function altarHelado(o: Obra): void {
         deco.cilindro('cantera', 0.31, 0.54, 0.28, x, 2.82, z, 12);
         deco.bloque('cantera', 1.0, 0.16, 1.0, x, 3.04, z);
         deco.sombra(x, z, 0.78);
-        nieveGeos.push(roca(x, z + 0.06, 0.76, 0.16, 700 + c * 11 + f * 3, 10, 0.3));
-        nieveGeos.push(roca(x, z, 0.66, 0.14, 720 + c * 13 + f * 5, 9, 0.2).translate(0, 3.1, 0));
+        if (!ya) {
+          nieveGeos.push(roca(x, z + 0.06, 0.76, 0.16, 700 + c * 11 + f * 3, 10, 0.3));
+          nieveGeos.push(roca(x, z, 0.66, 0.14, 720 + c * 13 + f * 5, 9, 0.2).translate(0, 3.1, 0));
+        }
         columnas.push([x, z]);
       },
       pieza: (p, c, f) => {
@@ -99,33 +105,43 @@ export function altarHelado(o: Obra): void {
         group.add(p.g);
         p.g.position.set(p.x, 0, p.z);
         deco.sombra(p.x, p.z, 0.78);
-        const hierro: THREE.BufferGeometry[] = [];
-        // tres patas de hierro negro
-        for (let i = 0; i < 3; i++) {
-          const a = (i / 3) * Math.PI * 2 + 0.5, px = Math.cos(a) * 0.42, pz = Math.sin(a) * 0.42;
-          hierro.push(caja(0.14, 0.06, 0.14, px * 1.12, 0.03, pz * 1.12));
-          hierro.push(caja(0.1, 0.86, 0.1, px, 0.46, pz));
-          hierro.push(caja(0.08, 0.08, 0.24, px * 0.84, 0.78, pz * 0.84, 0, -a, 0));
-        }
-        const cuenco = new THREE.CylinderGeometry(0.6, 0.36, 0.34, 10);
-        cuenco.translate(0, 1.03, 0);
-        const aro = new THREE.TorusGeometry(0.57, 0.06, 5, 14);
-        aro.rotateX(Math.PI / 2);
-        aro.translate(0, 1.21, 0);
-        hierro.push(cuenco, aro);
-        mete(junta(hierro), esc.mats.hierro);
-        const brasas = new THREE.CircleGeometry(0.47, 10);
-        brasas.rotateX(-Math.PI / 2);
-        brasas.translate(0, 1.205, 0);
-        mete(brasas, troncoMat, false);
-        // troncos cruzados en el cuenco
-        mete(junta([caja(0.12, 0.1, 0.72, 0.08, 1.26, 0, 0.12, 0.2, 0), caja(0.11, 0.1, 0.64, -0.1, 1.27, 0.02, -0.15, -0.35, 0)]), troncoMat);
+        const hierroGeo = memoGeoFija('ah_brasero_hierro', () => {
+          const hierro: THREE.BufferGeometry[] = [];
+          for (let i = 0; i < 3; i++) {
+            const a = (i / 3) * Math.PI * 2 + 0.5, px = Math.cos(a) * 0.42, pz = Math.sin(a) * 0.42;
+            hierro.push(caja(0.14, 0.06, 0.14, px * 1.12, 0.03, pz * 1.12));
+            hierro.push(caja(0.1, 0.86, 0.1, px, 0.46, pz));
+            hierro.push(caja(0.08, 0.08, 0.24, px * 0.84, 0.78, pz * 0.84, 0, -a, 0));
+          }
+          const cuenco = new THREE.CylinderGeometry(0.6, 0.36, 0.34, 10);
+          cuenco.translate(0, 1.03, 0);
+          const aro = new THREE.TorusGeometry(0.57, 0.06, 5, 14);
+          aro.rotateX(Math.PI / 2);
+          aro.translate(0, 1.21, 0);
+          hierro.push(cuenco, aro);
+          return junta(hierro);
+        });
+        mete(hierroGeo, esc.mats.hierro);
+        const brasasGeo = memoGeoFija('ah_brasero_brasas', () => {
+          const g = new THREE.CircleGeometry(0.47, 10);
+          g.rotateX(-Math.PI / 2);
+          g.translate(0, 1.205, 0);
+          return g;
+        });
+        mete(brasasGeo, troncoMat, false);
+        const lenosGeo = memoGeoFija('ah_brasero_lenos', () =>
+          junta([caja(0.12, 0.1, 0.72, 0.08, 1.26, 0, 0.12, 0.2, 0), caja(0.11, 0.1, 0.64, -0.1, 1.27, 0.02, -0.15, -0.35, 0)])
+        );
+        mete(lenosGeo, troncoMat);
         // llama: mismos colores que los braseros de las Cumbres
         const fuego = new THREE.Group();
         const mats = matsFuego();
         for (let i = 0; i < 6; i++) {
-          const q = new THREE.ConeGeometry(0.22 - i * 0.015, 1.05 - i * 0.07, 6);
-          q.translate(0, 0.47, 0);
+          const q = memoGeoFija(`ah_llama_${i}`, () => {
+            const g = new THREE.ConeGeometry(0.22 - i * 0.015, 1.05 - i * 0.07, 6);
+            g.translate(0, 0.47, 0);
+            return g;
+          });
           const k = new THREE.Mesh(q, mats[i < 3 ? 0 : i < 5 ? 1 : 2]);
           k.position.set(Math.cos(i * 2.1) * 0.2 * (i < 5 ? 1 : 0), 1.2, Math.sin(i * 2.1) * 0.16 * (i < 5 ? 1 : 0));
           k.userData.own = true;
@@ -141,30 +157,32 @@ export function altarHelado(o: Obra): void {
         return true;
       },
       cierra: () => {
-        // arcos entre columnas consecutivas de cada fila, con carambanos colgando
-        for (const x of [-7, 7]) {
-          const zs = columnas.filter(([cx]) => Math.abs(cx - x) < 0.01).map(([, cz]) => cz).sort((a, b) => a - b);
-          for (let i = 0; i < zs.length - 1; i++) {
-            const z0 = zs[i], z1 = zs[i + 1], span = z1 - z0, radio = span / 2, zm = (z0 + z1) / 2;
-            const arco = new THREE.TorusGeometry(radio, 0.36, 4, 12, Math.PI);
-            arco.scale(1, 0.34, 1);
-            arco.rotateY(Math.PI / 2);
-            arco.translate(x, 3.1, zm);
-            arcos.push(arco);
-            for (let j = 0; j < 8; j++) {
-              const t = -radio + 0.55 + (j * (span - 1.1)) / 7;
-              const h = 0.28 + r() * 0.46;
-              const y = 3.1 + 0.34 * Math.sqrt(Math.max(0, radio * radio - t * t));
-              const cono = new THREE.ConeGeometry(0.065 + r() * 0.035, h, 5);
-              cono.rotateX(Math.PI);
-              cono.translate(x, y - h / 2 - 0.2, zm + t);
-              carambanos.push(cono);
+        if (!ya) {
+          // arcos entre columnas consecutivas de cada fila, con carambanos colgando
+          for (const x of [-7, 7]) {
+            const zs = columnas.filter(([cx]) => Math.abs(cx - x) < 0.01).map(([, cz]) => cz).sort((a, b) => a - b);
+            for (let i = 0; i < zs.length - 1; i++) {
+              const z0 = zs[i], z1 = zs[i + 1], span = z1 - z0, radio = span / 2, zm = (z0 + z1) / 2;
+              const arco = new THREE.TorusGeometry(radio, 0.36, 4, 12, Math.PI);
+              arco.scale(1, 0.34, 1);
+              arco.rotateY(Math.PI / 2);
+              arco.translate(x, 3.1, zm);
+              arcos.push(arco);
+              for (let j = 0; j < 8; j++) {
+                const t = -radio + 0.55 + (j * (span - 1.1)) / 7;
+                const h = 0.28 + r() * 0.46;
+                const y = 3.1 + 0.34 * Math.sqrt(Math.max(0, radio * radio - t * t));
+                const cono = new THREE.ConeGeometry(0.065 + r() * 0.035, h, 5);
+                cono.rotateX(Math.PI);
+                cono.translate(x, y - h / 2 - 0.2, zm + t);
+                carambanos.push(cono);
+              }
             }
           }
         }
-        if (arcos.length) pon(o, junta(arcos), piedraMat, false);
-        if (carambanos.length) pon(o, junta(carambanos), carambanoMat, false);
-        if (nieveGeos.length) pon(o, suaves(junta(nieveGeos)), nieveMat);
+        if (ya || arcos.length) pon(o, memoGeoFija(`${KP}_arcos`, () => junta(arcos)), piedraMat, false);
+        if (ya || carambanos.length) pon(o, memoGeoFija(`${KP}_carambanos`, () => junta(carambanos)), carambanoMat, false);
+        if (ya || nieveGeos.length) pon(o, memoGeoFija(`${KP}_nieve`, () => suaves(junta(nieveGeos))), nieveMat);
       },
     };
   });
@@ -188,7 +206,7 @@ export function altarHelado(o: Obra): void {
 
   // bloque de hielo celeste translucido sobre el altar
   const bloque = new THREE.Mesh(
-    junta([roca(0, 0, 0.92, 2.3, 903, 15, 0.12), roca(-0.75, 0.2, 0.42, 0.9, 904, 11, 0.15), roca(0.72, 0.25, 0.46, 1.1, 905, 11, 0.15)]),
+    memoGeoFija('ah_bloque_hielo', () => junta([roca(0, 0, 0.92, 2.3, 903, 15, 0.12), roca(-0.75, 0.2, 0.42, 0.9, 904, 11, 0.15), roca(0.72, 0.25, 0.46, 1.1, 905, 11, 0.15)])),
     mate(o, 'hielo', { color: 0xc8ecff, emissive: 0x2c6ea0, emissiveIntensity: 0.55, roughness: 0.12, transparent: true, opacity: 0.5, depthWrite: false })
   );
   bloque.position.set(0, 1.05, -16.0);
@@ -201,11 +219,14 @@ export function altarHelado(o: Obra): void {
   // espada vertical dentro del hielo
   const espada = new THREE.Group();
   // el dibujo del Colmillo, el mismo del inventario, de pie y con la punta hacia arriba
-  const dibujo = new THREE.TextureLoader().load(rutaAsset('assets/icons/weapon_frost_fang.png'));
-  dibujo.colorSpace = THREE.SRGBColorSpace;
+  if (!texColmilloCache) {
+    texColmilloCache = new THREE.TextureLoader().load(rutaAsset('assets/icons/weapon_frost_fang.png'));
+    texColmilloCache.colorSpace = THREE.SRGBColorSpace;
+    texColmilloCache.userData.shared = true;
+  }
   const hoja = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.9, 1.9),
-    new THREE.MeshBasicMaterial({ map: dibujo, transparent: true, alphaTest: 0.2, side: THREE.DoubleSide })
+    memoGeoFija('ah_espada_plane', () => new THREE.PlaneGeometry(1.9, 1.9)),
+    new THREE.MeshBasicMaterial({ map: texColmilloCache, transparent: true, alphaTest: 0.2, side: THREE.DoubleSide })
   );
   hoja.rotation.z = GIRO_COLMILLO;
   hoja.userData.own = true;
@@ -218,7 +239,7 @@ export function altarHelado(o: Obra): void {
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * Math.PI * 2 + 0.4, rad = 0.7 + (i % 3) * 0.55;
     const x = Math.cos(a) * rad, z = -14.25 + Math.sin(a) * rad * 0.55;
-    const q = new THREE.Mesh(roca(x, z, 0.18 + (i % 3) * 0.08, 0.28 + (i % 4) * 0.08, 910 + i, 7, 0.12), hieloMat);
+    const q = new THREE.Mesh(memoGeoFija(`ah_trozo_${i}`, () => roca(x, z, 0.18 + (i % 3) * 0.08, 0.28 + (i % 4) * 0.08, 910 + i, 7, 0.12)), hieloMat);
     q.position.y = 0.05;
     q.castShadow = true;
     q.receiveShadow = true;
@@ -237,7 +258,7 @@ export function altarHelado(o: Obra): void {
   // reja de hielo que cierra la salida durante las oleadas
   const reja = new THREE.Group();
   for (let i = -3; i <= 3; i++) {
-    const q = new THREE.Mesh(roca(i * 0.82, 19.05, 0.3 + (i % 3) * 0.04, 1.8 + Math.abs(i % 2) * 0.3, 940 + i, 7, 0.15), hieloMat);
+    const q = new THREE.Mesh(memoGeoFija(`ah_reja_${i}`, () => roca(i * 0.82, 19.05, 0.3 + (i % 3) * 0.04, 1.8 + Math.abs(i % 2) * 0.3, 940 + i, 7, 0.15)), hieloMat);
     q.position.y = 0.05;
     q.castShadow = false;
     q.receiveShadow = true;
