@@ -1,0 +1,12 @@
+# Encargo 62: tres dibujos para el relámpago encadenado
+`storm_lash` (Hoja de Vado con triángulo; Daga y Sable Salino con círculo) casi no se ve: 55 píxeles a plena pantalla (`docs/PODERES_LEGIBLES.md`). Lo lanza `src/juego/combateSelaExtra.ts`; cuando encadena rivales solo sale una estela fina.
+1. Haz tres variantes, elegibles con `?relampago=A|B|C` (sin parámetro, todo igual que hoy): A = rayo quebrado continuo entre Sela y cada rival encadenado, dos o tres ramas cortas; B = látigo curvo de luz que recorre la cadena de rival en rival; C = cadena de chispas gruesas, la más parecida al aspecto antiguo de la etiqueta `prueba-27-dic`.
+2. Mismo color que hoy, mismo daño, alcance y duración. Brillo contenido (el autor pidió poco bloom): luminancia máxima 0,9, como `TOPE_BRILLO_SELA` en `src/systems/proyectiles.ts`. Sin crear materiales ni geometrías por lanzamiento: reutiliza de un grupo fijo. Que respete los efectos reducidos.
+3. Comparativa `.pruebas/relampago/comparativa.jpg`: columnas = hoy, A, B, C; filas = 1 rival, 3 rivales, 8 rivales sobre nieve, noche. Recortes grandes, con su letra escrita. Y un GIF o tira de 6 fotogramas por variante.
+4. Amplía `tools/pruebas/legible.mjs` para medir las tres con el mínimo de los otros poderes.
+Pruebas extra: legible, hechizos, particulas, `enjambre.mjs --cantidades=12,22 --ms=8000`.
+
+PRUEBAS (dos a la vez como mucho): `npm run -s check`, `npm run -s contenido`, `. .pruebas/listo.sh`, y `PAGINA=.pruebas/lead.html timeout 290 node --experimental-websocket tools/pruebas/X.mjs`. Siempre `sombreadores` y `fugas`; más las que toque tu cambio. Las capturas se sacan con el bucle parado y `game.interno.postfx.composer.render()` antes de leer el lienzo (mira cómo lo hace `tools/pruebas/sombreadores.mjs`). En GLSL, `max` y `min` aceptan solo 2 argumentos.
+
+REGLAS: trabaja SOLO en el directorio actual. export PATH=$HOME/.nvm/versions/node/v24.24.0/bin:$PATH. PROHIBIDO: git que cambie algo (commit, push, checkout, stash, reset, restore), instalar, borrar lo que no creaste, subir o publicar nada. No decidas nada creativo: el autor elige sonidos, iconos, estilo, colores y textos; tú preparas opciones apagadas por defecto. Lee `DECISIONES.md` y no propongas lo ya rechazado ni preguntes lo ya decidido. Español latino neutral, sin modismos. Guarda avances en archivos según terminas cada parte: el equipo se suspende a una hora fija y solo cuenta lo guardado.
+Termina con ## Findings (qué hiciste, archivos, resultado literal de cada prueba, dudas) y ## Status.
