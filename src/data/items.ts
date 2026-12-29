@@ -88,16 +88,18 @@ export function buildEquipmentAcquisitionPayload(
   if (eq.hpBonus > 0) statParts.push(`PV +${eq.hpBonus}`);
   if (eq.mag > 0) statParts.push(`MAG +${eq.mag}`);
   if (eq.spd > 0) statParts.push(`VEL +${eq.spd}`);
+  const esAscenso = eq.id === 'acc.ascenso';
   return {
     id: eq.id,
     name: eq.name,
     rarity: eq.rarity,
-    nivel: nivelEquipo(eq),
+    nivel: esAscenso ? undefined : nivelEquipo(eq),
     categoryLabel: eq.popupCategory ?? (eq.slot === 'armor' ? _t('objetos_ui.armadura') : _t('objetos_ui.tesoro_reliquia')),
     kind: 'relic',
     icon: eq.icon,
     description: eq.description,
-    statsText: statParts.length > 0 ? statParts.join(' · ') : undefined,
+    statsText: esAscenso ? _t('ascenso.resumen') : statParts.length > 0 ? statParts.join(' · ') : undefined,
+    passiveText: esAscenso ? _t('ascenso.ficha') : undefined,
     nextAction: eq.nextAction,
     nextActionQuestType: eq.nextActionQuestType ?? 'side',
   };

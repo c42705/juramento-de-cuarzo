@@ -12,6 +12,7 @@ import type { StatusType } from '../types';
 import type { Elemento } from '../data/combos';
 import { disposeObject } from '../world/scenery';
 import type { JuramentoGame } from '../main';
+import { resuelveInicioAscenso } from './ascenso';
 
 /** Enemigos comunes con huesos: que ataque eligen, como lo avisan y que hace al caer. Poses en data/bichosLibreto.ts */
 
@@ -296,6 +297,7 @@ function eligeAtaqueSubjefe(this: JuramentoGame, e: LiveEnemy, dist: number, tap
   else if (a.largo) { tx = e.x + dirX * a.largo; tz = e.z + dirZ * a.largo; }
   e.ataque = { id, dur: e.telegraph, x0: e.x, z0: e.z, tx, tz, soltado: false, dirX, dirZ };
   if (!e.musicaSubjefe) { e.musicaSubjefe = true; this.audio.playBossPhaseBgm(1); }
+  resuelveInicioAscenso(this, e);
   this.audio.suena(son.aviso, { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 });
   if (lejos) { e.specialCooldown = (a.espera ?? 6) * e.cadenceMult * (0.85 + Math.random() * 0.4); this.turnoBicho = 1.1; }
   const mat = e.telegraphRing.material as THREE.MeshBasicMaterial;

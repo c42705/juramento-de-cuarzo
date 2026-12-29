@@ -9,6 +9,7 @@ import { getBuyPrice, getEquipmentSellPrice, getItemSellPrice, playerEconomy } f
 import { saveProgress } from '../systems/storage';
 import { OBJETO_ESTADO } from '../systems/estados';
 import { vidaMaxima } from '../systems/progression';
+import { multVidaAscenso } from './ascenso';
 import { revisaMisiones } from './historia';
 import { antidotoAltar } from './altarHelado';
 import type { AcquisitionPopupPayload, ArmorId, AccessoryId, MenuTabId, SpellId, WeaponId } from '../types';
@@ -196,7 +197,8 @@ export function equipGear(this: JuramentoGame, gid: ArmorId | AccessoryId): void
   if (!def) return;
   const armAntes = EQUIPMENT[this.progress.equippedArmor]?.hpBonus ?? 0;
   const relAntes = EQUIPMENT[this.progress.equippedAccessory]?.hpBonus ?? 0;
-  const maxEsperado = vidaMaxima(this.progress.level, armAntes, relAntes);
+  const multAntes = multVidaAscenso(this.progress.equippedAccessory);
+  const maxEsperado = vidaMaxima(this.progress.level, armAntes, relAntes, multAntes);
   if (def.slot === 'armor') {
     this.progress.equippedArmor = gid as ArmorId;
     this.applyEquippedArmorSprite();
@@ -207,12 +209,17 @@ export function equipGear(this: JuramentoGame, gid: ArmorId | AccessoryId): void
   }
   const armNueva = EQUIPMENT[this.progress.equippedArmor]?.hpBonus ?? 0;
   const relNueva = EQUIPMENT[this.progress.equippedAccessory]?.hpBonus ?? 0;
+  const multNueva = multVidaAscenso(this.progress.equippedAccessory);
   // si la vida venia de la formula, recalcula con el nivel; si se fijo aparte, solo ajusta el bonus del equipo
-  this.progress.maxHp =
+  this.progress.maxHp = Math.max(
+    1,
     this.progress.maxHp === maxEsperado
-      ? vidaMaxima(this.progress.level, armNueva, relNueva)
-      : this.progress.maxHp + (armNueva - armAntes) + (relNueva - relAntes);
-  this.progress.hp = Math.min(this.progress.maxHp, this.progress.hp);
+      ? vidaMaxima(this.progress.level, armNueva, relNueva, multNueva)
+      : Math.round((this.progress.maxHp / multAntes + (armNueva - armAntes) + (relNueva - relAntes)) * multNueva)
+  );
+  if (this.progress.hp > 0) {
+    this.progress.hp = Math.max(1, Math.min(this.progress.maxHp, this.progress.hp));
+  }
   this.audio.suena('equipar', { canal: 'interfaz', volume: 0.76, rate: 1, jitter: 0.015, minGapMs: 55 }, () => this.audio.sfx('ui'));
   void saveProgress(this.snapshotProgress());
   this.openMenu();

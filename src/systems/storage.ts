@@ -8,6 +8,7 @@ import { CRAFT_RECIPES, RECETAS_INICIALES, recetasHeredadas } from '../data/reci
 import { deleteState, loadState, saveState } from '@pillowfort/web-kit/platform';
 import { idiomaInicial } from '../i18n';
 import { reparaLlaves } from '../juego/llaves';
+import { ACC_ASCENSO, MARCA_ASCENSO, multVidaAscenso, puertaLlavesCompletas } from '../juego/ascenso';
 import type { AccessoryId, ArmorId, ElementType, PersistentProgress, PostFxLevel, SpellId, UserSettings, WeaponId, ZoneId } from '../types';
 import { cargaMaxDe, leeEquipos } from './equipos';
 import { deEscalaVieja, expParaSubir, nivelInicial, NIVEL_MAX } from './nivel';
@@ -177,9 +178,10 @@ export async function loadProgress(clave = SAVE_KEY): Promise<{ hasSave: boolean
     const maxHp = vidaMaxima(
       level,
       EQUIPMENT[equippedArmor]?.hpBonus ?? 0,
-      EQUIPMENT[equippedAccessory]?.hpBonus ?? 0
+      EQUIPMENT[equippedAccessory]?.hpBonus ?? 0,
+      multVidaAscenso(equippedAccessory)
     );
-    const hp = raw.escala === 99 && Number.isFinite(raw.hp) && raw.hp! > 0 ? Math.min(maxHp, raw.hp!) : maxHp;
+    const hp = raw.escala === 99 && Number.isFinite(raw.hp) && raw.hp! > 0 ? Math.max(1, Math.min(maxHp, raw.hp!)) : maxHp;
 
     const ordenHechizos: Partial<Record<WeaponId, (SpellId | null)[]>> = {};
     const rawOrden = raw.ordenHechizos && typeof raw.ordenHechizos === 'object' ? (raw.ordenHechizos as Record<string, unknown>) : {};
@@ -331,6 +333,10 @@ export async function loadProgress(clave = SAVE_KEY): Promise<{ hasSave: boolean
     merged.ordenHechizos = ordenHechizos;
     merged.marcas = Array.isArray(raw.marcas) ? raw.marcas.filter((x) => typeof x === 'string') : [];
     reparaLlaves(merged.marcas, merged.inventory);
+    if (puertaLlavesCompletas(merged) && !merged.marcas.includes(MARCA_ASCENSO)) {
+      merged.marcas.push(MARCA_ASCENSO);
+      if (!merged.ownedEquipment.includes(ACC_ASCENSO)) merged.ownedEquipment.push(ACC_ASCENSO);
+    }
     merged.misionPasos = Object.fromEntries(Object.entries(raw.misionPasos ?? {}).filter(([k, v]) => k in MISIONES && Number.isInteger(v?.paso) && Number.isFinite(v?.cuenta)));
     // partidas de antes: lo ya cumplido cuenta como premiado
     merged.misionesHechas = Array.isArray(raw.misionesHechas)

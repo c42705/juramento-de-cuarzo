@@ -19,6 +19,7 @@ import {
   type EstadoPuertaEmblema,
 } from '../world/zonas/puertaEmblema';
 import { revisaMisiones } from './historia';
+import { otorgaAscenso } from './ascenso';
 import { claveDeMarcaLlave, INFO_LLAVE } from './llaves';
 import type { JuramentoGame } from '../main';
 
@@ -338,6 +339,7 @@ function colocaLlavesSinEscena(g: JuramentoGame): void {
     if (todas && evaluateGateUnlocked('gate.alto_sello_ascent', g.progress)) emb.fijaSeparacion(SEPARACION_MAX);
     emb.repinta();
   }
+  if (todas) otorgaAscenso(g);
   g.refreshQuestMarkers();
   revisaMisiones(g);
   void saveProgress(g.snapshotProgress());
@@ -438,6 +440,7 @@ function cierraEscena(g: JuramentoGame, completaConSalto: boolean): void {
   }
 
   if (estabaActiva) {
+    if (puertaCompleta(g.progress)) otorgaAscenso(g);
     g.refreshQuestMarkers();
     revisaMisiones(g);
     void saveProgress(g.snapshotProgress());

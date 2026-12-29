@@ -24,6 +24,7 @@ import { disposeObject } from '../world/scenery';
 import { WEAPON_VFX_PROFILES, type ActiveVfx, empujarDeColisionadores } from './comun';
 import { consumeCupoImpacto, consumeCupoMuerte, escalaCantidad } from '../systems/presupuestoVfx';
 import { musicaDeZona } from './escena';
+import { multDanoAscenso } from './ascenso';
 import type { JuramentoGame } from '../main';
 
 export function damageEnemy(this: JuramentoGame,
@@ -203,6 +204,7 @@ export function damageEnemy(this: JuramentoGame,
   // fase III: el cristal ya conoce las armas legendarias y las aguanta mejor
   const duro = enemy.arch.isBoss && enemy.phase === 3;
   if (duro) mult *= elementoDe(this.progress.equippedWeapon) === 'acero' ? 0.9 : 0.6;
+  mult *= multDanoAscenso(this, enemy, isDot);
   const finalDmg = Math.min(DANO_MAX, Math.max(4, Math.round(baseDmg * mult * potencia(this.progress.level))));
   enemy.hp -= finalDmg;
   if (enemy.esSubjefe && !enemy.musicaSubjefe && enemy.hp > 0) {

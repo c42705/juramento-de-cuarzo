@@ -26,6 +26,7 @@ import { faseTransicionJefe } from './enemigosFase';
 import { visualEnemigo } from './enemigosVisual';
 import { sobrecargaJefe } from './enemigosSobrecarga';
 import { colocaEnemigo, enemigoPasivo, enemigoMuerto } from './enemigosBucle';
+import { resuelveInicioAscenso } from './ascenso';
 
 export function updateEnemies(this: JuramentoGame, dt: number): void {
   const px = this.playerGroup.position.x;
@@ -127,6 +128,11 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
         applyStatus(e.statuses, 'haste', 5.5);
         this.vfxParticles.ringBurst(e.x, 0.5, e.z, 2.0, 0xffe478, 14);
       }
+    }
+
+    // Inicio de pelea contra custodio o subjefe: resuelve el cobro de Ascenso una sola vez
+    if ((e.arch.isBoss || e.esSubjefe) && dist <= e.arch.aggroRange) {
+      resuelveInicioAscenso(this, e);
     }
 
     // Aviso de nivel recomendado al acercarse a un custodio dormido

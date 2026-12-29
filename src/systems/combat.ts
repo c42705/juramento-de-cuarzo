@@ -172,6 +172,8 @@ export interface LiveEnemy {
   vozPendiente?: boolean;
   /** ya se aviso del nivel recomendado al acercarse dormido */
   avisoNivel?: boolean;
+  /** Estado de cobro del accesorio Ascenso para esta pelea */
+  ascenso?: 'pagado' | 'sin_pago' | 'omitido';
   phaseTransitionWaitTimer?: number;
   phaseTransitionAnim?: number;
   repulsionRing?: THREE.Mesh;

@@ -4,6 +4,7 @@ import { SUBJEFES } from '../data/subjefes';
 import type { JuramentoGame } from '../main';
 import { playerEconomy } from '../systems/economy';
 import { vidaMaxima } from '../systems/progression';
+import { multVidaAscenso } from './ascenso';
 import { cargaHeroina, cargaMarca, guardaHeroina, guardaMarca, pausaGuardado } from '../systems/storage';
 import type { PersistentProgress, ZoneId } from '../types';
 import type { LiveEnemy } from '../systems/combat';
@@ -83,7 +84,7 @@ function entra(g: JuramentoGame, sela = g.progress): void {
   const r = g.rush!, paso = RUTA[r.i], p = structuredClone(sela); // lo que se haya cambiado de equipo se conserva
   for (const s of SUBJEFES) p.subjefesVencidos[s.fragmento] = s.id !== paso.kind;
   p.bossesDefeated = { centinela: paso.kind !== 'centinela', maren: paso.kind !== 'maren', rey_ciego: paso.kind !== 'rey_ciego' };
-  p.maxHp = vidaMaxima(p.level, EQUIPMENT[p.equippedArmor]?.hpBonus ?? 0, EQUIPMENT[p.equippedAccessory]?.hpBonus ?? 0);
+  p.maxHp = vidaMaxima(p.level, EQUIPMENT[p.equippedArmor]?.hpBonus ?? 0, EQUIPMENT[p.equippedAccessory]?.hpBonus ?? 0, multVidaAscenso(p.equippedAccessory));
   p.hp = p.maxHp;
   p.atb = g.maxAtb;
   p.inventory = { ...r.bolsas[r.i] };

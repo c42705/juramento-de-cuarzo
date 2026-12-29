@@ -33,23 +33,26 @@ const r = await build({
 });
 const M = await import('data:text/javascript;base64,' + Buffer.from(r.outputFiles[0].text).toString('base64'));
 const {
-  FACTOR_EXP, EXP, NIVEL_ZONA, NIVEL_CUSTODIO, nivelDeZona, nivelCustodio, aguante, escalaNivel, potencia,
+  FACTOR_EXP, NIVEL_CORTE_EXP, FACTOR_EXP_ALTO, EXP_MULT_LLAVE, NIVELES_OJOS,
+  EXP, NIVEL_ZONA, NIVEL_CUSTODIO, nivelDeZona, nivelCustodio, aguante, escalaNivel, potencia,
   crecimiento, expComun, vidaComun, vidaMaxima, topeDanoComun, ganaExp, getStats, refuerza,
   PLANOS, ENEMY_ARCHETYPES, SUBJEFES, RIVALES, MISIONES, cumple, cierra, createDefaultProgress,
 } = M;
 
 const ORDEN = [
-  'vado_ceniza', 'prados_ceniza', 'sendero_molino', 'marisma_sal', 'balsa_hundida',
+  'vado_ceniza', 'prados_ceniza', 'sendero_molino', 'marisma_sal', 'balsa_hundida', 'altar_helado',
   'cripta_ceniza', 'camara_horno', 'capilla_escarcha', 'abside_coro', 'vega_cuarzo',
-  'claustro_juicio', 'bosque_petrificado', 'sima_cuarzo', 'minas_cuarzo', 'cumbres_heladas', 'alto_sello',
+  'claustro_juicio', 'bosque_petrificado', 'raiz_padre', 'sima_cuarzo',
+  'minas_cuarzo', 'veta_madre', 'cumbres_heladas', 'campanario_viento', 'alto_sello',
 ];
 const JEFES = { vega_cuarzo: 'centinela', sima_cuarzo: 'maren', alto_sello: 'rey_ciego' };
 const SUB_KINDS = new Set(SUBJEFES.map((s) => s.id));
 const NOMBRE = {
   vado_ceniza: 'Vado Ceniza', prados_ceniza: 'Prados', sendero_molino: 'Sendero', marisma_sal: 'Marisma',
-  balsa_hundida: 'Balsa', cripta_ceniza: 'Cripta', camara_horno: 'Camara', capilla_escarcha: 'Capilla',
-  abside_coro: 'Abside', vega_cuarzo: 'Vega', claustro_juicio: 'Claustro', bosque_petrificado: 'Bosque',
-  sima_cuarzo: 'Sima', minas_cuarzo: 'Minas', cumbres_heladas: 'Cumbres', alto_sello: 'Alto Sello',
+  balsa_hundida: 'Balsa', altar_helado: 'Altar Helado', cripta_ceniza: 'Cripta', camara_horno: 'Camara',
+  capilla_escarcha: 'Capilla', abside_coro: 'Abside', vega_cuarzo: 'Vega', claustro_juicio: 'Claustro',
+  bosque_petrificado: 'Bosque', raiz_padre: 'Raiz Padre', sima_cuarzo: 'Sima', minas_cuarzo: 'Minas',
+  veta_madre: 'Veta Madre', cumbres_heladas: 'Cumbres', campanario_viento: 'Campanario', alto_sello: 'Alto Sello',
 };
 
 // Equipo normal de cada tramo (mismo criterio que la tabla del informe, apartado 2)
@@ -139,12 +142,12 @@ for (const zona of ORDEN) {
     const S = cierra(progress, id, m);
     for (const s of S) if (s.que === 'exp') darExp('mision', s.cantidad);
   }
-  // Cofre principal de cada mazmorra (plano) segun el nivel de su zona
-  if (PLANOS[zona]) darExp('cofre', EXP.cofre(NIVEL_ZONA[zona][0]));
+  // Cofre principal de cada mazmorra (solo si el plano tiene cofres) segun el nivel de su zona
+  if (PLANOS[zona]?.cofres?.length) darExp('cofre', EXP.cofre(NIVEL_ZONA[zona][0]));
   // Subjefe de la sala
   const sub = SUBJEFES.find((s) => s.zona === zona);
   if (sub) {
-    darExp('subjefe', EXP.subjefe(sub.nivel));
+    darExp('subjefe', EXP.subjefe(sub.nivel, Boolean(sub.llave)));
     progress.subjefesVencidos[sub.fragmento] = true;
   }
   // Custodio
@@ -207,17 +210,18 @@ for (const [zona, kinds] of Object.entries(tiposZona)) {
   }
 }
 
-console.log(`FACTOR_EXP=${FACTOR_EXP}  EXP_MULT=${JSON.stringify(EXP.MULT ?? M.EXP_MULT)}`);
+console.log(`FACTOR_EXP=${FACTOR_EXP}  NIVEL_CORTE_EXP=${NIVEL_CORTE_EXP}  FACTOR_EXP_ALTO=${FACTOR_EXP_ALTO}  EXP_MULT=${JSON.stringify(EXP.MULT ?? M.EXP_MULT)}  EXP_MULT_LLAVE=${EXP_MULT_LLAVE}`);
 console.log('Zona          | Nv entra | Nv sale | Nv comun | Comunes | Tajos | Golpes Sela');
 console.log('--------------|----------|---------|----------|---------|-------|------------');
 for (const f of filas) {
   console.log(`${f.zona.padEnd(13)} | ${String(f.entrada).padStart(8)} | ${String(f.salida).padStart(7)} | ${String(f.nivelComun).padStart(8)} | ${String(f.n).padStart(7)} | ${f.tajos.padStart(5)} | ${f.golpes.padStart(11)}`);
 }
 const c = checkpoints.centinela, ma = checkpoints.maren, rey = checkpoints.rey_ciego;
+const finalOjos = Math.min(99, progress.level + NIVELES_OJOS);
 console.log(`Centinela (Nv ${c.nivelJefe}): Sela Nv ${c.nivel} (pedido 28+-3)`);
 console.log(`Maren (Nv ${ma.nivelJefe}): Sela Nv ${ma.nivel} (pedido 50+-4)`);
 console.log(`Rey Ciego (Nv ${rey.nivelJefe}): Sela Nv ${rey.nivel} (pedido 80-88)`);
-console.log(`EXP total: ${JSON.stringify(totalExp)}; final Nv ${progress.level}`);
+console.log(`EXP total: ${JSON.stringify(totalExp)}; tras Rey Ciego Nv ${progress.level} (xp ${progress.xp}); final con Ojos Abiertos (+${NIVELES_OJOS}) Nv ${finalOjos}`);
 console.log(`Comunes a su mismo nivel (por zona): tajos ${peorTajos[0]}-${peorTajos[1]} (pedido 3-6), golpes que aguanta Sela ${peorGolpes[0]}-${peorGolpes[1]} (minimo 6)`);
 const ok = c.nivel >= 25 && c.nivel <= 31 && ma.nivel >= 46 && ma.nivel <= 54 && rey.nivel >= 80 && rey.nivel <= 88 && !malos.length;
 if (malos.length) console.log('Fuera de rango:', malos.slice(0, 8).join(' | '));

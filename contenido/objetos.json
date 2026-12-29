@@ -488,6 +488,22 @@
       "icon": "assets/icons/acc_summit_bell.png",
       "popupCategory": "Tesoro · Reliquia",
       "description": "Badajo forrado de fieltro antiguo que apagó las campanas en las vigilias de invierno. Da temple y firmeza en las cumbres. (DEF +6, PV +40, MAG +6, VEL +1,5)"
+    },
+    "acc.ascenso": {
+      "id": "acc.ascenso",
+      "slot": "accessory",
+      "name": "Ascenso",
+      "tier": 5,
+      "rarity": "LEGENDARY",
+      "def": 0,
+      "hpBonus": 0,
+      "mag": 0,
+      "spd": 0,
+      "price": 0,
+      "sellValue": 0,
+      "icon": "assets/icons/acc_amber_heart.png",
+      "popupCategory": "Reliquia · Sello Unido",
+      "description": "[Borrador] Reliquia nacida al fundir las tres llaves en la puerta de Alto Sello. Nombre, icono y sonidos provisionales."
     }
   },
   "objetos": {
