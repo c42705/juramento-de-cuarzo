@@ -228,12 +228,17 @@ function abreCofreSuelto(g: JuramentoGame, inter: ZoneInteractable): void {
   g.impactVfx.ring(inter.x, inter.z, 2.6, 0xffd46a);
   g.vfxParticles.burst(inter.x, 0.8, inter.z, 0xffd46a, 22, { speed: 2.4, upward: 3.2, gravity: 5, life: 0.8, spread: 0.4 });
   const tapa = c.tapa, t0 = performance.now();
-  const gira = (): void => {
-    const k = Math.min(1, (performance.now() - t0) / 500);
-    if (tapa) tapa.rotation.x = -1.9 * (1 - (1 - k) ** 3);
-    if (k < 1) requestAnimationFrame(gira);
-  };
-  gira();
+  if (tapa) {
+    const gira = (): void => {
+      let o: THREE.Object3D | null = tapa;
+      while (o && o !== g.scene) o = o.parent;
+      if (o !== g.scene) return;
+      const k = Math.min(1, (performance.now() - t0) / 500);
+      tapa.rotation.x = -1.9 * (1 - (1 - k) ** 3);
+      if (k < 1) requestAnimationFrame(gira);
+    };
+    gira();
+  }
   void saveProgress(g.snapshotProgress());
 }
 

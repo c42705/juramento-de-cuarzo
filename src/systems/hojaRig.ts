@@ -12,9 +12,10 @@ type Estado = 'reposo' | 'arrodillado' | 'aturdido' | 'guardia';
 
 interface Pieza { hueso: number; blanda: number; v0: number; n: number; /** pieza del arma o colgada de ella: se corrige rigida contra el suelo */ arma: boolean }
 interface Malla {
-  v: Vista; nombres: string[]; padre: number[]; piezas: Pieza[]; rest: Float32Array; libre: boolean;
+  v: Vista; nombres: string[]; claves: string[]; padre: number[]; piezas: Pieza[]; rest: Float32Array; libre: boolean;
   /** lado del ala respecto a su hueso y punta del arma pintada (respecto al puno) */
   ala: Record<string, number>; punta: [number, number];
+  X: number[]; Y: number[]; A: number[];
   pos: THREE.BufferAttribute; nor: THREE.BufferAttribute; uv: THREE.BufferAttribute; idx: [THREE.BufferAttribute, THREE.BufferAttribute];
 }
 
@@ -60,7 +61,8 @@ function malla(v: Vista, atlas: number[], libre: boolean): Malla {
   const padre = nombres.map((k) => (k === 'pies' && nombres.indexOf('falda') < nombres.indexOf(k) ? nombres.indexOf('falda') : v.huesos[k][0] ? nombres.indexOf(v.huesos[k][0]!) : -1)); // los pies de Maren cuelgan de la falda
   for (const q of piezas) for (let i = q.hueso; i >= 0; i = padre[i]) if (nombres[i] === 'arma') { q.arma = true; break; }
   return {
-    v, nombres, piezas, libre, ala, punta, rest: new Float32Array(rest), padre,
+    v, nombres, claves: [...nombres, 'x', 'y', 'ik', 'agarre', 'alas'], piezas, libre, ala, punta, rest: new Float32Array(rest), padre,
+    X: new Array(nombres.length).fill(0), Y: new Array(nombres.length).fill(0), A: new Array(nombres.length).fill(0),
     pos: new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage),
     nor: new THREE.BufferAttribute(nor, 3),
     uv: new THREE.BufferAttribute(new Float32Array(uv), 2),
@@ -68,6 +70,8 @@ function malla(v: Vista, atlas: number[], libre: boolean): Malla {
   };
 }
 const TAU = Math.PI * 2;
+const PARES_BRAZOS = [['brazoA', 'manoA'], ['brazoB', 'manoB']] as const;
+const PIES = ['pieA', 'pieB'] as const;
 /** diferencia de angulos por el camino corto */
 const corto = (a: number): number => a - TAU * Math.round(a / TAU);
 
@@ -104,6 +108,9 @@ export class HojaRig {
   private rumbo = 0;
   private meta = 0;
   private readonly sitio: Record<string, [number, number]> = {};
+  private readonly armaRx: number[] = [];
+  private readonly armaRy: number[] = [];
+  private readonly armaVi: number[] = [];
   mira: 1 | -1 = 1;
 
   static existe(kind: string): boolean {
@@ -306,7 +313,7 @@ export class HojaRig {
         if (antes && this.m.libre && arma !== undefined && !this.clip) this.cur.arma = arma * 0.5 + (pose.arma ?? 0) * 0.5;
       }
     }
-    const claves = [...this.m.nombres, 'x', 'y', 'ik', 'agarre', 'alas'];
+    const claves = this.m.claves;
     const sub = Math.max(1, Math.ceil(dt / 0.012)), h = dt / sub;
     for (let s = 0; s < sub; s++) for (const k of claves) {
       const v = this.vel[k] ?? 0, q = this.cur[k] ?? 0, r = k === 'arma' && this.m.libre ? 0.86 : 1;
@@ -346,10 +353,10 @@ export class HojaRig {
     e.pelo = Math.sin(t * 1.9) * 0.05 + 0.12 * and - lat * 0.03; e.venda = Math.sin(t * 2.3) * 0.09 + 0.1 * and - lat * 0.05 + g * 0.3;
     const kCapa = this.vista === 'rodilla' ? 0.15 : 1;
     e.capa = (e.faldaT ?? 0) * kCapa; e.capaB = -(e.faldaT ?? 0) * kCapa;
-    const flotaMeta = bate && (libre || !['ataque', 'rodilla'].includes(this.vista)) ? 1 : 0;
+    const flotaMeta = bate && (libre || (this.vista !== 'ataque' && this.vista !== 'rodilla')) ? 1 : 0;
     this.flotaK += (flotaMeta - this.flotaK) * Math.min(1, Math.max(0.016, this.dtUlt) * 10);
     const sube = flota * this.flotaK * (1 + 0.45 * Math.sin(t * 1.6));
-    const P = v.huesos, X: number[] = [], Y: number[] = [], A: number[] = [], [, rx, ry] = P.raiz;
+    const P = v.huesos, X = this.m.X, Y = this.m.Y, A = this.m.A, [, rx, ry] = P.raiz;
     const de = (i: number, a: number): void => {
       const p = padre[i], [, hx, hy] = P[H[i]], [, px, py] = P[H[p]], dx = (hx - px) * esc, dy = (py - hy) * esc, C = Math.cos(A[p]), S = Math.sin(A[p]);
       X[i] = X[p] + dx * C - dy * S;
@@ -382,7 +389,7 @@ export class HojaRig {
       if (k.startsWith('pierna')) Y[i] += alza(k) * 0.05;
     }
     // en vistas pintadas donde las manos cuelgan del arma, el brazo superior gira hacia su mano para no abrir hueco en el codo
-    if (!libre) for (const [bN, mN] of [['brazoA', 'manoA'], ['brazoB', 'manoB']] as const) {
+    if (!libre) for (const [bN, mN] of PARES_BRAZOS) {
       const iB = H.indexOf(bN), iM = H.indexOf(mN);
       if (iB >= 0 && iM >= 0 && P[mN][0] === 'arma') {
         const rdx = (P[mN][1] - P[bN][1]) * esc, rdy = (P[bN][2] - P[mN][2]) * esc;
@@ -413,7 +420,7 @@ export class HojaRig {
     // el pie mas bajo pisa siempre el suelo
     if (libre && P.pieA) {
       let bajo = 9;
-      for (const k of ['pieA', 'pieB']) {
+      for (const k of PIES) {
         const i = H.indexOf(k), alto = (v.suelo - P[k][2]) * esc;
         bajo = Math.min(bajo, Y[i] - alto - Math.abs(Math.sin(A[i])) * 0.05);
       }
@@ -459,7 +466,8 @@ export class HojaRig {
     });
     // el arma y lo que cuelga de ella (manos, incensario) se apoyan en el suelo como una pieza rigida
     if (caido && iA >= 0) {
-      const Px = X[iA] * mx, Py = Y[iA], rx: number[] = [], ry: number[] = [], vi: number[] = [];
+      const Px = X[iA] * mx, Py = Y[iA], rx = this.armaRx, ry = this.armaRy, vi = this.armaVi;
+      rx.length = 0; ry.length = 0; vi.length = 0;
       for (const q of this.m.piezas) if (q.arma) for (let j = q.v0; j < q.v0 + q.n; j++) { vi.push(j); rx.push(pos[j * 3] - Px); ry.push(pos[j * 3 + 1] - Py); }
       if (vi.length) {
         const bajo = (d: number): number => { const c = Math.cos(d), s = Math.sin(d); let m = 9; for (let z = 0; z < rx.length; z++) m = Math.min(m, rx[z] * s + ry[z] * c); return Py + m; };

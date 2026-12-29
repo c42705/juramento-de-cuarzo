@@ -7,6 +7,7 @@ import { vidaMaxima } from '../systems/progression';
 import { cargaHeroina, cargaMarca, guardaHeroina, guardaMarca, pausaGuardado } from '../systems/storage';
 import type { PersistentProgress, ZoneId } from '../types';
 import type { LiveEnemy } from '../systems/combat';
+import { disposeObject } from '../world/scenery';
 import { musicaDeZona } from './escena';
 import { alVolverAlTitulo } from './altarHelado';
 import { muestraLogoDerrota } from '../ui/hud/logos';
@@ -99,7 +100,7 @@ function entra(g: JuramentoGame, sela = g.progress): void {
   g.screen = 'playing';
   g.loadZone(paso.zona, paso.x, paso.z);
   // solo el jefe: ni guardias, ni bichos de la zona
-  for (const e of g.enemies) if (e.arch.kind !== paso.kind) { e.statusParticles?.dispose(); e.bicho?.rig.dispose(); g.scene.remove(e.group); }
+  for (const e of g.enemies) if (e.arch.kind !== paso.kind) { e.statusParticles?.dispose(); e.rig?.dispose(); e.bicho?.rig.dispose(); g.scene.remove(e.group); disposeObject(e.group); }
   g.enemies = g.enemies.filter((e) => e.arch.kind === paso.kind);
   for (const e of g.enemies) e.arch = { ...e.arch, aggroRange: 40 }; // aqui nadie espera a que se acerquen
   g.updateTouchControls();

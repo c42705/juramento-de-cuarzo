@@ -24,6 +24,8 @@ import type { JuramentoGame } from '../main';
 import { getStats, getWeaponElementalAdvantage } from './combateSelaBase';
 import { pierdeLlamaPorEsquiva } from './altarHelado';
 
+const _diferidosCopia: { t: number; f: () => void }[] = [];
+
 export function updateArma(this: JuramentoGame, dt: number, rawDt: number): void {
   const wid = this.progress.equippedWeapon, leg = LEGENDARIAS[wid], el = elementoDe(wid), p = this.playerGroup.position, act = this.rig.busy;
   if (this.colorGuia !== (leg?.color ?? 0xf0c258)) {
@@ -35,18 +37,30 @@ export function updateArma(this: JuramentoGame, dt: number, rawDt: number): void
   if (wid !== 'weapon.vado_blade' || this.vadoRitmoTimer <= 0) { this.vadoRitmo = 0; this.vadoRitmoTimer = 0; }
   else { this.vadoRitmoTimer -= dt; if (this.vadoRitmoTimer <= 0) this.vadoRitmo = 0; }
   this.zoomGolpe = Math.max(0, this.zoomGolpe - rawDt * 2.1);
-  for (const d of [...this.diferidos]) {
-    d.t -= dt;
-    if (d.t > 0) continue;
-    this.diferidos.splice(this.diferidos.indexOf(d), 1);
-    d.f();
+  const nd = this.diferidos.length;
+  if (nd > 0) {
+    _diferidosCopia.length = nd;
+    for (let i = 0; i < nd; i++) _diferidosCopia[i] = this.diferidos[i];
+    try {
+      for (let i = 0; i < nd; i++) {
+        const d = _diferidosCopia[i];
+        d.t -= dt;
+        if (d.t > 0) continue;
+        const idx = this.diferidos.indexOf(d);
+        if (idx >= 0) this.diferidos.splice(idx, 1);
+        d.f();
+      }
+    } finally {
+      _diferidosCopia.length = 0;
+    }
   }
   this.magia.filo(el, dt, (u) => this.rig.weaponPoint(u), p.x, p.z, Boolean(act && act !== 'dash' && act !== 'hurt' && act !== 'encaja' && (act !== 'arte' || leg)));
   this.magia.update(dt);
   this.guia.update(rawDt);
   this.botonArte.carga(this.progress.atb >= (leg ? 2 : 1));
   const jefe = this.getActiveBoss();
-  this.guia.medidor(leg ? { fuego: _t('juego.medidor_ascua'), escarcha: _t('juego.medidor_escarcha'), noche: _t('juego.medidor_deuda'), cuarzo: '', acero: '' }[leg.elemento] : '', leg && jefe ? (hasStatus(jefe.statuses, leg.estado) || (leg.estado === 'chill' && hasStatus(jefe.statuses, 'frozen')) ? 100 : jefe.cargaArma ?? 0) : -1);
+  const etiqueta = !leg ? '' : leg.elemento === 'fuego' ? _t('juego.medidor_ascua') : leg.elemento === 'escarcha' ? _t('juego.medidor_escarcha') : leg.elemento === 'noche' ? _t('juego.medidor_deuda') : '';
+  this.guia.medidor(etiqueta, leg && jefe ? (hasStatus(jefe.statuses, leg.estado) || (leg.estado === 'chill' && hasStatus(jefe.statuses, 'frozen')) ? 100 : jefe.cargaArma ?? 0) : -1);
 }
 
 export function triggerPerfectDodge(this: JuramentoGame, attacker?: LiveEnemy): void {

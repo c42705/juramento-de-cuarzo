@@ -404,6 +404,32 @@ export class LegendVfx {
     this.puntos.material.uniforms.uAlto.value = px;
   }
 
+  /** Limpia efectos activos sin destruir geometrias, materiales ni texturas reutilizables */
+  reset(): void {
+    this.hojas.reset();
+    for (let i = 0; i < MOTAS; i++) {
+      const m = this.motas[i];
+      m.vida = 0; m.t = 0; m.parado = false;
+      this.dato[i * 4 + 1] = 1;
+    }
+    this.geo.attributes.aDato.needsUpdate = true;
+    this.motasSucias = false;
+    this.aura = 0;
+    this.accDestello = 0;
+    for (const p of this.piezas) {
+      p.vida = 0; p.t = 0; p.espera = 0; p.mov = undefined;
+      p.m.visible = false;
+    }
+    this.tmp.scale.setScalar(0);
+    this.tmp.updateMatrix();
+    for (let i = 0; i < this.picos.length; i++) {
+      const p = this.picos[i];
+      p.vida = 0; p.t = 0; p.espera = 0;
+      this.picoMesh.setMatrixAt(i, this.tmp.matrix);
+    }
+    this.picoMesh.instanceMatrix.needsUpdate = true;
+  }
+
   update(dt: number): void {
     let hayMotas = false;
     for (let i = 0; i < MOTAS; i++) {

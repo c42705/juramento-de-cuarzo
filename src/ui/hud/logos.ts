@@ -127,6 +127,7 @@ export function dibujaFlotante(el: HTMLElement, texto: string, tipo: TipoFlotant
 }
 
 let quitaAnuncio = 0;
+let esperaNivel = 0;
 
 /** Devuelve false si el texto no es un anuncio. El nuevo sustituye al anterior: nunca hay dos a la vez. */
 export function muestraAnuncio(texto: string): boolean {
@@ -134,7 +135,13 @@ export function muestraAnuncio(texto: string): boolean {
   if (!a || !capa) return false;
   // DEFEATED manda sobre todo: subir de nivel espera su turno y lo demas se calla
   if (document.querySelector('#zona-logo .derrota')) {
-    if (texto === _t('hud.sube_de_nivel')) window.setTimeout(() => muestraAnuncio(texto), 2750);
+    if (texto === _t('hud.sube_de_nivel')) {
+      window.clearTimeout(esperaNivel);
+      esperaNivel = window.setTimeout(() => {
+        esperaNivel = 0;
+        if (window.game?.state?.screen === 'playing') muestraAnuncio(texto);
+      }, 2750);
+    }
     return true;
   }
   if (capa.firstElementChild && Number(capa.dataset.peso) > a.peso) return true;

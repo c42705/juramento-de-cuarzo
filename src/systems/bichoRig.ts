@@ -19,6 +19,8 @@ export const vistaBicho = (kind: string): VistaBicho => { const f = figuraBicho(
 interface Pieza { hueso: number; blanda: boolean; v0: number; n: number }
 const G = 6;
 const corto = (a: number): number => a - Math.PI * 2 * Math.round(a / (Math.PI * 2));
+const POSE_VACIA: Pose = {};
+const NO_LOMO = /arma|cadena|farol|mano|brazo|pierna|cola|ala|cuello|pie|boca|barba|escudo|capa|falda/;
 
 export class BichoRig {
   readonly geometry = new THREE.BufferGeometry();
@@ -38,6 +40,7 @@ export class BichoRig {
   private readonly sentido: number;
   private cur: Pose = {};
   private vel: Pose = {};
+  private readonly clavesTmp = new Set<string>();
   private readonly muelle: Record<string, { a: number; v: number }> = {};
   private readonly mx: number[]; private readonly my: number[]; private readonly ma: number[];
   private readonly pies: { h: number; x: number; y: number }[];
@@ -200,7 +203,7 @@ export class BichoRig {
     this.golpe *= Math.exp(-7 * dt);
 
     // 1. pose que se busca
-    let meta: Pose, rig = 130, fre = 19;
+    let meta: Pose, rig = 130, fre = 19, tension = 0, tramoX: number | undefined;
     if (this.caida > 0) {
       this.caida += dt;
       const q = L.cae.find((c) => this.caida < c[0]) ?? L.cae[L.cae.length - 1];
@@ -209,8 +212,8 @@ export class BichoRig {
       const c = this.clip;
       if (!this.soltado) {
         const k = Math.min(1, this.reloj / (this.previo * 0.55));
-        meta = { ...c.w };
-        if (k >= 1) for (const h of ['torso', 'pecho', 'cabeza']) if (h in meta) meta[h] += Math.sin(this.t * 46) * 0.018; // tension antes del golpe
+        meta = c.w;
+        if (k >= 1) tension = Math.sin(this.t * 46) * 0.018; // tension antes del golpe
         rig = 60 + 34 / this.previo; fre = 2 * Math.sqrt(rig) * 0.86;
       } else {
         const q = c.s.find((f) => this.reloj < f[0]);
@@ -218,17 +221,28 @@ export class BichoRig {
           if (c.queda) { this.avance = (this.cur.x ?? 0) * this.mira; this.cur.x = 0; this.vel.x = 0; }
           this.clip = null; meta = L.quieto;
           this.normaliza(); // un brazo que dio la vuelta vuelve por el camino corto
-        } else { meta = this.tramo === 1 ? q[1] : { ...q[1], x: (q[1].x ?? 0) * this.tramo }; rig = 620; fre = 38; }
+        } else {
+          meta = q[1];
+          if (this.tramo !== 1) tramoX = (q[1].x ?? 0) * this.tramo;
+          rig = 620; fre = 38;
+        }
       }
     } else meta = o.aturdido ? L.aturdido : o.guardia && L.guardia ? L.guardia : L.quieto;
     const andando = !this.clip && this.caida === 0 ? this.marcha : 0;
-    const suma: Pose = andando > 0.02 ? L.anda(this.paso, andando) : {};
-    const vivo = this.caida === 0 ? L.respira(this.t, 1 - andando) : {};
+    const suma: Pose = andando > 0.02 ? L.anda(this.paso, andando) : POSE_VACIA;
+    const vivo = this.caida === 0 ? L.respira(this.t, 1 - andando) : POSE_VACIA;
 
     // 2. muelles hacia esa pose
-    const claves = new Set([...Object.keys(meta), ...Object.keys(suma), ...Object.keys(this.cur)]);
+    const claves = this.clavesTmp;
+    claves.clear();
+    for (const h in meta) claves.add(h);
+    for (const h in suma) claves.add(h);
+    for (const h in this.cur) claves.add(h);
     for (const h of claves) {
-      const base = (meta[h] ?? 0) * (h === 'x' || h === 'y' ? 1 : 1 - (andando * (h in suma ? 0.65 : 0))) + (suma[h] ?? 0);
+      let mVal = meta[h] ?? 0;
+      if (tension && h in meta && (h === 'torso' || h === 'pecho' || h === 'cabeza')) mVal += tension;
+      if (tramoX !== undefined && h === 'x') mVal = tramoX;
+      const base = mVal * (h === 'x' || h === 'y' ? 1 : 1 - (andando * (h in suma ? 0.65 : 0))) + (suma[h] ?? 0);
       let a = this.cur[h] ?? 0, w = this.vel[h] ?? 0;
       const n = Math.max(1, Math.ceil(dt / 0.008)), e = dt / n;
       for (let i = 0; i < n; i++) { w += ((base - a) * rig - w * fre) * e; a += w * e; }
@@ -283,7 +297,7 @@ export class BichoRig {
     }
     const tumba = this.cur.tumba ?? 0; // al caer deja de sostenerse en los pies
     let suelo = 9;
-    if (tumba > 0) for (let i = 0; i < n; i++) if (!/arma|cadena|farol|mano|brazo|pierna|cola|ala|cuello|pie|boca|barba|escudo|capa|falda/.test(this.nombres[i])) suelo = Math.min(suelo, this.my[i] - L.lomo);
+    if (tumba > 0) for (let i = 0; i < n; i++) if (!NO_LOMO.test(this.nombres[i])) suelo = Math.min(suelo, this.my[i] - L.lomo);
     const sube = -bajo * (1 - tumba) + P('y') - (tumba > 0 ? Math.min(suelo, bajo) * tumba : 0);
     for (let i = 0; i < n; i++) this.my[i] += sube;
 

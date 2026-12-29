@@ -308,96 +308,106 @@ export function spawnBossWeaponSlashVfx(this: JuramentoGame,
   });
 }
 
+const _vfxCopia: ActiveVfx[] = [];
+
 export function updateVfx(this: JuramentoGame, dt: number): void {
   this.updateBossDrops(dt);
   this.updateCoinPickups(dt);
   const px = this.playerGroup.position.x;
   const pz = this.playerGroup.position.z;
 
-  const lista = this.vfxList.slice();
-  for (const v of lista) {
-    if (v.retirado) continue;
-    v.life -= dt;
-    v.mesh.position.x += v.vx * dt;
-    v.mesh.position.z += v.vz * dt;
-    if (v.expand) {
-      const progress = 1 - v.life / v.maxLife;
-      v.mesh.scale.setScalar(v.radius * (0.35 + progress * 0.9));
-    } else if (v.vx !== 0 || v.vz !== 0) {
-      const u = ((v.mesh as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms;
-      if (u?.uForma) u.uT.value += dt;
-      else if (!v.fromEnemy || !(v.mesh instanceof THREE.Group)) v.mesh.rotation.y += dt * 8;
-      if (!v.sinVfx && Math.random() < 0.45 && v.colorHex) {
-        this.vfxParticles.burst(v.mesh.position.x, 0.9, v.mesh.position.z, v.colorHex, 1, {
-          speed: 0.9,
-          upward: 0.6,
-          gravity: 1.5,
-          life: 0.25,
-          spread: 0.15,
-          elemento: elementoDeTipo(v.element),
-        });
-      }
-    }
-
-    if (!v.fromEnemy && v.damage > 0) this.golpeaMazmorra(v);
-    if (this.paraMazmorra(v)) v.life = 0;
-
-    if (v.fromEnemy && v.owner?.dead && v.owner.arch.isBoss) {
-      v.life = 0;
-    } else if (v.damage > 0) {
-      if (v.fromEnemy) {
-        if (!v.hitIds.has('player')) {
-          const d = Math.hypot(px - v.mesh.position.x, pz - v.mesh.position.z);
-          const effR = v.expand ? v.radius * (0.45 + (1 - v.life / v.maxLife) * 0.65) : v.radius + 0.55;
-          if (d <= effR && this.lineaLibre(v.mesh.position.x, v.mesh.position.z, px, pz)) {
-            v.hitIds.add('player');
-            this.damagePlayer(
-              v.damage,
-              v.appliesStatus,
-              v.owner?.x ?? v.mesh.position.x,
-              v.owner?.z ?? v.mesh.position.z,
-              v.owner,
-              Boolean(v.unblockable),
-              v.castigo
-            );
-          }
+  const n = this.vfxList.length;
+  if (n === 0) return;
+  _vfxCopia.length = n;
+  for (let i = 0; i < n; i++) _vfxCopia[i] = this.vfxList[i];
+  try {
+    for (let i = 0; i < n; i++) {
+      const v = _vfxCopia[i];
+      if (v.retirado) continue;
+      v.life -= dt;
+      v.mesh.position.x += v.vx * dt;
+      v.mesh.position.z += v.vz * dt;
+      if (v.expand) {
+        const progress = 1 - v.life / v.maxLife;
+        v.mesh.scale.setScalar(v.radius * (0.35 + progress * 0.9));
+      } else if (v.vx !== 0 || v.vz !== 0) {
+        const u = ((v.mesh as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms;
+        if (u?.uForma) u.uT.value += dt;
+        else if (!v.fromEnemy || !(v.mesh instanceof THREE.Group)) v.mesh.rotation.y += dt * 8;
+        if (!v.sinVfx && Math.random() < 0.45 && v.colorHex) {
+          this.vfxParticles.burst(v.mesh.position.x, 0.9, v.mesh.position.z, v.colorHex, 1, {
+            speed: 0.9,
+            upward: 0.6,
+            gravity: 1.5,
+            life: 0.25,
+            spread: 0.15,
+            elemento: elementoDeTipo(v.element),
+          });
         }
-      } else {
-        for (const e of this.enemies) {
-          if (e.dead || v.hitIds.has(e.id)) continue;
-          const d = Math.hypot(e.x - v.mesh.position.x, e.z - v.mesh.position.z);
-          const bossBonus = e.arch.isBoss ? BOSS_CUERPO[e.phase - 1] : 0.55;
-          if (d <= v.radius + bossBonus && this.lineaLibre(v.vx || v.vz ? v.mesh.position.x : px, v.vx || v.vz ? v.mesh.position.z : pz, e.x, e.z)) {
-            v.hitIds.add(e.id);
-            this.damageEnemy(e, v.damage, v.element, v.appliesStatus, false, {
-              sourceComboStep: v.sourceComboStep,
-              carga: v.carga,
-              remate: v.remate,
-              breaksParry: v.breaksParry,
-              secondaryStatus: v.secondaryStatus,
-              ignoresDefRatio: v.ignoresDefRatio,
-              statusDuration: v.statusDuration,
-              poiseMult: v.poiseMult,
-              noCombo: v.noCombo,
-              sinImpacto: v.sinVfx,
-            });
-            if (v.recargaAtb && !v.recargaAtb.hecha) {
-              v.recargaAtb.hecha = true;
-              this.progress.atb = Math.min(this.maxAtb, this.progress.atb + 0.5);
+      }
+
+      if (!v.fromEnemy && v.damage > 0) this.golpeaMazmorra(v);
+      if (this.paraMazmorra(v)) v.life = 0;
+
+      if (v.fromEnemy && v.owner?.dead && v.owner.arch.isBoss) {
+        v.life = 0;
+      } else if (v.damage > 0) {
+        if (v.fromEnemy) {
+          if (!v.hitIds.has('player')) {
+            const d = Math.hypot(px - v.mesh.position.x, pz - v.mesh.position.z);
+            const effR = v.expand ? v.radius * (0.45 + (1 - v.life / v.maxLife) * 0.65) : v.radius + 0.55;
+            if (d <= effR && this.lineaLibre(v.mesh.position.x, v.mesh.position.z, px, pz)) {
+              v.hitIds.add('player');
+              this.damagePlayer(
+                v.damage,
+                v.appliesStatus,
+                v.owner?.x ?? v.mesh.position.x,
+                v.owner?.z ?? v.mesh.position.z,
+                v.owner,
+                Boolean(v.unblockable),
+                v.castigo
+              );
+            }
+          }
+        } else {
+          for (const e of this.enemies) {
+            if (e.dead || v.hitIds.has(e.id)) continue;
+            const d = Math.hypot(e.x - v.mesh.position.x, e.z - v.mesh.position.z);
+            const bossBonus = e.arch.isBoss ? BOSS_CUERPO[e.phase - 1] : 0.55;
+            if (d <= v.radius + bossBonus && this.lineaLibre(v.vx || v.vz ? v.mesh.position.x : px, v.vx || v.vz ? v.mesh.position.z : pz, e.x, e.z)) {
+              v.hitIds.add(e.id);
+              this.damageEnemy(e, v.damage, v.element, v.appliesStatus, false, {
+                sourceComboStep: v.sourceComboStep,
+                carga: v.carga,
+                remate: v.remate,
+                breaksParry: v.breaksParry,
+                secondaryStatus: v.secondaryStatus,
+                ignoresDefRatio: v.ignoresDefRatio,
+                statusDuration: v.statusDuration,
+                poiseMult: v.poiseMult,
+                noCombo: v.noCombo,
+                sinImpacto: v.sinVfx,
+              });
+              if (v.recargaAtb && !v.recargaAtb.hecha) {
+                v.recargaAtb.hecha = true;
+                this.progress.atb = Math.min(this.maxAtb, this.progress.atb + 0.5);
+              }
             }
           }
         }
       }
-    }
 
-    if (v.life <= 0) {
-      const idx = this.vfxList.indexOf(v);
-      if (idx >= 0) {
-        this.vfxGroup.remove(v.mesh);
-        if (!liberaProyectil(v.mesh)) disposeObject(v.mesh);
-        this.vfxList.splice(idx, 1);
+      if (v.life <= 0) {
+        const idx = this.vfxList.indexOf(v);
+        if (idx >= 0) {
+          this.vfxGroup.remove(v.mesh);
+          if (!liberaProyectil(v.mesh)) disposeObject(v.mesh);
+          this.vfxList.splice(idx, 1);
+        }
+        v.retirado = true;
       }
-      v.retirado = true;
     }
+  } finally {
+    _vfxCopia.length = 0;
   }
 }
