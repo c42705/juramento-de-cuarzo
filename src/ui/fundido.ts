@@ -1,5 +1,5 @@
 import { efectosReducidos } from '../systems/hojasEspeciales';
-import { aseguraEstiloBorrador, borradorActivo } from './borrador';
+import { aseguraEstiloInterfaz } from './borrador';
 
 export type FaseFundido = 'reposo' | 'salir' | 'carga' | 'entrar';
 
@@ -12,15 +12,15 @@ let rafId = 0;
 
 function obtenCapa(): HTMLDivElement | null {
   if (typeof document === 'undefined') return null;
-  aseguraEstiloBorrador();
+  aseguraEstiloInterfaz();
   if (capa && capa.isConnected) return capa;
-  const existente = document.getElementById('borrador-fundido') as HTMLDivElement | null;
+  const existente = document.getElementById('fundido-zona') as HTMLDivElement | null;
   if (existente) {
     capa = existente;
     return capa;
   }
   const el = document.createElement('div');
-  el.id = 'borrador-fundido';
+  el.id = 'fundido-zona';
   el.setAttribute('aria-hidden', 'true');
   el.dataset.fase = 'reposo';
   document.body.appendChild(el);
@@ -55,11 +55,11 @@ export function estadoFundido(): FaseFundido {
 /**
  * Ejecuta el cambio de zona envuelto en un fundido corto: 0,25 s salir -> ejecuta la carga
  * tapada por el negro (sin añadir espera artificial) -> 0,25 s entrar.
- * Si el borrador está apagado o hay efectos reducidos, ejecuta al instante.
+ * Si hay efectos reducidos, ejecuta al instante.
  * `sigue` se mira al terminar de oscurecer: si Sela murió mientras tanto, no se viaja.
  */
 export function transicionZona(ejecuta: () => void, sigue: () => boolean = () => true): void {
-  if (!borradorActivo('fundido') || efectosReducidos()) {
+  if (efectosReducidos()) {
     ejecuta();
     return;
   }
@@ -96,7 +96,7 @@ export function transicionZona(ejecuta: () => void, sigue: () => boolean = () =>
  * Dentro de transicionZona no interfiere; si había un viaje esperando el negro, esta carga lo anula.
  */
 export function destapaFundido(): void {
-  if (!borradorActivo('fundido') || efectosReducidos()) return;
+  if (efectosReducidos()) return;
   if (fase === 'carga') return;
   const el = obtenCapa();
   if (!el) return;

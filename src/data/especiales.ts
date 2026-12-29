@@ -82,6 +82,21 @@ export const ESPECIALES: Record<WeaponId, EspecialDef> = {
     get texto() { return _t('especiales.una_estocada_que_atraviesa_a'); },
     tipo: 'aguja', mult: 1, alcance: 9, anchura: 0.9, velocidad: 18,
   },
+  'weapon.gray_resin_blade': {
+    get nombre() { return _t('especiales.ultimo_filo'); },
+    get texto() { return _t('especiales.un_solo_tajo_enorme_al'); },
+    tipo: 'ultimoFilo', mult: 0.9, multMax: 1.6, vidaMinima: 0.1, alcance: 4.8, radio: 2.3, centro: 2.4,
+  },
+  'weapon.deep_vein_saber': {
+    get nombre() { return _t('especiales.corriente_del_vado'); },
+    get texto() { return _t('especiales.cinco_tajos_seguidos_avanzando_cinco'); },
+    tipo: 'corriente', mult: 1.05, golpes: 5, avance: 5, radio: 2.8,
+  },
+  'weapon.high_watch_blade': {
+    get nombre() { return _t('especiales.aguja_del_cuarzo'); },
+    get texto() { return _t('especiales.una_estocada_que_atraviesa_a'); },
+    tipo: 'aguja', mult: 1.05, alcance: 9, anchura: 0.95, velocidad: 18,
+  },
   'weapon.sun_edge': {
     get nombre() { return _t('especiales.amanecer'); },
     get texto() { return _t('especiales.columnas_de_fuego_avanzan_hacia'); },

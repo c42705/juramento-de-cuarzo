@@ -113,6 +113,9 @@ Gestos: solemne, serio, cauteloso, inquieto, severo, reverente.
 - `weapon.salt_saber` Sable Salino
 - `weapon.ash_greatsword` Mandoble de Ceniza
 - `weapon.quartz_estoc` Estoque de Cuarzo Puro
+- `weapon.gray_resin_blade` Hoja de Resina Gris
+- `weapon.deep_vein_saber` Sable de Veta Honda
+- `weapon.high_watch_blade` Hoja de Vigía Alto
 - `weapon.sun_edge` Filo del Alba
 - `weapon.frost_fang` Colmillo de Escarcha
 - `weapon.night_verdict` Veredicto Nocturno
@@ -120,7 +123,10 @@ Gestos: solemne, serio, cauteloso, inquieto, severo, reverente.
 - `armor.worn_coat` Casaca gastada
 - `armor.ash_vest` Chaleco de ceniza
 - `armor.sentinel_cuirass` Coraza del Centinela
+- `armor.cloister_brigandine` Brigantina del Claustro
 - `armor.frost_mantle` Manto de Escarcha
+- `armor.gallery_plates` Placas de Galería
+- `armor.bell_mail` Cota de la Campana
 - `armor.eternal_regalia` Regalia del Sello Eterno
 - `acc.none` Sin accesorio
 - `acc.ember_ring` Anillo de ascua
@@ -129,6 +135,9 @@ Gestos: solemne, serio, cauteloso, inquieto, severo, reverente.
 - `acc.salt_shell` Caracola del salinero
 - `acc.summit_bell` Campana de la cumbre
 - `acc.miner_lamp` Candil del minero
+- `acc.dull_amber_seal` Sello de Ámbar Sordo
+- `acc.geode_lens` Lente de Geoda
+- `acc.silence_clapper` Badajo de Silencio
 
 ## Rivales que se pueden colocar
 

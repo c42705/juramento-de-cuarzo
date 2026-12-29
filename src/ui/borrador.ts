@@ -1,33 +1,10 @@
 import { t as _t } from '../i18n/index';
 
-export type BanderaBorrador = 'fundido' | 'minimapa' | 'rotura';
-
-let activas: Set<BanderaBorrador> | null = null;
 let estiloPuesto = false;
 
-function leer(): Set<BanderaBorrador> {
-  if (activas) return activas;
-  activas = new Set();
-  if (typeof location === 'undefined') return activas;
-  const raw = new URLSearchParams(location.search).get('borrador') ?? '';
-  for (const parte of raw.split(',')) {
-    const k = parte.trim().toLowerCase();
-    if (k === 'fundido' || k === 'minimapa' || k === 'rotura') activas.add(k);
-  }
-  return activas;
-}
-
-export function borradorActivo(bandera: BanderaBorrador): boolean {
-  return leer().has(bandera);
-}
-
-export function hayBorrador(): boolean {
-  return leer().size > 0;
-}
-
-const CSS_BORRADOR = `
-/* --- Borrador 1: fundido de zona (0.25 s salir / 0.25 s entrar) --- */
-#borrador-fundido {
+const CSS_INTERFAZ = `
+/* --- Fundido de zona (0.25 s salir / 0.25 s entrar) --- */
+#fundido-zona {
   position: fixed;
   inset: 0;
   z-index: 45;
@@ -37,21 +14,21 @@ const CSS_BORRADOR = `
   will-change: opacity;
   transition: opacity 0.25s ease;
 }
-#borrador-fundido.activo {
+#fundido-zona.activo {
   opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
-  #borrador-fundido {
+  #fundido-zona {
     transition: none !important;
   }
 }
 
-/* --- Borrador 2: minimapa compacto en la esquina superior izquierda --- */
-#borrador-minimapa {
+/* --- Minimapa compacto en la esquina superior izquierda --- */
+#minimapa {
   position: fixed;
   top: max(46px, calc(env(safe-area-inset-top) + 42px));
   left: max(16px, env(safe-area-inset-left));
-  width: 158px;
+  width: 178px;
   padding: 6px 7px 6px;
   background: linear-gradient(180deg, rgba(14, 16, 23, 0.86) 0%, rgba(10, 11, 16, 0.82) 100%);
   border: 1px solid rgba(181, 147, 83, 0.48);
@@ -63,10 +40,10 @@ const CSS_BORRADOR = `
   z-index: 12;
   user-select: none;
 }
-#borrador-minimapa[hidden] {
+#minimapa[hidden] {
   display: none !important;
 }
-.bm-titulo {
+.mm-titulo {
   font-size: calc(11px * var(--ui-font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -79,78 +56,100 @@ const CSS_BORRADOR = `
   padding-bottom: 3px;
   border-bottom: 1px solid rgba(181, 147, 83, 0.25);
 }
-.bm-lienzo {
+.mm-lienzo {
   display: block;
-  width: 144px;
-  height: 98px;
+  width: 164px;
+  height: 104px;
   border-radius: 2px;
   background: rgba(8, 10, 15, 0.72);
   border: 1px solid rgba(181, 147, 83, 0.22);
 }
-.bm-leyenda {
+.mm-leyenda {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 5px;
+  gap: 3px 6px;
   margin-top: 4px;
-  font-size: calc(9.5px * var(--ui-font-scale, 1));
-  line-height: 1.1;
+  font-size: calc(9px * var(--ui-font-scale, 1));
+  line-height: 1.15;
   color: #c9c0ac;
   white-space: nowrap;
 }
-.bm-leyenda > span {
+.mm-leyenda > span {
   display: inline-flex;
   align-items: center;
   gap: 3px;
 }
-.bm-ico {
+.mm-ico {
   display: inline-block;
   width: 6px;
   height: 6px;
-  transform: rotate(45deg);
   flex-shrink: 0;
 }
-.bm-ico.salida {
+.mm-ico.salida {
   border: 1px solid #d9c08a;
-  background: rgba(217, 192, 138, 0.25);
+  background: rgba(217, 192, 138, 0.28);
+  transform: rotate(45deg);
 }
-.bm-ico.mision {
-  background: #ecca86;
-  box-shadow: 0 0 4px rgba(236, 202, 134, 0.55);
+.mm-ico.principal {
+  background: #ffd700;
+  box-shadow: 0 0 4px rgba(255, 215, 0, 0.55);
+  transform: rotate(45deg);
 }
-.bm-ico.jefe {
+.mm-ico.secundaria {
+  background: #4da6ff;
+  box-shadow: 0 0 4px rgba(77, 166, 255, 0.55);
+  transform: rotate(45deg);
+}
+.mm-ico.jefe {
   background: #d95d52;
   border: 1px solid #f0cfa0;
+  transform: rotate(45deg);
+}
+.mm-ico-svg {
+  display: inline-block;
+  width: 10px;
+  height: 9px;
+  flex-shrink: 0;
 }
 @media (max-width: 860px), (pointer: coarse) {
-  #borrador-minimapa {
+  #minimapa {
     top: max(40px, calc(env(safe-area-inset-top) + 34px));
     left: max(10px, env(safe-area-inset-left));
-    width: 122px;
+    width: 140px;
     padding: 4px 5px 4px;
   }
-  .bm-titulo {
+  .mm-titulo {
     font-size: 9.5px;
     margin-bottom: 3px;
     padding-bottom: 2px;
   }
-  .bm-lienzo {
-    width: 112px;
-    height: 76px;
+  .mm-lienzo {
+    width: 128px;
+    height: 80px;
   }
-  .bm-leyenda {
-    font-size: 8px;
-    gap: 3px;
+  .mm-leyenda {
+    font-size: 7.8px;
+    gap: 2px 4px;
     margin-top: 3px;
   }
-  #hud:has(#boss-hud.visible) #borrador-minimapa {
+  .mm-ico {
+    width: 5px;
+    height: 5px;
+  }
+  .mm-ico-svg {
+    width: 8.5px;
+    height: 8px;
+  }
+  #hud:has(#boss-hud.visible) #minimapa {
     opacity: 0;
     visibility: hidden;
   }
 }
 
-/* --- Borrador 3: número de postura y debilidades ocultas --- */
-.borrador-rotura-num {
+/* --- Número de postura y debilidades ocultas --- */
+.rotura-num {
   position: absolute;
   left: 76.0%;
   top: 62.0%;
@@ -170,7 +169,7 @@ const CSS_BORRADOR = `
   white-space: nowrap;
   pointer-events: none;
 }
-#boss-hud.staggered .borrador-rotura-num {
+#boss-hud.staggered .rotura-num {
   color: #ffe88a;
   border-color: rgba(255, 214, 96, 0.88);
   box-shadow: 0 0 8px rgba(255, 200, 60, 0.45);
@@ -179,7 +178,7 @@ const CSS_BORRADOR = `
   opacity: 0.92;
 }
 @media (max-width: 860px), (pointer: coarse) {
-  .borrador-rotura-num {
+  .rotura-num {
     font-size: 9px;
     padding: 0 3px;
     top: 61.5%;
@@ -187,16 +186,15 @@ const CSS_BORRADOR = `
 }
 `;
 
-/** Inyecta el estilo una sola vez y únicamente cuando hay alguna bandera ?borrador activa. */
-export function aseguraEstiloBorrador(): void {
-  if (estiloPuesto || !hayBorrador() || typeof document === 'undefined') return;
+/** Inyecta una sola vez los estilos de fundido, minimapa y rotura. */
+export function aseguraEstiloInterfaz(): void {
+  if (estiloPuesto || typeof document === 'undefined') return;
   estiloPuesto = true;
-  if (document.getElementById('borrador-css')) return;
+  if (document.getElementById('interfaz-css')) return;
   const st = document.createElement('style');
-  st.id = 'borrador-css';
-  st.textContent = CSS_BORRADOR;
+  st.id = 'interfaz-css';
+  st.textContent = CSS_INTERFAZ;
   document.head.appendChild(st);
 }
 
-/** Ayuda de traducción para mantener coherencia en los módulos de borrador. */
-export const textoBorrador = _t;
+export const textoInterfaz = _t;

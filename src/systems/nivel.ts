@@ -10,7 +10,7 @@ export const NIVEL_MAX = 99;
 export const NIVEL_RIVAL_MAX = 120;
 /** Tope de un golpe en la partida normal */
 export const DANO_MAX = 9999;
-/** Niveles que otorga «Ojos Abiertos» al recoger el premio del Rey Ciego (provisional: pendiente de confirmación del autor). */
+/** Niveles que otorga «Ojos Abiertos» al recoger el premio del Rey Ciego. */
 export const NIVELES_OJOS = 5;
 /** Perfil base de ralentización de la esquiva perfecta y el mejorado de «Ojos Abiertos». */
 export const ESQUIVA_SLOW_NORMAL = { dur: 0.68, min: 0.24, mesetaFrac: 0.26 / 0.68 } as const;

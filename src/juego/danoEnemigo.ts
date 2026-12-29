@@ -24,7 +24,6 @@ import { disposeObject } from '../world/scenery';
 import { WEAPON_VFX_PROFILES, type ActiveVfx, empujarDeColisionadores } from './comun';
 import { consumeCupoImpacto, consumeCupoMuerte, escalaCantidad } from '../systems/presupuestoVfx';
 import { musicaDeZona } from './escena';
-import { borradorActivo } from '../ui/borrador';
 import type { JuramentoGame } from '../main';
 
 export function damageEnemy(this: JuramentoGame,
@@ -125,7 +124,7 @@ export function damageEnemy(this: JuramentoGame,
   if (elemMult === 1.0 && (enemy.arch.weakness === element || (enemy.arch.kind === 'rey_ciego' && element === 'crystal'))) {
     elemMult = 1.5;
   }
-  if (!isDot && (enemy.arch.isBoss || enemy.esSubjefe) && borradorActivo('rotura')) {
+  if (!isDot && (enemy.arch.isBoss || enemy.esSubjefe)) {
     const esDebilidad =
       enemy.arch.weakness === element ||
       enemy.arch.weakness2 === element ||

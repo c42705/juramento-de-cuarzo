@@ -90,6 +90,51 @@
       "description": "Aguja de cuarzo sin color, larga y recta, engastada en la plata de un incensario. Perteneció a un clérigo que solo creía en el silencio.",
       "passive": "Eco del péndulo: los remates que aciertan devuelven 0,4 de ATB. Especial (L o R2): Aguja del Cuarzo."
     },
+    "weapon.gray_resin_blade": {
+      "id": "weapon.gray_resin_blade",
+      "name": "Hoja de Resina Gris",
+      "tier": 4,
+      "atk": 16,
+      "mag": 3,
+      "spd": 1,
+      "price": 0,
+      "icon": "assets/icons/weapon_ash_greatsword.png",
+      "element": "physical",
+      "color": "#9ea399",
+      "rarity": "RARE",
+      "description": "Acero endurecido con resina mineral del Bosque Petrificado. No brilla, pero aguanta golpes de raíz y piedra sin mellarse.",
+      "passive": "Filo denso: equilibrio firme entre ATK, MAG y velocidad para el tramo del bosque. Especial (L o R2): Último Filo."
+    },
+    "weapon.deep_vein_saber": {
+      "id": "weapon.deep_vein_saber",
+      "name": "Sable de Veta Honda",
+      "tier": 4,
+      "atk": 17,
+      "mag": 4,
+      "spd": 1.5,
+      "price": 0,
+      "icon": "assets/icons/weapon_salt_saber.png",
+      "element": "night",
+      "color": "#8d6be0",
+      "rarity": "EPIC",
+      "description": "Hoja curva forjada con mineral oscuro de las galerías profundas. Su filo conserva el pulso frío de la Veta Madre.",
+      "passive": "Sombra minera: corta con energía nocturna y buena cadencia. Especial (L o R2): Corriente del Vado."
+    },
+    "weapon.high_watch_blade": {
+      "id": "weapon.high_watch_blade",
+      "name": "Hoja de Vigía Alto",
+      "tier": 5,
+      "atk": 18,
+      "mag": 5,
+      "spd": 1.5,
+      "price": 680,
+      "icon": "assets/icons/weapon_quartz_estoc.png",
+      "element": "physical",
+      "color": "#d4d9df",
+      "rarity": "EPIC",
+      "description": "Espada reglamentaria de los antiguos vigías de las cumbres. Su acero gris resiste el viento helado y los embates del Campanario.",
+      "passive": "Temple de cumbre: alto daño físico y buen apoyo mágico antes del Alto Sello. Especial (L o R2): Aguja del Cuarzo."
+    },
     "weapon.sun_edge": {
       "id": "weapon.sun_edge",
       "name": "Filo del Alba",
@@ -210,6 +255,22 @@
       "nextAction": "Equípala en Equipo y Filos para llevar la armadura del Primer Custodio.",
       "nextActionQuestType": "main"
     },
+    "armor.cloister_brigandine": {
+      "id": "armor.cloister_brigandine",
+      "slot": "armor",
+      "name": "Brigantina del Claustro",
+      "tier": 3,
+      "rarity": "RARE",
+      "def": 10,
+      "hpBonus": 26,
+      "mag": 3,
+      "spd": 0.5,
+      "price": 260,
+      "icon": "assets/icons/armor_sentinel_cuirass.png",
+      "spriteSheet": "assets/sprites/sela_sentinel.png",
+      "popupCategory": "Armadura",
+      "description": "Cuero cosido con láminas de hierro oscuro usado por las guardias del claustro. Protege del golpe seco sin frenar el paso. (DEF +10, PV +26, MAG +3, VEL +0,5)"
+    },
     "armor.frost_mantle": {
       "id": "armor.frost_mantle",
       "slot": "armor",
@@ -227,6 +288,38 @@
       "description": "Armadura de placas de cuarzo glaciar arrancada al silencio de La Sima, acompañada de capa nocturna y espada helada. Templa los conjuros y amortigua la tormenta. (DEF +11, PV +30, MAG +5, VEL +1)",
       "nextAction": "Equípala en Equipo y Filos antes de ascender a Alto Sello.",
       "nextActionQuestType": "main"
+    },
+    "armor.gallery_plates": {
+      "id": "armor.gallery_plates",
+      "slot": "armor",
+      "name": "Placas de Galería",
+      "tier": 4,
+      "rarity": "EPIC",
+      "def": 13,
+      "hpBonus": 36,
+      "mag": 6,
+      "spd": 1,
+      "price": 0,
+      "icon": "assets/icons/armor_frost_mantle.png",
+      "spriteSheet": "assets/sprites/sela_frost.png",
+      "popupCategory": "Armadura",
+      "description": "Coraza reforzada con aleación de veta profunda para bajar sin miedo a las minas hondas. (DEF +13, PV +36, MAG +6, VEL +1)"
+    },
+    "armor.bell_mail": {
+      "id": "armor.bell_mail",
+      "slot": "armor",
+      "name": "Cota de la Campana",
+      "tier": 5,
+      "rarity": "EPIC",
+      "def": 15,
+      "hpBonus": 42,
+      "mag": 7,
+      "spd": 1.5,
+      "price": 0,
+      "icon": "assets/icons/armor_frost_mantle.png",
+      "spriteSheet": "assets/sprites/sela_frost.png",
+      "popupCategory": "Armadura",
+      "description": "Anillas de bronce templado del Campanario del Viento, pensadas para resistir tormentas y tañidos de guerra. (DEF +15, PV +42, MAG +7, VEL +1,5)"
     },
     "armor.eternal_regalia": {
       "id": "armor.eternal_regalia",
@@ -350,6 +443,51 @@
       "icon": "assets/icons/acc_miner_lamp.png",
       "popupCategory": "Tesoro · Reliquia",
       "description": "Un farol que no alumbra: escucha. Vibra cerca del cuarzo dormido. (DEF +2, PV +20, MAG +3)"
+    },
+    "acc.dull_amber_seal": {
+      "id": "acc.dull_amber_seal",
+      "slot": "accessory",
+      "name": "Sello de Ámbar Sordo",
+      "tier": 4,
+      "rarity": "RARE",
+      "def": 3,
+      "hpBonus": 30,
+      "mag": 4,
+      "spd": 0.5,
+      "price": 0,
+      "icon": "assets/icons/acc_amber_heart.png",
+      "popupCategory": "Tesoro · Reliquia",
+      "description": "Sello de cera endurecida en ámbar del bosque. Amortigua el desgaste de la petrificación y fortalece el pulso. (DEF +3, PV +30, MAG +4, VEL +0,5)"
+    },
+    "acc.geode_lens": {
+      "id": "acc.geode_lens",
+      "slot": "accessory",
+      "name": "Lente de Geoda",
+      "tier": 4,
+      "rarity": "EPIC",
+      "def": 5,
+      "hpBonus": 35,
+      "mag": 5,
+      "spd": 1,
+      "price": 0,
+      "icon": "assets/icons/acc_miner_lamp.png",
+      "popupCategory": "Tesoro · Reliquia",
+      "description": "Cristal pulido extraído de una geoda cerrada. Enfoca la magia de Sela y desvía esquirlas en la oscuridad. (DEF +5, PV +35, MAG +5, VEL +1)"
+    },
+    "acc.silence_clapper": {
+      "id": "acc.silence_clapper",
+      "slot": "accessory",
+      "name": "Badajo de Silencio",
+      "tier": 5,
+      "rarity": "EPIC",
+      "def": 6,
+      "hpBonus": 40,
+      "mag": 6,
+      "spd": 1.5,
+      "price": 620,
+      "icon": "assets/icons/acc_summit_bell.png",
+      "popupCategory": "Tesoro · Reliquia",
+      "description": "Badajo forrado de fieltro antiguo que apagó las campanas en las vigilias de invierno. Da temple y firmeza en las cumbres. (DEF +6, PV +40, MAG +6, VEL +1,5)"
     }
   },
   "objetos": {
@@ -723,7 +861,8 @@
       "greeting": "«Provisiones tasadas por el Libro del Sello. Aquí todo tiene precio y registro.»",
       "weapons": [
         "weapon.vado_blade",
-        "weapon.quartz_dagger"
+        "weapon.quartz_dagger",
+        "weapon.high_watch_blade"
       ],
       "items": [
         "potion_minor",
@@ -738,8 +877,10 @@
       ],
       "equipment": [
         "armor.ash_vest",
+        "armor.cloister_brigandine",
         "acc.ember_ring",
-        "acc.swift_boots"
+        "acc.swift_boots",
+        "acc.silence_clapper"
       ]
     }
   }

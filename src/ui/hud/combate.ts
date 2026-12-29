@@ -9,7 +9,7 @@ import { statusDisplayName } from '../../systems/combat';
 import type { PersistentProgress, SpellId, StatusInstance, StatusType } from '../../types';
 import type { Cara } from '../aro';
 import { romboElemento, elementoDeRombo, romboOculto, envPhaseIcon, envWeatherIcon, psGlyph, statusIcon, type StatusIconType } from '../glyphs';
-import { aseguraEstiloBorrador, borradorActivo } from '../borrador';
+import { aseguraEstiloInterfaz } from '../borrador';
 import { imagenEstado } from '../iconosEstado';
 import { colorRareza, rotuloRecoger } from '../objetos';
 import { inputProfile } from '../../systems/inputProfile';
@@ -356,25 +356,21 @@ export function updateHud(this: GameHUD,
     if (this.lastBossName !== activeBoss.name) { this.lastBossName = activeBoss.name; this.bossNameEl.textContent = activeBoss.name; }
     const fase = activeBoss.recarga !== undefined ? activeBoss.phaseName : this.enRush ? this.rotuloRush : '';
     if (this.lastBossPhase !== fase) { this.lastBossPhase = fase; this.bossPhaseEl.textContent = fase; }
-    const roturaOn = borradorActivo('rotura');
-    const vistas = roturaOn ? (activeBoss.debilidadesVistas ?? []) : null;
+    const vistas = activeBoss.debilidadesVistas ?? [];
     const partesDebil = activeBoss.weaknessLabel.split(' / ');
-    const etiquetaDebil = roturaOn
-      ? partesDebil.map((n) => {
-          const el = elementoDeRombo(n);
-          return el && vistas!.includes(el) ? n : '?';
-        }).join(' / ')
-      : activeBoss.weaknessLabel;
+    const etiquetaDebil = partesDebil.map((n) => {
+      const el = elementoDeRombo(n);
+      return el && vistas.includes(el) ? n : '?';
+    }).join(' / ');
     const debil = _t('hud.debil', { p0: etiquetaDebil });
-    const weakKey = roturaOn ? `${debil}|${vistas!.join(',')}|${activeBoss.kind ?? ''}` : debil;
+    const weakKey = `${debil}|${vistas.join(',')}|${activeBoss.kind ?? ''}`;
     if (this.lastBossWeakTitle !== weakKey) {
       this.lastBossWeakTitle = weakKey;
       this.bossWeakEl.title = debil;
       this.bossWeakEl.setAttribute('aria-label', debil);
       this.bossWeakEl.innerHTML = partesDebil.map((n) => {
-        if (!roturaOn) return romboElemento(n);
         const el = elementoDeRombo(n);
-        return el && vistas!.includes(el) ? romboElemento(n) : romboOculto();
+        return el && vistas.includes(el) ? romboElemento(n) : romboOculto();
       }).join('');
     }
     const bhpPct = Math.max(0, Math.min(100, (activeBoss.hp / Math.max(1, activeBoss.maxHp)) * 100));
@@ -383,25 +379,23 @@ export function updateHud(this: GameHUD,
     const stagPctNum = Math.max(0, Math.min(100, activeBoss.staggerPct));
     const stagWidth = `${stagPctNum}%`;
     if (this.lastBossStaggerWidth !== stagWidth) { this.lastBossStaggerWidth = stagWidth; this.bossStaggerFillEl.style.width = stagWidth; }
-    if (roturaOn) {
-      if (!this.bossStaggerNumEl || !this.bossStaggerNumEl.isConnected) {
-        aseguraEstiloBorrador();
-        const stage = this.bossHudEl.querySelector('.boss-bar-stage');
-        if (stage) {
-          const sp = document.createElement('span');
-          sp.id = 'boss-stagger-num';
-          sp.className = 'borrador-rotura-num';
-          stage.appendChild(sp);
-          this.bossStaggerNumEl = sp;
-        }
+    if (!this.bossStaggerNumEl || !this.bossStaggerNumEl.isConnected) {
+      aseguraEstiloInterfaz();
+      const stage = this.bossHudEl.querySelector('.boss-bar-stage');
+      if (stage) {
+        const sp = document.createElement('span');
+        sp.id = 'boss-stagger-num';
+        sp.className = 'rotura-num';
+        stage.appendChild(sp);
+        this.bossStaggerNumEl = sp;
       }
-      if (this.bossStaggerNumEl) {
-        const stagText = `${Math.round(stagPctNum)}%`;
-        if (this.lastBossStaggerNum !== stagText) {
-          this.lastBossStaggerNum = stagText;
-          this.bossStaggerNumEl.textContent = stagText;
-          this.bossStaggerNumEl.setAttribute('aria-label', _t('borrador.postura_aria', { p0: Math.round(stagPctNum) }));
-        }
+    }
+    if (this.bossStaggerNumEl) {
+      const stagText = `${Math.round(stagPctNum)}%`;
+      if (this.lastBossStaggerNum !== stagText) {
+        this.lastBossStaggerNum = stagText;
+        this.bossStaggerNumEl.textContent = stagText;
+        this.bossStaggerNumEl.setAttribute('aria-label', _t('interfaz.postura_aria', { p0: Math.round(stagPctNum) }));
       }
     }
     if (this.lastBossTitle !== activeBoss.custodianTitle) { this.lastBossTitle = activeBoss.custodianTitle; this.bossTitleEl.textContent = activeBoss.custodianTitle; }

@@ -61,6 +61,9 @@ export type WeaponId =
   | 'weapon.salt_saber'
   | 'weapon.ash_greatsword'
   | 'weapon.quartz_estoc'
+  | 'weapon.gray_resin_blade'
+  | 'weapon.deep_vein_saber'
+  | 'weapon.high_watch_blade'
   | 'weapon.sun_edge'
   | 'weapon.frost_fang'
   | 'weapon.night_verdict';
@@ -70,9 +73,22 @@ export type ArmorId =
   | 'armor.worn_coat'
   | 'armor.ash_vest'
   | 'armor.sentinel_cuirass'
+  | 'armor.cloister_brigandine'
   | 'armor.frost_mantle'
+  | 'armor.gallery_plates'
+  | 'armor.bell_mail'
   | 'armor.eternal_regalia';
-export type AccessoryId = 'acc.none' | 'acc.ember_ring' | 'acc.swift_boots' | 'acc.miner_lamp' | 'acc.summit_bell' | 'acc.amber_heart' | 'acc.salt_shell';
+export type AccessoryId =
+  | 'acc.none'
+  | 'acc.ember_ring'
+  | 'acc.swift_boots'
+  | 'acc.miner_lamp'
+  | 'acc.summit_bell'
+  | 'acc.amber_heart'
+  | 'acc.salt_shell'
+  | 'acc.dull_amber_seal'
+  | 'acc.geode_lens'
+  | 'acc.silence_clapper';
 
 export type SpellId =
   | 'ember'
@@ -347,9 +363,9 @@ export interface PersistentProgress {
   misionPasos: Record<string, { paso: number; cuenta: number }>;
   /** misiones terminadas y ya premiadas */
   misionesHechas: string[];
-  /** borrador rotura: elementos de debilidad descubiertos por enemigo */
+  /** Elementos de debilidad descubiertos por enemigo */
   debilidadesVistas?: Record<string, ElementType[]>;
-  /** borrador minimapa: custodios y subjefes ya vistos en escena */
+  /** Custodios y subjefes ya vistos en escena */
   jefesVistos?: string[];
   /** Premio permanente del Rey Ciego: esquiva perfecta mejorada y 5.º segmento ATB */
   ojosAbiertos?: boolean;

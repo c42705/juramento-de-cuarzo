@@ -252,6 +252,7 @@ function abreCofreSuelto(g: JuramentoGame, inter: ZoneInteractable): void {
     g.hud.toast(_t('juego.misiones.cofre', { p0: precio(c.monedas, { signo: '+' }) }), 2, true);
   }
   inter.label = _t('juego.misiones.cofre_vacio');
+  inter.cofreAbierto = true;
   g.hud.enqueueAcquisitionPopup(buildItemAcquisitionPayload(c.item));
   g.audio.suena('cofre', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => g.audio.sfx('heal'));
   g.impactVfx.ring(inter.x, inter.z, 2.6, 0xffd46a);
@@ -458,7 +459,10 @@ export function updateProximityPrompts(this: JuramentoGame): void {
       }
       this.nearestInteractLabel = portal.label;
       this.nearestInteractAction = () => {
-        transicionZona(() => this.loadZone(portal.targetZone, portal.targetX, portal.targetZ), () => this.screen !== 'gameover');
+        transicionZona(
+          () => this.loadZone(portal.targetZone, portal.targetX, portal.targetZ),
+          () => this.screen !== 'gameover' && this.screen !== 'title' && this.screen !== 'ending'
+        );
       };
       return;
     }

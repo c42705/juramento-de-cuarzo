@@ -6,9 +6,36 @@ import { centro } from '../world/zonas/plano';
 import type { ZonePortal } from '../world/zones';
 import type { JuramentoGame } from '../main';
 import { tutorialAbierto } from './tutorial';
-import { aseguraEstiloBorrador, borradorActivo, textoBorrador } from './borrador';
+import { aseguraEstiloInterfaz, textoInterfaz } from './borrador';
 
 const INTERVALO_MS = 200; // máximo 5 redibujos por segundo
+
+const COLOR_MISION_PRINCIPAL = '#ffd700';
+const COLOR_MISION_SECUNDARIA = '#4da6ff';
+const COLOR_NPC = '#6ed6a8';
+const COLOR_COFRE_CERRADO = '#e6bd6b';
+const COLOR_COFRE_ABIERTO = '#8b7756';
+
+const SVG_COFRE_CERRADO =
+  `<svg class="mm-ico-svg" viewBox="0 0 12 10" aria-hidden="true">` +
+  `<path d="M1.5 4.2C1.5 2 3.2 1.2 6 1.2s4.5.8 4.5 3v4.4a.6.6 0 0 1-.6.6H2.1a.6.6 0 0 1-.6-.6Z" fill="#c89444" stroke="#0c0e14" stroke-width="1"/>` +
+  `<path d="M1.5 4.4h9" stroke="#0c0e14" stroke-width="1"/>` +
+  `<path d="M2 3.8C2 2.4 3.4 1.8 6 1.8s4 .6 4 2" fill="#e6bd6b"/>` +
+  `<rect x="5" y="3.6" width="2" height="2.2" rx=".4" fill="#fff0bd"/>` +
+  `</svg>`;
+
+const SVG_COFRE_ABIERTO =
+  `<svg class="mm-ico-svg" viewBox="0 0 12 10" aria-hidden="true">` +
+  `<path d="M1.5 3.6L2.4 1.4h7.2l.9 2.2Z" fill="#96805f" stroke="#0c0e14" stroke-width=".9"/>` +
+  `<rect x="1.7" y="3.8" width="8.6" height="5" rx=".6" fill="#7c674a" stroke="#0c0e14" stroke-width="1"/>` +
+  `<rect x="2.6" y="4.3" width="6.8" height="2" fill="#171310"/>` +
+  `</svg>`;
+
+const SVG_NPC =
+  `<svg class="mm-ico-svg" viewBox="0 0 10 10" aria-hidden="true">` +
+  `<circle cx="5" cy="3" r="2" fill="${COLOR_NPC}" stroke="#0c0e14" stroke-width=".9"/>` +
+  `<path d="M1.6 8.8c0-2 1.5-3.2 3.4-3.2s3.4 1.2 3.4 3.2Z" fill="${COLOR_NPC}" stroke="#0c0e14" stroke-width=".9"/>` +
+  `</svg>`;
 
 let caja: HTMLElement | null = null;
 let tituloEl: HTMLElement | null = null;
@@ -22,53 +49,144 @@ let ultimoIdioma = '';
 
 function aseguraDom(): boolean {
   if (typeof document === 'undefined') return false;
-  aseguraEstiloBorrador();
+  aseguraEstiloInterfaz();
   if (caja && caja.isConnected && tituloEl && lienzo && ctx && leyendaEl) return true;
-  const existente = document.getElementById('borrador-minimapa');
+  const existente = document.getElementById('minimapa');
   if (existente) {
     caja = existente;
-    tituloEl = existente.querySelector('.bm-titulo');
+    tituloEl = existente.querySelector('.mm-titulo');
     lienzo = existente.querySelector('canvas');
     ctx = lienzo?.getContext('2d') ?? null;
-    leyendaEl = existente.querySelector('.bm-leyenda');
+    leyendaEl = existente.querySelector('.mm-leyenda');
     return Boolean(tituloEl && lienzo && ctx && leyendaEl);
   }
   const hud = document.getElementById('hud');
   if (!hud) return false;
   const el = document.createElement('aside');
-  el.id = 'borrador-minimapa';
+  el.id = 'minimapa';
   el.hidden = true;
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML =
-    `<div class="bm-titulo"></div>` +
-    `<canvas class="bm-lienzo" width="288" height="196"></canvas>` +
-    `<div class="bm-leyenda"></div>`;
+    `<div class="mm-titulo"></div>` +
+    `<canvas class="mm-lienzo" width="328" height="208"></canvas>` +
+    `<div class="mm-leyenda"></div>`;
   hud.appendChild(el);
   caja = el;
-  tituloEl = el.querySelector('.bm-titulo');
+  tituloEl = el.querySelector('.mm-titulo');
   lienzo = el.querySelector('canvas');
   ctx = lienzo?.getContext('2d') ?? null;
-  leyendaEl = el.querySelector('.bm-leyenda');
+  leyendaEl = el.querySelector('.mm-leyenda');
   actualizaLeyenda();
   return Boolean(tituloEl && lienzo && ctx && leyendaEl);
 }
 
 function actualizaLeyenda(): void {
   if (!leyendaEl) return;
-  const sal = textoBorrador('borrador.minimapa_salida');
-  const mis = textoBorrador('borrador.minimapa_mision');
-  const jef = textoBorrador('borrador.minimapa_jefe');
-  const firma = `${sal}|${mis}|${jef}`;
+  const sal = textoInterfaz('interfaz.minimapa_salida');
+  const pri = textoInterfaz('interfaz.minimapa_principal');
+  const sec = textoInterfaz('interfaz.minimapa_secundaria');
+  const cof = textoInterfaz('interfaz.minimapa_cofre');
+  const abi = textoInterfaz('interfaz.minimapa_abierto');
+  const npc = textoInterfaz('interfaz.minimapa_npc');
+  const jef = textoInterfaz('interfaz.minimapa_jefe');
+  const firma = `${sal}|${pri}|${sec}|${cof}|${abi}|${npc}|${jef}`;
   if (firma === ultimoIdioma) return;
   ultimoIdioma = firma;
   leyendaEl.innerHTML =
-    `<span><i class="bm-ico salida"></i>${sal}</span>` +
-    `<span><i class="bm-ico mision"></i>${mis}</span>` +
-    `<span><i class="bm-ico jefe"></i>${jef}</span>`;
+    `<span><i class="mm-ico salida"></i>${sal}</span>` +
+    `<span><i class="mm-ico principal"></i>${pri}</span>` +
+    `<span><i class="mm-ico secundaria"></i>${sec}</span>` +
+    `<span>${SVG_COFRE_CERRADO}${cof}</span>` +
+    `<span>${SVG_COFRE_ABIERTO}${abi}</span>` +
+    `<span>${SVG_NPC}${npc}</span>` +
+    `<span><i class="mm-ico jefe"></i>${jef}</span>`;
+}
+
+function dibujaCofre(c: CanvasRenderingContext2D, x: number, z: number, abierto: boolean): void {
+  c.save();
+  c.translate(x, z);
+  if (abierto) {
+    // Tapa levantada y hueca: se distingue de un vistazo del cerrado
+    c.fillStyle = '#96805f';
+    c.strokeStyle = '#0c0e14';
+    c.lineWidth = 0.9;
+    c.beginPath();
+    c.moveTo(-4.0, -1.6);
+    c.lineTo(-3.2, -4.1);
+    c.lineTo(3.2, -4.1);
+    c.lineTo(4.0, -1.6);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = COLOR_COFRE_ABIERTO;
+    c.fillRect(-3.8, -1.2, 7.6, 4.6);
+    c.strokeRect(-3.8, -1.2, 7.6, 4.6);
+
+    c.fillStyle = '#171310';
+    c.fillRect(-2.8, -0.7, 5.6, 1.9);
+  } else {
+    // Cofre cerrado: tapa abombada y cierre dorado brillante
+    c.fillStyle = '#c89444';
+    c.strokeStyle = '#0c0e14';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(-4.2, -0.8);
+    c.quadraticCurveTo(-4.2, -3.6, 0, -3.6);
+    c.quadraticCurveTo(4.2, -3.6, 4.2, -0.8);
+    c.lineTo(4.2, 3.2);
+    c.lineTo(-4.2, 3.2);
+    c.closePath();
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = COLOR_COFRE_CERRADO;
+    c.beginPath();
+    c.moveTo(-3.6, -0.8);
+    c.quadraticCurveTo(-3.6, -3.0, 0, -3.0);
+    c.quadraticCurveTo(3.6, -3.0, 3.6, -0.8);
+    c.closePath();
+    c.fill();
+
+    c.strokeStyle = '#0c0e14';
+    c.lineWidth = 0.85;
+    c.beginPath();
+    c.moveTo(-4.2, -0.6);
+    c.lineTo(4.2, -0.6);
+    c.stroke();
+
+    c.fillStyle = '#fff0bd';
+    c.fillRect(-1.0, -1.5, 2.0, 2.1);
+  }
+  c.restore();
+}
+
+function dibujaNpc(c: CanvasRenderingContext2D, x: number, z: number, colorMision?: 'main' | 'side'): void {
+  c.save();
+  c.translate(x, z);
+  if (colorMision) {
+    c.strokeStyle = colorMision === 'main' ? COLOR_MISION_PRINCIPAL : COLOR_MISION_SECUNDARIA;
+    c.lineWidth = 1.6;
+    c.beginPath();
+    c.arc(0, 0.2, 5.4, 0, Math.PI * 2);
+    c.stroke();
+  }
+  c.fillStyle = COLOR_NPC;
+  c.strokeStyle = '#0c0e14';
+  c.lineWidth = 0.9;
+  c.beginPath();
+  c.arc(0, -1.9, 2.0, 0, Math.PI * 2);
+  c.fill();
+  c.stroke();
+  c.beginPath();
+  c.arc(0, 3.1, 3.3, Math.PI, 0, false);
+  c.closePath();
+  c.fill();
+  c.stroke();
+  c.restore();
 }
 
 export function ocultaMinimapa(): void {
-  if (!borradorActivo('minimapa')) return;
   if (caja && !caja.hidden) caja.hidden = true;
 }
 
@@ -85,7 +203,6 @@ function apuntaJefesVistos(g: JuramentoGame): void {
 }
 
 export function actualizaMinimapa(g: JuramentoGame, forzar = false): void {
-  if (!borradorActivo('minimapa')) return;
   if (g.screen !== 'playing' || g.hud.isAcquisitionPopupOpen() || tutorialAbierto() || !g.currentZone) {
     ocultaMinimapa();
     return;
@@ -110,12 +227,12 @@ export function actualizaMinimapa(g: JuramentoGame, forzar = false): void {
 
   const nombreZona = ZONE_META[zona.id]?.name ?? zona.id;
   if (tituloEl.textContent !== nombreZona) tituloEl.textContent = nombreZona;
-  caja.setAttribute('aria-label', textoBorrador('borrador.minimapa_aria', { p0: nombreZona }));
+  caja.setAttribute('aria-label', textoInterfaz('interfaz.minimapa_aria', { p0: nombreZona }));
 
   const rect = lienzo.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(80, Math.round(rect.width || 144));
-  const h = Math.max(56, Math.round(rect.height || 98));
+  const w = Math.max(80, Math.round(rect.width || 164));
+  const h = Math.max(56, Math.round(rect.height || 104));
   const pw = Math.round(w * dpr);
   const ph = Math.round(h * dpr);
   if (lienzo.width !== pw || lienzo.height !== ph) {
@@ -126,7 +243,7 @@ export function actualizaMinimapa(g: JuramentoGame, forzar = false): void {
   ctx.clearRect(0, 0, w, h);
 
   const b = zona.bounds;
-  const pad = 9;
+  const pad = 10;
   const spanX = Math.max(1, b.maxX - b.minX);
   const spanZ = Math.max(1, b.maxZ - b.minZ);
   const esc = Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanZ);
@@ -169,9 +286,25 @@ export function actualizaMinimapa(g: JuramentoGame, forzar = false): void {
     ctx.fill();
   }
 
-  // Salidas (portales)
+  // Cofres visibles (los ocultos por la historia no están en interactables)
+  if (zona.mazmorra) {
+    for (const p of zona.mazmorra.piezas) {
+      if (p.tipo !== 'c' && p.tipo !== 'h') continue;
+      dibujaCofre(ctx, sx(p.x), sz(p.z), p.tipo === 'c' && p.hecha);
+    }
+  }
+  for (const inter of zona.interactables) {
+    if (inter.esCofre) {
+      dibujaCofre(ctx, sx(inter.x), sz(inter.z), Boolean(inter.cofreAbierto));
+    } else if (inter.chestWeapon) {
+      dibujaCofre(ctx, sx(inter.x), sz(inter.z), g.progress.unlockedWeapons.includes(inter.chestWeapon));
+    }
+  }
+
+  // Misiones activas (colores del juego: dorada principal, azul secundaria)
   const tracked = g.rush ? [] : getTrackedQuests(g.progress);
   const portalMision = new Map<ZonePortal, 'main' | 'side'>();
+  const npcMision = new Map<string, 'main' | 'side'>();
   const puntosMision: Array<{ x: number; z: number; tipo: 'main' | 'side' }> = [];
 
   for (const q of tracked) {
@@ -181,7 +314,11 @@ export function actualizaMinimapa(g: JuramentoGame, forzar = false): void {
       if (t.interactable) {
         const inter = zona.interactables.find((i) => i.id === t.interactable || i.dialogueId === t.interactable);
         if (inter) {
-          puntosMision.push({ x: inter.x, z: inter.z, tipo });
+          if (inter.spritePath) {
+            if (!npcMision.has(inter.id) || tipo === 'main') npcMision.set(inter.id, tipo);
+          } else {
+            puntosMision.push({ x: inter.x, z: inter.z, tipo });
+          }
           continue;
         }
       }
@@ -219,6 +356,7 @@ export function actualizaMinimapa(g: JuramentoGame, forzar = false): void {
     }
   }
 
+  // Salidas (portales)
   for (const p of zona.portals) {
     const abierto = p.gateId
       ? evaluateGateUnlocked(p.gateId, g.progress)
@@ -229,23 +367,31 @@ export function actualizaMinimapa(g: JuramentoGame, forzar = false): void {
     ctx.save();
     ctx.translate(x, z);
     ctx.rotate(Math.PI / 4);
-    ctx.fillStyle = marca === 'main' ? '#ecca86' : marca === 'side' ? '#86b8e0' : abierto ? 'rgba(217, 192, 138, 0.35)' : 'rgba(130, 118, 108, 0.25)';
-    ctx.strokeStyle = marca === 'main' ? '#fff3cf' : marca === 'side' ? '#c8e4ff' : abierto ? '#e2c992' : '#7c7066';
-    ctx.lineWidth = marca ? 1.5 : 1;
+    ctx.fillStyle = marca === 'main' ? COLOR_MISION_PRINCIPAL : marca === 'side' ? COLOR_MISION_SECUNDARIA : abierto ? 'rgba(217, 192, 138, 0.35)' : 'rgba(130, 118, 108, 0.25)';
+    ctx.strokeStyle = marca === 'main' ? '#fff6cf' : marca === 'side' ? '#d4ebff' : abierto ? '#e2c992' : '#7c7066';
+    ctx.lineWidth = marca ? 1.4 : 1;
     const s = marca ? 3.8 : 3.0;
     ctx.fillRect(-s, -s, s * 2, s * 2);
     ctx.strokeRect(-s, -s, s * 2, s * 2);
     ctx.restore();
   }
 
-  // Marcadores de misión dentro de la zona
+  // Personajes visibles en la zona (ocultando los de ruedo durante pelea de jefe)
+  const bossActivo = g.hasActiveBoss();
+  for (const inter of zona.interactables) {
+    if (!inter.spritePath) continue;
+    if (bossActivo && inter.isArenaNpc) continue;
+    dibujaNpc(ctx, sx(inter.x), sz(inter.z), npcMision.get(inter.id));
+  }
+
+  // Marcadores de misión dentro de la zona (altares, jefes, objetos visibles)
   for (const m of puntosMision) {
     const x = sx(m.x);
     const z = sz(m.z);
     ctx.save();
     ctx.translate(x, z);
     ctx.rotate(Math.PI / 4);
-    ctx.fillStyle = m.tipo === 'main' ? '#ecca86' : '#86b8e0';
+    ctx.fillStyle = m.tipo === 'main' ? COLOR_MISION_PRINCIPAL : COLOR_MISION_SECUNDARIA;
     ctx.strokeStyle = '#0c0e14';
     ctx.lineWidth = 1;
     ctx.fillRect(-3.6, -3.6, 7.2, 7.2);

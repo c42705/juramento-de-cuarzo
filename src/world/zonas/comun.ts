@@ -32,6 +32,10 @@ export interface ZoneInteractable {
   chestWeapon?: 'weapon.frost_fang';
   /** Cofre suelto de una zona exterior; se recuerda en progress.mazmorras como 'zona:id' */
   cofre?: { item: string; cantidad: number; monedas?: number; clave: string; tapa?: THREE.Object3D };
+  /** Marca interactuable como cofre (incluso ya abierto) para el minimapa */
+  esCofre?: boolean;
+  /** Estado actual del cofre exterior para distinguirlo abierto/cerrado en el minimapa */
+  cofreAbierto?: boolean;
   spritePath?: string;
   spriteScale?: number;
   isArenaNpc?: boolean;
