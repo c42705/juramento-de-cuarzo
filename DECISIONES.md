@@ -300,3 +300,4 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 - Ritmo de experiencia (29-12): Ajuste A. Se llega al Rey Ciego cerca del nivel 85 y la historia termina cerca del 89, para que se sienta el salto en Partida nueva +.
 - Accesorio de las tres llaves (29-12): efecto «Ascenso», más daño contra custodios y jefes, pero con un precio: sacrifica algo o consume objetos y monedas. Falta fijar el precio exacto, el nombre y el dibujo.
 - Precio del accesorio «Ascenso» (29-12): las dos cosas. En cada pelea contra un custodio o jefe gasta monedas y polvo de cuarzo (partida: 100 y 1) y, mientras se lleva puesto, baja 15 % la vida máxima; a cambio, 40 % más daño contra ellos. Sin pago no hay daño extra. Cifras ajustables midiendo.
+- Nombre del accesorio de las tres llaves (29-12): «Diezmo de la Tercera Deuda» (combina «Diezmo de Ascenso» y «La Tercera Deuda»). Falta el dibujo.
