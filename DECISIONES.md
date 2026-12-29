@@ -288,3 +288,5 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 ### Iconos elegidos (29-12)
 - Veredicto: hoja, guarda y empuñadura de la lámina A. Muñeco de práctica: A.
 - Núcleo de Veta (geoda), dos mitades de la Esquirla y página quemada: lámina B.
+- Relámpago encadenado (29-12): rayo quebrado (A) con unas pocas chispas pequeñas.
+- 29-12: el trabajo de hoy lo hace Gemini (agy); el autor dirige y Claude encarga y revisa.
