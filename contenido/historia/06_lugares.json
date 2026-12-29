@@ -80,12 +80,12 @@
     "salida_sendero_molino_capilla_escarcha": {
       "zona": "sendero_molino",
       "x": 0,
-      "z": 19.5,
+      "z": 17.5,
+      "radio": 2.3,
       "a": "capilla_escarcha",
       "llegaX": 0,
       "llegaZ": -16.2,
       "etiqueta": "Entrar a Capilla de la Escarcha",
-      "luz": "#6ee8ff",
       "puerta": "gate.frost_chapel",
       "pide": "seal_pass",
       "cerrado": "Capilla sellada. Resuelve antes el Peaje del Molino."
@@ -145,7 +145,7 @@
     "salida_alto_sello_vega_cuarzo": { "zona": "alto_sello", "x": 0, "z": 19.6, "a": "vega_cuarzo", "llegaX": 0, "llegaZ": -16.5, "etiqueta": "Volver a Vega de Cuarzo", "luz": "#72e0ee" },
     "salida_cripta_ceniza_prados_ceniza": { "zona": "cripta_ceniza", "x": 19.5, "z": 0, "a": "prados_ceniza", "llegaX": -16.2, "llegaZ": 0, "etiqueta": "Volver a Prados de Ceniza", "luz": "#ff7838" },
     "salida_cripta_ceniza_camara_horno": { "zona": "cripta_ceniza", "x": -13, "z": 15, "a": "camara_horno", "llegaX": 0, "llegaZ": 17, "etiqueta": "Entrar a la Cámara del Horno", "luz": "#ff7a38" },
-    "salida_capilla_escarcha_sendero_molino": { "zona": "capilla_escarcha", "x": 0, "z": -19.5, "a": "sendero_molino", "llegaX": 0, "llegaZ": 16.2, "etiqueta": "Volver a Sendero del Molino", "luz": "#6ee8ff" },
+    "salida_capilla_escarcha_sendero_molino": { "zona": "capilla_escarcha", "x": 0, "z": -19.5, "a": "sendero_molino", "llegaX": 0, "llegaZ": 17.8, "etiqueta": "Volver a Sendero del Molino", "luz": "#6ee8ff" },
     "salida_capilla_escarcha_abside_coro": { "zona": "capilla_escarcha", "x": 3, "z": 15, "a": "abside_coro", "llegaX": 0, "llegaZ": 17, "etiqueta": "Entrar al Ábside del Coro", "luz": "#6ee8ff" },
     "salida_claustro_juicio_vega_cuarzo": { "zona": "claustro_juicio", "x": -19.5, "z": 0, "a": "vega_cuarzo", "llegaX": 16.2, "llegaZ": 0, "etiqueta": "Volver a Vega de Cuarzo", "luz": "#c87aff" },
     "salida_claustro_juicio_cumbres_heladas": { "zona": "claustro_juicio", "x": -10, "z": -19.5, "a": "cumbres_heladas", "llegaX": 0.5, "llegaZ": 16.5, "etiqueta": "Subir a las Cumbres Heladas", "luz": "#a8dcff", "radio": 2 },
