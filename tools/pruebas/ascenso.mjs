@@ -452,6 +452,71 @@ try {
       r);
   }
 
+  // 8. Desync de monedas: p.coins >= 100 pero playerEconomy.coins < 100 no debe cobrar polvo ni activar pagado
+  {
+    const r = await J(`
+      const origRnd = Math.random;
+      Math.random = () => 0.99;
+      try {
+        if (!p.ownedEquipment.includes('acc.ascenso')) p.ownedEquipment.push('acc.ascenso');
+        p.equippedAccessory = 'acc.ascenso';
+        p.equippedArmor = 'armor.marked_rags';
+        p.equippedWeapon = 'weapon.cracked_sword';
+        game.nivel(40);
+        game.monedas(50);
+        // Desincronizar solo p.coins sin actualizar playerEconomy
+        p.coins = 150;
+        p.inventory.quartz_dust = 2;
+        g.rush = null;
+        g.practica = null;
+        g.loadZone('vega_cuarzo', 0, 5.5);
+        for (const e of g.enemies) e.dead = true;
+        g.enemies = [];
+        g.spawnEnemy('desync_boss', 'centinela', 0, 7);
+        const b = g.enemies[0]; b.pasiva = false; b.invulnerable = false; b.cooldown = 99;
+        g.damageEnemy(b, 10, 'physical', undefined, false, { noCombo: true });
+        return { ascenso: b.ascenso ?? null, dust: p.inventory.quartz_dust, coins: p.coins };
+      } finally {
+        Math.random = origRnd;
+      }
+    `);
+    ok('Ascenso: si removeCoins falla por desincronización, no cobra polvo ni marca pagado',
+      r.ascenso === 'sin_pago' && r.dust === 2 && r.coins === 150,
+      r);
+  }
+
+  // 9. Sable de Veta Honda (weapon.deep_vein_saber) se trata como elemento 'noche'
+  {
+    const r = await J(`
+      const origRnd = Math.random;
+      Math.random = () => 0.99;
+      try {
+        p.equippedAccessory = 'acc.none';
+        p.equippedArmor = 'armor.marked_rags';
+        if (!p.unlockedWeapons.includes('weapon.deep_vein_saber')) p.unlockedWeapons.push('weapon.deep_vein_saber');
+        p.equippedWeapon = 'weapon.cracked_sword';
+        g.loadZone('vega_cuarzo', 0, 5.5);
+        for (const e of g.enemies) e.dead = true;
+        g.enemies = [];
+        g.spawnEnemy('saber_boss', 'centinela', 0, 7);
+        const b = g.enemies[0]; b.pasiva = false; b.invulnerable = false; b.cooldown = 99; b.phase = 3; b.hp = b.maxHp = 1e6;
+        g.stepSimulation(0.016);
+        const h0 = b.hp; g.damageEnemy(b, 100, 'physical', undefined, false, { noCombo: true }); const dAcero = h0 - b.hp;
+        p.equippedWeapon = 'weapon.deep_vein_saber';
+        g.hitstopTimer = 0;
+        g.stepSimulation(0.016);
+        const colorSable = getComputedStyle(document.getElementById('aro')).getPropertyValue('--c').trim();
+        const h1 = b.hp; g.damageEnemy(b, 100, 'physical', undefined, false, { noCombo: true }); const dSable = h1 - b.hp;
+        return { dAcero, dSable, ratio: +(dSable / Math.max(1, dAcero)).toFixed(3), colorSable };
+      } finally {
+        Math.random = origRnd;
+      }
+    `);
+    ok('weapon.deep_vein_saber usa elemento noche (color #a968ff y 0.6x en fase III)',
+      r.dSable < r.dAcero && Math.abs(r.ratio - 0.667) <= 0.08 && r.colorSable.toLowerCase() === '#a968ff',
+      r);
+  }
+
   ok('sin errores de consola', !logs.length, [...new Set(logs)].slice(0, 5));
   console.log(`RESULTADO ascenso: ${fallos} fallos`);
 } catch (e) {

@@ -54,12 +54,12 @@
       "radio": 2.3,
       "etiqueta": "Hablar con el Anciano",
       "dialogo": [
-        { "si": "marca:pagina_leida", "pon": "vado_elder_pagina" },
         { "si": ["vencido:centinela", "vencido:maren", "vencido:rey_ciego"], "pon": "vado_elder_todos" },
-        { "si": "tiene:quartz_key", "pon": "vado_elder_tras_llave" },
-        { "si": "marca:pozo_forzado", "pon": "vado_elder_pozo_forzado" },
         { "si": ["vencido:centinela", "vencido:maren"], "pon": "vado_elder_dos" },
         { "si": "vencido:centinela", "pon": "vado_elder_centinela" },
+        { "si": ["marca:pagina_leida", "no marca:vado_elder_pagina_visto"], "pon": "vado_elder_pagina" },
+        { "si": ["tiene:quartz_key", "no marca:vado_elder_tras_llave_visto"], "pon": "vado_elder_tras_llave" },
+        { "si": ["marca:pozo_forzado", "no marca:vado_elder_pozo_forzado_visto"], "pon": "vado_elder_pozo_forzado" },
         { "pon": "vado_elder_start" }
       ],
       "imagen": "assets/sprites/npc_clerigo.png",
@@ -163,7 +163,8 @@
         }
       ],
       "opciones": [
-        { "texto": "«Ya lo sé.»" }
+        { "texto": "«¿Has escuchado algún rumor sobre reliquias?»", "va": "vado_elder_rumor", "haz": ["marca:vado_elder_tras_llave_visto"] },
+        { "texto": "«Ya lo sé.»", "haz": ["marca:vado_elder_tras_llave_visto"] }
       ]
     },
     "vado_elder_pozo_forzado": {
@@ -175,8 +176,9 @@
         }
       ],
       "opciones": [
-        { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "si": "no marca:llave_confesada", "va": "vado_elder_oath" },
-        { "texto": "«No te pedí permiso.»" }
+        { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "si": "no marca:llave_confesada", "va": "vado_elder_oath", "haz": ["marca:vado_elder_pozo_forzado_visto"] },
+        { "texto": "«¿Has escuchado algún rumor sobre reliquias?»", "va": "vado_elder_rumor", "haz": ["marca:vado_elder_pozo_forzado_visto"] },
+        { "texto": "«No te pedí permiso.»", "haz": ["marca:vado_elder_pozo_forzado_visto"] }
       ]
     },
     "vado_elder_pagina": {
@@ -188,8 +190,9 @@
         }
       ],
       "opciones": [
-        { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "si": "no marca:llave_confesada", "va": "vado_elder_oath" },
-        { "texto": "«La tinta no se borra fácil.»" }
+        { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "si": "no marca:llave_confesada", "va": "vado_elder_oath", "haz": ["marca:vado_elder_pagina_visto"] },
+        { "texto": "«¿Has escuchado algún rumor sobre reliquias?»", "va": "vado_elder_rumor", "haz": ["marca:vado_elder_pagina_visto"] },
+        { "texto": "«La tinta no se borra fácil.»", "haz": ["marca:vado_elder_pagina_visto"] }
       ]
     },
     "vado_elder_centinela": {
@@ -202,6 +205,7 @@
       ],
       "opciones": [
         { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "si": "no marca:llave_confesada", "va": "vado_elder_oath" },
+        { "texto": "«¿Has escuchado algún rumor sobre reliquias?»", "va": "vado_elder_rumor" },
         { "texto": "«Seguiré mi camino.»" }
       ]
     },
@@ -215,6 +219,7 @@
       ],
       "opciones": [
         { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "si": "no marca:llave_confesada", "va": "vado_elder_oath" },
+        { "texto": "«¿Has escuchado algún rumor sobre reliquias?»", "va": "vado_elder_rumor" },
         { "texto": "«Seguiré mi camino.»" }
       ]
     },
@@ -228,6 +233,7 @@
       ],
       "opciones": [
         { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "si": "no marca:llave_confesada", "va": "vado_elder_oath" },
+        { "texto": "«¿Has escuchado algún rumor sobre reliquias?»", "va": "vado_elder_rumor" },
         { "texto": "«Seguiré mi camino.»" }
       ]
     },

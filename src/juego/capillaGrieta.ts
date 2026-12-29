@@ -197,12 +197,16 @@ export function golpeaGrieta(g: JuramentoGame, v: ActiveVfx): boolean {
   v.hitIds.add('capilla_grieta');
 
   const s = g.grietaSesion;
+  if (peajeYaResuelto(g.progress)) {
+    s.aceptada = false;
+    ocultaBarraGrieta();
+    return false;
+  }
   const lado = vis.x >= g.playerGroup.position.x ? 1 : -1;
 
   // Sin haber aceptado: nunca recibe daño.
   // Tampoco abre diálogo por especiales, hechizos ni en plena pelea con enemigos cercanos.
   if (!s.aceptada) {
-    if (peajeYaResuelto(g.progress)) return false;
     if (rivalCerca(g, 7.5)) return false;
     if (!v.esBasico) return false;
     s.espera = 0.2;
@@ -265,6 +269,11 @@ export function updateGrieta(g: JuramentoGame, dt: number): void {
   }
   relojPulso += dt;
   const s = g.grietaSesion;
+  if (peajeYaResuelto(g.progress) && !grietaRota(g.progress)) {
+    s.aceptada = false;
+    ocultaBarraGrieta();
+    return;
+  }
   s.espera = Math.max(0, s.espera - dt);
   if (!grietaRota(g.progress)) {
     vis.grupo.position.x = vis.x + (s.espera > 0 ? Math.sin(s.espera * 90) * 0.055 : 0);

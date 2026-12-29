@@ -72,8 +72,7 @@ export function resuelveInicioAscenso(g: JuramentoGame, enemy: LiveEnemy): 'paga
 
   const monedas = p.coins ?? 0;
   const polvo = p.inventory[ASCENSO_POLVO_ID] ?? 0;
-  if (monedas >= ASCENSO_COSTO_MONEDAS && polvo >= ASCENSO_COSTO_POLVO) {
-    playerEconomy.removeCoins(ASCENSO_COSTO_MONEDAS);
+  if (monedas >= ASCENSO_COSTO_MONEDAS && polvo >= ASCENSO_COSTO_POLVO && playerEconomy.removeCoins(ASCENSO_COSTO_MONEDAS)) {
     p.inventory[ASCENSO_POLVO_ID] = polvo - ASCENSO_COSTO_POLVO;
     enemy.ascenso = 'pagado';
     g.hud.toast(_t('ascenso.pagado'), 2.4);

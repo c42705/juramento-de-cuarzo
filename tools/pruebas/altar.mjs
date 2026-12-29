@@ -304,11 +304,37 @@ try {
   ve(salirVolver.fuera.zone === 'sendero_molino' && /Volver/.test(salirVolver.fuera.lab || '') && salirVolver.fuera.altar.frio === 0 && salirVolver.fuera.altar.llama === 0 && salirVolver.fuera.altar.encendidos === 0 && salirVolver.fuera.altar.oleada === 0 && salirVolver.fuera.altar.deshielo === 0 && salirVolver.fuera.braseros === 0 && !salirVolver.fuera.flama && salirVolver.fuera.enemigos === 0, 'al salir de la zona se limpian medidor, llama, deshielo, tiempos y enemigos', salirVolver.fuera);
   ve(salirVolver.vuelta.zone === 'altar_helado' && salirVolver.vuelta.altar.frio === 0 && salirVolver.vuelta.altar.llama === 0 && salirVolver.vuelta.altar.encendidos === 0 && salirVolver.vuelta.altar.oleada === 0 && salirVolver.vuelta.altar.deshielo === 0 && salirVolver.vuelta.braseros === 0 && !salirVolver.vuelta.flama && salirVolver.vuelta.enemigos === 0 && salirVolver.vuelta.lights.puzle.every((p) => !p.hecha) && salirVolver.vuelta.lights.ent.hecha, 'al volver la sala arranca limpia y sin enemigos', salirVolver.vuelta);
 
-  // 8. Antes de vencer, el altar no da el Colmillo
+  // 8. Antes de vencer, el altar no da el Colmillo y la pista sale una sola vez y fuera de pelea
   const relicia = JSON.parse(await ev(`(()=>{const g=game.interno;const i=g.currentZone.interactables.find(i=>i.id==='shrine_frost_fang');
+    g.progress.marcas=(g.progress.marcas||[]).filter(m=>m!=='altar_helado_pista_vista');
     g.playerGroup.position.set(i.x,0,i.z+1.8);g.updateProximityPrompts();const lab=g.nearestInteractLabel;g.triggerInteract();
-    return JSON.stringify({lab,toast:document.querySelector('#toast-banner')?.textContent||'',arma:g.progress.unlockedWeapons.includes('weapon.frost_fang')});})()`));
+    const dlg1=g.activeDialogueId, screen1=g.screen;
+    if(g.screen==='dialogue'){g.hud.dlgLockoutTimer=0;g.handleDialogueChoice(0);}
+    const trasCerrar=g.screen;
+    g.triggerInteract();
+    const dlg2=g.activeDialogueId, screen2=g.screen;
+    return JSON.stringify({lab,toast:document.querySelector('#toast-banner')?.textContent||'',arma:g.progress.unlockedWeapons.includes('weapon.frost_fang'),dlg1,screen1,trasCerrar,dlg2,screen2});})()`));
   ve(/Altar Helado/.test(relicia.lab || '') && /hielo/i.test(relicia.toast) && !relicia.arma, 'el altar con hielo no da el Colmillo', relicia);
+  ve(relicia.dlg1 === 'altar_helado_pista' && relicia.screen1 === 'dialogue' && relicia.trasCerrar === 'playing' && !relicia.dlg2 && relicia.screen2 === 'playing', 'la pista del Altar Helado sale una sola vez y no reaparece al volver a tocarlo', relicia);
+
+  // 8a. Con braseros encendidos o en oleada, la pista no corta la pelea ni congela los braseros
+  const pistaPelea = JSON.parse(await ev(`(()=>{const g=game.interno;AT.fresh();AT.clearFrio();g.altarSesion.frioPausa=120;
+    g.progress.marcas=(g.progress.marcas||[]).filter(m=>m!=='altar_helado_pista_vista');
+    const L=AT.lights();AT.usar(L.ent.x,L.ent.z);AT.usar(L.puzle[0].x,L.puzle[0].z);
+    const tAntes=g.altarSesion.braseros[L.puzle[0].id];
+    const i=g.currentZone.interactables.find(i=>i.id==='shrine_frost_fang');
+    g.playerGroup.position.set(i.x,0,i.z+1.8);g.updateProximityPrompts();g.triggerInteract();
+    const screenBras=g.screen, dlgBras=g.activeDialogueId;
+    game.sim(1.0);
+    const tDesp=g.altarSesion.braseros[L.puzle[0].id];
+    // Forzar oleada activa y volver a tocar el altar
+    g.altar.oleada=1;g.altarSesion.fase='lucha';
+    g.triggerInteract();
+    const screenOl=g.screen, dlgOl=g.activeDialogueId;
+    const marcaSinSalir=(g.progress.marcas||[]).includes('altar_helado_pista_vista');
+    g.altar.oleada=0;g.altarSesion.fase='ninguna';
+    return JSON.stringify({screenBras,dlgBras,tAntes,tDesp,screenOl,dlgOl,marcaSinSalir});})()`));
+  ve(pistaPelea.screenBras === 'playing' && !pistaPelea.dlgBras && pistaPelea.tDesp < pistaPelea.tAntes - 0.5 && pistaPelea.screenOl === 'playing' && !pistaPelea.dlgOl && !pistaPelea.marcaSinSalir, 'la pista no corta oleadas ni congela los braseros encendidos', pistaPelea);
 
   // 8b. Un brasero encendido se consume y se apaga a su hora; el de la entrada no se consume
   const consumo = JSON.parse(await ev(`(()=>{const g=game.interno;AT.fresh();AT.clearFrio();g.altarSesion.frioPausa=120;
@@ -505,8 +531,8 @@ try {
   const premioUna = JSON.parse(await ev(`(()=>{const g=game.interno;const antes=AT.recompensa();const i=g.currentZone.interactables.find(i=>i.id==='shrine_frost_fang');
     g.playerGroup.position.set(i.x,0,i.z+1.8);g.updateProximityPrompts();const lab=g.nearestInteractLabel;g.triggerInteract();
     const despues=AT.recompensa();const toast=document.querySelector('#toast-banner')?.textContent||'';
-    return JSON.stringify({lab,toast,antes,despues});})()`));
-  ve(/ya recogido/i.test(premioUna.lab || '') && /ya llevas/i.test(premioUna.toast) && JSON.stringify(premioUna.antes) === JSON.stringify(premioUna.despues), 'el Colmillo y su receta no se repiten', premioUna);
+    return JSON.stringify({lab,toast,antes,despues,screen:g.screen,dlg:g.activeDialogueId});})()`));
+  ve(/ya recogido/i.test(premioUna.lab || '') && /ya llevas/i.test(premioUna.toast) && JSON.stringify(premioUna.antes) === JSON.stringify(premioUna.despues) && premioUna.screen === 'playing' && !premioUna.dlg, 'el Colmillo y su receta no se repiten ni reabren la pista', premioUna);
   // Al salir y volver, la sala sigue resuelta y sin enemigos
   const rvLab = await ev(`(()=>{const g=game.interno;const p=g.currentZone.portals.find(p=>p.targetZone==='sendero_molino');
     g.playerGroup.position.set(p.x,0,p.z);g.updateProximityPrompts();const lab=g.nearestInteractLabel;g.triggerInteract();

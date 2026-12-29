@@ -600,15 +600,24 @@ export function interactuaAltar(this: JuramentoGame, x: number, z: number): bool
   return di(_t('mundo.altarHelado.coger_llama'), () => cogeLlamaAltar(this));
 }
 
+const MARCA_PISTA_ALTAR = 'altar_helado_pista_vista';
+
 export function interactuaReliquiaAltar(g: JuramentoGame): void {
   if (g.altar.resuelto || g.progress.unlockedWeapons.includes('weapon.frost_fang')) {
     g.audio.uiSfx('cancel', 1.0, 'puerta_cerrada');
     g.hud.toast(_t('juego.misiones.ya_llevas_colmillo_de_escarcha'), 1.8);
-  } else {
-    g.audio.uiSfx('cancel', 1.0, 'puerta_cerrada');
-    g.hud.toast(_t('mundo.altarHelado.falta_hielo'), 2.8);
+    return;
   }
-  g.openDialogue('altar_helado_pista', undefined, 'shrine_frost_fang');
+  g.audio.uiSfx('cancel', 1.0, 'puerta_cerrada');
+  g.hud.toast(_t('mundo.altarHelado.falta_hielo'), 2.8);
+  const marcas = (g.progress.marcas ??= []);
+  const enOleada = g.altar.oleada > 0 || (g.altarSesion.fase !== 'ninguna' && g.altarSesion.fase !== 'resuelto');
+  const rivales = g.enemies.some((e) => !e.dead && e.id.startsWith('altar_oleada_'));
+  const braserosActivos = g.altar.encendidos > 0 || g.altar.llama > 0;
+  if (!enOleada && !rivales && !braserosActivos && !marcas.includes(MARCA_PISTA_ALTAR)) {
+    marcas.push(MARCA_PISTA_ALTAR);
+    g.openDialogue('altar_helado_pista', undefined, 'shrine_frost_fang');
+  }
 }
 
 export function golpeaAltar(g: JuramentoGame, v: { mesh: THREE.Object3D; radius: number; element: string; hitIds: Set<string> }): boolean {

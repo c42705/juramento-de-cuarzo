@@ -338,7 +338,7 @@ export function bindInputs(this: JuramentoGame): void {
     }
     if (e.code === 'KeyJ' && this.attackHeld) {
       this.attackHeld = false;
-      if (this.screen === 'playing' && !this.hud.isAcquisitionPopupOpen()) {
+      if (this.screen === 'playing' && !this.hud.isAcquisitionPopupOpen() && estadoFundido() !== 'salir') {
         if (this.chargeTime >= 0.45) this.performChargedAttack();
         else this.performMeleeCombo();
       }

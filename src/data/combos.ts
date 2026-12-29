@@ -90,4 +90,5 @@ export const LEGENDARIAS: Record<string, Legendaria> = {
   'weapon.frost_fang': { elemento: 'escarcha', estado: 'chill', dura: 4, get aviso() { return _t('combos.escarcha'); }, get remate() { return _t('combos.fractura'); }, arte: ESPECIALES['weapon.frost_fang'].nombre, arteTexto: ESPECIALES['weapon.frost_fang'].texto, color: 0x58dcff, claro: 0xe6fbff },
   'weapon.night_verdict': { elemento: 'noche', estado: 'marked', dura: 7, get aviso() { return _t('combos.marcado'); }, get remate() { return _t('combos.veredicto'); }, arte: ESPECIALES['weapon.night_verdict'].nombre, arteTexto: ESPECIALES['weapon.night_verdict'].texto, color: 0xa24dff, claro: 0xecc6ff },
 };
-export const elementoDe = (w: string): Elemento => LEGENDARIAS[w]?.elemento ?? (w === 'weapon.quartz_dagger' || w === 'weapon.quartz_estoc' ? 'cuarzo' : 'acero');
+export const elementoDe = (w: string): Elemento =>
+  LEGENDARIAS[w]?.elemento ?? (w === 'weapon.deep_vein_saber' ? 'noche' : w === 'weapon.quartz_dagger' || w === 'weapon.quartz_estoc' ? 'cuarzo' : 'acero');
