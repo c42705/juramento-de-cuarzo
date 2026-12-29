@@ -30,7 +30,7 @@ const Q_BILLBOARD = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI
 let texPaginaCache: THREE.Texture | null = null;
 function texturaPagina(): THREE.Texture {
   if (texPaginaCache) return texPaginaCache;
-  const t = new THREE.TextureLoader().load(rutaAsset('assets/icons/item_seal_pass.png'));
+  const t = new THREE.TextureLoader().load(rutaAsset('assets/icons/item_pagina_libro_sello.png'));
   t.colorSpace = THREE.SRGBColorSpace;
   t.magFilter = THREE.LinearFilter;
   t.minFilter = THREE.LinearMipmapLinearFilter;
