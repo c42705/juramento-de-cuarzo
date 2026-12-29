@@ -133,7 +133,15 @@ export function puntoLibreDeBotin(this: JuramentoGame, x: number, z: number): [n
   return [bx, bz];
 }
 
+/** Guarda para reutilizar los materiales del brillo y del aro de un botin que se quita del suelo */
+function guardaMatsBotin(entry: { glowDisc: THREE.Mesh; ring: THREE.Mesh }): void {
+  const gMat = entry.glowDisc.material as THREE.ShaderMaterial, rMat = entry.ring.material as THREE.MeshBasicMaterial;
+  if (poolLootGlow.length < 32 && gMat?.uniforms?.uPulse) poolLootGlow.push(gMat);
+  if (poolLootRing.length < 32 && rMat?.map) poolLootRing.push(rMat);
+}
+
 export function rebuildBossDropsForZone(this: JuramentoGame, zoneId: ZoneId): void {
+  for (const d of this.liveBossDrops) guardaMatsBotin(d);
   while (this.bossDropsGroup.children.length > 0) {
     const ch = this.bossDropsGroup.children[0];
     this.bossDropsGroup.remove(ch);
@@ -261,7 +269,6 @@ export function updateCoinPickups(this: JuramentoGame, dt: number): void {
 
     const pulse = 0.85 + Math.sin(c.phase * 1.3) * 0.2;
     c.glowRing.scale.setScalar(pulse);
-    (c.glowRing.material as THREE.MeshBasicMaterial).opacity = 0.45 + Math.sin(c.phase) * 0.2;
 
     // Walk-over physical collection (after brief initial scatter arc)
     if (this.screen === 'playing' && c.spawnElapsed >= 0.16) {
@@ -461,10 +468,7 @@ export function collectBossDrop(this: JuramentoGame, drop: PendingBossDrop): voi
   const liveIdx = this.liveBossDrops.findIndex((d) => d.drop.id === drop.id);
   if (liveIdx >= 0) {
     const entry = this.liveBossDrops[liveIdx];
-    const gMat = entry.glowDisc.material as THREE.ShaderMaterial;
-    const rMat = entry.ring.material as THREE.MeshBasicMaterial;
-    if (poolLootGlow.length < 32 && gMat?.uniforms?.uPulse) poolLootGlow.push(gMat);
-    if (poolLootRing.length < 32 && rMat?.map) poolLootRing.push(rMat);
+    guardaMatsBotin(entry);
     const grp = entry.group;
     this.bossDropsGroup.remove(grp);
     disposeObject(grp);

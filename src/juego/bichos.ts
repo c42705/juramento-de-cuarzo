@@ -263,12 +263,12 @@ export function avisaBicho(this: JuramentoGame, e: LiveEnemy, dt: number): void 
     const l = Math.hypot(q.tx - e.x, q.tz - e.z);
     anillo.position.set((q.tx - e.x) / 2, 0.06, (q.tz - e.z) / 2);
     anillo.rotation.y = -Math.atan2(q.tz - e.z, q.tx - e.x);
-    anillo.scale.set(l / 2 / R, 1, a.radio! / R);
+    anillo.scale.set(l / 2, 1, a.radio!);
     if (q.id === 'brote' && Math.random() < dt * 30) { const u = Math.random(); this.magia.soltar('cuarzo', e.x + (q.tx - e.x) * u, 0.12, e.z + (q.tz - e.z) * u, 1, 0, 0.5, 0.4); }
   } else if (a.radio) {
     anillo.position.set(q.tx - e.x, 0.06, q.tz - e.z);
-    anillo.scale.setScalar(a.radio / R);
-  } else anillo.scale.setScalar(q.id === 'aullido' ? 0.8 : (R + a.max) / R);
+    anillo.scale.setScalar(a.radio);
+  } else anillo.scale.setScalar(q.id === 'aullido' ? 0.8 * R : R + a.max);
   if (q.id === 'conjuro' && Math.random() < dt * 34) { const p = b.rig.punto('farol'); this.magia.acude(e.x + p.x * e.talla, p.y * e.talla, e.z, 1.1, ordenDe(e.arch.kind).luz, 'centinela'); }
 }
 
@@ -292,12 +292,12 @@ function avisaSubjefe(this: JuramentoGame, e: LiveEnemy, dt: number): void {
   if (q.id === 'picado') {
     anillo.position.set(q.tx - e.x, 0.06, q.tz - e.z);
     anillo.rotation.y = 0;
-    anillo.scale.setScalar((a.radio ?? 1.15) / R);
+    anillo.scale.setScalar(a.radio ?? 1.15);
   } else if (a.zona === 'franja') {
     const lx = q.tx - q.x0, lz = q.tz - q.z0, l = Math.max(0.01, Math.hypot(lx, lz));
     anillo.position.set((q.x0 + q.tx) / 2 - e.x, 0.06, (q.z0 + q.tz) / 2 - e.z);
     anillo.rotation.y = -Math.atan2(lz, lx);
-    anillo.scale.set(l / 2 / R, 1, (a.ancho ?? 1.15) / R);
+    anillo.scale.set(l / 2, 1, a.ancho ?? 1.15);
   } else if (a.zona === 'aullido') {
     anillo.position.set(0, 0.06, 0);
     anillo.rotation.y = 0;
@@ -305,7 +305,7 @@ function avisaSubjefe(this: JuramentoGame, e: LiveEnemy, dt: number): void {
   } else {
     anillo.position.set(0, 0.06, 0);
     anillo.rotation.y = 0;
-    anillo.scale.setScalar((a.radio ?? R) / R);
+    anillo.scale.setScalar(a.radio ?? R);
     if (a.radioMin) marcaHueco(anillo, a.radioMin / (a.radio ?? R));
   }
 }
@@ -321,7 +321,7 @@ function recoge(e: LiveEnemy): void {
   e.ataque = undefined;
   e.telegraphRing.position.set(0, 0.06, 0);
   e.telegraphRing.rotation.y = 0;
-  e.telegraphRing.scale.setScalar(1);
+  e.telegraphRing.scale.setScalar(e.arch.attackRange);
   if (e.telegraphRing.children[0]) e.telegraphRing.children[0].visible = false;
 }
 function golpeaSubjefe(this: JuramentoGame, e: LiveEnemy, dist: number, estado: StatusType | undefined): void {
@@ -510,7 +510,7 @@ export function cortaAullido(this: JuramentoGame, e: LiveEnemy, fuerte = false):
     e.ataque = undefined;
     e.telegraphRing.position.set(0, 0.06, 0);
     e.telegraphRing.rotation.y = 0;
-    e.telegraphRing.scale.setScalar(1);
+    e.telegraphRing.scale.setScalar(e.arch.attackRange);
     e.bicho?.rig.cancelar();
     if (fuerte) {
       applyStatus(e.statuses, 'stagger', getStatusDurationDefault('stagger'));

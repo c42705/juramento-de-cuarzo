@@ -38,10 +38,10 @@
       "imagen": "abadesa",
       "aparece": "no vencido:rey_ciego",
       "dialogo": [
+        { "si": ["marca:pagina_sin_leer"], "pon": "abadesa_pagina_opcion" },
         { "si": ["marca:velas_hechas", "tiene:crystal_shard_main"], "pon": "abadesa_lista" },
         { "si": ["marca:velas_hechas", "marca:abadesa_esquirla", "vencido:maren o tiene:shard_half_maren"], "pon": "abadesa_pistas_unir" },
         { "si": ["marca:velas_hechas", "marca:abadesa_esquirla"], "pon": "abadesa_pistas_maren" },
-        { "si": ["marca:pagina_sin_leer"], "pon": "abadesa_pagina_opcion" },
         { "si": ["marca:velas_todas", "no tiene:crystal_shard_main", "no marca:abadesa_esquirla"], "pon": "abadesa_entrega_mitad" },
         { "si": ["marca:velas_todas", "tiene:crystal_shard_main", "no marca:velas_hechas"], "pon": "abadesa_pistas_vieja" },
         { "si": ["marca:velas_pedidas", "no marca:velas_todas"], "pon": "abadesa_velas_faltan" },

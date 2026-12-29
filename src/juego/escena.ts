@@ -28,6 +28,7 @@ import { Scenery, disposeObject, disposeZoneGroup, addRimLight } from '../world/
 import { liberaProyectil } from '../systems/proyectiles';
 import { GROUNDED_BILLBOARD_Q, CONTACT_SHADOW_MAT, createGroundedSpriteGeometry, createContactShadow, createOcclusionSilhouetteMaterial, acercaProfundidad } from './comun';
 import { sesionMaz } from './mazmorra';
+import { devuelveRingMat, liberaDashMat } from './efectos';
 import { capturaAltar, entraAltar, vaciaAltar } from './altarHelado';
 import type { JuramentoGame } from '../main';
 import { cubierta } from '../world/zonas/piezas';
@@ -470,13 +471,16 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
   liberaAtlasSubjefes.call(this);
   for (const v of this.vfxList) {
     this.vfxGroup.remove(v.mesh);
-    if (!liberaProyectil(v.mesh)) disposeObject(v.mesh);
+    if (!liberaProyectil(v.mesh) && !devuelveRingMat(v.mesh)) disposeObject(v.mesh);
     v.retirado = true;
   }
   this.vfxList = [];
   for (const a of this.dashAfterimages) {
     this.vfxGroup.remove(a.mesh);
-    disposeObject(a.mesh);
+    const gm = (a.mesh as THREE.Mesh).material as THREE.MeshBasicMaterial;
+    gm.map?.dispose();
+    gm.map = null;
+    liberaDashMat(a.mesh);
   }
   this.dashAfterimages = [];
   this.magia.reset();

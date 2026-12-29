@@ -198,6 +198,8 @@ export function minasCuarzo(o: Obra): void {
         return false;
       },
       cierra: () => {
+        // sin el macizo, muros() volvio antes de poner vias y entibado: cerrar ahora guardaria las piezas a medias
+        if (o.recoge && !tieneGeoFija(`${KP}_mac`)) return;
         // lo que dejo la cuadrilla: picos, una carretilla volcada y montones de esquirlas
         const pico = (x: number, z: number, a: number, cae: number): void => {
           const M = new THREE.Matrix4().compose(V3(x, 0.02, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, a, cae, 'YXZ')), V3(1, 1, 1));

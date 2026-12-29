@@ -34,7 +34,7 @@ function sacaRingMat(color: number): THREE.MeshBasicMaterial {
   m.opacity = 0.88;
   return m;
 }
-function devuelveRingMat(mesh: THREE.Object3D): boolean {
+export function devuelveRingMat(mesh: THREE.Object3D): boolean {
   const m = (mesh as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
   if (!m || !m.userData?.shared || (mesh as THREE.Mesh).geometry !== RING_GEO) return false;
   if (poolRingMats.length < 32) poolRingMats.push(m);
