@@ -180,7 +180,7 @@ const SAL_F = `
     float dry = clamp(uT * 1.08 - 0.04, 0.0, 1.0);
     float score = mancha * 0.40 + n2 * 0.32 + vetas * 0.28;
     float keep = smoothstep(dry - 0.10, dry + 0.08, score);
-    float aCuerpo = min(cuerpo * (0.22 + 0.38 * smoothstep(0.35, 0.85, mancha)) * (0.30 + 0.70 * densAtras) * (0.35 + 0.65 * vetas) * keep, MAX_SAL_ALFA);
+    float aCuerpo = min(cuerpo * (0.22 + 0.38 * smoothstep(0.35, 0.85, mancha)) * (0.30 + 0.70 * densAtras) * (0.35 + 0.65 * vetas) * keep, ${MAX_SAL_ALFA.toFixed(2)});
     vec3 acc = col * aCuerpo; float al = aCuerpo;
     vec2 cg = vec2(a, b) * 3.8; vec2 idg = floor(cg);
     vec2 fg = fract(cg) - 0.5 - (vec2(h2(idg + 1.3), h2(idg + 4.7)) - 0.5) * 0.45;
@@ -191,7 +191,7 @@ const SAL_F = `
     vec3 cGran = mix(uB, uA * 1.05, 0.25 + 0.25 * n3);
     acc = acc * (1.0 - aGran) + cGran * aGran; al = al * (1.0 - aGran) + aGran;
     float fade = (1.0 - smoothstep(0.82, 1.0, uT)) * borde;
-    al = min(al, MAX_SAL_ALFA) * fade;
+    al = min(al, ${MAX_SAL_ALFA.toFixed(2)}) * fade;
     if (al < 0.01) discard;
     gl_FragColor = vec4(acc / max(al, 0.001), al);
   }

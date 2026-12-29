@@ -470,7 +470,7 @@ export class Deco {
         .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= mix(0.62, 1.12, vH);')
         .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
     };
-    m.userData.shared = true;
+    m.userData.shared = m.userData.soloInstancias = true;
     return (this.s.mats.mata = m);
   }
 }

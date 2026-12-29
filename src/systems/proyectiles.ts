@@ -35,7 +35,7 @@ const FRAG = `
     } else if (uForma < 1.5) { // llama
       float cola = clamp((0.45 - p.x) / 1.4, 0.0, 1.0), y = abs(p.y + 0.2 * cola * sin(p.x * 7.0 + t * 1.7));
       float w = p.x > 0.45 ? sqrt(max(0.0, 0.18 - (p.x - 0.45) * (p.x - 0.45))) : 0.43 * (1.0 - cola) + 0.1 * cola * sin(p.x * 13.0 + t * 2.3);
-      float ay = max(fwidth(y) * 0.8, fwidth(w) * 0.8, 0.006);
+      float ay = max(max(fwidth(y) * 0.8, fwidth(w) * 0.8), 0.006);
       float en = 1.0 - smoothstep(-ay, ay, y - w);
       if (en > 0.003) {
         float d = y / max(w, 0.01) + cola * 0.75; float ad = max(fwidth(d) * 0.8, 0.008);
@@ -71,7 +71,7 @@ const FRAG = `
         luz = mix(interior, 1.25, borde); alfa = mF;
       }
       float yc = abs(p.y + 0.12 * sin(p.x * 9.0 + t)), wtail = 0.34 * (1.0 + p.x);
-      float at = max(fwidth(yc) * 0.8, fwidth(wtail) * 0.8, 0.006);
+      float at = max(max(fwidth(yc) * 0.8, fwidth(wtail) * 0.8), 0.006);
       float mt = (1.0 - smoothstep(wtail - at, wtail + at, yc)) * (1.0 - smoothstep(-0.001, 0.001, p.x));
       float tail = (1.0 - mF) * mt;
       if (tail > 0.003) { luz = mix(max(luz, 0.0), 0.35, tail); alfa = max(alfa, 0.8 * tail); }
@@ -117,6 +117,16 @@ export function materialProyectilMuestra(): THREE.ShaderMaterial {
   mat.userData.shared = true;
   return mat;
 }
+
+/** Multiplicador opcional solo de tamaño dibujado para poderes de Sela (?poderes=1.35 / ?poderes=1.7); nunca altera daño ni alcance. */
+export const ESCALA_PODERES = (() => {
+  try {
+    const v = Number(new URLSearchParams(location.search).get('poderes'));
+    return Number.isFinite(v) && v >= 0.5 && v <= 3 ? v : 1;
+  } catch {
+    return 1;
+  }
+})();
 
 export function creaProyectil(element: ElementType, color: number, vx: number, vz: number, tam: number, camara: THREE.Quaternion, forma: Forma = POR_ELEMENTO[element]): THREE.Mesh {
   const m = pool.pop() ?? nuevoProyectil();

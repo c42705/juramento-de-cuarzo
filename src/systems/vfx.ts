@@ -41,6 +41,7 @@ interface BurstParticle {
   halo: boolean;
   reducido: boolean;
   capa: number;
+  protegido: boolean;
 }
 
 /**
@@ -113,7 +114,7 @@ export class ParticleVfxSystem {
         x: 0, y: -99, z: 0, vx: 0, vy: 0, vz: 0, gravity: 0, life: 0, maxLife: 1, size: 1,
         r: 1, g: 1, b: 1,
         mov: 0, age: 0, ox: 0, oy: 0, oz: 0, ang: 0, sd: 0, hv: 0, up: 0, hx: 0, hz: 0, sv: 0,
-        h0: 0, vy0: 0, t1: 0, t2: 0, v1: 0, giroCfg: 1, destello: false, baseSize: 1, halo: false, reducido: false, capa: 0,
+        h0: 0, vy0: 0, t1: 0, t2: 0, v1: 0, giroCfg: 1, destello: false, baseSize: 1, halo: false, reducido: false, capa: 0, protegido: false,
       });
       this.positions[i * 3 + 1] = -99;
       this.crystalPositions[i * 3 + 1] = -99;
@@ -192,7 +193,7 @@ export class ParticleVfxSystem {
         x: 0, y: -99, z: 0, vx: 0, vy: 0, vz: 0, gravity: 11.5, life: 0, maxLife: 0.6, size: 1,
         r: 0.85, g: 0.08, b: 0.12,
         mov: 0, age: 0, ox: 0, oy: 0, oz: 0, ang: 0, sd: 0, hv: 0, up: 0, hx: 0, hz: 0, sv: 0,
-        h0: 0, vy0: 0, t1: 0, t2: 0, v1: 0, giroCfg: 1, destello: false, baseSize: 1, halo: false, reducido: false, capa: 0,
+        h0: 0, vy0: 0, t1: 0, t2: 0, v1: 0, giroCfg: 1, destello: false, baseSize: 1, halo: false, reducido: false, capa: 0, protegido: false,
       });
       this.bloodPositions[i * 3 + 1] = -99;
       this.bloodVidas[i] = 1;
@@ -314,6 +315,27 @@ export class ParticleVfxSystem {
     return false;
   }
 
+  private buscaHueco(protegido: boolean): number {
+    for (let i = 0; i < this.maxParticles; i++) {
+      if (!this.particles[i].active) return i;
+    }
+    if (!protegido) return -1;
+    // Si el cupo está lleno, los efectos no protegidos (enemigos/ambiente) ceden antes que los poderes de Sela
+    let mejor = -1, menorVida = Infinity;
+    for (let i = 0; i < this.maxParticles; i++) {
+      const p = this.particles[i];
+      if (!p.protegido && p.life < menorVida) {
+        menorVida = p.life;
+        mejor = i;
+      }
+    }
+    if (mejor >= 0) {
+      this.particles[mejor].active = false;
+      this.aliveCount = Math.max(0, this.aliveCount - 1);
+    }
+    return mejor;
+  }
+
   private nace(
     i: number,
     p: BurstParticle,
@@ -328,7 +350,9 @@ export class ParticleVfxSystem {
     baseLife: number,
     gravity: number,
     vidaDirecta = false,
-    colorPropio = false
+    colorPropio = false,
+    protegido = false,
+    escalaTam = 1
   ): void {
     const cfg = res.cfg;
     const esDest = this.tocaDestello(cfg.destellos);
@@ -341,11 +365,12 @@ export class ParticleVfxSystem {
     const esFormaCristal = res.codigo === CODIGO_FORMA.cristal;
     const esCristal = codigo === CODIGO_FORMA.cristal;
     const ta = mov !== 0 ? 0.6 + Math.random() * 0.6 : 1;
-    const size = mov !== 0
+    const size = (mov !== 0
       ? cfg.tamano * ta * (esDest ? 1 : esFormaCristal ? 52 / 64 : 1)
-      : cfg.tamano;
+      : cfg.tamano) * escalaTam;
 
     p.active = true;
+    p.protegido = protegido;
     p.mov = mov;
     p.age = 0;
     p.ox = x; p.oy = y; p.oz = z;
@@ -428,13 +453,19 @@ export class ParticleVfxSystem {
       dir?: { x: number; y: number; z: number };
       /** factor que multiplica la cantidad con efectos reducidos (por defecto 0,5; los especiales usan 1 para controlar su 1/3) */
       factorReducido?: number;
+      /** poderes de Sela: no pierden particulas por presupuesto compartido ni calidad automatica */
+      protegido?: boolean;
+      /** escala visual opcional solo para el tamaño dibujado (?poderes=...) */
+      escalaTam?: number;
     }
   ): void {
     const res = opts?.elemento ? resuelveElemento(opts.elemento) : resuelveForma(opts?.forma ?? formaDe(colorHex));
     const cfg = res.cfg;
     const reducido = REDUCIDO_MEDIA?.matches ?? false;
+    const protegido = Boolean(opts?.protegido);
+    const escalaTam = opts?.escalaTam ?? 1;
     const baseTotal = Math.max(0, Math.round(count * cfg.cantidad * (reducido ? (opts?.factorReducido ?? 0.5) : 1)));
-    const fPres = this.aliveCount > 24 ? factorGlobalVfx(x, y, z) * factorSistema(this.aliveCount, 150, 260, 0.1) : 1.0;
+    const fPres = protegido || this.aliveCount <= 24 ? 1.0 : factorGlobalVfx(x, y, z) * factorSistema(this.aliveCount, 150, 260, 0.1);
     const total = fPres >= 0.999 ? baseTotal : escalaCantidad(baseTotal, fPres, baseTotal >= 4 ? 1 : 0);
     if (total <= 0) return;
     const speed = opts?.speed ?? 4.2;
@@ -446,9 +477,10 @@ export class ParticleVfxSystem {
     const dirLen = dir ? Math.max(0.001, Math.hypot(dir.x, dir.y, dir.z)) : 1;
 
     let spawned = 0;
-    for (let i = 0; i < this.maxParticles && spawned < total; i++) {
+    for (let s = 0; s < total; s++) {
+      const i = this.buscaHueco(protegido);
+      if (i < 0) break;
       const p = this.particles[i];
-      if (p.active) continue;
       const ang = Math.random() * Math.PI * 2;
       const spd = speed * (0.45 + Math.random() * 0.75);
       const px = x + (Math.random() - 0.5) * spread;
@@ -461,7 +493,7 @@ export class ParticleVfxSystem {
         vy = dir.y * d + upward * (0.25 + Math.random() * 0.55);
         vz = dir.z * d + (Math.random() - 0.5) * spread * 2.2;
       }
-      this.nace(i, p, colorHex, res, px, py, pz, vx, vy, vz, baseLife, gravity, false, Boolean(opts?.colorPropio));
+      this.nace(i, p, colorHex, res, px, py, pz, vx, vy, vz, baseLife, gravity, false, Boolean(opts?.colorPropio), protegido, escalaTam);
       this.aliveCount++;
       spawned++;
     }
@@ -471,23 +503,26 @@ export class ParticleVfxSystem {
     }
   }
 
-  ringBurst(x: number, y: number, z: number, radius: number, colorHex: number, count = 24, opts?: { elemento?: ElementoParticula | 'escarcha'; forma?: Forma; colorPropio?: boolean }): void {
+  ringBurst(x: number, y: number, z: number, radius: number, colorHex: number, count = 24, opts?: { elemento?: ElementoParticula | 'escarcha'; forma?: Forma; colorPropio?: boolean; protegido?: boolean; escalaTam?: number }): void {
     const res = opts?.elemento ? resuelveElemento(opts.elemento) : resuelveForma(opts?.forma ?? formaDe(colorHex));
     const cfg = res.cfg;
     const reducido = REDUCIDO_MEDIA?.matches ?? false;
+    const protegido = Boolean(opts?.protegido);
+    const escalaTam = opts?.escalaTam ?? 1;
     const baseTotal = Math.max(0, Math.round(count * cfg.cantidad * (reducido ? 0.5 : 1)));
-    const fPres = this.aliveCount > 24 ? factorGlobalVfx(x, y, z) * factorSistema(this.aliveCount, 150, 260, 0.1) : 1.0;
+    const fPres = protegido || this.aliveCount <= 24 ? 1.0 : factorGlobalVfx(x, y, z) * factorSistema(this.aliveCount, 150, 260, 0.1);
     const total = fPres >= 0.999 ? baseTotal : escalaCantidad(baseTotal, fPres, baseTotal >= 6 ? 2 : 0);
     if (total <= 0) return;
     let spawned = 0;
-    for (let i = 0; i < this.maxParticles && spawned < total; i++) {
+    for (let s = 0; s < total; s++) {
+      const i = this.buscaHueco(protegido);
+      if (i < 0) break;
       const p = this.particles[i];
-      if (p.active) continue;
       const ang = (spawned / Math.max(1, total)) * Math.PI * 2 + Math.random() * 0.15;
       const px = x + Math.cos(ang) * radius * 0.3;
       const py = y + Math.random() * 0.25;
       const pz = z + Math.sin(ang) * radius * 0.3;
-      this.nace(i, p, colorHex, res, px, py, pz, Math.cos(ang) * (radius * 2.2), 1.2 + Math.random() * 1.4, Math.sin(ang) * (radius * 2.2), 0.52 + Math.random() * 0.22, 3.2, true, Boolean(opts?.colorPropio));
+      this.nace(i, p, colorHex, res, px, py, pz, Math.cos(ang) * (radius * 2.2), 1.2 + Math.random() * 1.4, Math.sin(ang) * (radius * 2.2), 0.52 + Math.random() * 0.22, 3.2, true, Boolean(opts?.colorPropio), protegido, escalaTam);
       this.aliveCount++;
       spawned++;
     }
@@ -562,6 +597,7 @@ export class ParticleVfxSystem {
       p.life -= dt;
       if (p.life <= 0) {
         p.active = false;
+        p.protegido = false;
         this.positions[i * 3 + 1] = -99;
         this.crystalPositions[i * 3 + 1] = -99;
         this.vidas[i] = 1;

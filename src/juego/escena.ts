@@ -793,11 +793,14 @@ async function ejecutaMuestra(g: JuramentoGame, ctx: MuestraCtx, mats: THREE.Mat
     if (m instanceof THREE.PointsMaterial) {
       const pts = new THREE.Points(geoPuntos, m); pts.castShadow = true; grupo.add(pts); continue;
     }
-    const mesh = new THREE.Mesh(geo, m);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    grupo.add(mesh);
-    if (!completa) continue;
+    // La hierba solo existe instanciada: como malla suelta su sombreador no compila
+    if (!m.userData.soloInstancias) {
+      const mesh = new THREE.Mesh(geo, m);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      grupo.add(mesh);
+      if (!completa) continue;
+    }
     const inst = new THREE.InstancedMesh(geo, m, 1);
     inst.setMatrixAt(0, identidad);
     inst.setColorAt(0, new THREE.Color(1, 1, 1));
