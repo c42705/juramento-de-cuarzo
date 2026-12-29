@@ -18,6 +18,7 @@ import { StatusParticleRig, type StatusParticleTextures } from './systems/status
 import { ESTILO_INICIAL, type EstiloMundo } from './data/estilos';
 import { NPC_PATRULLAN } from './data/npcPatrulla';
 import { ParticleVfxSystem } from './systems/vfx';
+import { getCalidadVfx, setCalidadVfx, totalVivasVfx } from './systems/presupuestoVfx';
 import { AscuaVfx } from './systems/ascuaVfx';
 import { ShieldVfx } from './systems/shieldVfx';
 import type { PendingBossDrop, PersistentProgress, PostFxLevel, ScreenMode, StatusInstance, WeatherType } from './types';
@@ -270,7 +271,8 @@ export function snapshotProgress(this: JuramentoGame): PersistentProgress {
 export function ajustaCalidad(this: JuramentoGame, dt: number): void {
     if (dt > 0.2) return;
     this.msMedio += (dt * 1000 - this.msMedio) * Math.min(1, dt * 0.9);
-    this.calidadEspera -= dt;
+    const muchasParticulas = totalVivasVfx() > 300;
+    this.calidadEspera -= dt * (muchasParticulas && this.msMedio > 20 ? 1.6 : 1);
     if (this.calidadEspera > 0) return;
     let q = this.calidad;
     if (this.msAntes > 0) {
@@ -279,13 +281,20 @@ export function ajustaCalidad(this: JuramentoGame, dt: number): void {
       this.calidadEspera = mejora ? 3 : 45;
       if (mejora) return;
       q = Math.min(1, q + 0.14);
+      if (muchasParticulas) setCalidadVfx(Math.max(0.55, getCalidadVfx() - 0.15));
     } else if (this.msMedio > 20 && q > 0.7) {
       this.msAntes = this.msMedio;
       this.calidadEspera = 4;
       q -= 0.14;
-    } else if (this.msMedio < 17.1 && q < 1 && this.calidadEspera < -20) {
+      if (muchasParticulas) setCalidadVfx(Math.max(0.5, getCalidadVfx() - 0.2));
+    } else if (this.msMedio > 20 && muchasParticulas && getCalidadVfx() > 0.5) {
+      this.calidadEspera = 2.5;
+      setCalidadVfx(Math.max(0.5, getCalidadVfx() - 0.15));
+      return;
+    } else if (this.msMedio < 17.1 && (q < 1 || getCalidadVfx() < 1) && this.calidadEspera < -20) {
       this.calidadEspera = 6;
       q = Math.min(1, q + 0.14);
+      setCalidadVfx(Math.min(1.0, getCalidadVfx() + 0.15));
     } else return;
     this.calidad = q;
     this.postfx.composer.setPixelRatio(this.renderer.getPixelRatio() * q);

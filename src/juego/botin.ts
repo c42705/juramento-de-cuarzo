@@ -26,10 +26,99 @@ const COIN_MAT = new THREE.MeshStandardMaterial({
 COIN_MAT.userData.shared = true;
 const COIN_RING_GEO = new THREE.RingGeometry(0.18, 0.36, 18);
 COIN_RING_GEO.userData.shared = true;
+const COIN_RING_MAT = new THREE.MeshBasicMaterial({
+  color: 0xffd56e,
+  transparent: true,
+  opacity: 0.65,
+  side: THREE.DoubleSide,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+});
+COIN_RING_MAT.userData.shared = true;
 const DROP_UNIT_PLANE = new THREE.PlaneGeometry(1, 1);
 DROP_UNIT_PLANE.userData.shared = true;
 const DROP_RING_GEO = new THREE.CircleGeometry(0.66, 32);
 DROP_RING_GEO.userData.shared = true;
+
+const LOOT_GLOW_VERT = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+const LOOT_GLOW_FRAG = `
+  uniform vec3 uColor;
+  uniform float uPulse;
+  varying vec2 vUv;
+  void main() {
+    float d = length(vUv - 0.5) * 2.0;
+    float glow = pow(max(0.0, 1.0 - d), 2.15) * 0.56 * uPulse;
+    gl_FragColor = vec4(uColor * 1.15, glow);
+  }
+`;
+const LOOT_GLOW_MAT_SAMPLE = new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+  uniforms: { uColor: { value: new THREE.Color(0xffffff) }, uPulse: { value: 1.0 } },
+  vertexShader: LOOT_GLOW_VERT,
+  fragmentShader: LOOT_GLOW_FRAG,
+});
+LOOT_GLOW_MAT_SAMPLE.userData.shared = true;
+
+const poolLootGlow: THREE.ShaderMaterial[] = [];
+const poolLootRing: THREE.MeshBasicMaterial[] = [];
+
+function sacaLootGlow(color: number): THREE.ShaderMaterial {
+  const m = poolLootGlow.pop() ?? LOOT_GLOW_MAT_SAMPLE.clone();
+  m.userData.shared = true;
+  m.uniforms.uColor.value.setHex(color);
+  m.uniforms.uPulse.value = 1.0;
+  return m;
+}
+function sacaLootRing(color: number): THREE.MeshBasicMaterial {
+  const m = poolLootRing.pop() ?? new THREE.MeshBasicMaterial({
+    map: warningTexture(),
+    color,
+    transparent: true,
+    opacity: 0.78,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  m.userData.shared = true;
+  m.color.setHex(color);
+  m.opacity = 0.78;
+  return m;
+}
+export function materialesBotinPrecalentar(): THREE.Material[] {
+  return [COIN_MAT, COIN_RING_MAT, LOOT_GLOW_MAT_SAMPLE];
+}
+
+const ICONOS_BOTIN_COMUNES = [
+  'balsamo_sal', 'resina_templada', 'diapason_cuarzo', 'venda_ceniza',
+  'quartz_dust', 'potion_minor', 'cracked_bolt', 'antidote',
+  'potion_major', 'crystal_splinter', 'elemental_catalyst', 'resurrection_ember', 'vein_core',
+];
+
+export function precalientaIconosBotin(this: JuramentoGame): void {
+  for (const id of ICONOS_BOTIN_COMUNES) {
+    const icon = ITEMS[id]?.icon;
+    if (!icon || this.spriteTexCache.has(icon)) continue;
+    const tex = this.texLoader.load(icon, (t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.magFilter = THREE.LinearFilter;
+      t.minFilter = THREE.LinearMipmapLinearFilter;
+      this.renderer.initTexture(t);
+    });
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.magFilter = THREE.LinearFilter;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.userData.shared = true;
+    this.spriteTexCache.set(icon, tex);
+  }
+}
 
 /** Monedas, objetos sueltos y trofeos de los custodios */
 
@@ -103,15 +192,7 @@ export function spawnCoinPickup(this: JuramentoGame,
   g.add(coinMesh);
 
   // Warm golden ground ring so coins stand out cleanly on dark stone/ash floors
-  const ringMat = new THREE.MeshBasicMaterial({
-    color: 0xffd56e,
-    transparent: true,
-    opacity: 0.65,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  });
-  const glowRing = new THREE.Mesh(COIN_RING_GEO, ringMat);
+  const glowRing = new THREE.Mesh(COIN_RING_GEO, COIN_RING_MAT);
   glowRing.rotation.x = -Math.PI / 2;
   glowRing.position.y = 0.055;
   glowRing.renderOrder = 5;
@@ -302,32 +383,7 @@ export function spawnBossDropMesh(this: JuramentoGame, drop: PendingBossDrop): v
   g.add(sprite);
 
   // Soft radial expanding ground light disc (~2.8 m diameter luminous aura on the ground)
-  const glowMat = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    uniforms: {
-      uColor: { value: new THREE.Color(color) },
-      uPulse: { value: 1.0 },
-    },
-    vertexShader: `
-        varying vec2 vUv;
-        void main() {
-          vUv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-    fragmentShader: `
-        uniform vec3 uColor;
-        uniform float uPulse;
-        varying vec2 vUv;
-        void main() {
-          float d = length(vUv - 0.5) * 2.0;
-          float glow = pow(max(0.0, 1.0 - d), 2.15) * 0.56 * uPulse;
-          gl_FragColor = vec4(uColor * 1.15, glow);
-        }
-      `,
-  });
+  const glowMat = sacaLootGlow(color);
   const glowSize = isMajorRelic ? 5.2 : 3.8;
   const glowDisc = new THREE.Mesh(DROP_UNIT_PLANE, glowMat);
   glowDisc.scale.set(glowSize, glowSize, 1);
@@ -337,15 +393,7 @@ export function spawnBossDropMesh(this: JuramentoGame, drop: PendingBossDrop): v
   g.add(glowDisc);
 
   // Expanding rarity-colored floor ring (expands outward a few meters and resets smoothly)
-  const ringMat = new THREE.MeshBasicMaterial({
-    map: warningTexture(),
-    color,
-    transparent: true,
-    opacity: 0.78,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  });
+  const ringMat = sacaLootRing(color);
   const ring = new THREE.Mesh(DROP_RING_GEO, ringMat);
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = 0.062;
@@ -412,7 +460,12 @@ export function collectBossDrop(this: JuramentoGame, drop: PendingBossDrop): voi
   }
   const liveIdx = this.liveBossDrops.findIndex((d) => d.drop.id === drop.id);
   if (liveIdx >= 0) {
-    const grp = this.liveBossDrops[liveIdx].group;
+    const entry = this.liveBossDrops[liveIdx];
+    const gMat = entry.glowDisc.material as THREE.ShaderMaterial;
+    const rMat = entry.ring.material as THREE.MeshBasicMaterial;
+    if (poolLootGlow.length < 32 && gMat?.uniforms?.uPulse) poolLootGlow.push(gMat);
+    if (poolLootRing.length < 32 && rMat?.map) poolLootRing.push(rMat);
+    const grp = entry.group;
     this.bossDropsGroup.remove(grp);
     disposeObject(grp);
     this.liveBossDrops.splice(liveIdx, 1);

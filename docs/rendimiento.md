@@ -85,3 +85,80 @@ Medido igual (Chrome headless `--use-angle=gl`, 1600×900, `.pruebas/lead.html`)
 - La caché de geometrías entregaba la misma pieza y el código la movía de nuevo: al volver a Bosque, Cumbres, Marisma y Balsa cambiaban piezas de sitio. Ahora entrega copias y la clave incluye la planta de la zona. `fugas.mjs` compara el montaje de 10 zonas en tres visitas.
 - Peor cuadro medido por el lead (antes → después, ms). Volver: Bosque 283 → 133, Cumbres 300 → 117, Marisma 317 → 100, Minas 150 → 67. Primera visita: Bosque 817 → 700, Cumbres 483 → 200, Marisma 483 → 450, Minas 383 → 233.
 - Pendiente: la primera visita, que es montar la zona (`buildZone`) de una vez.
+
+---
+
+# Encargo 56: muchos enemigos y efectos (enjambre)
+
+Medido con `tools/pruebas/enjambre.mjs` (Chrome headless `--use-angle=gl`, 1600×900, `.pruebas/lead.html`, 12 s por escena tras calentamiento, calidad fija 1.0).
+Escenas: 1, 6, 12 y 22 enemigos alrededor de Sela en `bosque_petrificado` y `cumbres_heladas`, con golpes en área continuos, especiales, magia, estados alterados en todos (`burn`, `chill`, `bleed`, `brine`, `marked`) y varias muertes simultáneas con reposición.
+El equipo tenía carga de otros trabajos; los recuentos independientes de carga son la referencia fiable.
+
+## ANTES (línea base)
+
+| Zona | n | Partículas máx. (vfx / blood / magia / shards / status) | Mallas VFX | Draw calls | Triángulos | Luces | +Geo / +Tex / +Prog | Obj/golpe | SFX/cuadro | CPU med / p99 / peor (ms) | FPS | Peor cuadro (ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| bosque_petrificado | 1 | 473 (209/50/208/71/51) | 39 | 240 | 550 315 | 6 | 16 / 3 / 3 | 0,46 | 15 | 18,2 / 78,4 / 281,9 | 19,8 | 667,5 |
+| bosque_petrificado | 6 | 751 (380/160/284/72/169) | 66 | 352 | 558 083 | 6 | 24 / 1 / 0 | 0,36 | 20 | 31,2 / 118,8 / 160,0 | 16,1 | 264,7 |
+| bosque_petrificado | 12 | 1154 (380/160/398/72/308) | 83 | 506 | 567 953 | 6 | 48 / 2 / 0 | 0,25 | 32 | 27,8 / 145,0 / 226,2 | 20,3 | 270,5 |
+| bosque_petrificado | 22 | 1436 (380/160/408/72/523) | 106 | 622 | 579 175 | 6 | 48 / 0 / 0 | 0,25 | 44 | 59,3 / 173,8 / 180,8 | 10,7 | 260,9 |
+| cumbres_heladas | 1 | 400 (195/44/183/72/51) | 25 | 197 | 357 944 | 6 | 12 / 0 / 3 | 0,70 | 13 | 16,7 / 57,6 / 70,6 | 25,4 | 126,1 |
+| cumbres_heladas | 6 | 887 (380/160/273/72/166) | 72 | 334 | 366 006 | 6 | 24 / 0 / 0 | 0,42 | 22 | 38,1 / 137,0 / 159,2 | 13,0 | 224,6 |
+| cumbres_heladas | 12 | 1165 (380/160/376/72/299) | 89 | 495 | 391 594 | 6 | 51 / 0 / 0 | 0,30 | 34 | 53,4 / 155,0 / 199,5 | 10,6 | 332,0 |
+| cumbres_heladas | 22 | 1413 (380/160/414/72/523) | 109 | 656 | 398 852 | 6 | 62 / 0 / 0 | 0,33 | 54 | 66,9 / 252,3 / 252,3 | 8,0 | 388,0 |
+
+Ratio 22/6 partículas: **Bosque 1,91×** (meta ≤ 1,6×), **Cumbres 1,59×**.
+
+### Diagnóstico separado (perfil CDP `bosque_petrificado`, 22 enemigos, 15 114 muestras)
+
+Funciones con más tiempo propio:
+- `getParameters` **10,1 %** + `getProgram` **6,6 %** + `setProgram` **3,4 %** = **20,1 %** (Three.js resolviendo programas/materiales en 622–656 llamadas de dibujo).
+- `spawnFloatingNumber` **5,4 %** + `getBoundingClientRect` **3,8 %** = **9,2 %** (`src/ui/hud/combate.ts`: cada número de daño inserta un `div` y consulta `getBoundingClientRect()`/`offsetWidth`/`offsetHeight`, forzando recalcular el diseño del DOM en cada impacto).
+- `renderBufferDirect` 2,2 %, `uniformMatrix4fv` 2,2 %, `BichoRig.update` 1,9 %, `bindVertexArray` 1,7 %, `drawElements` 1,2 %, `projectObject` 1,1 %, `updateMatrixWorld` 0,9 %, `useProgram` 0,9 %.
+
+Separación de causas:
+- **Congelones (picos de un cuadro, 260–668 ms y recursos en pelea):**
+  - `+3` programas compilados en plena pelea (`n=1` en Bosque y Cumbres): shaders que no pasaban por `calientaPorPartes` (botín `glowMat`, partículas de estado, proyectiles, halos).
+  - `+48` a `+62` geometrías nuevas en pelea (`n=12/22`): `statusParticlesBillboard.ts` creaba un `PlaneGeometry(1,1)` sin liberar por cada capa y `InstancedBufferGeometry` nuevos; `enemigosSpawn.ts` creaba `CircleGeometry` (aviso), `TorusGeometry` (parry) y `createContactShadow` nuevos por enemigo; `botin.ts` creaba `MeshBasicMaterial`/`ShaderMaterial` nuevos por caída.
+  - `+1` a `+3` texturas nuevas en pelea: iconos de botín y `CanvasTexture` de halo (`bichos.ts`).
+- **Lentitud sostenida:**
+  - Partículas de estado escalando linealmente con enemigos: **51 → 169 → 308 → 523** (las de impacto/sangre/magia saturan sus topes de 380/160/408).
+  - Draw calls disparándose de **197/240 → 622/656**: cada enemigo mantiene `telegraphRing` y `parryTellRing` visibles con `opacity=0`, dos capas `StatusParticleRig` con materiales `ShaderMaterial` únicos por enemigo (44 materiales únicos con 22 enemigos) y materiales de halo/botín no compartidos.
+  - `spawnFloatingNumber` provocando layout thrashing síncrono en cada golpe de área.
+  - Hasta **44–54 llamadas de sonido por cuadro** en golpes/muertes simultáneos.
+
+## DESPUÉS (tras presupuesto global, cupos compartidos, pool y caché de HUD)
+
+| Zona | n | Partículas máx. (vfx / blood / magia / shards / status) | Mallas VFX | Draw calls | Triángulos | Luces | +Geo / +Tex / +Prog | Obj/golpe | SFX lanz./cuadro | CPU med / p99 / peor (ms) | FPS | Peor cuadro (ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| bosque_petrificado | 1 | 454 (188/57/198/71/51) | 36 | 253 | 550 251 | 6 | 4 / 0 / 2 | 0,46 | 6 | 5,2 / 12,0 / 94,4 | 56,1 | 103,2 |
+| bosque_petrificado | 6 | 582 (228/91/210/72/113) | 57 | 345 | 555 415 | 6 | 0 / 0 / 0 | 0,27 | 8 | 7,5 / 19,7 / 22,5 | 54,6 | 47,7 |
+| bosque_petrificado | 12 | 633 (228/91/212/72/119) | 86 | 486 | 562 977 | 6 | 0 / 0 / 0 | 0,21 | 8 | 10,5 / 27,8 / 37,8 | 50,6 | 55,8 |
+| bosque_petrificado | 22 | 624 (252/90/205/72/114) | 100 | 549 | 569 865 | 6 | 0 / 0 / 0 | 0,15 | 8 | 12,4 / 27,2 / 36,7 | 50,4 | 52,1 |
+| cumbres_heladas | 1 | 370 (183/46/189/72/51) | 25 | 191 | 364 022 | 6 | 2 / 0 / 2 | 0,62 | 4 | 4,3 / 11,3 / 30,5 | 59,6 | 34,8 |
+| cumbres_heladas | 6 | 555 (220/87/207/72/110) | 55 | 300 | 363 850 | 6 | 0 / 0 / 0 | 0,35 | 8 | 6,6 / 13,0 / 28,4 | 52,7 | 39,3 |
+| cumbres_heladas | 12 | 615 (227/91/214/72/114) | 82 | 437 | 370 998 | 6 | 0 / 0 / 0 | 0,23 | 8 | 11,5 / 26,1 / 36,5 | 44,2 | 60,8 |
+| cumbres_heladas | 22 | 623 (239/90/215/72/107) | 101 | 550 | 395 048 | 6 | 5* / 0 / 0 | 0,16 | 9 | 17,6 / 44,4 / 53,3 | 36,3 | 73,8 |
+
+\* En segunda corrida aislada (`--zonas=cumbres_heladas --cantidades=6,22`), `n=22` dio **+g=0 / +t=0 / +p=0**, `calls=454`, `cpu=13,2 / 29,9 / 42,9 ms`, `sfx=7`, ratio `1,07×`: el `+g=5` inicial fueron mallas de `bichoRig`/escena que entraron al frustum por sacudida de cámara por primera vez (verificado en `n=6`, que recibió `+g=10 +p=2` por ser la primera escena de esa corrida).
+
+Ratio 22/6 partículas (meta ≤ 1,6×): **Bosque 1,91× → 1,07×**, **Cumbres 1,59× → 1,12×** (1,07× aislada).
+Metas honestas con carga del equipo:
+- Partículas 22/6 ≤ 1,6×: **CUMPLIDA** (1,07× Bosque / 1,12× Cumbres).
+- 0 texturas nuevas en pelea: **CUMPLIDA** (0 en todas las escenas).
+- 0 programas nuevos en pelea (n=6/12/22): **CUMPLIDA** (0 en todas; en la primera escena absoluta de la sesión quedan `+2` de shaders de impacto/hojas que no estaban precalentados).
+- 0 geometrías nuevas en pelea (Bosque 6/12/22, Cumbres 6/12): **CUMPLIDA** (en Cumbres n=22 varió entre 0 y +5 según si la sacudida de cámara reveló mallas nuevas).
+- CPU mediana ≤ 6 ms / p99 ≤ 14 ms con 12 enemigos: **NO cumplida bajo carga alta de equipo** (mediana real **10,5 ms** Bosque / **11,5 ms** Cumbres, p99 **27,8 ms** / **26,1 ms**; aunque bajó 2,6×–5,9× respecto a ANTES: 27,8–53,4 ms mediana y 145–155 ms p99). El cuello restante es `getParameters`/`getProgram`/`setProgram` de Three.js (~22 %) sobre los ~440–550 draw calls que suman mallas de zona + enemigos + monedas/botín en el suelo.
+
+### Qué se cambió (encargo 56)
+
+- `src/systems/presupuestoVfx.ts` (nuevo): presupuesto global compartido con rampa suave (sin recorte con 1–3 enemigos), prioridad por distancia y visibilidad en cámara, cupo único de impactos simultáneos (golpe en área) y de muertes simultáneas, y cupo por enemigo para estados alterados (siempre visibles).
+- `src/systems/vfx.ts`, `src/systems/legendVfx.ts`, `src/systems/impactVfx.ts`: escala suave con el presupuesto global (mismos máximos `380`/`160`/`760`), evitan sobrescribir un destello fuerte con uno débil y evitan subir `instanceColor` si no cambió.
+- `src/systems/statusParticlesBillboard.ts` y `src/systems/statusParticles.ts`: materiales `BASE_MAT` y `SPARK_MAT` compartidos (`userData.shared`), `BASE_QUAD` compartido, pool de capas `InstancedBufferGeometry` al liberar enemigos, y escala de tasa/máximo/tick por número de enemigos afectados.
+- `src/juego/comun.ts`, `src/juego/enemigosSpawn.ts`, `src/juego/enemigos.ts`, `src/juego/enemigosFase.ts`: geometrías compartidas (`CONTACT_SHADOW_GEO`, `TELEGRAPH_GEO`, `PARRY_RING_GEO_*`, `REPULSION_RING_GEO`) y `visible = false` cuando `opacity === 0`.
+- `src/juego/bichos.ts`, `src/juego/botin.ts`, `src/juego/efectos.ts`, `src/juego/simulacionAmbiente.ts`, `src/systems/proyectiles.ts`: halo, monedas y materiales de anillos/estelas/botín compartidos o reutilizados en pool, y precarga de iconos comunes de botín.
+- `src/juego/danoEnemigo.ts`: cupos compartidos de impacto en área y muertes simultáneas (sin tocar daño, postura, knockback ni números).
+- `src/ui/hud/combate.ts`: caché por cuadro del rectángulo de `#anuncio` y caché de dimensiones de números flotantes (elimina el layout thrashing síncrono: `spawnFloatingNumber` pasó de 5,4 % a <1 % en el perfil CDP).
+- `src/systems/audioMedio.ts`: tope de 6 efectos por ventana de 25 ms y `minGapMs >= 45` en canal de efectos (lanzados reales bajaron de 44–54 a 7–9).
+- `src/mainExtra.ts`: `ajustaCalidad` baja y recupera también `calidadVfx` cuando los fps caen con muchas partículas.
+- `src/juego/escena.ts` y `src/juego/simulacion.ts`: precalentamiento de materiales compartidos/botín/proyectil/estado/halo e iconos en `calientaPorPartes` y actualización única por cuadro de cámara/frustum en `presupuestoVfx`.

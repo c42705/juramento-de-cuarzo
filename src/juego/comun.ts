@@ -212,10 +212,13 @@ export const CONTACT_SHADOW_MAT = new THREE.ShaderMaterial({
 });
 CONTACT_SHADOW_MAT.userData.shared = true;
 
+const CONTACT_SHADOW_GEO = new THREE.PlaneGeometry(2.15, 1.62);
+CONTACT_SHADOW_GEO.rotateX(-Math.PI / 2);
+CONTACT_SHADOW_GEO.userData.shared = true;
+
 export function createContactShadow(radius = 0.72): THREE.Mesh {
-  const geo = new THREE.PlaneGeometry(radius * 2.15, radius * 1.62);
-  geo.rotateX(-Math.PI / 2);
-  const m = new THREE.Mesh(geo, CONTACT_SHADOW_MAT);
+  const m = new THREE.Mesh(CONTACT_SHADOW_GEO, CONTACT_SHADOW_MAT);
+  m.scale.set(radius, 1, radius);
   // Sit at y = 0.048 so contact shadows never get buried under roads (y = 0.03) or arenas (y = 0.04)
   m.position.y = 0.048;
   m.renderOrder = 3;

@@ -18,6 +18,7 @@ import { sceneryUniforms } from '../world/scenery';
 import { casilla } from '../world/zonas/plano';
 import { BOSS_TALLA, GROUNDED_BILLBOARD_Q, COLOR_DESPERTAR, uAcerca, empujarDeColisionadores } from './comun';
 import type { JuramentoGame } from '../main';
+import { liberaDashMat } from './efectos';
 import { muestraDerrota, tickAscua } from './dano';
 import { actualizaCamara } from './simulacionCamara';
 import { updateQuartzStorm } from './simulacionTormenta';
@@ -42,8 +43,10 @@ export function actualizaAmbiente(g: JuramentoGame, rawDt: number): void {
     ghost.life -= rawDt;
     if (ghost.life <= 0) {
       g.vfxGroup.remove(ghost.mesh);
-      (ghost.mesh.material as THREE.MeshBasicMaterial).map?.dispose();
-      (ghost.mesh.material as THREE.MeshBasicMaterial).dispose();
+      const gm = ghost.mesh.material as THREE.MeshBasicMaterial;
+      gm.map?.dispose();
+      gm.map = null;
+      liberaDashMat(ghost.mesh);
       g.dashAfterimages.splice(i, 1);
     } else {
       (ghost.mesh.material as THREE.MeshBasicMaterial).opacity = (ghost.life / ghost.maxLife) * 0.58;

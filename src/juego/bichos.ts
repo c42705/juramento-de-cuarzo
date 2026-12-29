@@ -96,7 +96,8 @@ const PUA: Record<string, number> = { minero: 0x7a68ff, capataz: 0x7a68ff, lenad
 let brillo: THREE.Texture | null = null;
 const HALO_GEO = new THREE.PlaneGeometry(2.6, 2.6).rotateX(-Math.PI / 2);
 HALO_GEO.userData.shared = true;
-function halo(color: number): THREE.Mesh {
+const HALO_MATS = new Map<number, THREE.MeshBasicMaterial>();
+function aseguraBrillo(): THREE.Texture {
   if (!brillo) {
     const c = document.createElement('canvas'), g = c.getContext('2d')!;
     c.width = c.height = 64;
@@ -106,7 +107,22 @@ function halo(color: number): THREE.Mesh {
     brillo = new THREE.CanvasTexture(c);
     brillo.userData.shared = true;
   }
-  const m = new THREE.Mesh(HALO_GEO, new THREE.MeshBasicMaterial({ map: brillo, color, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending }));
+  return brillo;
+}
+function matHalo(color: number): THREE.MeshBasicMaterial {
+  let mat = HALO_MATS.get(color);
+  if (!mat) {
+    mat = new THREE.MeshBasicMaterial({ map: aseguraBrillo(), color, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending });
+    mat.userData.shared = true;
+    HALO_MATS.set(color, mat);
+  }
+  return mat;
+}
+export function precalientaHaloBicho(): { tex: THREE.Texture; mat: THREE.MeshBasicMaterial } {
+  return { tex: aseguraBrillo(), mat: matHalo(0xffffff) };
+}
+function halo(color: number): THREE.Mesh {
+  const m = new THREE.Mesh(HALO_GEO, matHalo(color));
   m.renderOrder = 9;
   return m;
 }

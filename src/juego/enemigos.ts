@@ -76,7 +76,8 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
     // El Rey Ciego aguarda en su camara mientras Sela permanezca en la antesala segura (z > 11)
     if (e.arch.kind === 'rey_ciego' && this.currentZone?.id === 'alto_sello' && pz > 11.0 && e.telegraph <= 0) {
       (e.telegraphRing.material as THREE.MeshBasicMaterial).opacity = 0;
-      if (e.parryTellRing) (e.parryTellRing.material as THREE.MeshBasicMaterial).opacity = 0;
+      e.telegraphRing.visible = false;
+      if (e.parryTellRing) { (e.parryTellRing.material as THREE.MeshBasicMaterial).opacity = 0; e.parryTellRing.visible = false; }
       e.parryStanceTimer = 0;
       continue;
     }
@@ -90,12 +91,14 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
     if (e.parryStanceTimer > 0) {
       e.parryStanceTimer = Math.max(0, e.parryStanceTimer - dt);
       if (e.parryTellRing) {
+        e.parryTellRing.visible = true;
         (e.parryTellRing.material as THREE.MeshBasicMaterial).opacity =
           0.55 + Math.sin(this.relojJefe.value * 25) * 0.35;
         e.parryTellRing.rotation.y += dt * 6.5;
       }
     } else if (e.parryTellRing) {
       (e.parryTellRing.material as THREE.MeshBasicMaterial).opacity = 0;
+      e.parryTellRing.visible = false;
     }
     if (e.parryCooldown > 0) {
       e.parryCooldown = Math.max(0, e.parryCooldown - dt);
@@ -103,9 +106,10 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
 
     if (frozen || staggered) {
       (e.telegraphRing.material as THREE.MeshBasicMaterial).opacity = 0;
+      e.telegraphRing.visible = false;
       e.telegraph = 0;
       e.parryStanceTimer = 0;
-      if (e.parryTellRing) (e.parryTellRing.material as THREE.MeshBasicMaterial).opacity = 0;
+      if (e.parryTellRing) { (e.parryTellRing.material as THREE.MeshBasicMaterial).opacity = 0; e.parryTellRing.visible = false; }
       continue;
     }
 
@@ -152,9 +156,10 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
     if (e.telegraph > 0) {
       e.telegraph -= dt;
       ringMat.opacity = 0.76;
+      e.telegraphRing.visible = true;
       if (e.ataque) this.avisaBicho(e, dt);
       if (e.rig?.preparando && e.telegraph <= e.rig.pega) e.rig.soltar();
-      if (e.rig) e.telegraphRing.scale.setScalar(e.telegraphType === 'salto' ? (1.05 * BOSS_CUERPO[e.phase - 1] * 1.6) / e.arch.attackRange : phaseReachMult);
+      if (e.rig) e.telegraphRing.scale.setScalar(e.telegraphType === 'salto' ? 1.05 * BOSS_CUERPO[e.phase - 1] * 1.6 : e.arch.attackRange * phaseReachMult);
       if (e.telegraphType === 'salto' && e.salto) {
         const s = e.salto, q = Math.max(0, Math.min(1, (1 - e.telegraph / s.dur - 0.38) / 0.62));
         e.x = s.x0 + (s.tx - s.x0) * q;
@@ -170,6 +175,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
       }
       if (e.telegraph <= 0) {
         ringMat.opacity = 0;
+        e.telegraphRing.visible = false;
         const phaseDmgMult = e.phase === 3 ? 1.28 : e.phase === 2 ? 1.15 : 1.0;
         const st: StatusType | undefined =
           e.arch.inflictsStatus ??
@@ -421,6 +427,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
       }
     } else {
       ringMat.opacity = 0;
+      e.telegraphRing.visible = false;
       e.cooldown = Math.max(0, e.cooldown - dt);
       if (e.arch.isBoss) {
         e.specialCooldown = Math.max(0, e.specialCooldown - dt * (e.phase >= 2 ? 1.35 : 1.0));

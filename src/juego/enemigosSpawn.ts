@@ -17,6 +17,27 @@ import { SPRITE_BOTTOM_PAD, BOSS_TALLA, BOSS_ALCANCE, BOSS_CUERPO, GROUNDED_BILL
 import { SALITRE_ENEMIGO, esJefeOSubjefe } from '../data/especiales';
 import type { JuramentoGame } from '../main';
 import { cargaTexturaSprite } from './escena';
+
+const TELEGRAPH_GEO = new THREE.CircleGeometry(1, 40);
+TELEGRAPH_GEO.rotateX(-Math.PI / 2);
+TELEGRAPH_GEO.userData.shared = true;
+const PARRY_RING_GEO_COMMON = new THREE.TorusGeometry(0.82, 0.06, 8, 24);
+PARRY_RING_GEO_COMMON.rotateX(Math.PI / 2);
+PARRY_RING_GEO_COMMON.userData.shared = true;
+const PARRY_RING_GEO_BOSS = new THREE.TorusGeometry(1.45, 0.06, 8, 24);
+PARRY_RING_GEO_BOSS.rotateX(Math.PI / 2);
+PARRY_RING_GEO_BOSS.userData.shared = true;
+const REPULSION_RING_GEO = new THREE.RingGeometry(3.45, 4.3, 40);
+REPULSION_RING_GEO.rotateX(-Math.PI / 2);
+REPULSION_RING_GEO.userData.shared = true;
+const PARRY_RING_MAT = new THREE.MeshBasicMaterial({
+  color: 0xffe680,
+  transparent: true,
+  opacity: 0.78,
+  depthWrite: false,
+});
+PARRY_RING_MAT.userData.shared = true;
+
 export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof ENEMY_ARCHETYPES, x: number, z: number): void {
   const zonaActual = this.currentZone?.id ?? this.progress.zone;
   const sub = id.startsWith('calienta') ? undefined : subjefeDeZona(zonaActual);
@@ -67,9 +88,7 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
   const shadowMesh = createContactShadow(arch.isBoss ? 1.85 : arch.isElite ? 0.92 : 0.78);
   g.add(shadowMesh);
 
-  // Telegraph ring on ground
-  const tGeo = new THREE.CircleGeometry(arch.attackRange, 40);
-  tGeo.rotateX(-Math.PI / 2);
+  // Telegraph ring on ground (compartido y oculto cuando opacity = 0)
   const tMat = new THREE.MeshBasicMaterial({
     map: warningTexture(),
     color: 0xd94a4a,
@@ -78,29 +97,23 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
     side: THREE.DoubleSide,
     depthWrite: false,
   });
-  const tRing = new THREE.Mesh(tGeo, tMat);
+  const tRing = new THREE.Mesh(TELEGRAPH_GEO, tMat);
+  tRing.scale.setScalar(arch.attackRange);
   tRing.position.y = arch.isBoss ? 0.27 : 0.06; // por encima de las tarimas
+  tRing.visible = false;
   g.add(tRing);
 
   // Golden-silver Parry Stance tell ring (global enemy parry telegraph)
-  const pGeo = new THREE.TorusGeometry(arch.isBoss ? 1.45 : 0.82, 0.06, 8, 24);
-  pGeo.rotateX(Math.PI / 2);
-  const pMat = new THREE.MeshBasicMaterial({
-    color: 0xffe680,
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-  });
-  const parryTellRing = new THREE.Mesh(pGeo, pMat);
+  const pMat = PARRY_RING_MAT.clone();
+  const parryTellRing = new THREE.Mesh(arch.isBoss ? PARRY_RING_GEO_BOSS : PARRY_RING_GEO_COMMON, pMat);
   parryTellRing.position.y = arch.isBoss ? 1.0 : 0.95;
   if (arch.isBoss) parryTellRing.scale.setScalar(0.7);
+  parryTellRing.visible = false;
   g.add(parryTellRing);
 
   // Physical Repulsion Field ring for Boss Phase 1 -> Phase 2 kneeling transition
   let repulsionRing: THREE.Mesh | undefined;
   if (arch.isBoss) {
-    const rGeo = new THREE.RingGeometry(3.45, 4.3, 40);
-    rGeo.rotateX(-Math.PI / 2);
     const rMat = new THREE.MeshBasicMaterial({
       color: 0x72e0ee,
       transparent: true,
@@ -109,8 +122,9 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
-    repulsionRing = new THREE.Mesh(rGeo, rMat);
+    repulsionRing = new THREE.Mesh(REPULSION_RING_GEO, rMat);
     repulsionRing.position.y = 0.09;
+    repulsionRing.visible = false;
     g.add(repulsionRing);
   }
 
@@ -125,6 +139,8 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
     boxSize: arch.isBoss ? [1.75, 2.25, 0.95] : [0.82, 1.05, 0.48],
     centerY: arch.isBoss ? 2.05 : 1.08,
     sizeMultiplier: arch.isBoss ? 1.35 : 1.0,
+    esEnemigo: true,
+    esJefe: arch.isBoss,
   });
   g.add(statusParticles.group);
 

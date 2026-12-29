@@ -44,6 +44,7 @@ export function faseTransicionJefe(g: JuramentoGame, e: LiveEnemy, px: number, p
 
       // Visible pulsing physical repulsion field ring
       if (e.repulsionRing) {
+        e.repulsionRing.visible = true;
         const rMat = e.repulsionRing.material as THREE.MeshBasicMaterial;
         rMat.color.setHex(p2Col);
         rMat.opacity = 0.42 + Math.sin(nowSec * 7.2) * 0.24;
@@ -92,6 +93,7 @@ export function faseTransicionJefe(g: JuramentoGame, e: LiveEnemy, px: number, p
           e.invulnerable = false;
           if (e.repulsionRing) {
             (e.repulsionRing.material as THREE.MeshBasicMaterial).opacity = 0;
+            e.repulsionRing.visible = false;
           }
           const nextOv = (e.arch.kind === 'rey_ciego' ? 24 : 30) - (destino === 3 ? (e.arch.kind === 'rey_ciego' ? 6 : 8) : 0);
           e.overloadTimer = Math.max(nextOv, e.overloadTimer);
