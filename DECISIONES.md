@@ -297,3 +297,4 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 - Ojos Abiertos: 5 niveles.
 - Vida de los tres jefes nuevos para unos 4 minutos: hacer la propuesta (`docs/propuestas/equipo_34_99.md`) y medirla.
 - Equipo de los niveles 34 a 99: nombres, origen y precios los decide Gemini.
+- Ritmo de experiencia (29-12): Ajuste A. Se llega al Rey Ciego cerca del nivel 85 y la historia termina cerca del 89, para que se sienta el salto en Partida nueva +.
