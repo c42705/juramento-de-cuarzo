@@ -284,3 +284,7 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 
 - 29-12: el especial del arma gasta el anillo del escudo (10 s) y sus golpes no devuelven ATB; solo la mejora de nivel 82.
 - 29-12: proyectiles de los poderes de Sela, opción B (35 % mayores) con menos bloom y brillo.
+
+### Iconos elegidos (29-12)
+- Veredicto: hoja, guarda y empuñadura de la lámina A. Muñeco de práctica: A.
+- Núcleo de Veta (geoda), dos mitades de la Esquirla y página quemada: lámina B.
