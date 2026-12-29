@@ -127,7 +127,7 @@
       "atk": 18,
       "mag": 5,
       "spd": 1.5,
-      "price": 680,
+      "price": 2200,
       "icon": "assets/icons/weapon_quartz_estoc.png",
       "element": "physical",
       "color": "#d4d9df",
@@ -484,7 +484,7 @@
       "hpBonus": 40,
       "mag": 6,
       "spd": 1.5,
-      "price": 620,
+      "price": 1600,
       "icon": "assets/icons/acc_summit_bell.png",
       "popupCategory": "Tesoro · Reliquia",
       "description": "Badajo forrado de fieltro antiguo que apagó las campanas en las vigilias de invierno. Da temple y firmeza en las cumbres. (DEF +6, PV +40, MAG +6, VEL +1,5)"

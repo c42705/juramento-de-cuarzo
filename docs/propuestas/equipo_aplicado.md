@@ -12,9 +12,9 @@ Base: `docs/encargos/74_equipo_y_jefes.md` y `docs/propuestas/equipo_34_99.md`.
 | **Sable de Veta Honda** / *Deep Vein Saber* | `weapon.deep_vein_saber` | 52–64 | 31 (39) | Forja `craft_deep_vein_saber` (receta en cofre `minas_cuarzo:0`, `c4_7`) | 480 m · 14 polvo, 4 catalizadores, 2 núcleos | Sí (icono `weapon_salt_saber.png`) |
 | **Placas de Galería** / *Gallery Plates* | `armor.gallery_plates` | 52–64 | 38 (47) | Forja `craft_gallery_plates` (receta en cofre `minas_cuarzo:1`, `c20_10`) | 460 m · 12 polvo, 4 catalizadores, 2 núcleos | Sí (icono `armor_frost_mantle.png`, sprite `sela_frost.png`) |
 | **Lente de Geoda** / *Geode Lens* | `acc.geode_lens` | 52–64 | 24 (30) | Forja `craft_geode_lens` (receta en cofre `minas_cuarzo:2`, `c1_12`) | 420 m · 12 polvo, 4 catalizadores, 2 núcleos | Sí (icono `acc_miner_lamp.png`) |
-| **Hoja de Vigía Alto** / *High Watch Blade* | `weapon.high_watch_blade` | 65–75 | 34 (42) | Tienda `shop_alto_sello` | 680 m | Sí (icono `weapon_quartz_estoc.png`) |
+| **Hoja de Vigía Alto** / *High Watch Blade* | `weapon.high_watch_blade` | 65–75 | 34 (42) | Tienda `shop_alto_sello` | 2.200 m | Sí (icono `weapon_quartz_estoc.png`) |
 | **Cota de la Campana** / *Bell Mail* | `armor.bell_mail` | 65–77 | 45 (56) | Forja `craft_bell_mail` (receta en cofre `cumbres_heladas:1`, `c17_6`) | 680 m · 18 polvo, 5 catalizadores, 3 núcleos | Sí (icono `armor_frost_mantle.png`, sprite `sela_frost.png`) |
-| **Badajo de Silencio** / *Silence Clapper* | `acc.silence_clapper` | 65–75 | 30 (37) | Tienda `shop_alto_sello` | 620 m | Sí (icono `acc_summit_bell.png`) |
+| **Badajo de Silencio** / *Silence Clapper* | `acc.silence_clapper` | 65–75 | 30 (37) | Tienda `shop_alto_sello` | 1.600 m | Sí (icono `acc_summit_bell.png`) |
 
 > Nombres sin repetir en español ni inglés (verificado contra `contenido/objetos.json` y `contenido/idiomas/en/objetos.json`). Se respetan `Veredicto Nocturno` (mejor arma en Alto Sello/noche), `Regalia del Sello Eterno` (mejor armadura, NvObj 50) y `Colmillo de Escarcha` (Altar Helado).
 

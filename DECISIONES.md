@@ -302,3 +302,4 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 - Precio del accesorio «Ascenso» (29-12): las dos cosas. En cada pelea contra un custodio o jefe gasta monedas y polvo de cuarzo (partida: 100 y 1) y, mientras se lleva puesto, baja 15 % la vida máxima; a cambio, 40 % más daño contra ellos. Sin pago no hay daño extra. Cifras ajustables midiendo.
 - Nombre del accesorio de las tres llaves (29-12): «Diezmo de la Tercera Deuda» (combina «Diezmo de Ascenso» y «La Tercera Deuda»). Falta el dibujo.
 - Dibujo del Diezmo de la Tercera Deuda (29-12): C, la balanza con los tres cristales y la moneda.
+- Precios (29-12): Hoja de Vigía Alto 680 → 2.200 y Badajo de Silencio 620 → 1.600. El autor suele terminar con más de 4.000 monedas; pidió que Claude los equilibrara sin tocar el daño.
