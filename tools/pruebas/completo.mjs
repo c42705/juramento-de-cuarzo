@@ -3,6 +3,7 @@
 // los 3 equipos, viaje rapido, morir y continuar, guardar/recargar en mitad de cada tramo y final + creditos.
 // Uso: PAGINA=.pruebas/fija.html node --experimental-websocket tools/pruebas/completo.mjs teclado|mando
 import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
+import { ESPERA_FUNDIDO_SRC } from './fundido.mjs';
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas', modo = process.argv[2] || 'teclado', w = (ms) => new Promise((r) => setTimeout(r, ms));
 const PW = 8400 + process.pid % 200, PD = PW + 300, perfil = crearPerfil();
@@ -149,7 +150,7 @@ function instalaRobot(modo) {
   };
 
   const usa = () => { g.updateProximityPrompts(); const l = g.nearestInteractLabel; act.usa(); sim(0.12); return l; };
-  const habla = (...op) => {
+  const habla = async (...op) => {
     const L = []; let n = 0;
     while (g.screen === 'dialogue' && n++ < 80) {
       const nodo = g.activeDialogueId; if (L.at(-1) !== nodo) L.push(nodo);
@@ -161,16 +162,22 @@ function instalaRobot(modo) {
       for (let j = 0; j < Math.max(0, i); j++) { act.abajo(); sim(0.04); }
       act.ok(); sim(0.12);
     }
+    if (document.getElementById('fundido-zona')?.dataset?.fase === 'salir' || document.getElementById('fundido-zona')?.dataset?.fase === 'carga') {
+      await window.__esperaFundido?.();
+    }
     return L;
   };
-  const portal = (zona) => {
+  const portal = async (zona) => {
     const p = g.currentZone.portals.find((p) => p.targetZone === zona);
     if (!p) return 'sin portal a ' + zona;
     const a = ir(p.x, p.z, Math.max(0.6, p.radius - 0.5));
     let l = '';
     // si hay botin tirado junto al portal, la primera pulsacion lo recoge y la siguiente cruza
-    for (let k = 0; k < 4 && g.currentZone.id !== zona; k++) {
-      l = usa(); sim(0.35); avisos();
+    for (let k = 0; k < 5 && g.currentZone.id !== zona; k++) {
+      l = usa();
+      const fase = document.getElementById('fundido-zona')?.dataset?.fase;
+      if (fase && fase !== 'reposo') await window.__esperaFundido?.(zona);
+      sim(0.35); avisos();
       if (g.currentZone.id !== zona && !/^Recoger/.test(l ?? '')) break;
     }
     if (g.currentZone.id === zona) { D.zonas.add(zona); return ''; }
@@ -289,7 +296,7 @@ function instalaRobot(modo) {
     for (let i = 0; i < 10 && g.hud.activeMenuTab !== tab; i++) { act.tabSig(); sim(0.08); }
     return g.hud.activeMenuTab === tab;
   };
-  const viajeRapido = (targetZone) => {
+  const viajeRapido = async (targetZone) => {
     act.mapa(); sim(0.25);
     if (!g.hud.isMapTabActive()) return 'NO abrio mapa';
     const view = g.hud.map25dView;
@@ -308,6 +315,7 @@ function instalaRobot(modo) {
     }
     if (g.screen === 'menu') { act.ok(); sim(0.3); }
     if (g.screen === 'menu') act.cancel();
+    await window.__esperaFundido?.(targetZone);
     return g.currentZone.id === targetZone ? '' : `NO viajo a ${targetZone} (quedo en ${g.currentZone.id}, sel=${g.hud.lastMapSelection?.room?.id})`;
   };
 
@@ -324,6 +332,7 @@ try {
   const abre = async (continuar = false) => {
     await c('Page.navigate', { url: `http://127.0.0.1:${PW}/${process.env.PAGINA ?? '.pruebas/fija.html'}` });
     for (let i = 0; i < 80; i++) { await w(200); if (await ev(`!!window.game&&!!document.querySelector('#btn-start')?.offsetParent`)) break; }
+    await ev(ESPERA_FUNDIDO_SRC);
     await ev(`(${instalaRobot})('${modo}')`);
     // Seleccionar Continuar o Nueva Vigilia con entrada real en pantalla de titulo
     await ev(`(()=>{
@@ -362,18 +371,18 @@ try {
   const S = 'RC.g.progress';
 
   // 1. Vado Ceniza: Anciano, Pozo, Centinela, 2do equipo
-  await paso('anciano y barrera de Vega', `(()=>{${S}.fragmentos={garza:true,mastin:true,confesor:true};return RC.junto('vado_elder')||(RC.usa(),RC.habla('Cristal Madre'),RC.usa(),RC.habla('Ábreme paso','abrir'),RC.portal('prados_ceniza')||RC.portal('vega_cuarzo')||RC.junto('vega_barrera_0')||(RC.usa(),''))})()`, `${S}.barreraVegaAbierta && RC.g.currentZone.id=='vega_cuarzo'`);
+  await paso('anciano y barrera de Vega', `(async()=>{${S}.fragmentos={garza:true,mastin:true,confesor:true};return RC.junto('vado_elder')||(RC.usa(),await RC.habla('Cristal Madre'),RC.usa(),await RC.habla('Ábreme paso','abrir'),(await RC.portal('prados_ceniza'))||(await RC.portal('vega_cuarzo'))||RC.junto('vega_barrera_0')||(RC.usa(),''))})()`, `${S}.barreraVegaAbierta && RC.g.currentZone.id=='vega_cuarzo'`);
   await paso('vencer Centinela', `RC.jefe('centinela')`, `${S}.bossesDefeated.centinela&&!${S}.inventory.quartz_key&&${S}.equipos.length>=2`);
   await paso('cambiar al 2do equipo con entrada real', `(()=>{const a=${S}.equipoActivo;RC.act.equipoSig();return ${S}.equipoActivo!==a?'ok eq '+${S}.equipoActivo:'NO cambio equipo'})()`);
 
   // 2. Tienda (comprar objeto, comprar equipo para sq_vado_merchant, vender material) + Forja
-  await paso('tienda de Vado (comprar y vender con entradas reales)', `(()=>{
+  await paso('tienda de Vado (comprar y vender con entradas reales)', `(async()=>{
     const g=RC.g;
-    if(g.currentZone.id!=='vado_ceniza'){ const e=RC.portal('prados_ceniza')||RC.portal('vado_ceniza'); if(e) return e; }
+    if(g.currentZone.id!=='vado_ceniza'){ const e=(await RC.portal('prados_ceniza'))||(await RC.portal('vado_ceniza')); if(e) return e; }
     // Completa saldo vendiendo nucleos de veta por la via real para sincronizar playerEconomy
     for(let i=0;i<3&&${S}.coins<220;i++){ ${S}.inventory.vein_core=(${S}.inventory.vein_core||0)+1; g.sellInShop('vein_core','item'); }
     const e=RC.junto('vado_merchant'); if(e) return e;
-    RC.usa(); RC.habla('Muéstrame'); RC.sim(.2);
+    RC.usa(); await RC.habla('Muéstrame'); RC.sim(.2);
     if(g.screen!=='shop') return 'NO abrio tienda';
     const c0=${S}.coins, p0=${S}.inventory.potion_minor||0;
     // Buscar y comprar Pocion menor
@@ -423,8 +432,8 @@ try {
   await recargaYComprueba('tramo 1 Vado', `JSON.stringify([${S}.wellOpened,${S}.bossesDefeated.centinela,${S}.inventory.potion_major,${S}.equipos.length,RC.g.currentZone.id])`);
 
   // 3. Zona nueva 1: Bosque Petrificado (sq_forest: tocones por edad -> Arbol Padre -> cofre -> acc.amber_heart)
-  await paso('Bosque Petrificado (sq_forest)', `(()=>{
-    const e=RC.portal('bosque_petrificado'); if(e) return e;
+  await paso('Bosque Petrificado (sq_forest)', `(async()=>{
+    const e=await RC.portal('bosque_petrificado'); if(e) return e;
     const m=RC.g.currentZone.mazmorra;
     const tocones=m.piezas.filter(p=>p.tipo==='o').sort((a,b)=>a.anos-b.anos);
     for(let intento=0;intento<2&&!m.piezas.find(p=>p.tipo==='S')?.hecha;intento++){
@@ -438,7 +447,7 @@ try {
     const cofre=m.piezas.find(p=>p.id==='c10_20');
     const a=RC.acercaPieza(cofre,0.45); if(!a.ok) return 'NO llega cofre bosque '+JSON.stringify(a)+' S='+m.piezas.find(p=>p.tipo==='S')?.hecha+' o='+tocones.map(t=>t.hecha).join();
     RC.usa(); RC.sim(.4); RC.avisos();
-    return RC.portal('vado_ceniza') || (${S}.mazmorras.includes('bosque_petrificado:c10_20') ? 'ok sq_forest' : 'NO marco sq_forest');
+    return (await RC.portal('vado_ceniza')) || (${S}.mazmorras.includes('bosque_petrificado:c10_20') ? 'ok sq_forest' : 'NO marco sq_forest');
   })()`, `${S}.mazmorras.includes('bosque_petrificado:c10_20')&&${S}.ownedEquipment.includes('acc.amber_heart')`);
 
   // Equipar Corazon de ambar desde menu real y comprobar +30 maxHp (Fallo #8)
@@ -456,8 +465,8 @@ try {
   })()`);
 
   // 4. Zona nueva 2: Marisma de Sal (sq_marsh: 2 compuertas -> balsa vacia -> cofre c9_18)
-  await paso('Marisma de Sal (sq_marsh)', `(()=>{
-    const e=RC.portal('marisma_sal'); if(e) return e;
+  await paso('Marisma de Sal (sq_marsh)', `(async()=>{
+    const e=await RC.portal('marisma_sal'); if(e) return e;
     const m=RC.g.currentZone.mazmorra;
     for(const id of ['i4_3','i14_19']){
       const p=m.piezas.find(q=>q.id===id);
@@ -468,18 +477,18 @@ try {
     const cofre=m.piezas.find(p=>p.id==='c9_18');
     const a=RC.acercaPieza(cofre,0.55); if(!a.ok) return 'NO llega barca '+JSON.stringify(a);
     RC.usa(); RC.sim(.4); RC.avisos();
-    return RC.portal('vado_ceniza') || (${S}.mazmorras.includes('marisma_sal:c9_18') ? 'ok sq_marsh' : 'NO marco sq_marsh');
+    return (await RC.portal('vado_ceniza')) || (${S}.mazmorras.includes('marisma_sal:c9_18') ? 'ok sq_marsh' : 'NO marco sq_marsh');
   })()`, `${S}.mazmorras.includes('marisma_sal:c9_18')`);
 
   // 5. Prados -> Cripta de Ceniza -> Sendero del Molino (peaje + altar) -> Capilla de la Escarcha
-  await paso('Cripta de Ceniza (mazmorra clasica 1)', `RC.portal('prados_ceniza')||RC.portal('cripta_ceniza')||(()=>{const r=RC.resuelveMazmorra();return r.startsWith('NO')?r:(RC.portal('prados_ceniza')||r)})()`);
+  await paso('Cripta de Ceniza (mazmorra clasica 1)', `(async()=>(await RC.portal('prados_ceniza'))||(await RC.portal('cripta_ceniza'))||(()=>{const r=RC.resuelveMazmorra();return r.startsWith('NO')?r:RC.portal('prados_ceniza').then(e=>e||r)})())()`);
 
-  await paso('Sendero del Molino (peaje, altar helado y Capilla)', `(()=>{
-    const e=RC.portal('sendero_molino'); if(e) return e;
+  await paso('Sendero del Molino (peaje, altar helado y Capilla)', `(async()=>{
+    const e=await RC.portal('sendero_molino'); if(e) return e;
     if('${modo}'==='mando'){ for(let i=0;i<3&&${S}.coins<160;i++){ ${S}.inventory.vein_core=(${S}.inventory.vein_core||0)+1; RC.g.sellInShop('vein_core','item'); } }
     const j=RC.junto('toll_collector'); if(j) return j;
-    RC.usa(); RC.habla(${modo === 'mando' ? "'150','Pag'" : "'Rechaz','niego','No pag'"}); RC.avisos();
-    const ea=RC.portal('altar_helado'); if(ea) return ea;
+    RC.usa(); await RC.habla(${modo === 'mando' ? "'150','Pag'" : "'Rechaz','niego','No pag'"}); RC.avisos();
+    const ea=await RC.portal('altar_helado'); if(ea) return ea;
     const gAltar=RC.g,mAltar=gAltar.currentZone.mazmorra,ent=mAltar.piezas.find(p=>p.tipo==='i'&&p.parte?.userData.entrada);
     gAltar.playerGroup.position.set(ent.x,0,ent.z+0.7);gAltar.updateProximityPrompts();RC.usa();RC.sim(.05);
     for(const q of mAltar.piezas.filter(p=>p.tipo==='i'&&!p.parte?.userData.entrada&&!p.hecha)){if(q.hecha)continue;gAltar.playerGroup.position.set(q.x,0,q.z+0.7);gAltar.updateProximityPrompts();RC.usa();RC.sim(.05);}
@@ -492,20 +501,20 @@ try {
       RC.sim(.5);
     }
     RC.avisos();
-    const es=RC.portal('sendero_molino'); if(es) return es;
-    const e2=RC.portal('capilla_escarcha'); if(e2) return e2;
+    const es=await RC.portal('sendero_molino'); if(es) return es;
+    const e2=await RC.portal('capilla_escarcha'); if(e2) return e2;
     const r=RC.resuelveMazmorra(); if(r.startsWith('NO')) return r;
-    return RC.portal('sendero_molino')||RC.portal('prados_ceniza')||r;
+    return (await RC.portal('sendero_molino'))||(await RC.portal('prados_ceniza'))||r;
   })()`, `${S}.unlockedWeapons.includes('weapon.frost_fang')&&${S}.millToll=='${modo === 'mando' ? 'paid' : 'refused'}'`);
 
   // Guardar y recargar tramo 2 (Prados tras 2 biomas y 2 mazmorras)
   await recargaYComprueba('tramo 2 Prados', `JSON.stringify([${S}.millToll,${S}.unlockedWeapons.includes('weapon.frost_fang'),${S}.mazmorras.includes('bosque_petrificado:c10_20'),${S}.mazmorras.includes('marisma_sal:c9_18'),RC.g.currentZone.id])`);
 
   // 6. Vega -> Claustro del Juicio -> Cumbres Heladas (sq_peaks + cofre helado con Chispa)
-  await paso('Claustro del Juicio (mazmorra clasica 3)', `RC.portal('vega_cuarzo')||RC.portal('claustro_juicio')||RC.resuelveMazmorra()`);
+  await paso('Claustro del Juicio (mazmorra clasica 3)', `(async()=>(await RC.portal('vega_cuarzo'))||(await RC.portal('claustro_juicio'))||RC.resuelveMazmorra())()`);
 
-  await paso('Cumbres Heladas (sq_peaks + cofre helado)', `(()=>{
-    const e=RC.portal('cumbres_heladas'); if(e) return e;
+  await paso('Cumbres Heladas (sq_peaks + cofre helado)', `(async()=>{
+    const e=await RC.portal('cumbres_heladas'); if(e) return e;
     const m=RC.g.currentZone.mazmorra;
     for(const id of ['i4_7','i16_11','i15_18']){
       const p=m.piezas.find(q=>q.id===id);
@@ -532,7 +541,7 @@ try {
   // 7. Viaje rapido con entradas reales desde el Mapa 2.5D
   await paso('viaje rapido Cumbres -> Vega via Mapa', `RC.viajeRapido('vega_cuarzo')`, `RC.g.currentZone.id=='vega_cuarzo'`);
 
-  await paso('Abadesa: tres velas de la vigilia, pagina y mitad de la Esquirla', `(()=>{
+  await paso('Abadesa: tres velas de la vigilia, pagina y mitad de la Esquirla', `(async()=>{
     for(const id of ['vela_oeste','vela_este','vela_sur']){
       const m='vela_'+id.slice(5);
       // el boton recoge antes el botin del suelo: insiste hasta que la vela prenda
@@ -543,15 +552,20 @@ try {
       if(!${S}.marcas.includes(m)) return 'NO encendio '+id;
     }
     const pg=RC.g.currentZone.interactables.find(i=>i.id==='pagina_libro_sello');
-    if(pg){ const j=RC.junto('pagina_libro_sello'); if(!j){ RC.usa(); RC.habla('Leerla','Guardarla'); } }
-    const a=RC.junto('abadesa_vega'); if(a) return a;
-    RC.usa(); RC.habla('Recibir su mitad','Escuchar las pistas','Marcharse'); RC.avisos();
-    return ${S}.inventory.shard_half_abadesa>0||${S}.inventory.crystal_shard_main>0 ? 'ok abadesa' : 'NO entrego mitad';
+    let logPg=null;
+    if(pg){ const j=RC.junto('pagina_libro_sello'); if(!j){ RC.usa(); logPg=await RC.habla('Leerla','Guardarla'); } }
+    let a=RC.junto('abadesa_vega'); if(a) return a;
+    for(let k=0;k<6&&/^Recoger/.test(RC.g.nearestInteractLabel||'');k++){
+      RC.usa(); RC.sim(.35); RC.avisos();
+      a=RC.junto('abadesa_vega'); if(a) return a;
+    }
+    const lbl=RC.usa(); const logAb=await RC.habla('Recibir su mitad','Escuchar las pistas','Marcharse'); RC.avisos();
+    return ${S}.inventory.shard_half_abadesa>0||${S}.inventory.crystal_shard_main>0 ? 'ok abadesa' : 'NO entrego mitad '+JSON.stringify({lbl,logPg,logAb,marcas:${S}.marcas,velasHechas:${S}.misionesHechas});
   })()`, `${S}.misionesHechas.includes('sq_velas')&&(${S}.inventory.shard_half_abadesa>0||${S}.inventory.crystal_shard_main>0)`);
 
   // 8. Sima -> morir y continuar -> volver por viaje rapido -> Maren -> 3 equipos
-  await paso('entrar a Sima, morir de verdad y continuar', `(()=>{
-    const e=RC.portal('prados_ceniza')||RC.portal('sendero_molino')||RC.junto('cofre_llave')||(RC.usa(),RC.sim(.4),RC.avisos(),RC.portal('prados_ceniza'))||RC.portal('vado_ceniza')||RC.junto('vado_well')||(RC.usa(),RC.habla('Bajar por el Pozo'),''); if(e) return e; if(RC.g.currentZone.id!=='sima_cuarzo') return 'NO bajo a la Sima';
+  await paso('entrar a Sima, morir de verdad y continuar', `(async()=>{
+    const e=(await RC.portal('prados_ceniza'))||(await RC.portal('sendero_molino'))||RC.junto('cofre_llave')||(RC.usa(),RC.sim(.4),RC.avisos(),await RC.portal('prados_ceniza'))||(await RC.portal('vado_ceniza'))||RC.junto('vado_well')||(RC.usa(),await RC.habla('Bajar por el Pozo'),''); if(e) return e; if(RC.g.currentZone.id!=='sima_cuarzo') return 'NO bajo a la Sima';
     const g=RC.g; g.progress.inventory.resurrection_ember=0; g.progress.hp=2;
     for(let i=0;i<2400&&g.screen==='playing';i++){
       const b=g.enemies.find(e=>!e.dead);
@@ -560,10 +574,11 @@ try {
     }
     if(g.screen!=='gameover') return 'NO murio ('+g.screen+')';
     RC.sim(.8); RC.act.ok(); RC.sim(.4);
+    await window.__esperaFundido?.('vado_ceniza');
     return (g.screen==='playing'&&g.currentZone.id==='vado_ceniza'&&${S}.hp===${S}.maxHp) ? 'ok revivio en Vado' : 'NO revivio '+g.screen;
   })()`);
 
-  await paso('volver a Sima por viaje rapido y vencer a Maren', `RC.viajeRapido('sima_cuarzo')||RC.jefe('maren')`, `${S}.bossesDefeated.maren&&${S}.inventory.crystal_shard_main>0&&${S}.equipos.length===3`);
+  await paso('volver a Sima por viaje rapido y vencer a Maren', `(async()=>(await RC.viajeRapido('sima_cuarzo'))||RC.jefe('maren'))()`, `${S}.bossesDefeated.maren&&${S}.inventory.crystal_shard_main>0&&${S}.equipos.length===3`);
 
   await paso('los 3 equipos con entradas reales (ciclo, conjuro y objeto)', `(()=>{
     const vistas=new Set([${S}.equipoActivo]);
@@ -576,8 +591,8 @@ try {
   })()`);
 
   // 9. Zona nueva 4: Minas de Cuarzo (sq_mines: llave, puerta, vagoneta -> tapon X, 3 faroles -> veta V -> cofre c17_19)
-  await paso('Minas de Cuarzo (sq_mines)', `(()=>{
-    const e=RC.portal('minas_cuarzo'); if(e) return e;
+  await paso('Minas de Cuarzo (sq_mines)', `(async()=>{
+    const e=await RC.portal('minas_cuarzo'); if(e) return e;
     const m=RC.g.currentZone.mazmorra;
     const k=m.piezas.find(p=>p.tipo==='k');
     for(let i=0;i<3&&k&&!k.hecha;i++){ RC.ir(k.x,k.z,0.6); RC.sim(.3); }
@@ -604,7 +619,7 @@ try {
 
   // 10. Alto Sello: colocar las tres llaves en la puerta -> antesala segura con Clerigo -> Rey Ciego -> Guardar/recargar -> Final + Creditos -> Titulo con Continuar
   await paso('Alto Sello: antesala segura, Rey Ciego y reliquia', `(async()=>{
-    const e=RC.viajeRapido('vega_cuarzo'); if(e) return e;
+    const e=await RC.viajeRapido('vega_cuarzo'); if(e) return e;
     if(!(${S}.marcas||[]).includes('puesta_cumbres')){
       for(let k=0;k<80;k++){
         const emb=RC.g.currentZone?.group?.getObjectByName('puerta_emblema')?.userData?.emblema;
@@ -622,12 +637,12 @@ try {
       for(let i=0;i<900;i++) RC.g.stepSimulation(1/60);
       if(!['puesta_bosque','puesta_minas','puesta_cumbres'].every(k=>${S}.marcas.includes(k))) return 'NO se colocaron las tres llaves';
     }
-    const e2=RC.portal('alto_sello'); if(e2) return e2;
+    const e2=await RC.portal('alto_sello'); if(e2) return e2;
     const hp0=${S}.hp; RC.sim(3.0);
     if(${S}.hp<hp0) return 'NO segura la antesala ('+${S}.hp+'/'+hp0+')';
     // Hablar con Clerigo en antesala
     const c=RC.junto('alto_cleric'); if(c) return c;
-    RC.usa(); RC.habla('Volver','Salir','Nada');
+    RC.usa(); await RC.habla('Volver','Salir','Nada');
     // Cruzar arco y derrotar Rey Ciego
     RC.ir(0, 6, 1.5);
     return RC.jefe('rey_ciego');
@@ -637,9 +652,9 @@ try {
 
   // Final I exige el rito de 5.000 del Altar Helado (lo cubre finales.mjs); pagar solo el peaje lleva al Final III
   const finEsperado = modo === 'mando' ? 'ending_ash' : 'ending_seal';
-  await paso('Altar final, navegacion de vinetas, Creditos y volver al titulo', `(()=>{
+  await paso('Altar final, navegacion de vinetas, Creditos y volver al titulo', `(async()=>{
     const j=RC.junto('mother_altar'); if(j) return j;
-    RC.usa(); RC.habla('Apoyar la palma');
+    RC.usa(); await RC.habla('Apoyar la palma');
     if(RC.g.screen!=='ending'||${S}.endingReached!=='${finEsperado}') return 'NO final '+${S}.endingReached;
     // Navegar adelante, atras y hasta Creditos con entradas reales
     RC.act.der(); RC.sim(.15); const s1=RC.g.hud.endingSlideIdx;

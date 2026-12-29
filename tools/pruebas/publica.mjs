@@ -3,6 +3,7 @@
 // capturas con la version normal (.pruebas/lead.html).
 // Uso: node --experimental-websocket tools/pruebas/publica.mjs
 import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
+import { esperaFundido } from './fundido.mjs';
 import { spawn, spawnSync } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas', w = (ms) => new Promise((r) => setTimeout(r, ms));
 const PW = 9350 + process.pid % 200, PR = PW + 50, PD = PW + 100, perfil = crearPerfil();
@@ -51,8 +52,9 @@ try {
   const sinAnim = async () => ev(`(()=>{const s=document.createElement('style');s.id='publica-sin-anim';s.textContent='*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';document.head.appendChild(s);return 1})()`);
   const esperaImg = async (sel, max = 6000) => { for (let i = 0; i < max / 120; i++) { if (await ev(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});return e&&e.complete&&e.naturalWidth>0})()`)) return true; await w(120); } return false; };
 
+  const semillaAzar = `(()=>{let s=133791;window.__resetRng=()=>{s=133791;};Math.random=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};})()`;
   await c('Runtime.enable'); await c('Page.enable'); await c('Network.enable'); await c('Network.setCacheDisabled', { cacheDisabled: true });
-  await c('Page.addScriptToEvaluateOnNewDocument', { source: 'navigator.getGamepads=()=>[]' });
+  await c('Page.addScriptToEvaluateOnNewDocument', { source: `navigator.getGamepads=()=>[];${semillaAzar}` });
   await c('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
 
   // ---------------- dist/web ----------------
@@ -78,11 +80,12 @@ try {
   ve(await ev(`game.interno.screen==='playing'`), 'arranque entra en partida', `${((Date.now() - tClick) / 1000).toFixed(1)} s`);
   await esperaRed(500, 6000);
 
-  // prado
-  await ev(`(()=>{game.setWorldTime(12);game.teleport('prados_ceniza');game.interno.playerGroup.position.set(0,0,5.5);return 1})()`);
-  for (let i = 0; i < 60 && !(await ev(`game.interno.currentZone?.id==='prados_ceniza'`)); i++) await w(120);
-  await w(1100);
+  // prado (misma hora, semilla y estado congelado en ambas capturas)
+  await ev(`(()=>{game.pause?.();window.__resetRng?.();game.setWorldTime(12);game.teleport('prados_ceniza');game.interno.playerGroup.position.set(0,0,5.5);game.interno.clock=0;game.interno.stormActive=false;game.interno.weather='despejado';game.interno.stormClock=0;return 1})()`);
+  await esperaFundido(ev, 'prados_ceniza');
+  await ev(`(()=>{const g=game.interno;g.progress.worldTimeHours=12;g.paused=true;document.getElementById('zona-logo')?.replaceChildren();g.postfx?.composer?.render?.();return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})()`);
   await sinAnim(); await foto('web_prado');
+  await ev(`(()=>{game.resume?.();game.interno.paused=false;return 1})()`);
   const p0 = await ev(`JSON.stringify([game.interno.playerGroup.position.x,game.interno.playerGroup.position.z])`);
   await c('Input.dispatchKeyEvent', { type: 'keyDown', code: 'KeyD', key: 'd', windowsVirtualKeyCode: 68 }); await w(350);
   await c('Input.dispatchKeyEvent', { type: 'keyUp', code: 'KeyD', key: 'd', windowsVirtualKeyCode: 68 }); await w(200);
@@ -140,7 +143,11 @@ try {
   await ev(`document.querySelector('#btn-start').click()`);
   for (let i = 0; i < 160; i++) { await w(150); const s = await ev(`(()=>{const g=game.interno;if(g.screen==='dialogue'){g.hud.handleDialogueAccept?.();game.sim(.1)}return g.screen})()`); if (s === 'playing') break; }
   if (await ev(`game.interno.screen!=='playing'`)) await ev(`(()=>{const g=game.interno;g.closeDialogue?.(true);g.screen='playing';g.updateTouchControls?.()})()`);
-  await ev(`(()=>{game.setWorldTime(12);game.teleport('prados_ceniza');game.interno.playerGroup.position.set(0,0,5.5);return 1})()`); await w(1300); await sinAnim(); await foto('normal_prado');
+  await ev(`(()=>{game.pause?.();window.__resetRng?.();game.setWorldTime(12);game.teleport('prados_ceniza');game.interno.playerGroup.position.set(0,0,5.5);game.interno.clock=0;game.interno.stormActive=false;game.interno.weather='despejado';game.interno.stormClock=0;return 1})()`);
+  await esperaFundido(ev, 'prados_ceniza');
+  await ev(`(()=>{const g=game.interno;g.progress.worldTimeHours=12;g.paused=true;document.getElementById('zona-logo')?.replaceChildren();g.postfx?.composer?.render?.();return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})()`);
+  await sinAnim(); await foto('normal_prado');
+  await ev(`(()=>{game.resume?.();game.interno.paused=false;return 1})()`);
   await ev(`game.previewEnding('ending_seal')`); await esperaImg('#ending-modal .ending-slide-img'); await sinAnim(); await w(250); await foto('normal_final');
 
   // comparacion de las tres capturas con PIL (diferencia media por canal, 0-255)

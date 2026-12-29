@@ -9,6 +9,7 @@
 // - Fachada de catedral y camara de cerca siguen intactas
 // Uso: PAGINA=.pruebas/lead.html timeout 290 node --experimental-websocket tools/pruebas/puerta.mjs
 import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
+import { esperaFundido } from './fundido.mjs';
 import { spawn, execSync } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas', OP = O + '/puerta', w = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(OP, { recursive: true });
@@ -142,7 +143,7 @@ try {
 
   // 1. 0 llaves: huecos cerrados, boton «Mirar la puerta», y tener llave_* NO enciende huecos
   await ev(`(()=>{const g=game.interno; g.progress.marcas=[]; g.progress.inventory.crystal_shard_main=0; g.progress.bossesDefeated.centinela=true; g.progress.bossesDefeated.rey_ciego=false; g.progress.discoveredRooms=['vado_ceniza','vega_cuarzo']; game.teleport('vega_cuarzo',0,-17.8);})()`);
-  await w(250);
+  await esperaFundido(ev, 'vega_cuarzo');
   ok('la puerta carga y compone su textura', await ev(`PT.esperaListo()`), 'listo');
   const st0 = await ve();
   ok('0 llaves: cerrada, sin luz, ojo cerrado', st0.huecos === 0 && !st0.abierta && !st0.luz && st0.ojo === 0 && st0.separacion === 0, JSON.stringify(st0));
@@ -182,7 +183,7 @@ try {
 
   // 3. Escena completa con las 3 llaves (con Esquirla y Centinela vencido) + capturas + GIF
   await ev(`(()=>{const g=game.interno; g.progress.marcas=['llave_bosque','llave_minas','llave_cumbres']; g.progress.inventory.crystal_shard_main=1; g.progress.bossesDefeated.centinela=true; g.progress.bossesDefeated.rey_ciego=false; g.progress.discoveredRooms=['vado_ceniza','vega_cuarzo']; g.progress.worldTimeHours=11.0; game.teleport('vega_cuarzo',0,-17.8);})()`);
-  await w(300);
+  await esperaFundido(ev, 'vega_cuarzo');
   await ev(`PT.esperaListo(); PT.camara(100); PT.pos(0,-17.8); PT.paso(0.1);`);
   const rigAntes = await J(`JSON.stringify(PT.rig())`);
   ok('con las 3 llaves por colocar el conjunto ya estaba montado oculto', rigAntes.n === 1 && rigAntes.hay && rigAntes.visible === false, JSON.stringify(rigAntes));
@@ -241,8 +242,8 @@ try {
   fs.rmSync(dirGif, { recursive: true, force: true });
 
   // 4. Saltar la escena da el mismo resultado y saca las llaves de la bolsa
-  await ev(`(()=>{const g=game.interno; g.progress.marcas=['llave_bosque','llave_minas','llave_cumbres']; g.progress.inventory.llave_ambar=1; g.progress.inventory.llave_violeta=1; g.progress.inventory.llave_celeste=1; g.progress.inventory.crystal_shard_main=1; g.progress.bossesDefeated.centinela=true; g.progress.discoveredRooms=['vado_ceniza','vega_cuarzo']; game.teleport('vega_cuarzo',0,-17.8);})()`);
-  await w(250);
+  await ev(`(()=>{const g=game.interno; while(g.hud.isAcquisitionPopupOpen()) g.hud.dismissAcquisitionPopup(); g.progress.marcas=['llave_bosque','llave_minas','llave_cumbres']; g.progress.inventory.llave_ambar=1; g.progress.inventory.llave_violeta=1; g.progress.inventory.llave_celeste=1; g.progress.inventory.crystal_shard_main=1; g.progress.bossesDefeated.centinela=true; g.progress.discoveredRooms=['vado_ceniza','vega_cuarzo']; game.teleport('vega_cuarzo',0,-17.8);})()`);
+  await esperaFundido(ev, 'vega_cuarzo');
   await ev(`PT.esperaListo(); PT.pulsaEn(0,-17.8); PT.paso(0.5);`);
   await ev(`window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',bubbles:true}))`);
   const stSkip = await ve();
@@ -265,11 +266,11 @@ try {
 
   // 5. Salir de la zona / recargar a mitad no pierde llaves ni deja camara/controles tomados
   await ev(`(()=>{const g=game.interno; g.progress.marcas=['llave_bosque','llave_minas','llave_cumbres']; g.progress.inventory.crystal_shard_main=1; g.progress.bossesDefeated.centinela=true; g.progress.discoveredRooms=['vado_ceniza','vega_cuarzo']; game.teleport('vega_cuarzo',0,-17.8);})()`);
-  await w(250);
+  await esperaFundido(ev, 'vega_cuarzo');
   await ev(`PT.esperaListo(); PT.pulsaEn(0,-17.8); PT.paso(3.4);`); // primera puesta, segunda en vuelo
   const rigVigilado = await J(`JSON.stringify(PT.vigilaRig())`);
   await ev(`game.teleport('prados_ceniza',0,0)`);
-  await w(150);
+  await esperaFundido(ev, 'prados_ceniza');
   const rigLiberado = await J(`JSON.stringify({dispose:window.__rigDisp,rig:PT.rig()})`);
   ok('al salir de Vega se libera el conjunto de la escena de la puerta', rigVigilado && rigLiberado.dispose > 0 && rigLiberado.rig.n === 0, JSON.stringify({ viejo: rigVigilado, ...rigLiberado }));
   const mTrasSalir = await J(`JSON.stringify(game.interno.progress.marcas)`);
@@ -277,7 +278,7 @@ try {
     mTrasSalir.includes('llave_bosque') && mTrasSalir.includes('llave_minas') && mTrasSalir.includes('llave_cumbres') && mTrasSalir.includes('puesta_bosque') && !mTrasSalir.includes('puesta_minas'),
     JSON.stringify(mTrasSalir));
   await ev(`game.teleport('vega_cuarzo',0,-17.8)`);
-  await w(200);
+  await esperaFundido(ev, 'vega_cuarzo');
   const stTrasVolver = await ve();
   const bTrasVolver = await J(`JSON.stringify(PT.botonEn(0,-17.8))`);
   ok('al volver tras salir a mitad: camara libre, 1 puesta, boton «Colocar la llave» para las otras 2',
@@ -286,7 +287,7 @@ try {
 
   // 6. Test 1 y 2 llaves puestas por separado
   await ev(`(()=>{const g=game.interno; g.progress.marcas=['puesta_bosque','puesta_minas']; g.progress.inventory.crystal_shard_main=1; g.progress.bossesDefeated.centinela=true; g.progress.discoveredRooms=['vado_ceniza','vega_cuarzo']; game.teleport('vega_cuarzo',0,-17.8);})()`);
-  await w(200);
+  await esperaFundido(ev, 'vega_cuarzo');
   const st2 = await ve();
   const m2 = await J(`JSON.stringify(PT.pulsaEn(0,-17.8))`);
   ok('con 2 llaves puestas: sigue cerrada y «Mirar la puerta» dice que falta 1 (Cumbres Heladas)',

@@ -2,6 +2,7 @@
 // Uso: PAGINA=.pruebas/lead.html timeout 290 node --experimental-websocket tools/pruebas/altar.mjs
 // Capturas: .pruebas/altar/{entrada,braseros,seis,deshielo_medio,altar_cerca,oleada,premio}.png
 import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
+import { esperaCambioZona } from './fundido.mjs';
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas', OA = O + '/altar', w = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(OA, { recursive: true });
@@ -198,12 +199,14 @@ try {
   await ev(AYUDA);
 
   // 1. Entrar desde el extremo este del Sendero del Molino
-  const entrada = await ev(`(()=>{const g=game.interno;game.teleport('sendero_molino',0,0);
+  const ePre = JSON.parse(await ev(`(()=>{const g=game.interno;game.teleport('sendero_molino',0,0);
     const p=g.currentZone.portals.find(p=>p.targetZone==='altar_helado');
     if(!p) return JSON.stringify({error:'sin portal al altar'});
     g.enemies=[];g.playerGroup.position.set(p.x,0,p.z);g.updateProximityPrompts();
-    const label=g.nearestInteractLabel;g.triggerInteract();
-    return JSON.stringify({label,zone:g.currentZone.id,pos:[g.playerGroup.position.x,g.playerGroup.position.z],portal:{x:p.x,z:p.z},altar:{...g.altar}});})()`);
+    const label=g.nearestInteractLabel;g.paused=true;g.triggerInteract();
+    return JSON.stringify({label,portal:{x:p.x,z:p.z}});})()`));
+  await esperaCambioZona(ev, 'altar_helado');
+  const entrada = await ev(`(()=>{const g=game.interno;const res=JSON.stringify({label:${JSON.stringify(ePre.label)},zone:g.currentZone.id,pos:[g.playerGroup.position.x,g.playerGroup.position.z],portal:${JSON.stringify(ePre.portal)},altar:{...g.altar}});g.paused=false;return res;})()`);
   const oE = JSON.parse(entrada);
   ve(oE.zone === 'altar_helado' && /Entrar al Altar Helado/.test(oE.label || '') && oE.pos[0] === 0 && oE.pos[1] === 17, 'se entra al Altar Helado desde el este del Sendero del Molino', entrada);
   await w(700); await foto('entrada');
@@ -284,14 +287,20 @@ try {
   ve(!magia.conHielo && magia.conFuego && magia.enc1 === magia.enc0 + 1 && magia.llama === 0, 'un hechizo de fuego enciende un brasero y otro elemento no', magia);
 
   // 7. Cambiar de zona y volver no deja medidor, llama ni enemigos
-  const salirVolver = JSON.parse(await ev(`(()=>{const g=game.interno;const e=AT.lights().ent;
+  const svLab = await ev(`(()=>{const g=game.interno;const e=AT.lights().ent;
     AT.clearFrio();g.altar.frio=0.55;g.altar.deshielo=0.35;AT.usar(e.x,e.z);
     const p=g.currentZone.portals.find(p=>p.targetZone==='sendero_molino');
     g.playerGroup.position.set(p.x,0,p.z);g.updateProximityPrompts();const lab=g.nearestInteractLabel;g.triggerInteract();
-    const fuera={zone:g.currentZone.id,altar:{...g.altar},flama:!!g.altarSesion.flamaSela,braseros:Object.keys(g.altarSesion.braseros).length,enemigos:g.enemies.filter(q=>!q.dead&&q.id.startsWith('altar_oleada_')).length,lab};
-    const v=g.currentZone.portals.find(p=>p.targetZone==='altar_helado');g.enemies=[];g.playerGroup.position.set(v.x,0,v.z);g.updateProximityPrompts();g.triggerInteract();
-    const vuelta={zone:g.currentZone.id,altar:{...g.altar},flama:!!(g.altarSesion.flamaSela&&g.altarSesion.flamaSela.visible),braseros:Object.keys(g.altarSesion.braseros).length,enemigos:g.enemies.filter(q=>!q.dead&&q.id.startsWith('altar_oleada_')).length,lights:AT.lights()};
-    return JSON.stringify({fuera,vuelta});})()`));
+    return lab;})()`);
+  await esperaCambioZona(ev, 'sendero_molino');
+  const fueraSV = JSON.parse(await ev(`(()=>{const g=game.interno;
+    const fuera={zone:g.currentZone.id,altar:{...g.altar},flama:!!g.altarSesion.flamaSela,braseros:Object.keys(g.altarSesion.braseros).length,enemigos:g.enemies.filter(q=>!q.dead&&q.id.startsWith('altar_oleada_')).length,lab:${JSON.stringify(svLab)}};
+    const v=g.currentZone.portals.find(p=>p.targetZone==='altar_helado');g.enemies=[];g.playerGroup.position.set(v.x,0,v.z);g.updateProximityPrompts();g.paused=true;g.triggerInteract();
+    return JSON.stringify(fuera);})()`));
+  await esperaCambioZona(ev, 'altar_helado');
+  const vueltaSV = JSON.parse(await ev(`(()=>{const g=game.interno;
+    const res=JSON.stringify({zone:g.currentZone.id,altar:{...g.altar},flama:!!(g.altarSesion.flamaSela&&g.altarSesion.flamaSela.visible),braseros:Object.keys(g.altarSesion.braseros).length,enemigos:g.enemies.filter(q=>!q.dead&&q.id.startsWith('altar_oleada_')).length,lights:AT.lights()});g.paused=false;return res;})()`));
+  const salirVolver = { fuera: fueraSV, vuelta: vueltaSV };
   ve(salirVolver.fuera.zone === 'sendero_molino' && /Volver/.test(salirVolver.fuera.lab || '') && salirVolver.fuera.altar.frio === 0 && salirVolver.fuera.altar.llama === 0 && salirVolver.fuera.altar.encendidos === 0 && salirVolver.fuera.altar.oleada === 0 && salirVolver.fuera.altar.deshielo === 0 && salirVolver.fuera.braseros === 0 && !salirVolver.fuera.flama && salirVolver.fuera.enemigos === 0, 'al salir de la zona se limpian medidor, llama, deshielo, tiempos y enemigos', salirVolver.fuera);
   ve(salirVolver.vuelta.zone === 'altar_helado' && salirVolver.vuelta.altar.frio === 0 && salirVolver.vuelta.altar.llama === 0 && salirVolver.vuelta.altar.encendidos === 0 && salirVolver.vuelta.altar.oleada === 0 && salirVolver.vuelta.altar.deshielo === 0 && salirVolver.vuelta.braseros === 0 && !salirVolver.vuelta.flama && salirVolver.vuelta.enemigos === 0 && salirVolver.vuelta.lights.puzle.every((p) => !p.hecha) && salirVolver.vuelta.lights.ent.hecha, 'al volver la sala arranca limpia y sin enemigos', salirVolver.vuelta);
 
@@ -499,10 +508,13 @@ try {
     return JSON.stringify({lab,toast,antes,despues});})()`));
   ve(/ya recogido/i.test(premioUna.lab || '') && /ya llevas/i.test(premioUna.toast) && JSON.stringify(premioUna.antes) === JSON.stringify(premioUna.despues), 'el Colmillo y su receta no se repiten', premioUna);
   // Al salir y volver, la sala sigue resuelta y sin enemigos
-  const resueltaVuelta = JSON.parse(await ev(`(()=>{const g=game.interno;const p=g.currentZone.portals.find(p=>p.targetZone==='sendero_molino');
+  const rvLab = await ev(`(()=>{const g=game.interno;const p=g.currentZone.portals.find(p=>p.targetZone==='sendero_molino');
     g.playerGroup.position.set(p.x,0,p.z);g.updateProximityPrompts();const lab=g.nearestInteractLabel;g.triggerInteract();
-    const z1=g.currentZone.id;const v=g.currentZone.portals.find(p=>p.targetZone==='altar_helado');g.enemies=[];g.playerGroup.position.set(v.x,0,v.z);g.updateProximityPrompts();g.triggerInteract();
-    const st=AT.state();return JSON.stringify({lab,z1,zone:g.currentZone.id,altar:st.altar,hielo:st.hielo,trozos:st.trozos,haz:st.haz,reja:st.reja,enemigos:st.enemigos});})()`));
+    return lab;})()`);
+  await esperaCambioZona(ev, 'sendero_molino');
+  const rvZ1 = await ev(`(()=>{const g=game.interno;const z1=g.currentZone.id;const v=g.currentZone.portals.find(p=>p.targetZone==='altar_helado');g.enemies=[];g.playerGroup.position.set(v.x,0,v.z);g.updateProximityPrompts();g.triggerInteract();return z1;})()`);
+  await esperaCambioZona(ev, 'altar_helado');
+  const resueltaVuelta = JSON.parse(await ev(`(()=>{const g=game.interno;const st=AT.state();return JSON.stringify({lab:${JSON.stringify(rvLab)},z1:${JSON.stringify(rvZ1)},zone:g.currentZone.id,altar:st.altar,hielo:st.hielo,trozos:st.trozos,haz:st.haz,reja:st.reja,enemigos:st.enemigos});})()`));
   ve(resueltaVuelta.z1 === 'sendero_molino' && /Volver/.test(resueltaVuelta.lab || '') && resueltaVuelta.zone === 'altar_helado' && resueltaVuelta.altar.resuelto && resueltaVuelta.altar.oleada === 3 && !resueltaVuelta.hielo && resueltaVuelta.trozos && resueltaVuelta.haz && !resueltaVuelta.reja && resueltaVuelta.enemigos.length === 0, 'al salir con el premio la salida se abre y al volver sigue resuelta sin enemigos', resueltaVuelta);
 
   // 11. Partida vieja con el Colmillo: la sala sale ya resuelta
@@ -543,9 +555,11 @@ try {
   ve(antesGuardar.oleada === 1 && antesGuardar.enemigos === 3 && antesGuardar.reja, 'oleada en marcha antes de guardar', antesGuardar);
   await ev(`window.dispatchEvent(new Event('pagehide'))`); await w(600);
   await carga('#btn-continue');
-  const cargada = JSON.parse(await ev(`(()=>{const g=game.interno;const st=AT.state();
+  const cargadaPre = JSON.parse(await ev(`(()=>{const g=game.interno;const st=AT.state();
     const portal=g.currentZone.portals.find(q=>q.targetZone==='sendero_molino');g.playerGroup.position.set(portal.x,0,portal.z);g.updateProximityPrompts();const lab=g.nearestInteractLabel;g.triggerInteract();
-    return JSON.stringify({zoneAntes:st.zone,altar:st.altar,hielo:st.hielo,reja:st.reja,enemigos:st.enemigos,lab,zoneDespues:g.currentZone.id});})()`));
+    return JSON.stringify({zoneAntes:st.zone,altar:st.altar,hielo:st.hielo,reja:st.reja,enemigos:st.enemigos,lab});})()`));
+  await esperaCambioZona(ev, 'sendero_molino');
+  const cargada = { ...cargadaPre, zoneDespues: await ev(`game.interno.currentZone.id`) };
   ve(cargada.zoneAntes === 'altar_helado' && cargada.altar.oleada === 0 && cargada.altar.resuelto === false && cargada.hielo && !cargada.reja && cargada.enemigos.filter((e) => e.id.startsWith('altar_oleada_')).length === 0, 'recargar en mitad de la oleada deja la sala sin oleada, sin reja y sin enemigos', cargada);
   ve(/Volver/.test(cargada.lab || '') && cargada.zoneDespues === 'sendero_molino', 'tras recargar en mitad de la oleada se puede salir por la entrada', cargada);
 
