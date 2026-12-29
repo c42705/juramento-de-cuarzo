@@ -7,6 +7,10 @@ import { nivelArma } from './progression';
 /** Tres equipos: cada uno con su arma, sus cuatro habilidades y su propia carga. `equippedWeapon`, `equippedSpells` y `atb` son siempre los del activo. */
 
 export const CARGA_MAX = 4;
+/** Tope con el premio permanente del Rey Ciego («Ojos Abiertos»). */
+export const CARGA_MAX_TOPE = 5;
+/** Carga maxima de ATB segun si Sela tiene «Ojos Abiertos». */
+export const cargaMaxDe = (p: Pick<PersistentProgress, 'ojosAbiertos'>): number => (p.ojosAbiertos ? CARGA_MAX_TOPE : CARGA_MAX);
 /** cargas por segundo; en reserva van mas deprisa para que cambiar merezca la pena */
 export const RECARGA_ACTIVA = 0.24;
 export const RECARGA_RESERVA = 0.36;
@@ -74,7 +78,7 @@ export function preparaEquipos(p: PersistentProgress): number {
   while (p.equipos.length < total) {
     const libres = p.unlockedWeapons.filter((w) => WEAPONS[w] && !p.equipos.some((e) => e.arma === w)).sort((a, b) => nivelArma(WEAPONS[b]) - nivelArma(WEAPONS[a]));
     const arma = libres[0] ?? p.equippedWeapon;
-    p.equipos.push({ arma, habilidades: ordenArma(p, arma), atb: CARGA_MAX });
+    p.equipos.push({ arma, habilidades: ordenArma(p, arma), atb: cargaMaxDe(p) });
   }
   return total;
 }
@@ -142,14 +146,15 @@ export function ponArmaEn(p: PersistentProgress, arma: WeaponId, i: number): voi
 
 /** Recarga las barras en reserva; la activa la lleva el combate */
 export function recargaReserva(p: PersistentProgress, dt: number, ritmo: number): void {
+  const max = cargaMaxDe(p);
   anotaEquipo(p);
   p.equipos.forEach((e, i) => {
-    if (i !== p.equipoActivo) e.atb = Math.min(CARGA_MAX, e.atb + dt * RECARGA_RESERVA * ritmo);
+    if (i !== p.equipoActivo) e.atb = Math.min(max, e.atb + dt * RECARGA_RESERVA * ritmo);
   });
 }
 
 /** Lee los equipos de una partida guardada; si es anterior a ellos, sale vacio y se crean al empezar */
-export function leeEquipos(raw: unknown, armas: WeaponId[], nivel = 1, ordenes: Partial<Record<WeaponId, Orden>> = {}): PersistentProgress['equipos'] {
+export function leeEquipos(raw: unknown, armas: WeaponId[], nivel = 1, ordenes: Partial<Record<WeaponId, Orden>> = {}, maxAtb = CARGA_MAX): PersistentProgress['equipos'] {
   if (!Array.isArray(raw)) return [];
   const vistas = new Set<WeaponId>();
   const out: PersistentProgress['equipos'] = [];
@@ -163,7 +168,7 @@ export function leeEquipos(raw: unknown, armas: WeaponId[], nivel = 1, ordenes: 
     ordenes[arma] = habilidades;
     vistas.add(arma);
     const atb = (e as { atb?: unknown }).atb;
-    out.push({ arma, habilidades, atb: Number.isFinite(atb) ? Math.max(0, Math.min(CARGA_MAX, Number(atb))) : 0 });
+    out.push({ arma, habilidades, atb: Number.isFinite(atb) ? Math.max(0, Math.min(maxAtb, Number(atb))) : 0 });
     if (out.length >= 3) break;
   }
   return out;

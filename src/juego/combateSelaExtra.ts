@@ -9,7 +9,7 @@ import { ZONE_META } from '../data/narrative';
 import { SPELLS } from '../data/spells';
 import { applyStatus, hasStatus, type LiveEnemy } from '../systems/combat';
 import { calculateAbilityEffect, ProgressionTier } from '../systems/progression';
-import { aguante, crecimiento } from '../systems/nivel';
+import { aguante, crecimiento, ESQUIVA_SLOW_NORMAL, ESQUIVA_SLOW_OJOS } from '../systems/nivel';
 import type { ElementType } from '../types';
 import { COMBOS, CONTRA, FUGAZ, LEGENDARIAS, elementoDe, encadena, type Efecto, type Golpe, type Pulso } from '../data/combos';
 import { NUM_ELEM, efectosReducidos } from '../systems/legendVfx';
@@ -68,8 +68,9 @@ export function triggerPerfectDodge(this: JuramentoGame, attacker?: LiveEnemy): 
   const pz = this.playerGroup.position.z;
   const adv = this.getWeaponElementalAdvantage();
 
-  // Smooth temporal slow-down (0.68s total: 0.26s deep slow-mo + 0.42s smooth recovery)
-  this.perfectDodgeSlowMo = 0.68;
+  // Smooth temporal slow-down (normal: 0.68s @ 0.24; Ojos Abiertos: 1.05s @ 0.16)
+  const perfilSlow = this.progress.ojosAbiertos ? ESQUIVA_SLOW_OJOS : ESQUIVA_SLOW_NORMAL;
+  this.fijaSlowMo(perfilSlow.dur, perfilSlow.min, perfilSlow.mesetaFrac, true);
   this.progress.atb = Math.min(this.maxAtb, this.progress.atb + 0.75);
   this.frostDiscountTimer = 6.0;
   this.imbuedAttackReady = true;

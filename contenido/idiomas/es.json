@@ -1135,5 +1135,12 @@
   "borrador.minimapa_mision": "Misión",
   "borrador.minimapa_jefe": "Jefe",
   "borrador.postura_aria": "Postura {p0} de 100",
-  "borrador.debil_oculta": "Sin descubrir"
+  "borrador.debil_oculta": "Sin descubrir",
+  "juego.botin.ojos_abiertos": "Ojos Abiertos",
+  "juego.botin.ojos_abiertos_niveles": "Ojos Abiertos: +{p0} niveles (Nv. {p1}), esquiva temporal mejorada y ATB máx. 5.",
+  "juego.botin.ojos_abiertos_poder": "Ojos Abiertos: esquiva temporal mejorada y ATB máx. 5.",
+  "menu.ojos_abiertos_titulo": "Ojos Abiertos",
+  "menu.ojos_abiertos_sub": "Premio del Rey Ciego · ATB máx. {p0}",
+  "menu.ojos_abiertos_badge": "Activo",
+  "menu.ojos_abiertos_desc": "La esquiva perfecta frena el tiempo con más fuerza y se añade un quinto segmento de ATB de forma permanente."
 }

@@ -12,6 +12,7 @@ import { SPELLS } from '../../data/spells';
 import { getItemSellPrice } from '../../systems/economy';
 import { calculateAbilityEffect, ELEMENT_LABELS_ES, getTierMultiplier, nivelArma, nivelConjunto, nivelEquipo, poderArma, poderEquipo, ProgressionTier, VETA_LABELS } from '../../systems/progression';
 import { crecimiento, expParaSubir, NIVEL_MAX } from '../../systems/nivel';
+import { cargaMaxDe } from '../../systems/equipos';
 import type { ArmorId, AccessoryId, PersistentProgress, WeaponId } from '../../types';
 import { psGlyph, uiIcon } from '../glyphs';
 import { bloqueEspecial, bonos, cabeceraObjeto, colorRareza, comparaNivel, nivelPuesto, nombreConRareza, precio, rareza, teFaltan, type Ranura } from '../objetos';
@@ -149,6 +150,19 @@ export function buildAttributesTab(this: GameHUD, p: PersistentProgress): void {
       renderInspector: () =>
         this.wrapInspector(_t('menu.div_class_insp_header_div__4', { p0: uiIcon('eye', '38px'), p1: p.bossesDefeated.centinela ? _t('menu.derrotado') : _t('menu.en_vigilia'), p2: p.bossesDefeated.maren ? _t('menu.derrotada') : _t('menu.en_espera'), p3: p.bossesDefeated.rey_ciego ? _t('menu.derrotado') : _t('menu.en_juicio') })),
     },
+    ...(p.ojosAbiertos
+      ? [
+          {
+            id: 'attr_ojos_abiertos',
+            get name() { return _t('menu.ojos_abiertos_titulo'); },
+            get sub() { return _t('menu.ojos_abiertos_sub', { p0: cargaMaxDe(p) }); },
+            get badge() { return _t('menu.ojos_abiertos_badge'); },
+            badgeGold: true,
+            renderInspector: () =>
+              this.wrapInspector(cab(_t('menu.ojos_abiertos_titulo'), _t('menu.ojos_abiertos_sub', { p0: cargaMaxDe(p) })) + `<p class="insp-lore">${_t('menu.ojos_abiertos_desc')}</p>`),
+          },
+        ]
+      : []),
   ];
 }
 

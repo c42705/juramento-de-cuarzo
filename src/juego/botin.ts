@@ -4,6 +4,7 @@ import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload, buildWea
 import { playerEconomy } from '../systems/economy';
 import { RAREZAS } from '../systems/lootTable';
 import { ordenArma } from '../systems/equipos';
+import { NIVELES_OJOS } from '../systems/nivel';
 import { saveProgress } from '../systems/storage';
 import { uneEsquirla } from './abadesa';
 import { revisaMisiones } from './historia';
@@ -524,15 +525,37 @@ export function collectBossDrop(this: JuramentoGame, drop: PendingBossDrop): voi
     this.hud.enqueueAcquisitionPopup(buildEquipmentAcquisitionPayload(drop.accessoryId));
   }
 
-  if (drop.custodian === 'rey_ciego' && this.currentZone?.id === 'alto_sello') {
-    const altar = this.currentZone.interactables.find((i) => i.id === 'mother_altar');
-    if (altar) {
-      altar.label = _t('juego.botin.tocar_el_altar_del_cristal');
-      altar.dialogueId = 'altar_ready';
+  let toastOjos: string | null = null;
+  if (drop.custodian === 'rey_ciego') {
+    const yaTeniaOjos = Boolean(this.progress.ojosAbiertos);
+    this.progress.ojosAbiertos = true;
+    if (!yaTeniaOjos) {
+      this.progress.atb = Math.min(this.maxAtb, this.progress.atb + 1);
+      for (const e of this.progress.equipos) e.atb = Math.min(this.maxAtb, e.atb + 1);
+    }
+    let subidosOjos = 0;
+    if (!this.progress.ojosAbiertosNiveles) {
+      this.progress.ojosAbiertosNiveles = true;
+      subidosOjos = this.subeNiveles(NIVELES_OJOS);
+    }
+    if (!yaTeniaOjos || subidosOjos > 0) {
+      grantedNames.push(_t('juego.botin.ojos_abiertos'));
+      toastOjos = subidosOjos > 0
+        ? _t('juego.botin.ojos_abiertos_niveles', { p0: subidosOjos, p1: this.progress.level })
+        : _t('juego.botin.ojos_abiertos_poder');
+    }
+    if (this.currentZone?.id === 'alto_sello') {
+      const altar = this.currentZone.interactables.find((i) => i.id === 'mother_altar');
+      if (altar) {
+        altar.label = _t('juego.botin.tocar_el_altar_del_cristal');
+        altar.dialogueId = 'altar_ready';
+      }
     }
   }
 
-  if (grantedNames.length > 0) {
+  if (toastOjos) {
+    this.hud.toast(toastOjos, 4.0, true);
+  } else if (grantedNames.length > 0) {
     this.hud.toast(_t('juego.botin.recogido', { p0: grantedNames.join(', ') }), 3.0, true);
   }
   uneEsquirla(this);

@@ -1,7 +1,6 @@
 import { t as _t } from '../i18n/index';
 import * as THREE from 'three';
 import { LADO } from '../data/mazmorras';
-import { CARGA_MAX } from '../systems/equipos';
 import type { LiveEnemy } from '../systems/combat';
 import { saveProgress } from '../systems/storage';
 import { abreTutorial, aparatoActual, botonEspecial, botonesArma, botonesHabilidad, tutorialAbierto } from '../ui/tutorial';
@@ -110,12 +109,12 @@ function pinta(p: Practica): void {
 function sigue(g: JuramentoGame, p: Practica, dt: number): void {
   p.reloj += dt;
   // carga de sobra: aqui se aprende el gesto, no a administrarla
-  for (const e of g.progress.equipos) e.atb = Math.min(CARGA_MAX, e.atb + dt * 2.5);
+  for (const e of g.progress.equipos) e.atb = Math.min(g.maxAtb, e.atb + dt * 2.5);
   g.progress.atb = Math.min(g.maxAtb, g.progress.atb + dt * 2.5);
   if (p.paso === 3) {
     // aqui se aprende el especial, no a ahorrar carga: el ATB y el anillo del escudo estan listos para ese paso
     g.progress.atb = g.maxAtb;
-    for (const e of g.progress.equipos) e.atb = CARGA_MAX;
+    for (const e of g.progress.equipos) e.atb = g.maxAtb;
     g.shieldCooldownTimer = 0;
   }
   if (p.muneco.hp < VIDA) { p.muneco.hp = VIDA; p.golpe = 0.35; }
@@ -169,7 +168,7 @@ function avanza(g: JuramentoGame, p: Practica): void {
   p.paso++;
   if (p.paso === 3) {
     g.progress.atb = g.maxAtb;
-    for (const e of g.progress.equipos) e.atb = CARGA_MAX;
+    for (const e of g.progress.equipos) e.atb = g.maxAtb;
     g.shieldCooldownTimer = 0;
   }
   g.audio.uiSfx('confirm');

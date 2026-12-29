@@ -16,6 +16,8 @@ import { createPostFx, type PostFxRig } from './systems/postfx';
 import { bindAutoSave, saveProgress, clampCameraDistance, clampDofIntensity, clampFontScale, clampMusicVolume, clampPostFxLevel, clampSfxVolume, clampTimeScale, clampUiSfxVolume, clampVoiceVolume, clearProgress, createDefaultProgress, loadProgress, loadSettings, saveSettings } from './systems/storage';
 import { StatusParticleRig, type StatusParticleTextures } from './systems/statusParticles';
 import { ESTILO_INICIAL, type EstiloMundo } from './data/estilos';
+import { cargaMaxDe } from './systems/equipos';
+import { ESQUIVA_SLOW_NORMAL } from './systems/nivel';
 import { NPC_PATRULLAN } from './data/npcPatrulla';
 import { ParticleVfxSystem } from './systems/vfx';
 import { AscuaVfx } from './systems/ascuaVfx';
@@ -188,9 +190,21 @@ blockPulseTimer = 0;
 playerRecoilTimer = 0;
 invulnTimer = 0;
 perfectDodgeSlowMo = 0;
+slowMoDur: number = ESQUIVA_SLOW_NORMAL.dur;
+slowMoMin: number = ESQUIVA_SLOW_NORMAL.min;
+slowMoMesetaFrac: number = ESQUIVA_SLOW_NORMAL.mesetaFrac;
 frostDiscountTimer = 0;
 iceWallDefTimer = 0;
-readonly maxAtb = 4.0;
+get maxAtb(): number {
+  return cargaMaxDe(this.progress);
+}
+fijaSlowMo(dur: number, min: number = ESQUIVA_SLOW_NORMAL.min, mesetaFrac: number = ESQUIVA_SLOW_NORMAL.mesetaFrac, forzar = false): void {
+  if (!forzar && dur < this.perfectDodgeSlowMo) return;
+  this.perfectDodgeSlowMo = dur;
+  this.slowMoDur = dur;
+  this.slowMoMin = min;
+  this.slowMoMesetaFrac = mesetaFrac;
+}
 imbuedAttackReady = false;
 hitstopTimer = 0;
 shakeTimer = 0;

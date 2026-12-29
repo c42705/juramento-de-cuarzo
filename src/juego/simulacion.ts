@@ -120,12 +120,15 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   // Smooth Perfect Dodge temporal slow-down with gradual quadratic ease-out recovery
   let slowMoScale = 1.0;
   if (this.perfectDodgeSlowMo > 0) {
-    const elapsed = 0.68 - this.perfectDodgeSlowMo;
-    if (elapsed < 0.26) {
-      slowMoScale = 0.24;
+    const dur = Math.max(0.001, this.slowMoDur);
+    const minScale = this.slowMoMin;
+    const meseta = dur * this.slowMoMesetaFrac;
+    const elapsed = Math.max(0, dur - this.perfectDodgeSlowMo);
+    if (elapsed < meseta) {
+      slowMoScale = minScale;
     } else {
-      const t = Math.min(1, (elapsed - 0.26) / 0.42);
-      slowMoScale = 0.24 + 0.76 * (1 - (1 - t) * (1 - t));
+      const t = Math.min(1, (elapsed - meseta) / Math.max(0.001, dur - meseta));
+      slowMoScale = minScale + (1 - minScale) * (1 - (1 - t) * (1 - t));
     }
     this.perfectDodgeSlowMo = Math.max(0, this.perfectDodgeSlowMo - rawDt);
   }

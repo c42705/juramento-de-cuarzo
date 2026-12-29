@@ -9,7 +9,7 @@ import { ZONE_META } from '../data/narrative';
 import { SPELLS } from '../data/spells';
 import { applyStatus, hasStatus, type LiveEnemy } from '../systems/combat';
 import { calculateAbilityEffect, ProgressionTier } from '../systems/progression';
-import { aguante, crecimiento } from '../systems/nivel';
+import { aguante, crecimiento, ESQUIVA_SLOW_NORMAL } from '../systems/nivel';
 import type { ElementType } from '../types';
 import { COMBOS, CONTRA, FUGAZ, LEGENDARIAS, elementoDe, encadena, type Efecto, type Golpe, type Pulso } from '../data/combos';
 import { NUM_ELEM, efectosReducidos } from '../systems/legendVfx';
@@ -94,6 +94,9 @@ export function resetCombatState(this: JuramentoGame, fullReset: boolean): void 
   this.contraTimer = 0;
   this.arteCd = 0;
   this.perfectDodgeSlowMo = 0;
+  this.slowMoDur = ESQUIVA_SLOW_NORMAL.dur;
+  this.slowMoMin = ESQUIVA_SLOW_NORMAL.min;
+  this.slowMoMesetaFrac = ESQUIVA_SLOW_NORMAL.mesetaFrac;
   this.frostDiscountTimer = 0;
   this.imbuedAttackReady = false;
   this.iceWallDefTimer = 0;
@@ -368,7 +371,7 @@ export function ejecutar(this: JuramentoGame, g: Golpe, p: Pulso, avisa = true):
     if (fin && g.remate) {
       this.magia.remate(elementoDe(wid), pos.x + f.x * 1.3, pos.z + f.y * 1.3, this.rig.side, g.remate);
       this.zoomGolpe = 0.5 + g.remate * 0.25;
-      if (g.remate > 1) this.perfectDodgeSlowMo = 0.46 + g.remate * 0.03;
+      if (g.remate > 1) this.fijaSlowMo(0.46 + g.remate * 0.03, ESQUIVA_SLOW_NORMAL.min);
       this.audio.playSwordSfx('bloom', { volume: 0.7, rate: 0.92 });
     }
     // ola del Filo del Alba con el tajo pesado suelto

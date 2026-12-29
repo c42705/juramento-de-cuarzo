@@ -1135,5 +1135,12 @@
   "borrador.minimapa_mision": "Quest",
   "borrador.minimapa_jefe": "Boss",
   "borrador.postura_aria": "Posture {p0} of 100",
-  "borrador.debil_oculta": "Undiscovered"
+  "borrador.debil_oculta": "Undiscovered",
+  "juego.botin.ojos_abiertos": "Open Eyes",
+  "juego.botin.ojos_abiertos_niveles": "Open Eyes: +{p0} levels (Lv. {p1}), stronger time-slow dodge, and max ATB 5.",
+  "juego.botin.ojos_abiertos_poder": "Open Eyes: stronger time-slow dodge and max ATB 5.",
+  "menu.ojos_abiertos_titulo": "Open Eyes",
+  "menu.ojos_abiertos_sub": "Blind King's reward · Max ATB {p0}",
+  "menu.ojos_abiertos_badge": "Active",
+  "menu.ojos_abiertos_desc": "Perfect dodge slows time more strongly and permanently grants a fifth ATB segment."
 }

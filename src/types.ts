@@ -351,6 +351,10 @@ export interface PersistentProgress {
   debilidadesVistas?: Record<string, ElementType[]>;
   /** borrador minimapa: custodios y subjefes ya vistos en escena */
   jefesVistos?: string[];
+  /** Premio permanente del Rey Ciego: esquiva perfecta mejorada y 5.º segmento ATB */
+  ojosAbiertos?: boolean;
+  /** Bandera idempotente: ya recibio el salto unico de niveles de Ojos Abiertos */
+  ojosAbiertosNiveles?: boolean;
 }
 
 export interface GameHandle {

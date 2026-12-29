@@ -15,7 +15,7 @@ import { isCustodianKind } from '../systems/audio';
 import { applyStatus, hasStatus, type LiveEnemy } from '../systems/combat';
 import { rollEnemyCoinDrop } from '../systems/economy';
 import { BOTIN_POR_ZONA, ENEMY_LOOT_TABLES, RAREZAS } from '../systems/lootTable';
-import { aguante, DANO_MAX, golpeRival, potencia, EXP, topeDanoComun } from '../systems/nivel';
+import { aguante, DANO_MAX, ESQUIVA_SLOW_NORMAL, golpeRival, potencia, EXP, topeDanoComun } from '../systems/nivel';
 import { subjefeDeZona } from '../data/subjefes';
 import { claveDeMarcaLlave, tieneLlave } from './llaves';
 import { getElementalMultiplier, getStatusDurationDefault, hasAmplifyingStatus } from '../systems/progression';
@@ -46,7 +46,7 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
     enemy.statusParticles?.dispose();
     enemy.statusParticles = undefined;
     for (const m of [enemy.telegraphRing, enemy.parryTellRing, enemy.repulsionRing]) if (m) m.visible = false;
-    this.perfectDodgeSlowMo = 0.68;
+    this.fijaSlowMo(0.68, ESQUIVA_SLOW_NORMAL.min, ESQUIVA_SLOW_NORMAL.mesetaFrac, true);
     this.zoomGolpe = 1;
   } else if (enemy.bicho) {
     this.mataBicho(enemy, enemy.x - this.playerGroup.position.x);
@@ -351,7 +351,7 @@ export function damagePlayer(this: JuramentoGame,
     this.blockActive = false;
     this.shieldActiveTimer = 0;
     this.shieldCooldownTimer = 1.2; // acertar el parry casi no cuesta escudo
-    this.perfectDodgeSlowMo = 0.56;
+    this.fijaSlowMo(0.56, ESQUIVA_SLOW_NORMAL.min);
     this.impactVfx.crescent(px + ladoP * 0.3, 1.1, pz + 0.12, ladoP, 1.7, -0.9, 1.5, 0xffd873);
     this.impactVfx.burst(px + (pdx / pd) * 0.8, 1.15, pz + (pdz / pd) * 0.8 + 0.2, 1.35, 0xffd070);
     this.impactVfx.shatter(px + (pdx / pd) * 0.7, 1.0, pz + (pdz / pd) * 0.7, pdx / pd, pdz / pd, 14, 0xffe9b0);
