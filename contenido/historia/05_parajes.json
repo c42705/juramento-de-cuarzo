@@ -91,6 +91,11 @@
           "quien": "marca_corteza",
           "gesto": "solemne",
           "texto": "«El Árbol Padre solo atiende a quien sabe esperar. Despierta a sus hijos por edad: primero el que menos años cuenta, al final el que más. Si te equivocas, las raíces te lo dirán»."
+        },
+        {
+          "quien": "marca_corteza",
+          "gesto": "solemne",
+          "texto": "Seis guardianes cuidan el camino. Mientras quede uno, la cuenta sigue abierta."
         }
       ],
       "opciones": [{ "texto": "Contar los anillos." }]
@@ -105,6 +110,11 @@
           "quien": "tablon_salinero",
           "gesto": "solemne",
           "texto": "«Dos compuertas, la del norte y la del sur. Con las dos abiertas se vacía la balsa grande, y con ella vuelve mi barca. Lo que llevaba dentro, para quien la encuentre»."
+        },
+        {
+          "quien": "tablon_salinero",
+          "gesto": "solemne",
+          "texto": "No fuerces el Pozo. El altar recuerda a quien entra sin llave."
         }
       ],
       "opciones": [{ "texto": "Buscar las compuertas." }]
@@ -125,6 +135,11 @@
           "quien": "losa_camino",
           "gesto": "solemne",
           "texto": "«Tres fuegos para tres vigilias: el de la cornisa, el del lago y el del peregrino. Mientras ardan los tres, la puerta no conocerá el hielo. Si sopla el viento, arrímate a la roca»."
+        },
+        {
+          "quien": "losa_camino",
+          "gesto": "solemne",
+          "texto": "Sube de noche. De día, la Madre no escucha."
         }
       ],
       "opciones": [{ "texto": "Seguir subiendo." }]
@@ -145,6 +160,11 @@
           "quien": "pizarra",
           "gesto": "solemne",
           "texto": "Con tiza, muchas manos: «La veta buena no brilla con luz: canta sin ella. Apagad los tres faroles del salón y esperad». Debajo, otra letra: «No la despertéis. Se acuerda de nosotros»."
+        },
+        {
+          "quien": "pizarra",
+          "gesto": "solemne",
+          "texto": "Con tres fragmentos se abre la barrera. No hace falta romper el Pozo."
         }
       ],
       "opciones": [{ "texto": "Dejar la tiza donde estaba." }]

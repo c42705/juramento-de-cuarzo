@@ -64,6 +64,11 @@
           "quien": "recaudador",
           "gesto": "severo",
           "texto": "Por 150 monedas inscribo tu nombre en el [[q:sq_mill_toll:Libro del Sello]] y te doy salvoconducto en Alto Sello. Sin tinta, no hay paso oficial."
+        },
+        {
+          "quien": "recaudador",
+          "gesto": "severo",
+          "texto": "Aquí se pagan ciento cincuenta. El altar de arriba cobra mucho más."
         }
       ],
       "opciones": [
@@ -140,6 +145,16 @@
         }
       ],
       "opciones": [{ "texto": "«Prefiero entrar sin deberles el recibo.»" }]
+    },
+    "altar_helado_pista": {
+      "lineas": [
+        {
+          "quien": "sela",
+          "gesto": "solemne",
+          "texto": "Tres armas nacieron del Juramento: alba, escarcha y noche. Llévalas juntas al altar."
+        }
+      ],
+      "opciones": [{ "texto": "Retroceder." }]
     }
   }
 }

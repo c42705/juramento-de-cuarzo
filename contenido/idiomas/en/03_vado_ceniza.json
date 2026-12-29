@@ -50,6 +50,7 @@
   "dialogos.vado_merchant.opciones.2.texto": "“Do you know anything about the mill toll?”",
   "dialogos.vado_merchant.opciones.3.texto": "“Not now.”",
   "dialogos.vado_merchant_rumor.lineas.0.texto": "I heard a rumor about Prados de Ceniza: if you cross the northern road during a quartz storm, a Quartz Wanderer will appear in the mist carrying dust and coins. If you're short on funds, you can gather them there.",
+  "dialogos.vado_merchant_rumor.lineas.1.texto": "Save your coins if you plan to climb. They say the altar asks for five thousand.",
   "dialogos.vado_merchant_rumor.opciones.0.texto": "Good to know. I'll see your wares first.",
   "dialogos.vado_merchant_rumor.opciones.1.texto": "Thank you for the warning.",
   "dialogos.vado_merchant_toll.lineas.0.texto": "East of the Prados, on the [[q:sq_mill_toll:Sendero del Molino]], the [[q:sq_mill_toll:Toll Collector]] charges 150 coins to inscribe your name in the [[q:sq_mill_toll:Book of the Seal]]. Beyond lies the [[q:sq_frost_fang:Frost Fang]].",
