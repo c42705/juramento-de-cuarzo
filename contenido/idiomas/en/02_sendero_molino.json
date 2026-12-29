@@ -13,9 +13,9 @@
   "personajes.toll_collector.etiqueta": "Talk to the Toll Collector",
   "dialogos.mill_toll_start.lineas.0.texto": "Halt there, traveler. This bridge on the [[q:sq_mill_toll:Sendero del Molino]] belongs to the Church.",
   "dialogos.mill_toll_start.lineas.1.texto": "Always a book, always a fee. What does it cost to cross without my face being written down?",
-  "dialogos.mill_toll_start.lineas.2.texto": "For 150 coins I enter your name in the [[q:sq_mill_toll:Seal Ledger]] and give you safe-conduct in Alto Sello. Without ink, there is no official passage.",
-  "dialogos.mill_toll_start.opciones.0.texto": "Pay 150 coins and register in the Seal Ledger.",
-  "dialogos.mill_toll_start.opciones.0.haz.4": "nota:Mill Toll paid (150 coins): You received the Seal Pass and your name is now entered in the Seal Ledger.",
+  "dialogos.mill_toll_start.lineas.2.texto": "For 150 coins I enter your name in the [[q:sq_mill_toll:Book of the Seal]] and give you safe-conduct in Alto Sello. Without ink, there is no official passage.",
+  "dialogos.mill_toll_start.opciones.0.texto": "Pay 150 coins and register in the Book of the Seal.",
+  "dialogos.mill_toll_start.opciones.0.haz.4": "nota:Mill Toll paid (150 coins): You received the Seal Pass and your name is now entered in the Book of the Seal.",
   "dialogos.mill_toll_start.opciones.0.haz.5": "aviso:Toll paid · Seal Pass obtained",
   "misiones.sq_mill_toll.descripcion": "East of Prados de Ceniza, the [[q:sq_mill_toll:Toll Collector]] guards the [[q:sq_mill_toll:Sendero del Molino]]. Decide whether to pay 150 coins for the [[q:sq_mill_toll:Book of the Seal]] or refuse the toll.",
   "dialogos.mill_toll_start.opciones.1.texto": "“I don't have 150 coins yet.”",
@@ -30,7 +30,7 @@
   "dialogos.mill_toll_no_coins.opciones.1.haz.3": "aviso:Toll refused · You are struck from the Book of the Seal",
   "dialogos.mill_toll_paid_done.lineas.0.texto": "Your name is already in the Book of the Seal, outsider. When you reach [[q:mq_altar:Alto Sello]], the stone and the Church's storehouse will recognize you as part of the house.",
   "dialogos.mill_toll_paid_done.opciones.0.texto": "“I hope so. Every house answers for its accounts.”",
-  "dialogos.mill_toll_refused_done.lineas.0.texto": "You made it clear: you won't help me or pay the registration. Don't come back here. To the Church you are a faceless debtor; go your way to [[q:mq_maren:The Quartz Chasm]] at your own risk.",
+  "dialogos.mill_toll_refused_done.lineas.0.texto": "You made it clear: you won't help me or pay the registration. Don't come back here. To the Church you are a faceless debtor; go your way to [[q:mq_maren:the Quartz Chasm]] at your own risk.",
   "dialogos.mill_toll_refused_done.opciones.0.texto": "“I'd rather go in without owing them a receipt.”",
   "misiones.sq_frost_fang.pasos.2.texto": "Go to Sendero del Molino (east of Prados de Ceniza) and enter the Frozen Altar at the eastern end."
 }

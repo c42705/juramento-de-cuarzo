@@ -1042,5 +1042,10 @@
   "mundo.altarHelado.falta_hielo": "El bloque de hielo aún guarda la espada. Enciende los cuatro braseros y vence las oleadas.",
   "mundo.altarHelado.oleada_comienza": "Oleada {p0} de 3",
   "mundo.altarHelado.oleada_superada": "Las oleadas cesan: el hielo del altar se rompe.",
-  "mundo.altarHelado.llama_se_apaga": "La llama se apaga."
+  "mundo.altarHelado.llama_se_apaga": "La llama se apaga.",
+  "ui.aro.cambiar_equipo": "{p0}. Cambiar de equipo",
+  "ui.aro.nv_aria": "{p0}, Nv. {p1}",
+  "ui.aro.carga_aria": "{p0}, {p1} de carga{p2}",
+  "ui.aro.silenciado_aria": ", silenciado",
+  "ui.aro.quedan_aria": "{p0}, quedan {p1}"
 }

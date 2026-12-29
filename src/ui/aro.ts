@@ -106,7 +106,7 @@ export class Aro {
       const c = colorArma(p.equippedWeapon), w = WEAPONS[p.equippedWeapon];
       this.el.style.setProperty('--c', c);
       this.arma.querySelector('img')!.src = w.icon;
-      this.arma.setAttribute('aria-label', n > 1 ? `${w.name}. Cambiar de equipo` : w.name);
+      this.arma.setAttribute('aria-label', n > 1 ? _t('ui.aro.cambiar_equipo', { p0: w.name }) : w.name);
       [sig, ant].forEach((j, k) => {
         const hay = k === 0 ? n > 1 : n > 2;
         this.grupos[k + 1].style.display = hay ? '' : 'none';
@@ -144,7 +144,14 @@ export class Aro {
           : `<span class="cara"><img src="${x.icono}" alt=""></span>${pie}<span class="bt">${mando ? psGlyph(BOTON[i]) : `<kbd>${i + (x.coste !== undefined ? 1 : 5)}</kbd>`}</span>`;
         b.style.cssText = x.borde ?? '';
         b.classList.toggle('objeto', !x.bloqueado && x.quedan !== undefined);
-        b.setAttribute('aria-label', x.bloqueado ? `${x.nombre}, Nv. ${x.nivel}` : x.coste !== undefined ? `${x.nombre}, ${x.coste} de carga${x.apagado ? ', silenciado' : ''}` : `${x.nombre}, quedan ${x.quedan}`);
+        b.setAttribute(
+          'aria-label',
+          x.bloqueado
+            ? _t('ui.aro.nv_aria', { p0: x.nombre, p1: x.nivel })
+            : x.coste !== undefined
+              ? _t('ui.aro.carga_aria', { p0: x.nombre, p1: x.coste, p2: x.apagado ? _t('ui.aro.silenciado_aria') : '' })
+              : _t('ui.aro.quedan_aria', { p0: x.nombre, p1: x.quedan }),
+        );
       }
       const no = x.bloqueado ? true : x.coste !== undefined ? p.atb < x.coste || Boolean(x.apagado) : !x.quedan;
       if (this.noClases[i] !== no) { b.classList.toggle('no', no); this.noClases[i] = no; }
