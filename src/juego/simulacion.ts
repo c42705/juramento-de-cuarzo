@@ -20,6 +20,7 @@ import { casilla } from '../world/zonas/plano';
 import { BOSS_TALLA, GROUNDED_BILLBOARD_Q, COLOR_DESPERTAR, uAcerca, empujarDeColisionadores } from './comun';
 import type { JuramentoGame } from '../main';
 import { muestraDerrota, tickAscua } from './dano';
+import { avanzaEscenaPuerta, escenaPuertaActiva } from './puertaAltoSello';
 import { actualizaCamara } from './simulacionCamara';
 import { updateQuartzStorm } from './simulacionTormenta';
 import { idPaso } from './simulacionPaso';
@@ -76,6 +77,37 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   if (this.hitstopTimer > 0) {
     this.hitstopTimer -= rawDt;
     this.impactVfx.update(rawDt * 0.3);
+    return;
+  }
+
+  // Escena de colocacion de llaves en la puerta de Alto Sello: congela controles y mueve la camara
+  if (escenaPuertaActiva()) {
+    avanzaEscenaPuerta(this, rawDt);
+    this.impactVfx.update(rawDt);
+    sceneryUniforms.uTime.value += rawDt;
+    this.rig.update(rawDt, 0, false);
+    this.nearestInteractLabel = null;
+    this.nearestInteractAction = null;
+    this.hud.updateHud(
+      this.progress,
+      this.playerStatuses,
+      this.stormActive,
+      this.frostDiscountTimer,
+      null,
+      false,
+      null,
+      {
+        timeText: this.formatClockText(),
+        phaseLabel: this.getTimePhaseLabel(),
+        weatherLabel: this.getWeatherLabel(),
+        isNight: this.isNightTime(),
+        weather: this.weather,
+      },
+      'none',
+      0
+    );
+    actualizaCamara(this, rawDt, camDist);
+    this.alignAllBillboardsToCamera();
     return;
   }
 

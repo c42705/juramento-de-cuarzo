@@ -1,6 +1,7 @@
 import { anotaAparato, tutorialAbierto } from '../ui/tutorial';
 import { aperturaActiva } from '../ui/apertura';
 import { inputProfile } from '../systems/inputProfile';
+import { escenaPuertaActiva, saltaEscenaPuerta } from './puertaAltoSello';
 import type { JuramentoGame } from '../main';
 
 /** Teclado, raton, mando y vibracion */
@@ -264,6 +265,15 @@ export function bindInputs(this: JuramentoGame): void {
           e.preventDefault();
           this.hud.advanceEndingSlide();
         }
+      }
+      return;
+    }
+
+    // Escena de colocacion de llaves: se puede saltar con la tecla de siempre
+    if (this.screen === 'playing' && escenaPuertaActiva()) {
+      if (!e.repeat && (e.code === 'Escape' || e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE')) {
+        e.preventDefault();
+        saltaEscenaPuerta(this);
       }
       return;
     }
@@ -554,6 +564,9 @@ export function pollGamepad(this: JuramentoGame, dt: number): { gx: number; gz: 
         this.hud.renderEndingSlide();
       }
     }
+  } else if (this.screen === 'playing' && escenaPuertaActiva()) {
+    // la escena de la puerta tambien se salta con el mando, y mientras dura no se ataca
+    if (justPressed(0) || justPressed(1) || justPressed(2) || justPressed(9)) saltaEscenaPuerta(this);
   } else if (this.screen === 'playing') {
     // con mas de un equipo la cruceta cambia de equipo; con uno solo, sigue moviendo a Sela
     if (this.progress.equipos.length > 1) {

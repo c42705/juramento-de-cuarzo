@@ -28,8 +28,18 @@ export function evaluateGateUnlocked(gateId: GateId, progress: PersistentProgres
       return progress.bossesDefeated.centinela;
     case 'gate.quartz_mines':
       return progress.bossesDefeated.maren;
-    case 'gate.alto_sello_ascent':
-      return (progress.inventory.crystal_shard_main ?? 0) > 0 && progress.bossesDefeated.centinela;
+    case 'gate.alto_sello_ascent': {
+      // Quien ya visito Alto Sello o vencio al Rey Ciego conserva el paso (pero puede colocar las llaves igual)
+      if ((progress.discoveredRooms ?? []).includes('alto_sello') || progress.bossesDefeated.rey_ciego) {
+        return true;
+      }
+      const marcas = progress.marcas ?? [];
+      const todasPuestas =
+        marcas.includes('puesta_bosque') &&
+        marcas.includes('puesta_minas') &&
+        marcas.includes('puesta_cumbres');
+      return (progress.inventory.crystal_shard_main ?? 0) > 0 && progress.bossesDefeated.centinela && todasPuestas;
+    }
     case 'gate.sala_balsa':
       return Boolean(progress.subjefesVencidos?.garza);
     case 'gate.sala_horno':

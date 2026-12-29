@@ -261,6 +261,16 @@ export function fachadaCatedral(o: Obra): void {
   group.add(raiz);
 
   let texturasListas = false;
+  const estadoFachada = {
+    anchoMin: -ANCHO_TOTAL / 2,
+    anchoMax: ANCHO_TOTAL / 2,
+    alto: ALTO_MURO,
+    z: Z_MURO,
+    tramos: TRAMOS_POR_LADO * 2,
+    contrafuertes: ejes.length,
+    manchas: manchas.length,
+    pulsoLuz: 0,
+  };
   const ponTono = (): void => {
     const h = progress.worldTimeHours ?? 12;
     let dia = 1;
@@ -269,12 +279,18 @@ export function fachadaCatedral(o: Obra): void {
     else if (h < 17.5) dia = 1;
     else dia = 1 - (h - 17.5) / 2.5;
     const noche = 1 - dia;
-    const em = texturasListas ? 0.75 + noche * 0.9 : 0;
+    const pulso = Math.max(0, Math.min(1, estadoFachada.pulsoLuz));
+    const em = texturasListas ? 0.75 + noche * 0.9 + pulso * 1.15 : 0;
     matTramo.emissiveIntensity = em;
     matCentro.emissiveIntensity = em;
     // de dia la piedra tiene que leerse gris azulada, como en el dibujo aprobado: el sol no da de frente en este muro
-    if (texturasListas) for (const m of [matTramo, matCentro]) m.color.setRGB(1.5 + dia * 1.7, 1.52 + dia * 1.72, 1.56 + dia * 1.76);
-    matMancha.opacity = Math.min(0.18, 0.1 + noche * 0.08);
+    if (texturasListas) {
+      const k = 1 + pulso * 0.22;
+      for (const m of [matTramo, matCentro]) {
+        m.color.setRGB((1.5 + dia * 1.7) * k, (1.52 + dia * 1.72) * k, (1.56 + dia * 1.76) * k);
+      }
+    }
+    matMancha.opacity = Math.min(0.42, 0.1 + noche * 0.08 + pulso * 0.24);
   };
   const aplicar = (t: TexFachada): void => {
     if (liberada) return;
@@ -295,15 +311,7 @@ export function fachadaCatedral(o: Obra): void {
   }
   ponTono();
 
-  raiz.userData.fachada = {
-    anchoMin: -ANCHO_TOTAL / 2,
-    anchoMax: ANCHO_TOTAL / 2,
-    alto: ALTO_MURO,
-    z: Z_MURO,
-    tramos: TRAMOS_POR_LADO * 2,
-    contrafuertes: ejes.length,
-    manchas: manchas.length,
-  };
+  raiz.userData.fachada = estadoFachada;
 
   // Choque: los lados del muro bloquean; el portal de Alto Sello sigue siendo la unica salida
   for (let x = -22.6; x <= 22.6; x += 0.5) {

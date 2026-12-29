@@ -825,7 +825,7 @@
   "mapa.puesto_de_cobro_de_la": "Puesto de cobro de la Iglesia en el camino hacia el recodo helado.",
   "mapa.se_abre_desde_dentro_baja": "Se abre desde dentro: baja antes por el Pozo de Vado Ceniza.",
   "mapa.sellado_vence_al_centinela_de": "Sellado: vence al Centinela de Cuarzo o trae la Esquirla del Sello.",
-  "mapa.sellado_gate_alto_sello_ascent": "Sellado (gate.alto_sello_ascent): requiere Esquirla del Sello de La Sima.",
+  "mapa.sellado_gate_alto_sello_ascent": "Sellado (gate.alto_sello_ascent): requiere la Esquirla del Sello y las tres llaves colocadas en la puerta.",
   "mapa.anfiteatro_de_la_vigilia": "Anfiteatro de la Vigilia",
   "mapa.circulo_de_piedra_donde_aguardo": "Círculo de piedra donde aguardó el Centinela de Cuarzo.",
   "mapa.el_latido_de_maren_sella": "El latido de Maren sella el derrumbe. Vence a la Nodriza para abrir las Minas.",
@@ -1067,5 +1067,18 @@
   "ui.aro.nv_aria": "{p0}, Nv. {p1}",
   "ui.aro.carga_aria": "{p0}, {p1} de carga{p2}",
   "ui.aro.silenciado_aria": ", silenciado",
-  "ui.aro.quedan_aria": "{p0}, quedan {p1}"
+  "ui.aro.quedan_aria": "{p0}, quedan {p1}",
+  "puerta.boton_colocar": "Colocar la llave",
+  "puerta.boton_mirar": "Mirar la puerta",
+  "puerta.mirar_completa": "Los tres huecos de la puerta están encendidos.",
+  "puerta.mirar_una": "Falta 1 llave para abrir la puerta: {p0}.",
+  "puerta.mirar_varias": "Faltan {p0} llaves para abrir la puerta: {p1}.",
+  "puerta.falta_una_llave": "El sello de Alto Sello sigue cerrado. Falta colocar la llave de: {p0}.",
+  "puerta.faltan_llaves": "El sello de Alto Sello sigue cerrado. Faltan colocar {p0} llaves: {p1}.",
+  "puerta.falta_esquirla_y_llaves": "El sello de Alto Sello sigue cerrado. Faltan la Esquirla del Sello y {p0} llaves: {p1}.",
+  "puerta.falta_maren_y_llaves": "El sello de Alto Sello sigue cerrado. Faltan la mitad de Maren y {p0} llaves: {p1}.",
+  "puerta.falta_abadesa_y_llaves": "El sello de Alto Sello sigue cerrado. Faltan la mitad de la Abadesa y {p0} llaves: {p1}.",
+  "puerta.colocadas": "Llaves colocadas en la puerta: +{p0}.",
+  "puerta.abierta": "El ojo despierta y la puerta de Alto Sello se abre.",
+  "puerta.todas_faltan_esquirla": "Las tres llaves arden en su sitio. Falta la Esquirla del Sello para abrir la puerta."
 }

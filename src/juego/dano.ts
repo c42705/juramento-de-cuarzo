@@ -1,5 +1,6 @@
 import { damageEnemy } from './danoEnemigo';
 import { devuelveRingMat } from './efectos';
+import { cancelaEscenaPuerta } from './puertaAltoSello';
 export { damageEnemy };
 import { t as _t } from '../i18n/index';
 import { revisaMisiones } from './historia';
@@ -484,6 +485,7 @@ export function damagePlayer(this: JuramentoGame,
       this.screen = 'gameover';
       this.updateTouchControls();
       this.hud.endingActionCb = () => reintentoDerrota.call(this);
+      cancelaEscenaPuerta(this);
       alMorirAltar(this);
     }
   }

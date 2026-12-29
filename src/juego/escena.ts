@@ -30,6 +30,7 @@ import { GROUNDED_BILLBOARD_Q, CONTACT_SHADOW_MAT, createGroundedSpriteGeometry,
 import { sesionMaz } from './mazmorra';
 import { devuelveRingMat, liberaDashMat } from './efectos';
 import { capturaAltar, entraAltar, vaciaAltar } from './altarHelado';
+import { cancelaEscenaPuerta } from './puertaAltoSello';
 import type { JuramentoGame } from '../main';
 import { cubierta } from '../world/zonas/piezas';
 import { cancelaPreparacion, marcaZonaPreparada, programaPreparacion } from '../world/zonas/preparador';
@@ -454,6 +455,7 @@ function liberaAtlasSubjefes(this: JuramentoGame): void {
 }
 
 export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, spawnZ: number): void {
+  cancelaEscenaPuerta(this);
   if (this.currentZone?.id !== zoneId) cancelaPreparacion();
   desmonta(this);
   quitaMarcas(this);

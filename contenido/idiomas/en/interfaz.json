@@ -279,7 +279,7 @@
   "mapa.puesto_de_cobro_de_la": "Church toll post on the road to the frozen bend.",
   "mapa.se_abre_desde_dentro_baja": "Opens from within: first descend through the Vado Ceniza well.",
   "mapa.sellado_vence_al_centinela_de": "Sealed: defeat the Quartz Sentinel or bring the Seal Shard.",
-  "mapa.sellado_gate_alto_sello_ascent": "Sealed (gate.alto_sello_ascent): requires the Seal Shard from the Chasm.",
+  "mapa.sellado_gate_alto_sello_ascent": "Sealed (gate.alto_sello_ascent): requires the Seal Shard and the three keys placed in the door.",
   "mapa.anfiteatro_de_la_vigilia": "Amphitheatre of the Vigil",
   "mapa.circulo_de_piedra_donde_aguardo": "Stone circle where the Quartz Sentinel once waited.",
   "mapa.el_latido_de_maren_sella": "Maren's heartbeat seals the cave-in. Defeat the Nurse to open the Mines.",
@@ -1067,5 +1067,18 @@
   "ui.aro.nv_aria": "{p0}, Lv. {p1}",
   "ui.aro.carga_aria": "{p0}, {p1} charge{p2}",
   "ui.aro.silenciado_aria": ", silenced",
-  "ui.aro.quedan_aria": "{p0}, {p1} left"
+  "ui.aro.quedan_aria": "{p0}, {p1} left",
+  "puerta.boton_colocar": "Place the key",
+  "puerta.boton_mirar": "Examine the door",
+  "puerta.mirar_completa": "All three sockets on the door are lit.",
+  "puerta.mirar_una": "1 key is missing to open the door: {p0}.",
+  "puerta.mirar_varias": "{p0} keys are missing to open the door: {p1}.",
+  "puerta.falta_una_llave": "The seal of Alto Sello remains closed. Missing key from: {p0}.",
+  "puerta.faltan_llaves": "The seal of Alto Sello remains closed. Missing {p0} keys: {p1}.",
+  "puerta.falta_esquirla_y_llaves": "The seal of Alto Sello remains closed. Missing the Seal Shard and {p0} keys: {p1}.",
+  "puerta.falta_maren_y_llaves": "The seal of Alto Sello remains closed. Missing Maren's half and {p0} keys: {p1}.",
+  "puerta.falta_abadesa_y_llaves": "The seal of Alto Sello remains closed. Missing the Abbess's half and {p0} keys: {p1}.",
+  "puerta.colocadas": "Keys placed in the door: +{p0}.",
+  "puerta.abierta": "The eye awakens and the door to Alto Sello opens.",
+  "puerta.todas_faltan_esquirla": "All three keys burn in place. The Seal Shard is still needed to open the door."
 }

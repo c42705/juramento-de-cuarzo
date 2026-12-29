@@ -145,6 +145,7 @@ Gestos: solemne, serio, cauteloso, inquieto, severo, reverente.
 - `mq_well` El Pozo de Vado Ceniza (principal)
 - `mq_centinela` Primer Custodio · Centinela de Cuarzo (principal)
 - `mq_maren` Segundo Custodio · Maren de la Sima (principal)
+- `mq_llaves_sello` Las tres llaves del Sello (principal)
 - `mq_rey_ciego` Tercer Custodio · El Rey Ciego (principal)
 - `mq_altar` El Destino del Cristal Madre (principal)
 - `sq_mill_toll` El Peaje del Molino (secundaria)
