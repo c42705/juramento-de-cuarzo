@@ -198,23 +198,19 @@ export async function cambiaEstilo(this: JuramentoGame, id: EstiloMundo): Promis
 }
 
 export async function loadCoreAssets(this: JuramentoGame): Promise<void> {
-  const [cobble, grass, sima, stoneWall, pineFoliage, pineBark, bushFoliage, moss] = await Promise.all([
+  const [cobble, sima, stoneWall, pineBark] = await Promise.all([
     this.loadTexture('assets/textures/tex_cobble.png'),
-    this.loadTexture('assets/textures/tex_grass.png'),
     this.loadTexture('assets/textures/tex_sima.png'),
     this.loadTexture('assets/textures/tex_stone_wall.png'),
-    this.loadTexture('assets/textures/tex_pine_foliage.png'),
     this.loadTexture('assets/textures/tex_pine_bark.png'),
-    this.loadTexture('assets/textures/tex_bush_foliage.png'),
-    this.loadTexture('assets/textures/tex_moss.png'),
   ]);
   const props = createProceduralPropTextures();
-  for (const t of [cobble, grass, sima, stoneWall, pineFoliage, pineBark, bushFoliage, moss, ...Object.values(props)]) {
+  for (const t of [cobble, sima, stoneWall, pineBark, ...Object.values(props)]) {
     t.userData.shared = true;
     this.renderer.initTexture(t);
   }
   const scenery = await this.cargaEscenario(this.estilo, sima, pineBark);
-  this.textures = { cobble, grass, sima, stoneWall, pineFoliage, pineBark, bushFoliage, moss, props, scenery };
+  this.textures = { cobble, sima, stoneWall, pineBark, props, scenery };
   await this.rig.equip(this.progress.equippedArmor, this.progress.equippedWeapon);
 
   // Lo justo para el titulo: atlas de los enemigos comunes, primera forma del Centinela (calienta shaders) y NPCs.
@@ -291,12 +287,6 @@ export function cargaTexturaSprite(this: JuramentoGame, p: string): THREE.Textur
 export function precargaDiferida(this: JuramentoGame): Promise<void> {
   if (this.cargaDiferida) return this.cargaDiferida;
   const spritePaths = [
-    'assets/sprites/boss_centinela.png',
-    'assets/sprites/boss_centinela_awakened.png',
-    'assets/sprites/boss_maren.png',
-    'assets/sprites/boss_maren_awakened.png',
-    'assets/sprites/boss_rey_ciego.png',
-    'assets/sprites/boss_rey_ciego_awakened.png',
     ...['centinela', 'maren', 'rey_ciego'].flatMap(atlasesJefe),
   ];
   this.cargaDiferida = (async () => {

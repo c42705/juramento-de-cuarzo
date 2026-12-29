@@ -83,6 +83,21 @@ for (const p of allAssets) {
 // licencia de fuentes: se conserva aunque no la pide ninguna etiqueta
 if (exist.has('assets/fonts/OFL.txt')) used.add('assets/fonts/OFL.txt');
 
+// Sprites heredados que siguen nombrados en contenido/enemigos.json (spritePath) o SPRITE_BOTTOM_PAD (comun.ts), pero ningun enemigo dibuja (todos usan creaRig o creaBicho).
+for (const p of [
+  'assets/sprites/boss_centinela.png',
+  'assets/sprites/boss_centinela_awakened.png',
+  'assets/sprites/boss_maren.png',
+  'assets/sprites/boss_maren_awakened.png',
+  'assets/sprites/boss_rey_ciego.png',
+  'assets/sprites/boss_rey_ciego_awakened.png',
+  'assets/sprites/enemy_acolito.png',
+  'assets/sprites/enemy_errante.png',
+  'assets/sprites/enemy_sabueso.png',
+]) {
+  used.delete(p);
+}
+
 // Datos de los bancos de sonido (bucles y capas con sincronia fina)
 const bancosTxt = fs.readFileSync(path.join(R, 'src/data/bancosSonido.ts'), 'utf8');
 const bancos = [];

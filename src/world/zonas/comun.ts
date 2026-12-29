@@ -121,13 +121,9 @@ export interface BuiltZone {
 
 export interface SharedTextures {
   cobble: THREE.Texture;
-  grass: THREE.Texture;
   sima: THREE.Texture;
   stoneWall: THREE.Texture;
-  pineFoliage: THREE.Texture;
   pineBark: THREE.Texture;
-  bushFoliage: THREE.Texture;
-  moss: THREE.Texture;
   props: ProceduralPropTextures;
   scenery: Scenery;
 }
