@@ -47,6 +47,15 @@ export function materialesEstadoCompartidos(): THREE.ShaderMaterial[] {
   return [BASE_MAT, SPARK_MAT];
 }
 
+export function capasEstadoPrecalentar(cantidadEnemigos = 12): BillboardLayer[] {
+  const capas: BillboardLayer[] = [];
+  for (let i = 0; i < cantidadEnemigos; i++) {
+    capas.push(createBillboardLayer(18, false));
+    capas.push(createBillboardLayer(8, true));
+  }
+  return capas;
+}
+
 export function createBillboardLayer(
   count: number,
   additive: boolean

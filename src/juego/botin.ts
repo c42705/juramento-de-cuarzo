@@ -95,6 +95,9 @@ function sacaLootRing(color: number): THREE.MeshBasicMaterial {
 export function materialesBotinPrecalentar(): THREE.Material[] {
   return [COIN_MAT, COIN_RING_MAT, LOOT_GLOW_MAT_SAMPLE];
 }
+export function geometriasBotinPrecalentar(): THREE.BufferGeometry[] {
+  return [COIN_GEO, COIN_RING_GEO, DROP_UNIT_PLANE, DROP_RING_GEO];
+}
 
 const ICONOS_BOTIN_COMUNES = [
   'balsamo_sal', 'resina_templada', 'diapason_cuarzo', 'venda_ceniza',

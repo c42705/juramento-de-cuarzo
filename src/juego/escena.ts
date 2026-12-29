@@ -8,8 +8,8 @@ import * as THREE from 'three';
 import { RIG_W, RIG_H, RIG_M_POR_PX, RIG_PAD } from '../systems/selaRig';
 import { saveProgress } from '../systems/storage';
 import { loadStatusParticleTextures, StatusParticleRig } from '../systems/statusParticles';
-import { materialesEstadoCompartidos } from '../systems/statusParticlesBillboard';
-import { materialesBotinPrecalentar, precalientaIconosBotin } from './botin';
+import { capasEstadoPrecalentar, liberaBillboardLayer, materialesEstadoCompartidos } from '../systems/statusParticlesBillboard';
+import { geometriasBotinPrecalentar, materialesBotinPrecalentar, precalientaIconosBotin } from './botin';
 import { materialProyectilMuestra } from '../systems/proyectiles';
 import { precalientaHaloBicho } from './bichos';
 import { daForma, FORMA } from '../systems/formas';
@@ -663,6 +663,7 @@ export async function precalientaMateriales(this: JuramentoGame): Promise<void> 
     new THREE.MeshBasicMaterial({ map: mapA }),
     new THREE.MeshBasicMaterial({ map: mapA, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
     new THREE.MeshBasicMaterial({ map: mapA, transparent: true, side: S, depthWrite: false, blending: THREE.AdditiveBlending }),
+    new THREE.MeshBasicMaterial({ map: mapA, transparent: true, alphaTest: 0.1, side: S, depthWrite: false }),
     new THREE.MeshBasicMaterial({ map: mapA, side: S }),
     new THREE.MeshBasicMaterial({ map: mapA, side: THREE.BackSide }),
     new THREE.MeshBasicMaterial({ map: mapA, vertexColors: true, side: S }),
@@ -716,6 +717,16 @@ export async function calientaPorPartes(this: JuramentoGame): Promise<void> {
       await ejecutaMuestra(this, ctx, tanda, true);
       calientaProgramas.call(this, tanda);
     }
+    await new Promise<void>((r) => (window.requestIdleCallback ? window.requestIdleCallback(() => r(), { timeout: 120 }) : window.setTimeout(r, 16)));
+    const matBotin = materialesBotinPrecalentar()[0];
+    for (const geo of geometriasBotinPrecalentar()) ctx.grupo.add(new THREE.Mesh(geo, matBotin));
+    const capasEstado = capasEstadoPrecalentar(12);
+    for (const layer of capasEstado) ctx.grupo.add(layer.mesh);
+    const previo = this.renderer.getRenderTarget();
+    this.renderer.setRenderTarget(ctx.rt);
+    try { this.renderer.render(ctx.escena, ctx.cam); } finally { this.renderer.setRenderTarget(previo); }
+    for (const o of [...ctx.grupo.children]) ctx.grupo.remove(o);
+    for (const layer of capasEstado) liberaBillboardLayer(layer);
   } finally {
     liberaMuestra(ctx);
   }

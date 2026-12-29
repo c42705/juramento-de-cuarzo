@@ -301,7 +301,7 @@ function avisaSubjefe(this: JuramentoGame, e: LiveEnemy, dt: number): void {
   } else if (a.zona === 'aullido') {
     anillo.position.set(0, 0.06, 0);
     anillo.rotation.y = 0;
-    anillo.scale.setScalar(0.8);
+    anillo.scale.setScalar(0.8 * R);
   } else {
     anillo.position.set(0, 0.06, 0);
     anillo.rotation.y = 0;
