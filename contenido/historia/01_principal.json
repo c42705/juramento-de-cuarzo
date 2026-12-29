@@ -64,19 +64,91 @@
       "completa": ["marca:puesta_bosque", "marca:puesta_minas", "marca:puesta_cumbres"],
       "pasos": [
         {
-          "si": ["marca:llave_bosque", "marca:llave_minas", "marca:llave_cumbres"],
+          "si": ["marca:llave_bosque","no marca:puesta_bosque","marca:llave_minas","no marca:puesta_minas","marca:puesta_cumbres"],
+          "texto": "La de las Cumbres Heladas ya está colocada. Llevas las llaves del Bosque Petrificado y de las Minas de Cuarzo; ve a la puerta y colócalas."
+        },
+        {
+          "si": ["marca:llave_bosque","no marca:puesta_bosque","marca:puesta_minas","marca:llave_cumbres","no marca:puesta_cumbres"],
+          "texto": "La de las Minas de Cuarzo ya está colocada. Llevas las llaves del Bosque Petrificado y de las Cumbres Heladas; ve a la puerta y colócalas."
+        },
+        {
+          "si": ["marca:puesta_bosque","marca:llave_minas","no marca:puesta_minas","marca:llave_cumbres","no marca:puesta_cumbres"],
+          "texto": "La del Bosque Petrificado ya está colocada. Llevas las llaves de las Minas de Cuarzo y de las Cumbres Heladas; ve a la puerta y colócalas."
+        },
+        {
+          "si": ["marca:llave_bosque","no marca:puesta_bosque","marca:puesta_minas","marca:puesta_cumbres"],
+          "texto": "Las de las Minas de Cuarzo y de las Cumbres Heladas ya están colocadas. Llevas la llave del Bosque Petrificado; ve a la puerta y colócala."
+        },
+        {
+          "si": ["marca:puesta_bosque","marca:llave_minas","no marca:puesta_minas","marca:puesta_cumbres"],
+          "texto": "Las del Bosque Petrificado y de las Cumbres Heladas ya están colocadas. Llevas la llave de las Minas de Cuarzo; ve a la puerta y colócala."
+        },
+        {
+          "si": ["marca:puesta_bosque","marca:puesta_minas","marca:llave_cumbres","no marca:puesta_cumbres"],
+          "texto": "Las del Bosque Petrificado y de las Minas de Cuarzo ya están colocadas. Llevas la llave de las Cumbres Heladas; ve a la puerta y colócala."
+        },
+        {
+          "si": ["marca:llave_bosque","no marca:puesta_bosque","marca:puesta_minas","no marca:llave_cumbres","no marca:puesta_cumbres"],
+          "texto": "La de las Minas de Cuarzo ya está colocada. Ya llevas la llave del Bosque Petrificado. Falta la de las Cumbres Heladas."
+        },
+        {
+          "si": ["marca:llave_bosque","no marca:puesta_bosque","no marca:llave_minas","no marca:puesta_minas","marca:puesta_cumbres"],
+          "texto": "La de las Cumbres Heladas ya está colocada. Ya llevas la llave del Bosque Petrificado. Falta la de las Minas de Cuarzo."
+        },
+        {
+          "si": ["marca:puesta_bosque","marca:llave_minas","no marca:puesta_minas","no marca:llave_cumbres","no marca:puesta_cumbres"],
+          "texto": "La del Bosque Petrificado ya está colocada. Ya llevas la llave de las Minas de Cuarzo. Falta la de las Cumbres Heladas."
+        },
+        {
+          "si": ["marca:puesta_bosque","no marca:llave_minas","no marca:puesta_minas","marca:llave_cumbres","no marca:puesta_cumbres"],
+          "texto": "La del Bosque Petrificado ya está colocada. Ya llevas la llave de las Cumbres Heladas. Falta la de las Minas de Cuarzo."
+        },
+        {
+          "si": ["no marca:llave_bosque","no marca:puesta_bosque","marca:llave_minas","no marca:puesta_minas","marca:puesta_cumbres"],
+          "texto": "La de las Cumbres Heladas ya está colocada. Ya llevas la llave de las Minas de Cuarzo. Falta la del Bosque Petrificado."
+        },
+        {
+          "si": ["no marca:llave_bosque","no marca:puesta_bosque","marca:puesta_minas","marca:llave_cumbres","no marca:puesta_cumbres"],
+          "texto": "La de las Minas de Cuarzo ya está colocada. Ya llevas la llave de las Cumbres Heladas. Falta la del Bosque Petrificado."
+        },
+        {
+          "si": ["marca:puesta_bosque","marca:puesta_minas","no marca:llave_cumbres","no marca:puesta_cumbres"],
+          "texto": "Las del Bosque Petrificado y de las Minas de Cuarzo ya están colocadas. Falta la de las Cumbres Heladas."
+        },
+        {
+          "si": ["marca:puesta_bosque","no marca:llave_minas","no marca:puesta_minas","marca:puesta_cumbres"],
+          "texto": "Las del Bosque Petrificado y de las Cumbres Heladas ya están colocadas. Falta la de las Minas de Cuarzo."
+        },
+        {
+          "si": ["no marca:llave_bosque","no marca:puesta_bosque","marca:puesta_minas","marca:puesta_cumbres"],
+          "texto": "Las de las Minas de Cuarzo y de las Cumbres Heladas ya están colocadas. Falta la del Bosque Petrificado."
+        },
+        {
+          "si": ["marca:puesta_bosque","no marca:llave_minas","no marca:puesta_minas","no marca:llave_cumbres","no marca:puesta_cumbres"],
+          "texto": "La del Bosque Petrificado ya está colocada. Faltan las de las Minas de Cuarzo y de las Cumbres Heladas."
+        },
+        {
+          "si": ["no marca:llave_bosque","no marca:puesta_bosque","marca:puesta_minas","no marca:llave_cumbres","no marca:puesta_cumbres"],
+          "texto": "La de las Minas de Cuarzo ya está colocada. Faltan las del Bosque Petrificado y de las Cumbres Heladas."
+        },
+        {
+          "si": ["no marca:llave_bosque","no marca:puesta_bosque","no marca:llave_minas","no marca:puesta_minas","marca:puesta_cumbres"],
+          "texto": "La de las Cumbres Heladas ya está colocada. Faltan las del Bosque Petrificado y de las Minas de Cuarzo."
+        },
+        {
+          "si": ["marca:llave_bosque","marca:llave_minas","marca:llave_cumbres"],
           "texto": "Llevas las tres llaves. Ve al pie de la puerta de Vega de Cuarzo y colócalas."
         },
         {
-          "si": ["marca:llave_bosque", "marca:llave_minas"],
+          "si": ["marca:llave_bosque","marca:llave_minas"],
           "texto": "Falta la llave de las Cumbres Heladas. Ya llevas las del Bosque Petrificado y las Minas de Cuarzo."
         },
         {
-          "si": ["marca:llave_bosque", "marca:llave_cumbres"],
+          "si": ["marca:llave_bosque","marca:llave_cumbres"],
           "texto": "Falta la llave de las Minas de Cuarzo. Ya llevas las del Bosque Petrificado y las Cumbres Heladas."
         },
         {
-          "si": ["marca:llave_minas", "marca:llave_cumbres"],
+          "si": ["marca:llave_minas","marca:llave_cumbres"],
           "texto": "Falta la llave del Bosque Petrificado. Ya llevas las de las Minas de Cuarzo y las Cumbres Heladas."
         },
         {

@@ -83,6 +83,8 @@ const AYUDA = `(() => {
       return { label, toast: g.hud.toastEl?.textContent ?? '', zone: g.currentZone?.id };
     },
     pos(x, z) { const g = G(); g.playerGroup.position.set(x, 0, z); g.camFocusX = x; g.camFocusZ = z; },
+    rig() { let n = 0, r = null; G().currentZone?.group?.traverse((o) => { if (o.name === 'puerta_escena_rig') { n++; r = o; } }); return { n, hay: !!r, visible: r ? r.visible : null }; },
+    vigilaRig() { const r = G().currentZone?.group?.getObjectByName('puerta_escena_rig'); window.__rigDisp = 0; if (r) r.traverse((o) => { const m = o.material; if (m && !m.userData?.shared) m.addEventListener('dispose', () => { window.__rigDisp++; }); }); return !!r; },
     camara(d) { const g = G(); g.cameraDistancePercent = d; g.smoothCamDist = 11.8 * (d / 100); },
     limpia() { const g = G(); document.getElementById('zona-logo')?.replaceChildren(); document.getElementById('anuncio')?.replaceChildren(); g.hud.toastEl?.classList.remove('visible'); g.hud.toastTimer = 0; },
     cerrarUI() { const g = G(); if (g.screen !== 'playing') { g.closeDialogue?.(true); g.closeMenu?.(false); g.screen = 'playing'; g.hud.showTitle(false); g.updateTouchControls?.(); } },
@@ -144,6 +146,8 @@ try {
   ok('la puerta carga y compone su textura', await ev(`PT.esperaListo()`), 'listo');
   const st0 = await ve();
   ok('0 llaves: cerrada, sin luz, ojo cerrado', st0.huecos === 0 && !st0.abierta && !st0.luz && st0.ojo === 0 && st0.separacion === 0, JSON.stringify(st0));
+  const rig0 = await J(`JSON.stringify(PT.rig())`);
+  ok('sin llaves por colocar: la escena de la puerta no se monta', rig0.n === 0 && !rig0.hay, JSON.stringify(rig0));
   const b0 = await J(`JSON.stringify(PT.botonEn(0,-17.8))`);
   ok('sin llaves sin colocar: boton es «Mirar la puerta»', b0.label === 'Mirar la puerta' && b0.hay, JSON.stringify(b0));
   const mirar0 = await J(`JSON.stringify(PT.pulsaEn(0,-17.8))`);
@@ -180,6 +184,8 @@ try {
   await ev(`(()=>{const g=game.interno; g.progress.marcas=['llave_bosque','llave_minas','llave_cumbres']; g.progress.inventory.crystal_shard_main=1; g.progress.bossesDefeated.centinela=true; g.progress.bossesDefeated.rey_ciego=false; g.progress.discoveredRooms=['vado_ceniza','vega_cuarzo']; g.progress.worldTimeHours=11.0; game.teleport('vega_cuarzo',0,-17.8);})()`);
   await w(300);
   await ev(`PT.esperaListo(); PT.camara(100); PT.pos(0,-17.8); PT.paso(0.1);`);
+  const rigAntes = await J(`JSON.stringify(PT.rig())`);
+  ok('con las 3 llaves por colocar el conjunto ya estaba montado oculto', rigAntes.n === 1 && rigAntes.hay && rigAntes.visible === false, JSON.stringify(rigAntes));
 
   const dirGif = OP + '/_frames';
   fs.rmSync(dirGif, { recursive: true, force: true });
@@ -187,7 +193,9 @@ try {
 
   await ev(`PT.pulsaEn(0,-17.8)`);
   const stEnEscena = await ve();
+  const rigEscena = await J(`JSON.stringify(PT.rig())`);
   ok('inicia la escena de colocacion', stEnEscena.enEscena, JSON.stringify(stEnEscena));
+  ok('al pulsar el boton no se crea otro conjunto: se reutiliza el precreado y se muestra', rigEscena.n === 1 && rigEscena.visible === true, JSON.stringify(rigEscena));
 
   // Paso a 12 fps durante ~14.5 s (174 cuadros) y guarda capturas clave
   const totalCuadros = 174;
@@ -259,8 +267,11 @@ try {
   await ev(`(()=>{const g=game.interno; g.progress.marcas=['llave_bosque','llave_minas','llave_cumbres']; g.progress.inventory.crystal_shard_main=1; g.progress.bossesDefeated.centinela=true; g.progress.discoveredRooms=['vado_ceniza','vega_cuarzo']; game.teleport('vega_cuarzo',0,-17.8);})()`);
   await w(250);
   await ev(`PT.esperaListo(); PT.pulsaEn(0,-17.8); PT.paso(3.4);`); // primera puesta, segunda en vuelo
+  const rigVigilado = await J(`JSON.stringify(PT.vigilaRig())`);
   await ev(`game.teleport('prados_ceniza',0,0)`);
   await w(150);
+  const rigLiberado = await J(`JSON.stringify({dispose:window.__rigDisp,rig:PT.rig()})`);
+  ok('al salir de Vega se libera el conjunto de la escena de la puerta', rigVigilado && rigLiberado.dispose > 0 && rigLiberado.rig.n === 0, JSON.stringify({ viejo: rigVigilado, ...rigLiberado }));
   const mTrasSalir = await J(`JSON.stringify(game.interno.progress.marcas)`);
   ok('salir a mitad de escena conserva llave_* y puesta_bosque sin bloquear camara',
     mTrasSalir.includes('llave_bosque') && mTrasSalir.includes('llave_minas') && mTrasSalir.includes('llave_cumbres') && mTrasSalir.includes('puesta_bosque') && !mTrasSalir.includes('puesta_minas'),

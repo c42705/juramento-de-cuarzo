@@ -63,7 +63,7 @@ export function fichaFragmento(p: PersistentProgress, clave: ClaveFragmento): Ac
     rarity: 'LEGENDARY',
     categoryLabel: _t('fragmentos.categoria'),
     kind: 'key',
-    icon: 'assets/icons/item_seal_pass.png',
+    icon: 'assets/icons/item_seal_fragment.png',
     description: _t('fragmentos.descripcion'),
     nextAction: siguientePasoFragmentos(conEste),
     nextActionQuestType: 'main',

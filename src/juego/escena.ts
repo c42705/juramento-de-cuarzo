@@ -30,7 +30,7 @@ import { GROUNDED_BILLBOARD_Q, CONTACT_SHADOW_MAT, createGroundedSpriteGeometry,
 import { sesionMaz } from './mazmorra';
 import { devuelveRingMat, liberaDashMat } from './efectos';
 import { capturaAltar, entraAltar, vaciaAltar } from './altarHelado';
-import { cancelaEscenaPuerta } from './puertaAltoSello';
+import { cancelaEscenaPuerta, preparaEscenaPuerta } from './puertaAltoSello';
 import type { JuramentoGame } from '../main';
 import { cubierta } from '../world/zonas/piezas';
 import { cancelaPreparacion, marcaZonaPreparada, programaPreparacion } from '../world/zonas/preparador';
@@ -412,6 +412,7 @@ export function montaDecorado(this: JuramentoGame, zoneId: ZoneId): BuiltZone {
   const built = buildZone(zoneId, this.textures, this.progress);
   this.currentZone = built;
   this.scene.add(built.group);
+  if (zoneId === 'vega_cuarzo') preparaEscenaPuerta(this);
 
   // Apply zone lighting & fog
   this.fog.color.setHex(built.fogColor);

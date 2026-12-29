@@ -57,6 +57,60 @@ interface AtaqueSub {
   espera?: number; peso?: number; imparable?: boolean; empuja?: number;
 }
 const ANG_FALLA = 0.48; // ~27.5 deg por pata de la V
+interface FormaFranja { cx: number; cz: number; ang: number; largo: number; ancho: number; }
+/** Forma unica (elipse) de franja y de cada pata de falla_v: la usan el aviso y el dano */
+function formaFranja(x0: number, z0: number, x1: number, z1: number, ancho: number): FormaFranja {
+  const dx = x1 - x0, dz = z1 - z0;
+  return { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, ang: Math.atan2(dz, dx), largo: Math.max(0.01, Math.hypot(dx, dz)), ancho };
+}
+function enFormaFranja(f: FormaFranja, x: number, z: number, margen: number): boolean {
+  const dx = x - f.cx, dz = z - f.cz, c = Math.cos(f.ang), s = Math.sin(f.ang);
+  const u = dx * c + dz * s, v = -dx * s + dz * c, a = f.largo / 2 + margen, b = f.ancho + margen;
+  return (u * u) / (a * a) + (v * v) / (b * b) <= 1;
+}
+function colocaFormaFranja(m: THREE.Mesh, f: FormaFranja, baseX: number, baseZ: number): void {
+  m.position.set(f.cx - baseX, 0.06, f.cz - baseZ);
+  m.rotation.y = -f.ang;
+  m.scale.set(f.largo / 2, 1, f.ancho);
+}
+/** Ultimo punto libre del tramo [x0,z0]->[x1,z1] en casillas solidas; comprueba todo el recorrido */
+function paraEnTramo(solido: Uint8Array, x0: number, z0: number, x1: number, z1: number, faroles: Array<{ x: number; z: number; color?: number }> | null): { x: number; z: number; tipo: 'solido' | 'brasero' | null; farol?: { x: number; z: number; color?: number } } {
+  const sol = (x: number, z: number): boolean => solido[casilla(z) * LADO + casilla(x)] !== 0;
+  const dx = x1 - x0, dz = z1 - z0, dist = Math.hypot(dx, dz);
+  let tSol = Infinity;
+  if (dist > 1e-6) {
+    if (sol(x0, z0)) return { x: x0, z: z0, tipo: 'solido' };
+    const n = Math.max(1, Math.ceil(dist / 0.05));
+    let prev = 0;
+    for (let i = 1; i <= n; i++) {
+      const t = i / n;
+      if (sol(x0 + dx * t, z0 + dz * t)) {
+        let lo = prev, hi = t;
+        for (let k = 0; k < 20; k++) { const mid = (lo + hi) / 2; if (sol(x0 + dx * mid, z0 + dz * mid)) hi = mid; else lo = mid; }
+        tSol = lo;
+        break;
+      }
+      prev = t;
+    }
+  } else if (sol(x0, z0)) return { x: x0, z: z0, tipo: 'solido' };
+  let tBraz = Infinity, hit: { x: number; z: number; color?: number } | undefined;
+  if (faroles) {
+    const RADIO = 1.55, a = dx * dx + dz * dz;
+    for (const f of faroles) {
+      if (f.color !== 0xff9a40) continue;
+      const fx = x0 - f.x, fz = z0 - (f.z - 0.5), c = fx * fx + fz * fz - RADIO * RADIO;
+      if (c <= 0) { if (tBraz > 0) { tBraz = 0; hit = f; } continue; }
+      if (a < 1e-9) continue;
+      const b = 2 * (fx * dx + fz * dz), disc = b * b - 4 * a * c;
+      if (disc < 0) continue;
+      const t = (-b - Math.sqrt(disc)) / (2 * a);
+      if (t >= 0 && t <= 1 && t < tBraz) { tBraz = t; hit = f; }
+    }
+  }
+  if (tBraz < tSol) return { x: x0 + dx * tBraz, z: z0 + dz * tBraz, tipo: 'brasero', farol: hit };
+  if (tSol < Infinity) return { x: x0 + dx * tSol, z: z0 + dz * tSol, tipo: 'solido' };
+  return { x: x1, z: z1, tipo: null };
+}
 const SUB_ATAQUES: Record<string, Record<string, AtaqueSub>> = {
   garza_blanca: {
     picotazo: { cerca: true, min: 0, max: 0.3, aviso: 0.55, dano: 1, zona: 'cono', radio: 3.6, angulo: Math.PI / 5, peso: 0.65 },
@@ -309,28 +363,15 @@ function avisaSubjefe(this: JuramentoGame, e: LiveEnemy, dt: number): void {
     if (q.soltado) {
       const k = Math.min(1, 1 - Math.max(0, e.telegraph) / pega);
       const nx = q.x0 + (q.tx - q.x0) * k, nz = q.z0 + (q.tz - q.z0) * k;
-      // Comprueba choque del Perforador con pilar/muro y del Juez con brasero encendido
+      // Carrera y embate: el tramo entre cuadros no puede cruzar ni acabar en casilla solida
       const mz = this.currentZone?.mazmorra;
       if (mz && (q.id === 'carrera' || q.id === 'embate')) {
-        const s = mz.solido[casilla(nz) * LADO + casilla(nx)];
-        if (q.id === 'carrera' && s !== 0) {
-          e.abierto = 5.0;
-          applyStatus(e.statuses, 'stagger', 5.0);
-          e.staggerGauge = 100;
-          e.telegraph = 0;
-          this.audio.suena('perforador_choque', { volume: 0.9, rate: 1, jitter: 0.05, minGapMs: 40 });
-          this.shakeTimer = Math.max(this.shakeTimer, 0.28);
-          const cupo = consumeCupoImpacto(e.x, e.z);
-          if (cupo > 0.1) this.impactVfx.shatter(e.x, 0.9, e.z, q.dirX ?? 1, 0, escalaCantidad(14, cupo, 4), 0xb078ff);
-          this.spawnWorldFloatingText(e.x, 2.8, e.z, _t('combate.abierto'), 'weak');
-          b.rig.cancelar();
-          recoge(e);
-          e.cooldown = 1.2;
-          return;
-        }
-        if (q.id === 'embate' && this.currentZone?.id === 'campanario_viento') {
-          const hitBraz = mz.faroles.find((f) => f.color === 0xff9a40 && Math.hypot(f.x - nx, f.z - 0.5 - nz) < 1.55);
-          if (hitBraz) {
+        const faroles = q.id === 'embate' && this.currentZone?.id === 'campanario_viento' ? mz.faroles : null;
+        const parada = paraEnTramo(mz.solido, e.x, e.z, nx, nz, faroles);
+        if (parada.tipo) {
+          e.x = parada.x; e.z = parada.z; e.group.position.set(e.x, 0, e.z);
+          if (parada.tipo === 'brasero') {
+            const hitBraz = parada.farol!;
             applyStatus(e.statuses, 'stagger', 3.5);
             e.staggerGauge = 100;
             e.telegraph = 0;
@@ -347,11 +388,38 @@ function avisaSubjefe(this: JuramentoGame, e: LiveEnemy, dt: number): void {
             e.cooldown = 1.2;
             return;
           }
+          if (q.id === 'carrera') {
+            e.abierto = 5.0;
+            applyStatus(e.statuses, 'stagger', 5.0);
+            e.staggerGauge = 100;
+            e.telegraph = 0;
+            this.audio.suena('perforador_choque', { volume: 0.9, rate: 1, jitter: 0.05, minGapMs: 40 });
+            this.shakeTimer = Math.max(this.shakeTimer, 0.28);
+            const cupo = consumeCupoImpacto(e.x, e.z);
+            if (cupo > 0.1) this.impactVfx.shatter(e.x, 0.9, e.z, q.dirX ?? 1, 0, escalaCantidad(14, cupo, 4), 0xb078ff);
+            this.spawnWorldFloatingText(e.x, 2.8, e.z, _t('combate.abierto'), 'weak');
+            b.rig.cancelar();
+            recoge(e);
+            e.cooldown = 1.2;
+            return;
+          }
+          // embate contra muro o pilar: se para en el ultimo punto libre y queda aturdido
+          applyStatus(e.statuses, 'stagger', 3.5);
+          e.staggerGauge = 100;
+          e.telegraph = 0;
+          this.audio.suena('juez_escudo', { volume: 0.9, rate: 0.85, jitter: 0.05, minGapMs: 40 });
+          this.shakeTimer = Math.max(this.shakeTimer, 0.26);
+          b.rig.cancelar();
+          recoge(e);
+          e.cooldown = 1.2;
+          return;
         }
+        e.x = nx; e.z = nz; e.group.position.set(e.x, 0, e.z);
+      } else {
+        e.x = nx;
+        e.z = nz;
+        e.group.position.set(e.x, 0, e.z);
       }
-      e.x = nx;
-      e.z = nz;
-      e.group.position.set(e.x, 0, e.z);
       if ((q.id === 'embestida' || q.id === 'carrera' || q.id === 'embate') && Math.random() < dt * 32) this.impactVfx.dust(e.x, e.z, q.tx >= e.x ? -1 : 1, 1);
     } else {
       q.x0 = e.x; q.z0 = e.z;
@@ -369,9 +437,7 @@ function avisaSubjefe(this: JuramentoGame, e: LiveEnemy, dt: number): void {
   } else if (a.zona === 'falla_v') {
     const L = a.largo ?? 6.2, ang0 = Math.atan2(q.dirZ ?? 0, q.dirX ?? 1), w = a.ancho ?? 0.85;
     const a1 = ang0 - ANG_FALLA, a2 = ang0 + ANG_FALLA;
-    anillo.position.set(Math.cos(a1) * (L / 2), 0.06, Math.sin(a1) * (L / 2));
-    anillo.rotation.y = -a1;
-    anillo.scale.set(L / 2, 1, w);
+    colocaFormaFranja(anillo, formaFranja(q.x0, q.z0, q.x0 + Math.cos(a1) * L, q.z0 + Math.sin(a1) * L, w), e.x, e.z);
     let r2 = e.telegraphRing2;
     if (!r2) {
       r2 = new THREE.Mesh(anillo.geometry, anillo.material);
@@ -380,14 +446,9 @@ function avisaSubjefe(this: JuramentoGame, e: LiveEnemy, dt: number): void {
       e.telegraphRing2 = r2;
     }
     r2.visible = anillo.visible;
-    r2.position.set(Math.cos(a2) * (L / 2), 0.06, Math.sin(a2) * (L / 2));
-    r2.rotation.y = -a2;
-    r2.scale.set(L / 2, 1, w);
+    colocaFormaFranja(r2, formaFranja(q.x0, q.z0, q.x0 + Math.cos(a2) * L, q.z0 + Math.sin(a2) * L, w), e.x, e.z);
   } else if (a.zona === 'franja') {
-    const lx = q.tx - q.x0, lz = q.tz - q.z0, l = Math.max(0.01, Math.hypot(lx, lz));
-    anillo.position.set((q.x0 + q.tx) / 2 - e.x, 0.06, (q.z0 + q.tz) / 2 - e.z);
-    anillo.rotation.y = -Math.atan2(lz, lx);
-    anillo.scale.set(l / 2, 1, a.ancho ?? 1.15);
+    colocaFormaFranja(anillo, formaFranja(q.x0, q.z0, q.tx, q.tz, a.ancho ?? 1.15), e.x, e.z);
     if (e.telegraphRing2) e.telegraphRing2.visible = false;
   } else if (a.zona === 'aullido') {
     anillo.position.set(0, 0.06, 0);
@@ -427,20 +488,17 @@ function golpeaSubjefe(this: JuramentoGame, e: LiveEnemy, dist: number, estado: 
   const empuja = (v: number): void => { const d = Math.max(0.2, Math.hypot(pp.x - e.x, pp.z - e.z)); if (this.playerRecoilTimer > 0 || this.invulnTimer > 0) { this.playerKbVx += ((pp.x - e.x) / d) * v; this.playerKbVz += ((pp.z - e.z) / d) * v; } };
   const enZona = (): boolean => {
     if (a.zona === 'aullido') return false;
-    if (a.zona === 'circulo') return Math.hypot(px - q.tx, pz - q.tz) <= (a.radio ?? 1.15) + 0.25;
-    if (a.zona === 'anillo') { const d = Math.hypot(px - e.x, pz - e.z); return d >= (a.radioMin ?? 0) - 0.25 && d <= (a.radio ?? 1) + 0.25; }
-    if (a.zona === 'franja') {
-      const sx = q.tx - x0, sz = q.tz - z0, l2 = sx * sx + sz * sz;
-      if (l2 < 1e-3) return Math.hypot(px - x0, pz - z0) <= (a.ancho ?? 1) + 0.25;
-      const t = Math.max(0, Math.min(1, ((px - x0) * sx + (pz - z0) * sz) / l2));
-      return Math.hypot(px - (x0 + sx * t), pz - (z0 + sz * t)) <= (a.ancho ?? 1) + 0.25;
+    if (a.zona === 'circulo') {
+      const cx = q.id === 'picado' ? q.tx : e.x, cz = q.id === 'picado' ? q.tz : e.z;
+      return Math.hypot(px - cx, pz - cz) <= (a.radio ?? 1.15) + 0.25;
     }
+    if (a.zona === 'anillo') { const d = Math.hypot(px - e.x, pz - e.z); return d >= (a.radioMin ?? 0) - 0.25 && d <= (a.radio ?? 1) + 0.25; }
+    if (a.zona === 'franja') return enFormaFranja(formaFranja(x0, z0, q.tx, q.tz, a.ancho ?? 1.15), px, pz, 0.25);
     if (a.zona === 'falla_v') {
-      const L = a.largo ?? 6.2, ang0 = Math.atan2(dirZ, dirX), w = (a.ancho ?? 0.85) + 0.25;
+      const L = a.largo ?? 6.2, ang0 = Math.atan2(dirZ, dirX), w = a.ancho ?? 0.85;
       for (const sgn of [-1, 1]) {
-        const ang = ang0 + sgn * ANG_FALLA, sx = Math.cos(ang) * L, sz = Math.sin(ang) * L;
-        const t = Math.max(0, Math.min(1, ((px - x0) * sx + (pz - z0) * sz) / (L * L)));
-        if (Math.hypot(px - (x0 + sx * t), pz - (z0 + sz * t)) <= w) return true;
+        const ang = ang0 + sgn * ANG_FALLA;
+        if (enFormaFranja(formaFranja(x0, z0, x0 + Math.cos(ang) * L, z0 + Math.sin(ang) * L, w), px, pz, 0.25)) return true;
       }
       return false;
     }
@@ -458,8 +516,16 @@ function golpeaSubjefe(this: JuramentoGame, e: LiveEnemy, dist: number, estado: 
   const golpeSon = son.golpe[id];
   if (golpeSon) this.audio.suena(golpeSon, { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 });
   recoge(e);
-  if (id === 'picado' || id === 'embestida' || id === 'carrera' || id === 'embate') {
+  if (id === 'picado' || id === 'embestida') {
     e.x = q.tx; e.z = q.tz; e.antesX = e.x; e.antesZ = e.z; e.group.position.set(e.x, 0, e.z);
+  } else if (id === 'carrera' || id === 'embate') {
+    // Al rematar se queda en el ultimo punto libre; nunca se teletransporta dentro de una casilla solida
+    const mz = this.currentZone?.mazmorra;
+    if (mz && mz.solido[casilla(e.z) * LADO + casilla(e.x)] !== 0) {
+      const p = paraEnTramo(mz.solido, q.x0, q.z0, e.x, e.z, null);
+      e.x = p.x; e.z = p.z;
+    }
+    e.antesX = e.x; e.antesZ = e.z; e.group.position.set(e.x, 0, e.z);
   }
   const cupo = consumeCupoImpacto(e.x, e.z);
   const p = b.rig.punto(kind === 'mastin_brasas' ? 'boca' : 'punta'), qx = e.x + p.x * e.talla, qy = 0.04 + p.y * e.talla;

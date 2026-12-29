@@ -89,7 +89,7 @@ try {
       await ev(`(()=>{const g=game.interno;FR.pon(${JSON.stringify(previo)});const label=FR.abre('${ZONA[clave]}');return label})()`);
       const p = await J(`JSON.stringify(FR.popup())`);
       const esp = esperado(hechos);
-      const bienEsta = p.abierto && p.id === 'fragmento_sello' && p.batch >= 2 && p.nombre === 'Fragmento del sello' && p.cat === 'Objeto clave' && p.desc === DESC && p.next === esp && p.icon.includes('item_seal_pass.png') && p.kind === 'key' && p.stats.includes('Legendario') && p.nextHtml.includes('hl-main');
+      const bienEsta = p.abierto && p.id === 'fragmento_sello' && p.batch >= 2 && p.nombre === 'Fragmento del sello' && p.cat === 'Objeto clave' && p.desc === DESC && p.next === esp && p.icon.includes('item_seal_fragment.png') && p.kind === 'key' && p.stats.includes('Legendario') && p.nextHtml.includes('hl-main');
       if (!bienEsta) { ok = false; detalle.push({ i, clave, next: p.next, esp, id: p.id, batch: p.batch, nombre: p.nombre, cat: p.cat, stats: p.stats, icon: p.icon, kind: p.kind }); }
       await ev(`FR.limpia()`);
     }

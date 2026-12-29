@@ -157,6 +157,7 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
       e.telegraph -= dt;
       ringMat.opacity = 0.76;
       e.telegraphRing.visible = true;
+      const eraBicho = Boolean(e.ataque);
       if (e.ataque) this.avisaBicho(e, dt);
       if (e.rig?.preparando && e.telegraph <= e.rig.pega) e.rig.soltar();
       if (e.rig) e.telegraphRing.scale.setScalar(e.telegraphType === 'salto' ? 1.05 * BOSS_CUERPO[e.phase - 1] * 1.6 : e.arch.attackRange * phaseReachMult);
@@ -189,7 +190,9 @@ export function updateEnemies(this: JuramentoGame, dt: number): void {
         const vfxSt = st && st !== 'haste' ? st : undefined;
 
         if (e.rig?.preparando) e.rig.soltar();
-        if (e.ataque) this.golpeaBicho(e, dist, vfxSt);
+        if (eraBicho && !e.ataque) {
+          // aviso cancelado por choque (pilar, muro o brasero): el anillo ya se oculto y este cuadro no golpea
+        } else if (e.ataque) this.golpeaBicho(e, dist, vfxSt);
         else if (e.rig && e.telegraphType === 'salto') {
           // Salto aplastante: cae donde estaba Sela al empezar el aviso
           const radio = 1.05 * BOSS_CUERPO[e.phase - 1] * 1.6, col = colorJefe(e) ?? 0xff9b38;

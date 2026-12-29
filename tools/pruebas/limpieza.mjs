@@ -180,7 +180,7 @@ try {
       if (await ev(`!!game.interno.practica`)) { montado = true; break; }
     }
     if (!montado) throw new Error(`no monto el muneco en intento ${i + 1}`);
-    await ev(`(()=>{const g=game.interno;if(g.practica){g.practica.paso=3;g.practica.fin=2;game.sim(0.05);}})()`);
+    await ev(`(()=>{const g=game.interno;if(g.practica){g.practica.paso=4;g.practica.fin=2;game.sim(0.05);}})()`);
     const desmontado = await ev(`game.interno.practica===null&&!document.querySelector('#practica')`);
     if (!desmontado) throw new Error(`no desmonto el muneco en intento ${i + 1}`);
     await ev(`game.sim(1)`);

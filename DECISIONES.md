@@ -274,3 +274,4 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 > Como los tres abren al primer custodio y es de fuego, utiliza algo relacionado y también cambia el color de la barrera para que tenga sentido, que tengan esa misma línea.
 
 - La barrera de Vega lleva los tonos del Centinela (dorado y brasa). El dibujo del fragmento sigue esa línea: borradores antes de meterlo.
+- Dibujo del fragmento del sello (29-12): «B», el cristal de fuego con un borde curvo del sello. En `assets/icons/item_seal_fragment.png`; borradores en `arte/fragmento/`.

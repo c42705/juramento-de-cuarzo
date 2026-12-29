@@ -5,7 +5,7 @@ import { factorGlobalVfx } from '../systems/presupuestoVfx';
 import { saveProgress } from '../systems/storage';
 import type { PersistentProgress } from '../types';
 import { evaluateGateUnlocked } from '../world/mapData';
-import { warningTexture } from '../world/scenery';
+import { disposeObject, warningTexture } from '../world/scenery';
 import {
   ALTO,
   ANCHO,
@@ -204,11 +204,24 @@ function getFachada(g: JuramentoGame): { pulsoLuz: number } | null {
 function aseguraRig(g: JuramentoGame): RigEscena | null {
   const z = g.currentZone;
   if (!z || z.id !== 'vega_cuarzo') return null;
-  if (escena.rig && escena.rig.zona === z) return escena.rig;
+  if (escena.rig && escena.rig.zona === z) {
+    // Si el conjunto se creo al montar la zona antes de cargar las imagenes, aplica los recortes al estar listos
+    for (let i = 0; i < HUECOS.length; i++) {
+      const m = escena.rig.cristales[i]?.material as THREE.MeshBasicMaterial | undefined;
+      const tex = creaRecorteHueco(HUECOS[i]);
+      if (m && tex && m.map !== tex) {
+        m.map = tex;
+        m.color.setHex(0xffffff);
+        m.needsUpdate = true;
+      }
+    }
+    return escena.rig;
+  }
 
   const grupo = new THREE.Group();
   grupo.name = 'puerta_escena_rig';
   grupo.renderOrder = 22;
+  grupo.visible = false;
   const texGlow = warningTexture();
 
   const cristales: THREE.Mesh[] = [];
@@ -289,10 +302,56 @@ function aseguraRig(g: JuramentoGame): RigEscena | null {
 function ocultaRig(): void {
   const rig = escena.rig;
   if (!rig) return;
+  rig.grupo.visible = false;
   for (const c of rig.cristales) c.visible = false;
   for (const h of rig.halos) h.visible = false;
   rig.destello.visible = false;
   rig.aro.visible = false;
+}
+
+/** Crea oculto el conjunto de la escena al montar Vega si Sela lleva llaves por colocar */
+export function preparaEscenaPuerta(g: JuramentoGame): void {
+  if (g.currentZone?.id !== 'vega_cuarzo') return;
+  if (llavesPorColocar(g.progress).length === 0) return;
+  const rig = aseguraRig(g);
+  if (!rig) return;
+  ocultaRig();
+  rig.grupo.visible = false;
+}
+
+function juntoAPuerta(g: JuramentoGame): boolean {
+  if (g.screen !== 'playing' || g.currentZone?.id !== 'vega_cuarzo') return false;
+  const p = g.playerGroup.position;
+  return Math.hypot(p.x, p.z + 19.2) <= 2.7;
+}
+
+/** Coloca todas las llaves pendientes sin escena (si la imagen del emblema no carga) */
+function colocaLlavesSinEscena(g: JuramentoGame): void {
+  const cola = llavesPorColocar(g.progress);
+  if (cola.length === 0) return;
+  let nuevas = 0;
+  for (const idx of cola) if (agregaPuesta(g.progress, idx)) nuevas++;
+  const emb = getEmblema(g);
+  const todas = puertaCompleta(g.progress);
+  if (emb) {
+    emb.limpiaEscena();
+    if (todas && evaluateGateUnlocked('gate.alto_sello_ascent', g.progress)) emb.fijaSeparacion(SEPARACION_MAX);
+    emb.repinta();
+  }
+  g.refreshQuestMarkers();
+  revisaMisiones(g);
+  void saveProgress(g.snapshotProgress());
+  if (todas) {
+    g.hud.toast(
+      evaluateGateUnlocked('gate.alto_sello_ascent', g.progress)
+        ? _t('puerta.abierta')
+        : _t('puerta.todas_faltan_esquirla'),
+      3.2,
+      true
+    );
+  } else if (nuevas > 0) {
+    g.hud.toast(_t('puerta.colocadas', { p0: nuevas }), 2.4);
+  }
 }
 
 function mascaraActual(p: PersistentProgress): number {
@@ -311,10 +370,16 @@ export function iniciaEscenaPuerta(g: JuramentoGame): boolean {
 
   const emb = getEmblema(g);
   if (emb && !emb.listo) {
-    // Asegura imagenes cargadas para el recorte antes de arrancar
-    void cargaEmblema().then(() => {
-      if (!escena.activa && g.currentZone?.id === 'vega_cuarzo') iniciaEscenaPuerta(g);
-    });
+    // Asegura imagenes cargadas para el recorte antes de arrancar; si fallan, coloca las llaves sin escena
+    void cargaEmblema()
+      .then(() => {
+        if (escena.activa || !juntoAPuerta(g)) return;
+        iniciaEscenaPuerta(g);
+      })
+      .catch(() => {
+        if (!juntoAPuerta(g)) return;
+        colocaLlavesSinEscena(g);
+      });
     return false;
   }
 
@@ -345,7 +410,8 @@ export function iniciaEscenaPuerta(g: JuramentoGame): boolean {
     emb.repinta();
   }
 
-  aseguraRig(g);
+  const rig = aseguraRig(g);
+  if (rig) rig.grupo.visible = true;
   g.audio.suena('llave', { volume: 0.72, rate: 1, jitter: 0.04, minGapMs: 40 }, () => g.audio.sfx('ui'));
   return true;
 }
@@ -383,13 +449,21 @@ export function cancelaEscenaPuerta(g: JuramentoGame): void {
   if (!escena.activa && !escena.rig) return;
   escena.activa = false;
   escena.cola = [];
+  escena.indiceCola = 0;
+  escena.tLocal = 0;
+  escena.tTotal = 0;
   escena.camT = 0;
   ocultaRig();
   const fac = getFachada(g);
   if (fac) fac.pulsoLuz = 0;
   const emb = getEmblema(g);
   if (emb) emb.limpiaEscena();
+  const rig = escena.rig;
   escena.rig = null;
+  if (rig) {
+    rig.grupo.parent?.remove(rig.grupo);
+    disposeObject(rig.grupo);
+  }
 }
 
 /** Salta la escena con la tecla de siempre; el resultado es identico. */
