@@ -19,6 +19,7 @@ import { casilla } from '../world/zonas/plano';
 import { BOSS_TALLA, GROUNDED_BILLBOARD_Q, COLOR_DESPERTAR, uAcerca, empujarDeColisionadores } from './comun';
 import type { JuramentoGame } from '../main';
 import { muestraDerrota, tickAscua } from './dano';
+import { camaraEscenaPuerta } from './puertaAltoSello';
 export function actualizaCamara(g: JuramentoGame, rawDt: number, camDist: number): { px: number; pz: number; liveBoss: any } {
   // Strict 45-degree diorama camera scaled by user's cameraDistance setting!
   const px = g.playerGroup.position.x;
@@ -85,6 +86,15 @@ export function actualizaCamara(g: JuramentoGame, rawDt: number, camDist: number
     const alzaCerca = distCerca * 0.536;
     targetCamDist += (distCerca - targetCamDist) * f;
     targetAlza += (alzaCerca - targetAlza) * f;
+  }
+
+  const escenaP = camaraEscenaPuerta();
+  if (escenaP.activo && escenaP.t > 0) {
+    const ke = escenaP.t * escenaP.t * (3 - 2 * escenaP.t);
+    targetFocusX += (escenaP.focusX - targetFocusX) * ke;
+    targetFocusZ += (escenaP.focusZ - targetFocusZ) * ke;
+    targetCamDist += (escenaP.dist - targetCamDist) * ke;
+    targetAlza += (escenaP.alza - targetAlza) * ke;
   }
 
   const camLerp = Math.min(1, rawDt * (liveBoss ? 5.2 : 7.5));

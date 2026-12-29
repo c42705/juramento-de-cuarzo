@@ -1,5 +1,6 @@
 import { t as _t } from '../i18n/index';
 import type { AcquisitionPopupPayload, PersistentProgress } from '../types';
+import { mayuscula, textoSiguientePaso, unePistas } from './coleccionTres';
 
 /** Los tres fragmentos del sello que abren la barrera de la Vega de Cuarzo */
 export type ClaveFragmento = 'garza' | 'mastin' | 'confesor';
@@ -33,8 +34,6 @@ export function claveConseguida(p: PersistentProgress): ClaveFragmento | undefin
   return CLAVES_FRAGMENTO.find((k) => p.fragmentos?.[k]);
 }
 
-const mayuscula = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
-
 /** Pista de dónde está un fragmento; con mayúscula inicial si abre frase */
 export function pistaFragmento(clave: ClaveFragmento, inicioFrase = false): string {
   const t = _t(PISTA[clave]);
@@ -43,20 +42,11 @@ export function pistaFragmento(clave: ClaveFragmento, inicioFrase = false): stri
 
 /** Texto del siguiente paso para un fragmento, calculado con lo que ya lleva Sela */
 export function siguientePasoFragmentos(p: PersistentProgress): string {
-  const faltan = faltanFragmentos(p);
-  const llevas = CLAVES_FRAGMENTO.length - faltan.length;
-  if (faltan.length === 0) return _t('fragmentos.siguiente_tres');
-  if (faltan.length === 2) {
-    return _t('fragmentos.siguiente_dos', {
-      p0: llevas,
-      p1: pistaFragmento(faltan[0], false),
-      p2: pistaFragmento(faltan[1], true),
-    });
-  }
-  if (faltan.length === 1) {
-    return _t('fragmentos.siguiente_uno', { p0: llevas, p1: pistaFragmento(faltan[0], false) });
-  }
-  return _t('fragmentos.siguiente_uno', { p0: llevas, p1: pistaFragmento(faltan[0], false) });
+  return textoSiguientePaso(faltanFragmentos(p), CLAVES_FRAGMENTO.length, pistaFragmento, {
+    tres: 'fragmentos.siguiente_tres',
+    dos: 'fragmentos.siguiente_dos',
+    uno: 'fragmentos.siguiente_uno',
+  });
 }
 
 /**
@@ -103,7 +93,5 @@ export function listaPistasFragmentosHtml(p: PersistentProgress): string {
 
 /** Aviso de la barrera: cuántos lleva y solo los que faltan, con su sitio; frases en mayúscula */
 export function pistasFaltantes(p: PersistentProgress): string {
-  return faltanFragmentos(p)
-    .map((k, i) => pistaFragmento(k, i > 0))
-    .join(' ');
+  return unePistas(faltanFragmentos(p), pistaFragmento);
 }

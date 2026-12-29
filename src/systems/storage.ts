@@ -7,6 +7,7 @@ import { ordenValido } from '../data/hechizosArma';
 import { CRAFT_RECIPES, RECETAS_INICIALES, recetasHeredadas } from '../data/recipes';
 import { deleteState, loadState, saveState } from '@pillowfort/web-kit/platform';
 import { idiomaInicial } from '../i18n';
+import { reparaLlaves } from '../juego/llaves';
 import type { AccessoryId, ArmorId, PersistentProgress, PostFxLevel, SpellId, UserSettings, WeaponId, ZoneId } from '../types';
 import { leeEquipos } from './equipos';
 import { deEscalaVieja, expParaSubir, nivelInicial, NIVEL_MAX } from './nivel';
@@ -257,6 +258,9 @@ export async function loadProgress(clave = SAVE_KEY): Promise<{ hasSave: boolean
     // Partidas de antes de las armas de los subjefes: quien ya tiene un fragmento recibe su receta
     for (const [frag, receta] of [['garza', 'craft_salt_saber_t2'], ['mastin', 'craft_ash_greatsword_t2'], ['confesor', 'craft_quartz_estoc_t3']] as const)
       if (fragmentos[frag] && !discoveredRecipes.includes(receta)) discoveredRecipes.push(receta);
+    if (((inventory.verdict_part_1 ?? 0) > 0 || (inventory.verdict_part_2 ?? 0) > 0 || (inventory.verdict_part_3 ?? 0) > 0) && !discoveredRecipes.includes('craft_night_verdict')) {
+      discoveredRecipes.push('craft_night_verdict');
+    }
     const merged: PersistentProgress = {
       ...def,
       ...raw,
@@ -335,6 +339,7 @@ export async function loadProgress(clave = SAVE_KEY): Promise<{ hasSave: boolean
     }
     merged.ordenHechizos = ordenHechizos;
     merged.marcas = Array.isArray(raw.marcas) ? raw.marcas.filter((x) => typeof x === 'string') : [];
+    reparaLlaves(merged.marcas, merged.inventory);
     merged.misionPasos = Object.fromEntries(Object.entries(raw.misionPasos ?? {}).filter(([k, v]) => k in MISIONES && Number.isInteger(v?.paso) && Number.isFinite(v?.cuenta)));
     // partidas de antes: lo ya cumplido cuenta como premiado
     merged.misionesHechas = Array.isArray(raw.misionesHechas)

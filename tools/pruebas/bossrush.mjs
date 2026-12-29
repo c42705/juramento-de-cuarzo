@@ -47,8 +47,8 @@ try {
   ve(await S(`return g.hud.getVisibleTitleButtons().map(b=>b.textContent).join('|')`) === 'Nueva Partida|Continuar|Boss Rush|Opciones', 'el boton sale en el menu, entre Continuar y Opciones');
   await S(`document.getElementById('btn-rush').click()`);
   ve(await hasta(`g.rush&&g.screen==='playing'&&g.enemies.length===1`), 'empieza con un solo rival');
-  const orden = ['garza_blanca', 'mastin_brasas', 'confesor_pendulo', 'centinela', 'maren', 'rey_ciego'];
-  for (let i = 0; i < 6; i++) {
+  const orden = ['garza_blanca', 'mastin_brasas', 'confesor_pendulo', 'centinela', 'viejo_ambar', 'maren', 'perforador_geoda', 'juez_campana', 'rey_ciego'];
+  for (let i = 0; i < orden.length; i++) {
     const e = await S(`const e=g.enemies.filter(e=>!e.dead);return JSON.stringify({n:e.length,kind:e[0]?.arch.kind,nivel:e[0]?.nivel,pasiva:!!e[0]?.pasiva,noc:!!e[0]?.nocturno,llena:p.hp===p.maxHp&&p.atb===4,zona:p.zone,d:+Math.hypot(e[0]?.x-g.playerGroup.position.x,e[0]?.z-g.playerGroup.position.z).toFixed(1),poc:p.inventory.potion_minor,sigue:${i}===0||p.score===777})`);
     ve(e.n === 1 && e.kind === orden[i] && e.nivel >= 72 && !e.pasiva && !e.noc && e.llena && e.d < 14 && e.poc === (i ? 4 : 5) && e.sigue, `combate ${i + 1}: ${orden[i]}, a la altura de Sela y ella entera`, e);
     await S(`p.hp=p.maxHp=99999`); await sim(3); await w(500); await foto('rush_' + i);
@@ -69,7 +69,7 @@ try {
     await S(`const e=g.enemies.find(e=>!e.dead&&e.arch.kind==='${orden[i]}');e.invulnerable=false;e.phase=3;e.phaseTransitionState='none';e.hp=1;g.damageEnemy(e,9999,'crystal')`);
     const m1 = await S(`return JSON.stringify([p.coins,p.xp,p.pendingBossDrops.length,g.liveCoinPickups.length])`);
     ve(JSON.stringify(m0) === JSON.stringify(m1), `combate ${i + 1}: sin botin ni experiencia`, m1);
-    if (i < 5) ve(await hasta(`(()=>{for(let i=0;i<10&&g.rush.i===${i};i++)game.sim(.05);return g.rush.i===${i + 1}})()`), `combate ${i + 1}: tras un respiro pasa al siguiente`);
+    if (i < orden.length - 1) ve(await hasta(`(()=>{for(let i=0;i<10&&g.rush.i===${i};i++)game.sim(.05);return g.rush.i===${i + 1}})()`), `combate ${i + 1}: tras un respiro pasa al siguiente`);
   }
   ve(await hasta(`(()=>{for(let i=0;i<10&&g.screen==='playing';i++)game.sim(.05);return g.hud.endingModal.classList.contains('visible')})()`), 'al caer el sexto salen los resultados', await S(`return g.hud.endingBody.innerText.replace(/\\s+/g,' ').slice(0,260)`));
   await w(600); await foto('rush_fin');

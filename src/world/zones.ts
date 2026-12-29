@@ -19,6 +19,9 @@ import { camaraHorno } from './zonas/camaraHorno';
 import { colocaLugares, colocaPersonajes } from './zonas/personajes';
 import { absideCoro } from './zonas/absideCoro';
 import { altarHelado } from './zonas/altarHelado';
+import { raizPadre } from './zonas/raizPadre';
+import { vetaMadre } from './zonas/vetaMadre';
+import { campanarioViento } from './zonas/campanarioViento';
 export type { ZonePortal, ZoneInteractable, EnemySpawn, ColliderCircle, ZoneQuartzDust, BuiltZone, SharedTextures } from './zonas/comun';
 
 /** Cada zona vive en su archivo de zonas/ */
@@ -40,6 +43,9 @@ export const ZONAS: Record<ZoneId, (o: Obra) => void> = {
   camara_horno: camaraHorno,
   abside_coro: absideCoro,
   altar_helado: altarHelado,
+  raiz_padre: raizPadre,
+  veta_madre: vetaMadre,
+  campanario_viento: campanarioViento,
 };
 
 export function buildZone(

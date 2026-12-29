@@ -140,6 +140,9 @@ export const NIVEL_ZONA: Record<ZoneId, [number, number]> = {
   camara_horno: [17, 21],
   abside_coro: [22, 25],
   altar_helado: [13, 17],
+  raiz_padre: [40, 45],
+  veta_madre: [55, 64],
+  campanario_viento: [65, 77],
 };
 
 export interface CustodiosVencidos { centinela?: boolean; maren?: boolean; rey_ciego?: boolean; }

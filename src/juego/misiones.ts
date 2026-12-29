@@ -17,6 +17,13 @@ import { RECETA_ALTAR_HELADO } from '../data/recipes';
 import { descubreReceta } from './recetas';
 import { interactuaAltar, interactuaReliquiaAltar, portalCerradoAltar } from './altarHelado';
 import { abrePagina, enciendeVela, razonPuertaAltoSello } from './abadesa';
+import {
+  escenaPuertaActiva,
+  iniciaEscenaPuerta,
+  llavesPorColocar,
+  puertaCompleta,
+  textoMirarPuerta,
+} from './puertaAltoSello';
 import { ordenArma, refrescaHechizos } from '../systems/equipos';
 import { vidaMaxima } from '../systems/progression';
 import { saveProgress } from '../systems/storage';
@@ -361,8 +368,41 @@ export function updateProximityPrompts(this: JuramentoGame): void {
     }
   }
 
+  if (escenaPuertaActiva()) return;
   if (interactuaAltar.call(this, px, pz)) return;
   if (this.interactuaMazmorra(px, pz)) return;
+
+  // Puerta del emblema de Alto Sello (Vega de Cuarzo): colocar llaves o mirar los huecos que faltan
+  if (this.currentZone.id === 'vega_cuarzo' && !puertaCompleta(this.progress)) {
+    const porColocar = llavesPorColocar(this.progress);
+    const gateUnlocked = evaluateGateUnlocked('gate.alto_sello_ascent', this.progress);
+    const dPuerta = Math.hypot(px, pz + 19.2);
+    const dPortal = Math.hypot(px, pz + 19.6);
+    const debeMostrarColocar =
+      porColocar.length > 0 && dPuerta <= 2.7 && (!gateUnlocked || dPortal > 1.15);
+    const debeMostrarMirar =
+      porColocar.length === 0 && !gateUnlocked && dPuerta <= 2.7;
+
+    if (debeMostrarColocar) {
+      this.nearestInteractLabel = _t('puerta.boton_colocar');
+      this.nearestInteractAction = () => {
+        iniciaEscenaPuerta(this);
+      };
+      return;
+    }
+    if (debeMostrarMirar) {
+      this.nearestInteractLabel = _t('puerta.boton_mirar');
+      this.nearestInteractAction = () => {
+        this.audio.uiSfx('cancel', 1.0, 'puerta_cerrada');
+        const msg =
+          (this.progress.inventory.crystal_shard_main ?? 0) > 0
+            ? textoMirarPuerta(this.progress)
+            : razonPuertaAltoSello(this.progress);
+        this.hud.toast(msg, 3.2);
+      };
+      return;
+    }
+  }
 
   // Check portals (enforcing gate.* and key-item progression gates)
   for (const portal of this.currentZone.portals) {
@@ -381,14 +421,17 @@ export function updateProximityPrompts(this: JuramentoGame): void {
       if (!gateUnlocked) {
         const reqKey = portal.requiresKeyItem;
         const keyName = reqKey ? ITEMS[reqKey]?.name ?? _t('juego.misiones.objeto_clave') : _t('juego.misiones.romper_antes_su_sello');
-        this.nearestInteractLabel = _t('juego.misiones.sellado', { p0: portal.gateId ? _t('juego.misiones.requiere', { p0: keyName }) : keyName });
+        const esLlaveSala = portal.gateId === 'gate.raiz_padre' || portal.gateId === 'gate.veta_madre' || portal.gateId === 'gate.campanario_viento';
+        this.nearestInteractLabel = esLlaveSala && portal.lockedReason
+          ? portal.lockedReason
+          : _t('juego.misiones.sellado', { p0: portal.gateId ? _t('juego.misiones.requiere', { p0: keyName }) : keyName });
         this.nearestInteractAction = () => {
           this.audio.uiSfx('cancel', 1.0, 'puerta_cerrada');
           const msg =
-            portal.gateId === 'gate.alto_sello_ascent' && !(this.progress.inventory.crystal_shard_main > 0)
+            portal.gateId === 'gate.alto_sello_ascent'
               ? razonPuertaAltoSello(this.progress)
               : portal.lockedReason ?? _t('juego.misiones.paso_sellado_requiere_para_avanzar', { p0: keyName });
-          this.hud.toast(msg, 2.8);
+          this.hud.toast(msg, 3.0);
         };
         return;
       }

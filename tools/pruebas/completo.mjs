@@ -602,9 +602,27 @@ try {
   // Guardar y recargar tramo 3 (Minas + 3 equipos)
   await recargaYComprueba('tramo 3 Minas', `JSON.stringify([${S}.equipos.length,${S}.mazmorras.includes('minas_cuarzo:c17_19'),${S}.bossesDefeated.maren,RC.g.currentZone.id])`);
 
-  // 10. Alto Sello: antesala segura con Clerigo -> Rey Ciego -> Guardar/recargar -> Final + Creditos -> Titulo con Continuar
-  await paso('Alto Sello: antesala segura, Rey Ciego y reliquia', `(()=>{
-    const e=RC.viajeRapido('vega_cuarzo')||RC.portal('alto_sello'); if(e) return e;
+  // 10. Alto Sello: colocar las tres llaves en la puerta -> antesala segura con Clerigo -> Rey Ciego -> Guardar/recargar -> Final + Creditos -> Titulo con Continuar
+  await paso('Alto Sello: antesala segura, Rey Ciego y reliquia', `(async()=>{
+    const e=RC.viajeRapido('vega_cuarzo'); if(e) return e;
+    if(!(${S}.marcas||[]).includes('puesta_cumbres')){
+      for(let k=0;k<80;k++){
+        const emb=RC.g.currentZone?.group?.getObjectByName('puerta_emblema')?.userData?.emblema;
+        if(emb?.listo) break;
+        await new Promise(r=>setTimeout(r,50));
+      }
+      const m=${S}.marcas||(${S}.marcas=[]);
+      for(const k of ['llave_bosque','llave_minas','llave_cumbres']) if(!m.includes(k)) m.push(k);
+      RC.g.playerGroup.position.set(0,0,-17.8);
+      RC.g.camFocusX=0; RC.g.camFocusZ=-17.8;
+      RC.g.updateProximityPrompts();
+      if(RC.g.nearestInteractLabel!=='Colocar la llave') return 'NO falta boton Colocar la llave: '+RC.g.nearestInteractLabel;
+      RC.g.nearestInteractAction();
+      // avanzar escena completa (3*3s + 5s = 14s)
+      for(let i=0;i<900;i++) RC.g.stepSimulation(1/60);
+      if(!['puesta_bosque','puesta_minas','puesta_cumbres'].every(k=>${S}.marcas.includes(k))) return 'NO se colocaron las tres llaves';
+    }
+    const e2=RC.portal('alto_sello'); if(e2) return e2;
     const hp0=${S}.hp; RC.sim(3.0);
     if(${S}.hp<hp0) return 'NO segura la antesala ('+${S}.hp+'/'+hp0+')';
     // Hablar con Clerigo en antesala

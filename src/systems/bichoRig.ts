@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { ATLAS_BICHOS, BICHOS, type VistaBicho } from '../data/bichosVistas';
 import { ATLAS_SUBJEFES, SUBJEFES as VISTAS_SUBJEFES } from '../data/subjefesVistas';
+import { ATLAS_SUBJEFES_LLAVES, SUBJEFES_LLAVES as VISTAS_SUBJEFES_LLAVES } from '../data/subjefesLlavesVistas';
 import { LIBRO, type Clip, type LibroBicho, type Pose } from '../data/bichosLibreto';
 import { LIBRO as LIBRO_SUBJEFES } from '../data/subjefesLibreto';
+import { LIBRO_LLAVES as LIBRO_SUBJEFES_LLAVES } from '../data/subjefesLlavesLibreto';
 
 /**
  * Enemigo comun con huesos, cortado de su propio dibujo (tools/jefes/bichos.py). Poses y ataques en data/bichosLibreto.ts.
@@ -11,10 +13,13 @@ import { LIBRO as LIBRO_SUBJEFES } from '../data/subjefesLibreto';
  */
 export const ATLAS_BICHO = 'assets/jefes/bichos.webp';
 export const ATLAS_SUBJEFE = 'assets/jefes/subjefes.webp';
+export const ATLAS_SUBJEFE_LLAVES = 'assets/jefes/subjefes_llaves.webp';
 const RUTA: Record<string, string> = { errante_ceniza: 'errante', vigia_escarcha: 'acolito', sabueso_tormenta: 'sabueso', acolito_inquisidor: 'acolito' };
-export const figuraBicho = (kind: string): string | null => (RUTA[kind] ?? (kind in BICHOS ? kind : kind in VISTAS_SUBJEFES ? kind : null));
-export const esSubjefeBicho = (kind: string): boolean => kind in VISTAS_SUBJEFES;
-export const vistaBicho = (kind: string): VistaBicho => { const f = figuraBicho(kind)!; return VISTAS_SUBJEFES[kind] ?? BICHOS[kind] ?? BICHOS[f]; };
+export const esSubjefeLlaves = (kind: string): boolean => kind in VISTAS_SUBJEFES_LLAVES;
+export const atlasSubjefeDe = (kind: string): string => (esSubjefeLlaves(kind) ? ATLAS_SUBJEFE_LLAVES : ATLAS_SUBJEFE);
+export const figuraBicho = (kind: string): string | null => (RUTA[kind] ?? (kind in BICHOS ? kind : kind in VISTAS_SUBJEFES || kind in VISTAS_SUBJEFES_LLAVES ? kind : null));
+export const esSubjefeBicho = (kind: string): boolean => kind in VISTAS_SUBJEFES || kind in VISTAS_SUBJEFES_LLAVES;
+export const vistaBicho = (kind: string): VistaBicho => { const f = figuraBicho(kind)!; return VISTAS_SUBJEFES[kind] ?? VISTAS_SUBJEFES_LLAVES[kind] ?? BICHOS[kind] ?? BICHOS[f]; };
 
 interface Pieza { hueso: number; blanda: boolean; v0: number; n: number }
 const G = 6;
@@ -62,10 +67,10 @@ export class BichoRig {
   avance = 0;
 
   constructor(kind: string) {
-    const f = figuraBicho(kind)!, sub = esSubjefeBicho(kind);
-    const v = (this.v = sub ? VISTAS_SUBJEFES[f] : BICHOS[kind] ?? BICHOS[f]);
-    this.lib = sub ? LIBRO_SUBJEFES[f] : LIBRO[f];
-    const atlas = sub ? ATLAS_SUBJEFES : ATLAS_BICHOS;
+    const f = figuraBicho(kind)!, sub = esSubjefeBicho(kind), llave = esSubjefeLlaves(kind);
+    const v = (this.v = llave ? VISTAS_SUBJEFES_LLAVES[f] : sub ? VISTAS_SUBJEFES[f] : BICHOS[kind] ?? BICHOS[f]);
+    this.lib = llave ? LIBRO_SUBJEFES_LLAVES[f] : sub ? LIBRO_SUBJEFES[f] : LIBRO[f];
+    const atlas = llave ? ATLAS_SUBJEFES_LLAVES : sub ? ATLAS_SUBJEFES : ATLAS_BICHOS;
     this.sentido = v.mira;
     const X = (x: number): number => ((x - v.huesos.raiz[1]) * v.mira) / v.alto, Y = (y: number): number => (v.suelo - y) / v.alto;
     const mete = (h: string): void => {

@@ -33,6 +33,12 @@
   "arquetipos.mastin_brasas.weaknessLabel": "Frost",
   "arquetipos.confesor_pendulo.name": "Pendulum Confessor",
   "arquetipos.confesor_pendulo.weaknessLabel": "Fire",
+  "arquetipos.viejo_ambar.name": "Amber Elder",
+  "arquetipos.viejo_ambar.weaknessLabel": "Fire",
+  "arquetipos.perforador_geoda.name": "Geode Driller",
+  "arquetipos.perforador_geoda.weaknessLabel": "Shadow",
+  "arquetipos.juez_campana.name": "Bell Judge",
+  "arquetipos.juez_campana.weaknessLabel": "Fire",
   "arquetipos.centinela.name": "Quartz Sentinel",
   "arquetipos.centinela.custodianTitle": "First Warden · The Vigil",
   "arquetipos.centinela.phaseNames.0": "Phase I · Amber Vigil",
@@ -56,5 +62,8 @@
   "arquetipos.rey_ciego.weaponAttackName": "Verdict Thrust",
   "subjefes.0.nombre": "White Heron of the Salt Flats",
   "subjefes.1.nombre": "Ember Mastiff",
-  "subjefes.2.nombre": "Pendulum Confessor"
+  "subjefes.2.nombre": "Pendulum Confessor",
+  "subjefes.3.nombre": "Amber Elder",
+  "subjefes.4.nombre": "Geode Driller",
+  "subjefes.5.nombre": "Bell Judge"
 }

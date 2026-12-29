@@ -54,6 +54,48 @@
         { "texto": "Busca la Llave de cuarzo en el cofre del molino, en el Sendero del Molino." }
       ]
     },
+    "mq_llaves_sello": {
+      "tipo": "principal",
+      "titulo": "Las tres llaves del Sello",
+      "resumen": "Reúne las tres llaves y colócalas en la puerta de Alto Sello",
+      "descripcion": "La puerta de [[q:mq_llaves_sello:Alto Sello]] en Vega de Cuarzo pide tres llaves: Bosque Petrificado, Minas de Cuarzo y Cumbres Heladas. Consíguelas y colócalas en sus huecos.",
+      "zona": "vega_cuarzo",
+      "disponible": "vencido:maren o vencido:rey_ciego",
+      "completa": ["marca:puesta_bosque", "marca:puesta_minas", "marca:puesta_cumbres"],
+      "pasos": [
+        {
+          "si": ["marca:llave_bosque", "marca:llave_minas", "marca:llave_cumbres"],
+          "texto": "Llevas las tres llaves. Ve al pie de la puerta de Vega de Cuarzo y colócalas."
+        },
+        {
+          "si": ["marca:llave_bosque", "marca:llave_minas"],
+          "texto": "Falta la llave de las Cumbres Heladas. Ya llevas las del Bosque Petrificado y las Minas de Cuarzo."
+        },
+        {
+          "si": ["marca:llave_bosque", "marca:llave_cumbres"],
+          "texto": "Falta la llave de las Minas de Cuarzo. Ya llevas las del Bosque Petrificado y las Cumbres Heladas."
+        },
+        {
+          "si": ["marca:llave_minas", "marca:llave_cumbres"],
+          "texto": "Falta la llave del Bosque Petrificado. Ya llevas las de las Minas de Cuarzo y las Cumbres Heladas."
+        },
+        {
+          "si": "marca:llave_bosque",
+          "texto": "Ya llevas la llave del Bosque Petrificado. Faltan las de las Minas de Cuarzo y las Cumbres Heladas."
+        },
+        {
+          "si": "marca:llave_minas",
+          "texto": "Ya llevas la llave de las Minas de Cuarzo. Faltan las del Bosque Petrificado y las Cumbres Heladas."
+        },
+        {
+          "si": "marca:llave_cumbres",
+          "texto": "Ya llevas la llave de las Cumbres Heladas. Faltan las del Bosque Petrificado y las Minas de Cuarzo."
+        },
+        {
+          "texto": "Busca las tres llaves: Bosque Petrificado, Minas de Cuarzo y Cumbres Heladas. Después colócalas en la puerta de Vega de Cuarzo."
+        }
+      ]
+    },
     "mq_rey_ciego": {
       "tipo": "principal",
       "titulo": "Tercer Custodio · El Rey Ciego",
@@ -61,7 +103,13 @@
       "descripcion": "Asciende al norte de Vega de Cuarzo hacia [[q:mq_rey_ciego:Alto Sello]] y vence al [[q:mq_rey_ciego:Rey Ciego]] frente al altar.",
       "zona": "alto_sello",
       "jefe": "rey_ciego",
-      "disponible": ["vencido:maren o vencido:rey_ciego", "vencido:centinela o vencido:rey_ciego"],
+      "disponible": [
+        "vencido:maren o vencido:rey_ciego",
+        "vencido:centinela o vencido:rey_ciego",
+        "marca:puesta_bosque o visitada:alto_sello o vencido:rey_ciego",
+        "marca:puesta_minas o visitada:alto_sello o vencido:rey_ciego",
+        "marca:puesta_cumbres o visitada:alto_sello o vencido:rey_ciego"
+      ],
       "completa": "vencido:rey_ciego",
       "pasos": [
         { "si": "en:alto_sello", "texto": "Enfrenta y derrota al Rey Ciego frente al altar carmesí (débil a Cristal y Fuego)." },

@@ -28,14 +28,45 @@ export function evaluateGateUnlocked(gateId: GateId, progress: PersistentProgres
       return progress.bossesDefeated.centinela;
     case 'gate.quartz_mines':
       return progress.bossesDefeated.maren;
-    case 'gate.alto_sello_ascent':
-      return (progress.inventory.crystal_shard_main ?? 0) > 0 && progress.bossesDefeated.centinela;
+    case 'gate.alto_sello_ascent': {
+      // Quien ya visito Alto Sello o vencio al Rey Ciego conserva el paso (pero puede colocar las llaves igual)
+      if ((progress.discoveredRooms ?? []).includes('alto_sello') || progress.bossesDefeated.rey_ciego) {
+        return true;
+      }
+      const marcas = progress.marcas ?? [];
+      const todasPuestas =
+        marcas.includes('puesta_bosque') &&
+        marcas.includes('puesta_minas') &&
+        marcas.includes('puesta_cumbres');
+      return (progress.inventory.crystal_shard_main ?? 0) > 0 && progress.bossesDefeated.centinela && todasPuestas;
+    }
     case 'gate.sala_balsa':
       return Boolean(progress.subjefesVencidos?.garza);
     case 'gate.sala_horno':
       return Boolean(progress.subjefesVencidos?.mastin);
     case 'gate.sala_abside':
       return Boolean(progress.subjefesVencidos?.confesor);
+    case 'gate.raiz_padre':
+      return progress.mazmorras.includes('bosque_petrificado:S10_18') ||
+        (progress.mazmorras.includes('bosque_petrificado:o7_4') &&
+         progress.mazmorras.includes('bosque_petrificado:o18_14') &&
+         progress.mazmorras.includes('bosque_petrificado:o5_17'));
+    case 'gate.veta_madre':
+      return progress.mazmorras.includes('minas_cuarzo:V19_17') ||
+        (progress.mazmorras.includes('minas_cuarzo:l17_9') &&
+         progress.mazmorras.includes('minas_cuarzo:l18_14') &&
+         progress.mazmorras.includes('minas_cuarzo:l18_16'));
+    case 'gate.campanario_viento':
+      return progress.mazmorras.includes('cumbres_heladas:S10_5') ||
+        (progress.mazmorras.includes('cumbres_heladas:i4_7') &&
+         progress.mazmorras.includes('cumbres_heladas:i16_11') &&
+         progress.mazmorras.includes('cumbres_heladas:i15_18'));
+    case 'gate.sala_raiz':
+      return Boolean(progress.subjefesVencidos?.viejo);
+    case 'gate.sala_veta':
+      return Boolean(progress.subjefesVencidos?.perforador);
+    case 'gate.sala_campanario':
+      return Boolean(progress.subjefesVencidos?.juez);
   }
 }
 

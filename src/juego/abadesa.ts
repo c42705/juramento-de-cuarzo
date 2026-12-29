@@ -127,12 +127,7 @@ export function sincronizaAbadesa(g: JuramentoGame): void {
   uneEsquirla(g);
 }
 
-/** Texto literal de puerta cerrada en la subida a Alto Sello según qué mitad falte. */
-export function razonPuertaAltoSello(p: PersistentProgress): string {
-  if ((p.inventory.shard_half_abadesa ?? 0) > 0) return _t('abadesa.puerta_falta_maren');
-  if ((p.inventory.shard_half_maren ?? 0) > 0) return _t('abadesa.puerta_falta_abadesa');
-  return _t('abadesa.puerta_faltan_dos');
-}
+export { razonPuertaAltoSello } from './puertaAltoSello';
 
 /** Lista de pistas para la bitácora (tachadas al conseguirlas). */
 export function pistasAbadesa(p: PersistentProgress): Array<{ label: string; hecha: boolean }> {

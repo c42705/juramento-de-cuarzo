@@ -17,6 +17,7 @@ import { despierta, updateTierras } from './tierras';
 import { golpeaAltar, interactuaAltar, updateAltar } from './altarHelado';
 import { subjefeDeZona } from '../data/subjefes';
 import { fichaFragmento, type ClaveFragmento } from './fragmentos';
+import { claveDeItemLlave, fichaLlave } from './llaves';
 import { revisaMisiones } from './historia';
 import { rivalCerca } from './misiones';
 import type { JuramentoGame } from '../main';
@@ -206,7 +207,16 @@ function abreCofre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   }
   if (q.item) {
     g.progress.inventory[q.item] = (g.progress.inventory[q.item] ?? 0) + (q.cantidad ?? 1);
-    g.hud.enqueueAcquisitionPopup(buildItemAcquisitionPayload(q.item));
+    const claveLlave = claveDeItemLlave(q.item);
+    g.hud.enqueueAcquisitionPopup(claveLlave ? fichaLlave(g.progress, claveLlave) : buildItemAcquisitionPayload(q.item));
+    if (q.item.startsWith('verdict_part_')) descubreReceta(g, 'craft_night_verdict');
+  }
+  if (q.extraItems) {
+    for (const ex of q.extraItems) {
+      g.progress.inventory[ex.item] = (g.progress.inventory[ex.item] ?? 0) + (ex.cantidad ?? 1);
+      g.hud.enqueueAcquisitionPopup(buildItemAcquisitionPayload(ex.item));
+      if (ex.item.startsWith('verdict_part_')) descubreReceta(g, 'craft_night_verdict');
+    }
   }
   if (monedas) {
     playerEconomy.addCoins(monedas);
