@@ -20,6 +20,15 @@ import { ELE, ESTADO, elemento, estado } from '../menuIconos';
 import { HACE, ROM, cargas } from './capa';
 import { huecoDe } from './huecos';
 import { claveConseguida, cuantosFragmentos, fichaFragmento } from '../../juego/fragmentos';
+import {
+  claveDeItemLlave,
+  cuantasLlaves,
+  cuantasPartesVeredicto,
+  esParteVeredicto,
+  fichaLlave,
+  siguientePasoLlaves,
+  siguientePasoVeredicto,
+} from '../../juego/llaves';
 import { inputProfile } from '../../systems/inputProfile';
 import { isDoorLocked, MAP_ROOM_IDS, MAP_ROOMS, type FogState } from '../../world/mapData';
 import { Map25DView, type MapSelectionState } from '../map25d';
@@ -193,12 +202,26 @@ export function buildInventoryTab(this: GameHUD, p: PersistentProgress): void {
     const venta = getItemSellPrice(def);
     const catEs =
       def.category === 'consumable' ? _t('menu.consumible') : def.category === 'material' ? _t('menu.material') : _t('menu.objeto_clave');
+    const llaveClave = claveDeItemLlave(id);
+    const esVeredicto = esParteVeredicto(id);
+    const fichaKey = llaveClave ? fichaLlave(p, llaveClave) : null;
+    const catLinea = llaveClave
+      ? `${catEs} · ${cuantasLlaves(p)}/3`
+      : esVeredicto
+        ? `${catEs} · ${cuantasPartesVeredicto(p)}/3`
+        : _t('menu.cantidad', { p0: catEs, p1: qty });
+    const descLinea = fichaKey ? fichaKey.description : def.description;
+    const sigPaso = llaveClave
+      ? siguientePasoLlaves(p)
+      : esVeredicto
+        ? siguientePasoVeredicto(p)
+        : '';
     entries.push({
       id,
       name: def.name,
       rareza: def.rarity,
       sub: `${rareza(def.rarity)} · ${catEs}${quickIdx >= 0 ? _t('menu.acceso_rapido', { p0: quickIdx + 1 }) : ''}`,
-      badge: `×${qty}`,
+      badge: llaveClave ? `${cuantasLlaves(p)}/3` : esVeredicto ? `${cuantasPartesVeredicto(p)}/3` : `×${qty}`,
       badgeGold: def.category === 'key',
       icon: def.icon,
       sortValue: qty,
@@ -207,13 +230,14 @@ export function buildInventoryTab(this: GameHUD, p: PersistentProgress): void {
       onPrimary: canUse ? () => this.cb.onUseItem(id) : undefined,
       renderInspector: () =>
         this.wrapInspector(`
-            ${cabeceraObjeto(def, _t('menu.cantidad', { p0: catEs, p1: qty }))}
+            ${cabeceraObjeto(def, catLinea)}
             <div class="insp-stats-row">
               <span class="insp-stat">${
               venta > 0 ? _t('menu.venta_small_class_insp_nota', { p0: precio(venta), p1: def.category === 'material' ? '90 %' : '25 %' }) : _t('menu.no_se_puede_vender')
             }</span>
             </div>
-            <p class="insp-lore">${def.description}</p>
+            <p class="insp-lore">${descLinea}</p>
+            ${sigPaso ? `<div class="insp-passive"><strong>${_t('fragmentos.siguiente_paso')}</strong> ${formatRichText(sigPaso, p)}</div>` : ''}
             ${
             def.category === 'consumable'
               ? `<div class="insp-actions">

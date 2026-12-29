@@ -217,6 +217,8 @@ try {
     stFinal.huecos === 7 && stFinal.ojo >= 0.99 && stFinal.abierta && stFinal.separacion === 1.2 && !stFinal.enEscena
     && ['puesta_bosque', 'puesta_minas', 'puesta_cumbres'].every((k) => marcasFinal.includes(k)),
     JSON.stringify({ stFinal, marcasFinal }));
+  const invFinal = await J(`JSON.stringify({a:game.interno.progress.inventory.llave_ambar??0,v:game.interno.progress.inventory.llave_violeta??0,c:game.interno.progress.inventory.llave_celeste??0})`);
+  ok('tras colocar las 3 llaves: salen de la bolsa', invFinal.a === 0 && invFinal.v === 0 && invFinal.c === 0, JSON.stringify(invFinal));
   ok('cuando ya esta abierta: no hay boton de puerta, solo el portal',
     bAbierta.label === 'Ascender a Alto Sello' && pFinal.label === 'Ascender a Alto Sello',
     JSON.stringify({ bAbierta, pFinal }));
@@ -230,16 +232,28 @@ try {
   }
   fs.rmSync(dirGif, { recursive: true, force: true });
 
-  // 4. Saltar la escena da el mismo resultado
-  await ev(`(()=>{const g=game.interno; g.progress.marcas=['llave_bosque','llave_minas','llave_cumbres']; g.progress.inventory.crystal_shard_main=1; g.progress.bossesDefeated.centinela=true; g.progress.discoveredRooms=['vado_ceniza','vega_cuarzo']; game.teleport('vega_cuarzo',0,-17.8);})()`);
+  // 4. Saltar la escena da el mismo resultado y saca las llaves de la bolsa
+  await ev(`(()=>{const g=game.interno; g.progress.marcas=['llave_bosque','llave_minas','llave_cumbres']; g.progress.inventory.llave_ambar=1; g.progress.inventory.llave_violeta=1; g.progress.inventory.llave_celeste=1; g.progress.inventory.crystal_shard_main=1; g.progress.bossesDefeated.centinela=true; g.progress.discoveredRooms=['vado_ceniza','vega_cuarzo']; game.teleport('vega_cuarzo',0,-17.8);})()`);
   await w(250);
   await ev(`PT.esperaListo(); PT.pulsaEn(0,-17.8); PT.paso(0.5);`);
   await ev(`window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',bubbles:true}))`);
   const stSkip = await ve();
   const mSkip = await J(`JSON.stringify(game.interno.progress.marcas)`);
-  ok('saltar con Space completa las 3 llaves, abre ojo y hojas y suelta controles',
-    !stSkip.enEscena && stSkip.huecos === 7 && stSkip.ojo >= 0.99 && stSkip.separacion === 1.2 && ['puesta_bosque', 'puesta_minas', 'puesta_cumbres'].every((k) => mSkip.includes(k)),
-    JSON.stringify({ stSkip, mSkip }));
+  const iSkip = await J(`JSON.stringify({a:game.interno.progress.inventory.llave_ambar??0,v:game.interno.progress.inventory.llave_violeta??0,c:game.interno.progress.inventory.llave_celeste??0})`);
+  ok('saltar con Space completa las 3 llaves, las saca de la bolsa, abre ojo y hojas y suelta controles',
+    !stSkip.enEscena && stSkip.huecos === 7 && stSkip.ojo >= 0.99 && stSkip.separacion === 1.2 && ['puesta_bosque', 'puesta_minas', 'puesta_cumbres'].every((k) => mSkip.includes(k)) && iSkip.a === 0 && iSkip.v === 0 && iSkip.c === 0,
+    JSON.stringify({ stSkip, mSkip, iSkip }));
+
+  // 4b. Saltar la escena con el mando (cruz=0, circulo=1, cuadrado=2, Options=9) no deja atacar
+  for (const [btnIdx, nombre] of [[0, 'cruz'], [1, 'circulo'], [2, 'cuadrado'], [9, 'Options']]) {
+    const r = await J(`(()=>{const g=game.interno; g.progress.marcas=['llave_bosque','llave_minas','llave_cumbres']; g.progress.inventory.llave_ambar=1; g.progress.inventory.llave_violeta=1; g.progress.inventory.llave_celeste=1; g.progress.inventory.crystal_shard_main=1; g.progress.bossesDefeated.centinela=true; g.progress.discoveredRooms=['vado_ceniza','vega_cuarzo']; game.teleport('vega_cuarzo',0,-17.8); return 1;})()`);
+    void r;
+    await w(180);
+    const padRes = await J(`(()=>{const g=game.interno; const origAtq=g.performMeleeCombo.bind(g); let ataco=false; g.performMeleeCombo=()=>{ataco=true;return origAtq();}; g.prevGamepadButtons=Array(18).fill(false); PT.pulsaEn(0,-17.8); PT.paso(0.5); const btns=Array(18).fill(false); btns[${btnIdx}]=true; navigator.getGamepads=()=>[{axes:[0,0,0,0],buttons:btns.map(p=>({pressed:p,value:p?1:0}))}]; g.pollGamepad(1/60); navigator.getGamepads=()=>[]; g.performMeleeCombo=origAtq; const e=PT.estado(); return JSON.stringify({enEscena:e.enEscena,huecos:e.huecos,ataco,ambar:g.progress.inventory.llave_ambar??0,violeta:g.progress.inventory.llave_violeta??0,celeste:g.progress.inventory.llave_celeste??0});})()`);
+    ok(`saltar con mando (${nombre}) completa la escena, saca llaves de la bolsa y no ataca`,
+      !padRes.enEscena && padRes.huecos === 7 && !padRes.ataco && padRes.ambar === 0 && padRes.violeta === 0 && padRes.celeste === 0,
+      JSON.stringify(padRes));
+  }
 
   // 5. Salir de la zona / recargar a mitad no pierde llaves ni deja camara/controles tomados
   await ev(`(()=>{const g=game.interno; g.progress.marcas=['llave_bosque','llave_minas','llave_cumbres']; g.progress.inventory.crystal_shard_main=1; g.progress.bossesDefeated.centinela=true; g.progress.discoveredRooms=['vado_ceniza','vega_cuarzo']; game.teleport('vega_cuarzo',0,-17.8);})()`);

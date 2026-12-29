@@ -126,6 +126,20 @@ try {
   await paso('a las Minas y vuelta', `RB.portal('minas_cuarzo')||RB.portal('sima_cuarzo')`);
   if (ruta == 'ignorar') { const a = await ev(`JSON.stringify([${S}.bossesDefeated,${S}.unlockedWeapons,${S}.coins,RB.g.currentZone.id])`); await w(1500); await abre('#btn-continue'); const b = await ev(`JSON.stringify([${S}.bossesDefeated,${S}.unlockedWeapons,${S}.coins,RB.g.currentZone.id])`); if (a != b) fallos++; console.log(a == b ? '  ok ' : 'FALLO', 'cerrar y continuar', a == b ? '' : a + ' -> ' + b); await foto(); await ev(`game.equipa('weapon.night_verdict','armor.frost_mantle')`); }
   await paso('a Vega', `RB.portal('vega_cuarzo')`);
+  await paso('las 3 llaves y colocarlas en la puerta', `(()=>{const g=RB.g,p=g.progress;
+    const tomaSala=(zona,kind,lvl,marca)=>{g.loadZone(zona,0,17);game.nivel(lvl);p.hp=p.maxHp;const e=g.enemies.find(e=>e.arch.kind===kind&&!e.dead);if(e){e.hp=1;g.damageEnemy(e,9999,'fire');}RB.sim(1.0);g.playerGroup.position.set(-1,0,-15);g.updateProximityPrompts();if(g.nearestInteractAction)g.nearestInteractAction();RB.sim(0.3);RB.avisos();return p.marcas.includes(marca);};
+    const r1=tomaSala('raiz_padre','viejo_ambar',45,'llave_bosque');
+    const r2=tomaSala('veta_madre','perforador_geoda',64,'llave_minas');
+    const r3=tomaSala('campanario_viento','juez_campana',77,'llave_cumbres');
+    if(!r1||!r2||!r3) return 'NO llaves '+JSON.stringify([r1,r2,r3]);
+    g.loadZone('vega_cuarzo',0,-17.8);RB.sim(0.3);
+    g.playerGroup.position.set(0,0,-17.8);g.updateProximityPrompts();
+    for(let k=0;k<6&&/^Recoger/.test(g.nearestInteractLabel||'');k++){g.triggerInteract();RB.sim(0.3);RB.avisos();g.updateProximityPrompts();}
+    const btn=g.nearestInteractLabel;
+    if(!/Colocar/i.test(btn||'')) return 'NO boton '+btn;
+    g.triggerInteract();RB.sim(0.5);
+    RB.toca('Space');RB.sim(0.2);
+    return '';})()`, `['puesta_bosque','puesta_minas','puesta_cumbres'].every(k=>${S}.marcas.includes(k)) && !${S}.inventory.llave_ambar && !${S}.inventory.llave_violeta && !${S}.inventory.llave_celeste`);
   await paso('a Alto Sello', `RB.portal('alto_sello')`);
   await paso('altar aun cerrado', `RB.g.currentZone.interactables.find(i=>i.id=='mother_altar').dialogueId`, `RB.g.currentZone.interactables.find(i=>i.id=='mother_altar').dialogueId=='altar_locked'`);
   await paso('Rey Ciego', `RB.jefe('rey_ciego')`, `RB.g.currentZone.interactables.find(i=>i.id=='mother_altar').dialogueId=='altar_ready'`);

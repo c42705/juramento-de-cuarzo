@@ -17,6 +17,7 @@ import { rollEnemyCoinDrop } from '../systems/economy';
 import { BOTIN_POR_ZONA, ENEMY_LOOT_TABLES, RAREZAS } from '../systems/lootTable';
 import { aguante, DANO_MAX, golpeRival, potencia, EXP, topeDanoComun } from '../systems/nivel';
 import { subjefeDeZona } from '../data/subjefes';
+import { claveDeMarcaLlave, tieneLlave } from './llaves';
 import { getElementalMultiplier, getStatusDurationDefault, hasAmplifyingStatus } from '../systems/progression';
 import { saveProgress } from '../systems/storage';
 import { ESTADO_NUEVO_ENEMIGO } from '../systems/estados';
@@ -199,7 +200,11 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
     this.progress.subjefesVencidos[subCaido.fragmento] = true;
     this.progress.subjefeCayo[subCaido.fragmento] = this.progress.horasMundo;
     const fragSello = subCaido.fragmento as 'garza' | 'mastin' | 'confesor';
-    if (!subCaido.llave && !this.progress.fragmentos?.[fragSello]) {
+    const claveLlave = subCaido.llave ? claveDeMarcaLlave(subCaido.llave) : undefined;
+    if (
+      (!subCaido.llave && !this.progress.fragmentos?.[fragSello]) ||
+      (claveLlave && !tieneLlave(this.progress, claveLlave))
+    ) {
       this.hud.toast(_t('fragmentos.derrotado_aviso', { p0: enemy.arch.name }), 3.5);
     } else {
       this.hud.toast(`${enemy.arch.name} derrotado`, 2.4);

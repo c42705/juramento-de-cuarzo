@@ -19,6 +19,7 @@ import {
   type EstadoPuertaEmblema,
 } from '../world/zonas/puertaEmblema';
 import { revisaMisiones } from './historia';
+import { claveDeMarcaLlave, INFO_LLAVE } from './llaves';
 import type { JuramentoGame } from '../main';
 
 const DUR_LLAVE = 3.0;
@@ -69,9 +70,15 @@ export function puertaCompleta(p: PersistentProgress): boolean {
 
 function agregaPuesta(p: PersistentProgress, idx: number): boolean {
   const m = (p.marcas ??= []);
-  const id = HUECOS[idx].id;
+  const h = HUECOS[idx];
+  const id = h.id;
   if (m.includes(id)) return false;
   m.push(id);
+  const clave = claveDeMarcaLlave(h.llave);
+  if (clave) {
+    const item = INFO_LLAVE[clave].item;
+    if ((p.inventory[item] ?? 0) > 0) p.inventory[item] = 0;
+  }
   return true;
 }
 

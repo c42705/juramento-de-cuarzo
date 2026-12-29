@@ -113,7 +113,7 @@ try {
   const parsedPos = JSON.parse(posCheck);
   ok('Abadesa y 3 velas delante del muro sin tapar la puerta', Boolean(parsedPos.abadesa[0] && parsedPos.velas.length === 3 && parsedPos.velas.every(([, x, z]) => z > -19.5 && Math.hypot(x - parsedPos.abadesa[0], z - parsedPos.abadesa[1]) < 12)), posCheck);
   const sinVelasPuerta = await ev(`(()=>{const g=AV.g;for(let i=0;i<10;i++)g.hud.tickToast(1);g.hud.toastQueue&&(g.hud.toastQueue.length=0);g.playerGroup.position.set(0,0,-18.8);g.updateProximityPrompts();const orig=g.hud.toast.bind(g.hud);let last='';g.hud.toast=(m,...r)=>{last=m;return orig(m,...r);};g.nearestInteractAction?.();g.hud.toast=orig;return last;})()`);
-  ok('Puerta cerrada sin mitades', sinVelasPuerta.includes('rechaza tu paso'), sinVelasPuerta);
+  ok('Puerta cerrada sin mitades ni llaves', /sigue cerrado.*Esquirla del Sello y 3 llaves/i.test(sinVelasPuerta), sinVelasPuerta);
 
   await ev(`AV.abadesa()`);
   await ev(`(()=>{const h=AV.g.hud;while(h.dlgTyping||h.dlgLineIdx<h.dlgLines.length-1){h.handleDialogueAccept();game.sim(0.05);}})()`);
@@ -141,7 +141,9 @@ try {
   const nodosMitad = await ev(`JSON.stringify(AV.habla('Recibir su mitad','Escuchar las pistas','Marcharse'))`);
   ok('Entrega mitad de la Abadesa y da pistas (sin pedir página ya leída)', await ev(`AV.g.progress.inventory.shard_half_abadesa===1 && AV.g.progress.misionesHechas.includes('sq_velas') && AV.g.progress.marcas.includes('abadesa_pistas')`) && !nodosMitad.includes('abadesa_pagina_opcion') && nodosMitad.includes('abadesa_pistas_maren'), nodosMitad);
 
-  const faltaMarenTxt = await ev(`(()=>{const g=AV.g;g.playerGroup.position.set(0,0,-18.8);g.updateProximityPrompts();const orig=g.hud.toast.bind(g.hud);let last='';g.hud.toast=(m,...r)=>{last=m;return orig(m,...r);};g.nearestInteractAction?.();g.hud.toast=orig;return last;})()`);
+  // Con las 3 llaves colocadas en la puerta, el portal dice exactamente que falta la mitad de Maren
+  await ev(`(()=>{const g=AV.g;g.progress.marcas.push('llave_bosque','llave_minas','llave_cumbres');g.playerGroup.position.set(0,0,-17.8);g.updateProximityPrompts();g.nearestInteractAction?.();game.sim(0.5);window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',bubbles:true}));game.sim(0.2);})()`);
+  const faltaMarenTxt = await ev(`(()=>{const g=AV.g;g.playerGroup.position.set(0,0,-19.6);g.updateProximityPrompts();const orig=g.hud.toast.bind(g.hud);let last='';g.hud.toast=(m,...r)=>{last=m;return orig(m,...r);};g.nearestInteractAction?.();g.hud.toast=orig;return last;})()`);
   ok('Puerta cerrada dice literalmente que falta la mitad de Maren', faltaMarenTxt === 'El sello de Alto Sello rechaza tu paso. Te falta la mitad de la Esquirla que guarda Maren en el fondo de la Sima.', faltaMarenTxt);
 
   // Conseguir mitad de Maren tras la de la Abadesa -> se unen solas
@@ -154,7 +156,9 @@ try {
 
   // 3. Caso GUARDAR SIN LEER -> DEVOLVER (120 monedas) + orden Maren ANTES que Abadesa
   await ev(`AV.irVega({coins:10,bossesDefeated:{centinela:true,maren:true,rey_ciego:false},inventory:{shard_half_maren:1,crystal_shard_main:0,shard_half_abadesa:0,pagina_libro_sello:0}})`);
-  const faltaAbadesaTxt = await ev(`(()=>{const g=AV.g;g.playerGroup.position.set(0,0,-18.8);g.updateProximityPrompts();const orig=g.hud.toast.bind(g.hud);let last='';g.hud.toast=(m,...r)=>{last=m;return orig(m,...r);};g.nearestInteractAction?.();g.hud.toast=orig;return last;})()`);
+  // Con las 3 llaves colocadas en la puerta, el portal dice exactamente que falta la mitad de la Abadesa
+  await ev(`(()=>{const g=AV.g;g.progress.marcas.push('llave_bosque','llave_minas','llave_cumbres');g.playerGroup.position.set(0,0,-17.8);g.updateProximityPrompts();g.nearestInteractAction?.();game.sim(0.5);window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',bubbles:true}));game.sim(0.2);})()`);
+  const faltaAbadesaTxt = await ev(`(()=>{const g=AV.g;g.playerGroup.position.set(0,0,-19.6);g.updateProximityPrompts();const orig=g.hud.toast.bind(g.hud);let last='';g.hud.toast=(m,...r)=>{last=m;return orig(m,...r);};g.nearestInteractAction?.();g.hud.toast=orig;return last;})()`);
   ok('Puerta cerrada dice literalmente que falta la mitad de la Abadesa', faltaAbadesaTxt === 'El sello de Alto Sello rechaza tu paso. Te falta la mitad de la Esquirla que guarda la Abadesa en Vega de Cuarzo.', faltaAbadesaTxt);
 
   await ev(`AV.vela('oeste');AV.vela('este');AV.pagina();AV.habla('Guardarla sin leer');AV.vela('sur');AV.abadesa();`);

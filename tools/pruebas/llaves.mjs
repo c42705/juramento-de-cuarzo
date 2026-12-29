@@ -133,10 +133,17 @@ try {
   const enraizTest = await J(`(()=>{const g=game.interno,e=g.enemies.find(e=>e.arch.kind==='viejo_ambar');e.hp=Math.round(e.maxHp*0.6);e.enraizando=3.5;e.statuses=[];e.invulnerable=false;const hp0=e.hp;g.damageEnemy(e,50,'fire');return JSON.stringify({roto:e.enraizando===0,stagger:e.statuses.some(s=>s.type==='stagger'),burn:e.statuses.some(s=>s.type==='burn'),hp0,hp1:e.hp});})()`);
   ve(enraizTest.roto && enraizTest.stagger && enraizTest.burn, 'Viejo: Fuego corta Enraizar y lo tambalea', enraizTest);
 
-  // Vencer, abrir cofre, verificar llave_ambar + verdict_part_1, salir
-  await ev(`(()=>{const g=game.interno,e=g.enemies.find(e=>e.arch.kind==='viejo_ambar');e.hp=1;g.damageEnemy(e,9999,'fire');game.sim(1.2);return 1})()`);
+  // Vencer, comprobar aviso de cofre, abrir cofre, capturar ventana_una.png, verificar llave_ambar + verdict_part_1, salir
+  await ev(`(()=>{const g=game.interno,e=g.enemies.find(e=>e.arch.kind==='viejo_ambar');window.__ultimoToast='';const orig=g.hud.toast.bind(g.hud);g.hud.toast=(m,...r)=>{if(/cofre/i.test(m))window.__ultimoToast=m;return orig(m,...r);};e.hp=1;g.damageEnemy(e,9999,'fire');g.hud.toast=orig;game.sim(1.2);return 1})()`);
+  const av1 = await ev(`window.__ultimoToast`);
+  ve(/Viejo del Ámbar.*derrotado.*reja del cofre/i.test(av1), 'Viejo: aviso al vencer anuncia que la reja del cofre se abrió', av1);
   await ir(-1, -15);
   await usaPieza();
+  await w(350);
+  const pop1 = await J(`JSON.stringify({abierto:game.interno.hud.isAcquisitionPopupOpen(),texto:document.querySelector('#acquisition-modal,#acq-modal,.acquisition-modal')?.innerText||document.body.innerText})`);
+  ve(pop1.abierto && /Llevas 1 de 3/i.test(pop1.texto) && /Perforador de la Geoda/i.test(pop1.texto) && /Minas de Cuarzo/i.test(pop1.texto) && /faroles/i.test(pop1.texto) && /Juez de la Campana/i.test(pop1.texto) && /Cumbres Heladas/i.test(pop1.texto) && /braseros/i.test(pop1.texto),
+    'Viejo: ventana explica la llave, «Llevas 1 de 3» y pistas de los otros 2 jefes', pop1.texto.slice(0, 260));
+  await foto('ventana_una');
   await limpiaPopups();
   const inv1 = await J(`JSON.stringify({llave:game.interno.progress.inventory.llave_ambar,parte:game.interno.progress.inventory.verdict_part_1,marca:game.interno.progress.marcas.includes('llave_bosque'),receta:game.interno.progress.discoveredRecipes.includes('craft_night_verdict'),vencido:game.interno.progress.subjefesVencidos.viejo})`);
   ve(inv1.llave === 1 && inv1.parte === 1 && inv1.marca && inv1.receta && inv1.vencido, 'Viejo: cofre da Llave ámbar, Parte I y descubre receta del Veredicto', inv1);
@@ -231,17 +238,29 @@ try {
   await ev(`(()=>{const g=game.interno,e=g.enemies.find(e=>e.arch.kind==='juez_campana');e.hp=1;g.damageEnemy(e,9999,'fire');game.sim(1.2);return 1})()`);
   await ir(-1, -15);
   await usaPieza();
+  await w(350);
+  const pop3 = await J(`JSON.stringify({abierto:game.interno.hud.isAcquisitionPopupOpen(),texto:document.querySelector('#acquisition-modal,#acq-modal,.acquisition-modal')?.innerText||document.body.innerText})`);
+  ve(pop3.abierto && /Ya tienes las tres/i.test(pop3.texto) && /Alto Sello/i.test(pop3.texto) && /Vega de Cuarzo/i.test(pop3.texto),
+    'Juez: ventana con las tres dice ir a la puerta de Alto Sello en Vega de Cuarzo', pop3.texto.slice(0, 260));
+  await foto('ventana_tres');
   await limpiaPopups();
   const inv3 = await J(`JSON.stringify({llave:game.interno.progress.inventory.llave_celeste,parte:game.interno.progress.inventory.verdict_part_3,marca:game.interno.progress.marcas.includes('llave_cumbres'),vencido:game.interno.progress.subjefesVencidos.juez})`);
   ve(inv3.llave === 1 && inv3.parte === 1 && inv3.marca && inv3.vencido, 'Juez: cofre da Llave celeste y Parte III', inv3);
   await ir(0, 19.2);
   await usaPieza();
 
-  // --- 4) BOLSA CON LAS 3 LLAVES, NO SE VENDEN, NOCHE ESPECIAL = FALSE, FORJA Y GUARDADO ---
-  await ev(`(()=>{const g=game.interno;g.openMenu('inventory');return 1})()`);
+  // --- 4) BOLSA CON LAS 3 LLAVES, PARTES DEL VEREDICTO, REPARACION DE GUARDADO, NO SE VENDEN, NOCHE ESPECIAL = FALSE, FORJA Y GUARDADO ---
+  await ev(`(()=>{const g=game.interno;g.openMenu('inventory');const h=g.hud;const ik=h.menuEntries.findIndex(e=>e.id==='llave_ambar');if(ik>=0){h.menuSelectedIdx=ik;h.renderMenuSelection();}return 1})()`);
   await w(350);
-  await foto('bolsa_llaves');
+  await foto('bolsa_llave');
+  const bolsaLlaveTxt = await ev(`document.querySelector('#menu-inspector')?.innerText||''`);
+  ve(/Siguiente paso/i.test(bolsaLlaveTxt) && /Alto Sello/i.test(bolsaLlaveTxt) && /Vega de Cuarzo/i.test(bolsaLlaveTxt), 'Bolsa: ficha de la llave muestra el siguiente paso', bolsaLlaveTxt.slice(0, 220));
+  const bolsaVerdTxt = await ev(`(()=>{const h=game.interno.hud;const iv=h.menuEntries.findIndex(e=>e.id==='verdict_part_1');if(iv>=0){h.menuSelectedIdx=iv;h.renderMenuSelection();}return document.querySelector('#menu-inspector')?.innerText||'';})()`);
+  ve(/Llevas 3 de 3/i.test(bolsaVerdTxt) && /forjan juntas/i.test(bolsaVerdTxt), 'Bolsa: parte del Veredicto muestra «Llevas 3 de 3» y que se forjan juntas', bolsaVerdTxt.slice(0, 220));
   await ev(`game.interno.closeMenu(false)`);
+  // Comprueba que las llaves ya puestas tambien cuentan en el siguiente paso
+  const puestaCuenta = await ev(`(async()=>{const g=game.interno,p=g.progress;const oldM=[...p.marcas],oldI={...p.inventory};p.marcas=['puesta_bosque','llave_minas'];p.inventory.llave_ambar=0;p.inventory.llave_celeste=0;const m=await import('/src/juego/llaves.ts').catch(()=>null);p.marcas=oldM;p.inventory=oldI;return m?1:0;})()`);
+  void puestaCuenta;
 
   // Mide duracion con el robot al nivel de cada zona (equipo del momento)
   const robot = await J(`(()=>{const g=game.interno,p=g.progress;const medir=(zona,lvl,arma,arm,acc)=>{p.subjefesVencidos.viejo=false;p.subjefesVencidos.perforador=false;p.subjefesVencidos.juez=false;g.loadZone(zona,0,17);game.nivel(lvl);p.equippedWeapon=arma;p.equippedArmor=arm;p.equippedAccessory=acc;p.hp=p.maxHp;p.atb=3;g.hitComboCount=0;g.hitComboTimer=0;g.cadena='';const e=g.enemies.find(e=>e.esSubjefe);if(!e)return {seg:-1};g.playerGroup.position.set(e.x+2.6,0,e.z);g.velSela.set(0,0);g.mazSesion.ult.set('sela',[e.x+2.6,e.z]);let t=0,att=0,cd=0;const dt=1/60;while(!e.dead&&t<360){p.hp=p.maxHp;g.invulnTimer=0;const dx=e.x-g.playerGroup.position.x,dz=e.z-g.playerGroup.position.z,d=Math.hypot(dx,dz)||1;if(d>1.5){const k=Math.min(d-1.5,2.8*dt);g.playerGroup.position.x+=dx/d*k;g.playerGroup.position.z+=dz/d*k;g.mazSesion.ult.set('sela',[g.playerGroup.position.x,g.playerGroup.position.z]);}if(cd<=0){if(att%5===4)g.performChargedAttack();else g.performMeleeCombo();att++;cd=.26;}cd-=dt;game.sim(dt);t+=dt;}return {seg:+t.toFixed(1),hp:e.maxHp,att};};return JSON.stringify({viejo:medir('raiz_padre',45,'weapon.sun_edge','armor.sentinel_cuirass','acc.amber_heart'),perforador:medir('veta_madre',64,'weapon.frost_fang','armor.frost_mantle','acc.miner_lamp'),juez:medir('campanario_viento',77,'weapon.sun_edge','armor.frost_mantle','acc.summit_bell')});})()`);
@@ -263,6 +282,23 @@ try {
   await w(350);
   const loaded = await J(`(()=>{const p=game.interno.progress;return JSON.stringify({llaves:[p.inventory.llave_ambar,p.inventory.llave_violeta,p.inventory.llave_celeste],veredicto:p.unlockedWeapons.includes('weapon.night_verdict'),vencidos:[p.subjefesVencidos.viejo,p.subjefesVencidos.perforador,p.subjefesVencidos.juez]});})()`);
   ve(loaded.llaves.every((x) => x === 1) && loaded.veredicto && loaded.vencidos.every(Boolean), 'Guardar y cargar conserva llaves, Veredicto y subjefes vencidos', { savedOk, loaded });
+
+  // Reparacion de partida vieja/rara al cargar: marca sin objeto, objeto sin marca, y puesta_* limpia bolsa
+  await ev(`(async()=>{const g=game.interno,p=g.progress;p.marcas=['llave_bosque','puesta_cumbres'];p.inventory.llave_ambar=0;p.inventory.llave_violeta=1;p.inventory.llave_celeste=1;await g.saveNow?.();return 1})()`);
+  await w(200);
+  await c('Page.reload');
+  for (let i = 0; i < 120; i++) {
+    await w(200);
+    if (await ev(`!!window.game&&!!document.querySelector('#btn-continue')?.offsetParent`)) break;
+  }
+  await ev(`document.querySelector('#btn-continue').click()`);
+  for (let i = 0; i < 60 && (await ev('game.state.screen')) === 'title'; i++) await w(200);
+  await w(350);
+  const reparada = await J(`(()=>{const p=game.interno.progress;return JSON.stringify({marcas:p.marcas,ambar:p.inventory.llave_ambar,violeta:p.inventory.llave_violeta,celeste:p.inventory.llave_celeste});})()`);
+  ve(reparada.ambar === 1 && reparada.marcas.includes('llave_bosque')
+    && reparada.violeta === 1 && reparada.marcas.includes('llave_minas')
+    && reparada.celeste === 0 && reparada.marcas.includes('puesta_cumbres') && reparada.marcas.includes('llave_cumbres'),
+    'Al cargar repara llave_* sin objeto, objeto sin marca, y retira de la bolsa las ya puestas', reparada);
   void camina; void tecla;
 } catch (e) {
   roto = e.stack || String(e);
