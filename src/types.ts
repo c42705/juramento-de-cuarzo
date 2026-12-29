@@ -81,6 +81,8 @@ export type SpellId =
 
 export type MillTollChoice = 'unresolved' | 'paid' | 'refused';
 
+/** Los tres primeros guardan los fragmentos de la barrera de Vega; los tres ultimos, las llaves de la puerta de Alto Sello */
+export type SubjefeClave = 'garza' | 'mastin' | 'confesor' | 'viejo' | 'perforador' | 'juez';
 export type EndingId = 'ending_shatter' | 'ending_seal' | 'ending_ash';
 
 export type WeatherType = 'despejado' | 'ceniza' | 'lluvia' | 'tormenta';
@@ -307,7 +309,7 @@ export interface PersistentProgress {
   };
   /** fragmentos del sello que guardan los subjefes del primer tramo */
   fragmentos: { garza: boolean; mastin: boolean; confesor: boolean };
-  subjefesVencidos: { garza: boolean; mastin: boolean; confesor: boolean };
+  subjefesVencidos: Record<SubjefeClave, boolean>;
   /** la barrera de Vega ya se abrio con los tres fragmentos */
   barreraVegaAbierta: boolean;
   /** el Centinela salio enfurecido por forzar el Pozo */
@@ -320,7 +322,7 @@ export interface PersistentProgress {
   worldTimeHours: number; // 0..24 internal clock
   /** horas del mundo jugadas en total, y en cual cayo por ultima vez cada subjefe */
   horasMundo: number;
-  subjefeCayo: { garza: number; mastin: number; confesor: number };
+  subjefeCayo: Record<SubjefeClave, number>;
   discoveredRooms: ZoneId[];
   /** Zonas cuyo emblema ya salio en grande */
   zonasPresentadas: ZoneId[];

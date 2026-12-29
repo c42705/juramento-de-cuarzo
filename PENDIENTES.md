@@ -27,7 +27,7 @@ Especiales de armas (aprobados), compresión para web, rendimiento, selector de 
 - [ ] **Plan completo:** tres subjefes y sus armas hechos. Faltan los personajes con ruta fija (perfil y espalda), otras seis salas, los subjefes 4 a 6 y sus armas.
 
 ## Historia
-- [ ] **Finales nuevos:** Final I el más escondido, peaje de 1.500 monedas en el rito, contar las ventas, páginas del Libro y pistas en misiones secundarias. Orden en el «Estado» de `docs/HISTORIA.md`.
+- [ ] **Finales nuevos:** Final I el más escondido, peaje de 5.000 monedas en el rito, contar las ventas, páginas del Libro y pistas en misiones secundarias. Orden en el «Estado» de `docs/HISTORIA.md`.
 - [ ] **Tres cristales** (uno por custodio) y cámara propia del altar.
 - [ ] **Capilla:** pagar a plazos o entrar por la grieta lateral.
 - [ ] **Voces de ElevenLabs** para los finales ampliados.

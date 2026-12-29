@@ -33,11 +33,15 @@ const DE_LA_CASA: Record<string, { lee: (p: P) => boolean; pon: (p: P, si: boole
   llave_bosque: enMarcas('llave_bosque'),
   llave_minas: enMarcas('llave_minas'),
   llave_cumbres: enMarcas('llave_cumbres'),
+  // llave_* = Sela la gano; puesta_* = ya la coloco en su hueco de la puerta
+  puesta_bosque: enMarcas('puesta_bosque'),
+  puesta_minas: enMarcas('puesta_minas'),
+  puesta_cumbres: enMarcas('puesta_cumbres'),
 };
 export const MARCAS_DE_LA_CASA = Object.keys(DE_LA_CASA);
 
 const n = (v: string | undefined, def: number): number => { const x = Number(v); return v === undefined || !Number.isFinite(x) ? def : x; };
-const JEFES = ['centinela', 'maren', 'rey_ciego'] as const, SUBJEFES = ['garza', 'mastin', 'confesor'] as const;
+const JEFES = ['centinela', 'maren', 'rey_ciego'] as const, SUBJEFES = ['garza', 'mastin', 'confesor', 'viejo', 'perforador', 'juez'] as const;
 export const VENCIBLES: string[] = [...JEFES, ...SUBJEFES];
 
 export function cuantos(p: P, id: string): number {

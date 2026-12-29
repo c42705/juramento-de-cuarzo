@@ -46,7 +46,7 @@ Textos finales, clave por clave: `docs/guion_textos.json` (147).
 ## Agujeros y choques por resolver
 Los decide el usuario, de uno en uno.
 1. **El Pozo. Decidido (26-12):** con la llave de cuarzo baja a la Sima, hasta Maren. Forzado sin llave, con la palma y tres Astillas, lanza a Sela ante el Centinela enfurecido. El Final I exige no haberlo forzado nunca; abrirlo con la llave no cuenta.
-2. **Peaje. Decidido (26-12):** 150 monedas a Ordo en el molino, como dicen los textos, y 1.500 en el rito del altar para el Final I. Los requisitos del Final I siguen siendo los de `DECISIONES.md`, más la Esquirla que añade el Anexo.
+2. **Peaje. Decidido (26-12):** 150 monedas a Ordo en el molino, como dicen los textos, y 5.000 en el rito del altar para el Final I. Los requisitos del Final I siguen siendo los de `DECISIONES.md`, más la Esquirla que añade el Anexo.
 3. **Final III. Decidido (26-12):** quien no decidió lee el epílogo tal cual; quien pagó y no completó el rito lee otra primera frase. Aprobada la apertura A: clave `ending.ending_ash.epilogue_paid`.
 4. **Los ojos del Rey Ciego. Decidido (26-12):** nunca los cerró. En el segundo despertar se le agrietó el cristal que los cubría, brilló en carmesí y dictó su sentencia. Sustituye a «abrió los párpados». Sirve para una escena.
 5. **La confesión del molino. Decidido (26-12):** el Anciano dice «la madre de la niña», sin nombrar a Maren. El resto queda igual.
@@ -70,6 +70,6 @@ Los decide el usuario, de uno en uno.
 1. Tres cristales (uno por custodio) y cámara del altar con la puerta del emblema. Boceto antes de meterla.
 2. Botines: Colmillo en Maren, Veredicto por partes en los subjefes 4 a 6. No quitar el Veredicto de Maren hasta que esos tres subjefes estén en el juego.
 3. Mejora del Rey Ciego (niveles, tiempo lento al esquivar y un segmento más de ATB).
-4. Finales: epílogos del usuario, segunda apertura del Final III y pago de 1.500 en el rito.
+4. Finales: epílogos del usuario, segunda apertura del Final III y pago de 5.000 en el rito.
 **Sin decidir:** qué queda en el Altar Helado al irse el Colmillo, y qué papel tiene la Esquirla de la Abadesa ahora que hay cristales.
 El análisis narrativo lo hace Claude en persona; no se delega (petición del usuario).

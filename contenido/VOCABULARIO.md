@@ -41,11 +41,11 @@ Con `no ` delante se niegan. Con ` o ` en medio basta una. En una lista tienen q
 
 ## Marcas del propio juego
 
-`pozo_abierto`, `pozo_forzado`, `barrera_abierta`, `centinela_enfurecido`, `peaje_pagado`, `peaje_rechazado`, `final_visto`, `vela_oeste`, `vela_este`, `vela_sur`, `velas_todas`, `llave_bosque`, `llave_minas`, `llave_cumbres`
+`pozo_abierto`, `pozo_forzado`, `barrera_abierta`, `centinela_enfurecido`, `peaje_pagado`, `peaje_rechazado`, `final_visto`, `vela_oeste`, `vela_este`, `vela_sur`, `velas_todas`, `llave_bosque`, `llave_minas`, `llave_cumbres`, `puesta_bosque`, `puesta_minas`, `puesta_cumbres`
 
 ## Jefes para `vencido`
 
-`centinela`, `maren`, `rey_ciego`, `garza`, `mastin`, `confesor`
+`centinela`, `maren`, `rey_ciego`, `garza`, `mastin`, `confesor`, `viejo`, `perforador`, `juez`
 
 ## Voces (`quien`)
 

@@ -78,7 +78,7 @@ export function createDefaultProgress(): PersistentProgress {
       rey_ciego: false,
     },
     fragmentos: { garza: false, mastin: false, confesor: false },
-    subjefesVencidos: { garza: false, mastin: false, confesor: false },
+    subjefesVencidos: { garza: false, mastin: false, confesor: false, viejo: false, perforador: false, juez: false },
     barreraVegaAbierta: false,
     centinelaEnfurecido: false,
     pendingBossDrops: [],
@@ -90,7 +90,7 @@ export function createDefaultProgress(): PersistentProgress {
     activeSideQuestId: 'sq_mill_toll',
     worldTimeHours: 10.5,
     horasMundo: 0,
-    subjefeCayo: { garza: -99, mastin: -99, confesor: -99 },
+    subjefeCayo: { garza: -99, mastin: -99, confesor: -99, viejo: -99, perforador: -99, juez: -99 },
     discoveredRooms: ['vado_ceniza'],
     zonasPresentadas: [],
     tutorialArmas: false,
@@ -167,6 +167,9 @@ export async function loadProgress(clave = SAVE_KEY): Promise<{ hasSave: boolean
       garza: Boolean(vencRaw.garza),
       mastin: Boolean(vencRaw.mastin),
       confesor: Boolean(vencRaw.confesor),
+      viejo: Boolean(vencRaw.viejo),
+      perforador: Boolean(vencRaw.perforador),
+      juez: Boolean(vencRaw.juez),
     };
     const level = Math.max(
       1,

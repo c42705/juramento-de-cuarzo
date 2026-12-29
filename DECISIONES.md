@@ -256,3 +256,10 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 - **Maren y Sela:** Sela quedó como garantía de la deuda (300 monedas pagadas con ella; faltaban dos cosechas). Maren bajó al pozo para pagar el resto y recuperarla, y nunca volvió: quedó convertida en custodia. La Iglesia cerró la cuenta y se quedó con la niña. Sela escapó y cree que su madre la entregó, hasta la revelación final.
 - **Altar Helado (28-12, noche):** seis braseros en vez de cuatro, dos de ellos junto al altar; se consumen y hay que avivarlos; la llama dura menos y el alcance es más corto. El hielo se derrite solo mientras arden los dos del altar.
 - **Puerta del emblema (28-12, noche):** va en un muro de catedral de lado a lado, con vitrales rojos, violetas y dorados y rosetón (diseño B, `.pruebas/fachada/fachada_b.png`).
+
+### Prueba 7: las tres llaves, la puerta y el rito (28-12, noche)
+> Sí, integra todo y cambia la cantidad de 1500 en el altar a 5000, porque 1500 es muy fácil alcanzarlos.
+
+- **Movimiento del Viejo del Ámbar, el Perforador de la Geoda y el Juez de la Campana: aprobado.** Entran en el juego con su sala; cada uno suelta su llave.
+- **El rito del altar cuesta 5.000 monedas** (sustituye a las 1.500 en todas partes). El molino sigue en 150.
+- Se integran la escena de colocar las llaves en la puerta y los requisitos del Final I.

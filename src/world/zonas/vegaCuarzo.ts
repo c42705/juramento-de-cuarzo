@@ -1,6 +1,6 @@
 import { t as _t } from '../../i18n/index';
 import * as THREE from 'three';
-import { SUBJEFES } from '../../data/subjefes';
+import { SUBJEFES_SELLO } from '../../data/subjefes';
 import { createLanternPillar, createCrystalSpire, type Obra } from './comun';
 import { puertaEmblema } from './puertaEmblema';
 import { fachadaCatedral } from './fachadaCatedral';
@@ -80,7 +80,7 @@ export function vegaCuarzo(o: Obra): void {
         colliders.push({ x: Math.cos(a) * R, z: Math.sin(a) * R, r: 0.55, id: 'barrera_vega' });
       }
       group.add(barrera);
-      const faltan = SUBJEFES.filter((s) => !progress.fragmentos?.[s.fragmento]);
+      const faltan = SUBJEFES_SELLO.filter((s) => !progress.fragmentos?.[s.fragmento]);
       for (let i = 0; i < 3; i++) {
         const a = Math.PI / 2 + (i * Math.PI * 2) / 3;
         interactables.push({

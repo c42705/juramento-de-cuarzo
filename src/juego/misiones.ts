@@ -6,7 +6,7 @@ import { precio } from '../ui/objetos';
 import * as THREE from 'three';
 import { buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT, ITEMS } from '../data/items';
 import { ZONE_META } from '../data/narrative';
-import { SUBJEFES } from '../data/subjefes';
+import { SUBJEFES_SELLO } from '../data/subjefes';
 import { activateQuestInSlot, getTrackedQuests } from '../data/quests';
 import { playerEconomy } from '../systems/economy';
 import { crecimiento, ganaExp } from '../systems/nivel';
@@ -244,7 +244,7 @@ function abreCofreSuelto(g: JuramentoGame, inter: ZoneInteractable): void {
 }
 
 export function abreBarreraVega(this: JuramentoGame): void {
-  const p = this.progress, faltan = SUBJEFES.filter((s) => !p.fragmentos?.[s.fragmento]);
+  const p = this.progress, faltan = SUBJEFES_SELLO.filter((s) => !p.fragmentos?.[s.fragmento]);
   if (faltan.length) {
     this.audio.uiSfx('cancel');
     const donde = faltan.map((s) => `${s.nombre} (${ZONE_META[s.zona].name})`).join(', ');

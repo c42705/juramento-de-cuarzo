@@ -211,8 +211,10 @@ function abreCofre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   if (recetaCofre) descubreReceta(g, recetaCofre);
   const sub = subjefeDeZona(m.zona);
   if (sub) {
-    if (!g.progress.fragmentos[sub.fragmento]) {
-      g.progress.fragmentos[sub.fragmento] = true;
+    if (sub.llave) {
+      if (!(g.progress.marcas ??= []).includes(sub.llave)) g.progress.marcas.push(sub.llave);
+    } else if (!g.progress.fragmentos[sub.fragmento as 'garza']) {
+      g.progress.fragmentos[sub.fragmento as 'garza'] = true;
       g.hud.toast(_t('mazmorra.fragmento_del_sello', { p0: sub.nombre }), 2.8);
     }
     if (sub.receta) descubreReceta(g, sub.receta);
