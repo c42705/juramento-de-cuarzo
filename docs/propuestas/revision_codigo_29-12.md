@@ -1,0 +1,57 @@
+Revisión de solo lectura completada sobre `git diff 77dc723..HEAD -- src contenido tools/publica.mjs` (sin editar archivos ni ejecutar pruebas de navegador). No se repiten los puntos ya resueltos en [A_codigo.md](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/.pruebas/informes/A_codigo.md) ni [B_atascos.md](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/.pruebas/informes/B_atascos.md).
+
+## Findings
+
+1. **Media — Se puede romper la grieta lateral y registrar el peaje como «sin resolver» después de haberlo pagado o rechazado**
+   - **Dónde:** [capillaGrieta.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/juego/capillaGrieta.ts#L199-L215) (efecto en [capillaGrieta.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/juego/capillaGrieta.ts#L135-L182) y [misiones.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/juego/misiones.ts#L246-L249))
+   - **Pasos para provocarlo:**
+     1. En `sendero_molino`, con el peaje sin resolver, golpea la grieta lateral con un ataque básico.
+     2. En el diálogo `capilla_grieta_examinar`, elige *«Seguir golpeando hasta romperla»* (`grietaSesion.aceptada = true`).
+     3. Sin terminar de romperla, habla con el Recaudador del Peaje y paga 150 monedas (`peaje_pagado`), recházalo (`peaje_rechazado`) o paga las primeras 50 (`peaje_plazos`).
+     4. Vuelve a golpear la grieta hasta bajar su barra de 3000 a 0.
+   - **Qué pasa:** `if (peajeYaResuelto(g.progress)) return false;` solo está dentro de `if (!s.aceptada)`. Al seguir `aceptada === true`, la grieta sigue recibiendo daño y `rompeGrieta` graba `capilla_grieta`, agrega al diario la nota *«El Peaje del Molino sigue sin resolverse»* y muestra el aviso *«Grieta abierta · El peaje sigue sin resolverse»*, contradiciendo el estado real del peaje. Además, [misiones.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/juego/misiones.ts#L349) mantiene oculto el letrero interactivo de la grieta.
+   - **Arreglo mínimo:** Al principio de `golpeaGrieta` (y en `updateGrieta`), si `peajeYaResuelto(g.progress)` es verdadero, fijar `s.aceptada = false`, llamar `ocultaBarraGrieta()` y devolver `false`.
+
+2. **Media — Durante el oscurecimiento del fundido (`salir`) siguen activos el soltar `J` y el botón táctil de Arte, permitiendo gastar ATB antes de cambiar de zona**
+   - **Dónde:** [entrada.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/juego/entrada.ts#L337-L345) y [main.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/main.ts#L137) (con [combateSelaArte.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/juego/combateSelaArte.ts#L48) y [fundido.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/ui/fundido.ts#L60-L93))
+   - **Pasos para provocarlo:**
+     1. *(Teclado)* Activa un portal o cierra un diálogo con `viaje:` mientras mantienes presionada `J`; suelta `J` durante los 250 ms de la fase `'salir'`.
+     2. *(Táctil)* Activa un portal y toca el botón flotante `Arte` durante esos 250 ms de oscurecimiento.
+   - **Qué pasa:** A diferencia de `pointerup` ([entrada.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/juego/entrada.ts#L365)), el `keyup` de `KeyJ` no verifica `estadoFundido() !== 'salir'`, así que ejecuta `performMeleeCombo()` o `performChargedAttack()`. Y `BotonArte` ([main.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/main.ts#L137)) tampoco lo verifica: ejecuta `arteLegendario()`, que descuenta 1 o 2 tramos de ATB justo antes de `loadZone` (y `resetCombatState(false)` no los devuelve).
+   - **Arreglo mínimo:** Añadir `&& estadoFundido() !== 'salir'` en el `keyup` de `KeyJ` y en el callback de `BotonArte`.
+
+3. **Media — `weapon.deep_vein_saber` se clasifica como `'acero'` en lugar de `'noche'`**
+   - **Dónde:** [combos.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/data/combos.ts#L93) (con [objetos.json](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/contenido/objetos.json#L108-L122), [danoEnemigo.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/juego/danoEnemigo.ts#L206), [equipos.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/systems/equipos.ts#L19) y [efectos.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/juego/efectos.ts#L146))
+   - **Pasos para provocarlo:** Forja y equipa el *Sable de Veta Honda* (`weapon.deep_vein_saber`, definido con `"element": "night"` y pasiva *«corta con energía nocturna»*) y observa el aro de ATB o pelea contra un custodio en fase III.
+   - **Qué pasa:** `elementoDe(w)` solo revisa `LEGENDARIAS`, `quartz_dagger` y `quartz_estoc`, devolviendo `'acero'` para `weapon.deep_vein_saber`. Como resultado: (1) en fase III de custodios aplica `0.9×` en vez de `0.6×` (recibe el trato de acero); (2) su barra de ATB y marcador de equipo se pintan gris acero (`#d5dbe3`) en vez de violeta noche (`#a968ff`); y (3) no emite partículas elementales de noche al golpear.
+   - **Arreglo mínimo:** En `elementoDe` ([combos.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/data/combos.ts#L93)), devolver `'noche'` cuando `w === 'weapon.deep_vein_saber'`.
+
+4. **Baja — `resuelveInicioAscenso` no comprueba el retorno de `playerEconomy.removeCoins`**
+   - **Dónde:** [ascenso.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/juego/ascenso.ts#L74-L80)
+   - **Pasos para provocarlo:** Con `acc.ascenso` equipado, inicia una pelea contra custodio/subjefe teniendo `p.coins >= 100` y `quartz_dust >= 1` si en algún punto `playerEconomy.coins` quedó desincronizado por debajo de 100.
+   - **Qué pasa:** La condición solo revisa `p.coins >= 100` e ignora si `playerEconomy.removeCoins(100)` devolvió `false`. En ese caso no cobra las monedas, pero igualmente resta 1 `quartz_dust`, marca `enemy.ascenso = 'pagado'` y muestra el aviso de diezmo pagado.
+   - **Arreglo mínimo:** Condicionar el descuento de polvo, `enemy.ascenso = 'pagado'` y el toast a `if (playerEconomy.removeCoins(ASCENSO_COSTO_MONEDAS))` (o asegurar que `removeCoins` retorne `true` antes de aplicar el resto).
+
+5. **Baja — La barra de la grieta lateral queda visible durante avisos de objeto y tutoriales de armas**
+   - **Dónde:** [simulacion.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/juego/simulacion.ts#L69-L71) (con [capillaGrieta.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/juego/capillaGrieta.ts#L50-L56))
+   - **Pasos para provocarlo:** En `sendero_molino`, acepta romper la grieta lateral (`grietaSesion.aceptada = true`) y, con `hp > 0`, abre el tutorial de armas o recoge un objeto que dispare el modal de adquisición.
+   - **Qué pasa:** La salida temprana de `stepSimulation` cuando `this.hud.isAcquisitionPopupOpen()` o `tutorialAbierto()` es verdadero llama `ocultaMinimapa()`, pero no `ocultaBarraGrieta()`, dejando `#grieta-barra` (`z-index: 16`) congelada en pantalla.
+   - **Arreglo mínimo:** Llamar `ocultaBarraGrieta()` junto a `ocultaMinimapa()` en las líneas 70 y 90 de [simulacion.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/juego/simulacion.ts#L69-L91).
+
+6. **Baja — Los nuevos nodos de diálogo del Anciano quedan tapados por prioridades anteriores y ocultan el rumor**
+   - **Dónde:** [03_vado_ceniza.json](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/contenido/historia/03_vado_ceniza.json#L56-L64)
+   - **Pasos para provocarlo:** Recoge `quartz_key`, fuerza el Pozo (`pozo_forzado`) o lee la página del libro (`pagina_leida`), y luego habla con el Anciano tras vencer al Centinela, a Maren o a los tres custodios.
+   - **Qué pasa:** `marca:pagina_leida` precede incluso a `vado_elder_todos`, y `tiene:quartz_key` / `marca:pozo_forzado` preceden a `vado_elder_dos` y `vado_elder_centinela`, por lo que las nuevas respuestas de progreso quedan ocultas (por ejemplo, sigue hablando de la llave aunque Maren ya cayó). Además, ninguno de esos seis nodos ofrece la opción `vado_elder_rumor`, que se vuelve inaccesible.
+   - **Arreglo mínimo:** Mover las variantes de progreso (`vado_elder_todos`, `vado_elder_dos`, `vado_elder_centinela`) por delante o dejar `vado_elder_pagina` / `vado_elder_pozo_forzado` como opción secundaria sin bloquear el seguimiento de custodios ni `vado_elder_rumor`.
+
+## Status
+
+Revisión de solo lectura completada sobre `git diff 77dc723..HEAD -- src contenido tools/publica.mjs` (sin ediciones ni pruebas de navegador). Quedan **6 hallazgos verificados** (3 Media, 3 Baja).
+
+Se revisaron y no presentaron fallos adicionales:
+- **Quinto segmento de ATB y `Ojos Abiertos`** ([equipos.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/systems/equipos.ts), [storage.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/systems/storage.ts#L258-L275), [botin.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/juego/botin.ts#L528-L554), [aro.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/ui/aro.ts#L108-L215)): todos los topes usan `maxAtb`/`cargaMaxDe`, las partidas viejas con `rey_ciego` vencido reciben poder y 5.º segmento sin duplicar niveles, y `armaArcos(5)` reconstruye arcos, `llenas`, `huecos` y `valores` correctamente.
+- **Logotipos** ([logos.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/ui/hud/logos.ts)): los 59 PNG declarados en `LOGOS_EXISTEN` y `LOGOS_ZONA` existen en `assets/ui/logos/`, `perfect_dodge.png` tiene sus estilos `.pd-logo` en `estilos/hud.css`, y `enEspanol` resuelve los anuncios en inglés.
+- **Minimapa** ([minimapa.ts](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/src/ui/minimapa.ts)): `casilla()` acota índices a `[0, LADO - 1]`, `casillasVisiblesMaz` oculta zonas y cofres tras `x`/`X`/`V`, `apuntaJefesVistos` exige distancia/línea libre o combate activo, y `esCofre`/`cofreAbierto` reflejan correctamente cofres abiertos y cerrados.
+- **Localización ES/EN**: verificación automática sin claves faltantes en `es.json`/`en/interfaz.json`, `objetos.json`/`en/objetos.json` ni archivos de `contenido/historia/*.json` (solo 16 claves `cerrado` sobrantes en `en/06_lugares.json`, ajenas al diff de hoy). El retrato `basto` (`assets/ui/portrait_basto.png`) y el sprite `npc_basto.png` existen y resuelven mediante [dibujos.json](file:///media/carlos/0AF2B92BF2B91BBF3/Projectos/github/juramento-de-cuarzo/contenido/dibujos.json).
+- **`tools/publica.mjs`, `preparador.ts` y `relampagoVfx.ts`**: las hojas de Sela recortadas a 1/8 (`SOLO_FILA_SUPERIOR`) solo se usan en `.insp-sela-sprite`, `creaSubidorGeo` libera recursos en `fin()`, y `RelampagoVfx` reutiliza buffers fijos sin crear geometrías ni materiales por lanzamiento.
+- **Ascenso (`acc.ascenso`)**: `price: 0` y `sellValue: 0` impiden venderlo en tienda, `menus.ts` evita `hp = 0` al equipar/desequipar con `−15 %` de PV máx., y Boss Rush/práctica no cobran recursos.
