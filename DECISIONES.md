@@ -307,3 +307,4 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 - Capilla, grieta lateral (29-12): grieta visible y obvia. Al primer golpe salta un diálogo que advierte que romperla tiene consecuencias para la historia; quien juega decide si seguir golpeando hasta romperla (3.000 de vida) o dejarla en paz.
 - Capilla, pago en dos partes: 50 abren la reja y quedan 100 pendientes (cifras de partida). Si no se salda, Final III.
 - Anciano y molinero Basto (29-12): versión A, la del 28-12. La niña quedó como garantía; su madre bajó al pozo a pagar lo que faltaba y nunca volvió. Lenguaje simple con el estilo de siempre (sin nombrar a Maren en la confesión del Anciano).
+- Pistas del Final I (29-12): las define Claude. Pedido del autor: «no seas tan complicado al explicar; un lenguaje un poco más simple, pero que siga el estilo de escritura que llevamos». Vale para todos los textos nuevos. Lista en `docs/encargos/80_pistas_final.md`.

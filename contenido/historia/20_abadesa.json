@@ -130,7 +130,8 @@
     },
     "abadesa_pagina_encontrada": {
       "lineas": [
-        { "quien": "pagina_libro", "texto": "Has encontrado la [[q:sq_velas:Página del Libro del Sello]]. Una hoja del Libro, está arrancada. Puedes leerla o guardarla sin leer." }
+        { "quien": "pagina_libro", "texto": "Has encontrado la [[q:sq_velas:Página del Libro del Sello]]. Una hoja del Libro, está arrancada. Puedes leerla o guardarla sin leer." },
+        { "quien": "pagina_libro", "texto": "Falta una hoja en el Libro. Léela antes de subir." }
       ],
       "opciones": [
         { "texto": "Leerla", "va": "abadesa_pagina_leer", "haz": ["dar:pagina_libro_sello", "marca:pagina_leida"] },

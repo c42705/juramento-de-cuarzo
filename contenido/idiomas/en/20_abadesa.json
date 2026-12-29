@@ -40,6 +40,7 @@
   "dialogos.abadesa_velas_faltan.lineas.0.texto": "Candles are still unlit, child. All three around the door must burn for the vigil to hold again. Light them and come back, my child.",
   "dialogos.abadesa_velas_faltan.opciones.0.texto": "Leave",
   "dialogos.abadesa_pagina_encontrada.lineas.0.texto": "You have found the [[q:sq_velas:Page from the Book of the Seal]]. A sheet torn from the Book. You can read it or keep it unread.",
+  "dialogos.abadesa_pagina_encontrada.lineas.1.texto": "A page is missing from the Book. Read it before you climb.",
   "dialogos.abadesa_pagina_encontrada.opciones.0.texto": "Read it",
   "dialogos.abadesa_pagina_encontrada.opciones.1.texto": "Keep it unread",
   "dialogos.abadesa_pagina_leer.lineas.0.texto": "Year 1421 of Our Lord, Saturnine day of the first month. Ledger entry of the Book of the Seal. Village of Vado Ceniza: a seven-year-old girl bearing a mark on her palm is delivered as collateral.",

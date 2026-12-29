@@ -608,6 +608,7 @@ export function interactuaReliquiaAltar(g: JuramentoGame): void {
     g.audio.uiSfx('cancel', 1.0, 'puerta_cerrada');
     g.hud.toast(_t('mundo.altarHelado.falta_hielo'), 2.8);
   }
+  g.openDialogue('altar_helado_pista', undefined, 'shrine_frost_fang');
 }
 
 export function golpeaAltar(g: JuramentoGame, v: { mesh: THREE.Object3D; radius: number; element: string; hitIds: Set<string> }): boolean {

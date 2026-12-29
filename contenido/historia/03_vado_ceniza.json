@@ -351,6 +351,11 @@
           "quien": "mercader",
           "gesto": "inquieto",
           "texto": "Escuché un rumor sobre los Prados de Ceniza: si cruzas el camino del norte durante una tormenta de cuarzo, un Errante de Cuarzo aparecerá entre la bruma cargando polvo y monedas. Si te faltan fondos, allí podrás reunirlos."
+        },
+        {
+          "quien": "mercader",
+          "gesto": "inquieto",
+          "texto": "Guarda tus monedas si piensas subir. Dicen que el altar pide cinco mil."
         }
       ],
       "opciones": [{ "texto": "«Buen dato. Veré tu mercancía primero.»", "haz": ["tienda:shop_vado"] }, { "texto": "«Gracias por el aviso.»" }]
