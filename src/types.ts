@@ -347,6 +347,10 @@ export interface PersistentProgress {
   misionPasos: Record<string, { paso: number; cuenta: number }>;
   /** misiones terminadas y ya premiadas */
   misionesHechas: string[];
+  /** borrador rotura: elementos de debilidad descubiertos por enemigo */
+  debilidadesVistas?: Record<string, ElementType[]>;
+  /** borrador minimapa: custodios y subjefes ya vistos en escena */
+  jefesVistos?: string[];
 }
 
 export interface GameHandle {

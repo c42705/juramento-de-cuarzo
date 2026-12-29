@@ -1,6 +1,6 @@
 import { t as _t } from '../../i18n/index';
 import type { EstiloMundo } from '../../data/estilos';
-import type { ArmorId, AccessoryId, EndingId, ItemRarity, MenuTabId, PostFxLevel, SpellId, StatusInstance, WeaponId, WeatherType, ZoneId } from '../../types';
+import type { ArmorId, AccessoryId, ElementType, EndingId, ItemRarity, MenuTabId, PostFxLevel, SpellId, StatusInstance, WeaponId, WeatherType, ZoneId } from '../../types';
 
 /** Tipos y listas que comparten las piezas de la interfaz */
 
@@ -15,6 +15,8 @@ export interface EnvHudInfo {
 export interface BossHudInfo {
   /** color de la barra mientras el custodio recupera vida entre fases */
   recarga?: number;
+  kind?: string;
+  debilidadesVistas?: ElementType[];
   name: string;
   custodianTitle: string;
   phase: 1 | 2 | 3;

@@ -20,7 +20,7 @@ const arco = (r: number, i: number): string => {
   return `M${q(a)}A${r} ${r} 0 0 1 ${q(b)}`;
 };
 const CSS = `
-#aro{--u:max(.74px,calc(min(100vw,177.78dvh)/1920));position:fixed;right:max(calc(4*var(--u)),env(safe-area-inset-right));bottom:max(calc(4*var(--u)),env(safe-area-inset-bottom));width:calc(400*var(--u));height:calc(366*var(--u));z-index:14;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+#aro{--u:max(.74px,calc(min(100vw,177.78dvh)/1920));position:fixed;right:max(calc(4*var(--u)),env(safe-area-inset-right));bottom:max(calc(4*var(--u)),env(safe-area-inset-bottom));width:calc(400*var(--u));height:calc(366*var(--u));z-index:14;pointer-events:none;opacity:0;visibility:hidden;will-change:opacity;transition:opacity .2s,visibility .2s}
 #aro.ver{opacity:1;visibility:visible}
 #aro::before{content:'';position:absolute;inset:0;background:radial-gradient(closest-side,rgba(5,6,10,.5),rgba(5,6,10,0))}
 #aro>*{position:absolute}
@@ -111,9 +111,28 @@ export class Aro {
     this.claves.fill('');
   }
 
+  /** Pre-llena y rasteriza #aro una vez en segundo plano para evitar el tiron de capa al entrar al primer combate. */
+  calienta(p: PersistentProgress, caras: Cara[], mando: boolean): void {
+    this.dibuja(p, caras, false, mando, 0, false);
+    if (this.el.classList.contains('ver')) return;
+    const st = this.el.style;
+    st.transition = 'none';
+    st.opacity = '0.001';
+    st.visibility = 'visible';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      st.transition = '';
+      st.opacity = '';
+      st.visibility = '';
+    }));
+  }
+
   pinta(p: PersistentProgress, caras: Cara[], pelea: boolean, rota: boolean, mando: boolean, shieldCooldown = 0): void {
     if (this.verClase !== pelea) { this.el.classList.toggle('ver', pelea); this.verClase = pelea; }
     if (!pelea) return;
+    this.dibuja(p, caras, rota, mando, shieldCooldown, true);
+  }
+
+  private dibuja(p: PersistentProgress, caras: Cara[], rota: boolean, mando: boolean, shieldCooldown: number, animar: boolean): void {
     if (this.rotaClase !== rota) { this.el.classList.toggle('rota', rota); this.rotaClase = rota; }
     const n = p.equipos.length, a = p.equipoActivo, sig = (a + 1) % n, ant = (a + n - 1) % n;
     const clave = `${a}|${p.equipos.map((e) => e.arma).join()}|${p.equippedWeapon}`;
@@ -130,7 +149,7 @@ export class Aro {
         this.flechas[1 - k].style.display = hay ? '' : 'none';
         if (hay) this.flechas[1 - k].style.setProperty('--c', colorArma(p.equipos[j].arma));
       });
-      if (this.activo >= 0 && this.activo !== a) {
+      if (animar && this.activo >= 0 && this.activo !== a) {
         this.el.style.setProperty('--g', a === (this.activo + 1) % n ? '1' : '-1');
         this.anima(this.el, 'cambia', 420);
       }
@@ -155,7 +174,7 @@ export class Aro {
         this.especialListo = listo;
         this.especialEl.classList.toggle('lista', listo);
         this.especialEl.classList.toggle('apagada', !listo);
-        if (listo && !antesListo) this.anima(this.especialEl, 'brilla', 650);
+        if (animar && listo && !antesListo) this.anima(this.especialEl, 'brilla', 650);
       }
     } else {
       this.especialEl.style.display = 'none';

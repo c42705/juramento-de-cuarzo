@@ -69,6 +69,8 @@ export class GameHUD {
   lastBossWeakTitle = '';
   lastBossHpWidth = '';
   lastBossStaggerWidth = '';
+  lastBossStaggerNum = '';
+  bossStaggerNumEl: HTMLElement | null = null;
   lastBossTitle = '';
   lastBossOvWidth = '';
   lastBossOvSec = '';

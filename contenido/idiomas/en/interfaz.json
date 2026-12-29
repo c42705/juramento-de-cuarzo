@@ -1129,5 +1129,11 @@
   "llaves.veredicto_faltan": "You have {p0} of 3. Forge them together to obtain [[gold:Night Verdict]].",
   "llaves.veredicto_tres": "You have 3 of 3. Forge them together to obtain [[gold:Night Verdict]].",
   "juego.combateSela.especial_listo_en_s": "Special ready in {p0} s",
-  "ui.aro.especial_espera": "{p0} · {p1} · {p2} s"
+  "ui.aro.especial_espera": "{p0} · {p1} · {p2} s",
+  "borrador.minimapa_aria": "Minimap of {p0}",
+  "borrador.minimapa_salida": "Exit",
+  "borrador.minimapa_mision": "Quest",
+  "borrador.minimapa_jefe": "Boss",
+  "borrador.postura_aria": "Posture {p0} of 100",
+  "borrador.debil_oculta": "Undiscovered"
 }

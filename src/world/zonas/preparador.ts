@@ -7,7 +7,7 @@ import type { Obra, SharedTextures } from './comun';
 import { cumbresHeladas } from './cumbresHeladas';
 import { marismaSal } from './marismaSal';
 import { minasCuarzo } from './minasCuarzo';
-import { tieneGeoFija } from './piezas';
+import { geosCacheadas, tieneGeoFija } from './piezas';
 
 /** Zonas con geometria pesada que conviene preparar en ratos libres antes de su primera visita. */
 const PESADAS: Partial<Record<ZoneId, { fn: (o: Obra) => void; pref: string }>> = {
@@ -20,10 +20,17 @@ const ORDEN_PESADAS: ZoneId[] = ['bosque_petrificado', 'marisma_sal', 'minas_cua
 const PRESUPUESTO_MS = 6;
 
 const hechas = new Set<string>();
+const subidas = new WeakSet<THREE.BufferGeometry>();
 let token = 0;
 let handle: number | null = null;
 let usaIdle = false;
 let enCurso: { actual: ZoneId; pielId: string } | null = null;
+let finSubida: ((completo: boolean) => void) | null = null;
+
+export interface SubidorGeo {
+  geo(g: THREE.BufferGeometry): void;
+  fin(completo: boolean): void;
+}
 
 const dummyDeco = {
   ground() {},
@@ -73,6 +80,11 @@ export function cancelaPreparacion(): void {
   token++;
   enCurso = null;
   limpiaHandle();
+  if (finSubida) {
+    const f = finSubida;
+    finSubida = null;
+    f(false);
+  }
 }
 
 export function marcaZonaPreparada(zoneId: ZoneId, pielId: string): void {
@@ -82,9 +94,10 @@ export function marcaZonaPreparada(zoneId: ZoneId, pielId: string): void {
 /**
  * Prepara en ratos libres (trozos <= 6 ms) las geometrias pesadas de las zonas vecinas a la actual
  * (y luego el resto de zonas pesadas) sin tocar la escena ni el orden de azar real.
+ * Si se pasa `subidor`, tambien calcula boundingBox/boundingSphere y sube cada geometria a la GPU en ratos libres.
  * Si el jugador cambia de zona a mitad, se cancela limpio con token.
  */
-export function programaPreparacion(actual: ZoneId, textures: SharedTextures, progress: PersistentProgress): void {
+export function programaPreparacion(actual: ZoneId, textures: SharedTextures, progress: PersistentProgress, subidor?: SubidorGeo): void {
   const pielId = textures.scenery.piel?.id ?? '';
   if (enCurso && enCurso.actual === actual && enCurso.pielId === pielId && handle !== null) return;
   cancelaPreparacion();
@@ -100,12 +113,17 @@ export function programaPreparacion(actual: ZoneId, textures: SharedTextures, pr
     visto.add(z);
     cola.push(z);
   }
-  if (!cola.length) return;
+  if (!cola.length) {
+    subidor?.fin(true);
+    return;
+  }
 
   let zonaIdx = 0;
-  let fase: 'macizo' | 'piezas' = 'macizo';
+  let fase: 'macizo' | 'piezas' | 'subir' = 'macizo';
   let tareas: Array<() => void> = [];
   let tIdx = 0;
+  let geosSubir: THREE.BufferGeometry[] = [];
+  let gIdx = 0;
 
   const siguienteZona = (): boolean => {
     while (zonaIdx < cola.length) {
@@ -116,6 +134,15 @@ export function programaPreparacion(actual: ZoneId, textures: SharedTextures, pr
       const macKey = `${spec.pref}_${pielId}_mac`;
       tareas = [];
       tIdx = 0;
+      if (fase === 'subir') {
+        geosSubir = subidor ? geosCacheadas(`${spec.pref}_${pielId}_`).filter((g) => !subidas.has(g)) : [];
+        gIdx = 0;
+        if (geosSubir.length) return true;
+        hechas.add(clave);
+        zonaIdx++;
+        fase = 'macizo';
+        continue;
+      }
       if (fase === 'macizo' && !tieneGeoFija(macKey)) {
         spec.fn(creaObraPrep(z, textures, progress, tareas));
         return true;
@@ -127,8 +154,12 @@ export function programaPreparacion(actual: ZoneId, textures: SharedTextures, pr
     return false;
   };
 
-  if (!siguienteZona()) return;
+  if (!siguienteZona()) {
+    subidor?.fin(true);
+    return;
+  }
   enCurso = { actual, pielId };
+  finSubida = subidor ? (completo) => subidor.fin(completo) : null;
 
   const paso = (): void => {
     handle = null;
@@ -136,6 +167,24 @@ export function programaPreparacion(actual: ZoneId, textures: SharedTextures, pr
     const t0 = performance.now();
     while (performance.now() - t0 < PRESUPUESTO_MS) {
       if (miToken !== token) return;
+      if (fase === 'subir') {
+        if (gIdx < geosSubir.length) {
+          const g = geosSubir[gIdx++];
+          if (!subidas.has(g)) {
+            if (!g.boundingBox) g.computeBoundingBox();
+            if (!g.boundingSphere) g.computeBoundingSphere();
+            subidor?.geo(g);
+            subidas.add(g);
+          }
+          // Una geometria por turno para no acumular subidas grandes en el mismo cuadro
+          break;
+        }
+        hechas.add(`${cola[zonaIdx]}:${pielId}`);
+        zonaIdx++;
+        fase = 'macizo';
+        if (!siguienteZona()) { enCurso = null; if (finSubida) { const f = finSubida; finSubida = null; f(true); } return; }
+        break;
+      }
       if (tIdx < tareas.length) {
         tareas[tIdx++]!();
         continue;
@@ -143,11 +192,9 @@ export function programaPreparacion(actual: ZoneId, textures: SharedTextures, pr
       if (fase === 'macizo') {
         fase = 'piezas';
       } else {
-        hechas.add(`${cola[zonaIdx]}:${pielId}`);
-        zonaIdx++;
-        fase = 'macizo';
+        fase = 'subir';
       }
-      if (!siguienteZona()) { enCurso = null; return; }
+      if (!siguienteZona()) { enCurso = null; if (finSubida) { const f = finSubida; finSubida = null; f(true); } return; }
       break;
     }
     if (miToken === token) agenda(paso);

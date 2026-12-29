@@ -25,6 +25,7 @@ import {
   textoMirarPuerta,
 } from './puertaAltoSello';
 import { ordenArma, refrescaHechizos } from '../systems/equipos';
+import { transicionZona } from '../ui/fundido';
 import { vidaMaxima } from '../systems/progression';
 import { saveProgress } from '../systems/storage';
 import type { PersistentProgress } from '../types';
@@ -437,7 +438,7 @@ export function updateProximityPrompts(this: JuramentoGame): void {
       }
       this.nearestInteractLabel = portal.label;
       this.nearestInteractAction = () => {
-        this.loadZone(portal.targetZone, portal.targetX, portal.targetZ);
+        transicionZona(() => this.loadZone(portal.targetZone, portal.targetX, portal.targetZ));
       };
       return;
     }

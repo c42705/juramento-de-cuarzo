@@ -72,6 +72,13 @@ const cellGeoCache = new Map<string, THREE.BufferGeometry[]>();
 const alturasCache = new WeakMap<THREE.BufferGeometry, (x: number, z: number) => number>();
 export const tieneGeoFija = (k: string): boolean => sharedGeoCache.has(k);
 export const tieneCeldas = (k: string): boolean => cellGeoCache.has(k);
+/** Devuelve las geometrias compartidas cacheadas cuyo identificador empieza por el prefijo dado. */
+export function geosCacheadas(prefijo: string): THREE.BufferGeometry[] {
+  const out: THREE.BufferGeometry[] = [];
+  for (const [k, g] of sharedGeoCache) if (k.startsWith(prefijo)) out.push(g);
+  for (const [k, lista] of cellGeoCache) if (k.startsWith(prefijo)) out.push(...lista);
+  return out;
+}
 /** Si o.recoge esta activo (preparacion en ratos libres), encola el paso; si no, lo ejecuta ahora. */
 export const encola = (o: Obra, f: () => void): void => {
   if (o.recoge) o.recoge.push(f);

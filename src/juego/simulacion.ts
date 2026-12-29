@@ -26,6 +26,7 @@ import { actualizaCamara } from './simulacionCamara';
 import { updateQuartzStorm } from './simulacionTormenta';
 import { idPaso } from './simulacionPaso';
 import { actualizaAmbiente } from './simulacionAmbiente';
+import { actualizaMinimapa, ocultaMinimapa } from '../ui/minimapa';
 export { updateQuartzStorm };
 
 /** Un paso de simulacion y la tormenta de cuarzo */
@@ -65,6 +66,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   const camDist = 11.8 * (this.cameraDistancePercent / 100);
   if (this.practica) this.practica.panel.hidden = this.screen !== 'playing';
   if (this.screen !== 'playing' || this.hud.isAcquisitionPopupOpen() || tutorialAbierto()) {
+    ocultaMinimapa();
     if (this.screen === 'dialogue' || this.screen === 'shop') this.enfocaNpcEnDialogo();
     const cpx = this.playerGroup.position.x;
     const cpz = this.playerGroup.position.z;
@@ -84,6 +86,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
 
   // Escena de colocacion de llaves en la puerta de Alto Sello: congela controles y mueve la camara
   if (escenaPuertaActiva()) {
+    ocultaMinimapa();
     avanzaEscenaPuerta(this, rawDt);
     this.impactVfx.update(rawDt);
     sceneryUniforms.uTime.value += rawDt;
@@ -440,6 +443,8 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   for (const ghost of this.dashAfterimages) ghost.mesh.quaternion.copy(GROUNDED_BILLBOARD_Q);
   const bossHud: BossHudInfo | null = liveBoss && !liveBoss.dead
     ? {
+        kind: liveBoss.arch.kind,
+        debilidadesVistas: this.progress.debilidadesVistas?.[liveBoss.arch.kind],
         name: liveBoss.arch.name,
         custodianTitle: liveBoss.arch.custodianTitle ?? _t('simulacion.custodio'),
         phase: liveBoss.phase,
@@ -489,5 +494,6 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
     this.currentZone?.id === 'altar_helado' ? this.altar.frio : 0,
     this.shieldCooldownTimer
   );
+  actualizaMinimapa(this);
 }
 

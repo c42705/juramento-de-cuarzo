@@ -248,6 +248,7 @@ export function castSpellSlot(this: JuramentoGame, slotIndex: number): void {
       .sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz))
       .slice(0, maxTargets);
     if (targets.length > 0) {
+      this.relampago.lanzar(px, pz, targets, hexColor, this.camera, this.getStageSize().h);
       for (const t of targets) {
         this.vfxParticles.ringBurst(t.x, 1.0, t.z, 2.0, hexColor, 18, { protegido: true });
         this.vfxParticles.flash(t.x, 1.4, t.z, hexColor, 26, 0.25);

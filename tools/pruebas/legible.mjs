@@ -166,16 +166,28 @@ try {
     g.setNpcPatrullan?.(false);
     g.postfx?.setFilmGrain?.(0);
 
-    // Forzar compilacion del shader de proyectiles
+    // Forzar compilacion del shader de proyectiles y del relampago (A/B/C)
     g.spawnProjectileVfx(0, 0, 10, 0, 1, 2, 10, 'fire', undefined, 0xf27838, false, false);
-    g.postfx.composer.render();
+    if (g.relampago) {
+      const prevVar = g.relampago.variante;
+      g.relampago.setVariante('A');
+      g.relampago.lanzar(0, 0, [{ x: 3, z: 0 }, { x: 1, z: 2 }], 0xe8dc6b, g.camera, g.getStageSize().h);
+      g.postfx.composer.render();
+      g.relampago.setVariante('C');
+      g.relampago.lanzar(0, 0, [{ x: 3, z: 0 }, { x: 1, z: 2 }], 0xe8dc6b, g.camera, g.getStageSize().h);
+      g.postfx.composer.render();
+      g.relampago.reset();
+      g.relampago.setVariante(prevVar);
+    } else {
+      g.postfx.composer.render();
+    }
     const progs = g.renderer.info.programs || [];
     const projFail = [];
     for (const p of progs) {
       if (!gl.getProgramParameter(p.program, gl.LINK_STATUS)) {
         const fl = p.fragmentShader ? (gl.getShaderInfoLog(p.fragmentShader) || '') : '';
         const src = p.fragmentShader ? (gl.getShaderSource(p.fragmentShader) || '') : '';
-        if (/uForma/.test(src) || /'max'\s*:/.test(fl)) projFail.push(fl.trim().slice(0, 180));
+        if (/uForma|uTope|aDatos|aGiro/.test(src) || /'max'\s*:|'min'\s*:/.test(fl)) projFail.push(fl.trim().slice(0, 180));
       }
     }
     const cv = document.createElement('canvas'); cv.width = 640; cv.height = 360;
@@ -342,6 +354,130 @@ try {
     }
   }
   ok('pares de hechizos distinguibles (color medio o silueta)', confusos.length === 0, confusos.join('; '));
+
+  // 4) Variantes de storm_lash (?relampago=A|B|C) medidas con el minimo de los otros poderes
+  const OTROS = SPELLS.filter((s) => s !== 'storm_lash');
+  const minOtros = {
+    px: Math.min(...OTROS.map((s) => UMBRALES.minPx[s])),
+    w: Math.min(...OTROS.map((s) => UMBRALES.minW[s])),
+    h: Math.min(...OTROS.map((s) => UMBRALES.minH[s])),
+    c: UMBRALES.minContraste,
+    part: Math.min(...OTROS.map((s) => UMBRALES.minParticulas22[s])),
+  };
+  const VARIANTES = ['A', 'B', 'C'];
+  const sampleT = { A: 0.12, B: 0.14, C: 0.14 };
+  for (const v of VARIANTES) {
+    const varFallos = [];
+    const detalle = [];
+    for (const esc of ESCENARIOS) {
+      await ev(`(() => {
+        const g = game.interno;
+        g.loadZone('${esc.zone}', ${esc.x}, ${esc.z});
+        g.progress.hp = g.progress.maxHp;
+        g.progress.worldTimeHours = ${esc.hora};
+        g.weather = '${esc.weather}';
+        g.stormActive = false;
+        g.cameraDistancePercent = 100; g.smoothCamDist = 11.8;
+        g.camFocusX = ${esc.x}; g.camFocusZ = ${esc.z}; g.camAlza = 0; g.camFachadaT = 0; g.camFachada = 0;
+        g.updateQuartzStorm?.(0.016);
+        g.stepSimulation(1/60);
+        return true;
+      })()`);
+      const res = JSON.parse(await ev(`(() => {
+        const g = game.interno, vp = g.vfxParticles;
+        const W = 640, H = 360, TH = ${UMBRALES.diffRgb};
+        const clearVfx = () => {
+          while (g.vfxList.length) { const x = g.vfxList.pop(); try { g.vfxGroup.remove(x.mesh); } catch {} }
+          g.relampago?.reset?.();
+          for (const p of vp.particles) { p.active = false; p.life = 0; if ('protegido' in p) p.protegido = false; }
+          for (let i = 1; i < vp.positions.length; i += 3) vp.positions[i] = -99;
+          if (vp.crystalPositions) for (let i = 1; i < vp.crystalPositions.length; i += 3) vp.crystalPositions[i] = -99;
+          vp.geo.attributes.position.needsUpdate = true;
+          if (vp.crystalGeo) vp.crystalGeo.attributes.position.needsUpdate = true;
+          if ('aliveCount' in vp) vp.aliveCount = 0;
+          vp.update(0);
+          g.impactVfx?.reset?.();
+        };
+        window.__setSeed(424242);
+        clearVfx();
+        game.nivel(99);
+        if (!g.progress.unlockedWeapons.includes('weapon.vado_blade')) g.progress.unlockedWeapons.push('weapon.vado_blade');
+        game.equipa('weapon.vado_blade');
+        g.progress.atb = 4; g.progress.hp = g.progress.maxHp;
+        g.playerGroup.position.set(${esc.x}, 0, ${esc.z});
+        g.playerFacing.set(1, 0); g.rig.face(1, 0); g.rig.cancel?.();
+        for (const e of [...g.enemies]) { try { (e.group || e.mesh)?.parent?.remove(e.group || e.mesh); } catch {} try { e.telegraphRing?.parent?.remove(e.telegraphRing); } catch {} e.dead = true; }
+        g.enemies.length = 0;
+        const N = ${esc.n};
+        for (let i = 0; i < N; i++) {
+          const ex = N === 1 ? ${esc.x + 3.5} : ${esc.x} + Math.cos((i / N) * Math.PI * 2) * (i < 6 ? 4.2 : 6.0);
+          const ez = N === 1 ? ${esc.z} : ${esc.z} + Math.sin((i / N) * Math.PI * 2) * (i < 6 ? 4.2 : 6.0);
+          g.spawnEnemy('lgr_' + i, 'sabueso', ex, ez);
+        }
+        for (const e of g.enemies) { e.cooldown = 999; e.specialCooldown = 999; e.moveTimer = 999; }
+        if (${esc.baja}) {
+          g.calidad = 0.72; g.postfx.composer.setPixelRatio(window.__BASE_PR * 0.72);
+          vp.burst(2.5, 1, 10.5, 0x555555, 180, { speed: 0.01, upward: 0.01, gravity: 0.01, life: 4, spread: 0.4 });
+          vp.burst(-2.5, 1, 10.5, 0x555555, 160, { speed: 0.01, upward: 0.01, gravity: 0.01, life: 4, spread: 0.4 });
+        } else {
+          g.calidad = 1.0; g.postfx.composer.setPixelRatio(window.__BASE_PR);
+        }
+        const enemyMask = vp.particles.map((p) => p.active);
+        g.stepSimulation(1/60);
+        g.playerFacing.set(1, 0); g.rig.face(1, 0);
+        g.relampago.setVariante('${v}');
+        const slot = g.progress.equippedSpells.indexOf('storm_lash');
+        const vivasPre = 'aliveCount' in vp ? vp.aliveCount : -1;
+        g.castSpellSlot(slot);
+        const vivasPost = 'aliveCount' in vp ? vp.aliveCount : -1;
+        const steps = Math.round(${sampleT[v]} * 60);
+        for (let k = 0; k < steps; k++) g.stepSimulation(1/60);
+        const withFx = new Uint8ClampedArray(window.__grab());
+        const oldVg = g.vfxGroup.visible; g.vfxGroup.visible = false;
+        const saved = [];
+        for (let i = 0; i < vp.particles.length; i++) {
+          if (!enemyMask[i] && vp.particles[i].active) {
+            saved.push([i, vp.positions[i*3+1], vp.crystalPositions ? vp.crystalPositions[i*3+1] : -99]);
+            vp.positions[i*3+1] = -99; if (vp.crystalPositions) vp.crystalPositions[i*3+1] = -99;
+          }
+        }
+        if (saved.length) { vp.geo.attributes.position.needsUpdate = true; if (vp.crystalGeo) vp.crystalGeo.attributes.position.needsUpdate = true; }
+        const withoutFx = window.__grab();
+        g.vfxGroup.visible = oldVg;
+        for (const [i, py, cpy] of saved) { vp.positions[i*3+1] = py; if (vp.crystalPositions) vp.crystalPositions[i*3+1] = cpy; }
+        if (saved.length) { vp.geo.attributes.position.needsUpdate = true; if (vp.crystalGeo) vp.crystalGeo.attributes.position.needsUpdate = true; }
+        g.relampago.reset();
+        g.relampago.setVariante(null);
+        let ch = 0, minX = W, maxX = -1, minY = H, maxY = -1, sumDL = 0;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const i = (y * W + x) * 4;
+          const md = Math.max(Math.abs(withFx[i]-withoutFx[i]), Math.abs(withFx[i+1]-withoutFx[i+1]), Math.abs(withFx[i+2]-withoutFx[i+2]));
+          if (md > TH) {
+            ch++;
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
+            const l1 = 0.2126*withoutFx[i]+0.7152*withoutFx[i+1]+0.0722*withoutFx[i+2];
+            const l2 = 0.2126*withFx[i]+0.7152*withFx[i+1]+0.0722*withFx[i+2];
+            sumDL += Math.abs(l2 - l1);
+          }
+        }
+        return JSON.stringify({
+          px: ch,
+          w: ch ? +((maxX-minX+1)/W*100).toFixed(1) : 0,
+          h: ch ? +((maxY-minY+1)/H*100).toFixed(1) : 0,
+          c: ch ? +(sumDL/ch).toFixed(1) : 0,
+          part: vivasPre >= 0 ? vivasPost - vivasPre : -1,
+        });
+      })()`));
+      detalle.push(`${esc.id}:${res.px}px/${res.w}x${res.h}%/c${res.c}/+${res.part}`);
+      if (res.px < minOtros.px) varFallos.push(`${esc.id}: px=${res.px}<${minOtros.px}`);
+      if (res.w < minOtros.w) varFallos.push(`${esc.id}: w=${res.w}%<${minOtros.w}%`);
+      if (res.h < minOtros.h) varFallos.push(`${esc.id}: h=${res.h}%<${minOtros.h}%`);
+      if (res.c < minOtros.c) varFallos.push(`${esc.id}: c=${res.c}<${minOtros.c}`);
+      if (esc.n === 22 && res.part >= 0 && res.part < minOtros.part) varFallos.push(`${esc.id}: part=${res.part}<${minOtros.part}`);
+    }
+    ok(`storm_lash variante ${v} >= minimo otros poderes (${minOtros.px}px, ${minOtros.w}x${minOtros.h}%, c>=${minOtros.c}, part>=${minOtros.part})`, varFallos.length === 0, varFallos.length ? varFallos.join('; ') : detalle.join(' | '));
+  }
 
   const seg = ((Date.now() - t0) / 1000).toFixed(1);
   ok(`duracion de la prueba < 60 s`, Number(seg) < 60, `${seg} s`);
