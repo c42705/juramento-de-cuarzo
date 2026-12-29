@@ -16,6 +16,7 @@ import { SPELLS } from '../data/spells';
 import { RECETA_ALTAR_HELADO } from '../data/recipes';
 import { descubreReceta } from './recetas';
 import { interactuaAltar, interactuaReliquiaAltar, portalCerradoAltar } from './altarHelado';
+import { abrePagina, enciendeVela, razonPuertaAltoSello } from './abadesa';
 import { ordenArma, refrescaHechizos } from '../systems/equipos';
 import { vidaMaxima } from '../systems/progression';
 import { saveProgress } from '../systems/storage';
@@ -299,8 +300,9 @@ export function updateProximityPrompts(this: JuramentoGame): void {
     if (bossActive && (inter.isArenaNpc || inter.id === 'vado_well' || inter.id === 'vado_altar_custodian')) continue;
     if (aEspadazos || (batalla && LETRERO.test(inter.label))) continue;
     const dInter = Math.hypot(px - inter.x, pz - inter.z);
-    // un NPC que pasea no tapa la salida: si Sela esta mas cerca del portal, manda el portal
+    // un NPC que pasea no tapa la salida ni a otro NPC mas cercano: manda el mas proximo
     if (inter.spritePath && this.currentZone.portals.some((p) => { const d = Math.hypot(px - p.x, pz - p.z); return d <= p.radius && d < dInter; })) continue;
+    if (inter.spritePath && this.currentZone.interactables.some((o) => o !== inter && o.spritePath && Math.hypot(px - o.x, pz - o.z) <= o.radius && Math.hypot(px - o.x, pz - o.z) < dInter)) continue;
     if (dInter <= inter.radius) {
       this.nearestInteractLabel = inter.label;
       if (inter.accion === 'barrera_vega') {
@@ -309,6 +311,14 @@ export function updateProximityPrompts(this: JuramentoGame): void {
       }
       if (inter.accion === 'altar_helado') {
         this.nearestInteractAction = () => interactuaReliquiaAltar(this);
+        return;
+      }
+      if (inter.accion === 'vela_vigilia') {
+        this.nearestInteractAction = () => enciendeVela(this, inter.id);
+        return;
+      }
+      if (inter.accion === 'pagina_libro_sello') {
+        this.nearestInteractAction = () => abrePagina(this);
         return;
       }
       this.nearestInteractAction = () => {
@@ -365,7 +375,11 @@ export function updateProximityPrompts(this: JuramentoGame): void {
         this.nearestInteractLabel = _t('juego.misiones.sellado', { p0: portal.gateId ? _t('juego.misiones.requiere', { p0: keyName }) : keyName });
         this.nearestInteractAction = () => {
           this.audio.uiSfx('cancel', 1.0, 'puerta_cerrada');
-          this.hud.toast(portal.lockedReason ?? _t('juego.misiones.paso_sellado_requiere_para_avanzar', { p0: keyName }), 2.8);
+          const msg =
+            portal.gateId === 'gate.alto_sello_ascent' && !(this.progress.inventory.crystal_shard_main > 0)
+              ? razonPuertaAltoSello(this.progress)
+              : portal.lockedReason ?? _t('juego.misiones.paso_sellado_requiere_para_avanzar', { p0: keyName });
+          this.hud.toast(msg, 2.8);
         };
         return;
       }

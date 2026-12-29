@@ -11,6 +11,13 @@ import type { Cond, Efecto, MisionDatos, ObjetivoDatos, Segun } from './tipos';
 type P = PersistentProgress;
 
 /** Marcas que ya existian como campos de la partida; el resto se guarda en p.marcas */
+const enMarcas = (m: string) => ({
+  lee: (p: P) => (p.marcas ?? []).includes(m),
+  pon: (p: P, v: boolean) => {
+    if (v) { if (!(p.marcas ??= []).includes(m)) p.marcas.push(m); }
+    else p.marcas = (p.marcas ?? []).filter((x) => x !== m);
+  },
+});
 const DE_LA_CASA: Record<string, { lee: (p: P) => boolean; pon: (p: P, si: boolean) => void }> = {
   pozo_abierto: { lee: (p) => p.wellOpened, pon: (p, v) => { p.wellOpened = v; } },
   pozo_forzado: { lee: (p) => p.pozoForzado, pon: (p, v) => { p.pozoForzado = v; } },
@@ -19,6 +26,13 @@ const DE_LA_CASA: Record<string, { lee: (p: P) => boolean; pon: (p: P, si: boole
   peaje_pagado: { lee: (p) => p.millToll === 'paid', pon: (p, v) => { p.millToll = v ? 'paid' : 'unresolved'; } },
   peaje_rechazado: { lee: (p) => p.millToll === 'refused', pon: (p, v) => { p.millToll = v ? 'refused' : 'unresolved'; } },
   final_visto: { lee: (p) => p.endingReached !== null, pon: () => { /* lo pone el propio final */ } },
+  vela_oeste: enMarcas('vela_oeste'),
+  vela_este: enMarcas('vela_este'),
+  vela_sur: enMarcas('vela_sur'),
+  velas_todas: enMarcas('velas_todas'),
+  llave_bosque: enMarcas('llave_bosque'),
+  llave_minas: enMarcas('llave_minas'),
+  llave_cumbres: enMarcas('llave_cumbres'),
 };
 export const MARCAS_DE_LA_CASA = Object.keys(DE_LA_CASA);
 

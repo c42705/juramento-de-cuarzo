@@ -540,6 +540,46 @@
       "sellPrice": 0,
       "unsellable": true
     },
+    "shard_half_abadesa": {
+      "id": "shard_half_abadesa",
+      "name": "Mitad de la Esquirla (Abadesa)",
+      "category": "key",
+      "rarity": "LEGENDARY",
+      "popupCategory": "Objeto Clave",
+      "icon": "assets/icons/item_crystal_shard_main.png",
+      "description": "La mitad de la Esquirla del Sello que guardaba la Abadesa en Vega de Cuarzo. Al juntarla con la de Maren, se unen solas.",
+      "nextAction": "Consigue la mitad de Maren en [[gold:La Sima de Cuarzo]] para unir [[gold:la Esquirla del Sello]] y subir a [[gold:Alto Sello]].",
+      "nextActionQuestType": "main",
+      "price": 0,
+      "sellPrice": 0,
+      "unsellable": true
+    },
+    "shard_half_maren": {
+      "id": "shard_half_maren",
+      "name": "Mitad de la Esquirla (Maren)",
+      "category": "key",
+      "rarity": "LEGENDARY",
+      "popupCategory": "Objeto Clave",
+      "icon": "assets/icons/item_crystal_shard_main.png",
+      "description": "La mitad de la Esquirla del Sello que guardaba Maren en el fondo de la Sima. Al juntarla con la de la Abadesa, se unen solas.",
+      "nextAction": "Consigue la mitad de la Abadesa en [[gold:Vega de Cuarzo]] para unir [[gold:la Esquirla del Sello]] y subir a [[gold:Alto Sello]].",
+      "nextActionQuestType": "main",
+      "price": 0,
+      "sellPrice": 0,
+      "unsellable": true
+    },
+    "pagina_libro_sello": {
+      "id": "pagina_libro_sello",
+      "name": "Página del Libro del Sello",
+      "category": "key",
+      "rarity": "RARE",
+      "popupCategory": "Objeto Clave",
+      "icon": "assets/icons/item_seal_pass.png",
+      "description": "Año 1421 de Nuestro Señor, día Saturnino del mes primero. Asiento de cuentas del Libro del Sello. Pueblo de Vado Ceniza: se entrega una niña de siete años con una marca en la palma, como colateral de pago. Salda la deuda de trescientas monedas; restan dos cosechas pendientes. Cuenta cerrada. (El nombre de la niña queda tachado y no se lee).",
+      "price": 0,
+      "sellPrice": 0,
+      "unsellable": true
+    },
     "seal_pass": {
       "id": "seal_pass",
       "name": "Salvoconducto del Sello",

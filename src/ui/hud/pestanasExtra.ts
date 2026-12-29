@@ -4,6 +4,7 @@ import { emblemaZona } from './logos';
 import { colorArma } from '../../systems/equipos';
 import { EQUIPMENT, getArmorSpriteSheet, ITEMS, WEAPONS } from '../../data/items';
 import { ZONE_META } from '../../data/narrative';
+import { pistasAbadesa } from '../../juego/abadesa';
 import { formatRichText, getActiveMainQuest, getActiveQuests, getActiveSideQuest, getCompletedQuests } from '../../data/quests';
 import { canCraftRecipe, CRAFT_RECIPES, type CraftRecipeDef } from '../../data/recipes';
 import { huecosDe } from '../../data/hechizosArma';
@@ -232,6 +233,27 @@ export function buildJournalTab(this: GameHUD, p: PersistentProgress): void {
           this.wrapInspector(_t('menu.div_class_insp_header_div__3', { p0: isMain ? '#FFD700' : '#4DA6FF', p1: uiIcon('seal', '36px'), p2: q.title, p3: isMain ? _t('menu.mision_principal') : _t('menu.mision_secundaria'), p4: formatRichText(q.description, p) })),
       });
     }
+  }
+
+  if ((p.marcas ?? []).includes('abadesa_pistas')) {
+    const pistas = pistasAbadesa(p);
+    const hechas = pistas.filter((x) => x.hecha).length;
+    entries.push({
+      id: 'abadesa_pistas_lista',
+      get name() { return _t('abadesa.pistas_titulo'); },
+      sub: _t('abadesa.pistas_sub', { p0: hechas }),
+      get badge() { return _t('abadesa.pistas_badge'); },
+      badgeClass: 'quest-side',
+      cardClass: 'quest-side-card',
+      renderInspector: () =>
+        this.wrapInspector(
+          `<div class="insp-header"><div class="insp-icon-box">${uiIcon('seal', '36px')}</div><div class="insp-title-block"><h3 class="insp-name">${_t('abadesa.pistas_titulo')}</h3><div class="insp-type">${_t('abadesa.pistas_sub', { p0: hechas })}</div></div></div>` +
+          `<p class="insp-lore">${_t('abadesa.pistas_desc')}</p>` +
+          `<ul class="pistas-abadesa" style="list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:6px;">` +
+          pistas.map((x) => `<li style="${x.hecha ? 'text-decoration:line-through;opacity:0.65;' : ''}">${x.hecha ? '✓' : '○'} ${x.label}</li>`).join('') +
+          `</ul>`
+        ),
+    });
   }
 
   if (this.journalSubCat === 'all') {

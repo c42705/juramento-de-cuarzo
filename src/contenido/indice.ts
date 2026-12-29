@@ -7,7 +7,8 @@ import a3 from '../../contenido/historia/03_vado_ceniza.json';
 import a4 from '../../contenido/historia/04_alto_sello.json';
 import a5 from '../../contenido/historia/05_parajes.json';
 import a6 from '../../contenido/historia/06_lugares.json';
-import a7 from '../../contenido/historia/21_ile.json';
+import a7 from '../../contenido/historia/20_abadesa.json';
+import a8 from '../../contenido/historia/21_ile.json';
 
 export const ARCHIVOS = [
   ['00_voces.json', a0],
@@ -17,5 +18,6 @@ export const ARCHIVOS = [
   ['04_alto_sello.json', a4],
   ['05_parajes.json', a5],
   ['06_lugares.json', a6],
-  ['21_ile.json', a7],
+  ['20_abadesa.json', a7],
+  ['21_ile.json', a8],
 ] as unknown as Array<[string, ArchivoHistoria]>;

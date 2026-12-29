@@ -211,6 +211,24 @@ export async function loadProgress(clave = SAVE_KEY): Promise<{ hasSave: boolean
       const n = Math.floor(v);
       if (n >= 0) inventory[k] = n;
     }
+    // Ningún camino deja al jugador sin Esquirla: quien ya venció a Maren sin su reliquia recibe su mitad al cargar.
+    if (
+      bossesDefeated.maren &&
+      !hasPending('maren') &&
+      !(inventory.crystal_shard_main > 0) &&
+      !(inventory.shard_half_maren > 0)
+    ) {
+      inventory.shard_half_maren = 1;
+    }
+    if (
+      (inventory.shard_half_maren ?? 0) > 0 &&
+      (inventory.shard_half_abadesa ?? 0) > 0 &&
+      !(inventory.crystal_shard_main > 0)
+    ) {
+      inventory.crystal_shard_main = 1;
+      inventory.shard_half_maren = 0;
+      inventory.shard_half_abadesa = 0;
+    }
 
     const discoveredSet = new Set<ZoneId>(
       Array.isArray(raw.discoveredRooms)

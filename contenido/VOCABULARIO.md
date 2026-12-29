@@ -41,7 +41,7 @@ Con `no ` delante se niegan. Con ` o ` en medio basta una. En una lista tienen q
 
 ## Marcas del propio juego
 
-`pozo_abierto`, `pozo_forzado`, `barrera_abierta`, `centinela_enfurecido`, `peaje_pagado`, `peaje_rechazado`, `final_visto`
+`pozo_abierto`, `pozo_forzado`, `barrera_abierta`, `centinela_enfurecido`, `peaje_pagado`, `peaje_rechazado`, `final_visto`, `vela_oeste`, `vela_este`, `vela_sur`, `velas_todas`, `llave_bosque`, `llave_minas`, `llave_cumbres`
 
 ## Jefes para `vencido`
 
@@ -61,6 +61,8 @@ Con `no ` delante se niegan. Con ` o ` en medio basta una. En una lista tienen q
 - `losa_camino` Losa del camino (sin retrato)
 - `pizarra` Pizarra de la cuadrilla (sin retrato)
 - `aviso_puntal` Aviso clavado en un puntal (sin retrato)
+- `abadesa` Abadesa de Alto Sello
+- `pagina_libro` Página del Libro del Sello (sin retrato)
 - `ile` Hermana Ile
 
 Gestos: solemne, serio, cauteloso, inquieto, severo, reverente.
@@ -70,6 +72,7 @@ Gestos: solemne, serio, cauteloso, inquieto, severo, reverente.
 - `assets/sprites/npc_recaudador.png`
 - `assets/sprites/npc_clerigo.png`
 - `assets/sprites/npc_mercader.png`
+- `abadesa`
 - `ile`
 
 ## Objetos
@@ -89,6 +92,9 @@ Gestos: solemne, serio, cauteloso, inquieto, severo, reverente.
 - `vein_core` Núcleo de Veta (material, 0 monedas)
 - `quartz_key` Llave de cuarzo (clave, 0 monedas)
 - `crystal_shard_main` Esquirla del Sello (clave, 0 monedas)
+- `shard_half_abadesa` Mitad de la Esquirla (Abadesa) (clave, 0 monedas)
+- `shard_half_maren` Mitad de la Esquirla (Maren) (clave, 0 monedas)
+- `pagina_libro_sello` Página del Libro del Sello (clave, 0 monedas)
 - `seal_pass` Salvoconducto del Sello (clave, 0 monedas)
 - `blind_king_crown` Corona del Rey Ciego (clave, 0 monedas)
 
@@ -148,6 +154,7 @@ Gestos: solemne, serio, cauteloso, inquieto, severo, reverente.
 - `sq_marsh` La Barca del Salinero (secundaria)
 - `sq_peaks` Tres Fuegos en la Cumbre (secundaria)
 - `sq_mines` La Veta que Canta (secundaria)
+- `sq_velas` Las velas de la vigilia (secundaria)
 
 ## Zonas
 
@@ -170,7 +177,8 @@ x crece hacia el este y z hacia el sur. Para poner a alguien, copia uno de los s
 
 - Rivales: `centinela` Centinela de Cuarzo, `errante` Errante de Cuarzo, `acolito` Acólito del Sello
 - Salidas: `prados_ceniza`, `sima_cuarzo`, `claustro_juicio`, `alto_sello`
-- Sitios libres: x -3, z -10 (norte); x 3, z -10 (norte); x -10, z 3 (oeste); x 10, z 3 (este); x -3, z 10 (sur); x 3, z 10 (sur); x -11, z -3 (oeste); x 11, z -3 (este)
+- Personajes y letreros: `abadesa_vega`
+- Sitios libres: x -3, z -10 (norte); x 3, z -10 (norte, cerca de abadesa_vega); x -10, z 3 (oeste); x 10, z 3 (este); x -3, z 10 (sur); x 3, z 10 (sur); x -11, z -3 (oeste); x 11, z -3 (este)
 
 ### `sendero_molino` Sendero del Molino
 
@@ -189,7 +197,7 @@ x crece hacia el este y z hacia el sur. Para poner a alguien, copia uno de los s
 
 - Rivales: `rey_ciego` El Rey Ciego
 - Salidas: `vega_cuarzo`
-- Personajes y letreros: `mother_altar`, `alto_cleric`
+- Personajes y letreros: `mother_altar`, `alto_cleric`, `abadesa`
 - Sitios libres: x 0, z 2 (centro); x -3, z -4 (centro, cerca de mother_altar); x 3, z -4 (centro, cerca de mother_altar); x -6, z 2 (oeste); x 6, z 2 (este); x 0, z 8 (sur); x -9, z -4 (oeste); x 9, z -4 (este)
 
 ### `cripta_ceniza` Cripta de la Ceniza

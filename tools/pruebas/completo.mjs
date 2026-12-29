@@ -532,6 +532,23 @@ try {
   // 7. Viaje rapido con entradas reales desde el Mapa 2.5D
   await paso('viaje rapido Cumbres -> Vega via Mapa', `RC.viajeRapido('vega_cuarzo')`, `RC.g.currentZone.id=='vega_cuarzo'`);
 
+  await paso('Abadesa: tres velas de la vigilia, pagina y mitad de la Esquirla', `(()=>{
+    for(const id of ['vela_oeste','vela_este','vela_sur']){
+      const m='vela_'+id.slice(5);
+      // el boton recoge antes el botin del suelo: insiste hasta que la vela prenda
+      for(let k=0;k<6&&!${S}.marcas.includes(m);k++){
+        const j=RC.junto(id); if(j) break;
+        RC.usa(); RC.sim(.35); RC.avisos();
+      }
+      if(!${S}.marcas.includes(m)) return 'NO encendio '+id;
+    }
+    const pg=RC.g.currentZone.interactables.find(i=>i.id==='pagina_libro_sello');
+    if(pg){ const j=RC.junto('pagina_libro_sello'); if(!j){ RC.usa(); RC.habla('Leerla','Guardarla'); } }
+    const a=RC.junto('abadesa_vega'); if(a) return a;
+    RC.usa(); RC.habla('Recibir su mitad','Escuchar las pistas','Marcharse'); RC.avisos();
+    return ${S}.inventory.shard_half_abadesa>0||${S}.inventory.crystal_shard_main>0 ? 'ok abadesa' : 'NO entrego mitad';
+  })()`, `${S}.misionesHechas.includes('sq_velas')&&(${S}.inventory.shard_half_abadesa>0||${S}.inventory.crystal_shard_main>0)`);
+
   // 8. Sima -> morir y continuar -> volver por viaje rapido -> Maren -> 3 equipos
   await paso('entrar a Sima, morir de verdad y continuar', `(()=>{
     const e=RC.portal('prados_ceniza')||RC.portal('sendero_molino')||RC.junto('cofre_llave')||(RC.usa(),RC.sim(.4),RC.avisos(),RC.portal('prados_ceniza'))||RC.portal('vado_ceniza')||RC.junto('vado_well')||(RC.usa(),RC.habla('Bajar por el Pozo'),''); if(e) return e; if(RC.g.currentZone.id!=='sima_cuarzo') return 'NO bajo a la Sima';
