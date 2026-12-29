@@ -356,6 +356,24 @@ export class ImpactVfx {
     f.mesh.material.uniforms.uT.value = 0;
   }
 
+  /** Limpia efectos activos sin destruir geometrias, materiales ni texturas reutilizables */
+  reset(): void {
+    for (const pool of [this.glow, this.dusts]) {
+      for (const f of pool) {
+        f.life = 0; f.t = 0; f.vx = 0; f.vy = 0;
+        f.mesh.visible = false;
+      }
+    }
+    this.tmp.scale.setScalar(0);
+    this.tmp.updateMatrix();
+    for (let i = 0; i < SHARD_MAX; i++) {
+      const s = this.shards[i];
+      s.life = 0; s.t = 1;
+      this.shardMesh.setMatrixAt(i, this.tmp.matrix);
+    }
+    this.shardMesh.instanceMatrix.needsUpdate = true;
+  }
+
   update(dt: number): void {
     for (const pool of [this.glow, this.dusts]) {
       for (const f of pool) {

@@ -425,12 +425,33 @@ export function updateMazmorra(this: JuramentoGame, dt: number): void {
   this.mazGuardas ||= this.enemies.some((e) => !e.dead && m.guardas.has(e.id));
 
   // las tres luces siguen a los faroles mas cercanos: se apagan, se mudan y vuelven a encender
-  const F = m.faroles.filter((f) => !f.de?.hecha && (!f.con || f.con.hecha)).sort((a, b) => Math.hypot(a.x - sx, a.z - sz) - Math.hypot(b.x - sx, b.z - sz)).slice(0, this.pooledLights.length);
-  this.pooledLights.forEach((l, i) => {
-    const mia = F.find((f) => f.x === l.position.x && f.z === l.position.z), b = this.baseLightIntensities;
+  const lights = this.pooledLights, nl = lights.length;
+  let f0: (typeof m.faroles)[number] | null = null, f1: (typeof m.faroles)[number] | null = null, f2: (typeof m.faroles)[number] | null = null;
+  let d0 = Infinity, d1 = Infinity, d2 = Infinity;
+  for (let j = 0; j < m.faroles.length; j++) {
+    const f = m.faroles[j];
+    if (f.de?.hecha || (f.con && !f.con.hecha)) continue;
+    const dx = f.x - sx, dz = f.z - sz, d = dx * dx + dz * dz;
+    if (d < d0) { f2 = f1; d2 = d1; f1 = f0; d1 = d0; f0 = f; d0 = d; }
+    else if (nl > 1 && d < d1) { f2 = f1; d2 = d1; f1 = f; d1 = d; }
+    else if (nl > 2 && d < d2) { f2 = f; d2 = d; }
+  }
+  const b = this.baseLightIntensities;
+  for (let i = 0; i < nl; i++) {
+    const l = lights[i], lx = l.position.x, lz = l.position.z;
+    const mia = f0 && f0.x === lx && f0.z === lz ? f0 : f1 && f1.x === lx && f1.z === lz ? f1 : f2 && f2.x === lx && f2.z === lz ? f2 : null;
     b[i] = mia ? Math.min(m.luz * (mia.k ?? 1), (b[i] ?? 0) + dt * 40) : Math.max(0, (b[i] ?? 0) - dt * 40);
-    if (mia || b[i] > 0) return;
-    const f = F.find((q) => !this.pooledLights.some((o) => o.position.x === q.x && o.position.z === q.z));
-    if (f) { l.position.set(f.x, 2.6, f.z); l.color.setHex(f.color ?? m.color); }
-  });
+    if (mia || b[i] > 0) continue;
+    let pick: (typeof m.faroles)[number] | null = null;
+    for (let k = 0; k < 3; k++) {
+      const q = k === 0 ? f0 : k === 1 ? f1 : f2;
+      if (!q) continue;
+      let usada = false;
+      for (let o = 0; o < nl; o++) {
+        if (lights[o].position.x === q.x && lights[o].position.z === q.z) { usada = true; break; }
+      }
+      if (!usada) { pick = q; break; }
+    }
+    if (pick) { l.position.set(pick.x, 2.6, pick.z); l.color.setHex(pick.color ?? m.color); }
+  }
 }

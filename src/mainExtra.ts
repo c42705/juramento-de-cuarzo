@@ -106,22 +106,42 @@ export function initRenderer(this: JuramentoGame): void {
     document.addEventListener('fullscreenchange', () => this.onResize());
     this.canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
-      this.pausaPrevia = this.paused;
+      if (!this.contextoPerdido) this.pausaPrevia = this.paused;
+      this.contextoPerdido = true;
       this.paused = true;
       this.canvas.style.visibility = 'hidden'; // sin contexto el navegador lo pinta de blanco
       window.clearTimeout(this.esperaGrafica);
+      if (this.alVolverGrafica) {
+        document.removeEventListener('visibilitychange', this.alVolverGrafica);
+        this.alVolverGrafica = null;
+      }
       this.esperaGrafica = window.setTimeout(() => void this.rescataGrafica(), 3000);
     });
     this.canvas.addEventListener('webglcontextrestored', () => {
+      this.contextoPerdido = false;
       window.clearTimeout(this.esperaGrafica);
+      this.esperaGrafica = 0;
+      if (this.alVolverGrafica) {
+        document.removeEventListener('visibilitychange', this.alVolverGrafica);
+        this.alVolverGrafica = null;
+      }
       this.canvas.style.visibility = '';
       this.paused = this.pausaPrevia;
     });
   }
 
 export async function rescataGrafica(this: JuramentoGame): Promise<void> {
+    if (!this.contextoPerdido) return;
     if (document.hidden) {
-      document.addEventListener('visibilitychange', () => { this.esperaGrafica = window.setTimeout(() => void this.rescataGrafica(), 3000); }, { once: true });
+      if (!this.alVolverGrafica) {
+        this.alVolverGrafica = () => {
+          this.alVolverGrafica = null;
+          if (!this.contextoPerdido) return;
+          window.clearTimeout(this.esperaGrafica);
+          this.esperaGrafica = window.setTimeout(() => void this.rescataGrafica(), 3000);
+        };
+        document.addEventListener('visibilitychange', this.alVolverGrafica, { once: true });
+      }
       return;
     }
     let veces = 2;
@@ -130,10 +150,12 @@ export async function rescataGrafica(this: JuramentoGame): Promise<void> {
       if (veces < 2) {
         const jugando = this.screen === 'playing' && this.progress.hp > 0;
         if (jugando) await saveProgress(this.snapshotProgress());
+        if (!this.contextoPerdido) return;
         sessionStorage.setItem('rescates', String(veces + 1));
         sessionStorage.setItem('rescate', jugando ? 'seguir' : 'titulo');
       }
     } catch { veces = 2; }
+    if (!this.contextoPerdido) return;
     if (veces < 2) location.reload();
     else this.hud.toast(_t('principal.la_tarjeta_grafica_dejo_de'), 600);
   }

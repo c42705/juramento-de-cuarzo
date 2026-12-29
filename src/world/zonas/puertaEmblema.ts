@@ -116,6 +116,13 @@ export function puertaEmblema(o: Obra): void {
     side: THREE.DoubleSide,
   });
 
+  let liberada = false;
+  const alLiberar = (): void => {
+    liberada = true;
+    material.removeEventListener('dispose', alLiberar);
+  };
+  material.addEventListener('dispose', alLiberar);
+
   const raiz = new THREE.Group();
   raiz.name = 'puerta_emblema';
   raiz.position.set(0, 0, Z_PUERTA);
@@ -184,7 +191,7 @@ export function puertaEmblema(o: Obra): void {
   if (hayImagenes) estado.listo = true;
 
   const pintar = (m: number): void => {
-    if (!imagenes || m === pintada) return;
+    if (liberada || !imagenes || m === pintada) return;
     ctx.clearRect(0, 0, LADO, LADO);
     if (m === (1 << HUECOS.length) - 1) {
       ctx.drawImage(imagenes.abierta, 0, 0, LADO, LADO);
@@ -203,6 +210,7 @@ export function puertaEmblema(o: Obra): void {
   else {
     void cargaEmblema()
       .then(() => {
+        if (liberada) return;
         hayImagenes = true;
         estado.listo = true;
         pintar(mascara);

@@ -472,6 +472,8 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
     disposeObject(a.mesh);
   }
   this.dashAfterimages = [];
+  this.magia.reset();
+  this.impactVfx.reset();
   this.resetCombatState(false);
   if (this.currentZone?.id === 'altar_helado' && zoneId !== 'altar_helado') vaciaAltar(this);
 

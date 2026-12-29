@@ -231,6 +231,8 @@ smoothCamDist = 11.8;
 stageW = 0;
 stageH = 0;
 esperaGrafica = 0;
+contextoPerdido = false;
+alVolverGrafica: (() => void) | null = null;
 rescate: string | null = null;
 graficaJusta = false;
 pausaPrevia = false;

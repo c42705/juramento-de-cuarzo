@@ -224,6 +224,13 @@ export function fachadaCatedral(o: Obra): void {
     side: THREE.DoubleSide,
   });
 
+  let liberada = false;
+  const alLiberar = (): void => {
+    liberada = true;
+    matTramo.removeEventListener('dispose', alLiberar);
+  };
+  matTramo.addEventListener('dispose', alLiberar);
+
   const raiz = new THREE.Group();
   raiz.name = 'fachada_catedral';
 
@@ -270,6 +277,7 @@ export function fachadaCatedral(o: Obra): void {
     matMancha.opacity = Math.min(0.18, 0.1 + noche * 0.08);
   };
   const aplicar = (t: TexFachada): void => {
+    if (liberada) return;
     matTramo.map = t.tramo;
     matTramo.emissiveMap = t.tramoLuz;
     matTramo.emissive = new THREE.Color(0xffffff);

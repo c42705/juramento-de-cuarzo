@@ -5,7 +5,7 @@ import { CARGA_MAX } from '../systems/equipos';
 import type { LiveEnemy } from '../systems/combat';
 import { saveProgress } from '../systems/storage';
 import { abreTutorial, aparatoActual, botonesArma, botonesHabilidad, tutorialAbierto } from '../ui/tutorial';
-import { Deco } from '../world/scenery';
+import { Deco, disposeObject } from '../world/scenery';
 import { casilla } from '../world/zonas/plano';
 import type { JuramentoGame } from '../main';
 import { empujarDeColisionadores } from './comun';
@@ -131,7 +131,10 @@ export function desmonta(g: JuramentoGame): void {
   g.practica = null;
   p.panel.remove();
   p.muneco.statusParticles?.dispose();
+  p.muneco.rig?.dispose();
+  p.muneco.bicho?.rig.dispose();
   g.scene.remove(p.muneco.group);
+  disposeObject(p.muneco.group);
   for (const e of p.ocultos) e.group.visible = true;
   g.enemies = p.apartados;
 }
