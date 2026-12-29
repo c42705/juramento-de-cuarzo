@@ -293,6 +293,14 @@
   transform: translateX(-50%) scale(1);
 }
 
+#perfect-dodge-banner:has(.pd-logo) {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  gap: 0;
+}
+
 .pd-title {
   font-size: calc(14px * var(--ui-font-scale));
   font-weight: 800;
@@ -302,12 +310,26 @@
   text-shadow: 0 0 10px var(--pd-accent, #72e0ee), 0 1px 3px #000;
 }
 
+.pd-logo {
+  display: block;
+  width: min(290px, 48vw);
+  height: auto;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 12px var(--pd-accent, #72e0ee));
+}
+
 .pd-sub {
   font-size: calc(12px * var(--ui-font-scale));
   font-weight: 600;
   letter-spacing: 0.05em;
   color: var(--pd-accent, #9ef4ff);
   text-shadow: 0 1px 2px #000;
+}
+
+#perfect-dodge-banner:has(.pd-logo) .pd-sub {
+  margin-top: -6px;
+  padding: 2px 12px;
+  background: linear-gradient(90deg, rgba(10, 18, 28, 0), rgba(10, 18, 28, 0.82) 18%, rgba(10, 18, 28, 0.82) 82%, rgba(10, 18, 28, 0));
+  text-shadow: 0 0 6px #000, 0 1px 3px #000;
 }
 
 /* Brief scale + brightness pulse on HUD status icons during burn/periodic damage ticks */
