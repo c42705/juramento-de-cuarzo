@@ -8,6 +8,10 @@ import * as THREE from 'three';
 import { RIG_W, RIG_H, RIG_M_POR_PX, RIG_PAD } from '../systems/selaRig';
 import { saveProgress } from '../systems/storage';
 import { loadStatusParticleTextures, StatusParticleRig } from '../systems/statusParticles';
+import { materialesEstadoCompartidos } from '../systems/statusParticlesBillboard';
+import { materialesBotinPrecalentar, precalientaIconosBotin } from './botin';
+import { materialProyectilMuestra } from '../systems/proyectiles';
+import { precalientaHaloBicho } from './bichos';
 import { daForma, FORMA } from '../systems/formas';
 import type { EstiloMundo } from '../data/estilos';
 import { atlasJefe, atlasesJefe } from '../systems/jefeRig';
@@ -22,7 +26,7 @@ import { createProceduralPropTextures } from '../world/proceduralTextures';
 import { buildZone, type BuiltZone } from '../world/zones';
 import { Scenery, disposeObject, disposeZoneGroup, addRimLight } from '../world/scenery';
 import { liberaProyectil } from '../systems/proyectiles';
-import { GROUNDED_BILLBOARD_Q, createGroundedSpriteGeometry, createContactShadow, createOcclusionSilhouetteMaterial, acercaProfundidad } from './comun';
+import { GROUNDED_BILLBOARD_Q, CONTACT_SHADOW_MAT, createGroundedSpriteGeometry, createContactShadow, createOcclusionSilhouetteMaterial, acercaProfundidad } from './comun';
 import { sesionMaz } from './mazmorra';
 import { capturaAltar, entraAltar, vaciaAltar } from './altarHelado';
 import type { JuramentoGame } from '../main';
@@ -671,6 +675,10 @@ export async function precalientaMateriales(this: JuramentoGame): Promise<void> 
   ];
   for (const m of extra) m.userData.shared = true;
   if (esc.map.mata) extra.push(esc.begin(new THREE.Group()).grassMat());
+  // Materiales de efectos, estado, botin, proyectil y halo: se calientan en calientaPorPartes para no compilar en pelea
+  const halo = precalientaHaloBicho();
+  this.renderer.initTexture(halo.tex);
+  extra.push(CONTACT_SHADOW_MAT, ...materialesEstadoCompartidos(), ...materialesBotinPrecalentar(), materialProyectilMuestra(), halo.mat);
 
   await dibujaMuestra(this, [...mats], false);
   this.materialesPrecalentados = [...mats, ...extra];
@@ -689,6 +697,7 @@ export async function calientaPorPartes(this: JuramentoGame): Promise<void> {
     await dibujaMuestra(this, tanda, true);
     calientaProgramas.call(this, tanda);
   }
+  precalientaIconosBotin.call(this);
   this.todoPrecalentado = true;
 }
 

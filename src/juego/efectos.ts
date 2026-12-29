@@ -16,7 +16,30 @@ DASH_GEO.userData.shared = true;
 const RING_GEO = new THREE.CircleGeometry(1, 40);
 RING_GEO.rotateX(-Math.PI / 2);
 RING_GEO.userData.shared = true;
+const poolRingMats: THREE.MeshBasicMaterial[] = [];
 const _projV = new THREE.Vector3();
+
+function sacaRingMat(color: number): THREE.MeshBasicMaterial {
+  const m = poolRingMats.pop() ?? new THREE.MeshBasicMaterial({
+    map: warningTexture(),
+    blending: THREE.AdditiveBlending,
+    color,
+    transparent: true,
+    opacity: 0.88,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  m.userData.shared = true;
+  m.color.setHex(color);
+  m.opacity = 0.88;
+  return m;
+}
+function devuelveRingMat(mesh: THREE.Object3D): boolean {
+  const m = (mesh as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
+  if (!m || !m.userData?.shared || (mesh as THREE.Mesh).geometry !== RING_GEO) return false;
+  if (poolRingMats.length < 32) poolRingMats.push(m);
+  return true;
+}
 
 /** Efectos sueltos: tajos, anillos, proyectiles, estelas y numeros flotantes */
 
@@ -52,9 +75,10 @@ export function impactoRotura(this: JuramentoGame, enemy: LiveEnemy): void {
   this.hud.destelloBlanco();
 }
 
+const poolDashMats: THREE.MeshBasicMaterial[] = [];
 export function spawnDashAfterimage(this: JuramentoGame): void {
   const tex = this.rig.snapshot();
-  const mat = new THREE.MeshBasicMaterial({
+  const mat = poolDashMats.pop() ?? new THREE.MeshBasicMaterial({
     map: tex,
     color: 0x8ef4ff,
     transparent: true,
@@ -62,11 +86,20 @@ export function spawnDashAfterimage(this: JuramentoGame): void {
     side: THREE.DoubleSide,
     depthWrite: false,
   });
+  mat.userData.shared = true;
+  mat.map = tex;
+  mat.opacity = 0.62;
   const ghost = new THREE.Mesh(DASH_GEO, mat);
   ghost.position.set(this.playerGroup.position.x, 0.04, this.playerGroup.position.z);
   ghost.quaternion.copy(GROUNDED_BILLBOARD_Q);
   this.vfxGroup.add(ghost);
   this.dashAfterimages.push({ mesh: ghost, life: 0.24, maxLife: 0.24 });
+}
+export function liberaDashMat(mesh: THREE.Object3D): void {
+  const m = (mesh as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined;
+  if (m?.userData?.shared && (mesh as THREE.Mesh).geometry === DASH_GEO && poolDashMats.length < 16) {
+    poolDashMats.push(m);
+  }
 }
 
 export function spawnSlashVfx(this: JuramentoGame,
@@ -170,15 +203,7 @@ export function spawnRingVfx(this: JuramentoGame,
   secondaryStatus?: ActiveVfx['secondaryStatus'],
   ignoresDefRatio?: number
 ): void {
-  const mat = new THREE.MeshBasicMaterial({
-    map: warningTexture(),
-    blending: THREE.AdditiveBlending,
-    color,
-    transparent: true,
-    opacity: 0.88,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
+  const mat = sacaRingMat(color);
   const mesh = new THREE.Mesh(RING_GEO, mat);
   mesh.scale.setScalar(radius * 0.35);
   mesh.position.set(x, 0.35, z);
@@ -394,7 +419,7 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
       const idx = this.vfxList.indexOf(v);
       if (idx >= 0) {
         this.vfxGroup.remove(v.mesh);
-        if (!liberaProyectil(v.mesh)) disposeObject(v.mesh);
+        if (!liberaProyectil(v.mesh) && !devuelveRingMat(v.mesh)) disposeObject(v.mesh);
         this.vfxList.splice(idx, 1);
       }
       v.retirado = true;

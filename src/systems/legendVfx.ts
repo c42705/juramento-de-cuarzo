@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Elemento } from '../data/combos';
 import { ATLAS_FORMAS, CODIGO_FORMA, CONFIG_NEUTRA, FORMA, GLSL_FIGURA, GLSL_LISA, configDeElemento, resuelveElemento, resuelveForma, type ConfigElemento, type Forma } from './formas';
 import { HojasEspeciales, type TipoHoja } from './hojasEspeciales';
+import { escalaCantidad, factorGlobalVfx, factorSistema, reportaVivasMagia } from './presupuestoVfx';
 export { efectosReducidos } from './hojasEspeciales';
 
 /** Efectos propios de las armas legendarias: motas lisas (una sola llamada de dibujo), columnas de fuego,
@@ -49,6 +50,8 @@ export class LegendVfx {
   private sigPico = 0;
   private aura = 0;
   private motasSucias = false;
+  private motasVivas = 0;
+  private picosColorSucio = false;
   private accDestello = 0;
   /** Al romperse un pico: esquirlas */
   alRomper?: (x: number, y: number, z: number, color: number) => void;
@@ -138,7 +141,10 @@ export class LegendVfx {
   soltar(el: Elemento, x: number, y: number, z: number, n: number, dx = 0, dy = 0, fuerza = 1, radio = 0.2): void {
     const [a, b] = COL[el], R = Math.random;
     const res = resuelveElemento(el);
-    const cfg = res.cfg, cod = res.codigo, total = Math.max(0, Math.round(n * cfg.cantidad));
+    const cfg = res.cfg, cod = res.codigo;
+    const baseTotal = Math.max(0, Math.round(n * cfg.cantidad));
+    const fPres = this.motasVivas > 32 ? factorGlobalVfx(x, y, z) * factorSistema(this.motasVivas, 160, 260, 0.1) : 1.0;
+    const total = fPres >= 0.999 ? baseTotal : escalaCantidad(baseTotal, fPres, baseTotal >= 2 ? 1 : 0);
     for (let i = 0; i < total; i++) {
       const ang = R() * 6.283, v = (0.5 + R()) * fuerza, ox = Math.cos(ang) * radio * R(), oz = Math.sin(ang) * radio * R();
       const destello = this.tocaDestello(cfg.destellos);
@@ -363,6 +369,8 @@ export class LegendVfx {
     this.sigPico = (this.sigPico + 1) % this.picos.length;
     p.x = x; p.z = z; p.alto = alto; p.ancho = (0.8 + Math.random() * 0.6 + alto * 0.22) * grosor; p.yaw = Math.random() * 6; p.incl = -haciaX * (0.18 + Math.random() * 0.3); p.t = 0; p.vida = vida; p.espera = espera; p.roto = false;
     p.color.setHex(color).multiplyScalar(0.8 + Math.random() * 0.3).lerp(this.c.setHex(0xffffff), 0.12 + Math.random() * 0.2);
+    this.picoMesh.setColorAt(this.sigPico === 0 ? this.picos.length - 1 : this.sigPico - 1, p.color);
+    this.picosColorSucio = true;
   }
 
   /** Cierre de cadena: cuanto mayor el nivel, mas grande */
@@ -405,13 +413,14 @@ export class LegendVfx {
   }
 
   update(dt: number): void {
-    let hayMotas = false;
+    let hayMotas = false, vivas = 0;
     for (let i = 0; i < MOTAS; i++) {
       const m = this.motas[i];
       if (m.vida <= 0) continue;
       hayMotas = true;
       m.t += dt;
       if (m.t >= m.vida) { m.vida = 0; this.dato[i * 4 + 1] = 1; continue; }
+      vivas++;
       if (!m.parado) {
         const f = Math.exp(-m.freno * dt);
         m.vx *= f; m.vz *= f; m.vy = m.vy * f - m.g * dt;
@@ -447,6 +456,8 @@ export class LegendVfx {
         this.motasSucias = false;
       }
     }
+    this.motasVivas = vivas;
+    reportaVivasMagia(vivas);
     this.hojas.update(dt);
     for (const p of this.piezas) {
       if (p.vida <= 0) continue;
@@ -476,11 +487,13 @@ export class LegendVfx {
       this.tmp.rotation.set(0.1, p.yaw, p.incl, 'ZXY');
       this.tmp.updateMatrix();
       this.picoMesh.setMatrixAt(i, this.tmp.matrix);
-      this.picoMesh.setColorAt(i, p.color);
     });
     if (algo) {
       this.picoMesh.instanceMatrix.needsUpdate = true;
-      if (this.picoMesh.instanceColor) this.picoMesh.instanceColor.needsUpdate = true;
+      if (this.picosColorSucio && this.picoMesh.instanceColor) {
+        this.picoMesh.instanceColor.needsUpdate = true;
+        this.picosColorSucio = false;
+      }
     }
   }
 }

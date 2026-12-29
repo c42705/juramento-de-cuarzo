@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CODIGO_FORMA, FORMA, daForma, formaDe, resuelveElemento, resuelveForma, type ConfigElemento, type ElementoParticula, type Forma, type FormaResuelta } from './formas';
+import { escalaCantidad, factorGlobalVfx, factorSistema, reportaVivasVfx } from './presupuestoVfx';
 
 interface BurstParticle {
   active: boolean;
@@ -91,6 +92,9 @@ export class ParticleVfxSystem {
 
   // Ambient ember timer
   private ambientAccum = 0;
+  private aliveCount = 0;
+  private aliveBloodCount = 0;
+  private lastFlashTime = 0;
 
   constructor(scene: THREE.Scene) {
     this.positions = new Float32Array(this.maxParticles * 3);
@@ -222,6 +226,10 @@ export class ParticleVfxSystem {
 
   flash(x: number, y: number, z: number, colorHex: number, intensity = 28, duration = 0.28): void {
     if (REDUCIDO_MEDIA?.matches) return; // efectos reducidos: sin destello de luz
+    const now = performance.now();
+    // Si ya hay un destello mas fuerte en el mismo instante, no sobrescribirlo
+    if (now - this.lastFlashTime < 40 && this.flashLife > 0 && intensity < this.flashPeakIntensity) return;
+    this.lastFlashTime = now;
     this.flashLight.position.set(x, y, z);
     this.flashLight.color.setHex(colorHex);
     this.flashPeakIntensity = intensity;
@@ -253,10 +261,14 @@ export class ParticleVfxSystem {
     count = 16,
     intensity = 1.0
   ): void {
+    const fPres = this.aliveBloodCount > 12 ? factorGlobalVfx(x, y, z) * factorSistema(this.aliveBloodCount, 56, 100, 0.12) : 1.0;
+    const target = fPres >= 0.999 ? count : escalaCantidad(count, fPres, count >= 4 ? 1 : 0);
+    if (target <= 0) return;
     let spawned = 0;
-    for (let i = 0; i < this.maxBlood && spawned < count; i++) {
+    for (let i = 0; i < this.maxBlood && spawned < target; i++) {
       const p = this.blood[i];
       if (p.active) continue;
+      this.aliveBloodCount++;
       const ang = Math.random() * Math.PI * 2;
       const spd = (2.2 + Math.random() * 4.2) * intensity;
       p.active = true;
@@ -283,6 +295,7 @@ export class ParticleVfxSystem {
       spawned++;
     }
     if (spawned) {
+      reportaVivasVfx(this.aliveCount, this.aliveBloodCount);
       (this.bloodGeo.getAttribute('aDatos') as THREE.BufferAttribute).needsUpdate = true;
       (this.bloodGeo.getAttribute('aGiro') as THREE.BufferAttribute).needsUpdate = true;
       (this.bloodGeo.getAttribute('aVida') as THREE.BufferAttribute).needsUpdate = true;
@@ -420,7 +433,10 @@ export class ParticleVfxSystem {
     const res = opts?.elemento ? resuelveElemento(opts.elemento) : resuelveForma(opts?.forma ?? formaDe(colorHex));
     const cfg = res.cfg;
     const reducido = REDUCIDO_MEDIA?.matches ?? false;
-    const total = Math.max(0, Math.round(count * cfg.cantidad * (reducido ? (opts?.factorReducido ?? 0.5) : 1)));
+    const baseTotal = Math.max(0, Math.round(count * cfg.cantidad * (reducido ? (opts?.factorReducido ?? 0.5) : 1)));
+    const fPres = this.aliveCount > 24 ? factorGlobalVfx(x, y, z) * factorSistema(this.aliveCount, 150, 260, 0.1) : 1.0;
+    const total = fPres >= 0.999 ? baseTotal : escalaCantidad(baseTotal, fPres, baseTotal >= 4 ? 1 : 0);
+    if (total <= 0) return;
     const speed = opts?.speed ?? 4.2;
     const upward = opts?.upward ?? 2.8;
     const gravity = opts?.gravity ?? 6.5;
@@ -446,9 +462,11 @@ export class ParticleVfxSystem {
         vz = dir.z * d + (Math.random() - 0.5) * spread * 2.2;
       }
       this.nace(i, p, colorHex, res, px, py, pz, vx, vy, vz, baseLife, gravity, false, Boolean(opts?.colorPropio));
+      this.aliveCount++;
       spawned++;
     }
     if (spawned) {
+      reportaVivasVfx(this.aliveCount, this.aliveBloodCount);
       for (const k of ['aForma', 'aDatos', 'aGiro', 'aVida', 'aVel', 'aVfx']) (this.geo.getAttribute(k) as THREE.BufferAttribute).needsUpdate = true;
     }
   }
@@ -457,7 +475,10 @@ export class ParticleVfxSystem {
     const res = opts?.elemento ? resuelveElemento(opts.elemento) : resuelveForma(opts?.forma ?? formaDe(colorHex));
     const cfg = res.cfg;
     const reducido = REDUCIDO_MEDIA?.matches ?? false;
-    const total = Math.max(0, Math.round(count * cfg.cantidad * (reducido ? 0.5 : 1)));
+    const baseTotal = Math.max(0, Math.round(count * cfg.cantidad * (reducido ? 0.5 : 1)));
+    const fPres = this.aliveCount > 24 ? factorGlobalVfx(x, y, z) * factorSistema(this.aliveCount, 150, 260, 0.1) : 1.0;
+    const total = fPres >= 0.999 ? baseTotal : escalaCantidad(baseTotal, fPres, baseTotal >= 6 ? 2 : 0);
+    if (total <= 0) return;
     let spawned = 0;
     for (let i = 0; i < this.maxParticles && spawned < total; i++) {
       const p = this.particles[i];
@@ -467,9 +488,11 @@ export class ParticleVfxSystem {
       const py = y + Math.random() * 0.25;
       const pz = z + Math.sin(ang) * radius * 0.3;
       this.nace(i, p, colorHex, res, px, py, pz, Math.cos(ang) * (radius * 2.2), 1.2 + Math.random() * 1.4, Math.sin(ang) * (radius * 2.2), 0.52 + Math.random() * 0.22, 3.2, true, Boolean(opts?.colorPropio));
+      this.aliveCount++;
       spawned++;
     }
     if (spawned) {
+      reportaVivasVfx(this.aliveCount, this.aliveBloodCount);
       for (const k of ['aForma', 'aDatos', 'aGiro', 'aVida', 'aVel', 'aVfx']) (this.geo.getAttribute(k) as THREE.BufferAttribute).needsUpdate = true;
     }
   }
@@ -531,7 +554,7 @@ export class ParticleVfxSystem {
       this.flashLight.intensity = 0;
     }
 
-    let dirty = false, datosDirty = false, vfxDirty = false;
+    let dirty = false, datosDirty = false, vfxDirty = false, vivas = 0;
     for (let i = 0; i < this.maxParticles; i++) {
       const p = this.particles[i];
       if (!p.active) continue;
@@ -546,6 +569,7 @@ export class ParticleVfxSystem {
         vfxDirty = true;
         continue;
       }
+      vivas++;
       if (p.mov === 0) {
         p.vy -= p.gravity * dt;
         p.x += p.vx * dt;
@@ -622,7 +646,7 @@ export class ParticleVfxSystem {
     if (datosDirty) (this.geo.getAttribute('aDatos') as THREE.BufferAttribute).needsUpdate = true;
     if (vfxDirty) (this.geo.getAttribute('aVfx') as THREE.BufferAttribute).needsUpdate = true;
 
-    let bloodDirty = false;
+    let bloodDirty = false, bloodVivas = 0;
     for (let i = 0; i < this.maxBlood; i++) {
       const p = this.blood[i];
       if (!p.active) continue;
@@ -634,6 +658,7 @@ export class ParticleVfxSystem {
         this.bloodVidas[i] = 1;
         continue;
       }
+      bloodVivas++;
       p.vy -= p.gravity * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
@@ -659,5 +684,8 @@ export class ParticleVfxSystem {
     if (bloodDirty) {
       for (const k of ['position', 'color', 'aVida', 'aVel']) (this.bloodGeo.getAttribute(k) as THREE.BufferAttribute).needsUpdate = true;
     }
+    this.aliveCount = vivas;
+    this.aliveBloodCount = bloodVivas;
+    reportaVivasVfx(vivas, bloodVivas);
   }
 }

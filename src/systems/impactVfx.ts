@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RUIDO } from './legendVfx';
+import { escalaCantidad, factorGlobalVfx } from './presupuestoVfx';
 
 /** Efectos de golpe en pixel art: medialuna, estocada, estallido, onda, polvo y esquirlas de cuarzo. Todo con reserva fija. */
 type Kind = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11; // 0 medialuna, 1 estocada, 2 estallido, 3 onda, 4 polvo, 5 mellada, 6 vado doble, 7 daga cruz, 8 salino espuma, 9 ceniza pesada, 10 estoque linea, 11 grieta
@@ -297,7 +298,9 @@ export class ImpactVfx {
   }
 
   dust(x: number, z: number, dir: number, n: number, color = 0xb7a78f): void {
-    for (let i = 0; i < n; i++) {
+    const f = factorGlobalVfx(x, 0.26, z);
+    const total = f >= 0.999 ? n : escalaCantidad(n, f, n >= 2 ? 1 : 0);
+    for (let i = 0; i < total; i++) {
       const s = 0.7 + Math.random() * 0.7;
       const f = this.spawn(4, x + (Math.random() - 0.5) * 0.5, 0.26, z + 0.1 + Math.random() * 0.15, s, s * 0.7, 0.5 + Math.random() * 0.5, color);
       f.vx = dir * (0.3 + Math.random() * 1.4);
@@ -306,7 +309,9 @@ export class ImpactVfx {
   }
 
   shatter(x: number, y: number, z: number, dx: number, dz: number, n: number, color: number): void {
-    for (let i = 0; i < n; i++) {
+    const f = factorGlobalVfx(x, y, z);
+    const total = f >= 0.999 ? n : escalaCantidad(n, f, n >= 3 ? 1 : 0);
+    for (let i = 0; i < total; i++) {
       const k = this.nextShard;
       this.nextShard = (this.nextShard + 1) % SHARD_MAX;
       const s = this.shards[k];
@@ -326,8 +331,9 @@ export class ImpactVfx {
 
   /** Impacto completo sobre un enemigo */
   impact(x: number, y: number, z: number, dx: number, dz: number, color: number, power: number): void {
+    const f = factorGlobalVfx(x, y, z);
     this.burst(x, y, z + 0.35, 1.6 + power * 1.2, color);
-    if (power > 0.6) this.ring(x, z, 1.6 + power * 1.8, color);
+    if (power > 0.6 && f >= 0.4) this.ring(x, z, 1.6 + power * 1.8, color);
     this.shatter(x, y, z, dx, dz, Math.round(4 + power * 9), color);
     this.dust(x, z, Math.sign(dx) || 1, power > 0.6 ? 3 : 1);
   }

@@ -5,7 +5,8 @@ import { ATLAS_FORMAS, CODIGO_FORMA, CONFIG_NEUTRA, FORMA, GLSL_FORMAS, codigoDe
 import { loadStatusParticleTextures, STATUS_PARTICLE_PRESETS, type StatusParticlePreset, type StatusParticleTextures, type StatusVisualKind } from './statusParticlesPresets';
 export { loadStatusParticleTextures, STATUS_PARTICLE_PRESETS } from './statusParticlesPresets';
 export type { StatusParticlePreset, StatusParticleTextures, StatusVisualKind } from './statusParticlesPresets';
-import { createBillboardLayer } from './statusParticlesBillboard';
+import { createBillboardLayer, liberaBillboardLayer } from './statusParticlesBillboard';
+import { escalaEstadoEnemigo, registraRigEstadoEnemigo, reportaVivasStatusDelta } from './presupuestoVfx';
 
 const ELEMENTO_ESTADO: Record<StatusVisualKind, ElementoParticula | 'sangre'> = {
   burn: 'fuego', chill: 'hielo', frozen: 'hielo', marked: 'noche', poison: 'cuarzo',
@@ -50,6 +51,9 @@ export interface StatusRigConfig {
   centerY: number;
   /** Quad size multiplier for larger bosses */
   sizeMultiplier?: number;
+  /** true para rigs de enemigos (entran al cupo compartido con muchos afectados) */
+  esEnemigo?: boolean;
+  esJefe?: boolean;
 }
 
 const _cStart = new THREE.Color();
@@ -74,6 +78,8 @@ export class StatusParticleRig {
   private sparkParticles: SimParticle[] = [];
   private sparkLayer: ReturnType<typeof createBillboardLayer>;
   private sparkSpawnAccum = 0;
+  private ultimasVivas = 0;
+  private disposed = false;
 
   constructor(_textures: StatusParticleTextures, config: StatusRigConfig) {
     this.cfg = {
@@ -83,6 +89,8 @@ export class StatusParticleRig {
       boxSize: config.boxSize,
       centerY: config.centerY,
       sizeMultiplier: config.sizeMultiplier ?? 1.0,
+      esEnemigo: config.esEnemigo ?? false,
+      esJefe: config.esJefe ?? false,
     };
 
     this.baseLayer = createBillboardLayer(this.cfg.baseAmount, false);
@@ -138,6 +146,9 @@ export class StatusParticleRig {
       }
     }
     this.emitting = this.activeKinds.length > 0;
+    if (this.cfg.esEnemigo && !this.disposed) {
+      registraRigEstadoEnemigo(this, this.emitting);
+    }
   }
 
   /**
@@ -145,8 +156,10 @@ export class StatusParticleRig {
    */
   triggerTickBurst(kind: StatusVisualKind, count = 6): void {
     const preset = STATUS_PARTICLE_PRESETS[kind] ?? STATUS_PARTICLE_PRESETS.burn;
+    const escala = this.cfg.esEnemigo ? escalaEstadoEnemigo(this.cfg.esJefe) : 1.0;
+    const target = escala >= 0.999 ? count : Math.max(1, Math.round(count * escala));
     let spawned = 0;
-    for (let i = 0; i < this.sparkParticles.length && spawned < count; i++) {
+    for (let i = 0; i < this.sparkParticles.length && spawned < target; i++) {
       if (!this.sparkParticles[i].active) {
         this.spawnParticle(this.sparkParticles[i], preset, true, 1.35, kind);
         spawned++;
@@ -256,16 +269,26 @@ export class StatusParticleRig {
     if (this.emitting && this.activeKinds.length > 0) {
       const avgLife = 0.5;
       const cant = this.activeKinds.reduce((n, k) => n + cantidadDeEstado(k), 0) / Math.max(1, this.activeKinds.length);
-      const baseRate = (this.cfg.baseAmount * cant) / avgLife;
-      const sparkRate = (this.cfg.sparkAmount * 0.72 * cant) / avgLife;
+      const escalaCupo = this.cfg.esEnemigo ? escalaEstadoEnemigo(this.cfg.esJefe) : 1.0;
+      const maxBase = this.cfg.esEnemigo ? Math.max(2, Math.round(this.cfg.baseAmount * escalaCupo)) : this.cfg.baseAmount;
+      const maxSpark = this.cfg.esEnemigo ? Math.max(1, Math.round(this.cfg.sparkAmount * escalaCupo)) : this.cfg.sparkAmount;
+      let activasBase = 0;
+      for (let i = 0; i < this.baseParticles.length; i++) if (this.baseParticles[i].active) activasBase++;
+      let activasSpark = 0;
+      for (let i = 0; i < this.sparkParticles.length; i++) if (this.sparkParticles[i].active) activasSpark++;
+
+      const baseRate = (this.cfg.baseAmount * cant * escalaCupo) / avgLife;
+      const sparkRate = (this.cfg.sparkAmount * 0.72 * cant * escalaCupo) / avgLife;
 
       this.baseSpawnAccum += dt * baseRate;
       while (this.baseSpawnAccum >= 1) {
         this.baseSpawnAccum -= 1;
+        if (activasBase >= maxBase) break;
         const slot = this.baseParticles.find((p) => !p.active);
         if (slot) {
           const kind = this.pickNextActiveKind();
           this.spawnParticle(slot, STATUS_PARTICLE_PRESETS[kind] ?? STATUS_PARTICLE_PRESETS.burn, false, 1.0, kind);
+          activasBase++;
         } else {
           break;
         }
@@ -274,10 +297,12 @@ export class StatusParticleRig {
       this.sparkSpawnAccum += dt * sparkRate;
       while (this.sparkSpawnAccum >= 1) {
         this.sparkSpawnAccum -= 1;
+        if (activasSpark >= maxSpark) break;
         const slot = this.sparkParticles.find((p) => !p.active);
         if (slot) {
           const kind = this.pickNextActiveKind();
           this.spawnParticle(slot, STATUS_PARTICLE_PRESETS[kind] ?? STATUS_PARTICLE_PRESETS.burn, true, 1.0, kind);
+          activasSpark++;
         } else {
           break;
         }
@@ -289,6 +314,8 @@ export class StatusParticleRig {
 
     // 2. Simulate & upload base layer
     let anyAlive = false;
+    let vivasBase = 0;
+    let vivasSpark = 0;
     for (let i = 0; i < this.baseParticles.length; i++) {
       const p = this.baseParticles[i];
       if (!p.active) {
@@ -302,6 +329,7 @@ export class StatusParticleRig {
         continue;
       }
       anyAlive = true;
+      vivasBase++;
       const t = 1 - p.life / p.maxLife; // 0 -> 1
 
       // Convection + tangential swirl licking the torso silhouette
@@ -364,6 +392,7 @@ export class StatusParticleRig {
         continue;
       }
       anyAlive = true;
+      vivasSpark++;
       const t = 1 - p.life / p.maxLife;
 
       p.vy -= p.preset.gravity * 1.15 * dt;
@@ -398,19 +427,42 @@ export class StatusParticleRig {
       this.sparkLayer.extras[i * 3 + 2] = p.brillo;
     }
 
+    if (this.cfg.esEnemigo) {
+      const vivasTotal = vivasBase + vivasSpark;
+      if (vivasTotal !== this.ultimasVivas) {
+        reportaVivasStatusDelta(vivasTotal - this.ultimasVivas);
+        this.ultimasVivas = vivasTotal;
+      }
+    }
+
     this.group.visible = anyAlive;
-    if (anyAlive) {
+    this.baseLayer.mesh.visible = vivasBase > 0;
+    this.sparkLayer.mesh.visible = vivasSpark > 0;
+    if (vivasBase > 0) {
       for (const k of ['aOffset', 'aColor', 'aParams', 'aForma', 'aExtra']) {
         (this.baseLayer.geo.getAttribute(k) as THREE.InstancedBufferAttribute).needsUpdate = true;
+      }
+    }
+    if (vivasSpark > 0) {
+      for (const k of ['aOffset', 'aColor', 'aParams', 'aForma', 'aExtra']) {
         (this.sparkLayer.geo.getAttribute(k) as THREE.InstancedBufferAttribute).needsUpdate = true;
       }
     }
   }
 
   dispose(): void {
-    this.baseLayer.geo.dispose();
-    this.baseLayer.mat.dispose();
-    this.sparkLayer.geo.dispose();
-    this.sparkLayer.mat.dispose();
+    if (this.disposed) return;
+    this.disposed = true;
+    if (this.cfg.esEnemigo) {
+      registraRigEstadoEnemigo(this, false);
+      if (this.ultimasVivas > 0) {
+        reportaVivasStatusDelta(-this.ultimasVivas);
+        this.ultimasVivas = 0;
+      }
+    }
+    this.group.remove(this.baseLayer.mesh);
+    this.group.remove(this.sparkLayer.mesh);
+    liberaBillboardLayer(this.baseLayer);
+    liberaBillboardLayer(this.sparkLayer);
   }
 }

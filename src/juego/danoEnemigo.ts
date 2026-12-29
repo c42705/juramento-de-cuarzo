@@ -22,6 +22,7 @@ import { NUM_ELEM } from '../systems/legendVfx';
 import { liberaProyectil } from '../systems/proyectiles';
 import { disposeObject } from '../world/scenery';
 import { WEAPON_VFX_PROFILES, type ActiveVfx, empujarDeColisionadores } from './comun';
+import { consumeCupoImpacto, consumeCupoMuerte, escalaCantidad } from '../systems/presupuestoVfx';
 import { musicaDeZona } from './escena';
 import type { JuramentoGame } from '../main';
 
@@ -259,7 +260,8 @@ export function damageEnemy(this: JuramentoGame,
 
   if (!isDot) {
     const sinImpacto = Boolean(opts?.sinImpacto);
-    if (!sinImpacto) {
+    const cupoGolpe = enemy.arch.isBoss ? 1.0 : consumeCupoImpacto(enemy.x, enemy.z);
+    if (!sinImpacto && cupoGolpe > 0.08) {
       // Stylized crimson blood droplets on impact!
       this.vfxParticles.bloodBurst(
         enemy.x,
@@ -267,7 +269,7 @@ export function damageEnemy(this: JuramentoGame,
         enemy.z,
         kbDirX,
         kbDirZ,
-        isCrit ? 22 : 13,
+        escalaCantidad(isCrit ? 22 : 13, cupoGolpe, 1),
         isCrit ? 1.25 : 0.95
       );
     }
@@ -275,7 +277,7 @@ export function damageEnemy(this: JuramentoGame,
     const heavyHit = isCrit || Boolean(opts?.breaksParry || opts?.remate), rapido = Boolean(opts?.carga && opts.carga < 17 && !opts.remate);
     const profArma = WEAPON_VFX_PROFILES[this.progress.equippedWeapon] ?? WEAPON_VFX_PROFILES['weapon.cracked_sword'];
     const weaponHex = profArma.outerHex, ceniza = this.progress.equippedWeapon === 'weapon.ash_greatsword';
-    if (!sinImpacto) {
+    if (!sinImpacto && cupoGolpe >= 0.35) {
       this.impactVfx.elem = NUM_ELEM[elementoDe(this.progress.equippedWeapon)];
       this.impactVfx.impact(enemy.x - kbDirX * 0.25, enemy.rig ? Math.min(1.7, enemy.talla * 0.45) : 1.0, enemy.z, kbDirX, kbDirZ, weaponHex, isCrit ? 1 : heavyHit ? 0.8 : 0.35);
       this.impactVfx.elem = 0;
@@ -286,20 +288,20 @@ export function damageEnemy(this: JuramentoGame,
       this.hitstopTimer = opts?.remate ? 0.15 : rapido ? 0.045 : 0.1;
       this.shakeTimer = Math.max(this.shakeTimer, rapido ? 0.09 : 0.18);
       this.triggerHaptic(0.68, 85);
-      if (!sinImpacto) {
-        if (elementoDe(this.progress.equippedWeapon) !== 'acero') this.magia.soltar(elementoDe(this.progress.equippedWeapon), enemy.x - kbDirX * 0.3, enemy.rig ? Math.min(1.7, enemy.talla * 0.45) : 1, enemy.z + 0.25, rapido ? 7 : 16, kbDirX * 1.6, 0.8, 1.8, 0.3);
+      if (!sinImpacto && cupoGolpe > 0.08) {
+        if (elementoDe(this.progress.equippedWeapon) !== 'acero') this.magia.soltar(elementoDe(this.progress.equippedWeapon), enemy.x - kbDirX * 0.3, enemy.rig ? Math.min(1.7, enemy.talla * 0.45) : 1, enemy.z + 0.25, escalaCantidad(rapido ? 7 : 16, cupoGolpe, 1), kbDirX * 1.6, 0.8, 1.8, 0.3);
         else {
-          this.vfxParticles.burst(enemy.x, 1.4, enemy.z, ceniza ? weaponHex : 0xfff0a8, 28, { speed: 7.4, upward: 3.8, life: 0.52 });
-          this.vfxParticles.flash(enemy.x, 1.85, enemy.z, ceniza ? profArma.coreHex : 0xffd890, 14, 0.24);
+          this.vfxParticles.burst(enemy.x, 1.4, enemy.z, ceniza ? weaponHex : 0xfff0a8, escalaCantidad(28, cupoGolpe, 2), { speed: 7.4, upward: 3.8, life: 0.52 });
+          if (cupoGolpe >= 0.5) this.vfxParticles.flash(enemy.x, 1.85, enemy.z, ceniza ? profArma.coreHex : 0xffd890, 14, 0.24);
         }
       }
     } else {
       this.audio.suena('impacto', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('hit'));
       this.hitstopTimer = opts?.remate ? 0.14 : rapido ? 0.03 : heavyHit ? 0.085 : 0.05;
       this.shakeTimer = Math.max(this.shakeTimer, heavyHit ? 0.16 : 0.08);
-      if (!sinImpacto) {
-        this.vfxParticles.burst(enemy.x, 1.2, enemy.z, ceniza ? weaponHex : 0xffd28a, 16, { speed: 4.8, upward: 2.4, life: 0.4 });
-        this.vfxParticles.flash(enemy.x, 1.5, enemy.z, ceniza ? profArma.coreHex : 0xffb858, 8, 0.16);
+      if (!sinImpacto && cupoGolpe > 0.08) {
+        this.vfxParticles.burst(enemy.x, 1.2, enemy.z, ceniza ? weaponHex : 0xffd28a, escalaCantidad(16, cupoGolpe, 1), { speed: 4.8, upward: 2.4, life: 0.4 });
+        if (cupoGolpe >= 0.5) this.vfxParticles.flash(enemy.x, 1.5, enemy.z, ceniza ? profArma.coreHex : 0xffb858, 8, 0.16);
       }
     }
   }
@@ -351,8 +353,11 @@ export function damageEnemy(this: JuramentoGame,
   }
 
   if (enemy.hp <= 0 && !enemy.invulnerable) {
-    this.vfxParticles.ringBurst(enemy.x, 1.0, enemy.z, enemy.arch.isBoss ? 6.2 : 2.6, 0x72e0ee, enemy.arch.isBoss ? 52 : 20);
-    this.vfxParticles.flash(enemy.x, 2.0, enemy.z, 0x72e0ee, enemy.arch.isBoss ? 46 : 22, 0.42);
+    const fMuerte = enemy.arch.isBoss ? 1.0 : consumeCupoMuerte(enemy.x, enemy.z);
+    if (fMuerte > 0.1) {
+      this.vfxParticles.ringBurst(enemy.x, 1.0, enemy.z, enemy.arch.isBoss ? 6.2 : 2.6, 0x72e0ee, escalaCantidad(enemy.arch.isBoss ? 52 : 20, fMuerte, 4));
+      if (fMuerte >= 0.45) this.vfxParticles.flash(enemy.x, 2.0, enemy.z, 0x72e0ee, enemy.arch.isBoss ? 46 : 22, 0.42);
+    }
     this.killEnemy(enemy);
   }
 }

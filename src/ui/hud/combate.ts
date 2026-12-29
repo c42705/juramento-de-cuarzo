@@ -133,6 +133,25 @@ function apila(x: number, y: number, w: number, h: number): { x: number; y: numb
   return sitio;
 }
 
+/** Cache de rectangulo de anuncio y medidas por clase/longitud para evitar recalcular layout en cada golpe */
+let anuncioRectCache: DOMRect | null = null;
+let anuncioRectValido = false;
+const medidasFlotantes = new Map<string, { w: number; h: number }>();
+
+function leeAnuncioRect(): DOMRect | null {
+  if (!anuncioRectValido) {
+    anuncioRectValido = true;
+    const node = document.querySelector('#anuncio > *');
+    anuncioRectCache = node ? node.getBoundingClientRect() : null;
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => { anuncioRectValido = false; });
+    } else {
+      window.setTimeout(() => { anuncioRectValido = false; }, 16);
+    }
+  }
+  return anuncioRectCache;
+}
+
 export function spawnFloatingNumber(this: GameHUD,
   screenX: number,
   screenY: number,
@@ -155,10 +174,22 @@ export function spawnFloatingNumber(this: GameHUD,
   layer.appendChild(el);
   let sitio: (typeof numerosVivos)[number] | null = null;
   if (esNumero) {
+    const key = `${el.className}|${text.length}|${el.childElementCount}`;
+    let dim = medidasFlotantes.get(key);
+    if (!dim) {
+      const ow = el.offsetWidth;
+      const oh = el.offsetHeight;
+      if (ow > 0 && oh > 0) {
+        dim = { w: ow, h: oh };
+        medidasFlotantes.set(key, dim);
+      } else {
+        dim = { w: text.length * 24, h: 38 };
+      }
+    }
     // bajo un anuncio, el numero empieza por debajo para no taparlo
-    const anuncio = document.querySelector('#anuncio > *')?.getBoundingClientRect();
-    if (anuncio && x > anuncio.left && x < anuncio.right) y = Math.max(y, anuncio.bottom + el.offsetHeight / 2);
-    sitio = apila(x, y, el.offsetWidth, el.offsetHeight * 0.88);
+    const anuncio = leeAnuncioRect();
+    if (anuncio && x > anuncio.left && x < anuncio.right) y = Math.max(y, anuncio.bottom + dim.h / 2);
+    sitio = apila(x, y, dim.w, dim.h * 0.88);
     x = sitio.x;
     y = sitio.y;
   }

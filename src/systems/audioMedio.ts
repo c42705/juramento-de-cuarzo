@@ -5,6 +5,11 @@ import { BANCOS } from '../data/bancosSonido';
 import { NIVEL, NIVEL_TEMA } from '../data/nivelesSonido';
 import { rutaAsset } from './rutas';
 import type { GameAudio } from './audio';
+
+// Tope de efectos iguales/simultaneos en una ventana de 25 ms (evita saturacion con muchos enemigos)
+let sfxVentanaT = 0;
+let sfxEnVentana = 0;
+const MAX_SFX_POR_VENTANA = 6;
 export function getEffectiveUiGain(this: GameAudio): number {
     return this.uiSfxEnabled ? this.uiSfxVolume : 0;
   }
@@ -109,10 +114,18 @@ export function suena(this: GameAudio, id: string, opts?: SuenaOpciones, siNo?: 
     if (!(b.volumen > 0) || !b.archivos.length || !(gan > 0)) return;
     const vol = Math.min(3.5, base * b.volumen * gan * (NIVEL[id] ?? 1));
     if (!(vol > 0)) return;
-    const gap = opts?.minGapMs ?? 40;
+    const gap = Math.max(opts?.minGapMs ?? 40, canal === 'efectos' ? 45 : 0);
     const t = performance.now();
     const prev = this.ultimoSuena.get(id);
     if (gap > 0 && prev !== undefined && t - prev < gap) return;
+    if (canal === 'efectos') {
+      if (t - sfxVentanaT > 25) {
+        sfxVentanaT = t;
+        sfxEnVentana = 0;
+      }
+      if (sfxEnVentana >= MAX_SFX_POR_VENTANA) return;
+      sfxEnVentana++;
+    }
     this.ultimoSuena.set(id, t);
     const n = b.archivos.length;
     const indices: number[] = [];

@@ -2,15 +2,7 @@ import * as THREE from 'three';
 import { BILLBOARD_VERTEX_SHADER, BILLBOARD_FRAGMENT_SHADER } from './statusParticlesShaders';
 import { ATLAS_FORMAS } from './formas';
 
-const _cStart = new THREE.Color();
-const _cMid = new THREE.Color();
-const _cEnd = new THREE.Color();
-const _cOut = new THREE.Color();
-
-export function createBillboardLayer(
-  count: number,
-  additive: boolean
-): {
+export interface BillboardLayer {
   mesh: THREE.Mesh;
   geo: THREE.InstancedBufferGeometry;
   mat: THREE.ShaderMaterial;
@@ -19,12 +11,58 @@ export function createBillboardLayer(
   params: Float32Array;
   formas: Float32Array;
   extras: Float32Array;
-} {
-  const baseQuad = new THREE.PlaneGeometry(1, 1);
+  count: number;
+  additive: boolean;
+}
+
+const BASE_QUAD = new THREE.PlaneGeometry(1, 1);
+BASE_QUAD.userData.shared = true;
+
+function creaMat(additive: boolean): THREE.ShaderMaterial {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uFormas: { value: ATLAS_FORMAS },
+      uAditivo: { value: additive ? 1 : 0 },
+    },
+    vertexShader: BILLBOARD_VERTEX_SHADER,
+    fragmentShader: BILLBOARD_FRAGMENT_SHADER,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+  });
+  mat.userData.shared = true;
+  return mat;
+}
+
+// Materiales compartidos entre todos los rigs: evita decodificar/cambiar shaders por enemigo
+const BASE_MAT = creaMat(false);
+const SPARK_MAT = creaMat(true);
+
+// Pool de capas InstancedBufferGeometry por tamaño y mezcla (cero geometrias nuevas al reponer enemigos)
+const poolCapas = new Map<string, BillboardLayer[]>();
+const MAX_POOL_POR_CLAVE = 40;
+
+export function materialesEstadoCompartidos(): THREE.ShaderMaterial[] {
+  return [BASE_MAT, SPARK_MAT];
+}
+
+export function createBillboardLayer(
+  count: number,
+  additive: boolean
+): BillboardLayer {
+  const clave = `${count}:${additive ? 1 : 0}`;
+  const bucket = poolCapas.get(clave);
+  if (bucket && bucket.length > 0) {
+    const reutilizada = bucket.pop()!;
+    reutilizada.mesh.visible = true;
+    return reutilizada;
+  }
+
   const geo = new THREE.InstancedBufferGeometry();
-  geo.index = baseQuad.index;
-  geo.attributes.position = baseQuad.attributes.position;
-  geo.attributes.uv = baseQuad.attributes.uv;
+  geo.index = BASE_QUAD.index;
+  geo.attributes.position = BASE_QUAD.attributes.position;
+  geo.attributes.uv = BASE_QUAD.attributes.uv;
   geo.instanceCount = count;
 
   const offsets = new Float32Array(count * 3);
@@ -50,24 +88,29 @@ export function createBillboardLayer(
   geo.setAttribute('aForma', formaAttr);
   geo.setAttribute('aExtra', extraAttr);
 
-  const mat = new THREE.ShaderMaterial({
-    uniforms: {
-      uFormas: { value: ATLAS_FORMAS },
-      uAditivo: { value: additive ? 1 : 0 },
-    },
-    vertexShader: BILLBOARD_VERTEX_SHADER,
-    fragmentShader: BILLBOARD_FRAGMENT_SHADER,
-    transparent: true,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
-  });
-
+  const mat = additive ? SPARK_MAT : BASE_MAT;
   const mesh = new THREE.Mesh(geo, mat);
   mesh.frustumCulled = false;
   mesh.renderOrder = additive ? 11 : 10;
 
-  return { mesh, geo, mat, offsets, colors, params, formas, extras };
+  return { mesh, geo, mat, offsets, colors, params, formas, extras, count, additive };
+}
+
+export function liberaBillboardLayer(layer: BillboardLayer): void {
+  layer.params.fill(0);
+  (layer.geo.getAttribute('aParams') as THREE.InstancedBufferAttribute).needsUpdate = true;
+  layer.mesh.visible = false;
+  const clave = `${layer.count}:${layer.additive ? 1 : 0}`;
+  let bucket = poolCapas.get(clave);
+  if (!bucket) {
+    bucket = [];
+    poolCapas.set(clave, bucket);
+  }
+  if (bucket.length < MAX_POOL_POR_CLAVE) {
+    bucket.push(layer);
+  } else {
+    layer.geo.dispose();
+  }
 }
 
 /**

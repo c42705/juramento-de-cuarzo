@@ -111,6 +111,13 @@ export function liberaProyectil(m: THREE.Object3D): boolean {
   return true;
 }
 
+export function materialProyectilMuestra(): THREE.ShaderMaterial {
+  if (!pool.length) pool.push(nuevoProyectil());
+  const mat = pool[0].material;
+  mat.userData.shared = true;
+  return mat;
+}
+
 export function creaProyectil(element: ElementType, color: number, vx: number, vz: number, tam: number, camara: THREE.Quaternion, forma: Forma = POR_ELEMENTO[element]): THREE.Mesh {
   const m = pool.pop() ?? nuevoProyectil();
   const u = m.material.uniforms;

@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { ZONE_META } from '../data/narrative';
 import { hasStatus } from '../systems/combat';
 import { resuelveForma } from '../systems/formas';
+import { actualizaPresupuestoVfx } from '../systems/presupuestoVfx';
 import type { WeatherType } from '../types';
 import type { BossHudInfo, EnvHudInfo } from '../ui/hud';
 import { sceneryUniforms } from '../world/scenery';
@@ -363,6 +364,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   this.updateQuartzStorm(dt);
 
   // Update VFX & Hit detection
+  actualizaPresupuestoVfx(this.camera, this.playerGroup.position);
   this.updateVfx(dt);
   if (this.screen !== 'playing') return;
 
