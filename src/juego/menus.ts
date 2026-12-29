@@ -10,6 +10,7 @@ import { saveProgress } from '../systems/storage';
 import { OBJETO_ESTADO } from '../systems/estados';
 import { vidaMaxima } from '../systems/progression';
 import { multVidaAscenso } from './ascenso';
+import { estadoFundido } from '../ui/fundido';
 import { revisaMisiones } from './historia';
 import { antidotoAltar } from './altarHelado';
 import type { AcquisitionPopupPayload, ArmorId, AccessoryId, MenuTabId, SpellId, WeaponId } from '../types';
@@ -22,6 +23,8 @@ export function openMenu(this: JuramentoGame, tab?: MenuTabId, fromTitle = false
     this.menuOpenedFromTitle = true;
     this.hud.showTitle(false, false);
   } else if (this.screen !== 'playing' && this.screen !== 'menu') {
+    return;
+  } else if (this.screen === 'playing' && estadoFundido() === 'salir') {
     return;
   }
   this.screen = 'menu';
@@ -67,6 +70,7 @@ export function closeMenu(this: JuramentoGame, playCancelSfx = true): void {
 }
 
 export function openShop(this: JuramentoGame, shopId: 'shop_vado' | 'shop_alto_sello'): void {
+  if (this.screen === 'playing' && estadoFundido() === 'salir') return;
   this.activeShopId = shopId;
   this.screen = 'shop';
   this.updateTouchControls();

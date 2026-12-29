@@ -1,8 +1,9 @@
 import { ZONE_META } from '../data/narrative';
-import { CASILLA } from '../data/mazmorras';
+import { CASILLA, LADO } from '../data/mazmorras';
 import { getTrackedQuests } from '../data/quests';
+import type { LiveEnemy } from '../systems/combat';
 import { evaluateGateUnlocked, MAP_ROOMS } from '../world/mapData';
-import { centro } from '../world/zonas/plano';
+import { casilla, centro, type Mazmorra } from '../world/zonas/plano';
 import type { ZonePortal } from '../world/zones';
 import type { JuramentoGame } from '../main';
 import { tutorialAbierto } from './tutorial';
@@ -190,13 +191,53 @@ export function ocultaMinimapa(): void {
   if (caja && !caja.hidden) caja.hidden = true;
 }
 
+const DIST_JEFE_VISTA = 11;
+
+function jefeEnCombate(e: LiveEnemy): boolean {
+  return !e.pasiva && Boolean(e.awakenedVoiced || e.musicaSubjefe || e.hp < e.maxHp || e.phase > 1 || e.telegraph > 0 || e.ataque);
+}
+
+/** Casillas alcanzables sin atravesar muros agrietados (x), tapones (X) ni rocas selladas (V) aún sin abrir. */
+function casillasVisiblesMaz(m: Mazmorra, px: number, pz: number): Uint8Array {
+  const mapa = m.plano.mapa;
+  const tapado = new Uint8Array(LADO * LADO);
+  for (const p of m.piezas) {
+    if (!p.hecha && (p.tipo === 'x' || p.tipo === 'X' || p.tipo === 'V')) {
+      for (const [c, r] of p.celdas) tapado[r * LADO + c] = 1;
+    }
+  }
+  const vis = new Uint8Array(LADO * LADO);
+  const cola: number[] = [];
+  const empuja = (c: number, r: number): void => {
+    if (c < 0 || r < 0 || c >= LADO || r >= LADO) return;
+    const ch = mapa[r]?.[c];
+    if (!ch || ch === '#' || ch === ' ') return;
+    const k = r * LADO + c;
+    if (vis[k] || tapado[k]) return;
+    vis[k] = 1;
+    cola.push(k);
+  };
+  empuja(casilla(m.entrada[0]), casilla(m.entrada[1]));
+  empuja(casilla(px), casilla(pz));
+  for (let i = 0; i < cola.length; i++) {
+    const k = cola[i], c = k % LADO, r = (k / LADO) | 0;
+    empuja(c + 1, r);
+    empuja(c - 1, r);
+    empuja(c, r + 1);
+    empuja(c, r - 1);
+  }
+  return vis;
+}
+
 /** Registra custodios y subjefes vistos en escena (sin romper partidas viejas). */
 function apuntaJefesVistos(g: JuramentoGame): void {
   const px = g.playerGroup.position.x;
   const pz = g.playerGroup.position.z;
+  const esMaz = Boolean(g.currentZone?.mazmorra);
   for (const e of g.enemies) {
     if (e.dead || (!e.arch.isBoss && !e.esSubjefe)) continue;
-    if (Math.hypot(e.x - px, e.z - pz) > 20 && e.pasiva) continue;
+    const cercaYVisible = Math.hypot(e.x - px, e.z - pz) <= DIST_JEFE_VISTA && (!esMaz || g.lineaLibre(px, pz, e.x, e.z));
+    if (!cercaYVisible && !jefeEnCombate(e)) continue;
     const lista = g.progress.jefesVistos ?? (g.progress.jefesVistos = []);
     if (!lista.includes(e.arch.kind)) lista.push(e.arch.kind);
   }
@@ -252,16 +293,16 @@ export function actualizaMinimapa(g: JuramentoGame, forzar = false): void {
   const sx = (x: number) => ox + x * esc;
   const sz = (z: number) => oz + z * esc;
 
-  // Área de la zona: en mazmorra dibuja las casillas transitables; en exterior, su perímetro
-  if (zona.mazmorra) {
+  // Área de la zona: en mazmorra dibuja las casillas visibles (sin secretos tras x/X/V); en exterior, su perímetro
+  const visMaz = zona.mazmorra ? casillasVisiblesMaz(zona.mazmorra, g.playerGroup.position.x, g.playerGroup.position.z) : null;
+  if (zona.mazmorra && visMaz) {
     const mapa = zona.mazmorra.plano.mapa;
     const tam = Math.max(1.5, CASILLA * esc + 0.35);
     ctx.fillStyle = 'rgba(205, 190, 158, 0.16)';
     for (let r = 0; r < mapa.length; r++) {
       const fila = mapa[r];
       for (let c = 0; c < fila.length; c++) {
-        const ch = fila[c];
-        if (ch === '#' || ch === ' ') continue;
+        if (!visMaz[r * LADO + c]) continue;
         const tx = centro(c) - CASILLA * 0.5;
         const tz = centro(r) - CASILLA * 0.5;
         ctx.fillRect(sx(tx), sz(tz), tam, tam);
@@ -281,16 +322,18 @@ export function actualizaMinimapa(g: JuramentoGame, forzar = false): void {
   ctx.fillStyle = 'rgba(181, 147, 83, 0.16)';
   for (const col of zona.colliders) {
     if (col.r < 0.85) continue;
+    if (visMaz && !visMaz[casilla(col.z) * LADO + casilla(col.x)]) continue;
     ctx.beginPath();
     ctx.arc(sx(col.x), sz(col.z), Math.max(1.5, col.r * esc), 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Cofres visibles (los ocultos por la historia no están en interactables)
-  if (zona.mazmorra) {
+  // Cofres visibles (los ocultos por la historia, tras x/X/V o helados sin derretir no se dibujan)
+  if (zona.mazmorra && visMaz) {
     for (const p of zona.mazmorra.piezas) {
-      if (p.tipo !== 'c' && p.tipo !== 'h') continue;
-      dibujaCofre(ctx, sx(p.x), sz(p.z), p.tipo === 'c' && p.hecha);
+      if (p.tipo !== 'c') continue;
+      if (!p.celdas.some(([c, r]) => visMaz[r * LADO + c])) continue;
+      dibujaCofre(ctx, sx(p.x), sz(p.z), p.hecha);
     }
   }
   for (const inter of zona.interactables) {
@@ -324,7 +367,7 @@ export function actualizaMinimapa(g: JuramentoGame, forzar = false): void {
       }
       if (q.targetBossKind) {
         const jefe = g.enemies.find((e) => !e.dead && e.arch.kind === q.targetBossKind);
-        if (jefe) {
+        if (jefe && (g.progress.jefesVistos ?? []).includes(jefe.arch.kind)) {
           puntosMision.push({ x: jefe.x, z: jefe.z, tipo });
           continue;
         }

@@ -25,7 +25,7 @@ import {
   textoMirarPuerta,
 } from './puertaAltoSello';
 import { ordenArma, refrescaHechizos } from '../systems/equipos';
-import { transicionZona } from '../ui/fundido';
+import { estadoFundido, transicionZona } from '../ui/fundido';
 import { vidaMaxima } from '../systems/progression';
 import { multVidaAscenso } from './ascenso';
 import { saveProgress } from '../systems/storage';
@@ -187,7 +187,7 @@ export function refreshQuestMarkers(this: JuramentoGame): void {
 }
 
 export function triggerInteract(this: JuramentoGame): void {
-  if (this.screen !== 'playing' || !this.nearestInteractAction) return;
+  if (this.screen !== 'playing' || !this.nearestInteractAction || estadoFundido() === 'salir') return;
   this.audio.sfx('ui');
   this.nearestInteractAction();
 }
@@ -198,6 +198,7 @@ export function avisaNivel(this: JuramentoGame, recomendado: number): void {
 }
 
 export function openDialogue(this: JuramentoGame, nodeId: string, npcId?: string, inter?: string): void {
+  if (this.screen === 'playing' && estadoFundido() === 'salir') return;
   const recAltar = nivelDeDialogo(nodeId);
   if (recAltar !== undefined) this.avisaNivel(recAltar);
   this.activeDialogueId = nodeId;
@@ -464,7 +465,7 @@ export function updateProximityPrompts(this: JuramentoGame): void {
       this.nearestInteractAction = () => {
         transicionZona(
           () => this.loadZone(portal.targetZone, portal.targetX, portal.targetZ),
-          () => this.screen !== 'gameover' && this.screen !== 'title' && this.screen !== 'ending'
+          () => this.screen === 'playing'
         );
       };
       return;

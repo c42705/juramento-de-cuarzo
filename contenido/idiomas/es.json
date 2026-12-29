@@ -1160,7 +1160,7 @@
   "menu.ojos_abiertos_badge": "Activo",
   "menu.ojos_abiertos_desc": "La esquiva perfecta frena el tiempo con más fuerza y se añade un quinto segmento de ATB de forma permanente.",
   "ascenso.resumen": "+40 % daño jefes · −15 % PV máx. [borrador]",
-  "ascenso.ficha": "[Borrador] +40 % de daño contra custodios, jefes y subjefes. Al iniciar cada pelea gasta 100 monedas y 1 polvo de cuarzo; si falta alguno, no cobra ni da daño extra. Mientras se lleva puesto, la vida máxima baja 15 %. Sin cobro en Boss Rush ni práctica.",
-  "ascenso.pagado": "[Borrador] Ascenso activo: −100 monedas, −1 polvo de cuarzo.",
-  "ascenso.sin_recursos": "[Borrador] Ascenso sin recursos: no cobra ni da daño extra."
+  "ascenso.ficha": "+40 % de daño contra custodios, jefes y subjefes. Al iniciar cada pelea gasta 100 monedas y 1 polvo de cuarzo; si falta alguno, no cobra ni da daño extra. Mientras se lleva puesto, la vida máxima baja 15 %. Sin cobro en Boss Rush ni práctica.",
+  "ascenso.pagado": "Diezmo pagado: −100 monedas, −1 polvo de cuarzo.",
+  "ascenso.sin_recursos": "Diezmo sin pagar: no cobra ni da daño extra."
 }

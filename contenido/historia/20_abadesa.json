@@ -40,7 +40,7 @@
       "dialogo": [
         { "si": ["marca:pagina_sin_leer"], "pon": "abadesa_pagina_opcion" },
         { "si": ["marca:velas_hechas", "tiene:crystal_shard_main"], "pon": "abadesa_lista" },
-        { "si": ["marca:velas_hechas", "marca:abadesa_esquirla", "vencido:maren o tiene:shard_half_maren"], "pon": "abadesa_pistas_unir" },
+        { "si": ["marca:velas_hechas", "marca:abadesa_esquirla", "tiene:shard_half_maren"], "pon": "abadesa_pistas_unir" },
         { "si": ["marca:velas_hechas", "marca:abadesa_esquirla"], "pon": "abadesa_pistas_maren" },
         { "si": ["marca:velas_todas", "no tiene:crystal_shard_main", "no marca:abadesa_esquirla"], "pon": "abadesa_entrega_mitad" },
         { "si": ["marca:velas_todas", "tiene:crystal_shard_main", "no marca:velas_hechas"], "pon": "abadesa_pistas_vieja" },
@@ -194,13 +194,13 @@
       "opciones": [
         {
           "texto": "Recibir su mitad de la Esquirla",
-          "si": "vencido:maren o tiene:shard_half_maren",
+          "si": "tiene:shard_half_maren",
           "va": "abadesa_reliquia_unir",
           "haz": ["dar:shard_half_abadesa", "marca:abadesa_esquirla", "marca:velas_hechas", "marca:abadesa_pistas"]
         },
         {
           "texto": "Recibir su mitad de la Esquirla",
-          "si": ["no vencido:maren", "no tiene:shard_half_maren"],
+          "si": "no tiene:shard_half_maren",
           "va": "abadesa_reliquia",
           "haz": ["dar:shard_half_abadesa", "marca:abadesa_esquirla", "marca:velas_hechas", "marca:abadesa_pistas"]
         },
@@ -215,13 +215,13 @@
       "opciones": [
         {
           "texto": "Recibir su mitad",
-          "si": "vencido:maren o tiene:shard_half_maren",
+          "si": "tiene:shard_half_maren",
           "va": "abadesa_reliquia_unir",
           "haz": ["dar:shard_half_abadesa", "marca:abadesa_esquirla", "marca:velas_hechas", "marca:abadesa_pistas"]
         },
         {
           "texto": "Recibir su mitad",
-          "si": ["no vencido:maren", "no tiene:shard_half_maren"],
+          "si": "no tiene:shard_half_maren",
           "va": "abadesa_reliquia",
           "haz": ["dar:shard_half_abadesa", "marca:abadesa_esquirla", "marca:velas_hechas", "marca:abadesa_pistas"]
         },

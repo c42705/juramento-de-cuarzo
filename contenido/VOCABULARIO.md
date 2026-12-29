@@ -138,7 +138,7 @@ Gestos: solemne, serio, cauteloso, inquieto, severo, reverente.
 - `acc.dull_amber_seal` Sello de Ámbar Sordo
 - `acc.geode_lens` Lente de Geoda
 - `acc.silence_clapper` Badajo de Silencio
-- `acc.ascenso` Ascenso
+- `acc.ascenso` Diezmo de la Tercera Deuda
 
 ## Rivales que se pueden colocar
 

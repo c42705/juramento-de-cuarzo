@@ -263,7 +263,6 @@ function renaceConAscua(this: JuramentoGame): void {
   const deEspaldas = this.rig.busy === 'caidaAtras';
   p.inventory.resurrection_ember -= 1;
   this.resetCombatState(true);
-  alReiniciarAltar(this, true);
   p.hp = Math.max(1, Math.round(p.maxHp * 0.3));
   p.atb = this.maxAtb;
   for (const e of p.equipos) e.atb = this.maxAtb;
@@ -495,7 +494,7 @@ export function damagePlayer(this: JuramentoGame,
       this.updateTouchControls();
       this.hud.endingActionCb = () => reintentoDerrota.call(this);
       cancelaEscenaPuerta(this);
-      alMorirAltar(this);
+      if ((this.progress.inventory.resurrection_ember ?? 0) <= 0) alMorirAltar(this);
     }
   }
 }

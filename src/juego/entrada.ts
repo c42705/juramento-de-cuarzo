@@ -1,6 +1,7 @@
 import { anotaAparato, tutorialAbierto } from '../ui/tutorial';
 import { aperturaActiva } from '../ui/apertura';
 import { inputProfile } from '../systems/inputProfile';
+import { estadoFundido } from '../ui/fundido';
 import { escenaPuertaActiva, saltaEscenaPuerta } from './puertaAltoSello';
 import type { JuramentoGame } from '../main';
 
@@ -274,6 +275,14 @@ export function bindInputs(this: JuramentoGame): void {
       if (!e.repeat && (e.code === 'Escape' || e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE')) {
         e.preventDefault();
         saltaEscenaPuerta(this);
+      }
+      return;
+    }
+
+    // Durante el oscurecimiento entre zonas se bloquea abrir menús o interactuar
+    if (this.screen === 'playing' && estadoFundido() === 'salir') {
+      if (e.code === 'KeyG' || e.code === 'KeyM' || e.code === 'Tab' || e.code === 'Escape' || e.code === 'KeyE' || e.code === 'Space') {
+        e.preventDefault();
       }
       return;
     }
@@ -567,6 +576,9 @@ export function pollGamepad(this: JuramentoGame, dt: number): { gx: number; gz: 
   } else if (this.screen === 'playing' && escenaPuertaActiva()) {
     // la escena de la puerta tambien se salta con el mando, y mientras dura no se ataca
     if (justPressed(0) || justPressed(1) || justPressed(2) || justPressed(9)) saltaEscenaPuerta(this);
+  } else if (this.screen === 'playing' && estadoFundido() === 'salir') {
+    this.prevGamepadButtons = pad.buttons.map((b) => b.pressed);
+    return { gx: 0, gz: 0 };
   } else if (this.screen === 'playing') {
     // con mas de un equipo la cruceta cambia de equipo; con uno solo, sigue moviendo a Sela
     if (this.progress.equipos.length > 1) {
