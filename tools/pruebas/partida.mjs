@@ -140,6 +140,8 @@ try {
     g.triggerInteract();RB.sim(0.5);
     RB.toca('Space');RB.sim(0.2);
     return '';})()`, `['puesta_bosque','puesta_minas','puesta_cumbres'].every(k=>${S}.marcas.includes(k)) && !${S}.inventory.llave_ambar && !${S}.inventory.llave_violeta && !${S}.inventory.llave_celeste`);
+  // El Rey Ciego se ajusta al nivel con que entra Sela: se fija antes de cruzar, no dentro
+  await ev(`game.nivel(70)`);
   await paso('a Alto Sello', `RB.portal('alto_sello')`);
   await paso('altar aun cerrado', `RB.g.currentZone.interactables.find(i=>i.id=='mother_altar').dialogueId`, `RB.g.currentZone.interactables.find(i=>i.id=='mother_altar').dialogueId=='altar_locked'`);
   await paso('Rey Ciego', `RB.jefe('rey_ciego')`, `RB.g.currentZone.interactables.find(i=>i.id=='mother_altar').dialogueId=='altar_ready'`);
