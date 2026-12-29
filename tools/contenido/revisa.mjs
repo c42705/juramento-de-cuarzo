@@ -319,7 +319,15 @@ for (const id in T.misiones) if (T.misiones[id].objetivos && T.misiones[id].disp
 for (const id in T.misiones) if (T.misiones[id].objetivos && T.misiones[id].disponible !== undefined && empieza.has(id)) ojo(DE['misiones' + id], 'lleva "disponible" y tambien "empieza": con "disponible" se pone en marcha sola antes de hablar con nadie. Quita "disponible" si tiene que empezar en la conversacion');
 for (const [x, d] of lee) if (!pone.has(x)) mal(d, `se pregunta por la marca "${x}" pero nadie la pone.${parecida(x, pone)} Se pone con el efecto "marca:${x}"`);
 for (const x of pone) if (!lee.has(x) && !m.MARCAS_DE_LA_CASA.includes(x)) ojo('marca ' + x, 'se pone pero nadie pregunta por ella');
-for (const k in m.FINALES) if (m.FINALES[k].si !== undefined) cond('finales.json › ' + k, m.FINALES[k].si);
+for (const k in m.FINALES) {
+  if (m.FINALES[k].si !== undefined) cond('finales.json › ' + k, m.FINALES[k].si);
+  (m.FINALES[k].paginas ?? []).forEach((x, i) => {
+    if (!x.variante) return;
+    const q = `finales.json › ${k} › paginas[${i}].variante`;
+    cond(q, x.variante.si);
+    texto(q, x.variante.texto, 360);
+  });
+}
 if (errores.length) fin();
 
 // ---------- 4. jugar las misiones ----------

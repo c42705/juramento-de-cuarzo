@@ -25,6 +25,7 @@ const DE_LA_CASA: Record<string, { lee: (p: P) => boolean; pon: (p: P, si: boole
   centinela_enfurecido: { lee: (p) => p.centinelaEnfurecido, pon: (p, v) => { p.centinelaEnfurecido = v; } },
   peaje_pagado: { lee: (p) => p.millToll === 'paid', pon: (p, v) => { p.millToll = v ? 'paid' : 'unresolved'; } },
   peaje_rechazado: { lee: (p) => p.millToll === 'refused', pon: (p, v) => { p.millToll = v ? 'refused' : 'unresolved'; } },
+  rito_pagado: enMarcas('rito_pagado'),
   final_visto: { lee: (p) => p.endingReached !== null, pon: () => { /* lo pone el propio final */ } },
   vela_oeste: enMarcas('vela_oeste'),
   vela_este: enMarcas('vela_este'),
@@ -56,6 +57,7 @@ export const CONDICIONES: Record<string, { ayuda: string; ejemplo: string; mira:
   vencido: { ayuda: 'ya se derroto a ese jefe', ejemplo: 'vencido:centinela', mira: (p, [k]) => Boolean(p.bossesDefeated[k as 'maren'] || p.subjefesVencidos?.[k as 'garza']) },
   tiene: { ayuda: 'Sela lleva ese objeto, arma o equipo (con cantidad opcional)', ejemplo: 'tiene:crystal_splinter:3', mira: (p, [id, c]) => cuantos(p, id) >= n(c, 1) },
   monedas: { ayuda: 'tiene al menos esas monedas', ejemplo: 'monedas:150', mira: (p, [c]) => p.coins >= n(c, 0) },
+  noche: { ayuda: 'es de noche en el mundo (de 20:00 a 05:00)', ejemplo: 'noche', mira: (p) => p.worldTimeHours >= 20 || p.worldTimeHours < 5 },
   nivel: { ayuda: 'Sela tiene al menos ese nivel', ejemplo: 'nivel:20', mira: (p, [c]) => p.level >= n(c, 1) },
   visitada: { ayuda: 'ya entro alguna vez en esa zona', ejemplo: 'visitada:marisma_sal', mira: (p, [z]) => (p.discoveredRooms ?? []).includes(z as ZoneId) },
   en: { ayuda: 'esta ahora en esa zona', ejemplo: 'en:vega_cuarzo', mira: (p, [z]) => p.zone === z },
@@ -77,6 +79,9 @@ function atomo(p: P, s: string): boolean {
 export const piezas = (c: Cond): string[][] => (Array.isArray(c) ? c : [c]).map((x) => x.split(' o ').map((t) => t.trim()));
 export const cumple = (p: P, c?: Cond): boolean => c === undefined || piezas(c).every((f) => f.some((t) => atomo(p, t)));
 export const segun = (p: P, s: Segun): string => (typeof s === 'string' ? s : s.find((x) => cumple(p, x.si))?.pon ?? '');
+/** Texto de cada pagina de un final, segun lo hecho en la partida */
+export const textosFinal = (p: P, f: { paginas: Array<{ texto: string; variante?: { si: Cond; texto: string } }> }): string[] =>
+  f.paginas.map((d) => (d.variante && cumple(p, d.variante.si) ? d.variante.texto : d.texto));
 
 /** Lo que el juego tiene que enseñar despues de aplicar unos efectos */
 export type Senal =

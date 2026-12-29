@@ -89,7 +89,20 @@
           "texto": "Los custodios han caído. El [[q:mq_altar:Altar del Cristal Madre]] late a un palmo de tu mano izquierda. Ha llegado el momento de decidir el destino del sello."
         }
       ],
-      "opciones": [{ "texto": "Apoyar la palma marcada sobre el Cristal Madre.", "haz": ["final"] }, { "texto": "Aún no." }]
+      "opciones": [
+        {
+          "texto": "Dejar cinco mil monedas sobre la piedra y firmar en el Libro del Sello.",
+          "si": [
+            "marca:peaje_pagado", "monedas:5000", "noche", "no marca:pozo_forzado", "marca:barrera_abierta",
+            "vencido:garza", "vencido:mastin", "vencido:confesor", "vencido:viejo", "vencido:perforador", "vencido:juez",
+            "tiene:weapon.sun_edge", "tiene:weapon.frost_fang", "tiene:weapon.night_verdict",
+            "marca:pagina_leida o tiene:pagina_libro_sello"
+          ],
+          "haz": ["monedas:-5000", "marca:rito_pagado", "final"]
+        },
+        { "texto": "Apoyar la palma marcada sobre el Cristal Madre.", "haz": ["final"] },
+        { "texto": "Aún no." }
+      ]
     }
   }
 }

@@ -10,6 +10,7 @@ Con `no ` delante se niegan. Con ` o ` en medio basta una. En una lista tienen q
 - `vencido:centinela` ya se derroto a ese jefe
 - `tiene:crystal_splinter:3` Sela lleva ese objeto, arma o equipo (con cantidad opcional)
 - `monedas:150` tiene al menos esas monedas
+- `noche` es de noche en el mundo (de 20:00 a 05:00)
 - `nivel:20` Sela tiene al menos ese nivel
 - `visitada:marisma_sal` ya entro alguna vez en esa zona
 - `en:vega_cuarzo` esta ahora en esa zona
@@ -41,7 +42,7 @@ Con `no ` delante se niegan. Con ` o ` en medio basta una. En una lista tienen q
 
 ## Marcas del propio juego
 
-`pozo_abierto`, `pozo_forzado`, `barrera_abierta`, `centinela_enfurecido`, `peaje_pagado`, `peaje_rechazado`, `final_visto`, `vela_oeste`, `vela_este`, `vela_sur`, `velas_todas`, `llave_bosque`, `llave_minas`, `llave_cumbres`, `puesta_bosque`, `puesta_minas`, `puesta_cumbres`
+`pozo_abierto`, `pozo_forzado`, `barrera_abierta`, `centinela_enfurecido`, `peaje_pagado`, `peaje_rechazado`, `rito_pagado`, `final_visto`, `vela_oeste`, `vela_este`, `vela_sur`, `velas_todas`, `llave_bosque`, `llave_minas`, `llave_cumbres`, `puesta_bosque`, `puesta_minas`, `puesta_cumbres`
 
 ## Jefes para `vencido`
 

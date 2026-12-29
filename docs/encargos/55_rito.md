@@ -16,6 +16,6 @@ Aprobado por el autor. Otros hacen a la vez los jefes y la puerta. Tú SOLO pued
 ## Pruebas
 `npm run -s check`; `npm run -s contenido`; `node tools/contenido/idiomas.mjs revisa`.
 `tools/pruebas/finales.mjs` (estilo de `tools/pruebas/respuestas.mjs`): con todo cumplido la opción sale, cobra 5000 exactas y da Final I; quitando CADA requisito por separado la opción NO sale; con 4999 monedas no sale; pagar el molino sin rito da Final III con la apertura nueva; sin decidir da Final III con la de siempre; rechazar da Final II. En `partida.mjs`, la ruta «pagar» espera ahora Final III.
-Compila con `node tools/pruebas/zz_p6.mjs` y pasa con `PAGINA=.pruebas/p6.html timeout 290 node --experimental-websocket tools/pruebas/finales.mjs`. NO uses `.pruebas/listo.sh`.
+Compila con `. .pruebas/listo.sh` y pasa con `PAGINA=.pruebas/lead.html timeout 290 node --experimental-websocket tools/pruebas/finales.mjs`.
 
 PROHIBIDO: git (commit, push, checkout, stash, reset, restore), instalar, tocar otros archivos. Termina con ## Findings (archivos, resultado literal de cada prueba, dudas) y ## Status. Máximo 40 líneas.

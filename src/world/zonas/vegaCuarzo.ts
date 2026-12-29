@@ -61,17 +61,18 @@ export function vegaCuarzo(o: Obra): void {
   if (!progress.bossesDefeated.centinela) {
     enemySpawns.push({ id: 'boss_centinela', kind: 'centinela', x: 0, z: -3.2, isBoss: true });
     if (!progress.barreraVegaAbierta) {
+      // tonos del Centinela: la barrera y los fragmentos que la abren llevan su fuego
       const R = 9.0, barrera = new THREE.Group();
       barrera.userData.barreraVega = true;
       const muro = new THREE.Mesh(
         new THREE.CylinderGeometry(R, R, 2.5, 48, 1, true),
-        new THREE.MeshBasicMaterial({ color: 0x82e9ff, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+        new THREE.MeshBasicMaterial({ color: 0xff9b38, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
       );
       muro.position.y = 1.25;
       barrera.add(muro);
       for (let i = 0; i < 30; i++) {
         const a = (i / 30) * Math.PI * 2;
-        const sp = createCrystalSpire(Math.cos(a) * R, Math.sin(a) * R, 0x8fe8ff, textures.scenery, 0.55 + (i % 3) * 0.08, true);
+        const sp = createCrystalSpire(Math.cos(a) * R, Math.sin(a) * R, i % 3 ? 0xff9b38 : 0xffc64a, textures.scenery, 0.55 + (i % 3) * 0.08, true);
         sp.position.y = 0;
         barrera.add(sp);
       }

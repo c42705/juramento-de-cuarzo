@@ -19,6 +19,7 @@ import { bloqueEspecial, bonos, cabeceraObjeto, colorRareza, comparaNivel, nivel
 import { ELE, ESTADO, elemento, estado } from '../menuIconos';
 import { HACE, ROM, cargas } from './capa';
 import { huecoDe } from './huecos';
+import { claveConseguida, cuantosFragmentos, fichaFragmento } from '../../juego/fragmentos';
 import { inputProfile } from '../../systems/inputProfile';
 import { isDoorLocked, MAP_ROOM_IDS, MAP_ROOMS, type FogState } from '../../world/mapData';
 import { Map25DView, type MapSelectionState } from '../map25d';
@@ -232,6 +233,30 @@ export function buildInventoryTab(this: GameHUD, p: PersistentProgress): void {
                   </div>`
               : ''
           }
+          `),
+    });
+  }
+  const fragmentos = cuantosFragmentos(p);
+  const fragClave = claveConseguida(p);
+  if (fragmentos > 0 && fragClave && !p.barreraVegaAbierta && (this.invSubCat === 'all' || this.invSubCat === 'key')) {
+    const ficha = fichaFragmento(p, fragClave);
+    entries.push({
+      id: ficha.id,
+      name: ficha.name,
+      rareza: ficha.rarity,
+      sub: `${rareza(ficha.rarity)} · ${ficha.categoryLabel}`,
+      badge: `${fragmentos}/3`,
+      badgeGold: true,
+      icon: ficha.icon,
+      sortValue: fragmentos,
+      renderInspector: () =>
+        this.wrapInspector(`
+            ${cabeceraObjeto({ name: ficha.name, icon: ficha.icon, rarity: ficha.rarity }, `${ficha.categoryLabel} · ${fragmentos}/3`)}
+            <div class="insp-stats-row">
+              <span class="insp-stat">${_t('menu.no_se_puede_vender')}</span>
+            </div>
+            <p class="insp-lore">${ficha.description}</p>
+            ${ficha.nextAction ? `<div class="insp-passive"><strong>${_t('fragmentos.siguiente_paso')}</strong> ${formatRichText(ficha.nextAction, p)}</div>` : ''}
           `),
     });
   }

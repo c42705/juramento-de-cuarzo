@@ -392,6 +392,19 @@
 .qt-slot.side .qt-obj {
   color: #e2f0ff;
 }
+.qt-obj .pistas-abadesa {
+  margin: 0 !important;
+  gap: 2px !important;
+}
+.qt-obj .pistas-abadesa li {
+  font-size: calc(10.5px * var(--ui-font-scale));
+  line-height: 1.25;
+}
+.qt-obj .mision-pozo {
+  font-size: calc(10px * var(--ui-font-scale));
+  line-height: 1.25;
+  opacity: 0.85;
+}
 
 /* Boss Health Bar (Top-Center in Battle) */
 #boss-hud {

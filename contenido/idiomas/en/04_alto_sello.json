@@ -13,12 +13,13 @@
   "dialogos.altar_locked.lineas.0.texto": "The crimson vein rejects your hand. Return when you have defeated the [[q:mq_rey_ciego:Blind King]] before this altar.",
   "dialogos.altar_locked.opciones.0.texto": "Step back.",
   "dialogos.altar_ready.lineas.0.texto": "The wardens have fallen. The [[q:mq_altar:Altar of the Mother Crystal]] pulses within a hand's breadth of your left hand. The time has come to decide the fate of the seal.",
-  "dialogos.altar_ready.opciones.0.texto": "Press your marked palm upon the Mother Crystal.",
-  "dialogos.altar_ready.opciones.1.texto": "Not yet.",
   "dialogos.alto_cleric.opciones.3.texto": "\"What do I need to touch the Altar?\"",
   "dialogos.alto_cleric.opciones.4.texto": "\"I will cross the threshold now.\"",
   "dialogos.alto_cleric_pagado.lineas.0.texto": "I see the Seal Pass. You paid at the mill; here the Seal charges you less.",
   "dialogos.alto_cleric_pagado.opciones.0.texto": "See the storehouse.",
   "dialogos.alto_cleric_rechazado.lineas.0.texto": "Your name is not in the Book. I can sell to you, but you will pay more than those enrolled.",
-  "dialogos.alto_cleric_rechazado.opciones.0.texto": "See the storehouse."
+  "dialogos.alto_cleric_rechazado.opciones.0.texto": "See the storehouse.",
+  "dialogos.altar_ready.opciones.0.texto": "Leave five thousand coins upon the stone and sign in the Book of the Seal.",
+  "dialogos.altar_ready.opciones.1.texto": "Press your marked palm upon the Mother Crystal.",
+  "dialogos.altar_ready.opciones.2.texto": "Not yet."
 }

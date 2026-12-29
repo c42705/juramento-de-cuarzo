@@ -306,7 +306,7 @@ export function updateHud(this: GameHUD,
       this.questTrackerEl.innerHTML = tracked
         .map((q) => {
           const isSide = q.type === 'side';
-          return `<div class="qt-slot${isSide ? ' side' : ''}" title="${q.title}"><span class="qt-obj">${q.nextStep(p)}</span></div>`;
+          return `<div class="qt-slot${isSide ? ' side' : ''}" title="${q.title}"><div class="qt-obj">${q.nextStep(p)}</div></div>`;
         })
         .join('');
     } else {

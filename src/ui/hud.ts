@@ -236,6 +236,8 @@ export class GameHUD {
   endingActionCb: (() => void) | null = null;
   endingCurrentId: EndingId | null = null;
   endingScore = 0;
+  /** textos de las paginas segun la partida; null = los de siempre */
+  endingTextos: string[] | null = null;
   endingSlideIdx = 0;
   endingSlideTimer = 0;
   readonly endingSlideDuration = 6.0;

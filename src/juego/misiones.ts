@@ -5,9 +5,9 @@ import { hazEfectos, nivelDeDialogo, ponAlDia, revisaMisiones, terminaCharla } f
 import { precio } from '../ui/objetos';
 import * as THREE from 'three';
 import { buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT, ITEMS } from '../data/items';
-import { ZONE_META } from '../data/narrative';
 import { SUBJEFES_SELLO } from '../data/subjefes';
-import { activateQuestInSlot, getTrackedQuests } from '../data/quests';
+import { activateQuestInSlot, formatRichText, getTrackedQuests } from '../data/quests';
+import { pistasFaltantes } from './fragmentos';
 import { playerEconomy } from '../systems/economy';
 import { crecimiento, ganaExp } from '../systems/nivel';
 import { abiertosDe } from '../data/hechizosArma';
@@ -254,8 +254,12 @@ export function abreBarreraVega(this: JuramentoGame): void {
   const p = this.progress, faltan = SUBJEFES_SELLO.filter((s) => !p.fragmentos?.[s.fragmento]);
   if (faltan.length) {
     this.audio.uiSfx('cancel');
-    const donde = faltan.map((s) => `${s.nombre} (${ZONE_META[s.zona].name})`).join(', ');
-    this.hud.toast(_t('juego.misiones.faltan_fragmento', { p0: faltan.length, p1: faltan.length > 1 ? 's' : '', p2: donde }), 3.8);
+    const texto = _t('fragmentos.barrera_llevas', {
+      p0: SUBJEFES_SELLO.length - faltan.length,
+      p1: faltan.length,
+      p2: pistasFaltantes(p),
+    });
+    this.hud.toast(formatRichText(texto, p), 6, true);
     return;
   }
   p.barreraVegaAbierta = true;

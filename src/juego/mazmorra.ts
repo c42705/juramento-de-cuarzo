@@ -16,6 +16,7 @@ import { golpeaHielo, updateClima } from './clima';
 import { despierta, updateTierras } from './tierras';
 import { golpeaAltar, interactuaAltar, updateAltar } from './altarHelado';
 import { subjefeDeZona } from '../data/subjefes';
+import { fichaFragmento, type ClaveFragmento } from './fragmentos';
 import { revisaMisiones } from './historia';
 import { rivalCerca } from './misiones';
 import type { JuramentoGame } from '../main';
@@ -187,6 +188,15 @@ function abreCofre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   marca(g, m, p);
   const q: Premio = m.plano.cofres[p.premio ?? 0] ?? {};
   let monedas = q.monedas ?? 0;
+  const sub = subjefeDeZona(m.zona);
+  // El fragmento del sello es la primera ventana del cofre, antes de la receta y de los objetos
+  if (sub && !sub.llave) {
+    const clave = sub.fragmento as ClaveFragmento;
+    if (!g.progress.fragmentos[clave]) {
+      g.progress.fragmentos[clave] = true;
+      g.hud.enqueueAcquisitionPopup(fichaFragmento(g.progress, clave));
+    }
+  }
   if (q.accesorio) {
     if (g.progress.ownedEquipment.includes(q.accesorio)) monedas += 120;
     else {
@@ -217,13 +227,9 @@ function abreCofre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   if (esCofrePrincipal(m, p)) g.ganaExperiencia(EXP.cofre(NIVEL_ZONA[m.zona][0]));
   const recetaCofre = recetaDeCofre(m.zona, p.premio ?? 0);
   if (recetaCofre) descubreReceta(g, recetaCofre);
-  const sub = subjefeDeZona(m.zona);
   if (sub) {
     if (sub.llave) {
       if (!(g.progress.marcas ??= []).includes(sub.llave)) g.progress.marcas.push(sub.llave);
-    } else if (!g.progress.fragmentos[sub.fragmento as 'garza']) {
-      g.progress.fragmentos[sub.fragmento as 'garza'] = true;
-      g.hud.toast(_t('mazmorra.fragmento_del_sello', { p0: sub.nombre }), 2.8);
     }
     if (sub.receta) descubreReceta(g, sub.receta);
   }
