@@ -63,6 +63,12 @@ function formaFranja(x0: number, z0: number, x1: number, z1: number, ancho: numb
   const dx = x1 - x0, dz = z1 - z0;
   return { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, ang: Math.atan2(dz, dx), largo: Math.max(0.01, Math.hypot(dx, dz)), ancho };
 }
+/** Franja de un ataque de subjefe. El Mastin frena 0,85 m antes de Sela, pero su aviso y su golpe pasan por ella */
+const PASA_EMBESTIDA = 1.45;
+function franjaDe(q: { id: string; x0: number; z0: number; tx: number; tz: number; dirX?: number; dirZ?: number }, ancho: number): FormaFranja {
+  const s = q.id === 'embestida' ? PASA_EMBESTIDA : 0;
+  return formaFranja(q.x0, q.z0, q.tx + (q.dirX ?? 0) * s, q.tz + (q.dirZ ?? 0) * s, ancho);
+}
 function enFormaFranja(f: FormaFranja, x: number, z: number, margen: number): boolean {
   const dx = x - f.cx, dz = z - f.cz, c = Math.cos(f.ang), s = Math.sin(f.ang);
   const u = dx * c + dz * s, v = -dx * s + dz * c, a = f.largo / 2 + margen, b = f.ancho + margen;
@@ -448,7 +454,7 @@ function avisaSubjefe(this: JuramentoGame, e: LiveEnemy, dt: number): void {
     r2.visible = anillo.visible;
     colocaFormaFranja(r2, formaFranja(q.x0, q.z0, q.x0 + Math.cos(a2) * L, q.z0 + Math.sin(a2) * L, w), e.x, e.z);
   } else if (a.zona === 'franja') {
-    colocaFormaFranja(anillo, formaFranja(q.x0, q.z0, q.tx, q.tz, a.ancho ?? 1.15), e.x, e.z);
+    colocaFormaFranja(anillo, franjaDe(q, a.ancho ?? 1.15), e.x, e.z);
     if (e.telegraphRing2) e.telegraphRing2.visible = false;
   } else if (a.zona === 'aullido') {
     anillo.position.set(0, 0.06, 0);
@@ -493,7 +499,7 @@ function golpeaSubjefe(this: JuramentoGame, e: LiveEnemy, dist: number, estado: 
       return Math.hypot(px - cx, pz - cz) <= (a.radio ?? 1.15) + 0.25;
     }
     if (a.zona === 'anillo') { const d = Math.hypot(px - e.x, pz - e.z); return d >= (a.radioMin ?? 0) - 0.25 && d <= (a.radio ?? 1) + 0.25; }
-    if (a.zona === 'franja') return enFormaFranja(formaFranja(x0, z0, q.tx, q.tz, a.ancho ?? 1.15), px, pz, 0.25);
+    if (a.zona === 'franja') return enFormaFranja(franjaDe(q, a.ancho ?? 1.15), px, pz, 0.25);
     if (a.zona === 'falla_v') {
       const L = a.largo ?? 6.2, ang0 = Math.atan2(dirZ, dirX), w = a.ancho ?? 0.85;
       for (const sgn of [-1, 1]) {

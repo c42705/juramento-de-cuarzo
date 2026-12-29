@@ -63,7 +63,7 @@ try {
     },
     mastin_brasas: {
       mordisco: { bx: 0, bz: 0, px: 1.2, pz: 0, rnd: 0, out: [-2, 0], mover: true },
-      embestida: { bx: 0, bz: 0, px: 3.5, pz: 0, rnd: 0, hit: [1.3, 0], out: [0, 3], mover: true },
+      embestida: { bx: 0, bz: 0, px: 3.5, pz: 0, rnd: 0, out: [0, 3], mover: true },
       aullido: { bx: 0, bz: 0, px: 3.5, pz: 0, rnd: 0.9999, out: null, mover: false },
     },
     confesor_pendulo: {
@@ -98,7 +98,7 @@ try {
       const q = plan[s.kind][atk];
       const ini = await J(`(()=>{const g=game.interno,e=SJ.e; SJ.limpia(); SJ.pon(e,${q.bx},${q.bz}); const id=SJ.pide(e,'${atk}',${q.px},${q.pz},${q.rnd},${atk === 'picado' || atk === 'embestida' || atk === 'aullido' || atk === 'golpe_suelo' ? 0.2 : 0}); return JSON.stringify({id,dur:e.ataque?.dur??0,telegraph:+e.telegraph.toFixed(3),son:window.SON.slice(),e:{x:e.x,z:e.z}});})()`);
       const aviOk = ini.id === atk && Math.abs(ini.dur - s.avisos[atk]) < 1e-6 && ini.son.includes(`${s.prefijo}_aviso`);
-      const dentro = await J(`(()=>{const e=SJ.e; window.SON.length=0; return JSON.stringify(SJ.corre(e,${q.px},${q.pz}${q.hit ? `,{moverA:[${q.hit[0]},${q.hit[1]}],desde:0.02}` : ''}));})()`);
+      const dentro = await J(`(()=>{const e=SJ.e; window.SON.length=0; return JSON.stringify(SJ.corre(e,${q.px},${q.pz}));})()`);
       const hit = dentro.hits[0];
       const sonOk = dentro.sonidos.includes(sonidoGolpe[s.kind][atk]) || dentro.sons.some((arr) => arr.includes(sonidoGolpe[s.kind][atk]));
       if (atk === 'aullido') {
