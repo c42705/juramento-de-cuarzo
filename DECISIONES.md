@@ -275,3 +275,9 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 
 - La barrera de Vega lleva los tonos del Centinela (dorado y brasa). El dibujo del fragmento sigue esa línea: borradores antes de meterlo.
 - Dibujo del fragmento del sello (29-12): «B», el cristal de fuego con un borde curvo del sello. En `assets/icons/item_seal_fragment.png`; borradores en `arte/fragmento/`.
+
+### R2 sin abuso y poderes reconocibles (29-12)
+> También revisa el daño, hace rato en la versión 6, destruí a los custodios espameando r2, hay que ponerle una barra de cool down, se me ocurre que consuma las barras de escudo. También note que los poderes con proyectil, con triángulo y los de x se ven muy pequeños y ya no son reconocibles. Haz una prueba para comprobar que los efectos siguen siendo reconocibles
+
+- El especial (L o R2) gasta el anillo del escudo que rodea el cristal de Sela: se vacía y tarda 10 s en llenarse. Mientras tanto no hay especial ni escudo.
+- Los golpes del especial no devuelven ATB (antes Mil Facetas costaba 1 y devolvía 1,44).
