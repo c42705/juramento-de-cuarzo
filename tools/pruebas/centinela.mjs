@@ -2,6 +2,7 @@
 // Uso: PAGINA=.pruebas/fija.html node --experimental-websocket tools/pruebas/centinela.mjs
 // Capturas: .pruebas/dia/salas/{vega_barrera,balsa_hundida,camara_horno,abside_coro}.png
 import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
+import { esperaCambioZona, esperaFundido } from './fundido.mjs';
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas', SAL = O + '/dia/salas', w = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(SAL, { recursive: true });
@@ -94,10 +95,14 @@ try {
   const trasSin = await J(`(()=>{const p=game.interno.progress;return JSON.stringify({astro:p.inventory.crystal_splinter,zona:p.zone,enf:p.centinelaEnfurecido});})()`);
   ve(trasSin.astro === 2 && trasSin.zona === 'vado_ceniza' && !trasSin.enf, 'guardar y recargar conserva astillas sin gastar', trasSin);
 
-  const conAst = await J(`(()=>{const g=game.interno,p=g.progress;
+  await J(`(()=>{const g=game.interno,p=g.progress;
     p.inventory.crystal_splinter=3; p.bossesDefeated.centinela=false; p.barreraVegaAbierta=false; p.centinelaEnfurecido=false;
     g.loadZone('vado_ceniza',-5.8,1.0);
     g.openDialogue('vado_well_sealed'); g.handleDialogueChoice(0); g.handleDialogueChoice(0);
+    return JSON.stringify({ok:true});
+  })()`);
+  await esperaCambioZona(ev, 'vega_cuarzo');
+  const conAst = await J(`(()=>{const g=game.interno,p=g.progress;
     const b=g.enemies.find(e=>e.arch.kind==='centinela');
     return JSON.stringify({astro:p.inventory.crystal_splinter,zona:g.currentZone.id,enf:p.centinelaEnfurecido,well:p.wellOpened,dist:+Math.hypot(g.playerGroup.position.x,g.playerGroup.position.z).toFixed(2),hp:b?.maxHp,atk:b?.scaledAtk,pasiva:Boolean(b?.pasiva),activo:Boolean(g.getActiveBoss())});
   })()`);
@@ -111,7 +116,7 @@ try {
   ve(forz.f === true, 'forzar el Pozo queda anotado y se guarda', forz);
   const previo = await J(`(()=>{const g=game.interno;window.PREVIO=JSON.stringify(g.snapshotProgress());return JSON.stringify({ok:PREVIO.length>100});})()`);
   ve(previo.ok, 'copia de la partida antes de probar la llave', previo);
-  const llave = await J(`(()=>{const g=game.interno,p=g.progress;
+  const llavePre = await J(`(()=>{const g=game.interno,p=g.progress;
     p.bossesDefeated.centinela=false; p.bossesDefeated.maren=false; p.centinelaEnfurecido=false; p.barreraVegaAbierta=false; p.wellOpened=false; p.pozoForzado=false;
     p.inventory.quartz_key=0; if(!p.marcas.includes('llave_confesada'))p.marcas.push('llave_confesada'); p.inventory.crystal_splinter=5; p.discoveredRooms=(p.discoveredRooms??[]).filter(r=>r!=='sima_cuarzo'); p.mazmorras=p.mazmorras.filter(c=>c!=='sendero_molino:cofre_llave');
     const usa=(id)=>{const i=g.currentZone.interactables.find(i=>i.id===id);g.playerGroup.position.set(i.x,0,i.z);g.updateProximityPrompts();const l=g.nearestInteractLabel;g.triggerInteract();return l;};
@@ -120,11 +125,16 @@ try {
     g.loadZone('sendero_molino',-10,-6); const cofre=usa('cofre_llave'), key=p.inventory.quartz_key; const otra=usa('cofre_llave'), key2=p.inventory.quartz_key;
     g.screen='playing'; g.loadZone('vega_cuarzo',0,12); const claustroLlave=cruza('claustro_juicio');
     g.loadZone('vado_ceniza',-5.8,1); const pozo=usa('vado_well'), nodo=g.activeDialogueId; g.handleDialogueChoice(0);
+    return JSON.stringify({vegaAntes,claustro,cofre,key,otra,key2,claustroLlave,pozo,nodo});})()`);
+  await esperaCambioZona(ev, 'sima_cuarzo');
+  const llave = await J(`(()=>{const g=game.interno,p=g.progress;
+    const cruza=(z)=>{const q=g.currentZone.portals.find(q=>q.targetZone===z);g.playerGroup.position.set(q.x,0,q.z);g.updateProximityPrompts();return g.nearestInteractLabel;};
     const zona=g.currentZone.id, maren=!!g.enemies.find(e=>e.arch.kind==='maren'), sube=cruza('vado_ceniza');
-    const r={vegaAntes,claustro,cofre,key,otra,key2,claustroLlave,pozo,nodo,zona,maren,sube,ast:p.inventory.crystal_splinter,f:p.pozoForzado,enf:p.centinelaEnfurecido,well:p.wellOpened};
+    const r={...${JSON.stringify(llavePre)},zona,maren,sube,ast:p.inventory.crystal_splinter,f:p.pozoForzado,enf:p.centinelaEnfurecido,well:p.wellOpened};
     g.screen='playing'; g.loadZone('vega_cuarzo',0,12); r.vegaDespues=cruza('sima_cuarzo');
     p.inventory.crystal_shard_main=1; g.loadZone('vega_cuarzo',0,12); r.altoSinCentinela=cruza('alto_sello'); p.inventory.crystal_shard_main=0;
     return JSON.stringify(r);})()`);
+  await esperaFundido(ev);
   ve(/^Sellado/.test(llave.vegaAntes) && /^Sellado/.test(llave.claustro), 'sin bajar antes, Sima y Claustro cerrados desde Vega', llave);
   ve(/cofre/.test(llave.cofre) && llave.key === 1 && llave.key2 === 1 && llave.otra === 'Cofre vacío', 'el cofre del molino da la llave una sola vez', llave);
   ve(/^Sellado/.test(llave.claustroLlave) && (/^Sellado/.test(llave.altoSinCentinela) || llave.altoSinCentinela === 'Mirar la puerta'), 'la llave no salta el Claustro ni la Esquirla salta al Centinela', llave);
@@ -189,19 +199,24 @@ try {
     })()`);
     ve(cofre.abierto && cofre.frag && cofre.rec > 0, `${s.nombre}: cofre da fragmento y receta`, cofre);
 
-    const salir = await J(`(async()=>{const g=game.interno,p=g.progress;
+    const salLbl = await ev(`(()=>{const g=game.interno;
       const sal=g.currentZone.portals.find(p=>p.targetZone==='${s.padre}');
       g.playerGroup.position.set(sal.x,0,sal.z); g.updateProximityPrompts();
-      const label=g.nearestInteractLabel; g.triggerInteract(); await new Promise(r=>setTimeout(r,150));
+      const label=g.nearestInteractLabel; g.triggerInteract(); return label;})()`);
+    await esperaCambioZona(ev, s.padre);
+    const vueltaInfo = await J(`(()=>{const g=game.interno;
       const padre=g.currentZone.id;
       const vuelta=g.currentZone.portals.find(p=>p.targetZone==='${s.zona}');
       g.playerGroup.position.set(vuelta.x,0,vuelta.z); g.updateProximityPrompts();
       if(/cofre/i.test(g.nearestInteractLabel||'')){ g.triggerInteract(); while(g.hud.isAcquisitionPopupOpen()) g.hud.dismissAcquisitionPopup(); g.updateProximityPrompts(); }
       const label2=g.nearestInteractLabel, scr=g.screen;
-      g.triggerInteract(); await new Promise(r=>setTimeout(r,150));
+      g.triggerInteract();
+      return JSON.stringify({padre,label2,scr});})()`);
+    await esperaCambioZona(ev, s.zona);
+    const salir = await J(`(()=>{const g=game.interno;
       const alVolver=g.currentZone.id, e2=g.enemies.find(e=>e.esSubjefe);
       const ch=g.currentZone.mazmorra.piezas.find(p=>p.tipo==='c');
-      return JSON.stringify({label,label2,scr,padre,alVolver,enemigo:Boolean(e2),cofreAbierto:Boolean(ch&&ch.hecha)});
+      return JSON.stringify({label:${JSON.stringify(salLbl)},label2:${JSON.stringify(vueltaInfo.label2)},scr:${JSON.stringify(vueltaInfo.scr)},padre:${JSON.stringify(vueltaInfo.padre)},alVolver,enemigo:Boolean(e2),cofreAbierto:Boolean(ch&&ch.hecha)});
     })()`);
     ve(salir.padre === s.padre && salir.alVolver === s.zona && !salir.enemigo && salir.cofreAbierto, `${s.nombre}: sale y al volver no reaparece`, salir);
     await guarda(); await carga('#btn-continue');

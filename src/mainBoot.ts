@@ -68,17 +68,17 @@ export async function boot(this: JuramentoGame): Promise<void> {
         this.audio.uiSfx('confirm', 1.0, 'menu_abrir');
         this.openMenu('system', true);
       },
-      onAttack: () => this.performMeleeCombo(),
-      onChargedAttack: () => this.performChargedAttack(),
-      onDodge: () => this.performDodge(),
-      onBlock: () => this.triggerBlockParry(),
-      onCastSpell: (slot) => this.castSpellSlot(slot),
-      onUseQuickItem: (slot) => this.useQuickItemSlot(slot),
-      onCambiaEquipo: () => this.cambiaDeEquipo(1),
+      onAttack: () => { if (this.screen === 'playing' && estadoFundido() === 'salir') return; this.performMeleeCombo(); },
+      onChargedAttack: () => { if (this.screen === 'playing' && estadoFundido() === 'salir') return; this.performChargedAttack(); },
+      onDodge: () => { if (this.screen === 'playing' && estadoFundido() === 'salir') return; this.performDodge(); },
+      onBlock: () => { if (this.screen === 'playing' && estadoFundido() === 'salir') return; this.triggerBlockParry(); },
+      onCastSpell: (slot) => { if (this.screen === 'playing' && estadoFundido() === 'salir') return; this.castSpellSlot(slot); },
+      onUseQuickItem: (slot) => { if (this.screen === 'playing' && estadoFundido() === 'salir') return; this.useQuickItemSlot(slot); },
+      onCambiaEquipo: () => { if (this.screen === 'playing' && estadoFundido() === 'salir') return; this.cambiaDeEquipo(1); },
       onBossRush: () => { if (this.textures && !aperturaActiva()) void empiezaRush(this, this.hud.btnContinue.style.display !== 'none'); },
       onSaleRush: () => { this.closeMenu(false); saleRush(this); },
       onTutorialArmas: () => { this.closeMenu(false); empiezaTutorial(this); },
-      onEligeEquipo: (i) => this.eligeEquipo(i),
+      onEligeEquipo: (i) => { if (this.screen === 'playing' && estadoFundido() === 'salir') return; this.eligeEquipo(i); },
       onInteractClick: () => this.triggerInteract(),
       onOpenMenu: (tab) => {
         if (this.screen === 'playing' && estadoFundido() === 'salir') return;
