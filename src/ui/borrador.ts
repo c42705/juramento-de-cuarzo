@@ -28,8 +28,8 @@ const CSS_INTERFAZ = `
   position: fixed;
   top: max(46px, calc(env(safe-area-inset-top) + 42px));
   left: max(16px, env(safe-area-inset-left));
-  width: 178px;
-  padding: 6px 7px 6px;
+  width: 196px;
+  padding: 6px 8px 7px;
   background: linear-gradient(180deg, rgba(14, 16, 23, 0.86) 0%, rgba(10, 11, 16, 0.82) 100%);
   border: 1px solid rgba(181, 147, 83, 0.48);
   border-radius: 3px;
@@ -58,8 +58,8 @@ const CSS_INTERFAZ = `
 }
 .mm-lienzo {
   display: block;
-  width: 164px;
-  height: 104px;
+  width: 180px;
+  height: 108px;
   border-radius: 2px;
   background: rgba(8, 10, 15, 0.72);
   border: 1px solid rgba(181, 147, 83, 0.22);
@@ -68,12 +68,12 @@ const CSS_INTERFAZ = `
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 3px 6px;
-  margin-top: 4px;
-  font-size: calc(9px * var(--ui-font-scale, 1));
-  line-height: 1.15;
-  color: #c9c0ac;
+  justify-content: flex-start;
+  gap: 3px 8px;
+  margin-top: 5px;
+  font-size: calc(9.5px * var(--ui-font-scale, 1));
+  line-height: 1.25;
+  color: #d6ceb8;
   white-space: nowrap;
 }
 .mm-leyenda > span {
@@ -117,8 +117,8 @@ const CSS_INTERFAZ = `
   #minimapa {
     top: max(40px, calc(env(safe-area-inset-top) + 34px));
     left: max(10px, env(safe-area-inset-left));
-    width: 140px;
-    padding: 4px 5px 4px;
+    width: 154px;
+    padding: 4px 6px 5px;
   }
   .mm-titulo {
     font-size: 9.5px;
@@ -126,12 +126,13 @@ const CSS_INTERFAZ = `
     padding-bottom: 2px;
   }
   .mm-lienzo {
-    width: 128px;
-    height: 80px;
+    width: 140px;
+    height: 78px;
   }
   .mm-leyenda {
-    font-size: 7.8px;
-    gap: 2px 4px;
+    font-size: 8.5px;
+    line-height: 1.25;
+    gap: 2px 5px;
     margin-top: 3px;
   }
   .mm-ico {
@@ -145,6 +146,13 @@ const CSS_INTERFAZ = `
   #hud:has(#boss-hud.visible) #minimapa {
     opacity: 0;
     visibility: hidden;
+  }
+  body:has(#quest-tracker.visible):not(:has(#boss-hud.visible)) #toast-banner {
+    top: max(126px, calc(env(safe-area-inset-top) + 126px));
+    max-width: min(320px, 46vw);
+    font-size: calc(11.5px * var(--ui-font-scale, 1));
+    line-height: 1.25;
+    padding: 4px 10px;
   }
 }
 

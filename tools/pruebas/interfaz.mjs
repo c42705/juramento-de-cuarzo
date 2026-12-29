@@ -72,7 +72,7 @@ try {
     return r.result.result?.value;
   };
   const shot = async (nombre) => {
-    await ev(`(() => { const g = game.interno; g.postfx?.composer?.render?.(); })()`);
+    await ev(`(async () => { for (let i = 0; i < 40 && document.getElementById('fundido-zona')?.dataset?.fase !== 'reposo' && document.getElementById('fundido-zona'); i++) await new Promise(r => setTimeout(r, 25)); const g = game.interno; g.postfx?.composer?.render?.(); })()`);
     const r = await c('Page.captureScreenshot', { format: 'png' });
     fs.writeFileSync(path.join(OUT, nombre), Buffer.from(r.result.data, 'base64'));
   };
