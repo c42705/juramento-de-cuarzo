@@ -154,8 +154,7 @@
         {
           "texto": "Devolver la página",
           "si": "tiene:pagina_libro_sello",
-          "va": "abadesa_pagina_devuelta",
-          "haz": ["quitar:pagina_libro_sello", "monedas:120", "marca:pagina_entregada", "desmarca:pagina_sin_leer"]
+          "va": "abadesa_pagina_aviso"
         },
         {
           "texto": "Quedártela",
@@ -164,9 +163,28 @@
         }
       ]
     },
+    "abadesa_pagina_aviso": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "Piénsalo bien, hija. Lo que entra en mis manos no vuelve a salir. Si me la das sin leerla, al final del camino habrá una puerta que ya no podrás abrir." }
+      ],
+      "opciones": [
+        {
+          "texto": "Leerla primero",
+          "va": "abadesa_pagina_quedarse",
+          "haz": ["marca:pagina_leida", "desmarca:pagina_sin_leer"]
+        },
+        {
+          "texto": "Entregarla sin leer",
+          "si": "tiene:pagina_libro_sello",
+          "va": "abadesa_pagina_devuelta",
+          "haz": ["quitar:pagina_libro_sello", "monedas:120", "marca:pagina_entregada", "desmarca:pagina_sin_leer"]
+        },
+        { "texto": "Pensarlo un poco más" }
+      ]
+    },
     "abadesa_pagina_devuelta": {
       "lineas": [
-        { "quien": "abadesa", "texto": "Hiciste bien en no leerla, hija. No era el momento. Toma; no es mucho, pero espero que en algo te sirva. Lo que esa hoja dice no cambia por leerlo hoy o mañana." }
+        { "quien": "abadesa", "texto": "Que así sea, hija. Hay deudas que se cargan mejor sin conocer su precio. Toma; no es mucho, pero espero que en algo te sirva." }
       ],
       "opciones": [
         { "texto": "Continuar", "si": ["marca:velas_todas", "no tiene:crystal_shard_main", "no marca:abadesa_esquirla"], "va": "abadesa_entrega_mitad" },

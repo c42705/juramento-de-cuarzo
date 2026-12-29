@@ -162,9 +162,16 @@ try {
   ok('Puerta cerrada dice literalmente que falta la mitad de la Abadesa', faltaAbadesaTxt === 'El sello de Alto Sello rechaza tu paso. Te falta la mitad de la Esquirla que guarda la Abadesa en Vega de Cuarzo.', faltaAbadesaTxt);
 
   await ev(`AV.vela('oeste');AV.vela('este');AV.pagina();AV.habla('Guardarla sin leer');AV.vela('sur');AV.abadesa();`);
-  const nodosDevolver = await ev(`JSON.stringify(AV.habla('Devolver la página','Continuar','Recibir su mitad','Escuchar las pistas','Marcharse'))`);
+  const nodosDevolver = await ev(`JSON.stringify(AV.habla('Devolver la página','Entregarla sin leer','Continuar','Recibir su mitad','Escuchar las pistas','Marcharse'))`);
   ok('Devolver página: quita hoja y da +120 monedas', await ev(`AV.g.progress.coins===130 && AV.g.progress.inventory.pagina_libro_sello===0 && AV.g.progress.marcas.includes('pagina_entregada')`), nodosDevolver);
+  ok('La Abadesa avisa antes de recibir la hoja sin leer', nodosDevolver.includes('abadesa_pagina_aviso') && (await ev(`!AV.g.progress.marcas.includes('pagina_leida')`)), nodosDevolver);
   ok('Orden Maren -> Abadesa: variante pistas_unir y Esquirla unida', nodosDevolver.includes('abadesa_pistas_unir') && (await ev(`AV.g.progress.inventory.crystal_shard_main===1`)), nodosDevolver);
+
+  // 3b. Tras el aviso, leerla primero: conserva la hoja y el Final I sigue abierto
+  await ev(`AV.irVega({coins:10})`);
+  await ev(`AV.vela('sur');AV.vela('oeste');AV.pagina();AV.habla('Guardarla sin leer');AV.vela('este');AV.abadesa();`);
+  const nodosAviso = await ev(`JSON.stringify(AV.habla('Devolver la página','Leerla primero','Marcharse'))`);
+  ok('Tras el aviso, «Leerla primero» conserva la hoja y la da por leída', nodosAviso.includes('abadesa_pagina_quedarse') && (await ev(`AV.g.progress.coins===10 && AV.g.progress.inventory.pagina_libro_sello===1 && AV.g.progress.marcas.includes('pagina_leida') && !AV.g.progress.marcas.includes('pagina_entregada')`)), nodosAviso);
 
   // 4. Caso GUARDAR SIN LEER -> QUEDÁRTELA
   await ev(`AV.irVega({coins:0})`);
