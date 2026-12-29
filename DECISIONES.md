@@ -290,3 +290,10 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 - Núcleo de Veta (geoda), dos mitades de la Esquirla y página quemada: lámina B.
 - Relámpago encadenado (29-12): rayo quebrado (A) con unas pocas chispas pequeñas.
 - 29-12: el trabajo de hoy lo hace Gemini (agy); el autor dirige y Claude encarga y revisa.
+
+### Decisiones del 29-12, por la mañana
+- Logotipos: aprobados los 12 lugares y los 4 anuncios de combate.
+- Interfaz: aprobados fundido, minimapa y rotura. El minimapa marca además los cofres por descubrir y los descubiertos (con icono de cofre), los personajes, y la misión principal y las secundarias con sus colores.
+- Ojos Abiertos: 5 niveles.
+- Vida de los tres jefes nuevos para unos 4 minutos: hacer la propuesta (`docs/propuestas/equipo_34_99.md`) y medirla.
+- Equipo de los niveles 34 a 99: nombres, origen y precios los decide Gemini.
