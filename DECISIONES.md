@@ -309,3 +309,4 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 - Anciano y molinero Basto (29-12): versión A, la del 28-12. La niña quedó como garantía; su madre bajó al pozo a pagar lo que faltaba y nunca volvió. Lenguaje simple con el estilo de siempre (sin nombrar a Maren en la confesión del Anciano).
 - Pistas del Final I (29-12): las define Claude. Pedido del autor: «no seas tan complicado al explicar; un lenguaje un poco más simple, pero que siga el estilo de escritura que llevamos». Vale para todos los textos nuevos. Lista en `docs/encargos/80_pistas_final.md`.
 - Nueva Partida Plus, mapa (29-12): C, se conservan el mapa y todos los viajes rápidos; los destinos que saltarían partes de la historia quedan bloqueados hasta abrir su puerta en esa partida.
+- Nueva Partida Plus, partes del Veredicto (29-12): B, se conservan las que ya se tenían aunque no se haya forjado la espada; sus cofres dan premios genéricos (monedas y materiales).
