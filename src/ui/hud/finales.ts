@@ -10,7 +10,8 @@ import type { GameHUD } from '../hud';
 /* =========================================================================
    ENDING (INTERACTIVE COMIC / SLIDESHOW VIEWER) & GAME OVER
    ========================================================================= */
-export function showEnding(this: GameHUD, endingId: EndingId | null, score: number): void {
+export function showEnding(this: GameHUD, endingId: EndingId | null, score: number, textos: string[] | null = null): void {
+  this.endingTextos = textos;
   this.endingModal.classList.toggle('visible', endingId !== null);
   this.endingActionCb = null;
   this.endingCurrentId = endingId;
@@ -60,7 +61,7 @@ export function renderEndingSlide(this: GameHUD): void {
     )
     .join('');
 
-  this.endingBody.innerHTML = _t('finales.div_class_ending_slideshow_div__2', { p0: slide.imagePath, p1: slide.captionTitle, p2: slide.captionTitle, p3: end.subtitle, p4: slide.quote ? `<p class="ending-slide-quote">${slide.quote}</p>` : '', p5: slide.text, p6: dotsHtml, p7: uiIcon('resonance', '14px'), p8: this.endingSlideIdx > 0
+  this.endingBody.innerHTML = _t('finales.div_class_ending_slideshow_div__2', { p0: slide.imagePath, p1: slide.captionTitle, p2: slide.captionTitle, p3: end.subtitle, p4: slide.quote ? `<p class="ending-slide-quote">${slide.quote}</p>` : '', p5: (this.endingTextos?.[this.endingSlideIdx] ?? slide.text), p6: dotsHtml, p7: uiIcon('resonance', '14px'), p8: this.endingSlideIdx > 0
               ? _t('finales.button_id_btn_ending_prev')
               : '', p9: inputProfile.get_glyph_for_action('menu_confirm'), p10: this.endingSlideIdx >= totalStorySlides - 1 ? _t('finales.ver_creditos') : _t('finales.siguiente') });
 

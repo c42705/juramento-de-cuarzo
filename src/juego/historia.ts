@@ -1,7 +1,7 @@
 import { t as _t } from '../i18n/index';
 import { MISIONES, PERSONAJES, DIALOGOS, FINALES } from '../contenido/carga';
 import { rutaDibujo } from '../contenido/dibujos';
-import { aplica, cierra, completada, cumple, rellena, segun, sucede, type Senal, type Suceso } from '../contenido/motor';
+import { aplica, cierra, completada, cumple, rellena, segun, sucede, textosFinal, type Senal, type Suceso } from '../contenido/motor';
 import type { Efecto } from '../contenido/tipos';
 import { buildEquipmentAcquisitionPayload, buildItemAcquisitionPayload, buildWeaponAcquisitionPayload, EQUIPMENT, WEAPONS } from '../data/items';
 import { activateQuestInSlot } from '../data/quests';
@@ -86,7 +86,7 @@ function terminaJuego(g: JuramentoGame): void {
   g.updateTouchControls();
   g.audio.playBgm('title', 1400);
   g.audio.playEndingVoice(ending);
-  g.hud.showEnding(ending, p.score);
+  g.hud.showEnding(ending, p.score, textosFinal(p, FINALES[ending]));
   void saveProgress(g.snapshotProgress());
 }
 

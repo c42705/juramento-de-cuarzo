@@ -1,6 +1,6 @@
 {
   "ending_shatter": {
-    "si": "marca:peaje_pagado",
+    "si": "marca:rito_pagado",
     "titulo": "Final I · El Juramento Roto",
     "subtitulo": "Herencia desde el Libro del Sello",
     "imagen": "assets/ui/ending_shatter.png",
@@ -71,7 +71,11 @@
         "imagen": "assets/ui/ending_ash.png",
         "titulo": "I · El Rechazo de la Deuda",
         "frase": "«Sin registro y sin trono, la piedra solo recuerda el silencio.»",
-        "texto": "Libre de todo registro y ajena a la ambición de los custodios, Sela apoya su astilla sobre el altar no para reclamarlo, sino para extinguir su eco."
+        "texto": "Libre de todo registro y ajena a la ambición de los custodios, Sela apoya su astilla sobre el altar no para reclamarlo, sino para extinguir su eco.",
+        "variante": {
+          "si": ["marca:peaje_pagado", "no marca:rito_pagado"],
+          "texto": "Pagaste el peaje y creíste que bastaba. Tienes una línea en el Libro del Sello, pero ningún pacto en la Sima. Sela, que vino a cobrar, no tiene casa a la que volver."
+        }
       },
       {
         "imagen": "assets/ui/ending_ash_2.png",

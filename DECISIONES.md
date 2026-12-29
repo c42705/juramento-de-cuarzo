@@ -263,3 +263,9 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 - **Movimiento del Viejo del Ámbar, el Perforador de la Geoda y el Juez de la Campana: aprobado.** Entran en el juego con su sala; cada uno suelta su llave.
 - **El rito del altar cuesta 5.000 monedas** (sustituye a las 1.500 en todas partes). El molino sigue en 150.
 - Se integran la escena de colocar las llaves en la puerta y los requisitos del Final I.
+
+### Fragmentos del sello, bien explicados (28-12, noche)
+> No, así déjalo, pero entonces cuando derrote a la garza blanca, al mastín de brasas y al confesor del péndulo, quiero que le dejes bien claro cuál es el ítem y para qué sirve, a qué le va a dar acceso, y que tiene que ir a buscar a los otros. A lo mejor le das una pista de dónde están los otros dos y en dónde tiene que utilizar esos tres ítems.
+
+- **Reparto confirmado:** Garza, Mastín y Confesor dan los fragmentos de la barrera del Centinela (Vega de Cuarzo); Viejo, Perforador y Juez dan las llaves de la puerta de Alto Sello.
+- Cada fragmento es un objeto visible, con ventana propia: qué es, qué abre, cuántos faltan, pista de dónde están los otros y dónde se usan. Las llaves se explican igual.

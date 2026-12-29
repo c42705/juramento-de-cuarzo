@@ -126,6 +126,6 @@ export interface FinalDatos {
   /** el primero cuyo 'si' se cumple es el que toca */
   si?: Cond;
   titulo: string; subtitulo: string; imagen: string; frase: string; parrafos: string[];
-  paginas: Array<{ imagen: string; titulo: string; frase?: string; texto: string }>;
+  paginas: Array<{ imagen: string; titulo: string; frase?: string; texto: string; /** otro texto para la misma pagina si se cumple la condicion */ variante?: { si: Cond; texto: string } }>;
 }
 export type Finales = Record<EndingId, FinalDatos>;
