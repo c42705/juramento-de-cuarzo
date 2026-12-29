@@ -1129,5 +1129,12 @@
   "llaves.veredicto_faltan": "You have {p0} of 3. Forge them together to obtain [[gold:Night Verdict]].",
   "llaves.veredicto_tres": "You have 3 of 3. Forge them together to obtain [[gold:Night Verdict]].",
   "juego.combateSela.especial_listo_en_s": "Special ready in {p0} s",
-  "ui.aro.especial_espera": "{p0} · {p1} · {p2} s"
+  "ui.aro.especial_espera": "{p0} · {p1} · {p2} s",
+  "juego.botin.ojos_abiertos": "Open Eyes",
+  "juego.botin.ojos_abiertos_niveles": "Open Eyes: +{p0} levels (Lv. {p1}), stronger time-slow dodge, and max ATB 5.",
+  "juego.botin.ojos_abiertos_poder": "Open Eyes: stronger time-slow dodge and max ATB 5.",
+  "menu.ojos_abiertos_titulo": "Open Eyes",
+  "menu.ojos_abiertos_sub": "Blind King's reward · Max ATB {p0}",
+  "menu.ojos_abiertos_badge": "Active",
+  "menu.ojos_abiertos_desc": "Perfect dodge slows time more strongly and permanently grants a fifth ATB segment."
 }

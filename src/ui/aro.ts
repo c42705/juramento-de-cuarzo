@@ -2,7 +2,7 @@ import { t as _t } from '../i18n/index';
 import { WEAPONS } from '../data/items';
 import { ESPECIALES } from '../data/especiales';
 import { LEGENDARIAS } from '../data/combos';
-import { CARGA_MAX, colorArma } from '../systems/equipos';
+import { CARGA_MAX, cargaMaxDe, colorArma } from '../systems/equipos';
 import type { PersistentProgress } from '../types';
 import { psGlyph } from './glyphs';
 import { botonEspecial } from './tutorial';
@@ -14,9 +14,10 @@ export interface Cara { icono: string; nombre: string; coste?: number; quedan?: 
 
 const BOTON = ['circle', 'triangle', 'square', 'cross'] as const;
 const RADIO = [46, 37.8, 32.6], GRUESO = [7.5, 3.2, 3.2];
-/** cuarto de aro numero i, dejando un hueco igual de ancho en todos los radios */
-const arco = (r: number, i: number): string => {
-  const h = 7.8 / r / 2, a = -Math.PI / 2 + (i * Math.PI) / 2 + h, b = a + Math.PI / 2 - 2 * h, q = (t: number) => `${(50 + r * Math.cos(t)).toFixed(2)} ${(50 + r * Math.sin(t)).toFixed(2)}`;
+/** segmento de aro numero i entre `segs` partes, dejando un hueco igual de ancho en todos los radios */
+const arco = (r: number, i: number, segs: number): string => {
+  const paso = (2 * Math.PI) / segs;
+  const h = 7.8 / r / 2, a = -Math.PI / 2 + i * paso + h, b = a + paso - 2 * h, q = (t: number) => `${(50 + r * Math.cos(t)).toFixed(2)} ${(50 + r * Math.sin(t)).toFixed(2)}`;
   return `M${q(a)}A${r} ${r} 0 0 1 ${q(b)}`;
 };
 const CSS = `
@@ -68,15 +69,16 @@ export class Aro {
   bolsa = false;
   private readonly el = document.getElementById('aro')!;
   private readonly svg: SVGSVGElement;
-  private readonly grupos: SVGGElement[];
-  private readonly llenas: SVGPathElement[][];
-  private readonly huecos: SVGPathElement[];
+  private segs = 0;
+  private grupos: SVGGElement[] = [];
+  private llenas: SVGPathElement[][] = [];
+  private huecos: SVGPathElement[] = [];
   private readonly arma: HTMLButtonElement;
   private readonly botones: HTMLButtonElement[];
   private readonly flechas: HTMLElement[];
   private readonly especialEl: HTMLElement;
   private readonly claves = ['', '', '', '', ''];
-  private readonly valores = Array.from({ length: 12 }, () => -1);
+  private valores: number[] = [];
   private activo = -1;
   private verClase: boolean | null = null;
   private rotaClase: boolean | null = null;
@@ -89,21 +91,35 @@ export class Aro {
     const s = document.createElement('style');
     s.textContent = CSS;
     document.head.append(s);
-    const g = RADIO.map((r, k) => `<g class="g${k}">${[0, 1, 2, 3].map((i) => `${k ? '' : `<path class="filo" d="${arco(r, i)}" stroke-width="${GRUESO[0] + 2.4}"/>`}<path class="hueco" d="${arco(r, i)}" stroke-width="${GRUESO[k]}"/><path class="llena" pathLength="100" d="${arco(r, i)}" stroke-width="${GRUESO[k] - (k ? 0 : 1)}"/>`).join('')}</g>`).join('');
-    this.el.innerHTML = _t('ui.aro.button_class_arma_type_button', { p0: g, p1: BOTON.map((_, i) => `<button class="b b${i}" type="button"></button>`).join('') });
+    this.el.innerHTML = _t('ui.aro.button_class_arma_type_button', { p0: '', p1: BOTON.map((_, i) => `<button class="b b${i}" type="button"></button>`).join('') });
     this.especialEl = document.createElement('div');
     this.especialEl.className = 'especial apagada';
     this.el.append(this.especialEl);
     this.svg = this.el.querySelector('svg.barras')!;
-    this.grupos = [...this.svg.querySelectorAll('g')];
-    this.llenas = this.grupos.map((x) => [...x.querySelectorAll<SVGPathElement>('.llena')]);
-    this.huecos = [...this.grupos[0].querySelectorAll<SVGPathElement>('.hueco')];
+    this.armaArcos(CARGA_MAX);
     this.arma = this.el.querySelector('.arma')!;
     this.botones = [...this.el.querySelectorAll<HTMLButtonElement>('.b')];
     this.flechas = [...this.el.querySelectorAll<HTMLElement>('.flecha')];
     this.botones.forEach((b, i) => b.addEventListener('click', () => (b.classList.contains('objeto') ? avisa.objeto(i) : avisa.habilidad(i))));
     this.arma.addEventListener('click', () => avisa.cambia());
     this.el.querySelector('.bolsa')!.addEventListener('click', () => (this.bolsa = !this.bolsa));
+  }
+
+  private armaArcos(segs: number): void {
+    this.segs = segs;
+    this.svg.innerHTML = RADIO.map(
+      (r, k) =>
+        `<g class="g${k}">${Array.from(
+          { length: segs },
+          (_, i) =>
+            `${k ? '' : `<path class="filo" d="${arco(r, i, segs)}" stroke-width="${GRUESO[0] + 2.4}"/>`}<path class="hueco" d="${arco(r, i, segs)}" stroke-width="${GRUESO[k]}"/><path class="llena" pathLength="100" d="${arco(r, i, segs)}" stroke-width="${GRUESO[k] - (k ? 0 : 1)}"/>`
+        ).join('')}</g>`
+    ).join('');
+    this.grupos = [...this.svg.querySelectorAll('g')];
+    this.llenas = this.grupos.map((x) => [...x.querySelectorAll<SVGPathElement>('.llena')]);
+    this.huecos = [...this.grupos[0].querySelectorAll<SVGPathElement>('.hueco')];
+    this.valores = Array.from({ length: 3 * segs }, () => -1);
+    this.claves[4] = '';
   }
 
   /** cambiaron los botones del mando: vuelve a dibujar las caras */
@@ -115,6 +131,8 @@ export class Aro {
     if (this.verClase !== pelea) { this.el.classList.toggle('ver', pelea); this.verClase = pelea; }
     if (!pelea) return;
     if (this.rotaClase !== rota) { this.el.classList.toggle('rota', rota); this.rotaClase = rota; }
+    const segs = cargaMaxDe(p);
+    if (segs !== this.segs) this.armaArcos(segs);
     const n = p.equipos.length, a = p.equipoActivo, sig = (a + 1) % n, ant = (a + n - 1) % n;
     const clave = `${a}|${p.equipos.map((e) => e.arma).join()}|${p.equippedWeapon}`;
     if (clave !== this.claves[4]) {
@@ -162,8 +180,8 @@ export class Aro {
     }
     const cargas = [p.atb, n > 1 ? p.equipos[sig].atb : 0, n > 2 ? p.equipos[ant].atb : 0];
     cargas.forEach((v, k) => {
-      for (let i = 0; i < CARGA_MAX; i++) {
-        const f = Math.round(Math.max(0, Math.min(1, v - i)) * 200) / 2, q = k * 4 + i;
+      for (let i = 0; i < segs; i++) {
+        const f = Math.round(Math.max(0, Math.min(1, v - i)) * 200) / 2, q = k * segs + i;
         if (this.valores[q] === f) continue;
         this.valores[q] = f;
         this.llenas[k][i].style.strokeDasharray = `${f} 300`;

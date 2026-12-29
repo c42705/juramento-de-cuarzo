@@ -9,7 +9,7 @@ import { SUBJEFES_SELLO } from '../data/subjefes';
 import { activateQuestInSlot, formatRichText, getTrackedQuests } from '../data/quests';
 import { pistasFaltantes } from './fragmentos';
 import { playerEconomy } from '../systems/economy';
-import { crecimiento, ganaExp } from '../systems/nivel';
+import { crecimiento, expParaSubir, ganaExp, NIVEL_MAX } from '../systems/nivel';
 import { abiertosDe } from '../data/hechizosArma';
 import { mejorasNuevasDeEspecial } from '../data/especiales';
 import { SPELLS } from '../data/spells';
@@ -34,6 +34,40 @@ import type { ZoneInteractable } from '../world/zonas/comun';
 import type { QuestMarkerEntry } from './comun';
 import type { JuramentoGame } from '../main';
 
+function aplicaSubidaNivel(this: JuramentoGame, nivelAntes: number, abiertosAntes: string[], avisar: boolean): string[] {
+  this.progress.maxHp = vidaMaxima(
+    this.progress.level,
+    EQUIPMENT[this.progress.equippedArmor]?.hpBonus ?? 0,
+    EQUIPMENT[this.progress.equippedAccessory]?.hpBonus ?? 0
+  );
+  const subeVida = crecimiento(this.progress.level).hp - crecimiento(nivelAntes).hp;
+  this.progress.hp = Math.max(0, Math.min(this.progress.maxHp, this.progress.hp + subeVida));
+  refrescaHechizos(this.progress);
+  const nuevos = abiertosDe(this.progress.equippedWeapon, this.progress.level).filter((sid) => !abiertosAntes.includes(sid));
+  const nombres = nuevos.map((sid) => SPELLS[sid]?.name).filter(Boolean);
+  const mejoras = mejorasNuevasDeEspecial(this.progress.equippedWeapon, nivelAntes, this.progress.level);
+  const avisos = [...nombres, ...mejoras];
+  this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
+  this.spawnWorldFloatingText(this.playerGroup.position.x, 2.6, this.playerGroup.position.z, _t('juego.misiones.sube_de_nivel'), 'parry');
+  if (avisar) {
+    this.hud.toast(_t('juego.misiones.nivel', { p0: this.progress.level, p1: avisos.length ? ` · ${avisos.join(' · ')}` : '' }), 2.4);
+  }
+  return avisos;
+}
+
+/** Sube niveles directos (sin pasar por EXP), respeta NIVEL_MAX y actualiza vida y hechizos. */
+export function subeNiveles(this: JuramentoGame, cuantos: number): number {
+  const nivelAntes = this.progress.level;
+  const abiertosAntes = abiertosDe(this.progress.equippedWeapon, nivelAntes);
+  const meta = Math.max(1, Math.min(NIVEL_MAX, nivelAntes + Math.max(0, Math.round(cuantos))));
+  const subidos = meta - nivelAntes;
+  if (subidos <= 0) return 0;
+  this.progress.level = meta;
+  this.progress.xp = meta >= NIVEL_MAX ? 0 : Math.min(this.progress.xp, expParaSubir(meta));
+  aplicaSubidaNivel.call(this, nivelAntes, abiertosAntes, false);
+  return subidos;
+}
+
 /** Unico metodo que reparte experiencia: sube nivel, vida maxima y actual, avisa y guarda */
 export function ganaExperiencia(this: JuramentoGame, cantidad: number): number {
   const nivelAntes = this.progress.level;
@@ -41,21 +75,7 @@ export function ganaExperiencia(this: JuramentoGame, cantidad: number): number {
   const abiertosAntes = abiertosDe(arma, nivelAntes);
   const subidos = ganaExp(this.progress, cantidad);
   if (subidos > 0) {
-    this.progress.maxHp = vidaMaxima(
-      this.progress.level,
-      EQUIPMENT[this.progress.equippedArmor]?.hpBonus ?? 0,
-      EQUIPMENT[this.progress.equippedAccessory]?.hpBonus ?? 0
-    );
-    const subeVida = crecimiento(this.progress.level).hp - crecimiento(nivelAntes).hp;
-    this.progress.hp = Math.max(0, Math.min(this.progress.maxHp, this.progress.hp + subeVida));
-    refrescaHechizos(this.progress);
-    const nuevos = abiertosDe(this.progress.equippedWeapon, this.progress.level).filter((sid) => !abiertosAntes.includes(sid));
-    const nombres = nuevos.map((sid) => SPELLS[sid]?.name).filter(Boolean);
-    const mejoras = mejorasNuevasDeEspecial(this.progress.equippedWeapon, nivelAntes, this.progress.level);
-    const avisos = [...nombres, ...mejoras];
-    this.audio.suena('curacion', { volume: 0.82, rate: 1, jitter: 0.06, minGapMs: 40 }, () => this.audio.sfx('heal'));
-    this.spawnWorldFloatingText(this.playerGroup.position.x, 2.6, this.playerGroup.position.z, _t('juego.misiones.sube_de_nivel'), 'parry');
-    this.hud.toast(_t('juego.misiones.nivel', { p0: this.progress.level, p1: avisos.length ? ` · ${avisos.join(' · ')}` : '' }), 2.4);
+    aplicaSubidaNivel.call(this, nivelAntes, abiertosAntes, true);
     // la muerte, el cofre y la mision ya guardan por su cuenta
     void saveProgress(this.snapshotProgress());
   }

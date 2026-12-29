@@ -347,6 +347,10 @@ export interface PersistentProgress {
   misionPasos: Record<string, { paso: number; cuenta: number }>;
   /** misiones terminadas y ya premiadas */
   misionesHechas: string[];
+  /** Premio permanente del Rey Ciego: esquiva perfecta mejorada y 5.º segmento ATB */
+  ojosAbiertos?: boolean;
+  /** Bandera idempotente: ya recibio el salto unico de niveles de Ojos Abiertos */
+  ojosAbiertosNiveles?: boolean;
 }
 
 export interface GameHandle {

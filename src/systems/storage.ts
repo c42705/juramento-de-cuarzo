@@ -1,5 +1,5 @@
 import { t as _t } from '../i18n/index';
-import { MISIONES } from '../contenido/carga';
+import { MISIONES, ZONAS_DATOS } from '../contenido/carga';
 import { completada } from '../contenido/motor';
 import { ESTILO_INICIAL, estiloValido, type EstiloMundo } from '../data/estilos';
 import { EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
@@ -9,32 +9,14 @@ import { deleteState, loadState, saveState } from '@pillowfort/web-kit/platform'
 import { idiomaInicial } from '../i18n';
 import { reparaLlaves } from '../juego/llaves';
 import type { AccessoryId, ArmorId, PersistentProgress, PostFxLevel, SpellId, UserSettings, WeaponId, ZoneId } from '../types';
-import { leeEquipos } from './equipos';
+import { cargaMaxDe, leeEquipos } from './equipos';
 import { deEscalaVieja, expParaSubir, nivelInicial, NIVEL_MAX } from './nivel';
 import { vidaMaxima } from './progression';
 
 const SAVE_KEY = 'juramento_cuarzo_save_v1';
 const SETTINGS_KEY = 'juramento_cuarzo_settings_v1';
 
-const VALID_ZONES: ZoneId[] = [
-  'vado_ceniza',
-  'prados_ceniza',
-  'vega_cuarzo',
-  'sendero_molino',
-  'sima_cuarzo',
-  'alto_sello',
-  'cripta_ceniza',
-  'capilla_escarcha',
-  'claustro_juicio',
-  'minas_cuarzo',
-  'cumbres_heladas',
-  'bosque_petrificado',
-  'marisma_sal',
-  'balsa_hundida',
-  'camara_horno',
-  'abside_coro',
-  'altar_helado',
-];
+export const VALID_ZONES = Object.keys(ZONAS_DATOS) as ZoneId[];
 
 export function createDefaultProgress(): PersistentProgress {
   const inicial = ordenValido('weapon.cracked_sword', 1, []);
@@ -101,6 +83,8 @@ export function createDefaultProgress(): PersistentProgress {
     marcas: [],
     misionPasos: {},
     misionesHechas: [],
+    ojosAbiertos: false,
+    ojosAbiertosNiveles: false,
   };
 }
 
@@ -261,6 +245,11 @@ export async function loadProgress(clave = SAVE_KEY): Promise<{ hasSave: boolean
     if (((inventory.verdict_part_1 ?? 0) > 0 || (inventory.verdict_part_2 ?? 0) > 0 || (inventory.verdict_part_3 ?? 0) > 0) && !discoveredRecipes.includes('craft_night_verdict')) {
       discoveredRecipes.push('craft_night_verdict');
     }
+    const reyVencidoAntes = bossesDefeated.rey_ciego && !hasPending('rey_ciego');
+    const ojosAbiertos = Boolean(raw.ojosAbiertos) || reyVencidoAntes;
+    // Partidas viejas que ya vencieron al Rey reciben el poder y el 5.º segmento, no el salto de niveles.
+    const ojosAbiertosNiveles = raw.ojosAbiertosNiveles === true || (raw.ojosAbiertosNiveles === undefined && reyVencidoAntes);
+    const maxAtb = cargaMaxDe({ ojosAbiertos });
     const merged: PersistentProgress = {
       ...def,
       ...raw,
@@ -269,7 +258,9 @@ export async function loadProgress(clave = SAVE_KEY): Promise<{ hasSave: boolean
       playerZ: Number.isFinite(raw.playerZ) ? raw.playerZ! : def.playerZ,
       hp,
       maxHp,
-      atb: Number.isFinite(raw.atb) ? Math.max(0, Math.min(4, raw.atb!)) : def.atb,
+      atb: Number.isFinite(raw.atb) ? Math.max(0, Math.min(maxAtb, raw.atb!)) : def.atb,
+      ojosAbiertos,
+      ojosAbiertosNiveles,
       coins: Number.isFinite(raw.coins) ? Math.max(0, Math.floor(raw.coins!)) : def.coins,
       score: Number.isFinite(raw.score) ? Math.max(0, Math.floor(raw.score!)) : def.score,
       level,
@@ -320,7 +311,7 @@ export async function loadProgress(clave = SAVE_KEY): Promise<{ hasSave: boolean
       zonasPresentadas: Array.isArray(raw.zonasPresentadas) ? raw.zonasPresentadas.filter((z) => VALID_ZONES.includes(z)) : Array.from(discoveredSet),
       unlockedFastTravelPois: Array.from(unlockedPoisSet),
     };
-    merged.equipos = leeEquipos(raw.equipos, merged.unlockedWeapons, level, ordenHechizos);
+    merged.equipos = leeEquipos(raw.equipos, merged.unlockedWeapons, level, ordenHechizos, maxAtb);
     merged.equipoActivo = merged.equipos[raw.equipoActivo ?? 0] ? raw.equipoActivo ?? 0 : 0;
     const activo = merged.equipos[merged.equipoActivo];
     if (activo) {
