@@ -118,7 +118,8 @@ export function suena(this: GameAudio, id: string, opts?: SuenaOpciones, siNo?: 
     const t = performance.now();
     const prev = this.ultimoSuena.get(id);
     if (gap > 0 && prev !== undefined && t - prev < gap) return;
-    if (canal === 'efectos') {
+    // los avisos de ataque nunca se callan: el jugador los necesita para esquivar
+    if (canal === 'efectos' && !id.startsWith('aviso_')) {
       if (t - sfxVentanaT > 25) {
         sfxVentanaT = t;
         sfxEnVentana = 0;

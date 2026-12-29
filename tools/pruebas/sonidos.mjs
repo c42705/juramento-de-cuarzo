@@ -81,7 +81,8 @@ try {
   // banco inyectado: azar, capas, mudo, volumen 0
   const banco = await ev(`(()=>{ const a=game.interno.audio, B=window.__BANCOS, calls=window.__calls, fallos=[];
     B.prueba_azar={archivos:['sfx_step.wav','sfx_hit.wav','sfx_crit.wav'],modo:'azar',volumen:1};
-    calls.length=0; for(let i=0;i<200;i++) a.suena('prueba_azar',{minGapMs:0},()=>{throw new Error('no');});
+    const ahora=performance.now.bind(performance); let salto=0; performance.now=()=>ahora()+salto; /* cada tirada, 60 ms despues: hay un tope de sonidos por instante */
+    calls.length=0; for(let i=0;i<200;i++) {salto+=60; a.suena('prueba_azar',{minGapMs:0},()=>{throw new Error('no');});} salto+=60;
     const seq=calls.map(c=>String(c.k)); const usados=new Set(seq);
     if(seq.length!==200) fallos.push('azar tiradas '+seq.length);
     for(let i=1;i<seq.length;i++) if(seq[i]===seq[i-1]){fallos.push('azar repite en '+i);break;}
@@ -98,7 +99,7 @@ try {
     a.setSfxVolume(80); B.prueba_cero={archivos:['sfx_step.wav'],modo:'uno',volumen:0};
     calls.length=0; a.suena('prueba_cero',{minGapMs:0},()=>{fb++;});
     if(calls.length!==0) fallos.push('banco volumen 0 suena');
-    return JSON.stringify({fallos, usados:usados.size, mute:a.isMuted(), vol:a.getSfxVolumePercent()}); })()`);
+    delete performance.now; return JSON.stringify({fallos, usados:usados.size, mute:a.isMuted(), vol:a.getSfxVolumePercent()}); })()`);
   const Bn = JSON.parse(banco);
   dice(Bn.fallos.length === 0 && !Bn.mute && Bn.vol === 80, 'banco inyectado: azar no repite en 200 y usa todas, capas lanza todas con 1/raiz(n), mudo y volumen 0 callan', Bn.fallos.join(' | ') || `azar ${Bn.usados} tomas`);
 

@@ -35,7 +35,7 @@ try {
   await ev(`game.interno.closeDialogue()`); const m2 = await mision(); ve(m2.includes('cofre del molino') && !m2.includes(llave), 'tras la confesión la misión nombra el cofre', m2.slice(0, 300));
   for (const [peaje, frase] of [['paid', 'aquí el Sello te cobra menos'], ['refused', 'pagarás más que los inscritos'], ['unresolved', null]]) {
     // las respuestas aparecen de una en una: se cuentan cuando ya salieron todas
-    await ev(`(()=>{game.interno.progress.millToll='${peaje}';D.abre('alto_cleric')})()`); await w(900);
+    await ev(`(()=>{game.interno.progress.millToll='${peaje}';D.abre('alto_cleric')})()`); for (let i = 0; i < 40 && await ev(`D.ops().length`) < 3; i++) { await ev(`(()=>{if(!D.ops().length)D.lee()})()`); await w(100); }
     const r = JSON.parse(await ev(`(()=>{const g=game.interno;const n=D.ops().length;const l=[];for(let i=0;i<3;i++){g.screen='playing';g.openDialogue('alto_cleric');g.handleDialogueChoice(i);l.push(g.activeDialogueId||g.screen);if(g.activeDialogueId)g.closeDialogue();g.screen='playing'}return JSON.stringify({l,n})})()`));
     const t = frase ? await ev(`D.abre('alto_cleric_${peaje === 'paid' ? 'pagado' : 'rechazado'}')`) : '';
     ve(frase ? t.includes(frase) : r.l[2] === 'menu' || r.l[2] === 'shop', `Clérigo con el peaje ${peaje}`, { r, t: t.slice(-260) });

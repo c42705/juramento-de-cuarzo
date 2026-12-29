@@ -93,9 +93,11 @@ try {
   await ev(`game.teleport('altar_helado',0,17)`); await w(250);
   const altar = await ev(`(()=>{const g=game.interno,m=g.currentZone.mazmorra,ent=m.piezas.find(p=>p.tipo==='i'&&p.parte?.userData.entrada);
     g.playerGroup.position.set(ent.x,0,ent.z+0.7);g.updateProximityPrompts();g.triggerInteract();
-    for(const q of m.piezas.filter(p=>p.tipo==='i'&&!p.parte?.userData.entrada&&!p.hecha)){g.playerGroup.position.set(q.x,0,q.z+0.7);g.updateProximityPrompts();g.triggerInteract();}
-    for(let v=0;v<30&&!g.altar.resuelto;v++){for(const e of g.enemies)if(!e.dead&&e.id.startsWith('altar_oleada_'))g.damageEnemy(e,99999,'fire');game.sim(.3);}
-    const p=g.progress;const label=g.currentZone.interactables.find(i=>i.id==='shrine_frost_fang')?.label;const toast=document.querySelector('#toast-banner').textContent;while(g.hud.isAcquisitionPopupOpen())g.hud.dismissAcquisitionPopup();return JSON.stringify({label,arma:p.unlockedWeapons.includes('weapon.frost_fang'),receta:p.discoveredRecipes.includes('craft_ash_vest_t2'),toast})})()`);
+    const pulsa=(x,z)=>{g.playerGroup.position.set(x,0,z+0.7);g.updateProximityPrompts();g.triggerInteract();};
+    /* la llama se recoge en la entrada; las oleadas apagan braseros y hay que volver a encenderlos */
+    const enciende=()=>{for(const q of m.piezas.filter(p=>p.tipo==='i'&&!p.parte?.userData.entrada&&!p.hecha)){pulsa(ent.x,ent.z);pulsa(q.x,q.z);}};enciende();
+    /* tres oleadas y 40 s de deshielo; que los braseros duren o se apaguen lo comprueba altar.mjs */for(let v=0;v<400&&!g.altar.resuelto&&g.altar.deshielo<1;v++){g.progress.hp=9999;for(const k in g.altarSesion.braseros)g.altarSesion.braseros[k]=24;if(g.altarSesion.fase==='hielo')enciende();for(const e of g.enemies)if(!e.dead&&e.id.startsWith('altar_oleada_'))g.damageEnemy(e,99999,'fire');game.sim(.3);}
+    const p=g.progress,sa=g.currentZone.interactables.find(i=>i.id==='shrine_frost_fang'),label=sa?.label;if(!g.altar.resuelto&&sa){g.playerGroup.position.set(sa.x??sa.position?.x,0,(sa.z??sa.position?.z)+1);g.updateProximityPrompts();g.triggerInteract();}const toast=document.querySelector('#toast-banner').textContent;while(g.hud.isAcquisitionPopupOpen())g.hud.dismissAcquisitionPopup();return JSON.stringify({altar:g.altar,fase:g.altarSesion.fase,label,arma:p.unlockedWeapons.includes('weapon.frost_fang'),receta:p.discoveredRecipes.includes('craft_ash_vest_t2'),toast})})()`);
   const oA = JSON.parse(altar);
   ve(oA.arma && oA.receta && oA.toast === 'Receta: Chaleco de ceniza', 'Altar Helado da Colmillo de Escarcha y receta Chaleco de ceniza', altar);
 
