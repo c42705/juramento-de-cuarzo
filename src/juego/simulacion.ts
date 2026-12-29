@@ -68,6 +68,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   if (this.practica) this.practica.panel.hidden = this.screen !== 'playing';
   if (this.screen !== 'playing' || this.hud.isAcquisitionPopupOpen() || tutorialAbierto()) {
     ocultaMinimapa();
+    ocultaBarraGrieta();
     if (this.screen === 'dialogue' || this.screen === 'shop') this.enfocaNpcEnDialogo();
     const cpx = this.playerGroup.position.x;
     const cpz = this.playerGroup.position.z;
@@ -88,6 +89,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   // Escena de colocacion de llaves en la puerta de Alto Sello: congela controles y mueve la camara
   if (escenaPuertaActiva()) {
     ocultaMinimapa();
+    ocultaBarraGrieta();
     avanzaEscenaPuerta(this, rawDt);
     this.impactVfx.update(rawDt);
     sceneryUniforms.uTime.value += rawDt;

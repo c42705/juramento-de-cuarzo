@@ -282,7 +282,7 @@ try {
     const g = game.interno;
     g.loadZone('vado_ceniza', 0, -17);
     g.screen = 'playing';
-    for (let i = 0; i < 40 && document.getElementById('fundido-zona')?.dataset?.fase !== 'reposo'; i++) {
+    for (let i = 0; i < 80 && document.getElementById('fundido-zona')?.dataset?.fase !== 'reposo'; i++) {
       await new Promise(r => setTimeout(r, 25));
     }
     const portal = g.currentZone.portals.find(p => p.targetZone === 'prados_ceniza');
@@ -293,8 +293,12 @@ try {
     const fase = document.getElementById('fundido-zona')?.dataset?.fase;
     // Muere mientras oscurece
     g.screen = 'gameover';
-    await new Promise(r => setTimeout(r, 520));
-    return { fase, zonaTrasMuerte: g.currentZone.id, faseFinal: document.getElementById('fundido-zona')?.dataset?.fase };
+    const t0 = performance.now();
+    while (performance.now() - t0 < 2000 && document.getElementById('fundido-zona')?.dataset?.fase !== 'reposo') {
+      await new Promise(r => setTimeout(r, 25));
+    }
+    const msEspera = Math.round(performance.now() - t0);
+    return { fase, zonaTrasMuerte: g.currentZone.id, faseFinal: document.getElementById('fundido-zona')?.dataset?.fase, msEspera };
   })()`);
   ok('Fundido: morir mientras oscurece no teletransporta', fundidoMorir.fase === 'salir' && fundidoMorir.zonaTrasMuerte === 'vado_ceniza' && fundidoMorir.faseFinal === 'reposo', fundidoMorir);
 
@@ -302,7 +306,7 @@ try {
     const g = game.interno;
     g.loadZone('vado_ceniza', 0, -17);
     g.screen = 'playing';
-    for (let i = 0; i < 40 && document.getElementById('fundido-zona')?.dataset?.fase !== 'reposo'; i++) {
+    for (let i = 0; i < 80 && document.getElementById('fundido-zona')?.dataset?.fase !== 'reposo'; i++) {
       await new Promise(r => setTimeout(r, 25));
     }
     const portal = g.currentZone.portals.find(p => p.targetZone === 'prados_ceniza');
@@ -313,8 +317,12 @@ try {
     const fase = document.getElementById('fundido-zona')?.dataset?.fase;
     // Carga otra partida / zona mientras oscurece
     g.loadZone('vega_cuarzo', 0, 12);
-    await new Promise(r => setTimeout(r, 520));
-    return { fase, zonaTrasCarga: g.currentZone.id, faseFinal: document.getElementById('fundido-zona')?.dataset?.fase };
+    const t0 = performance.now();
+    while (performance.now() - t0 < 2000 && document.getElementById('fundido-zona')?.dataset?.fase !== 'reposo') {
+      await new Promise(r => setTimeout(r, 25));
+    }
+    const msEspera = Math.round(performance.now() - t0);
+    return { fase, zonaTrasCarga: g.currentZone.id, faseFinal: document.getElementById('fundido-zona')?.dataset?.fase, msEspera };
   })()`);
   ok('Fundido: cargar mientras oscurece no teletransporta', fundidoCargar.fase === 'salir' && fundidoCargar.zonaTrasCarga === 'vega_cuarzo' && fundidoCargar.faseFinal === 'reposo', fundidoCargar);
 
@@ -322,21 +330,26 @@ try {
     const g = game.interno;
     g.loadZone('vado_ceniza', 0, -17);
     g.screen = 'playing';
-    for (let i = 0; i < 40 && document.getElementById('fundido-zona')?.dataset?.fase !== 'reposo'; i++) {
+    for (let i = 0; i < 80 && document.getElementById('fundido-zona')?.dataset?.fase !== 'reposo'; i++) {
       await new Promise(r => setTimeout(r, 25));
     }
     const portal = g.currentZone.portals.find(p => p.targetZone === 'prados_ceniza');
     g.playerGroup.position.set(portal.x, 0, portal.z);
     g.updateProximityPrompts();
-    let ataques = 0, esquivas = 0, menus = 0;
-    const origAtq = g.performMeleeCombo.bind(g), origEsq = g.performDodge.bind(g), origMenu = g.openMenu.bind(g);
+    let ataques = 0, esquivas = 0, menus = 0, artes = 0;
+    const origAtq = g.performMeleeCombo.bind(g), origEsq = g.performDodge.bind(g), origMenu = g.openMenu.bind(g), origArte = g.arteLegendario.bind(g);
     g.performMeleeCombo = (...a) => { ataques++; return origAtq(...a); };
     g.performDodge = (...a) => { esquivas++; return origEsq(...a); };
     g.openMenu = (...a) => { menus++; return origMenu(...a); };
+    g.arteLegendario = (...a) => { artes++; return origArte(...a); };
+    const atbAntes = g.progress.atb;
     g.nearestInteractAction?.();
     await new Promise(r => setTimeout(r, 40));
     const fase = document.getElementById('fundido-zona')?.dataset?.fase;
-    // Ratón, táctil/HUD, doble pulsación y menú durante 'salir'
+    // Ratón, teclado (soltar J), botón Arte táctil, táctil/HUD, doble pulsación y menú durante 'salir'
+    g.attackHeld = true; g.chargeTime = 0;
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyJ', bubbles: true }));
+    document.getElementById('boton-arte')?.dispatchEvent(new PointerEvent('pointerdown', { button: 0, bubbles: true }));
     g.canvas.dispatchEvent(new PointerEvent('pointerdown', { button: 0, pointerType: 'mouse', bubbles: true }));
     window.dispatchEvent(new PointerEvent('pointerup', { button: 0, pointerType: 'mouse', bubbles: true }));
     g.canvas.dispatchEvent(new PointerEvent('pointerdown', { button: 2, pointerType: 'mouse', bubbles: true }));
@@ -346,13 +359,19 @@ try {
     g.nearestInteractAction?.();
     const zonaAntes = g.currentZone.id;
     const guardadoDurante = g.snapshotProgress().zone;
-    await new Promise(r => setTimeout(r, 560));
+    const atbDurante = g.progress.atb;
+    const t0 = performance.now();
+    while (performance.now() - t0 < 2000 && (g.currentZone.id !== 'prados_ceniza' || document.getElementById('fundido-zona')?.dataset?.fase !== 'reposo')) {
+      await new Promise(r => setTimeout(r, 25));
+    }
+    const msEspera = Math.round(performance.now() - t0);
     g.performMeleeCombo = origAtq;
     g.performDodge = origEsq;
     g.openMenu = origMenu;
-    return { fase, ataques, esquivas, menus, zonaAntes, guardadoDurante, zonaDespues: g.currentZone.id, faseFinal: document.getElementById('fundido-zona')?.dataset?.fase };
+    g.arteLegendario = origArte;
+    return { fase, ataques, esquivas, menus, artes, atbAntes, atbDurante, zonaAntes, guardadoDurante, zonaDespues: g.currentZone.id, faseFinal: document.getElementById('fundido-zona')?.dataset?.fase, msEspera };
   })()`);
-  ok('Fundido: ratón, táctil, menú y doble pulsación bloqueados al salir; guardado conserva zona previa', fundidoEntradas.fase === 'salir' && fundidoEntradas.ataques === 0 && fundidoEntradas.esquivas === 0 && fundidoEntradas.menus === 0 && fundidoEntradas.zonaAntes === 'vado_ceniza' && fundidoEntradas.guardadoDurante === 'vado_ceniza' && fundidoEntradas.zonaDespues === 'prados_ceniza' && fundidoEntradas.faseFinal === 'reposo', fundidoEntradas);
+  ok('Fundido: ratón, soltar J, botón Arte, táctil, menú y doble pulsación bloqueados al salir; guardado conserva zona previa', fundidoEntradas.fase === 'salir' && fundidoEntradas.ataques === 0 && fundidoEntradas.esquivas === 0 && fundidoEntradas.menus === 0 && fundidoEntradas.artes === 0 && fundidoEntradas.atbDurante >= fundidoEntradas.atbAntes && fundidoEntradas.zonaAntes === 'vado_ceniza' && fundidoEntradas.guardadoDurante === 'vado_ceniza' && fundidoEntradas.zonaDespues === 'prados_ceniza' && fundidoEntradas.faseFinal === 'reposo', fundidoEntradas);
 
   const fundidoTrasCarga = await ev(`(async () => {
     const g = game.interno;

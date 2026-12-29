@@ -206,12 +206,43 @@ try {
     ['todos_custodios', { bossesDefeated: { centinela: true, maren: true, rey_ciego: true } }, 'vado_elder_todos', 'Los tres custodios han caído.'],
   ];
   for (const [nombre, opts, espId, espTxt] of ancVars) {
-    const r = await ev(`(()=>{ AB.reset('vado_ceniza', ${JSON.stringify(opts)}); const a = AB.abreNpc('vado_elder'); const l = AB.leeTodo(); return { a, l }; })()`);
+    const r = await ev(`(()=>{ AB.reset('vado_ceniza', ${JSON.stringify(opts)}); const a = AB.abreNpc('vado_elder'); const l = AB.leeTodo(); const tieneRumor = l.opciones.some(o => /rumor sobre reliquias/i.test(o)); return { a, l, tieneRumor }; })()`);
     ok(`Anciano variante ${nombre} -> ${espId}`,
-      r.a.id === espId && r.l.lineas.join(' ').includes(espTxt) && r.l.todoCabe &&
+      r.a.id === espId && r.l.lineas.join(' ').includes(espTxt) && r.l.todoCabe && r.tieneRumor &&
       !/reúne los tres fragmentos|Me ocuparé del Centinela/i.test(r.l.lineas.concat(r.l.opciones).join(' ')),
-      { id: r.a.id, txt: r.l.lineas[0], cabe: r.l.todoCabe });
+      { id: r.a.id, txt: r.l.lineas[0], cabe: r.l.todoCabe, tieneRumor: r.tieneRumor });
   }
+  // Prioridad de progreso y variantes de una sola vez (revisión 29-12 #6)
+  const ancPrio = await ev(`(()=>{
+    // Con pagina_leida + llave + pozo_forzado + custodios vencidos, debe ganar el progreso
+    AB.reset('vado_ceniza', { quartz_key: 1, pozoForzado: true, wellOpened: true, marcas: ['pagina_leida'], bossesDefeated: { centinela: true } });
+    const p1 = AB.abreNpc('vado_elder').id;
+    AB.reset('vado_ceniza', { quartz_key: 1, pozoForzado: true, wellOpened: true, marcas: ['pagina_leida'], bossesDefeated: { centinela: true, maren: true } });
+    const p2 = AB.abreNpc('vado_elder').id;
+    AB.reset('vado_ceniza', { quartz_key: 1, pozoForzado: true, wellOpened: true, marcas: ['pagina_leida'], bossesDefeated: { centinela: true, maren: true, rey_ciego: true } });
+    const p3 = AB.abreNpc('vado_elder').id;
+    // Cada variante única (llave, pozo, página) sale una sola vez
+    const unaVez = (opts, esp, opcCierre) => {
+      AB.reset('vado_ceniza', opts);
+      const a = AB.abreNpc('vado_elder').id;
+      AB.leeTodo();
+      AB.elige(opcCierre);
+      const b = AB.abreNpc('vado_elder').id;
+      return a === esp && b !== esp;
+    };
+    const uLlave = unaVez({ quartz_key: 1, marcas: ['llave_confesada'] }, 'vado_elder_tras_llave', 'Ya lo sé');
+    const uPozo = unaVez({ pozoForzado: true, wellOpened: true }, 'vado_elder_pozo_forzado', 'No te pedí permiso');
+    const uPag = unaVez({ marcas: ['pagina_leida'] }, 'vado_elder_pagina', 'La tinta no se borra');
+    // El rumor se puede abrir desde una variante de progreso
+    AB.reset('vado_ceniza', { bossesDefeated: { centinela: true } });
+    AB.abreNpc('vado_elder'); AB.leeTodo();
+    const rum = AB.elige('rumor sobre reliquias');
+    return { p1, p2, p3, uLlave, uPozo, uPag, rumId: rum.id };
+  })()`);
+  ok('Anciano prioriza progreso sobre llave/pozo/página, repite cada una solo una vez y siempre ofrece el rumor',
+    ancPrio.p1 === 'vado_elder_centinela' && ancPrio.p2 === 'vado_elder_dos' && ancPrio.p3 === 'vado_elder_todos' &&
+    ancPrio.uLlave && ancPrio.uPozo && ancPrio.uPag && ancPrio.rumId === 'vado_elder_rumor',
+    ancPrio);
 
   // === 3. B_ATASCOS #8 Y #9: POZO, ALTAR DE VADO, ILE, CLÉRIGO, MISIONES ===
   const pozoForz = await ev(`(()=>{

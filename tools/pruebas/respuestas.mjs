@@ -32,7 +32,9 @@ try {
   ve(!(await cofre()), 'antes de la confesión el cofre del molino no tiene botón');
   await ev(`(()=>{const g=game.interno;if(g.activeDialogueId)g.closeDialogue();D.abre('vado_elder_start')})()`);
   const n = await ev(`(()=>{const g=game.interno;const L=[...'abcdefgh'].map((_,i)=>i);for(const i of L){g.screen='playing';g.openDialogue('vado_elder_start');g.handleDialogueChoice(i);if(g.activeDialogueId==='vado_elder_oath')return i;if(g.activeDialogueId)g.closeDialogue()}return -1})()`);
-  ve(n >= 0 && await ev(`game.interno.progress.marcas.includes('llave_confesada')`), 'la confesión del Anciano queda anotada', n);
+  const antesConf = await ev(`game.interno.progress.marcas.includes('llave_confesada')`);
+  const finConf = await ev(`(()=>{const g=game.interno;const t=D.lee();const ops=D.ops();const idx=ops.findIndex(o=>o.includes('Iré al molino'));if(idx>=0){g.hud.dlgLockoutTimer=0;g.handleDialogueChoice(idx);}return {ops,idx,despues:g.progress.marcas.includes('llave_confesada'),id:g.activeDialogueId,t:t.slice(-120)}})()`);
+  ve(n >= 0 && !antesConf && finConf.idx >= 0 && finConf.despues, 'la confesión del Anciano pone llave_confesada al terminar («Iré al molino.»), no antes', { n, antesConf, finConf });
   await ev(`game.interno.closeDialogue()`); const m2 = await mision(); ve(m2.includes('cofre del molino') && !m2.includes(llave), 'tras la confesión la misión nombra el cofre', m2.slice(0, 300));
   for (const [peaje, frase] of [['paid', 'aquí el Sello te cobra menos'], ['refused', 'pagarás más que los inscritos'], ['unresolved', null]]) {
     // las respuestas aparecen de una en una: se cuentan cuando ya salieron todas

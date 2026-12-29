@@ -473,6 +473,40 @@ try {
     con100.est.seal_pass > 0 && con100.est.misionesHechas.includes('sq_mill_toll'),
     { coins: con100.est.coins, millToll: con100.est.millToll, seal_pass: con100.est.seal_pass, hechas: con100.est.misionesHechas });
 
+  // 8b. Si el peaje se resuelve tras aceptar golpear la grieta, no sigue recibiendo daño ni se oculta la barra en avisos
+  const grietaResuelta = await ev(`(()=>{
+    CAP.resetMolino({ coins: 200 });
+    CAP.acercaGrieta();
+    CAP.golpeBasico(50);
+    CAP.eligeOpcion('Seguir golpeando');
+    CAP.golpeBasico(400);
+    const hpAntes = CAP.estado().hp;
+    const visAntes = CAP.estado().barraVisible;
+    // Simular aviso de adquisición abierto: debe ocultar #grieta-barra
+    CAP.g.hud.enqueueAcquisitionPopup({ id: 'potion_minor', kind: 'key', categoryLabel: 'Prueba', rarity: 'COMMON', icon: '', name: 'Prueba', statsText: '', description: '' });
+    game.sim(0.05);
+    const visConPopup = CAP.estado().barraVisible;
+    while (CAP.g.hud.isAcquisitionPopupOpen()) CAP.g.hud.dismissAcquisitionPopup();
+    game.sim(0.05);
+    const visTrasPopup = CAP.estado().barraVisible;
+    // Resolver peaje (pagado) y volver a golpear la grieta
+    CAP.g.progress.millToll = 'paid';
+    game.sim(0.05);
+    const estTrasPeaje = CAP.estado();
+    CAP.golpeBasico(9999);
+    const estTrasGolpe = CAP.estado();
+    return { hpAntes, visAntes, visConPopup, visTrasPopup, estTrasPeaje, estTrasGolpe };
+  })()`);
+  ok('barra de grieta se oculta durante aviso de adquisición y reaparece al cerrarlo',
+    grietaResuelta.visAntes && !grietaResuelta.visConPopup && grietaResuelta.visTrasPopup,
+    { antes: grietaResuelta.visAntes, conPopup: grietaResuelta.visConPopup, tras: grietaResuelta.visTrasPopup });
+  ok('resolver el peaje tras aceptar la grieta cancela el daño y no registra capilla_grieta',
+    !grietaResuelta.estTrasPeaje.aceptada && !grietaResuelta.estTrasPeaje.barraVisible &&
+    grietaResuelta.estTrasGolpe.hp === grietaResuelta.hpAntes &&
+    !grietaResuelta.estTrasGolpe.marcas.includes('capilla_grieta') &&
+    !grietaResuelta.estTrasGolpe.barraVisible,
+    { hpAntes: grietaResuelta.hpAntes, hpDespues: grietaResuelta.estTrasGolpe.hp, aceptada: grietaResuelta.estTrasPeaje.aceptada, marcas: grietaResuelta.estTrasGolpe.marcas });
+
   // 9. Comprobación rápida de textos en inglés
   const en = await ev(`(()=>{
     CAP.g.setIdioma('en');

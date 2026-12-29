@@ -631,6 +631,7 @@ try {
       RC.g.playerGroup.position.set(0,0,-17.8);
       RC.g.camFocusX=0; RC.g.camFocusZ=-17.8;
       RC.g.updateProximityPrompts();
+      for(let k=0;k<6&&/^Recoger/.test(RC.g.nearestInteractLabel||'');k++){RC.usa();RC.sim(.3);RC.avisos();RC.g.updateProximityPrompts();}
       if(RC.g.nearestInteractLabel!=='Colocar la llave') return 'NO falta boton Colocar la llave: '+RC.g.nearestInteractLabel;
       RC.g.nearestInteractAction();
       // avanzar escena completa (3*3s + 5s = 14s)
