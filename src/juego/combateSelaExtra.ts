@@ -249,7 +249,7 @@ export function castSpellSlot(this: JuramentoGame, slotIndex: number): void {
       .slice(0, maxTargets);
     if (targets.length > 0) {
       for (const t of targets) {
-        this.vfxParticles.ringBurst(t.x, 1.0, t.z, 2.0, hexColor, 18);
+        this.vfxParticles.ringBurst(t.x, 1.0, t.z, 2.0, hexColor, 18, { protegido: true });
         this.vfxParticles.flash(t.x, 1.4, t.z, hexColor, 26, 0.25);
         this.damageEnemy(t, scaledEffect, sp.element, sp.appliesStatus === 'haste' ? undefined : sp.appliesStatus, false, {
           breaksParry: true,

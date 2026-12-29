@@ -1,7 +1,7 @@
 import { t as _t } from '../i18n/index';
 import type { LiveEnemy } from '../systems/combat';
 import * as THREE from 'three';
-import { creaProyectil, liberaProyectil, type Forma } from '../systems/proyectiles';
+import { TAM_PODER_SELA, TOPE_BRILLO_SELA, creaProyectil, liberaProyectil, type Forma } from '../systems/proyectiles';
 import { RIG_W, RIG_H, RIG_M_POR_PX, RIG_PAD } from '../systems/selaRig';
 import type { ElementType } from '../types';
 import { elementoDe } from '../data/combos';
@@ -213,7 +213,7 @@ export function spawnRingVfx(this: JuramentoGame,
   mesh.position.set(x, 0.35, z);
   this.vfxGroup.add(mesh);
 
-  this.vfxParticles.ringBurst(x, 0.45, z, radius, color, 26, { elemento: elementoDeTipo(element) });
+  this.vfxParticles.ringBurst(x, 0.45, z, radius, color, 26, { elemento: elementoDeTipo(element), protegido: !fromEnemy });
   this.vfxParticles.flash(x, 1.8, z, color, 26, 0.32);
 
   const owner = fromEnemy ? this.atacante : undefined;
@@ -259,12 +259,14 @@ export function spawnProjectileVfx(this: JuramentoGame,
   extra?: { statusDuration?: number; poiseMult?: number; noCombo?: boolean; recargaAtb?: { hecha: boolean; monto?: number }; sinAtb?: boolean; elementoParticulas?: import('../systems/formas').ElementoParticula | 'escarcha'; colorPropio?: boolean; sinVfx?: boolean }
 ): void {
   const sinVfx = Boolean(extra?.sinVfx);
-  const mesh: THREE.Object3D = sinVfx ? new THREE.Object3D() : creaProyectil(element, color, vx, vz, forma === 'ola' ? 2.3 : fromEnemy ? 1.25 : 1.6, this.camera.quaternion, forma);
+  const esc = fromEnemy ? 1 : TAM_PODER_SELA;
+  const tamBase = forma === 'ola' ? 2.3 : fromEnemy ? 1.25 : 1.6;
+  const mesh: THREE.Object3D = sinVfx ? new THREE.Object3D() : creaProyectil(element, color, vx, vz, tamBase * esc, this.camera.quaternion, forma, fromEnemy ? undefined : TOPE_BRILLO_SELA);
   mesh.position.set(x, 0.95, z);
   this.vfxGroup.add(mesh);
 
   if (!sinVfx) {
-    this.vfxParticles.burst(x, 1.0, z, color, 8, { speed: 2.8, upward: 1.4, life: 0.32, elemento: extra?.elementoParticulas ?? elementoDeTipo(element), colorPropio: extra?.colorPropio });
+    this.vfxParticles.burst(x, 1.0, z, color, 8, { speed: 2.8, upward: 1.4, life: 0.32, elemento: extra?.elementoParticulas ?? elementoDeTipo(element), colorPropio: extra?.colorPropio, protegido: !fromEnemy, escalaTam: esc });
     if (!fromEnemy) {
       this.vfxParticles.flash(x, 1.5, z, color, 18, 0.22);
     }
@@ -373,6 +375,7 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
             life: 0.25,
             spread: 0.15,
             elemento: elementoDeTipo(v.element),
+            protegido: !v.fromEnemy,
           });
         }
       }

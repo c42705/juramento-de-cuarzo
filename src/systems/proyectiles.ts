@@ -7,7 +7,7 @@ const NUM: Record<Forma, number> = { ola: 0, llama: 1, carambano: 2, rayo: 3, no
 const POR_ELEMENTO: Record<ElementType, Forma> = { physical: 'ola', fire: 'llama', frost: 'carambano', lightning: 'rayo', night: 'noche', crystal: 'esquirla' };
 
 const FRAG = `
-  uniform float uT, uForma;
+  uniform float uT, uForma, uTope;
   uniform vec3 uColor;
   varying vec2 vUv;
   float h(float n) { return fract(sin(n * 127.1) * 43758.5453); }
@@ -35,7 +35,7 @@ const FRAG = `
     } else if (uForma < 1.5) { // llama
       float cola = clamp((0.45 - p.x) / 1.4, 0.0, 1.0), y = abs(p.y + 0.2 * cola * sin(p.x * 7.0 + t * 1.7));
       float w = p.x > 0.45 ? sqrt(max(0.0, 0.18 - (p.x - 0.45) * (p.x - 0.45))) : 0.43 * (1.0 - cola) + 0.1 * cola * sin(p.x * 13.0 + t * 2.3);
-      float ay = max(fwidth(y) * 0.8, fwidth(w) * 0.8, 0.006);
+      float ay = max(max(fwidth(y) * 0.8, fwidth(w) * 0.8), 0.006);
       float en = 1.0 - smoothstep(-ay, ay, y - w);
       if (en > 0.003) {
         float d = y / max(w, 0.01) + cola * 0.75; float ad = max(fwidth(d) * 0.8, 0.008);
@@ -71,7 +71,7 @@ const FRAG = `
         luz = mix(interior, 1.25, borde); alfa = mF;
       }
       float yc = abs(p.y + 0.12 * sin(p.x * 9.0 + t)), wtail = 0.34 * (1.0 + p.x);
-      float at = max(fwidth(yc) * 0.8, fwidth(wtail) * 0.8, 0.006);
+      float at = max(max(fwidth(yc) * 0.8, fwidth(wtail) * 0.8), 0.006);
       float mt = (1.0 - smoothstep(wtail - at, wtail + at, yc)) * (1.0 - smoothstep(-0.001, 0.001, p.x));
       float tail = (1.0 - mF) * mt;
       if (tail > 0.003) { luz = mix(max(luz, 0.0), 0.35, tail); alfa = max(alfa, 0.8 * tail); }
@@ -81,6 +81,7 @@ const FRAG = `
     float esFuego = 1.0 - smoothstep(0.19, 0.21, uColor.b);
     vec3 claro = mix(v, vec3(0.95, 0.42, 0.07), esFuego * 0.8); // el fuego aclara hacia el amarillo
     vec3 c = luz > 1.0 ? mix(claro, vec3(0.95, 0.92, 0.86), (luz - 1.0) * 0.8) : v * luz;
+    c *= min(1.0, uTope / max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 0.001)); // el tope evita el resplandor del bloom
     gl_FragColor = vec4(c, alfa);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -96,7 +97,7 @@ function nuevoProyectil(): THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
-    uniforms: { uT: { value: 0 }, uForma: { value: 0 }, uColor: { value: new THREE.Color() } },
+    uniforms: { uT: { value: 0 }, uForma: { value: 0 }, uTope: { value: 9 }, uColor: { value: new THREE.Color() } },
   });
   const m = new THREE.Mesh(geo, mat);
   m.renderOrder = 38;
@@ -118,11 +119,16 @@ export function materialProyectilMuestra(): THREE.ShaderMaterial {
   return mat;
 }
 
-export function creaProyectil(element: ElementType, color: number, vx: number, vz: number, tam: number, camara: THREE.Quaternion, forma: Forma = POR_ELEMENTO[element]): THREE.Mesh {
+/** Decidido por el autor (29-12): los proyectiles de Sela se dibujan un 35 % mayores y con menos brillo. No cambia daño ni alcance. */
+export const TAM_PODER_SELA = 1.35;
+export const TOPE_BRILLO_SELA = 0.9;
+
+export function creaProyectil(element: ElementType, color: number, vx: number, vz: number, tam: number, camara: THREE.Quaternion, forma: Forma = POR_ELEMENTO[element], topeBrillo = 9): THREE.Mesh {
   const m = pool.pop() ?? nuevoProyectil();
   const u = m.material.uniforms;
   u.uT.value = Math.random() * 9;
   u.uForma.value = NUM[forma];
+  u.uTope.value = topeBrillo;
   (u.uColor.value as THREE.Color).setHex(color);
   m.quaternion.copy(camara);
   m.rotateZ(Math.atan2(-vz * 0.75, vx)); // el fondo se ve encogido desde arriba
