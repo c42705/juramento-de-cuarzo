@@ -7,7 +7,19 @@ import { rutaAsset } from '../../systems/rutas';
 
 const BASE = 'assets/ui/logos/';
 /** Logotipos que existen en assets/ui/logos: los que faltan se escriben con texto, sin pedir un PNG que daria 404 */
-const LOGOS_EXISTEN = new Set(['alto_sello', 'alto_sello_s', 'break', 'ceniza_verde', 'countered', 'critical', 'defeated', 'fuego', 'fuego_rojo', 'level_up', 'marisma_sal', 'marisma_sal_s', 'num_critico', 'num_cura', 'num_natural', 'num_rojo', 'parry', 'perfect_parry', 'prados_ceniza', 'prados_ceniza_s', 'resist', 'sendero_molino', 'sendero_molino_s', 'shield_break', 'sima_cuarzo', 'sima_cuarzo_s', 'vado_ceniza', 'vado_ceniza_s', 'vega_cuarzo', 'vega_cuarzo_s', 'weak']);
+const LOGOS_EXISTEN = new Set([
+  'abside_coro', 'abside_coro_s', 'alto_sello', 'alto_sello_s', 'balsa_hundida', 'balsa_hundida_s',
+  'bosque_petrificado', 'bosque_petrificado_s', 'break', 'camara_horno', 'camara_horno_s',
+  'campanario_viento', 'campanario_viento_s', 'capilla_escarcha', 'capilla_escarcha_s',
+  'ceniza_verde', 'claustro_juicio', 'claustro_juicio_s', 'countered', 'cripta_ceniza',
+  'cripta_ceniza_s', 'critical', 'cumbres_heladas', 'cumbres_heladas_s', 'defeated', 'fuego',
+  'fuego_rojo', 'immune', 'level_up', 'marisma_sal', 'marisma_sal_s', 'melt', 'minas_cuarzo',
+  'minas_cuarzo_s', 'num_critico', 'num_cura', 'num_natural', 'num_rojo', 'parry',
+  'perfect_dodge', 'perfect_parry', 'prados_ceniza', 'prados_ceniza_s', 'raiz_padre',
+  'raiz_padre_s', 'resist', 'sendero_molino', 'sendero_molino_s', 'shield_break', 'sima_cuarzo',
+  'sima_cuarzo_s', 'unstoppable', 'vado_ceniza', 'vado_ceniza_s', 'vega_cuarzo', 'vega_cuarzo_s',
+  'veta_madre', 'veta_madre_s', 'weak',
+]);
 export type TipoFlotante = 'normal' | 'crit' | 'weak' | 'player-hit' | 'parry' | 'guard-break' | 'block' | 'cura' | 'moneda';
 
 /** Desde aquí el golpe sale rojo y gigante, y desde aquí además arde. En partida nueva + se multiplican (tope 99.999). */
@@ -175,7 +187,12 @@ export function muestraAnuncio(texto: string): boolean {
 let quitaZona = 0;
 
 /** Zonas con emblema dibujado en assets/ui/logos (el resto muestra su nombre sin pedir un PNG que no existe) */
-const LOGOS_ZONA = new Set<ZoneId>(['alto_sello', 'marisma_sal', 'prados_ceniza', 'sendero_molino', 'sima_cuarzo', 'vado_ceniza', 'vega_cuarzo']);
+const LOGOS_ZONA = new Set<ZoneId>([
+  'abside_coro', 'alto_sello', 'balsa_hundida', 'bosque_petrificado', 'camara_horno',
+  'campanario_viento', 'capilla_escarcha', 'claustro_juicio', 'cripta_ceniza', 'cumbres_heladas',
+  'marisma_sal', 'minas_cuarzo', 'prados_ceniza', 'raiz_padre', 'sendero_molino', 'sima_cuarzo',
+  'vado_ceniza', 'vega_cuarzo', 'veta_madre',
+]);
 
 /** Emblema de la zona: grande y al centro la primera visita; pequeño y a la izquierda al volver */
 export function muestraLogoZona(zona: ZoneId, primera: boolean): void {
@@ -221,3 +238,14 @@ export function muestraLogoDerrota(): void {
 }
 
 export const emblemaZona = (zona: ZoneId): string => LOGOS_ZONA.has(zona) ? rutaAsset(`${BASE}${zona}_s.png`) : '';
+
+/** Logotipo dibujado de Esquiva Perfecta para el aviso #perfect-dodge-banner */
+export function logoPerfectDodge(alt: string): HTMLImageElement | null {
+  if (!LOGOS_EXISTEN.has('perfect_dodge')) return null;
+  const im = new Image();
+  im.className = 'pd-logo';
+  im.alt = alt;
+  im.onerror = () => im.replaceWith(alt);
+  im.src = rutaAsset(`${BASE}perfect_dodge.png`);
+  return im;
+}
