@@ -416,7 +416,7 @@ try {
   // 8. Pago en dos partes: 50 abren la reja (peaje_plazos), 100 saldan (peaje_pagado + seal_pass)
   const sin50 = await ev(`(()=>{
     CAP.resetMolino({ coins: 20 });
-    return CAP.hablaCon('toll_collector', 'dos partes', 'Abonar 50');
+    return CAP.hablaCon('toll_collector', 'dos partes', 'Pagar 50 monedas');
   })()`);
   const estSin50 = await ev(`CAP.estado()`);
   ok('plazos con 20 monedas avisa y no abre la reja',
@@ -425,7 +425,7 @@ try {
 
   const con50 = await ev(`(()=>{
     CAP.resetMolino({ coins: 60 });
-    const res = CAP.hablaCon('toll_collector', 'dos partes', 'Abonar 50', 'Marcharse');
+    const res = CAP.hablaCon('toll_collector', 'dos partes', 'Pagar 50 monedas', 'Marcharse');
     CAP.acercaGrieta();
     const gr = CAP.hablaCon('capilla_grieta');
     // Verificar puerta abierta, misión aún no terminada y descuento del Clérigo aún en 1.0
@@ -456,7 +456,7 @@ try {
 
   const sin100 = await ev(`(()=>{
     CAP.g.progress.coins = 40;
-    return CAP.hablaCon('toll_collector', 'Saldar las 100');
+    return CAP.hablaCon('toll_collector', 'Pagar las 100');
   })()`);
   const estSin100 = await ev(`CAP.estado()`);
   ok('saldar con 40 monedas avisa y mantiene peaje_plazos',
@@ -465,7 +465,7 @@ try {
 
   const con100 = await ev(`(()=>{
     CAP.g.progress.coins = 120;
-    const res = CAP.hablaCon('toll_collector', 'Saldar las 100', 'Marcharse');
+    const res = CAP.hablaCon('toll_collector', 'Pagar las 100', 'Marcharse');
     return { res, est: CAP.estado() };
   })()`);
   ok('100 monedas saldan la deuda, quitan peaje_plazos y dan salvoconducto',
