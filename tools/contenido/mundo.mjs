@@ -35,7 +35,7 @@ try {
   await carga('#btn-start');
 
   const M = {};
-  for (const zona of ['vado_ceniza','prados_ceniza','sendero_molino','vega_cuarzo','sima_cuarzo','alto_sello','cripta_ceniza','capilla_escarcha','claustro_juicio','minas_cuarzo','marisma_sal','cumbres_heladas','bosque_petrificado','balsa_hundida','camara_horno','abside_coro','altar_helado']) {
+  for (const zona of ['vado_ceniza','prados_ceniza','sendero_molino','vega_cuarzo','sima_cuarzo','alto_sello','cripta_ceniza','capilla_escarcha','claustro_juicio','minas_cuarzo','marisma_sal','cumbres_heladas','bosque_petrificado','balsa_hundida','camara_horno','abside_coro','altar_helado','raiz_padre','veta_madre','campanario_viento']) {
     const E = { marisma_sal: '15,0', minas_cuarzo: '1,17', bosque_petrificado: '0,-17', cripta_ceniza: '16.5,0', capilla_escarcha: '0,-16.2', claustro_juicio: '-16.5,0', sendero_molino: '-16.5,0', vado_ceniza: '0,4', altar_helado: '0,17' };
     M[zona] = JSON.parse(await ev(`(()=>{const g=game.interno;g.loadZone('${zona}',${E[zona] ?? '0,16.5'});for(let n=0;n<5&&g.hud.isAcquisitionPopupOpen();n++)g.hud.dismissAcquisitionPopup();
       const Z=g.currentZone,b=Z.bounds,m=Z.mazmorra,p0=g.playerGroup.position,F=v=>+v.toFixed(1),L=22,libres=[];

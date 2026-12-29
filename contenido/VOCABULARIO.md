@@ -97,6 +97,12 @@ Gestos: solemne, serio, cauteloso, inquieto, severo, reverente.
 - `pagina_libro_sello` Página del Libro del Sello (clave, 0 monedas)
 - `seal_pass` Salvoconducto del Sello (clave, 0 monedas)
 - `blind_king_crown` Corona del Rey Ciego (clave, 0 monedas)
+- `llave_ambar` Llave ámbar (clave, 0 monedas)
+- `llave_violeta` Llave violeta (clave, 0 monedas)
+- `llave_celeste` Llave celeste (clave, 0 monedas)
+- `verdict_part_1` Parte del Veredicto (I) (clave, 0 monedas)
+- `verdict_part_2` Parte del Veredicto (II) (clave, 0 monedas)
+- `verdict_part_3` Parte del Veredicto (III) (clave, 0 monedas)
 
 ## Armas y equipo
 
@@ -139,6 +145,9 @@ Gestos: solemne, serio, cauteloso, inquieto, severo, reverente.
 - `talador` Talador Centenario (vive en bosque_petrificado)
 - `garza` Garza de Sal (vive en marisma_sal)
 - `garza_vieja` Garza Centenaria (vive en marisma_sal)
+- `viejo_ambar` Viejo del Ámbar (vive en raiz_padre)
+- `perforador_geoda` Perforador de la Geoda (vive en veta_madre)
+- `juez_campana` Juez de la Campana (vive en campanario_viento)
 
 ## Misiones que ya existen
 
@@ -184,7 +193,7 @@ x crece hacia el este y z hacia el sur. Para poner a alguien, copia uno de los s
 ### `sendero_molino` Sendero del Molino
 
 - Rivales: `acolito` Acólito del Sello, `errante` Errante de Cuarzo, `sabueso` Sabueso de Ceniza
-- Salidas: `prados_ceniza`, `capilla_escarcha`
+- Salidas: `altar_helado`, `prados_ceniza`, `capilla_escarcha`
 - Personajes y letreros: `toll_collector`
 - Sitios libres: x -1, z 0 (centro, cerca de toll_collector); x 5, z 3 (centro, cerca de toll_collector); x 0, z -6 (norte, cerca de toll_collector); x -1, z 6 (sur, cerca de toll_collector); x -7, z 0 (oeste); x 6, z -4 (este, cerca de toll_collector); x -7, z -6 (norte oeste); x -7, z 6 (sur oeste)
 
@@ -222,7 +231,7 @@ x crece hacia el este y z hacia el sur. Para poner a alguien, copia uno de los s
 ### `bosque_petrificado` Bosque Petrificado
 
 - Rivales: `lenador` Leñador de Piedra, `talador` Talador Centenario
-- Salidas: `vado_ceniza`
+- Salidas: `vado_ceniza`, `raiz_padre`
 - Personajes y letreros: `bosque_anillos`, `bosque_raices`
 - Sitios libres: x -3, z 3 (centro); x -1, z -5 (centro); x 5, z -3 (centro); x 5, z 3 (centro); x -1, z 9 (sur); x -9, z -5 (oeste, cerca de bosque_raices); x -9, z 7 (sur oeste, cerca de bosque_raices); x 7, z 9 (sur este)
 
@@ -236,14 +245,14 @@ x crece hacia el este y z hacia el sur. Para poner a alguien, copia uno de los s
 ### `cumbres_heladas` Cumbres Heladas
 
 - Rivales: `guardian` Guardián Congelado, `vigia_escarcha` Vigía Glacial
-- Salidas: `claustro_juicio`
+- Salidas: `claustro_juicio`, `campanario_viento`
 - Personajes y letreros: `cumbres_losa`, `cumbres_lago`
 - Sitios libres: x 1, z -3 (centro, cerca de cumbres_lago); x -5, z -1 (centro); x -1, z 5 (centro, cerca de cumbres_lago); x -5, z -7 (norte); x 5, z 9 (sur, cerca de cumbres_lago); x -11, z 1 (oeste); x 9, z -7 (norte este); x -7, z 11 (sur oeste, cerca de cumbres_losa)
 
 ### `minas_cuarzo` Minas de Cuarzo
 
 - Rivales: `minero` Minero Cristalizado, `errante` Errante de Cuarzo, `capataz` Capataz Cristalizado
-- Salidas: `sima_cuarzo`
+- Salidas: `sima_cuarzo`, `veta_madre`
 - Personajes y letreros: `minas_vagoneta`, `minas_pizarra`
 - Sitios libres: x -1, z -1 (centro, cerca de minas_vagoneta); x 5, z -1 (centro, cerca de minas_pizarra); x 1, z 5 (centro); x -7, z -1 (oeste); x -7, z 5 (oeste); x 7, z 5 (este, cerca de minas_pizarra); x 3, z -9 (norte, cerca de minas_vagoneta); x -1, z 11 (sur)
 
@@ -269,4 +278,22 @@ x crece hacia el este y z hacia el sur. Para poner a alguien, copia uno de los s
 
 - Rivales: ninguno
 - Salidas: `sendero_molino`
-- Sitios libres: x -1, z -9 (norte); x -7, z -9 (norte oeste); x 5, z -11 (norte); x -3, z -15 (norte); x -13, z -9 (norte oeste); x 11, z -13 (norte este); x 3, z -17 (norte); x -9, z -15 (norte oeste)
+- Sitios libres: x -1, z -1 (centro); x 5, z -1 (centro); x -1, z 5 (centro); x -1, z -7 (norte); x -7, z -1 (oeste); x 5, z 5 (centro); x 5, z -7 (norte); x -7, z -7 (norte oeste)
+
+### `raiz_padre` Raíz del Árbol Padre
+
+- Rivales: `viejo_ambar` Viejo del Ámbar
+- Salidas: `bosque_petrificado`
+- Sitios libres: x 1, z -1 (centro); x -5, z 1 (centro); x 1, z 5 (centro); x -1, z -7 (norte); x 7, z -1 (este); x 5, z -7 (norte); x -7, z -5 (oeste); x 7, z 5 (este)
+
+### `veta_madre` Cámara de la Veta Madre
+
+- Rivales: `perforador_geoda` Perforador de la Geoda
+- Salidas: `minas_cuarzo`
+- Sitios libres: x 1, z -1 (centro); x -5, z 1 (centro); x 1, z 5 (centro); x -1, z -7 (norte); x 7, z -1 (este); x 5, z -7 (norte); x -7, z -5 (oeste); x -5, z 7 (sur)
+
+### `campanario_viento` Campanario del Viento
+
+- Rivales: `juez_campana` Juez de la Campana
+- Salidas: `cumbres_heladas`
+- Sitios libres: x 1, z -1 (centro); x -5, z 1 (centro); x 1, z 5 (centro); x -1, z -7 (norte); x 7, z 1 (este); x 5, z -7 (norte); x -7, z -5 (oeste); x -5, z 7 (sur)

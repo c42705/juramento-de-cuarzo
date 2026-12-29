@@ -30,4 +30,4 @@ export const subjefeDeFragmento = (f: SubjefeDef['fragmento']): SubjefeDef => SU
 export const HORAS_REGRESO = datos.horasRegreso;
 /** ¿Espera en su sala la version especial? Solo de noche, y pasado un dia desde la ultima vez que cayo. */
 export const nocheEspecial = (p: PersistentProgress, s: SubjefeDef): boolean =>
-  p.subjefesVencidos[s.fragmento] && (p.worldTimeHours >= 20 || p.worldTimeHours < 5) && p.horasMundo - p.subjefeCayo[s.fragmento] >= HORAS_REGRESO;
+  !s.llave && p.subjefesVencidos[s.fragmento] && (p.worldTimeHours >= 20 || p.worldTimeHours < 5) && p.horasMundo - p.subjefeCayo[s.fragmento] >= HORAS_REGRESO;

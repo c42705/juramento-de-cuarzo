@@ -257,6 +257,9 @@ export async function loadProgress(clave = SAVE_KEY): Promise<{ hasSave: boolean
     // Partidas de antes de las armas de los subjefes: quien ya tiene un fragmento recibe su receta
     for (const [frag, receta] of [['garza', 'craft_salt_saber_t2'], ['mastin', 'craft_ash_greatsword_t2'], ['confesor', 'craft_quartz_estoc_t3']] as const)
       if (fragmentos[frag] && !discoveredRecipes.includes(receta)) discoveredRecipes.push(receta);
+    if (((inventory.verdict_part_1 ?? 0) > 0 || (inventory.verdict_part_2 ?? 0) > 0 || (inventory.verdict_part_3 ?? 0) > 0) && !discoveredRecipes.includes('craft_night_verdict')) {
+      discoveredRecipes.push('craft_night_verdict');
+    }
     const merged: PersistentProgress = {
       ...def,
       ...raw,

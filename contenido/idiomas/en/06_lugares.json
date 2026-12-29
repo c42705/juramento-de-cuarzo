@@ -40,5 +40,17 @@
   "salidas.salida_camara_horno_cripta_ceniza.etiqueta": "Return to the Ash Crypt",
   "salidas.salida_camara_horno_cripta_ceniza.cerrado": "The exit closes during the fight against the Ember Mastiff.",
   "salidas.salida_abside_coro_capilla_escarcha.etiqueta": "Return to the Frost Chapel",
-  "salidas.salida_abside_coro_capilla_escarcha.cerrado": "The exit closes during the fight against the Pendulum Confessor."
+  "salidas.salida_abside_coro_capilla_escarcha.cerrado": "The exit closes during the fight against the Pendulum Confessor.",
+  "salidas.salida_bosque_petrificado_raiz_padre.etiqueta": "Enter the Root of the Father Tree",
+  "salidas.salida_bosque_petrificado_raiz_padre.cerrado": "Root of the Father Tree locked: wake the 3 stumps from youngest to oldest.",
+  "salidas.salida_raiz_padre_bosque_petrificado.etiqueta": "Return to the Petrified Forest",
+  "salidas.salida_raiz_padre_bosque_petrificado.cerrado": "The exit closes during the fight against the Amber Elder.",
+  "salidas.salida_minas_cuarzo_veta_madre.etiqueta": "Enter the Chamber of the Mother Vein",
+  "salidas.salida_minas_cuarzo_veta_madre.cerrado": "Chamber of the Mother Vein locked: extinguish the 3 lanterns in the geode hall.",
+  "salidas.salida_veta_madre_minas_cuarzo.etiqueta": "Return to the Quartz Mines",
+  "salidas.salida_veta_madre_minas_cuarzo.cerrado": "The exit closes during the fight against the Geode Driller.",
+  "salidas.salida_cumbres_heladas_campanario_viento.etiqueta": "Ascend to the Belfry of the Wind",
+  "salidas.salida_cumbres_heladas_campanario_viento.cerrado": "Belfry of the Wind locked: light the 3 braziers.",
+  "salidas.salida_campanario_viento_cumbres_heladas.etiqueta": "Return to the Frozen Peaks",
+  "salidas.salida_campanario_viento_cumbres_heladas.cerrado": "The exit closes during the fight against the Bell Judge."
 }

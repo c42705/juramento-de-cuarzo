@@ -227,6 +227,17 @@ export const CRAFT_RECIPES: CraftRecipeDef[] = [
     icon: 'assets/icons/weapon_quartz_estoc.png',
     get description() { return _t('recetas.aguja_de_cuarzo_sin_color'); },
   },
+  {
+    id: 'craft_night_verdict',
+    get name() { return _t('recetas.forjar_veredicto_nocturno'); },
+    tier: ProgressionTier.T5_MADRE,
+    resultKind: 'weapon',
+    resultId: 'weapon.night_verdict' as WeaponId,
+    requiredMaterials: { verdict_part_1: 1, verdict_part_2: 1, verdict_part_3: 1 },
+    coinCost: 250,
+    icon: 'assets/icons/weapon_night_verdict.png',
+    get description() { return _t('recetas.une_las_tres_partes_del_veredicto'); },
+  },
 
   // Tier 4 (Veta Antigua) — 12 base, 4 cat, 2 core, 280 monedas
   {

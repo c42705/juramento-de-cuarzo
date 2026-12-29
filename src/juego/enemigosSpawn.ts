@@ -8,7 +8,7 @@ import { ATAQUE_NOCTURNO, NIVELES_DE_MAS, NOCTURNOS, nombreNocturno, VIDA_NOCTUR
 import { nocheEspecial, subjefeDeZona } from '../data/subjefes';
 import { ZONE_META } from '../data/narrative';
 import { StatusParticleRig } from '../systems/statusParticles';
-import { ATLAS_BICHO, ATLAS_SUBJEFE, esSubjefeBicho, figuraBicho } from '../systems/bichoRig';
+import { ATLAS_BICHO, atlasSubjefeDe, esSubjefeBicho } from '../systems/bichoRig';
 import { creaBicho, LUZ_BICHO } from './bichos';
 import { atlasJefe, brilloCristal, creaRig } from '../systems/jefeRig';
 import type { ElementType, StatusType } from '../types';
@@ -49,7 +49,7 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
   const rig = arch.isBoss ? creaRig(arch.kind) : undefined;
   const g = new THREE.Group();
   const bicho = rig ? null : creaBicho(arch.kind, arch.scale, g);
-  const rutaTex = rig ? atlasJefe(arch.kind, 1) : bicho ? (esSubjefeBicho(arch.kind) ? ATLAS_SUBJEFE : ATLAS_BICHO) : arch.spritePath;
+  const rutaTex = rig ? atlasJefe(arch.kind, 1) : bicho ? (esSubjefeBicho(arch.kind) ? atlasSubjefeDe(arch.kind) : ATLAS_BICHO) : arch.spritePath;
   const tex = this.spriteTexCache.get(rutaTex) ?? cargaTexturaSprite.call(this, rutaTex);
   const pad = SPRITE_BOTTOM_PAD[arch.spritePath] ?? 0.06;
   const mat = new THREE.MeshStandardMaterial({

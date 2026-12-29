@@ -117,5 +117,26 @@
     "pueblo": false,
     "noche": false,
     "tormenta": true
+  },
+  "raiz_padre": {
+    "nombre": "Raíz del Árbol Padre",
+    "subtitulo": "Sala de subjefe · Bosque Petrificado",
+    "pueblo": false,
+    "noche": false,
+    "tormenta": false
+  },
+  "veta_madre": {
+    "nombre": "Cámara de la Veta Madre",
+    "subtitulo": "Sala de subjefe · Minas de Cuarzo",
+    "pueblo": false,
+    "noche": true,
+    "tormenta": false
+  },
+  "campanario_viento": {
+    "nombre": "Campanario del Viento",
+    "subtitulo": "Sala de subjefe · Cumbres Heladas",
+    "pueblo": false,
+    "noche": false,
+    "tormenta": true
   }
 }

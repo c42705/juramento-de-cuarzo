@@ -153,7 +153,6 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
       colorHex: 0x72e8ff,
       iconPath: ITEMS.shard_half_maren.icon,
       itemIds: ['shard_half_maren'],
-      weaponId: 'weapon.night_verdict',
       armorId: 'armor.frost_mantle',
     };
     if (!this.progress.pendingBossDrops.some((d) => d.id === drop.id)) {

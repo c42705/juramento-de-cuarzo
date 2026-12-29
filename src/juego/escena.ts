@@ -15,7 +15,7 @@ import { precalientaHaloBicho } from './bichos';
 import { daForma, FORMA } from '../systems/formas';
 import type { EstiloMundo } from '../data/estilos';
 import { atlasJefe, atlasesJefe } from '../systems/jefeRig';
-import { ATLAS_BICHO, ATLAS_SUBJEFE } from '../systems/bichoRig';
+import { ATLAS_BICHO, ATLAS_SUBJEFE, ATLAS_SUBJEFE_LLAVES } from '../systems/bichoRig';
 import type { ZoneId } from '../types';
 import type { MusicaZona } from '../systems/audio';
 import { muestraLogoZona } from '../ui/hud/logos';
@@ -57,11 +57,14 @@ const AMBIENTE_ZONA: Record<ZoneId, string> = {
   camara_horno: 'amb_cripta',
   abside_coro: 'amb_capilla',
   altar_helado: 'amb_capilla',
+  raiz_padre: 'amb_bosque',
+  veta_madre: 'amb_minas',
+  campanario_viento: 'amb_cumbres',
 };
 
 /** Los pueblos tienen su musica; el resto comparte la de siempre hasta que haya mas */
 // las salas de subjefe llevan la musica de su mazmorra
-const MUSICA_ZONA: Partial<Record<ZoneId, 'pueblo' | MusicaZona>> = { vado_ceniza: 'pueblo', alto_sello: 'pueblo', prados_ceniza: 'prados', vega_cuarzo: 'vega', sendero_molino: 'molino', sima_cuarzo: 'sima', cripta_ceniza: 'cripta', capilla_escarcha: 'capilla', claustro_juicio: 'claustro', minas_cuarzo: 'minas', cumbres_heladas: 'cumbres', bosque_petrificado: 'bosque', marisma_sal: 'marisma', balsa_hundida: 'marisma', camara_horno: 'cripta', abside_coro: 'capilla', altar_helado: 'capilla' };
+const MUSICA_ZONA: Partial<Record<ZoneId, 'pueblo' | MusicaZona>> = { vado_ceniza: 'pueblo', alto_sello: 'pueblo', prados_ceniza: 'prados', vega_cuarzo: 'vega', sendero_molino: 'molino', sima_cuarzo: 'sima', cripta_ceniza: 'cripta', capilla_escarcha: 'capilla', claustro_juicio: 'claustro', minas_cuarzo: 'minas', cumbres_heladas: 'cumbres', bosque_petrificado: 'bosque', marisma_sal: 'marisma', balsa_hundida: 'marisma', camara_horno: 'cripta', abside_coro: 'capilla', altar_helado: 'capilla', raiz_padre: 'bosque', veta_madre: 'minas', campanario_viento: 'cumbres' };
 export const musicaDeZona = (zona: ZoneId): 'pueblo' | 'vado' | MusicaZona => MUSICA_ZONA[zona] ?? 'vado';
 export const ambienteDeZona = (zona: ZoneId): string => AMBIENTE_ZONA[zona] ?? null;
 
@@ -438,20 +441,22 @@ export function montaDecorado(this: JuramentoGame, zoneId: ZoneId): BuiltZone {
 }
 
 /** El atlas de los subjefes solo vive mientras se esta en su sala */
-export function cargaAtlasSubjefes(this: JuramentoGame): THREE.Texture {
-  let tex = this.spriteTexCache.get(ATLAS_SUBJEFE);
+export function cargaAtlasSubjefes(this: JuramentoGame, ruta: string = ATLAS_SUBJEFE): THREE.Texture {
+  let tex = this.spriteTexCache.get(ruta);
   if (!tex) {
-    tex = this.texLoader.load(ATLAS_SUBJEFE, (t) => { t.colorSpace = THREE.SRGBColorSpace; this.renderer.initTexture(t); });
+    tex = this.texLoader.load(ruta, (t) => { t.colorSpace = THREE.SRGBColorSpace; this.renderer.initTexture(t); });
     tex.colorSpace = THREE.SRGBColorSpace;
-    this.spriteTexCache.set(ATLAS_SUBJEFE, tex);
+    this.spriteTexCache.set(ruta, tex);
   }
   return tex;
 }
 function liberaAtlasSubjefes(this: JuramentoGame): void {
-  const tex = this.spriteTexCache.get(ATLAS_SUBJEFE);
-  if (!tex) return;
-  this.spriteTexCache.delete(ATLAS_SUBJEFE);
-  tex.dispose();
+  for (const ruta of [ATLAS_SUBJEFE, ATLAS_SUBJEFE_LLAVES]) {
+    const tex = this.spriteTexCache.get(ruta);
+    if (!tex) continue;
+    this.spriteTexCache.delete(ruta);
+    tex.dispose();
+  }
 }
 
 export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, spawnZ: number): void {

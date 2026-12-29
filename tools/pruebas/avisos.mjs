@@ -4,7 +4,7 @@
 import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
 import { spawn } from 'child_process';
 import path from 'path';
-const TIPOS = ['errante_ceniza', 'sabueso_tormenta', 'acolito_inquisidor', 'minero', 'guardian', 'lenador', 'garza_blanca', 'mastin_brasas', 'confesor_pendulo'];
+const TIPOS = ['errante_ceniza', 'sabueso_tormenta', 'acolito_inquisidor', 'minero', 'guardian', 'lenador', 'garza_blanca', 'mastin_brasas', 'confesor_pendulo', 'viejo_ambar', 'perforador_geoda', 'juez_campana'];
 const R = path.resolve(process.argv[2] ?? path.join(import.meta.dirname, '../..')), w = (ms) => new Promise((r) => setTimeout(r, ms));
 const pw = 8300 + (process.pid % 190), pd = pw + 300, perfil = crearPerfil();
 const srv = spawn('python3', ['-I', '-m', 'http.server', String(pw), '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });

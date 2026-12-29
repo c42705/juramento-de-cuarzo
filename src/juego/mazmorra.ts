@@ -197,6 +197,14 @@ function abreCofre(g: JuramentoGame, m: Mazmorra, p: PiezaMaz): void {
   if (q.item) {
     g.progress.inventory[q.item] = (g.progress.inventory[q.item] ?? 0) + (q.cantidad ?? 1);
     g.hud.enqueueAcquisitionPopup(buildItemAcquisitionPayload(q.item));
+    if (q.item.startsWith('verdict_part_')) descubreReceta(g, 'craft_night_verdict');
+  }
+  if (q.extraItems) {
+    for (const ex of q.extraItems) {
+      g.progress.inventory[ex.item] = (g.progress.inventory[ex.item] ?? 0) + (ex.cantidad ?? 1);
+      g.hud.enqueueAcquisitionPopup(buildItemAcquisitionPayload(ex.item));
+      if (ex.item.startsWith('verdict_part_')) descubreReceta(g, 'craft_night_verdict');
+    }
   }
   if (monedas) {
     playerEconomy.addCoins(monedas);

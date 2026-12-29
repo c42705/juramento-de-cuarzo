@@ -21,7 +21,9 @@ const sala = (id: string): Paso => { const s = SUBJEFES.find((q) => q.id === id)
 export const RUTA: Paso[] = [
   sala('garza_blanca'), sala('mastin_brasas'), sala('confesor_pendulo'),
   { kind: 'centinela', get nombre() { return _t('boss_rush.centinela_de_cuarzo'); }, zona: 'vega_cuarzo', x: 0, z: 5.2 },
+  sala('viejo_ambar'),
   { kind: 'maren', get nombre() { return _t('boss_rush.maren_nodriza_de_la_sima'); }, zona: 'sima_cuarzo', x: 4, z: 3 },
+  sala('perforador_geoda'), sala('juez_campana'),
   { kind: 'rey_ciego', get nombre() { return _t('boss_rush.el_rey_ciego'); }, zona: 'alto_sello', x: 0, z: 7 },
 ];
 /** Respiro tras cada victoria: los custodios tardan mas en deshacerse */

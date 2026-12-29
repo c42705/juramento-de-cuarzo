@@ -28,6 +28,15 @@ export const MAP_ROOMS_B: Partial<Record<ZoneId, MapRoomData>> = {
         target_door_id: 'vado_sur',
         is_locked: false,
       },
+      {
+        door_id: 'bosque_raiz',
+        local_pos: { x: 0, y: 286 },
+        target_room_id: 'raiz_padre',
+        target_door_id: 'raiz_salida',
+        is_locked: false,
+        gateId: 'gate.raiz_padre',
+        get lockedReason() { return _t('mapa.falta_tocones_raiz'); },
+      },
     ],
     fast_travel_points: [
       {
@@ -158,6 +167,15 @@ export const MAP_ROOMS_B: Partial<Record<ZoneId, MapRoomData>> = {
         target_door_id: 'claustro_norte',
         is_locked: false,
       },
+      {
+        door_id: 'cumbres_campanario',
+        local_pos: { x: 186, y: -236 },
+        target_room_id: 'campanario_viento',
+        target_door_id: 'campanario_salida',
+        is_locked: false,
+        gateId: 'gate.campanario_viento',
+        get lockedReason() { return _t('mapa.falta_braseros_campanario'); },
+      },
     ],
     fast_travel_points: [
       {
@@ -197,6 +215,15 @@ export const MAP_ROOMS_B: Partial<Record<ZoneId, MapRoomData>> = {
         target_door_id: 'sima_norte',
         is_locked: false,
       },
+      {
+        door_id: 'minas_veta',
+        local_pos: { x: -258, y: -188 },
+        target_room_id: 'veta_madre',
+        target_door_id: 'veta_salida',
+        is_locked: false,
+        gateId: 'gate.veta_madre',
+        get lockedReason() { return _t('mapa.falta_faroles_veta'); },
+      },
     ],
     fast_travel_points: [
       {
@@ -209,6 +236,52 @@ export const MAP_ROOMS_B: Partial<Record<ZoneId, MapRoomData>> = {
         unlocked: false,
       },
     ],
+  },
+
+  raiz_padre: {
+    id: 'raiz_padre',
+    get name() { return _t('mapa.raiz_del_arbol_padre'); },
+    get subtitle() { return _t('mapa.sala_de_subjefe_bosque_petrificado'); },
+    get lore() { return _t('mapa.en_el_interior_del_arbol_padre'); },
+    center: { x: 0, y: 316 },
+    accentColor: '#ffb030',
+    polygon_points: [
+      { x: -20, y: 304 }, { x: 20, y: 304 }, { x: 20, y: 328 }, { x: -20, y: 328 },
+    ],
+    doors: [
+      { door_id: 'raiz_salida', local_pos: { x: 0, y: 304 }, target_room_id: 'bosque_petrificado', target_door_id: 'bosque_raiz', is_locked: false },
+    ],
+    fast_travel_points: [],
+  },
+  veta_madre: {
+    id: 'veta_madre',
+    get name() { return _t('mapa.camara_de_la_veta_madre'); },
+    get subtitle() { return _t('mapa.sala_de_subjefe_minas_de_cuarzo'); },
+    get lore() { return _t('mapa.tras_los_faroles_apagados_al_oeste'); },
+    center: { x: -286, y: -188 },
+    accentColor: '#b070ff',
+    polygon_points: [
+      { x: -306, y: -202 }, { x: -266, y: -202 }, { x: -266, y: -174 }, { x: -306, y: -174 },
+    ],
+    doors: [
+      { door_id: 'veta_salida', local_pos: { x: -266, y: -188 }, target_room_id: 'minas_cuarzo', target_door_id: 'minas_veta', is_locked: false },
+    ],
+    fast_travel_points: [],
+  },
+  campanario_viento: {
+    id: 'campanario_viento',
+    get name() { return _t('mapa.campanario_del_viento'); },
+    get subtitle() { return _t('mapa.sala_de_subjefe_cumbres_heladas'); },
+    get lore() { return _t('mapa.sobre_el_santuario_al_norte_de'); },
+    center: { x: 186, y: -264 },
+    accentColor: '#6ee8ff',
+    polygon_points: [
+      { x: 166, y: -276 }, { x: 206, y: -276 }, { x: 206, y: -252 }, { x: 166, y: -252 },
+    ],
+    doors: [
+      { door_id: 'campanario_salida', local_pos: { x: 186, y: -252 }, target_room_id: 'cumbres_heladas', target_door_id: 'cumbres_campanario', is_locked: false },
+    ],
+    fast_travel_points: [],
   },
 
   altar_helado: {
