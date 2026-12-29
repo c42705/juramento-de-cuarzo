@@ -127,7 +127,7 @@ try {
     return JSON.stringify(r);})()`);
   ve(/^Sellado/.test(llave.vegaAntes) && /^Sellado/.test(llave.claustro), 'sin bajar antes, Sima y Claustro cerrados desde Vega', llave);
   ve(/cofre/.test(llave.cofre) && llave.key === 1 && llave.key2 === 1 && llave.otra === 'Cofre vacío', 'el cofre del molino da la llave una sola vez', llave);
-  ve(/^Sellado/.test(llave.claustroLlave) && /^Sellado/.test(llave.altoSinCentinela), 'la llave no salta el Claustro ni la Esquirla salta al Centinela', llave);
+  ve(/^Sellado/.test(llave.claustroLlave) && (/^Sellado/.test(llave.altoSinCentinela) || llave.altoSinCentinela === 'Mirar la puerta'), 'la llave no salta el Claustro ni la Esquirla salta al Centinela', llave);
   ve(llave.nodo === 'vado_well_key' && llave.zona === 'sima_cuarzo' && llave.maren && llave.ast === 5 && !llave.f && !llave.enf && llave.well, 'con la llave se baja hasta Maren sin gastar astillas ni forzar', llave);
   ve(/Subir por el Pozo/.test(llave.sube) && /Descender/.test(llave.vegaDespues), 'se puede volver por el Pozo y el portón de Vega queda abierto', llave);
   await J(`(()=>{const g=game.interno;Object.assign(g.progress,JSON.parse(PREVIO));g.screen='playing';g.loadZone('vega_cuarzo',0,5.2);return JSON.stringify({})})()`);

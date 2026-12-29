@@ -57,3 +57,5 @@ Especiales de armas (aprobados), compresión para web, rendimiento, selector de 
 ## Imágenes por generar con Gemini (una por encargo)
 - [ ] Icono del Núcleo de Veta, dos borradores.
 - [ ] Logotipos que faltan: cripta_ceniza, capilla_escarcha, claustro_juicio, bosque_petrificado, cumbres_heladas, minas_cuarzo, balsa_hundida, camara_horno, abside_coro, immune, melt, unstoppable, perfect_dodge. El de block está hecho y sin enseñar. Encargo en `.pruebas/logos/todo.txt`.
+
+- Relámpago encadenado (`storm_lash`): casi no se ve desde que `oro` usa la estela fina; el nuevo dibujo lo decide el autor.

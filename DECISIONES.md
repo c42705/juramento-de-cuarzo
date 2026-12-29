@@ -281,3 +281,6 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 
 - El especial (L o R2) gasta el anillo del escudo que rodea el cristal de Sela: se vacía y tarda 10 s en llenarse. Mientras tanto no hay especial ni escudo.
 - Los golpes del especial no devuelven ATB (antes Mil Facetas costaba 1 y devolvía 1,44).
+
+- 29-12: el especial del arma gasta el anillo del escudo (10 s) y sus golpes no devuelven ATB; solo la mejora de nivel 82.
+- 29-12: proyectiles de los poderes de Sela, opción B (35 % mayores) con menos bloom y brillo.

@@ -635,7 +635,8 @@ try {
 
   await recargaYComprueba('tramo 4 Alto Sello', `JSON.stringify([${S}.bossesDefeated.rey_ciego,RC.g.currentZone.id,RC.g.currentZone.interactables.find(i=>i.id=='mother_altar').dialogueId])`);
 
-  const finEsperado = modo === 'mando' ? 'ending_shatter' : 'ending_seal';
+  // Final I exige el rito de 5.000 del Altar Helado (lo cubre finales.mjs); pagar solo el peaje lleva al Final III
+  const finEsperado = modo === 'mando' ? 'ending_ash' : 'ending_seal';
   await paso('Altar final, navegacion de vinetas, Creditos y volver al titulo', `(()=>{
     const j=RC.junto('mother_altar'); if(j) return j;
     RC.usa(); RC.habla('Apoyar la palma');

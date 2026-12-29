@@ -86,7 +86,7 @@ igual(N.nivelInicial({ centinela: true, rey_ciego: true }), 80, 'toma el custodi
 const tipos = readFileSync('src/types.ts', 'utf8');
 const union = tipos.match(/export type ZoneId =([\s\S]*?);/)[1];
 const zonas = [...union.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
-igual(zonas.length, 17, 'ZoneId real tiene 17 zonas (con el Altar Helado)');
+igual(zonas.length, 20, 'ZoneId real tiene 20 zonas (con el Altar Helado y las tres salas)');
 for (const z of zonas) {
   const r = N.NIVEL_ZONA[z];
   igual(Array.isArray(r) && r.length === 2 && r[0] >= 1 && r[0] <= r[1] && r[1] <= 99, true, `zona real ${z} tiene nivel valido ${JSON.stringify(r)}`);
