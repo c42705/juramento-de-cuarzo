@@ -27,6 +27,7 @@ import { sesionMaz } from './mazmorra';
 import { capturaAltar, entraAltar, vaciaAltar } from './altarHelado';
 import type { JuramentoGame } from '../main';
 import { cubierta } from '../world/zonas/piezas';
+import { cancelaPreparacion, marcaZonaPreparada, programaPreparacion } from '../world/zonas/preparador';
 import { brilloCristal } from '../systems/jefeRig';
 import type { Obra } from '../world/zonas/comun';
 
@@ -170,6 +171,7 @@ export async function cambiaEstilo(this: JuramentoGame, id: EstiloMundo): Promis
     if (this.estilo !== id) return; // ya se pidio otro
     this.textures.scenery = esc;
     if (this.currentZone) {
+      cancelaPreparacion();
       // el Altar guarda sus braseros en la sesion: se reponen sobre el decorado nuevo; los enemigos siguen vivos en la escena
       const altar = capturaAltar(this);
       this.montaDecorado(this.currentZone.id);
@@ -447,6 +449,7 @@ function liberaAtlasSubjefes(this: JuramentoGame): void {
 }
 
 export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, spawnZ: number): void {
+  if (this.currentZone?.id !== zoneId) cancelaPreparacion();
   desmonta(this);
   quitaMarcas(this);
   this.limpiaNpcs();
@@ -555,6 +558,8 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
     this.avisaNivel(NIVEL_ZONA[zoneId][0]);
     void saveProgress(this.snapshotProgress());
   }
+  marcaZonaPreparada(zoneId, this.textures.scenery.piel?.id ?? '');
+  if (this.todoPrecalentado) programaPreparacion(zoneId, this.textures, this.progress);
 }
 
 export function isNightTime(this: JuramentoGame): boolean {
@@ -691,17 +696,31 @@ export async function precalientaMateriales(this: JuramentoGame): Promise<void> 
  */
 export async function calientaPorPartes(this: JuramentoGame): Promise<void> {
   const todos = this.materialesPrecalentados;
-  for (let i = 0; i < todos.length; i += 2) {
-    await new Promise<void>((r) => (window.requestIdleCallback ? window.requestIdleCallback(() => r(), { timeout: 250 }) : window.setTimeout(r, 40)));
-    const tanda = todos.slice(i, i + 2);
-    await dibujaMuestra(this, tanda, true);
-    calientaProgramas.call(this, tanda);
+  const ctx = creaMuestra(this);
+  try {
+    for (let i = 0; i < todos.length; i += 4) {
+      await new Promise<void>((r) => (window.requestIdleCallback ? window.requestIdleCallback(() => r(), { timeout: 120 }) : window.setTimeout(r, 16)));
+      const tanda = todos.slice(i, i + 4);
+      await ejecutaMuestra(this, ctx, tanda, true);
+      calientaProgramas.call(this, tanda);
+    }
+  } finally {
+    liberaMuestra(ctx);
   }
   this.todoPrecalentado = true;
+  if (this.currentZone) programaPreparacion(this.currentZone.id, this.textures, this.progress);
 }
 
-/** Compila los programas de unos materiales con las luces, niebla y destino del juego. completa: ademas instanciados y sombras. */
-async function dibujaMuestra(g: JuramentoGame, mats: THREE.Material[], completa: boolean): Promise<void> {
+interface MuestraCtx {
+  escena: THREE.Scene;
+  grupo: THREE.Group;
+  cam: THREE.PerspectiveCamera;
+  dir: THREE.DirectionalLight;
+  rt: THREE.WebGLRenderTarget;
+  geo: THREE.PlaneGeometry;
+  geoPuntos: THREE.BufferGeometry;
+}
+function creaMuestra(g: JuramentoGame): MuestraCtx {
   // Escena de muestra con las mismas luces que la escena real (la clave de programa incluye su numero)
   const escena = new THREE.Scene();
   escena.fog = new THREE.FogExp2(0x161b22, 0.015);
@@ -721,6 +740,22 @@ async function dibujaMuestra(g: JuramentoGame, mats: THREE.Material[], completa:
   const geoPuntos = new THREE.BufferGeometry();
   geoPuntos.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
   const grupo = new THREE.Group();
+  escena.add(grupo);
+  const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 50);
+  cam.position.set(0, 0, 10);
+  cam.lookAt(0, 0, 0);
+  const rt = new THREE.WebGLRenderTarget(1, 1);
+  void g;
+  return { escena, grupo, cam, dir, rt, geo, geoPuntos };
+}
+function liberaMuestra(ctx: MuestraCtx): void {
+  ctx.dir.shadow.dispose();
+  ctx.rt.dispose();
+  ctx.geo.dispose();
+  ctx.geoPuntos.dispose();
+}
+async function ejecutaMuestra(g: JuramentoGame, ctx: MuestraCtx, mats: THREE.Material[], completa: boolean): Promise<void> {
+  const { escena, grupo, cam, rt, geo, geoPuntos } = ctx;
   const identidad = new THREE.Matrix4();
   for (const m of mats) {
     if (m instanceof THREE.PointsMaterial) {
@@ -739,13 +774,8 @@ async function dibujaMuestra(g: JuramentoGame, mats: THREE.Material[], completa:
     inst.position.x = 2;
     grupo.add(inst);
   }
-  escena.add(grupo);
-  const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 50);
-  cam.position.set(0, 0, 10);
-  cam.lookAt(0, 0, 0);
   // Los materiales de la escena se dibujan en el RenderTarget lineal del compositor: compilamos igual.
   // Un dibujo real de la muestra compila tambien las variantes de profundidad de sombra (y las instanciadas).
-  const rt = new THREE.WebGLRenderTarget(1, 1);
   // El juego sigue dibujando mientras se espera: el destino se cambia solo durante cada llamada
   const enMuestra = <T>(f: () => T): T => {
     const previo = g.renderer.getRenderTarget();
@@ -760,11 +790,15 @@ async function dibujaMuestra(g: JuramentoGame, mats: THREE.Material[], completa:
     g.renderer.shadowMap.autoUpdate = autoUpdate;
     g.renderer.shadowMap.needsUpdate = needsUpdate;
   }
-  for (const o of grupo.children) if (o instanceof THREE.InstancedMesh) o.dispose();
-  dir.shadow.dispose();
-  rt.dispose();
-  geo.dispose();
-  geoPuntos.dispose();
+  for (const o of [...grupo.children]) {
+    if (o instanceof THREE.InstancedMesh) o.dispose();
+    grupo.remove(o);
+  }
+}
+/** Compila los programas de unos materiales con las luces, niebla y destino del juego. completa: ademas instanciados y sombras. */
+async function dibujaMuestra(g: JuramentoGame, mats: THREE.Material[], completa: boolean): Promise<void> {
+  const ctx = creaMuestra(g);
+  try { await ejecutaMuestra(g, ctx, mats, completa); } finally { liberaMuestra(ctx); }
 }
 
 /** Fuerza la consulta de uniformes/atributos de cada programa (ACTIVE_UNIFORMS/ACTIVE_ATTRIBUTES)
