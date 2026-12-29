@@ -2,6 +2,7 @@
 // Uso: PAGINA=.pruebas/lead.html timeout 290 node --experimental-websocket tools/pruebas/llaves.mjs
 // Capturas en .pruebas/llaves/: entradas cerradas/abiertas, salas, avisos de cada ataque, y bolsa con las tres llaves.
 import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
+import { esperaFundido } from './fundido.mjs';
 import { spawn } from 'child_process';
 import fs from 'fs';
 import path from 'path';
@@ -84,7 +85,8 @@ try {
   };
   const usaPieza = async () => {
     await ev(`(()=>{const g=game.interno;g.updateProximityPrompts();if(g.nearestInteractAction)g.nearestInteractAction();game.sim(0.25);return 1})()`);
-    await w(120);
+    await esperaFundido(ev);
+    await w(80);
   };
   const limpiaPopups = async () => {
     await ev(`(()=>{const g=game.interno;for(let n=0;n<12&&g.hud.isAcquisitionPopupOpen();n++)g.hud.dismissAcquisitionPopup();return 1})()`);

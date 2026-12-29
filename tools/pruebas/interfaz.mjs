@@ -318,6 +318,59 @@ try {
   })()`);
   ok('Fundido: cargar mientras oscurece no teletransporta', fundidoCargar.fase === 'salir' && fundidoCargar.zonaTrasCarga === 'vega_cuarzo' && fundidoCargar.faseFinal === 'reposo', fundidoCargar);
 
+  const fundidoEntradas = await ev(`(async () => {
+    const g = game.interno;
+    g.loadZone('vado_ceniza', 0, -17);
+    g.screen = 'playing';
+    for (let i = 0; i < 40 && document.getElementById('fundido-zona')?.dataset?.fase !== 'reposo'; i++) {
+      await new Promise(r => setTimeout(r, 25));
+    }
+    const portal = g.currentZone.portals.find(p => p.targetZone === 'prados_ceniza');
+    g.playerGroup.position.set(portal.x, 0, portal.z);
+    g.updateProximityPrompts();
+    let ataques = 0, esquivas = 0, menus = 0;
+    const origAtq = g.performMeleeCombo.bind(g), origEsq = g.performDodge.bind(g), origMenu = g.openMenu.bind(g);
+    g.performMeleeCombo = (...a) => { ataques++; return origAtq(...a); };
+    g.performDodge = (...a) => { esquivas++; return origEsq(...a); };
+    g.openMenu = (...a) => { menus++; return origMenu(...a); };
+    g.nearestInteractAction?.();
+    await new Promise(r => setTimeout(r, 40));
+    const fase = document.getElementById('fundido-zona')?.dataset?.fase;
+    // Ratón, táctil/HUD, doble pulsación y menú durante 'salir'
+    g.canvas.dispatchEvent(new PointerEvent('pointerdown', { button: 0, pointerType: 'mouse', bubbles: true }));
+    window.dispatchEvent(new PointerEvent('pointerup', { button: 0, pointerType: 'mouse', bubbles: true }));
+    g.canvas.dispatchEvent(new PointerEvent('pointerdown', { button: 2, pointerType: 'mouse', bubbles: true }));
+    g.hud.cb.onAttack?.();
+    g.hud.cb.onDodge?.();
+    g.hud.cb.onOpenMenu?.('inventory');
+    g.nearestInteractAction?.();
+    const zonaAntes = g.currentZone.id;
+    const guardadoDurante = g.snapshotProgress().zone;
+    await new Promise(r => setTimeout(r, 560));
+    g.performMeleeCombo = origAtq;
+    g.performDodge = origEsq;
+    g.openMenu = origMenu;
+    return { fase, ataques, esquivas, menus, zonaAntes, guardadoDurante, zonaDespues: g.currentZone.id, faseFinal: document.getElementById('fundido-zona')?.dataset?.fase };
+  })()`);
+  ok('Fundido: ratón, táctil, menú y doble pulsación bloqueados al salir; guardado conserva zona previa', fundidoEntradas.fase === 'salir' && fundidoEntradas.ataques === 0 && fundidoEntradas.esquivas === 0 && fundidoEntradas.menus === 0 && fundidoEntradas.zonaAntes === 'vado_ceniza' && fundidoEntradas.guardadoDurante === 'vado_ceniza' && fundidoEntradas.zonaDespues === 'prados_ceniza' && fundidoEntradas.faseFinal === 'reposo', fundidoEntradas);
+
+  const fundidoTrasCarga = await ev(`(async () => {
+    const g = game.interno;
+    g.screen = 'playing';
+    g.loadZone('vado_ceniza', 0, -17);
+    const faseTrasLoad = document.getElementById('fundido-zona')?.dataset?.fase;
+    // Viajar en el mismo frame justo después de destapaFundido() no debe descartarse
+    const portal = g.currentZone.portals.find(p => p.targetZone === 'prados_ceniza');
+    g.playerGroup.position.set(portal.x, 0, portal.z);
+    g.updateProximityPrompts();
+    g.nearestInteractAction?.();
+    for (let i = 0; i < 60 && (g.currentZone.id !== 'prados_ceniza' || document.getElementById('fundido-zona')?.dataset?.fase !== 'reposo'); i++) {
+      await new Promise(r => setTimeout(r, 25));
+    }
+    return { faseTrasLoad, zonaFinal: g.currentZone.id, faseFinal: document.getElementById('fundido-zona')?.dataset?.fase };
+  })()`);
+  ok('Fundido: viajar justo tras loadZone/destapaFundido no se descarta', fundidoTrasCarga.faseTrasLoad === 'carga' && fundidoTrasCarga.zonaFinal === 'prados_ceniza' && fundidoTrasCarga.faseFinal === 'reposo', fundidoTrasCarga);
+
   // 7. Rotura: debilidad oculta, descubierta y persistencia al recargar
   const roturaOculta = await ev(`(() => {
     const g = game.interno;

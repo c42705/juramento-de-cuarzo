@@ -7,6 +7,7 @@ const DURACION_MS = 250;
 
 let capa: HTMLDivElement | null = null;
 let fase: FaseFundido = 'reposo';
+let ejecutandoViaje = false;
 let temporizador = 0;
 let rafId = 0;
 
@@ -68,7 +69,7 @@ export function transicionZona(ejecuta: () => void, sigue: () => boolean = () =>
     ejecuta();
     return;
   }
-  if (fase === 'salir' || fase === 'carga') return;
+  if (fase === 'salir' || ejecutandoViaje) return;
 
   limpiaPendientes();
   ponFase(el, 'salir');
@@ -79,9 +80,11 @@ export function transicionZona(ejecuta: () => void, sigue: () => boolean = () =>
   temporizador = window.setTimeout(() => {
     temporizador = 0;
     ponFase(el, 'carga');
+    ejecutandoViaje = true;
     try {
       if (sigue()) ejecuta();
     } finally {
+      ejecutandoViaje = false;
       // Un solo frame para que la nueva zona ya esté dibujada detrás del velo negro antes de abrir
       rafId = window.requestAnimationFrame(() => {
         rafId = 0;
@@ -97,7 +100,7 @@ export function transicionZona(ejecuta: () => void, sigue: () => boolean = () =>
  */
 export function destapaFundido(): void {
   if (efectosReducidos()) return;
-  if (fase === 'carga') return;
+  if (ejecutandoViaje) return;
   const el = obtenCapa();
   if (!el) return;
 

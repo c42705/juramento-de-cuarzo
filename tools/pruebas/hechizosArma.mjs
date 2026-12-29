@@ -10,7 +10,7 @@ const dice = (b, q, x = '') => { if (!b) mal++; console.log(b ? ' bien ' : ' FAL
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 const ARMAS = Object.keys(HECHIZOS_ARMA);
-dice(ARMAS.length === 9, 'hay nueve armas en la tabla', ARMAS.length);
+dice(ARMAS.length === 12, 'hay doce armas en la tabla', ARMAS.length);
 dice(CURA_COMUN === 'mend', 'la cura comun es Costura de Luz', CURA_COMUN);
 dice(ARMAS.every((w) => HECHIZOS_ARMA[w].some((h) => h.nivel === 0)), 'cada arma enseña algo al conseguirla (nivel 0)');
 

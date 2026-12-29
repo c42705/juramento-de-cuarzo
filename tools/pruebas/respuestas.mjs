@@ -1,6 +1,7 @@
 // Decisiones del 28-12: idioma del navegador, salidas de las salas de subjefes, confesión de la llave, Clérigo, Ile y barrido del Confesor.
 // Uso: PAGINA=.pruebas/fija.html node --experimental-websocket tools/pruebas/respuestas.mjs
 import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
+import { esperaCambioZona } from './fundido.mjs';
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), w = (m) => new Promise((r) => setTimeout(r, m)), PW = 8600 + process.pid % 90, PD = PW + 300;
 const srv = spawn('python3', ['-I', '-m', 'http.server', PW, '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });
@@ -50,7 +51,9 @@ try {
   const antes = await ev('BR()'), est = await ev('game.interno.estilo');
   await ev(`game.interno.cambiaEstilo('${est === 'hoy' ? 'a' : 'hoy'}').then(()=>true)`);
   const luego = await ev('BR()'); ve(antes.length > 0 && antes === luego && (await ev('game.interno.estilo')) !== est, 'cambiar el estilo conserva los braseros encendidos', { antes, luego });
-  const viaje = await ev(`(()=>{const g=game.interno;g.altar.oleada=1;g.altarSesion.fase='lucha';g.hud.cb.onFastTravel('vado_ceniza');const z=g.currentZone.id;g.altar.oleada=0;g.altarSesion.fase='ninguna';g.hud.cb.onFastTravel('vado_ceniza');return z+'>'+g.currentZone.id})()`);
+  const viaje1 = await ev(`(()=>{const g=game.interno;g.altar.oleada=1;g.altarSesion.fase='lucha';g.hud.cb.onFastTravel('vado_ceniza');const z=g.currentZone.id;g.altar.oleada=0;g.altarSesion.fase='ninguna';g.hud.cb.onFastTravel('vado_ceniza');return z})()`);
+  await esperaCambioZona(ev, 'vado_ceniza');
+  const viaje = viaje1 + '>' + await ev(`game.interno.currentZone.id`);
   ve(viaje === 'altar_helado>vado_ceniza', 'no hay viaje rápido durante una oleada del Altar', viaje);
   const ile = await ev(`D.abre('ile_espera')`); ve(ile.includes('te diré cómo usarla para que puedas bajar'), 'Ile explica la llave', ile.slice(-300));
 } catch (e) { fallos++; console.log('ERROR', e.message); } finally { console.log(`RESUMEN respuestas: ${fallos} fallos`); ch.kill(); srv.kill(); await w(300); limpiarPerfil(); process.exit(fallos ? 1 : 0); }

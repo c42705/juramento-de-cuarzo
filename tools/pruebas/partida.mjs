@@ -2,6 +2,7 @@
 //   node --experimental-websocket tools/pruebas/partida.mjs pagar|rechazar|ignorar
 // pagar -> Ceniza y Cristal (mide la caza de monedas y visita al mercader) · rechazar -> sello (y muerte a mitad) · ignorar -> ceniza (y recarga a mitad)
 import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
+import { ESPERA_FUNDIDO_SRC } from './fundido.mjs';
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas', ruta = process.argv[2] || 'pagar', w = (ms) => new Promise((r) => setTimeout(r, ms));
 const PW = 8300 + process.pid % 300, PD = PW + 400, perfil = crearPerfil();
@@ -45,14 +46,29 @@ function robot() {
     } suelta(); sim(.1); const d = Math.hypot(P().x - x, P().z - z); return { ok: d <= r + .05, d: +d.toFixed(2), falta: +c.falta.toFixed(2) };
   };
   const usa = () => { g.updateProximityPrompts(); const l = g.nearestInteractLabel; toca('KeyE'); sim(.1); return l; };
-  const habla = (...op) => { // pasa las frases con Intro y elige por el texto de la opcion
+  const habla = async (...op) => { // pasa las frases con Intro y elige por el texto de la opcion
     const L = []; let n = 0; while (g.screen === 'dialogue' && n++ < 80) {
       const nodo = g.activeDialogueId; if (L.at(-1) !== nodo) L.push(nodo); sim(.2); const h = g.hud; if (h.dlgTyping || h.dlgLineIdx < h.dlgLines.length - 1) { toca('Enter'); continue; }
       const bs = [...document.querySelectorAll('.dlg-choice-btn')].filter((b) => b.offsetParent), i = bs.findIndex((b) => op.some((o) => b.innerText.includes(o))); if (i < 0 && op.length && bs.length > 1) { L.push('SIN OPCION: ' + bs.map((b) => b.innerText.slice(0, 40)).join(' | ')); toca('Escape'); break; }
       for (let j = 0; j < i; j++) { toca('KeyS'); sim(.05); } toca('Enter'); sim(.1);
-    } return L;
+    }
+    if (document.getElementById('fundido-zona')?.dataset?.fase === 'salir' || document.getElementById('fundido-zona')?.dataset?.fase === 'carga') await window.__esperaFundido?.();
+    return L;
   };
-  const portal = (zona) => { const p = g.currentZone.portals.find((p) => p.targetZone === zona); if (!p) return 'sin portal a ' + zona; const a = ir(p.x, p.z, Math.max(.6, p.radius - .5)), l = usa(); sim(.4); avisos(); for (let k = 0; k < 4 && g.currentZone.id !== zona && /^Recoger/.test(l); k++) { usa(); sim(.4); avisos(); } /* botin junto a la puerta */ return g.currentZone.id === zona ? '' : `NO PASA a ${zona}: ${l} ${JSON.stringify(a)} en ${P().x.toFixed(1)},${P().z.toFixed(1)}`; };
+  const portal = async (zona) => {
+    const p = g.currentZone.portals.find((p) => p.targetZone === zona);
+    if (!p) return 'sin portal a ' + zona;
+    const a = ir(p.x, p.z, Math.max(.6, p.radius - .5));
+    let l = '';
+    for (let k = 0; k < 5 && g.currentZone.id !== zona; k++) {
+      l = usa();
+      const fase = document.getElementById('fundido-zona')?.dataset?.fase;
+      if (fase && fase !== 'reposo') await window.__esperaFundido?.(zona);
+      sim(.4); avisos();
+      if (g.currentZone.id !== zona && !/^Recoger/.test(l ?? '')) break;
+    }
+    return g.currentZone.id === zona ? '' : `NO PASA a ${zona}: ${l} ${JSON.stringify(a)} en ${P().x.toFixed(1)},${P().z.toFixed(1)}`;
+  };
   const junto = (id) => { const i = g.currentZone.interactables.find((i) => i.id === id); if (!i) return 'no existe ' + id; let a = ir(i.x, i.z, i.radius - .25); for (let k = 0; k < 6 && i.spritePath && Math.hypot(P().x - i.x, P().z - i.z) > i.radius - .1; k++) a = ir(i.x, i.z, i.radius - .25); return a.ok ? '' : `NO LLEGA a ${id} ${JSON.stringify(a)}`; };
   // Muro (TAREA 5): el robot sube a Sela al nivel recomendado justo antes de cada custodio.
   const NIVEL_JEFE = { centinela: 28, maren: 46, rey_ciego: 70 };
@@ -72,27 +88,27 @@ try {
   ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) pend[d.id]?.(d); else if (d.method == 'Runtime.exceptionThrown') logs.push(d.params.exceptionDetails.exception?.description?.slice(0, 300)); else if (d.method == 'Runtime.consoleAPICalled' && d.params.type == 'error') logs.push(d.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 200)); else if (d.method == 'Network.responseReceived' && d.params.response.status >= 400 && !/favicon/.test(d.params.response.url)) logs.push(d.params.response.status + ' ' + d.params.response.url); };
   const ev = async (e) => { const r = await c('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); return r.result.result?.value ?? r.result.exceptionDetails?.exception?.description; };
   const foto = async () => { await w(350); fs.writeFileSync(`${O}/partida_${ruta}_${String(fotos++).padStart(2, '0')}.jpg`, Buffer.from((await c('Page.captureScreenshot', { format: 'jpeg', quality: 80 })).result.data, 'base64')); };
-  const abre = async (boton) => { await c('Page.navigate', { url: `http://127.0.0.1:${PW}/${process.env.PAGINA ?? 'index.html'}` }); for (let i = 0; i < 80; i++) { await w(250); if (await ev(`!!window.game&&!!document.querySelector('${boton}')?.offsetParent`)) break; } await ev(`document.querySelector('${boton}').click()`); for (let i = 0; i < 40 && await ev('game.state.screen') == 'title'; i++) await w(250); await w(1200); await ev(`(${robot})()`); };
+  const abre = async (boton) => { await c('Page.navigate', { url: `http://127.0.0.1:${PW}/${process.env.PAGINA ?? 'index.html'}` }); for (let i = 0; i < 80; i++) { await w(250); if (await ev(`!!window.game&&!!document.querySelector('${boton}')?.offsetParent`)) break; } await ev(`document.querySelector('${boton}').click()`); for (let i = 0; i < 40 && await ev('game.state.screen') == 'title'; i++) await w(250); await w(1200); await ev(ESPERA_FUNDIDO_SRC); await ev(`(${robot})()`); };
   const paso = async (que, e, ver) => { const r = await ev(e), s = typeof r == 'string' ? r : JSON.stringify(r) ?? '', mal = /NO |SIN |sin portal|no existe|Error/.test(s) || (ver && !(await ev(ver))); if (mal) fallos++; console.log(mal ? 'FALLO' : '  ok ', que, s.replace(/^~/, ''), mal && ver ? '· ' + ver : ''); await foto(); return !mal; };
   await c('Runtime.enable'); await c('Page.enable'); await c('Page.addScriptToEvaluateOnNewDocument', { source: `navigator.getGamepads=()=>[];try{if(!localStorage.getItem('juramento_cuarzo_settings_v1'))localStorage.setItem('juramento_cuarzo_settings_v1',JSON.stringify({idioma:'es'}))}catch{}` }); /* un mando enchufado al equipo moveria a Sela */ await c('Network.enable'); await abre('#btn-start');
   if (await ev('game.state.screen') == 'dialogue') await paso('intro', 'RB.habla()');
   const S = `RB.g.progress`;
   await paso('anciano', `RB.junto('vado_elder')||(RB.usa(),RB.habla('Cristal Madre'),RB.usa(),RB.habla('Ábreme paso','abrir'))`, `game.state.screen=='playing'&&${S}.marcas.includes('llave_confesada')`);
   await paso('Bosque aun cerrado', `(()=>{const p=RB.g.currentZone.portals.find(p=>p.targetZone=='bosque_petrificado');return p&&p.gateId=='gate.petrified_forest'?'':'sin puerta'})()`);
-  await paso('barrera de Vega con los 3 fragmentos', `(()=>{${S}.fragmentos={garza:true,mastin:true,confesor:true}; return RB.portal('prados_ceniza')||RB.portal('vega_cuarzo')||RB.junto('vega_barrera_0')||(RB.usa(),'')})()`, `${S}.barreraVegaAbierta && RB.g.currentZone.id=='vega_cuarzo'`);
+  await paso('barrera de Vega con los 3 fragmentos', `(async()=>{${S}.fragmentos={garza:true,mastin:true,confesor:true}; return (await RB.portal('prados_ceniza'))||(await RB.portal('vega_cuarzo'))||RB.junto('vega_barrera_0')||(RB.usa(),'')})()`, `${S}.barreraVegaAbierta && RB.g.currentZone.id=='vega_cuarzo'`);
   await paso('Centinela', `RB.jefe('centinela')`, `!${S}.inventory.quartz_key&&${S}.unlockedWeapons.includes('weapon.sun_edge')`);
   await ev(`game.equipa('weapon.sun_edge','armor.sentinel_cuirass')`);
-  await paso('al Bosque, a la Marisma y vuelta', `RB.portal('prados_ceniza')||RB.portal('vado_ceniza')||RB.portal('bosque_petrificado')||RB.portal('vado_ceniza')||RB.portal('marisma_sal')||RB.portal('vado_ceniza')`);
+  await paso('al Bosque, a la Marisma y vuelta', `(async()=>(await RB.portal('prados_ceniza'))||(await RB.portal('vado_ceniza'))||(await RB.portal('bosque_petrificado'))||(await RB.portal('vado_ceniza'))||(await RB.portal('marisma_sal'))||(await RB.portal('vado_ceniza')))()`);
   await paso('a Prados', `RB.portal('prados_ceniza')`);
   if (ruta != 'ignorar') {
     await paso('a Molino', `RB.portal('sendero_molino')`);
     if (ruta == 'pagar') { // caza hasta poder pagar el peaje, para medir cuanto cuesta el Final I
-      await ev(`game.monedas(Math.min(${S}.coins,20))`); await paso('peaje sin dinero', `RB.junto('toll_collector')||(RB.usa(),RB.habla('150','Volver'))`, `${S}.millToll==null||${S}.millToll=='unresolved'||${S}.millToll=='none'`);
-      const b0 = await ev('RB.D.bajas'), s0 = await ev('RB.D.seg'); const m0 = await ev(`${S}.coins`); let v = 0; for (; v < 4 && await ev(`${S}.coins`) < 150; v++) await ev(`RB.caza()||RB.portal(RB.g.currentZone.id=='sendero_molino'?'prados_ceniza':'sendero_molino')`);
+      await ev(`game.monedas(Math.min(${S}.coins,20))`); await paso('peaje sin dinero', `(async()=>RB.junto('toll_collector')||(RB.usa(),await RB.habla('150','Volver')))()`, `${S}.millToll==null||${S}.millToll=='unresolved'||${S}.millToll=='none'`);
+      const b0 = await ev('RB.D.bajas'), s0 = await ev('RB.D.seg'); const m0 = await ev(`${S}.coins`); let v = 0; for (; v < 4 && await ev(`${S}.coins`) < 150; v++) await ev(`(async()=>RB.caza()||(await RB.portal(RB.g.currentZone.id=='sendero_molino'?'prados_ceniza':'sendero_molino')))()`);
       if (await ev(`RB.g.currentZone.id`) != 'sendero_molino') await ev(`RB.portal('sendero_molino')`); const n = await ev('RB.D.bajas') - b0, m = await ev(`${S}.coins`); console.log('      caza:', n, 'enemigos comunes dan', m - m0, 'monedas en', Math.round(await ev('RB.D.seg') - s0), 's de pelea; llego con', m0, '. Se completan 150 a mano.'); await ev(`(()=>{for(let i=0;i<4&&${S}.coins<150;i++){${S}.inventory.vein_core=(${S}.inventory.vein_core||0)+1;RB.g.sellInShop('vein_core','item');RB.sim(.1)}})()`); console.log('      tras vender nucleos de veta:', await ev(`${S}.coins`));
     }
-    await paso('peaje', `(()=>{const i=RB.g.currentZone.interactables.find(i=>/toll|peaje/i.test(i.id+i.dialogueId));for(let k=0;k<4;k++){const r=RB.junto(i.id);if(r)return r;RB.usa();if(RB.g.screen==='dialogue')break;RB.sim(1.5);} /* a espadazos no se charla: esperar */ return (RB.habla(${ruta == 'pagar' ? "'150','Pag'" : "'Rechaz','niego','No voy','No pag','nieg'"}))})()`, `${S}.millToll=='${ruta == 'pagar' ? 'paid' : 'refused'}'`);
-    await paso('altar helado', `(()=>{const g=RB.g;const e=RB.portal('altar_helado');if(e)return e;
+    await paso('peaje', `(async()=>{const i=RB.g.currentZone.interactables.find(i=>/toll|peaje/i.test(i.id+i.dialogueId));for(let k=0;k<4;k++){const r=RB.junto(i.id);if(r)return r;RB.usa();if(RB.g.screen==='dialogue')break;RB.sim(1.5);} /* a espadazos no se charla: esperar */ return (await RB.habla(${ruta == 'pagar' ? "'150','Pag'" : "'Rechaz','niego','No voy','No pag','nieg'"}))})()`, `${S}.millToll=='${ruta == 'pagar' ? 'paid' : 'refused'}'`);
+    await paso('altar helado', `(async()=>{const g=RB.g;const e=await RB.portal('altar_helado');if(e)return e;
       const m=g.currentZone.mazmorra,ent=m.piezas.find(p=>p.tipo==='i'&&p.parte?.userData.entrada);
       g.playerGroup.position.set(ent.x,0,ent.z+0.7);g.updateProximityPrompts();g.triggerInteract();
       for(const q of m.piezas.filter(p=>p.tipo==='i'&&!p.parte?.userData.entrada&&!p.hecha)){if(q.hecha)continue;g.playerGroup.position.set(q.x,0,q.z+0.7);g.updateProximityPrompts();g.triggerInteract();}
@@ -104,26 +120,26 @@ try {
         }
         RB.sim(.5);
       }
-      RB.avisos();return RB.portal('sendero_molino');})()`, `${S}.unlockedWeapons.includes('weapon.frost_fang')`);
-    await paso('a la Capilla y vuelta', `RB.portal('capilla_escarcha')||RB.portal('sendero_molino')`);
+      RB.avisos();return await RB.portal('sendero_molino');})()`, `${S}.unlockedWeapons.includes('weapon.frost_fang')`);
+    await paso('a la Capilla y vuelta', `(async()=>(await RB.portal('capilla_escarcha'))||(await RB.portal('sendero_molino')))()`);
     await paso('vuelta a Prados', `RB.portal('prados_ceniza')`);
   }
-  await paso('a la Cripta y vuelta', `RB.portal('cripta_ceniza')||RB.portal('prados_ceniza')`);
+  await paso('a la Cripta y vuelta', `(async()=>(await RB.portal('cripta_ceniza'))||(await RB.portal('prados_ceniza')))()`);
   await paso('a Vega', `RB.portal('vega_cuarzo')`);
-  await paso('abadesa y tres velas', `(()=>{for(const id of ['vela_oeste','vela_este','vela_sur']){const m='vela_'+id.slice(5);for(let k=0;k<6&&!${S}.marcas.includes(m);k++){const j=RB.junto(id);if(j)break;RB.usa();RB.sim(.3);RB.avisos();}if(!${S}.marcas.includes(m))return 'NO '+id;}if(${JSON.stringify(ruta)}!=='ignorar'&&RB.g.currentZone.interactables.some(i=>i.id==='pagina_libro_sello')){RB.junto('pagina_libro_sello');RB.usa();RB.habla(${ruta === 'pagar' ? "'Leerla'" : "'Guardarla sin leer'"});}const a=RB.junto('abadesa_vega');if(a)return a;for(let k=0;k<6&&/^Recoger/.test(RB.g.nearestInteractLabel||'');k++){RB.usa();RB.sim(.3);RB.avisos();RB.junto('abadesa_vega');}RB.usa();RB.habla('Devolver la página','Continuar','Recibir su mitad','Escuchar las pistas','Marcharse');RB.avisos();return ''})()`, `${S}.misionesHechas.includes('sq_velas')&&${S}.inventory.shard_half_abadesa>0`);
-  await paso('al Claustro, a las Cumbres y vuelta', `RB.portal('claustro_juicio')||RB.portal('cumbres_heladas')||RB.portal('claustro_juicio')||RB.portal('vega_cuarzo')`);
+  await paso('abadesa y tres velas', `(async()=>{for(const id of ['vela_oeste','vela_este','vela_sur']){const m='vela_'+id.slice(5);for(let k=0;k<6&&!${S}.marcas.includes(m);k++){const j=RB.junto(id);if(j)break;RB.usa();RB.sim(.3);RB.avisos();}if(!${S}.marcas.includes(m))return 'NO '+id;}if(${JSON.stringify(ruta)}!=='ignorar'&&RB.g.currentZone.interactables.some(i=>i.id==='pagina_libro_sello')){RB.junto('pagina_libro_sello');RB.usa();await RB.habla(${ruta === 'pagar' ? "'Leerla'" : "'Guardarla sin leer'"});}const a=RB.junto('abadesa_vega');if(a)return a;for(let k=0;k<6&&/^Recoger/.test(RB.g.nearestInteractLabel||'');k++){RB.usa();RB.sim(.3);RB.avisos();RB.junto('abadesa_vega');}RB.usa();await RB.habla('Devolver la página','Continuar','Recibir su mitad','Escuchar las pistas','Marcharse');RB.avisos();return ''})()`, `${S}.misionesHechas.includes('sq_velas')&&${S}.inventory.shard_half_abadesa>0`);
+  await paso('al Claustro, a las Cumbres y vuelta', `(async()=>(await RB.portal('claustro_juicio'))||(await RB.portal('cumbres_heladas'))||(await RB.portal('claustro_juicio'))||(await RB.portal('vega_cuarzo')))()`);
   await paso('la Sima aun cerrada desde Vega', `(()=>{const p=RB.g.currentZone.portals.find(p=>p.targetZone=='sima_cuarzo');return p&&p.gateId=='gate.sima_descent'&&!(RB.g.progress.discoveredRooms??[]).includes('sima_cuarzo')?'':'sin puerta'})()`);
-  await paso('llave en el cofre del molino', `RB.portal('prados_ceniza')||RB.portal('sendero_molino')||RB.junto('cofre_llave')||(RB.usa(),RB.sim(.4),RB.avisos(),'')`, `${S}.inventory.quartz_key==1`);
-  await paso('por el Pozo a la Sima', `RB.portal('prados_ceniza')||RB.portal('vado_ceniza')||RB.junto('vado_well')||(RB.usa(),RB.habla('Bajar por el Pozo'),'')`, `RB.g.currentZone.id=='sima_cuarzo'&&!${S}.pozoForzado&&${S}.wellOpened`);
+  await paso('llave en el cofre del molino', `(async()=>(await RB.portal('prados_ceniza'))||(await RB.portal('sendero_molino'))||RB.junto('cofre_llave')||(RB.usa(),RB.sim(.4),RB.avisos(),''))()`, `${S}.inventory.quartz_key==1`);
+  await paso('por el Pozo a la Sima', `(async()=>(await RB.portal('prados_ceniza'))||(await RB.portal('vado_ceniza'))||RB.junto('vado_well')||(RB.usa(),await RB.habla('Bajar por el Pozo'),''))()`, `RB.g.currentZone.id=='sima_cuarzo'&&!${S}.pozoForzado&&${S}.wellOpened`);
   if (ruta == 'rechazar') { // muere de verdad y sigue
     await paso('muerte', `(()=>{const g=RB.g;for(let i=0;i<4000&&g.screen=='playing';i++){g.progress.inventory.resurrection_ember=0;g.progress.hp=Math.min(g.progress.hp,3);const e=g.enemies.filter(e=>!e.dead).sort((a,b)=>Math.hypot(a.x-RB.P().x,a.z-RB.P().z)-Math.hypot(b.x-RB.P().x,b.z-RB.P().z))[0];if(e&&i%30==0)RB.ir(e.x,e.z,1.6);RB.sim(.1)}return g.screen})()`, `game.state.screen=='gameover'`);
     await paso('levantarse', `(RB.sim(1.5),RB.toca('Enter'),RB.sim(.5),game.state.screen+' '+RB.g.currentZone.id)`, `game.state.screen=='playing'&&${S}.inventory.quartz_key>0`);
-    await paso('de vuelta a la Sima', `RB.portal('prados_ceniza')||RB.portal('vega_cuarzo')||RB.portal('sima_cuarzo')`);
+    await paso('de vuelta a la Sima', `(async()=>(await RB.portal('prados_ceniza'))||(await RB.portal('vega_cuarzo'))||(await RB.portal('sima_cuarzo')))()`);
   }
   await paso('Minas aun cerradas', `(()=>{const p=RB.g.currentZone.portals.find(p=>p.targetZone=='minas_cuarzo');return p&&p.gateId=='gate.quartz_mines'?'':'sin puerta'})()`);
   await paso('Maren', `RB.jefe('maren')`, `${S}.inventory.crystal_shard_main>0`);
   await ev(`game.equipa('weapon.night_verdict','armor.frost_mantle')`);
-  await paso('a las Minas y vuelta', `RB.portal('minas_cuarzo')||RB.portal('sima_cuarzo')`);
+  await paso('a las Minas y vuelta', `(async()=>(await RB.portal('minas_cuarzo'))||(await RB.portal('sima_cuarzo')))()`);
   if (ruta == 'ignorar') { const a = await ev(`JSON.stringify([${S}.bossesDefeated,${S}.unlockedWeapons,${S}.coins,RB.g.currentZone.id])`); await w(1500); await abre('#btn-continue'); const b = await ev(`JSON.stringify([${S}.bossesDefeated,${S}.unlockedWeapons,${S}.coins,RB.g.currentZone.id])`); if (a != b) fallos++; console.log(a == b ? '  ok ' : 'FALLO', 'cerrar y continuar', a == b ? '' : a + ' -> ' + b); await foto(); await ev(`game.equipa('weapon.night_verdict','armor.frost_mantle')`); }
   await paso('a Vega', `RB.portal('vega_cuarzo')`);
   await paso('las 3 llaves y colocarlas en la puerta', `(()=>{const g=RB.g,p=g.progress;
@@ -145,7 +161,7 @@ try {
   await paso('a Alto Sello', `RB.portal('alto_sello')`);
   await paso('altar aun cerrado', `RB.g.currentZone.interactables.find(i=>i.id=='mother_altar').dialogueId`, `RB.g.currentZone.interactables.find(i=>i.id=='mother_altar').dialogueId=='altar_locked'`);
   await paso('Rey Ciego', `RB.jefe('rey_ciego')`, `RB.g.currentZone.interactables.find(i=>i.id=='mother_altar').dialogueId=='altar_ready'`);
-  if (ruta == 'pagar') await paso('mercader', `RB.portal('vega_cuarzo')||RB.portal('prados_ceniza')||RB.portal('vado_ceniza')||RB.junto('vado_merchant')||(RB.usa(),RB.habla('Muéstrame'),RB.sim(.3),RB.toca('Enter'),RB.sim(.3),RB.avisos(),RB.toca('Escape'),RB.sim(.2),'')||RB.portal('prados_ceniza')||RB.portal('vega_cuarzo')||RB.portal('alto_sello')`, `game.state.screen=='playing'`);
+  if (ruta == 'pagar') await paso('mercader', `(async()=>(await RB.portal('vega_cuarzo'))||(await RB.portal('prados_ceniza'))||(await RB.portal('vado_ceniza'))||RB.junto('vado_merchant')||(RB.usa(),await RB.habla('Muéstrame'),RB.sim(.3),RB.toca('Enter'),RB.sim(.3),RB.avisos(),RB.toca('Escape'),RB.sim(.2),'')||(await RB.portal('prados_ceniza'))||(await RB.portal('vega_cuarzo'))||(await RB.portal('alto_sello')))()`, `game.state.screen=='playing'`);
   await paso('altar del Cristal Madre', `RB.junto('mother_altar')||(RB.usa(),RB.habla('Apoyar la palma'))`, `game.state.screen=='ending'&&game.interno.hud.rushAbierto&&${S}.endingReached=='${{ pagar: 'ending_ash', rechazar: 'ending_seal', ignorar: 'ending_ash' }[ruta]}'`);
   for (let i = 0; i < 3; i++) { await ev('RB.sim(9)'); await foto(); }
   console.log('RESUMEN', ruta, 'fallos', fallos, 'en', ((Date.now() - t0) / 1000).toFixed(0), 's', await ev('JSON.stringify(RB.D)'), 'misiones', await ev(`JSON.stringify([${S}.coins,${S}.score,${S}.unlockedWeapons.length,${S}.ownedEquipment.length])`));

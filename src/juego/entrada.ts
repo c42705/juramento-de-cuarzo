@@ -347,7 +347,7 @@ export function bindInputs(this: JuramentoGame): void {
   });
 
   this.canvas.addEventListener('pointerdown', (e) => {
-    if (this.screen !== 'playing' || this.hud.isAcquisitionPopupOpen()) return;
+    if (this.screen !== 'playing' || this.hud.isAcquisitionPopupOpen() || estadoFundido() === 'salir') return;
     this.audio.unlock();
     if (e.button === 2) {
       this.performDodge();
@@ -362,7 +362,7 @@ export function bindInputs(this: JuramentoGame): void {
   window.addEventListener('pointerup', (e) => {
     if (e.button === 0 && this.attackHeld) {
       this.attackHeld = false;
-      if (this.screen === 'playing' && !this.hud.isAcquisitionPopupOpen()) {
+      if (this.screen === 'playing' && !this.hud.isAcquisitionPopupOpen() && estadoFundido() !== 'salir') {
         if (this.chargeTime >= 0.45) this.performChargedAttack();
         else this.performMeleeCombo();
       }
