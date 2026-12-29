@@ -281,6 +281,7 @@
   "juego.practica.cambia_de_arma": "Cambia de arma",
   "juego.practica.lanza_una_habilidad": "Lanza una habilidad",
   "juego.practica.cambia_y_lanza_otra_seguida": "Cambia y lanza otra seguida",
+  "juego.practica.lanza_el_especial": "Lanza el especial",
   "juego.practica.muneco_de_practica": "Muñeco de práctica",
   "juego.recetas.receta": "Receta: {p0}",
   "simulacion.fase": "Fase {p0}",
@@ -402,6 +403,8 @@
   "hud.nuevo_filo_adquirido": "Nuevo filo adquirido",
   "hud.reliquia_obtenida": "Reliquia obtenida",
   "hud.arma_legendaria_obtenida": "Arma legendaria obtenida",
+  "hud.especial_linea": "Especial: {p0} ({p1})",
+  "hud.especial_aviso": "Especial de {p0}: {p1}. Pulsa {p2} cuando tengas {p3} tramo{p4} de ATB.",
   "hud.objeto_clave_obtenido": "Objeto clave obtenido",
   "hud.siguiente_accion": "{p0} Siguiente acción",
   "hud.toca_aceptar_para_continuar": "Toca Aceptar para continuar",
@@ -1083,5 +1086,6 @@
   "ui.aro.nv_aria": "{p0}, Nv. {p1}",
   "ui.aro.carga_aria": "{p0}, {p1} de carga{p2}",
   "ui.aro.silenciado_aria": ", silenciado",
-  "ui.aro.quedan_aria": "{p0}, quedan {p1}"
+  "ui.aro.quedan_aria": "{p0}, quedan {p1}",
+  "ui.aro.especial": "{p0} · {p1}"
 }

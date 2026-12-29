@@ -1,8 +1,11 @@
 import { t as _t } from '../i18n/index';
 import { WEAPONS } from '../data/items';
+import { ESPECIALES } from '../data/especiales';
+import { LEGENDARIAS } from '../data/combos';
 import { CARGA_MAX, colorArma } from '../systems/equipos';
 import type { PersistentProgress } from '../types';
 import { psGlyph } from './glyphs';
+import { botonEspecial } from './tutorial';
 
 /** El aro de combate: el arma en el centro, su carga alrededor (y dentro, las de reserva) y cuatro iconos en la posicion de los botones. Sin letra. */
 
@@ -39,6 +42,12 @@ const CSS = `
 #aro .coste i{width:calc(10*var(--u));height:calc(10*var(--u));transform:rotate(45deg);background:var(--c);box-shadow:0 0 0 1px #000b,0 0 calc(6*var(--u)) var(--c)}#aro .coste i.medio{clip-path:polygon(0 0,100% 0,0 100%)}
 #aro .quedan{position:absolute;right:calc(-9*var(--u));top:calc(-8*var(--u));min-width:calc(27*var(--u));padding:0 calc(5*var(--u));text-align:center;font-weight:700;font-size:calc(18*var(--u));line-height:calc(24*var(--u));background:#0d0f16;border:1px solid #c39a5e;border-radius:calc(13*var(--u))}#aro .b2 .quedan{right:auto;left:calc(-9*var(--u))}
 #aro .b.no{opacity:.5;filter:saturate(.15)}#aro .nv{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(15*var(--u));font-weight:700;color:#cfc7b4;text-shadow:0 1px 2px #000;pointer-events:none}
+#aro .especial{left:0;right:calc(4*var(--u));bottom:calc(100% + calc(2*var(--u)));display:flex;align-items:center;justify-content:flex-end;gap:calc(4*var(--u));white-space:nowrap;padding:calc(4*var(--u)) calc(7*var(--u)) calc(4*var(--u)) calc(20*var(--u));font-size:calc(17*var(--u));line-height:1;color:#f0e4cc;background:linear-gradient(90deg,rgba(8,10,15,0),rgba(8,10,15,.66));text-shadow:0 1px 3px #000,0 0 5px #000c;opacity:.55;transition:opacity .25s,color .25s,text-shadow .25s}
+#aro .especial.lista{opacity:1;color:#ffe7b0;text-shadow:0 1px 3px #000,0 0 calc(8*var(--u)) rgba(255,207,115,.55)}
+#aro .especial.brilla{animation:aro-especial .65s ease-out}
+@keyframes aro-especial{0%{filter:brightness(2);transform:scale(1.07)}100%{filter:none;transform:none}}
+#aro .especial kbd{min-width:calc(20*var(--u));height:calc(20*var(--u));padding:0 calc(4*var(--u));display:inline-grid;place-items:center;font:700 calc(13*var(--u))/1 'Spectral',Georgia,serif;color:#241a0c;background:linear-gradient(#f4e7c8,#cdb687);border-radius:calc(3*var(--u));box-shadow:0 1px 0 #6f5a34,0 0 0 1px #0009}
+#aro .especial .ps-shoulder{font-size:calc(12*var(--u))}
 #aro.rota .b:not(.no) .cara{animation:aro-late .7s ease-in-out infinite alternate}@keyframes aro-late{to{filter:brightness(1.35);box-shadow:0 0 0 calc(1.6*var(--u)) #ffd98a,0 0 calc(16*var(--u)) #ffce73}}
 #aro .b.usa{opacity:1;filter:none;animation:aro-usa .32s ease-out}@keyframes aro-usa{0%{filter:brightness(2.6);transform:scale(1.28)}}
 #aro .b.pide{animation:aro-no .3s}#aro svg.nega{animation:aro-no .3s}@keyframes aro-no{25%{translate:calc(-6*var(--u))}60%{translate:calc(5*var(--u))}}
@@ -50,7 +59,7 @@ const CSS = `
 #aro.cambia .arma img{animation:aro-gira .36s cubic-bezier(.2,1.3,.4,1)}@keyframes aro-gira{0%{transform:scale(.3) rotate(calc(var(--g)*-150deg));filter:brightness(3)}}
 #aro.cambia .cara{animation:aro-vuelta .28s var(--d,0ms) cubic-bezier(.2,.8,.3,1) backwards}@keyframes aro-vuelta{0%{transform:perspective(300px) rotateY(calc(var(--g)*88deg));filter:brightness(2.2)}}
 #aro .b1{--d:0ms}#aro .b0{--d:40ms}#aro .b2{--d:40ms}#aro .b3{--d:80ms}
-@media (pointer:coarse){#aro{--u:max(.56px,calc(min(100vw,177.78dvh)/2100));bottom:max(96px,calc(env(safe-area-inset-bottom) + 86px))}#aro .bolsa{display:grid}#aro .bt{display:none}}
+@media (pointer:coarse){#aro{--u:max(.56px,calc(min(100vw,177.78dvh)/2100));bottom:max(96px,calc(env(safe-area-inset-bottom) + 86px))}#aro .bolsa{display:grid}#aro .bt,#aro .especial{display:none}}
 @media (prefers-reduced-motion:reduce){#aro *{animation-duration:.01s!important}}
 `;
 
@@ -65,11 +74,14 @@ export class Aro {
   private readonly arma: HTMLButtonElement;
   private readonly botones: HTMLButtonElement[];
   private readonly flechas: HTMLElement[];
+  private readonly especialEl: HTMLElement;
   private readonly claves = ['', '', '', '', ''];
   private readonly valores = Array.from({ length: 12 }, () => -1);
   private activo = -1;
   private verClase: boolean | null = null;
   private rotaClase: boolean | null = null;
+  private especialClave = '';
+  private especialListo: boolean | null = null;
   private readonly noClases: Array<boolean | undefined> = [];
 
   constructor(avisa: { habilidad(i: number): void; objeto(i: number): void; cambia(): void }) {
@@ -78,6 +90,9 @@ export class Aro {
     document.head.append(s);
     const g = RADIO.map((r, k) => `<g class="g${k}">${[0, 1, 2, 3].map((i) => `${k ? '' : `<path class="filo" d="${arco(r, i)}" stroke-width="${GRUESO[0] + 2.4}"/>`}<path class="hueco" d="${arco(r, i)}" stroke-width="${GRUESO[k]}"/><path class="llena" pathLength="100" d="${arco(r, i)}" stroke-width="${GRUESO[k] - (k ? 0 : 1)}"/>`).join('')}</g>`).join('');
     this.el.innerHTML = _t('ui.aro.button_class_arma_type_button', { p0: g, p1: BOTON.map((_, i) => `<button class="b b${i}" type="button"></button>`).join('') });
+    this.especialEl = document.createElement('div');
+    this.especialEl.className = 'especial apagada';
+    this.el.append(this.especialEl);
     this.svg = this.el.querySelector('svg.barras')!;
     this.grupos = [...this.svg.querySelectorAll('g')];
     this.llenas = this.grupos.map((x) => [...x.querySelectorAll<SVGPathElement>('.llena')]);
@@ -119,6 +134,26 @@ export class Aro {
         this.anima(this.el, 'cambia', 420);
       }
       this.activo = a;
+    }
+    const wid = p.equippedWeapon, esp = ESPECIALES[wid];
+    if (esp) {
+      const k = `${wid}|${mando}`;
+      const cambia = k !== this.especialClave;
+      if (cambia) {
+        this.especialClave = k;
+        this.especialEl.innerHTML = _t('ui.aro.especial', { p0: botonEspecial(mando), p1: esp.nombre });
+        this.especialListo = null;
+      }
+      const coste = LEGENDARIAS[wid] ? 2 : 1, listo = p.atb >= coste;
+      const antesListo = this.especialListo === true;
+      if (this.especialListo !== listo) {
+        this.especialListo = listo;
+        this.especialEl.classList.toggle('lista', listo);
+        this.especialEl.classList.toggle('apagada', !listo);
+        if (listo && !antesListo) this.anima(this.especialEl, 'brilla', 650);
+      }
+    } else {
+      this.especialEl.style.display = 'none';
     }
     const cargas = [p.atb, n > 1 ? p.equipos[sig].atb : 0, n > 2 ? p.equipos[ant].atb : 0];
     cargas.forEach((v, k) => {

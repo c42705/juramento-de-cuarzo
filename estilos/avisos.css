@@ -211,6 +211,53 @@
   color: #e5dfd2;
 }
 
+.acq-especial {
+  margin: 3px 0 0;
+  font-size: calc(13.5px * var(--ui-font-scale));
+  line-height: 1.42;
+  color: #f0dfae;
+}
+
+.acq-especial kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  margin: 0 2px;
+  font: 700 calc(12px * var(--ui-font-scale)) / 1 'Spectral', Georgia, serif;
+  color: #241a0c;
+  background: linear-gradient(#f4e7c8, #cdb687);
+  border-radius: 3px;
+  box-shadow: 0 1px 0 #6f5a34, 0 0 0 1px #0009;
+  vertical-align: middle;
+}
+
+.acq-especial .ps-shoulder {
+  font-size: calc(11px * var(--ui-font-scale));
+  vertical-align: middle;
+}
+
+#toast-banner kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  margin: 0 2px;
+  font: 700 12px / 1 'Spectral', Georgia, serif;
+  color: #241a0c;
+  background: linear-gradient(#f4e7c8, #cdb687);
+  border-radius: 3px;
+  box-shadow: 0 1px 0 #6f5a34, 0 0 0 1px #0009;
+  vertical-align: middle;
+}
+
+#toast-banner .ps-shoulder {
+  font-size: 11px;
+  vertical-align: middle;
+}
+
 .acq-passive {
   margin: 2px 0 0;
   font-size: calc(13px * var(--ui-font-scale));

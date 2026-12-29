@@ -4,6 +4,7 @@ import { llevaRush } from './bossRush';
 import { llevaNocturnos } from './nocturnos';
 import { tutorialAbierto } from '../ui/tutorial';
 import { llevaPractica } from './practica';
+import { llevaAvisoEspecial } from './avisoEspecial';
 import { aguante } from '../systems/nivel';
 import { efectosReducidos } from '../systems/legendVfx';
 import { preparaEquipos, RECARGA_ACTIVA, recargaReserva } from '../systems/equipos';
@@ -44,6 +45,7 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   }
   if (this.renacer > 0 || this.campoAscua > 0 || this.ascua.group.visible) tickAscua.call(this, rawDt);
   this.hud.tickToast(rawDt);
+  llevaAvisoEspecial.call(this);
   this.hud.tickDialogue(rawDt);
   this.hud.tickMenuVisuals(rawDt);
   if (this.screen === 'ending') {

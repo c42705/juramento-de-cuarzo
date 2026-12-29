@@ -524,6 +524,7 @@
   "juego.practica.cambia_de_arma": "Switch weapon",
   "juego.practica.lanza_una_habilidad": "Cast a skill",
   "juego.practica.cambia_y_lanza_otra_seguida": "Switch and cast another right after",
+  "juego.practica.lanza_el_especial": "Use the special",
   "juego.practica.muneco_de_practica": "Training dummy",
   "juego.recetas.receta": "Recipe: {p0}",
   "simulacion.fase": "Phase {p0}",
@@ -644,6 +645,8 @@
   "hud.nuevo_filo_adquirido": "New blade acquired",
   "hud.reliquia_obtenida": "Relic obtained",
   "hud.arma_legendaria_obtenida": "Legendary weapon obtained",
+  "hud.especial_linea": "Special: {p0} ({p1})",
+  "hud.especial_aviso": "Special of {p0}: {p1}. Press {p2} when you have {p3} ATB segment{p4}.",
   "hud.objeto_clave_obtenido": "Key item obtained",
   "hud.siguiente_accion": "{p0} Next action",
   "hud.toca_aceptar_para_continuar": "Tap Accept to continue",
@@ -1083,5 +1086,6 @@
   "ui.aro.nv_aria": "{p0}, Lv. {p1}",
   "ui.aro.carga_aria": "{p0}, {p1} charge{p2}",
   "ui.aro.silenciado_aria": ", silenced",
-  "ui.aro.quedan_aria": "{p0}, {p1} left"
+  "ui.aro.quedan_aria": "{p0}, {p1} left",
+  "ui.aro.especial": "{p0} · {p1}"
 }

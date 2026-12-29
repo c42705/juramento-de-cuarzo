@@ -1,9 +1,11 @@
 import { t as _t, aplicaHtml } from '../../i18n/index';
 import { EQUIPMENT, WEAPONS } from '../../data/items';
+import { ESPECIALES } from '../../data/especiales';
 import { formatRichText } from '../../data/quests';
-import type { AcquisitionPopupPayload } from '../../types';
+import type { AcquisitionPopupPayload, WeaponId } from '../../types';
 import { psGlyph, uiIcon } from '../glyphs';
 import { inputProfile } from '../../systems/inputProfile';
+import { botonEspecial } from '../tutorial';
 import { colorRareza, rareza } from '../objetos';
 import type { GameHUD } from '../hud';
 
@@ -92,6 +94,14 @@ export function showAcquisitionPayload(this: GameHUD, payload: AcquisitionPopupP
   this.acqStatsRow.style.display = 'inline-block';
 
   this.acqDescription.textContent = payload.description;
+
+  const esp = payload.id in WEAPONS ? ESPECIALES[payload.id as WeaponId] : undefined;
+  if (esp) {
+    this.acqEspecial.innerHTML = _t('hud.especial_linea', { p0: esp.nombre, p1: botonEspecial() });
+    this.acqEspecial.style.display = 'block';
+  } else {
+    this.acqEspecial.style.display = 'none';
+  }
 
   if (payload.passiveText) {
     this.acqPassive.textContent = payload.passiveText;

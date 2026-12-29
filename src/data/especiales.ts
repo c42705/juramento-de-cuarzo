@@ -99,6 +99,9 @@ export const ESPECIALES: Record<WeaponId, EspecialDef> = {
   },
 };
 
+/** Marca en progress.marcas que recuerda que ya se explico el especial de esa arma. */
+export const marcaEspecialVisto = (id: WeaponId): string => `especial_visto_${id}`;
+
 /** Salitre en enemigos: 1 % de su vida maxima por segundo; 0,15 % en jefes y subjefes. No se acumula. */
 export const SALITRE_ENEMIGO = { comun: 0.01, jefe: 0.0015 } as const;
 export const esJefeOSubjefe = (e: { arch: { isBoss: boolean }; esSubjefe?: boolean }): boolean => Boolean(e.arch.isBoss || e.esSubjefe);

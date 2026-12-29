@@ -252,6 +252,7 @@ export class GameHUD {
   acqItemName = document.getElementById('acq-item-name')!;
   acqStatsRow = document.getElementById('acq-stats-row')!;
   acqDescription = document.getElementById('acq-description')!;
+  acqEspecial = document.getElementById('acq-especial')!;
   acqPassive = document.getElementById('acq-passive')!;
   acqNextAction = document.getElementById('acq-next-action')!;
   acqNextLabel = document.getElementById('acq-next-label')!;

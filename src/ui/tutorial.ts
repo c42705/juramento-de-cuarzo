@@ -1,5 +1,5 @@
 import { t as _t } from '../i18n/index';
-import { inputProfile } from '../systems/inputProfile';
+import { ACTION_META, PS_BUTTON_META, inputProfile } from '../systems/inputProfile';
 import { psGlyph } from './glyphs';
 
 /** Ventana del tutorial de armas: video en bucle arriba y los tres pasos abajo, que se iluminan a la vez que ocurren en el video. */
@@ -26,6 +26,14 @@ export function botonesHabilidad(solo = false): string {
   if (aparatoActual() === 'teclado') return solo ? '<kbd>1</kbd>' : '<kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd>';
   const mod = inputProfile.get_glyph_for_action('skills_modifier');
   return solo ? `${mod}${psGlyph('circle')}` : `${mod}<span class="mas">+</span>${psGlyph('circle')}${psGlyph('triangle')}${psGlyph('square')}${psGlyph('cross')}`;
+}
+/** Glifo de la accion weapon_art segun el aparato que se este usando */
+export function botonEspecial(mando = aparatoActual() === 'mando'): string {
+  return mando ? inputProfile.get_glyph_for_action('weapon_art') : `<kbd>${ACTION_META.weapon_art.keyHint}</kbd>`;
+}
+/** La tecla del especial en texto llano, para avisos o etiquetas */
+export function teclaEspecial(mando = aparatoActual() === 'mando'): string {
+  return mando ? PS_BUTTON_META[inputProfile.getButtonForAction('weapon_art')].label : ACTION_META.weapon_art.keyHint;
 }
 
 /** Se resuelve cuando el jugador pulsa «Practicar» */

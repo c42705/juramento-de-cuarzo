@@ -4,7 +4,7 @@ import { LADO } from '../data/mazmorras';
 import { CARGA_MAX } from '../systems/equipos';
 import type { LiveEnemy } from '../systems/combat';
 import { saveProgress } from '../systems/storage';
-import { abreTutorial, aparatoActual, botonesArma, botonesHabilidad, tutorialAbierto } from '../ui/tutorial';
+import { abreTutorial, aparatoActual, botonEspecial, botonesArma, botonesHabilidad, tutorialAbierto } from '../ui/tutorial';
 import { Deco, disposeObject } from '../world/scenery';
 import { casilla } from '../world/zonas/plano';
 import type { JuramentoGame } from '../main';
@@ -16,7 +16,7 @@ import { rivalCerca } from './misiones';
  * Mientras dura, los demas rivales se apartan, nada hace dano a Sela y no se sale de la zona. Acaba al cumplir los tres pasos.
  */
 export interface Practica {
-  /** 0 cambiar de arma, 1 lanzar una habilidad, 2 cambiar y lanzar otra seguida, 3 superada */
+  /** 0 cambiar de arma, 1 lanzar una habilidad, 2 cambiar y lanzar otra seguida, 3 lanzar el especial, 4 superada */
   paso: number;
   muneco: LiveEnemy;
   cuerpo: THREE.Group;
@@ -102,8 +102,9 @@ function pinta(p: Practica): void {
     [_t('juego.practica.cambia_de_arma'), botonesArma()],
     [_t('juego.practica.lanza_una_habilidad'), botonesHabilidad(true)],
     [_t('juego.practica.cambia_y_lanza_otra_seguida'), botonesArma()],
+    [_t('juego.practica.lanza_el_especial'), botonEspecial()],
   ];
-  p.panel.innerHTML = `<h3>${p.paso > 2 ? _t('juego.practica.practica_superada') : _t('juego.practica.practica')}</h3>` + pasos.map(([t, b], i) => `<div class="${i < p.paso ? 'ok' : i === p.paso ? 'ya' : ''}"><i></i>${t}<span class="t">${b}</span></div>`).join('');
+  p.panel.innerHTML = `<h3>${p.paso > 3 ? _t('juego.practica.practica_superada') : _t('juego.practica.practica')}</h3>` + pasos.map(([t, b], i) => `<div class="${i < p.paso ? 'ok' : i === p.paso ? 'ya' : ''}"><i></i>${t}<span class="t">${b}</span></div>`).join('');
 }
 
 function sigue(g: JuramentoGame, p: Practica, dt: number): void {
@@ -111,12 +112,17 @@ function sigue(g: JuramentoGame, p: Practica, dt: number): void {
   // carga de sobra: aqui se aprende el gesto, no a administrarla
   for (const e of g.progress.equipos) e.atb = Math.min(CARGA_MAX, e.atb + dt * 2.5);
   g.progress.atb = Math.min(g.maxAtb, g.progress.atb + dt * 2.5);
+  if (p.paso === 3) {
+    // aqui se aprende el especial, no a ahorrar carga: el ATB esta lleno para ese paso
+    g.progress.atb = g.maxAtb;
+    for (const e of g.progress.equipos) e.atb = CARGA_MAX;
+  }
   if (p.muneco.hp < VIDA) { p.muneco.hp = VIDA; p.golpe = 0.35; }
   p.muneco.statuses = [];
   p.golpe = Math.max(0, p.golpe - dt);
   p.cuerpo.rotation.z = Math.sin(p.golpe * 34) * p.golpe * 0.5;
   if (aparatoActual() !== p.aparato) pinta(p);
-  if (p.paso > 2 && (p.fin += dt) > 1.6) {
+  if (p.paso > 3 && (p.fin += dt) > 1.6) {
     g.progress.tutorialArmas = true;
     g.vfxParticles.burst(p.muneco.x, 1, p.muneco.z, 0xc9b48a, 26, { speed: 2.6, upward: 2.2, life: 0.7 });
     desmonta(g);
@@ -153,8 +159,17 @@ export function alLanzar(g: JuramentoGame): void {
   if (p.paso === 1 || (p.paso === 2 && seguida)) avanza(g, p);
 }
 
+export function alLanzarEspecial(g: JuramentoGame): void {
+  const p = g.practica;
+  if (p?.paso === 3) avanza(g, p);
+}
+
 function avanza(g: JuramentoGame, p: Practica): void {
   p.paso++;
+  if (p.paso === 3) {
+    g.progress.atb = g.maxAtb;
+    for (const e of g.progress.equipos) e.atb = CARGA_MAX;
+  }
   g.audio.uiSfx('confirm');
   pinta(p);
 }

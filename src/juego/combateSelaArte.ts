@@ -1,5 +1,5 @@
 import { t as _t } from '../i18n/index';
-import { alCambiarArma, alLanzar } from './practica';
+import { alCambiarArma, alLanzar, alLanzarEspecial } from './practica';
 import { playerEconomy } from '../systems/economy';
 import { abiertosDe } from '../data/hechizosArma';
 import { cambiaEquipo, colorArma } from '../systems/equipos';
@@ -41,6 +41,7 @@ export function arteLegendario(this: JuramentoGame): void {
     this.progress.atb = Math.min(this.maxAtb, this.progress.atb + recarga);
   };
   this.progress.atb -= coste;
+  alLanzarEspecial(this);
   this.arteCd = 1.2;
   this.dodgeTimer = 0;
   this.cadena = '';

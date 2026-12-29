@@ -19,7 +19,7 @@ import { NPC_PATRULLAN } from './data/npcPatrulla';
 import { ParticleVfxSystem } from './systems/vfx';
 import { AscuaVfx } from './systems/ascuaVfx';
 import { ShieldVfx } from './systems/shieldVfx';
-import type { PendingBossDrop, PersistentProgress, PostFxLevel, ScreenMode, StatusInstance, WeatherType } from './types';
+import type { PendingBossDrop, PersistentProgress, PostFxLevel, ScreenMode, StatusInstance, WeaponId, WeatherType } from './types';
 import { GameHUD } from './ui/hud';
 import type { Pulso } from './data/combos';
 import { LegendVfx } from './systems/legendVfx';
@@ -159,6 +159,8 @@ keys = new Set<string>();
 attackHeld = false;
 practica: Practica | null = null;
 calmaTutorial = 0;
+/** Especiales de arma pendientes de explicar por primera vez, por orden de equipo */
+avisosEspecialPendientes: WeaponId[] = [];
 rush: Rush | null = null;
 marcas: Marca[] = [];
 chargeTime = 0;

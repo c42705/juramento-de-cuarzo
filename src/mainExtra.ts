@@ -209,6 +209,7 @@ export async function startGame(this: JuramentoGame, reset: boolean): Promise<vo
       void escena.precargaDiferida.call(this);
       if (reset) {
         await clearProgress();
+        this.avisosEspecialPendientes = [];
         this.resetCombatState(true);
         this.hud.dlgHistory = [];
         this.progress = createDefaultProgress();

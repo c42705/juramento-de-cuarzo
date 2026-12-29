@@ -43,7 +43,7 @@ try {
   ve(await S(`!document.querySelector('#tutorial')&&p.equipos.length===1`), 'con una sola arma no hay tutorial ni segundo equipo');
   await ev(`(()=>{const g=game.interno,p=g.progress;p.unlockedWeapons.push('weapon.frost_fang');const e=g.enemies[0];window.E0=e;window.N0=g.enemies.length;for(const q of g.enemies){q.cooldown=99;q.specialCooldown=99;q.arch={...q.arch,speed:0}}e.x=g.playerGroup.position.x+4;e.z=g.playerGroup.position.z-1;})()`); await w(2200);
   ve(await S(`!document.querySelector('#tutorial')&&p.equipos.length===2`), 'la segunda arma abre el segundo equipo, y con un rival cerca el tutorial espera', await S(`JSON.stringify([!!document.querySelector('#tutorial'),p.equipos.length])`));
-  await ev(`(()=>{E0.x=-15;E0.z=-15;window.HP0=game.interno.progress.hp})()`);
+  await ev(`(()=>{E0.x=-15;E0.z=-15;window.HP0=game.interno.progress.hp;window.LVL0=game.interno.progress.level})()`);
   ve(await espera(`!!document.querySelector('#tutorial')`), 'en calma se abre la ventana');
   await w(300); await tecla('Enter', 'Enter', 13); await w(150);
   ve(await S(`!!document.querySelector('#tutorial')`), 'un boton pulsado sin querer nada mas abrirse no la cierra');
@@ -60,8 +60,12 @@ try {
   await tecla('KeyQ', 'q', 81); await w(200); ve(await S(`g.practica.paso`) === 1, 'Q cumple «Cambia de arma»');
   await w(700); await tecla('Digit1', '1', 49); ve(await espera(`g.practica.paso===2`, 2500), '1 cumple «Lanza una habilidad»', await S(`JSON.stringify([p.equippedWeapon,p.equippedSpells,p.atb])`));
   await w(900); await tecla('Digit1', '1', 49); await w(300); ve(await S(`g.practica.paso`) === 2, 'repetir con la misma arma no cuenta como encadenar');
-  await tecla('KeyQ', 'q', 81); await w(250); await foto('tuto_paso3'); await tecla('Digit1', '1', 49); ve(await espera(`g.practica===null&&p.tutorialArmas`, 4000), 'cambiar y lanzar seguido la supera');
-  ve(await S(`g.enemies.length===N0&&g.enemies.filter(e=>!e.dead).every(e=>e.group.visible)&&!document.querySelector('#practica')&&p.hp===HP0`), 'vuelven los rivales, se va el panel y Sela no ha perdido vida');
+  await tecla('KeyQ', 'q', 81); await w(250); await tecla('Digit1', '1', 49);
+  ve(await espera(`g.practica?.paso===3`, 2500), 'cambiar y lanzar seguido pasa al especial');
+  ve(await S(`p.atb>=g.maxAtb-0.001&&p.equipos.every(e=>e.atb>=4-0.001)`), 'el ATB esta lleno para el paso del especial');
+  await foto('tuto_paso3'); await tecla('KeyL', 'l', 76);
+  ve(await espera(`g.practica===null&&p.tutorialArmas`, 4000), 'lanzar el especial supera la practica');
+  ve(await S(`g.enemies.length===N0&&g.enemies.filter(e=>!e.dead).every(e=>e.group.visible)&&!document.querySelector('#practica')&&(p.hp===HP0||(p.level>LVL0&&p.hp>=HP0))`), 'vuelven los rivales, se va el panel y Sela no ha perdido vida', await S(`JSON.stringify({n:g.enemies.length,N0,g:g.enemies.filter(e=>!e.dead).every(e=>e.group.visible),pan:!!document.querySelector('#practica'),hp:p.hp,HP0,lvl:p.level,LVL0,max:p.maxHp})`));
   await w(1800); ve(await S(`!document.querySelector('#tutorial')`), 'no vuelve a salir');
   // 3. repetir desde Sistema con mando de verdad
   await ev(`(()=>{const b=Array.from({length:18},()=>({pressed:false,value:0}));window.B=b;const pad={axes:[0,0,0,0],buttons:b,id:'prueba',index:0,connected:true,mapping:'standard'};navigator.getGamepads=()=>[pad]})()`);
@@ -76,6 +80,8 @@ try {
   await boton(0); await espera(`!!g.practica`); await w(400); await boton(15); await w(300);
   const lanza = async () => { await ev(`B[4].pressed=true`); await cuadros(4); await boton(1); await ev(`B[4].pressed=false`); await cuadros(4); await w(150); };
   await lanza(); await w(300); await foto('tuto_practica_mando'); await boton(14); await w(150); await lanza();
+  ve(await espera(`g.practica?.paso===3`, 2500), 'con el mando la practica llega al especial');
+  await boton(7);
   ve(await espera(`g.practica===null`, 4000), 'con el mando tambien se supera'); await ev(`navigator.getGamepads=()=>[]`);
   // 4. cambiar de zona a media practica no la da por hecha ni pierde rivales
   await ev(`(()=>{const g=game.interno,p=g.progress;p.tutorialArmas=false;g.enemies.length&&0})()`); await espera(`!!document.querySelector('#tutorial')`); await w(1000); await tecla('Enter', 'Enter', 13); await espera(`!!g.practica`);
