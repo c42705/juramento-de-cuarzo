@@ -258,7 +258,8 @@ export function updateHud(this: GameHUD,
   activeBoss: BossHudInfo | null,
   envInfo: EnvHudInfo,
   activeModifier: 'none' | 'skills' | 'items' = 'none',
-  altarFrio = 0
+  altarFrio = 0,
+  shieldCooldown = 0
 ): void {
   const hpPct = Math.max(0, Math.min(100, (p.hp / Math.max(1, p.maxHp)) * 100));
   const isCritical = hpPct <= 25 && p.hp > 0;
@@ -413,7 +414,7 @@ export function updateHud(this: GameHUD,
           return h ? { icono: '', nombre: SPELLS[h.hechizo].name, nivel: h.nivel, bloqueado: true } : { icono: '', get nombre() { return _t('hud.ranura_vacia'); }, nivel: 0, bloqueado: true };
         });
   }
-  this.aro.pinta(p, this.carasCache, inBattle, activeBoss?.staggered ?? false, this.conMando);
+  this.aro.pinta(p, this.carasCache, inBattle, activeBoss?.staggered ?? false, this.conMando, shieldCooldown);
 
   // Clave barata de los iconos de estado: solo se reconstruye el DOM cuando cambia algo
   let statusKey = `${isCritical ? 'C' : 'N'}|`;

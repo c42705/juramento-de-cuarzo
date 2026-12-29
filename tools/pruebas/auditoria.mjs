@@ -158,7 +158,7 @@ try {
       if(g.screen==='gameover') g.hud.confirmEndingAction(); // la prueba anterior puede dejarla caida
       if(!g.progress.unlockedWeapons.includes('weapon.sun_edge')) g.progress.unlockedWeapons.push('weapon.sun_edge');
       g.progress.equippedWeapon='weapon.sun_edge';
-      g.loadZone('vado_ceniza', 0, 5.5); g.progress.atb=4; g.arteCd=0; g.attackCooldown=0;
+      g.loadZone('vado_ceniza', 0, 5.5); g.progress.atb=4; g.arteCd=0; g.attackCooldown=0; g.shieldCooldownTimer=0;
       g.arteLegendario();
       for(let i=0;i<60&&g.diferidos.length===0;i++) game.sim(1/60);
       const difAntes = g.diferidos.length;
@@ -395,7 +395,7 @@ try {
       g.closeMenu(false);
       // Salto de Veredicto Nocturno frente al murete lateral z=11.4 de Alto Sello
       g.progress.bossesDefeated.rey_ciego=false; g.loadZone('alto_sello', -10, 14);
-      g.progress.equippedWeapon='weapon.night_verdict'; g.progress.atb=4; g.arteCd=0; g.attackCooldown=0;
+      g.progress.equippedWeapon='weapon.night_verdict'; g.progress.atb=4; g.arteCd=0; g.attackCooldown=0; g.shieldCooldownTimer=0;
       g.playerFacing.set(0, -1);
       g.arteLegendario();
       for(let i=0;i<60;i++) game.sim(1/60);

@@ -43,6 +43,8 @@ try {
         g.vadoRitmo = 0; g.vadoRitmoTimer = 0; g.rig.cancel?.(); g.keys.clear();
         g.playerGroup.position.set(0, 0, 6); g.velSela.set(0, 0); g.playerKbVx = 0; g.playerKbVz = 0; g.playerFacing.set(1, 0); g.rig.side = 1;
         g.cadena = ''; g.comboResetTimer = 0; g.ecoEstoque = 0;
+        g.blockActive = false; g.shieldActiveTimer = 0; g.shieldCooldownTimer = 0; g.shieldPoise = 100;
+        g.hud?.updateShieldSkillHud?.(0, g.shieldMaxDuration, 0, g.shieldMaxCooldown, 100);
       };
       let seq = 0;
       const dummy = (x, z, extra = {}) => {
@@ -145,7 +147,7 @@ try {
         g.updateEnemies = origUpd;
         const st0 = e.statuses.map((s) => ({ t: s.type, r: +s.remaining.toFixed(2) }));
         const hp1 = e.hp;
-        g.arteLegendario(); game.sim(1.2); // segunda marea: no acumula
+        g.shieldCooldownTimer = 0; g.arteLegendario(); game.sim(1.2); // segunda marea: no acumula (anillo lleno a proposito)
         const cuantas = e.statuses.filter((s) => s.type === 'brine').length;
         const remMax = Math.max(...e.statuses.filter((s) => s.type === 'brine').map((s) => s.remaining), 0);
         const hp2 = e.hp;

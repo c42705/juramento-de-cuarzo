@@ -410,7 +410,7 @@ try {
       g.spawnSlashVfx(p.x + 1.2, p.z, 3.8, 1, 'frost', 'chill', 0x72e0ee, { particleCount: 12, breaksParry: true });
       g.spawnProjectileVfx(p.x, p.z, 7, 0, 0.5, 0.8, 1, 'crystal', undefined, 0x8ef4ff, false);
       g.castSpellSlot?.(0);
-      g.progress.atb = g.maxAtb; g.arteCd = 0; g.attackCooldown = 0;
+      g.progress.atb = g.maxAtb; g.arteCd = 0; g.attackCooldown = 0; g.shieldCooldownTimer = 0;
       g.arteLegendario();
     })()`);
     await w(950);
@@ -433,7 +433,7 @@ try {
       await preparaEscena('bosque_petrificado', n);
       await ev(`(() => {
         const g = window.game.interno, p = g.playerGroup.position;
-        g.progress.atb = g.maxAtb; g.attackCooldown = 0; g.arteCd = 0;
+        g.progress.atb = g.maxAtb; g.attackCooldown = 0; g.arteCd = 0; g.shieldCooldownTimer = 0;
         g.spawnRingVfx(p.x, p.z, 6.5, 180, 'fire', 'burn', 0xff6a28, false, true);
         g.spawnSlashVfx(p.x + 1.0, p.z, 5.2, 160, 'frost', 'chill', 0x72e0ee, { particleCount: 16, breaksParry: true });
         g.arteLegendario();
@@ -503,7 +503,7 @@ try {
             const armas = ${JSON.stringify(armas)};
             const wid = armas[(${ciclo} >> 1) % armas.length];
             window.game.equipa?.(wid);
-            g.attackCooldown = 0; g.arteCd = 0; g.progress.atb = g.maxAtb;
+            g.attackCooldown = 0; g.arteCd = 0; g.progress.atb = g.maxAtb; g.shieldCooldownTimer = 0;
             g.arteLegendario();
           } else {
             // Rafaga de tajos + proyectiles

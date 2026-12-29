@@ -44,6 +44,8 @@ export function damageEnemy(this: JuramentoGame,
     noCombo?: boolean;
     /** El especial ya dibuja su impacto: sin anillo, chispas ni destello blancos */
     sinImpacto?: boolean;
+    /** Golpe de un especial: no devuelve ATB por si mismo (solo la mejora del nivel 82) */
+    sinAtb?: boolean;
   }
 ): void {
   if (enemy.dead) return;
@@ -193,7 +195,7 @@ export function damageEnemy(this: JuramentoGame,
   }
   enemy.flashTimer = isDot ? 0.14 : 0.18;
   enemy.flashColor = isDot ? 0xff7a28 : 0xffffff;
-  if (!isDot) {
+  if (!isDot && !opts?.sinAtb) {
     const arma = this.progress.equippedWeapon, debil = Boolean(opts?.carga && opts.carga < 17 && !opts.remate);
     let atb = 0.18 * (arma === 'weapon.salt_saber' && debil ? 1.15 : 1);
     // Estoque: un remate devuelve energia una vez, aunque alcance a varios

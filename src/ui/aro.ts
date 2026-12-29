@@ -81,6 +81,7 @@ export class Aro {
   private verClase: boolean | null = null;
   private rotaClase: boolean | null = null;
   private especialClave = '';
+  private especialTexto = '';
   private especialListo: boolean | null = null;
   private readonly noClases: Array<boolean | undefined> = [];
 
@@ -110,7 +111,7 @@ export class Aro {
     this.claves.fill('');
   }
 
-  pinta(p: PersistentProgress, caras: Cara[], pelea: boolean, rota: boolean, mando: boolean): void {
+  pinta(p: PersistentProgress, caras: Cara[], pelea: boolean, rota: boolean, mando: boolean, shieldCooldown = 0): void {
     if (this.verClase !== pelea) { this.el.classList.toggle('ver', pelea); this.verClase = pelea; }
     if (!pelea) return;
     if (this.rotaClase !== rota) { this.el.classList.toggle('rota', rota); this.rotaClase = rota; }
@@ -137,14 +138,18 @@ export class Aro {
     }
     const wid = p.equippedWeapon, esp = ESPECIALES[wid];
     if (esp) {
-      const k = `${wid}|${mando}`;
-      const cambia = k !== this.especialClave;
-      if (cambia) {
+      const seg = shieldCooldown > 0 ? Math.ceil(shieldCooldown) : 0;
+      const k = `${wid}|${mando}|${seg}`;
+      const texto = seg > 0
+        ? _t('ui.aro.especial_espera', { p0: botonEspecial(mando), p1: esp.nombre, p2: seg })
+        : _t('ui.aro.especial', { p0: botonEspecial(mando), p1: esp.nombre });
+      if (k !== this.especialClave || texto !== this.especialTexto) {
         this.especialClave = k;
-        this.especialEl.innerHTML = _t('ui.aro.especial', { p0: botonEspecial(mando), p1: esp.nombre });
+        this.especialTexto = texto;
+        this.especialEl.innerHTML = texto;
         this.especialListo = null;
       }
-      const coste = LEGENDARIAS[wid] ? 2 : 1, listo = p.atb >= coste;
+      const coste = LEGENDARIAS[wid] ? 2 : 1, listo = p.atb >= coste && shieldCooldown <= 0;
       const antesListo = this.especialListo === true;
       if (this.especialListo !== listo) {
         this.especialListo = listo;

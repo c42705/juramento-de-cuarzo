@@ -21,12 +21,17 @@ import type { JuramentoGame } from '../main';
 /** Lo que hace Sela en combate: cadenas, remates, escudo, esquiva, armas legendarias y hechizos */
 
 
-import { getStats, encarar } from './combateSelaBase';
+import { getStats, encarar, deactivateShield } from './combateSelaBase';
 
 export function arteLegendario(this: JuramentoGame): void {
   if (this.staggerBlock > 0 || this.stoneTimer > 0) return;
   if (this.attackCooldown > 0 || this.arteCd > 0 || this.playerRecoilTimer > 0) return;
   const wid = this.progress.equippedWeapon, leg = LEGENDARIAS[wid], def = ESPECIALES[wid], coste = leg ? 2 : 1;
+  if (this.shieldCooldownTimer > 0) {
+    this.audio.uiSfx('cancel', 0.6);
+    this.hud.toast(_t('juego.combateSela.especial_listo_en_s', { p0: Math.ceil(this.shieldCooldownTimer) }), 1.1);
+    return;
+  }
   if (this.progress.atb < coste) {
     this.hud.toast(_t('juego.combateSela.hacen_falta_tramos_de_atb', { p0: def.nombre, p1: coste }), 1.3);
     return;
@@ -34,13 +39,18 @@ export function arteLegendario(this: JuramentoGame): void {
   const nivel = this.progress.level;
   const dm = multDanoEspecial(nivel), alc = multAlcanceEspecial(nivel), grande = escalaFinalEspecial(nivel);
   const recarga = recargaEspecial(nivel);
-  const token: { hecha: boolean } | undefined = recarga > 0 ? { hecha: false } : undefined;
+  const token: { hecha: boolean; monto?: number } | undefined = recarga > 0 ? { hecha: false, monto: recarga } : undefined;
   const acerto = () => {
     if (!token || token.hecha || recarga <= 0) return;
     token.hecha = true;
     this.progress.atb = Math.min(this.maxAtb, this.progress.atb + recarga);
   };
   this.progress.atb -= coste;
+  // El especial gasta el anillo del escudo: lo baja si estaba alzado y lo deja en su enfriamiento de 10 s
+  deactivateShield.call(this, true);
+  this.shieldActiveTimer = 0;
+  this.shieldCooldownTimer = this.shieldMaxCooldown;
+  this.hud.updateShieldSkillHud(0, this.shieldMaxDuration, this.shieldCooldownTimer, this.shieldMaxCooldown, this.shieldPoise);
   alLanzarEspecial(this);
   this.arteCd = 1.2;
   this.dodgeTimer = 0;
@@ -57,7 +67,7 @@ export function arteLegendario(this: JuramentoGame): void {
   this.audio.playSwordSfx('bloom', { volume: 0.8, rate: 0.8 });
   const baseD = danoBaseEspecial(st.atk, st.mag);
   const zona = (x: number, z: number, r: number, mult: number, status?: ActiveVfx['appliesStatus'], remate?: number) =>
-    this.spawnSlashVfx(x, z, r, Math.round((st.atk + st.mag * 0.6) * mult * dm), WEAPONS[wid].element, status, prof.outerHex, { coreHex: prof.coreHex, sparkHex: prof.sparkHex, particleCount: 4, breaksParry: true, carga: 0, remate, recargaAtb: token });
+    this.spawnSlashVfx(x, z, r, Math.round((st.atk + st.mag * 0.6) * mult * dm), WEAPONS[wid].element, status, prof.outerHex, { coreHex: prof.coreHex, sparkHex: prof.sparkHex, particleCount: 4, breaksParry: true, carga: 0, remate, recargaAtb: token, sinAtb: true });
   const empujaSela = (dx: number, dz: number) => {
     const p0 = this.playerGroup.position, b = this.currentZone?.bounds;
     let tx = p0.x + dx, tz = p0.z + dz;
@@ -137,7 +147,7 @@ export function arteLegendario(this: JuramentoGame): void {
       this.audio.playSwordSfx('swoosh', { volume: 0.95, rate: SON_ARMA[wid].rate });
       this.audio.playSwordSfx('blam', { volume: 0.85, rate: 0.92 });
       this.spawnSlashVfx(cx, cz, r, dmg, WEAPONS[wid].element, undefined, prof.outerHex, {
-        coreHex: prof.coreHex, sparkHex: prof.sparkHex, particleCount: 0, breaksParry: true, carga: 0, noCombo: true, recargaAtb: token, sinVfx: true,
+        coreHex: prof.coreHex, sparkHex: prof.sparkHex, particleCount: 0, breaksParry: true, carga: 0, noCombo: true, recargaAtb: token, sinAtb: true, sinVfx: true,
       });
       this.zoomGolpe = Math.max(this.zoomGolpe, 0.9);
     } else if (def.tipo === 'corriente') {
@@ -150,7 +160,7 @@ export function arteLegendario(this: JuramentoGame): void {
         const big = i === pasos - 1 ? grande : 1;
         const p0 = this.playerGroup.position, sx = p0.x + f.x * 0.35, sz = p0.z + f.y * 0.35, r = (def.radio ?? 2.8) * alc * big;
         this.spawnSlashVfx(sx, sz, r, partes[i], WEAPONS[wid].element, undefined, prof.outerHex, {
-          coreHex: prof.coreHex, sparkHex: prof.sparkHex, particleCount: 0, breaksParry: true, carga: 0, noCombo: true, recargaAtb: token, sinVfx: true,
+          coreHex: prof.coreHex, sparkHex: prof.sparkHex, particleCount: 0, breaksParry: true, carga: 0, noCombo: true, recargaAtb: token, sinAtb: true, sinVfx: true,
         });
         this.magia.tajoCorriente(sx, sz, f.x, f.y, prof.outerHex, i, pasos);
         this.audio.playSwordSfx('swoosh', { volume: 0.78, rate: SON_ARMA[wid].rate * (0.94 + i * 0.03) });
@@ -203,7 +213,7 @@ export function arteLegendario(this: JuramentoGame): void {
         else if (objetivo && trasOk) { x = ult.x; z = ult.z; }
         else { x = x0 + dirX * (1.6 + i * 0.2); z = z0 + dirZ * (1.6 + i * 0.2); }
         this.spawnSlashVfx(x, z, r, partes[i], WEAPONS[wid].element, undefined, prof.outerHex, {
-          coreHex: prof.coreHex, sparkHex: prof.sparkHex, particleCount: 0, breaksParry: true, carga: 0, noCombo: true, recargaAtb: token, sinVfx: true,
+          coreHex: prof.coreHex, sparkHex: prof.sparkHex, particleCount: 0, breaksParry: true, carga: 0, noCombo: true, recargaAtb: token, sinAtb: true, sinVfx: true,
         });
         this.audio.playSwordSfx('swish', { volume: 0.7, rate: SON_ARMA[wid].rate + i * 0.02 });
         if (i === pasos - 1) this.audio.playSwordSfx('crystal', { volume: 0.82, rate: 1.06 });
@@ -213,7 +223,7 @@ export function arteLegendario(this: JuramentoGame): void {
       this.magia.golpeEspecial('marea', x0, z0, f.x, f.y, prof.outerHex, prof.coreHex, prof.sparkHex, { largo: (def.alcance ?? 8) * alc * grande, ancho: r * 2, radio: r, dur: life });
       this.magia.restoEspecial('marea', x0, z0, f.x, f.y, prof.outerHex, prof.coreHex, prof.sparkHex, { largo: (def.alcance ?? 8) * alc * grande, ancho: r * 2, radio: r, espera: life });
       this.spawnProjectileVfx(x0, z0, f.x * vel, f.y * vel, life, r, total, WEAPONS[wid].element, def.estado?.id, prof.outerHex, false, true, false, 'ola', {
-        statusDuration: def.estado?.duracion, noCombo: true, recargaAtb: token, elementoParticulas: 'cuarzo', colorPropio: true, sinVfx: true,
+        statusDuration: def.estado?.duracion, noCombo: true, recargaAtb: token, sinAtb: true, elementoParticulas: 'cuarzo', colorPropio: true, sinVfx: true,
       });
       this.audio.playSwordSfx('swoosh', { volume: 0.88, rate: SON_ARMA[wid].rate });
       this.audio.playSwordSfx('swish', { volume: 0.6, rate: SON_ARMA[wid].rate * 1.04 });
@@ -233,7 +243,7 @@ export function arteLegendario(this: JuramentoGame): void {
         if (!this.lineaLibre(x0, z0, e.x, e.z)) continue;
         const inv = Boolean(e.invulnerable);
         this.damageEnemy(e, total, WEAPONS[wid].element, undefined, false, {
-          breaksParry: true, carga: 0, poiseMult: def.posturaMult ?? 3, noCombo: true, sinImpacto: true,
+          breaksParry: true, carga: 0, poiseMult: def.posturaMult ?? 3, noCombo: true, sinImpacto: true, sinAtb: true,
         });
         if (!inv) acerto();
       }
@@ -242,7 +252,7 @@ export function arteLegendario(this: JuramentoGame): void {
       this.magia.golpeEspecial('aguja', x0, z0, f.x, f.y, prof.outerHex, prof.coreHex, prof.sparkHex, { largo: len, ancho: r * 2, radio: r, dur: 0.55 });
       this.magia.restoEspecial('aguja', x0, z0, f.x, f.y, prof.outerHex, prof.coreHex, prof.sparkHex, { largo: len, ancho: r * 2, radio: r, espera: 0.55, dur: 1.45 });
       this.spawnProjectileVfx(x0, z0, f.x * vel, f.y * vel, life, r, total, WEAPONS[wid].element, undefined, prof.outerHex, false, true, false, 'esquirla', {
-        noCombo: true, recargaAtb: token, elementoParticulas: 'oro', colorPropio: true, sinVfx: true,
+        noCombo: true, recargaAtb: token, sinAtb: true, elementoParticulas: 'oro', colorPropio: true, sinVfx: true,
       });
       this.audio.playSwordSfx('swish', { volume: 0.85, rate: SON_ARMA[wid].rate });
       this.audio.playSwordSfx('crystal', { volume: 0.8, rate: 1.08 });

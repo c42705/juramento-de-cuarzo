@@ -62,6 +62,8 @@ try {
         g.rig.cancel?.(); g.keys.clear();
         g.hud.toastTimer = 0; g.hud.toastEl.classList.remove('visible');
         g.playerGroup.position.set(0, 0, 6); g.playerFacing.set(1, 0); g.rig.side = 1;
+        g.blockActive = false; g.shieldActiveTimer = 0; g.shieldCooldownTimer = 0; g.shieldPoise = 100;
+        g.hud?.updateShieldSkillHud?.(0, g.shieldMaxDuration, 0, g.shieldMaxCooldown, 100);
       };
       const arma = (id) => {
         const g = G(), p = P();
@@ -112,10 +114,27 @@ try {
     await pulsaL();
     await espera(`game.interno.progress.atb<0.35&&document.querySelector('#aro .especial').classList.contains('apagada')&&game.interno.arteCd>0`, 2500);
     const tras = await J(`const el=document.querySelector('#aro .especial');return {atb:+p.atb.toFixed(2),arteCd:+g.arteCd.toFixed(2),apagada:el.classList.contains('apagada'),lista:el.classList.contains('lista'),rig:g.rig.busy||g.rig.vista||''}`);
-    ok(`L lanza el especial de ${wid}, gasta ${coste} de ATB y apaga la linea`, Math.abs((antes - tras.atb) - coste) < 0.25 && tras.atb < 0.35 && tras.arteCd > 0.3 && tras.apagada && !tras.lista, { antes, ...tras });
+    const trasCompleto = await J(`const el=document.querySelector('#aro .especial');return {cd:+g.shieldCooldownTimer.toFixed(2),txt:el.textContent.trim(),act:+g.shieldActiveTimer.toFixed(2)}`);
+    ok(`L lanza el especial de ${wid}, gasta ${coste} de ATB, gasta el anillo y apaga la linea`, Math.abs((antes - tras.atb) - coste) < 0.25 && tras.atb < 0.35 && tras.arteCd > 0.3 && tras.apagada && !tras.lista && trasCompleto.act === 0 && trasCompleto.cd > 9 && /^L · .+ · \d+ s$/.test(trasCompleto.txt), { antes, ...tras, ...trasCompleto });
     estados.push(tras.apagada);
   }
   ok('la linea cambia de nombre con las nueve armas', nombresVistos.size === 9 && [...nombresVistos].every((x) => x.startsWith('L · ')), [...nombresVistos]);
+
+  // 1b. Sin anillo no hay especial ni escudo; aviso con segundos y sonido de cancelar; escudo alzado se baja; giro/respawn llenan el anillo
+  await ev(`(()=>{const g=game.interno,p=g.progress;EP.limpia();EP.arma('weapon.vado_blade');p.atb=4;g.shieldCooldownTimer=5.8;EP.enemigo();return 1})()`); await w(250);
+  const lineaEspera = await J(`const el=document.querySelector('#aro .especial');return {txt:el.textContent.trim(),apagada:el.classList.contains('apagada'),lista:el.classList.contains('lista')}`);
+  ok('si falta el anillo la linea muestra los segundos y sigue apagada', /^L · Corriente del Vado · \d+ s$/.test(lineaEspera.txt) && lineaEspera.apagada && !lineaEspera.lista, lineaEspera);
+  await ev(`(()=>{const g=game.interno;g.audio.uiSfx=((o)=>(k,...a)=>{window.ULTIMO_SONIDO=k;return o.call(g.audio,k,...a)})(g.audio.uiSfx);return 1})()`);
+  const cdAntes = await ev(`game.interno.shieldCooldownTimer`);
+  await pulsaL();
+  const bloqueado = await J(`const el=document.querySelector('#aro .especial');return {atb:+p.atb.toFixed(2),cd:+g.shieldCooldownTimer.toFixed(2),arteCd:+g.arteCd.toFixed(2),txt:el.textContent.trim(),toast:g.hud.toastEl.textContent.trim(),son:window.ULTIMO_SONIDO||''}`);
+  ok('con el anillo enfriando, L avisa «Especial listo en N s» con sonido de cancelar y no gasta ATB', bloqueado.atb === 4 && bloqueado.arteCd === 0 && Math.abs(bloqueado.cd - cdAntes) < 0.5 && /^Especial listo en \d+ s$/.test(bloqueado.toast) && bloqueado.son === 'cancel' && /^L · Corriente del Vado · \d+ s$/.test(bloqueado.txt), bloqueado);
+  await ev(`(()=>{const g=game.interno,p=g.progress;g.hud.toastTimer=0;g.hud.toastEl.classList.remove('visible');g.shieldCooldownTimer=0;p.atb=1;g.blockActive=true;g.shieldActiveTimer=8;g.escudo.levantar?.();g.attackCooldown=0;g.arteCd=0;g.arteLegendario();return 1})()`);
+  const alzado = await J(`return {atb:+p.atb.toFixed(2),block:g.blockActive,act:+g.shieldActiveTimer.toFixed(2),cd:+g.shieldCooldownTimer.toFixed(2)}`);
+  ok('lanzar el especial con el escudo alzado lo baja y gasta igual el anillo', Math.abs(alzado.atb - 0) < 0.05 && !alzado.block && alzado.act === 0 && alzado.cd > 9.5, alzado);
+  await ev(`(()=>{const g=game.interno;g.shieldCooldownTimer=6;g.blockActive=true;g.shieldActiveTimer=4;g.resetCombatState(true);return 1})()`);
+  const trasReset = await J(`return {cd:g.shieldCooldownTimer,act:g.shieldActiveTimer,block:g.blockActive,cls:g.hud.crystalRingsEl?.className||''}`);
+  ok('partida nueva o reaparecer: el anillo empieza lleno y sin enfriamiento', trasReset.cd === 0 && trasReset.act === 0 && !trasReset.block && !/shield-cooldown|shield-active/.test(trasReset.cls), trasReset);
 
   // 2. No tapa nada a 1280x720, 1600x900 ni en tactil
   const choques = () => ev(`(()=>{const el=document.querySelector('#aro .especial');const r=el.getBoundingClientRect();const mal=[];
@@ -147,7 +166,7 @@ try {
   await ev(`(()=>{const g=game.interno;g.enemies=[];return 1})()`);
   ok('al quedar fuera de combate sale el aviso', await espera(`game.interno.hud.toastEl.classList.contains('visible')&&game.interno.hud.toastEl.textContent.includes('Especial de')`, 2000));
   const av1 = await aviso();
-  ok('texto del aviso, tramos y duracion de 4 s', av1.txt === `Especial de ${nombreArma(w1)}: ${n1}. Pulsa L cuando tengas 1 tramo de ATB.` && av1.timer > 3.5 && av1.timer <= 4 && av1.marcas.includes(`especial_visto_${w1}`), av1);
+  ok('texto del aviso, tramos y duracion de 4 s', av1.txt === `Especial de ${nombreArma(w1)}: ${n1}. Pulsa L cuando tengas 1 tramo de ATB y el escudo listo: gasta el escudo.` && av1.timer > 3.5 && av1.timer <= 4 && av1.marcas.includes(`especial_visto_${w1}`), av1);
   await foto('aviso');
   await ev(`(()=>{const g=game.interno;g.hud.toastTimer=0;g.hud.toastEl.classList.remove('visible');return 1})()`); await w(80);
 
@@ -167,7 +186,7 @@ try {
   await ev(`(()=>{const g=game.interno;g.hud.dismissAcquisitionPopup();return 1})()`);
   ok('al cerrar la ventana de obtencion sale su aviso', await espera(`game.interno.hud.toastEl.classList.contains('visible')&&game.interno.hud.toastEl.textContent.includes('Especial de')`, 2000));
   const av2 = await aviso();
-  ok('el aviso de la segunda arma nombra la suya', av2.txt === `Especial de ${nombreArma(w2)}: ${n2}. Pulsa L cuando tengas 1 tramo de ATB.` && av2.marcas.includes(`especial_visto_${w2}`), av2);
+  ok('el aviso de la segunda arma nombra la suya', av2.txt === `Especial de ${nombreArma(w2)}: ${n2}. Pulsa L cuando tengas 1 tramo de ATB y el escudo listo: gasta el escudo.` && av2.marcas.includes(`especial_visto_${w2}`), av2);
   await ev(`(()=>{const g=game.interno;g.hud.toastTimer=0;g.hud.toastEl.classList.remove('visible');return 1})()`); await w(80);
 
   // 3c. las nueve armas: aviso una vez cada una (1 tramo o 2 en legendarias)
@@ -178,7 +197,7 @@ try {
     await ev(`(()=>{const g=game.interno,p=g.progress;EP.limpia();EP.arma('${wid}');p.atb=0;return 1})()`);
     const salio = await espera(`game.interno.hud.toastEl.classList.contains('visible')&&game.interno.hud.toastEl.textContent.includes('Especial de')`, 2000);
     const a = await aviso();
-    const esperado = `Especial de ${nombreArma(wid)}: ${nombre}. Pulsa L cuando tengas ${coste} tramo${coste === 1 ? '' : 's'} de ATB.`;
+    const esperado = `Especial de ${nombreArma(wid)}: ${nombre}. Pulsa L cuando tengas ${coste} tramo${coste === 1 ? '' : 's'} de ATB y el escudo listo: gasta el escudo.`;
     ok(`aviso de ${wid} (${coste} tramo${coste === 1 ? '' : 's'})`, salio && a.txt === esperado && a.timer > 3.5 && a.timer <= 4 && a.marcas.filter((m) => m === `especial_visto_${wid}`).length === 1, { txt: a.txt, timer: a.timer, esperado });
     avisosDados.push(wid);
     await ev(`(()=>{const g=game.interno;g.hud.toastTimer=0;g.hud.toastEl.classList.remove('visible');return 1})()`); await w(60);
@@ -213,7 +232,7 @@ try {
   await tecla('KeyQ', 'q', 81); await w(200); await tecla('Digit1', '1', 49);
   ok('paso 3: cambia y lanza otra seguida', await espera(`game.interno.practica?.paso===3`, 3000));
   const pasoTut = await J(`const pan=document.getElementById('practica');return {paso:g.practica.paso,atb:+p.atb.toFixed(3),max:g.maxAtb,tramos:pan.querySelectorAll('div').length,filas:[...pan.querySelectorAll('div')].map(d=>({txt:d.textContent.trim(),ok:d.classList.contains('ok'),ya:d.classList.contains('ya'),kbd:d.querySelector('kbd')?.textContent||''}))}`);
-  ok('paso final del especial con ATB lleno y el glifo L en el panel', pasoTut.paso === 3 && pasoTut.atb >= pasoTut.max - 0.001 && pasoTut.tramos === 4 && pasoTut.filas[3].ya && pasoTut.filas[3].txt.includes('Lanza el especial') && pasoTut.filas[3].kbd === 'L', pasoTut);
+  ok('paso final del especial con ATB y anillo llenos y el glifo L en el panel', pasoTut.paso === 3 && pasoTut.atb >= pasoTut.max - 0.001 && pasoTut.tramos === 4 && pasoTut.filas[3].ya && pasoTut.filas[3].txt.includes('Lanza el especial') && pasoTut.filas[3].txt.includes('escudo') && pasoTut.filas[3].kbd === 'L', pasoTut);
   await foto('tutorial');
   await pulsaL();
   ok('lanzar el especial con L supera la practica', await espera(`game.interno.practica===null&&game.interno.progress.tutorialArmas`, 5000));

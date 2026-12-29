@@ -113,9 +113,10 @@ function sigue(g: JuramentoGame, p: Practica, dt: number): void {
   for (const e of g.progress.equipos) e.atb = Math.min(CARGA_MAX, e.atb + dt * 2.5);
   g.progress.atb = Math.min(g.maxAtb, g.progress.atb + dt * 2.5);
   if (p.paso === 3) {
-    // aqui se aprende el especial, no a ahorrar carga: el ATB esta lleno para ese paso
+    // aqui se aprende el especial, no a ahorrar carga: el ATB y el anillo del escudo estan listos para ese paso
     g.progress.atb = g.maxAtb;
     for (const e of g.progress.equipos) e.atb = CARGA_MAX;
+    g.shieldCooldownTimer = 0;
   }
   if (p.muneco.hp < VIDA) { p.muneco.hp = VIDA; p.golpe = 0.35; }
   p.muneco.statuses = [];
@@ -169,6 +170,7 @@ function avanza(g: JuramentoGame, p: Practica): void {
   if (p.paso === 3) {
     g.progress.atb = g.maxAtb;
     for (const e of g.progress.equipos) e.atb = CARGA_MAX;
+    g.shieldCooldownTimer = 0;
   }
   g.audio.uiSfx('confirm');
   pinta(p);

@@ -89,7 +89,7 @@ try {
       e.hp = e.maxHp = 1e9; e.cooldown = 999; e.specialCooldown = 999; e.telegraph = 0; e.dead = false;
     })()`);
     await w(700);
-    await ev(`(() => { __F.frames = []; __F.lastT = 0; __F.rec = true; const g = window.game.interno; g.progress.atb = 4; g.attackCooldown = 0; g.arteCd = 0; g.progress.hp = g.progress.maxHp; g.arteLegendario(); })()`);
+    await ev(`(() => { __F.frames = []; __F.lastT = 0; __F.rec = true; const g = window.game.interno; g.progress.atb = 4; g.attackCooldown = 0; g.arteCd = 0; g.shieldCooldownTimer = 0; g.progress.hp = g.progress.maxHp; g.arteLegendario(); })()`);
     await w(MS);
     const raw = await ev(`(() => { __F.rec = false; const f = [...__F.frames].sort((a,b)=>a-b); const mean = f.reduce((s,v)=>s+v,0)/Math.max(1,f.length); return { n: f.length, fps: mean>0?1000/mean:0, avgMs: mean, p95Ms: (f[Math.floor(f.length*0.95)]??0), p99Ms: (f[Math.floor(f.length*0.99)]??0), maxMs: (f[f.length-1]??0), over33: f.filter(x=>x>33).length, calls: __F.calls, tris: __F.tris, programs: __F.programs, textures: __F.textures, jsHeapMB: performance.memory ? performance.memory.usedJSHeapSize/1048576 : 0 }; })()`);
     out[nombre] = { arma, fps: r1(raw.fps), avgMs: r2(raw.avgMs), p95Ms: r2(raw.p95Ms), p99Ms: r2(raw.p99Ms), maxMs: r2(raw.maxMs), over33: raw.over33, calls: Math.round(raw.calls), tris: Math.round(raw.tris), programs: Math.round(raw.programs), textures: Math.round(raw.textures), jsHeapMB: r2(raw.jsHeapMB) };

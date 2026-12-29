@@ -126,7 +126,9 @@ export function spawnSlashVfx(this: JuramentoGame,
     statusDuration?: number;
     poiseMult?: number;
     noCombo?: boolean;
-    recargaAtb?: { hecha: boolean };
+    recargaAtb?: { hecha: boolean; monto?: number };
+    /** Golpe de un especial: no devuelve ATB por si mismo */
+    sinAtb?: boolean;
     /** ya lo dibuja LegendVfx: sin particulas ni destello */
     sinVfx?: boolean;
   }
@@ -185,6 +187,7 @@ export function spawnSlashVfx(this: JuramentoGame,
     poiseMult: opts?.poiseMult,
     noCombo: opts?.noCombo,
     recargaAtb: opts?.recargaAtb,
+    sinAtb: opts?.sinAtb,
     sinVfx: opts?.sinVfx,
   });
 }
@@ -201,7 +204,8 @@ export function spawnRingVfx(this: JuramentoGame,
   breaksParry = false,
   unblockable = false,
   secondaryStatus?: ActiveVfx['secondaryStatus'],
-  ignoresDefRatio?: number
+  ignoresDefRatio?: number,
+  sinAtb = false
 ): void {
   const mat = sacaRingMat(color);
   const mesh = new THREE.Mesh(RING_GEO, mat);
@@ -233,6 +237,7 @@ export function spawnRingVfx(this: JuramentoGame,
     breaksParry,
     unblockable,
     colorHex: color,
+    sinAtb,
   });
 }
 
@@ -251,7 +256,7 @@ export function spawnProjectileVfx(this: JuramentoGame,
   breaksParry = false,
   unblockable = false,
   forma?: Forma,
-  extra?: { statusDuration?: number; poiseMult?: number; noCombo?: boolean; recargaAtb?: { hecha: boolean }; elementoParticulas?: import('../systems/formas').ElementoParticula | 'escarcha'; colorPropio?: boolean; sinVfx?: boolean }
+  extra?: { statusDuration?: number; poiseMult?: number; noCombo?: boolean; recargaAtb?: { hecha: boolean; monto?: number }; sinAtb?: boolean; elementoParticulas?: import('../systems/formas').ElementoParticula | 'escarcha'; colorPropio?: boolean; sinVfx?: boolean }
 ): void {
   const sinVfx = Boolean(extra?.sinVfx);
   const mesh: THREE.Object3D = sinVfx ? new THREE.Object3D() : creaProyectil(element, color, vx, vz, forma === 'ola' ? 2.3 : fromEnemy ? 1.25 : 1.6, this.camera.quaternion, forma);
@@ -287,6 +292,7 @@ export function spawnProjectileVfx(this: JuramentoGame,
     poiseMult: extra?.poiseMult,
     noCombo: extra?.noCombo,
     recargaAtb: extra?.recargaAtb,
+    sinAtb: extra?.sinAtb,
     sinVfx,
   });
 }
@@ -412,10 +418,11 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
                 poiseMult: v.poiseMult,
                 noCombo: v.noCombo,
                 sinImpacto: v.sinVfx,
+                sinAtb: v.sinAtb,
               });
               if (v.recargaAtb && !v.recargaAtb.hecha) {
                 v.recargaAtb.hecha = true;
-                this.progress.atb = Math.min(this.maxAtb, this.progress.atb + 0.5);
+                this.progress.atb = Math.min(this.maxAtb, this.progress.atb + (v.recargaAtb.monto ?? 0.5));
               }
             }
           }

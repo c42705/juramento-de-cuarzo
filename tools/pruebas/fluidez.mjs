@@ -539,7 +539,7 @@ async function preparaJefe(ev, zone, x, z, weapon, fase) {
         const d = Math.hypot(dx, dz) || 1;
         g.playerFacing.set(dx / d, dz / d);
       }
-      if (paso === 0) { g.arteCd = 0; g.arteLegendario(); }
+      if (paso === 0) { g.arteCd = 0; g.shieldCooldownTimer = 0; g.arteLegendario(); }
       else if (g.attackCooldown <= 0) g.golpea(paso % 3 === 0 ? 'f' : 'd');
       paso++;
     }, 240);

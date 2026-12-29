@@ -106,7 +106,8 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
         weather: this.weather,
       },
       'none',
-      0
+      0,
+      this.shieldCooldownTimer
     );
     actualizaCamara(this, rawDt, camDist);
     this.alignAllBillboardsToCamera();
@@ -485,7 +486,8 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
     bossHud,
     envHud,
     activeModifier,
-    this.currentZone?.id === 'altar_helado' ? this.altar.frio : 0
+    this.currentZone?.id === 'altar_helado' ? this.altar.frio : 0,
+    this.shieldCooldownTimer
   );
 }
 
