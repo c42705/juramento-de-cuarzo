@@ -4,7 +4,7 @@ import { completada } from '../contenido/motor';
 import { ESTILO_INICIAL, estiloValido, type EstiloMundo } from '../data/estilos';
 import { EQUIPMENT, ITEMS, WEAPONS } from '../data/items';
 import { ordenValido } from '../data/hechizosArma';
-import { CRAFT_RECIPES, RECETAS_INICIALES, recetasHeredadas } from '../data/recipes';
+import { CRAFT_RECIPES, idCofreDe, RECETAS_COFRE, RECETAS_INICIALES, recetasHeredadas } from '../data/recipes';
 import { deleteState, loadState, saveState } from '@pillowfort/web-kit/platform';
 import { idiomaInicial } from '../i18n';
 import { reparaLlaves } from '../juego/llaves';
@@ -244,6 +244,14 @@ export async function loadProgress(clave = SAVE_KEY): Promise<{ hasSave: boolean
       if (fragmentos[frag] && !discoveredRecipes.includes(receta)) discoveredRecipes.push(receta);
     if (((inventory.verdict_part_1 ?? 0) > 0 || (inventory.verdict_part_2 ?? 0) > 0 || (inventory.verdict_part_3 ?? 0) > 0) && !discoveredRecipes.includes('craft_night_verdict')) {
       discoveredRecipes.push('craft_night_verdict');
+    }
+    // Partidas viejas que ya abrieron cofres con receta reciben las recetas correspondientes
+    for (const [clave, recId] of Object.entries(RECETAS_COFRE)) {
+      const [z, idx] = clave.split(':');
+      const id = idCofreDe(z as ZoneId, Number(idx));
+      if (id && mazmorras.includes(`${z}:${id}`) && recetasValidas.has(recId) && !discoveredRecipes.includes(recId)) {
+        discoveredRecipes.push(recId);
+      }
     }
     const reyVencidoAntes = bossesDefeated.rey_ciego && !hasPending('rey_ciego');
     const ojosAbiertos = Boolean(raw.ojosAbiertos) || reyVencidoAntes;

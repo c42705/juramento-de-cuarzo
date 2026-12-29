@@ -27,7 +27,7 @@ import { LegendVfx } from './systems/legendVfx';
 import { creaProyectil, liberaProyectil } from './systems/proyectiles';
 import { ComboGuia } from './ui/comboGuia';
 import { BotonArte } from './ui/botonArte';
-import { transicionZona } from './ui/fundido';
+import { estadoFundido, transicionZona } from './ui/fundido';
 import { inputProfile } from './systems/inputProfile';
 import type { BuiltZone, SharedTextures } from './world/zones';
 import { Scenery, disposeObject, warningTexture } from './world/scenery';
@@ -81,6 +81,7 @@ export async function boot(this: JuramentoGame): Promise<void> {
       onEligeEquipo: (i) => this.eligeEquipo(i),
       onInteractClick: () => this.triggerInteract(),
       onOpenMenu: (tab) => {
+        if (this.screen === 'playing' && estadoFundido() === 'salir') return;
         this.audio.uiSfx('confirm', 1.0, 'menu_abrir');
         this.openMenu(tab);
       },
@@ -235,7 +236,7 @@ export async function boot(this: JuramentoGame): Promise<void> {
           if (poiTitle) {
             this.hud.toast(_t('principal.viaje_rapido', { p0: poiTitle }), 2.4);
           }
-        }, () => this.screen !== 'gameover' && this.screen !== 'title' && this.screen !== 'ending');
+        }, () => this.screen === 'playing');
       },
       onBuyItem: (shopId, itemId, kind) => this.buyFromShop(shopId, itemId, kind),
       onSellItem: (itemId, kind) => this.sellInShop(itemId, kind),

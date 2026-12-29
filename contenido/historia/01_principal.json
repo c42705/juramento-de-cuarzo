@@ -180,7 +180,8 @@
         "vencido:centinela o vencido:rey_ciego",
         "marca:puesta_bosque o visitada:alto_sello o vencido:rey_ciego",
         "marca:puesta_minas o visitada:alto_sello o vencido:rey_ciego",
-        "marca:puesta_cumbres o visitada:alto_sello o vencido:rey_ciego"
+        "marca:puesta_cumbres o visitada:alto_sello o vencido:rey_ciego",
+        "tiene:crystal_shard_main o visitada:alto_sello o vencido:rey_ciego"
       ],
       "completa": "vencido:rey_ciego",
       "pasos": [
