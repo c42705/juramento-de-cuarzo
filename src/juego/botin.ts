@@ -5,6 +5,8 @@ import { playerEconomy } from '../systems/economy';
 import { RAREZAS } from '../systems/lootTable';
 import { ordenArma } from '../systems/equipos';
 import { saveProgress } from '../systems/storage';
+import { uneEsquirla } from './abadesa';
+import { revisaMisiones } from './historia';
 import type { ArmorId, AccessoryId, PendingBossDrop, WeaponId, ZoneId } from '../types';
 import { nombreConRareza, precio, rarezaBotin } from '../ui/objetos';
 import { disposeObject, warningTexture } from '../world/scenery';
@@ -473,6 +475,8 @@ export function collectBossDrop(this: JuramentoGame, drop: PendingBossDrop): voi
   if (grantedNames.length > 0) {
     this.hud.toast(_t('juego.botin.recogido', { p0: grantedNames.join(', ') }), 3.0, true);
   }
+  uneEsquirla(this);
+  revisaMisiones(this);
   this.refreshQuestMarkers();
   void saveProgress(this.snapshotProgress());
 }

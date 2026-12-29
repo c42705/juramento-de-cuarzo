@@ -1,0 +1,339 @@
+{
+  "voces": {
+    "abadesa": { "nombre": "Abadesa de Alto Sello", "retrato": "abadesa" },
+    "pagina_libro": { "nombre": "Página del Libro del Sello" }
+  },
+  "misiones": {
+    "sq_velas": {
+      "tipo": "secundaria",
+      "titulo": "Las velas de la vigilia",
+      "resumen": "Enciende las tres velas apagadas por la tormenta alrededor de la puerta, en Vega de Cuarzo.",
+      "descripcion": "Enciende las tres velas apagadas por la tormenta alrededor de la puerta, en [[q:sq_velas:Vega de Cuarzo]].",
+      "zona": "vega_cuarzo",
+      "senala": "abadesa_vega",
+      "disponible": "siempre",
+      "completa": "marca:velas_hechas",
+      "pasos": [
+        {
+          "si": "no marca:velas_pedidas",
+          "texto": "Ve a Vega de Cuarzo, al norte de Prados de Ceniza, y habla con la Abadesa junto a la subida a Alto Sello."
+        },
+        {
+          "si": "no marca:velas_todas",
+          "cuenta": ["marca:vela_oeste", "marca:vela_este", "marca:vela_sur"],
+          "texto": "Enciende las tres velas de la vigilia alrededor de la puerta ({hechas}/3)."
+        },
+        {
+          "texto": "Vuelve con la Abadesa cuando las tres velas ardan."
+        }
+      ]
+    }
+  },
+  "personajes": {
+    "abadesa_vega": {
+      "zona": "vega_cuarzo",
+      "x": 3,
+      "z": -16,
+      "etiqueta": "Hablar con la Abadesa",
+      "imagen": "abadesa",
+      "aparece": "no vencido:rey_ciego",
+      "dialogo": [
+        { "si": ["marca:velas_hechas", "tiene:crystal_shard_main"], "pon": "abadesa_lista" },
+        { "si": ["marca:velas_hechas", "marca:abadesa_esquirla", "vencido:maren o tiene:shard_half_maren"], "pon": "abadesa_pistas_unir" },
+        { "si": ["marca:velas_hechas", "marca:abadesa_esquirla"], "pon": "abadesa_pistas_maren" },
+        { "si": ["marca:pagina_sin_leer"], "pon": "abadesa_pagina_opcion" },
+        { "si": ["marca:velas_todas", "no tiene:crystal_shard_main", "no marca:abadesa_esquirla"], "pon": "abadesa_entrega_mitad" },
+        { "si": ["marca:velas_todas", "tiene:crystal_shard_main", "no marca:velas_hechas"], "pon": "abadesa_pistas_vieja" },
+        { "si": ["marca:velas_pedidas", "no marca:velas_todas"], "pon": "abadesa_velas_faltan" },
+        { "si": "marca:abadesa_conocida", "pon": "abadesa_velas_pedido" },
+        { "pon": "abadesa_saludo" }
+      ]
+    },
+    "abadesa": {
+      "zona": "alto_sello",
+      "x": -6,
+      "z": 15,
+      "etiqueta": "Hablar con la Abadesa",
+      "imagen": "abadesa",
+      "aparece": "vencido:rey_ciego",
+      "dialogo": [
+        { "pon": "abadesa_revelacion" }
+      ]
+    }
+  },
+  "dialogos": {
+    "abadesa_saludo": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "Pasa, hija. Deja el barro de Vado Ceniza en el umbral: aquí el suelo no tiembla. Sé lo que llevas en la palma y sé lo que significa. No la escondas; en esta casa sabemos leer la marca y sabemos esperar." },
+        { "quien": "abadesa", "texto": "El Rey Ciego guarda el altar desde hace más años de los que la Iglesia quiere contar. No tengas prisa por subir: él no se deja impresionar por las prisas." }
+      ],
+      "opciones": [
+        { "texto": "«¿Qué es el Rey Ciego?»", "va": "abadesa_rey", "haz": ["marca:abadesa_conocida"] },
+        { "texto": "«¿Qué significa la marca?»", "va": "abadesa_marca", "haz": ["marca:abadesa_conocida"] },
+        { "texto": "«¿Necesitas algo?»", "va": "abadesa_velas_pedido", "haz": ["marca:abadesa_conocida"] },
+        { "texto": "Marcharse", "haz": ["marca:abadesa_conocida"] }
+      ]
+    },
+    "abadesa_rey": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "Antes de que la Iglesia tuviera peajes, tres custodios juraron no cerrar nunca los ojos. Al que guarda le toca la veta; a la que cría, lo que vive en el fondo; al que mira, el altar. No son monstruos, hija, aunque la Iglesia lo predique: son los que siguen velando." },
+        { "quien": "abadesa", "texto": "El que mira es el Rey Ciego. Fue el primer testigo y juró no cerrar los ojos hasta ver el sello completo. La Iglesia lo llama hereje porque dijo que el sello no se cobra, se vive... y porque cumplió el juramento demasiado bien." },
+        { "quien": "abadesa", "texto": "Lleva tanto tiempo mirando que los ojos se le han vuelto cristal. Ve demasiado; por eso el altar solo responde a quien no parpadea. Cuando te plantes ante él, no esperes que te hable: mide lo que ve, no lo que oye." }
+      ],
+      "opciones": [
+        { "texto": "«¿Qué significa la marca?»", "va": "abadesa_marca" },
+        { "texto": "«¿Necesitas algo?»", "va": "abadesa_velas_pedido" },
+        { "texto": "Marcharse" }
+      ]
+    },
+    "abadesa_marca": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "La marca es una astilla de la Madre que nace contigo. Late cuando el cristal está cerca y te permite mirarlo sin apartar los ojos. No es una enfermedad, hija." },
+        { "quien": "abadesa", "texto": "A las niñas que nacen con ella las llamamos Cuartas. Esta casa las cría para lo que la Madre pida de ellas. No es una maldición: es la herencia más alta que puede tocarle a una mujer." }
+      ],
+      "opciones": [
+        { "texto": "«¿Qué es el Rey Ciego?»", "va": "abadesa_rey" },
+        { "texto": "«¿Necesitas algo?»", "va": "abadesa_velas_pedido" },
+        { "texto": "Marcharse" }
+      ]
+    },
+    "abadesa_velas_pedido": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "La tormenta de anoche apagó las tres velas de la vigilia que rodean la puerta de esta casa, mi niña. Sin ellas la vigilia queda a oscuras. Ayuda a esta pobre anciana para no faltar a la renovación del juramento." },
+        { "quien": "abadesa", "texto": "Por favor, enciende las tres alrededor de la puerta. Cuando ardan, vuelve: tengo algo que decirte." }
+      ],
+      "opciones": [
+        { "texto": "«¿Y qué gano yo si las enciendo?»", "va": "abadesa_encargo" },
+        { "texto": "«Las enciendo. Tú espera aquí.»", "haz": ["marca:abadesa_conocida", "marca:velas_pedidas"] }
+      ]
+    },
+    "abadesa_encargo": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "Te estábamos esperando, hija. La marca de tu palma no engaña, y esta casa lleva años contando los días. Has llegado hasta aquí. Eres la Cuarta." },
+        { "quien": "abadesa", "texto": "El juramento se sostiene en tres custodios que no cierran los ojos: el que guarda la veta, la que cría lo que hay en la Sima y el que mira el altar." },
+        { "quien": "abadesa", "texto": "Cuando uno flaquea, se le releva. La Nodriza ya no puede sola con lo que hay en el fondo, y por eso la Cuarta ocupa su silla. Esa es la renovación." },
+        { "quien": "abadesa", "texto": "Ahora te toca a ti. No es un castigo: es el honor más alto que esta casa sabe dar a una hija." },
+        { "quien": "abadesa", "texto": "La tormenta de anoche apagó las tres velas de la vigilia que rodean la puerta de esta casa, hija. Sin ellas la vigilia queda a oscuras, y esta casa no puede darte lo que guarda para la renovación." },
+        { "quien": "abadesa", "texto": "Enciende las tres alrededor de la puerta, en cualquier orden. Cuando ardan, vuelve a por lo que esta casa guarda. No dejes ninguna apagada, hija: las tres cuentan." }
+      ],
+      "opciones": [
+        { "texto": "«Las enciendo. Tú espera aquí.»", "haz": ["marca:abadesa_conocida", "marca:velas_pedidas"] }
+      ]
+    },
+    "abadesa_velas_faltan": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "Aún faltan velas, hija. Las tres que rodean la puerta tienen que arder para que la vigilia vuelva a sostenerse. Enciéndelas y vuelve, mi niña." }
+      ],
+      "opciones": [
+        { "texto": "Marcharse" }
+      ]
+    },
+    "abadesa_pagina_encontrada": {
+      "lineas": [
+        { "quien": "pagina_libro", "texto": "Has encontrado la [[q:sq_velas:Página del Libro del Sello]]. Una hoja del Libro, está arrancada. Puedes leerla o guardarla sin leer." }
+      ],
+      "opciones": [
+        { "texto": "Leerla", "va": "abadesa_pagina_leer", "haz": ["dar:pagina_libro_sello", "marca:pagina_leida"] },
+        { "texto": "Guardarla sin leer", "haz": ["dar:pagina_libro_sello", "marca:pagina_sin_leer"] }
+      ]
+    },
+    "abadesa_pagina_leer": {
+      "lineas": [
+        { "quien": "pagina_libro", "texto": "Año 1421 de Nuestro Señor, día Saturnino del mes primero. Asiento de cuentas del Libro del Sello. Pueblo de Vado Ceniza: se entrega una niña de siete años con una marca en la palma, como colateral de pago." },
+        { "quien": "pagina_libro", "texto": "Salda la deuda de trescientas monedas; restan dos cosechas pendientes. Cuenta cerrada. (El nombre de la niña queda tachado y no se lee)." }
+      ],
+      "opciones": [
+        { "texto": "Guardarla" }
+      ]
+    },
+    "abadesa_pagina_opcion": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "¿Traes una hoja del Libro, hija? No me digas si la has leído; se te nota en la cara." }
+      ],
+      "opciones": [
+        {
+          "texto": "Devolver la página",
+          "si": "tiene:pagina_libro_sello",
+          "va": "abadesa_pagina_devuelta",
+          "haz": ["quitar:pagina_libro_sello", "monedas:120", "marca:pagina_entregada", "desmarca:pagina_sin_leer"]
+        },
+        {
+          "texto": "Quedártela",
+          "va": "abadesa_pagina_quedarse",
+          "haz": ["marca:pagina_leida", "desmarca:pagina_sin_leer"]
+        }
+      ]
+    },
+    "abadesa_pagina_devuelta": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "Hiciste bien en no leerla, hija. No era el momento. Toma; no es mucho, pero espero que en algo te sirva. Lo que esa hoja dice no cambia por leerlo hoy o mañana." }
+      ],
+      "opciones": [
+        { "texto": "Continuar", "si": ["marca:velas_todas", "no tiene:crystal_shard_main", "no marca:abadesa_esquirla"], "va": "abadesa_entrega_mitad" },
+        { "texto": "Continuar", "si": ["marca:velas_todas", "tiene:crystal_shard_main", "no marca:velas_hechas"], "va": "abadesa_pistas_vieja" },
+        { "texto": "Marcharse" }
+      ]
+    },
+    "abadesa_pagina_quedarse": {
+      "lineas": [
+        { "quien": "sela", "texto": "Me la quedo." },
+        { "quien": "pagina_libro", "texto": "Año 1421 de Nuestro Señor, día Saturnino del mes primero. Asiento de cuentas del Libro del Sello. Pueblo de Vado Ceniza: se entrega una niña de siete años con una marca en la palma, como colateral de pago." },
+        { "quien": "pagina_libro", "texto": "Salda la deuda de trescientas monedas; restan dos cosechas pendientes. Cuenta cerrada. (El nombre de la niña queda tachado y no se lee)." }
+      ],
+      "opciones": [
+        { "texto": "Continuar", "si": ["marca:velas_todas", "no tiene:crystal_shard_main", "no marca:abadesa_esquirla"], "va": "abadesa_entrega_mitad" },
+        { "texto": "Continuar", "si": ["marca:velas_todas", "tiene:crystal_shard_main", "no marca:velas_hechas"], "va": "abadesa_pistas_vieja" },
+        { "texto": "Marcharse" }
+      ]
+    },
+    "abadesa_entrega_mitad": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "Las tres velas arden. La vigilia vuelve a sostenerse, hija. Toma esto. Guárdala donde no la vean; no todos en esta casa entenderían por qué te la entrego." },
+        { "quien": "abadesa", "texto": "No está entera. La otra mitad no está aquí. Escucha bien lo que te diré." }
+      ],
+      "opciones": [
+        {
+          "texto": "Recibir su mitad de la Esquirla",
+          "si": "vencido:maren o tiene:shard_half_maren",
+          "va": "abadesa_reliquia_unir",
+          "haz": ["dar:shard_half_abadesa", "marca:abadesa_esquirla", "marca:velas_hechas", "marca:abadesa_pistas"]
+        },
+        {
+          "texto": "Recibir su mitad de la Esquirla",
+          "si": ["no vencido:maren", "no tiene:shard_half_maren"],
+          "va": "abadesa_reliquia",
+          "haz": ["dar:shard_half_abadesa", "marca:abadesa_esquirla", "marca:velas_hechas", "marca:abadesa_pistas"]
+        },
+        { "texto": "«¿Qué es la Esquirla?»", "va": "abadesa_que_es" }
+      ]
+    },
+    "abadesa_que_es": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "La Esquirla del Sello es una astilla que esta casa arrancó a la Madre hace siglos. Con ella se firma cada vigilia, hija. Sin ella, el juramento no sería más que una promesa de labios." },
+        { "quien": "abadesa", "texto": "Y con ella se rompe cada juramento. Por eso no se entrega a cualquiera: solo la Cuarta puede sostenerla sin que le pese. Es un arma de dos filos: sirve para atar y para cortar. Esta casa solo la pone en manos de quien viene a renovar la vigilia." }
+      ],
+      "opciones": [
+        {
+          "texto": "Recibir su mitad",
+          "si": "vencido:maren o tiene:shard_half_maren",
+          "va": "abadesa_reliquia_unir",
+          "haz": ["dar:shard_half_abadesa", "marca:abadesa_esquirla", "marca:velas_hechas", "marca:abadesa_pistas"]
+        },
+        {
+          "texto": "Recibir su mitad",
+          "si": ["no vencido:maren", "no tiene:shard_half_maren"],
+          "va": "abadesa_reliquia",
+          "haz": ["dar:shard_half_abadesa", "marca:abadesa_esquirla", "marca:velas_hechas", "marca:abadesa_pistas"]
+        },
+        { "texto": "Dejarla en la abadía", "va": "abadesa_rechazo", "haz": ["marca:abadesa_rechazada"] }
+      ]
+    },
+    "abadesa_rechazo": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "Como quieras, hija. Mi mitad de la Esquirla seguirá en su relicario hasta que estés lista. Vuelve cuando quieras subir: el altar no se irá a ninguna parte, y esta casa sabe esperar." }
+      ],
+      "opciones": [
+        { "texto": "Marcharse" }
+      ]
+    },
+    "abadesa_reliquia": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "Toma mi mitad de la Esquirla del Sello. Guárdala donde no te la vean; no todos en esta casa entenderían por qué se te entrega. Y recuerda lo que te he dicho: si el Rey Ciego aún respira, no toques el cristal." },
+        { "quien": "abadesa", "texto": "Sube entera, hija. Que la Madre te recuerde." }
+      ],
+      "opciones": [
+        { "texto": "Escuchar las pistas", "va": "abadesa_pistas_maren" }
+      ]
+    },
+    "abadesa_reliquia_unir": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "Toma mi mitad de la Esquirla del Sello. Guárdala donde no te la vean; no todos en esta casa entenderían por qué se te entrega. Y recuerda lo que te he dicho: si el Rey Ciego aún respira, no toques el cristal." },
+        { "quien": "abadesa", "texto": "Sube entera, hija. Que la Madre te recuerde." }
+      ],
+      "opciones": [
+        { "texto": "Escuchar las pistas", "va": "abadesa_pistas_unir" }
+      ]
+    },
+    "abadesa_pistas_maren": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "La otra mitad de la Esquirla la tiene Maren. Se la llevó al fondo de la Sima cuando bajó al pozo. Baja a buscarla; estoy segura de que estará contenta de verte." },
+        { "quien": "abadesa", "texto": "En el Bosque Petrificado queda un viejo al que el ámbar no dejó morir. Guarda una pieza de la puerta. No te la dará por las buenas: es un viejo testarudo." },
+        { "quien": "abadesa", "texto": "En las Minas de Cuarzo sigue perforando uno a quien nadie le paga... Quiso encontrar el origen de la veta, y guarda una pieza de esta puerta, si no la ha perdido." },
+        { "quien": "abadesa", "texto": "En las Cumbres Heladas hay uno que juzga a golpe de campana. Ese lugar es tan frío como su corazón. Prepárate bien." },
+        { "quien": "abadesa", "texto": "Ninguno de los que guardan las piezas te las entregará por las buenas. Confiamos en ti." }
+      ],
+      "opciones": [
+        { "texto": "Marcharse" }
+      ]
+    },
+    "abadesa_pistas_unir": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "¿Tienes la otra mitad? Significa que Maren cayó, y su mitad está en tu poder. Junta la mía con la suya: la Esquirla del Sello se une sola." },
+        { "quien": "abadesa", "texto": "En el Bosque Petrificado queda un viejo al que el ámbar no dejó morir. Guarda una pieza de la puerta. No te la dará por las buenas: es un viejo testarudo." },
+        { "quien": "abadesa", "texto": "En las Minas de Cuarzo sigue perforando uno a quien nadie le paga... Quiso encontrar el origen de la veta, y guarda una pieza de esta puerta, si no la ha perdido." },
+        { "quien": "abadesa", "texto": "En las Cumbres Heladas hay uno que juzga a golpe de campana. Ese lugar es tan frío como su corazón. Prepárate bien." },
+        { "quien": "abadesa", "texto": "Ninguno de los que guardan las piezas te las entregará por las buenas. Confiamos en ti." }
+      ],
+      "opciones": [
+        { "texto": "Marcharse" }
+      ]
+    },
+    "abadesa_pistas_vieja": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "Las tres velas arden. La vigilia vuelve a sostenerse, hija. Ya llevas la Esquirla del Sello entera. Escucha bien lo que te diré." },
+        { "quien": "abadesa", "texto": "En el Bosque Petrificado queda un viejo al que el ámbar no dejó morir. Guarda una pieza de la puerta. No te la dará por las buenas: es un viejo testarudo." },
+        { "quien": "abadesa", "texto": "En las Minas de Cuarzo sigue perforando uno a quien nadie le paga... Quiso encontrar el origen de la veta, y guarda una pieza de esta puerta, si no la ha perdido." },
+        { "quien": "abadesa", "texto": "En las Cumbres Heladas hay uno que juzga a golpe de campana. Ese lugar es tan frío como su corazón. Prepárate bien." },
+        { "quien": "abadesa", "texto": "Ninguno de los que guardan las piezas te las entregará por las buenas. Confiamos en ti." }
+      ],
+      "opciones": [
+        { "texto": "Marcharse", "haz": ["marca:velas_hechas", "marca:abadesa_pistas"] }
+      ]
+    },
+    "abadesa_lista": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "Ya llevas la Esquirla del Sello entera. El altar está arriba, en la nave vieja; si el Rey Ciego aún respira, no toques el cristal hasta que deje de hacerlo." },
+        { "quien": "abadesa", "texto": "No te detengas ahora, hija. Esta casa ha esperado años por esto. Sube entera." }
+      ],
+      "opciones": [
+        { "texto": "Recordar las pistas", "va": "abadesa_pistas_piezas" },
+        { "texto": "Marcharse" }
+      ]
+    },
+    "abadesa_pistas_piezas": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "En el Bosque Petrificado queda un viejo al que el ámbar no dejó morir. Guarda una pieza de la puerta. No te la dará por las buenas: es un viejo testarudo." },
+        { "quien": "abadesa", "texto": "En las Minas de Cuarzo sigue perforando uno a quien nadie le paga... Quiso encontrar el origen de la veta, y guarda una pieza de esta puerta, si no la ha perdido." },
+        { "quien": "abadesa", "texto": "En las Cumbres Heladas hay uno que juzga a golpe de campana. Ese lugar es tan frío como su corazón. Prepárate bien." },
+        { "quien": "abadesa", "texto": "Ninguno de los que guardan las piezas te las entregará por las buenas. Confiamos en ti." }
+      ],
+      "opciones": [
+        { "texto": "Marcharse" }
+      ]
+    },
+    "abadesa_revelacion": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "El Rey Ciego ha muerto, y tú bajas de la nave viva y entera. No has venido a rezar. No has venido a liberar a nadie. Creí que eras la Cuarta que venía a renovar la vigilia... y no eres la cuarta vigilia, hija. Eres la que viene a cobrar." },
+        { "quien": "abadesa", "texto": "Naciste en Vado Ceniza, de Maren, con la marca en la palma. Esta casa te crió como Cuarta y te enseñó el rito, el juramento, los nombres de los custodios y el manejo de la Esquirla." },
+        { "quien": "abadesa", "texto": "Maren bajó al pozo por ti, para que no te tocara a ti; y tú has bajado a arrancarle su mitad. El Centinela guardaba la veta y el Rey Ciego miraba el altar: los dos han caído para que llegues hasta aquí." },
+        { "quien": "abadesa", "texto": "Al anciano le hiciste creer que saldabas su culpa; a la hermana Ile, que abrías el pozo por fe. A mí me has dejado criarte y ponerte delante la Esquirla del Sello, la misma con la que se firma cada vigilia y se rompe cada juramento." },
+        { "quien": "abadesa", "texto": "Aunque la dejaras en su relicario, esta casa te puso el arma en el camino. Y la regla del Libro del Sello no la escribí yo: quien paga el peaje entra en la Iglesia; quien no paga se queda fuera. Tú la conocías mejor que nadie." },
+        { "quien": "abadesa", "texto": "Sela no es tu nombre: es el que te dimos. No sé qué harás en el altar: romper el juramento u ocupar la silla de tu madre. Sé que no has dado un paso por nadie que no seas tú." },
+        { "quien": "abadesa", "texto": "Esta casa te hizo el arma y te abrió el camino creyendo que te sacrificaba. Sube, pues. Y que la Madre juzgue lo que hagas con lo que todos te hemos dado." }
+      ],
+      "opciones": [
+        { "texto": "«No vine a pagar la deuda de nadie. Vine a cobrarla.»", "haz": ["marca:abadesa_cobro"] },
+        { "texto": "«Me criaron para el altar. Solo he venido a recoger lo que me deben.»", "va": "abadesa_ultima", "haz": ["marca:abadesa_debian"] },
+        { "texto": "«Y me lo quedé.»", "haz": ["marca:abadesa_quedo"] }
+      ]
+    },
+    "abadesa_ultima": {
+      "lineas": [
+        { "quien": "abadesa", "texto": "Entonces esta casa te ha enseñado bien, hija. Sube. Y que la Madre te recuerde." }
+      ],
+      "opciones": [
+        { "texto": "Marcharse" }
+      ]
+    }
+  }
+}

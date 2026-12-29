@@ -103,6 +103,7 @@ try {
   }
   await paso('a la Cripta y vuelta', `RB.portal('cripta_ceniza')||RB.portal('prados_ceniza')`);
   await paso('a Vega', `RB.portal('vega_cuarzo')`);
+  await paso('abadesa y tres velas', `(()=>{for(const id of ['vela_oeste','vela_este','vela_sur']){const m='vela_'+id.slice(5);for(let k=0;k<6&&!${S}.marcas.includes(m);k++){const j=RB.junto(id);if(j)break;RB.usa();RB.sim(.3);RB.avisos();}if(!${S}.marcas.includes(m))return 'NO '+id;}if(${JSON.stringify(ruta)}!=='ignorar'&&RB.g.currentZone.interactables.some(i=>i.id==='pagina_libro_sello')){RB.junto('pagina_libro_sello');RB.usa();RB.habla(${ruta === 'pagar' ? "'Leerla'" : "'Guardarla sin leer'"});}const a=RB.junto('abadesa_vega');if(a)return a;RB.usa();RB.habla('Devolver la página','Continuar','Recibir su mitad','Escuchar las pistas','Marcharse');RB.avisos();return ''})()`, `${S}.misionesHechas.includes('sq_velas')&&${S}.inventory.shard_half_abadesa>0`);
   await paso('al Claustro, a las Cumbres y vuelta', `RB.portal('claustro_juicio')||RB.portal('cumbres_heladas')||RB.portal('claustro_juicio')||RB.portal('vega_cuarzo')`);
   await paso('la Sima aun cerrada desde Vega', `(()=>{const p=RB.g.currentZone.portals.find(p=>p.targetZone=='sima_cuarzo');return p&&p.gateId=='gate.sima_descent'&&!(RB.g.progress.discoveredRooms??[]).includes('sima_cuarzo')?'':'sin puerta'})()`);
   await paso('llave en el cofre del molino', `RB.portal('prados_ceniza')||RB.portal('sendero_molino')||RB.junto('cofre_llave')||(RB.usa(),RB.sim(.4),RB.avisos(),'')`, `${S}.inventory.quartz_key==1`);

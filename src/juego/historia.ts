@@ -13,6 +13,7 @@ import type { ZoneInteractable } from '../world/zonas/comun';
 import type { JuramentoGame } from '../main';
 import { abreRush } from './bossRush';
 import { descubreReceta } from './recetas';
+import { sincronizaAbadesa } from './abadesa';
 
 /** Une las reglas de contenido/ (src/contenido/motor.ts) con la pantalla, el sonido y las zonas */
 
@@ -41,6 +42,7 @@ function ensena(g: JuramentoGame, S: Senal[]): void {
 export function hazEfectos(g: JuramentoGame, efectos: Efecto[] | undefined): void {
   if (!efectos?.length) return;
   ensena(g, aplica(g.progress, efectos));
+  sincronizaAbadesa(g);
   revisaMisiones(g);
 }
 

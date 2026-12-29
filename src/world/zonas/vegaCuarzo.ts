@@ -4,10 +4,12 @@ import { SUBJEFES } from '../../data/subjefes';
 import { createLanternPillar, createCrystalSpire, type Obra } from './comun';
 import { puertaEmblema } from './puertaEmblema';
 import { fachadaCatedral } from './fachadaCatedral';
+import { velasVigilia } from './velasVigilia';
 
 export function vegaCuarzo(o: Obra): void {
   puertaEmblema(o);
   fachadaCatedral(o);
+  velasVigilia(o);
   const { textures, progress, group, interactables, enemySpawns, colliders, lanternPositions, deco } = o;
   // Meadow 2: Vega de Cuarzo (Grand Ruins Arena + Boss 1: Centinela de Cuarzo)
   o.fogColor = 0x221b18;

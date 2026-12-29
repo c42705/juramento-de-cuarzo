@@ -149,8 +149,8 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
       z: dropZ,
       get label() { return _t('combate.recoger_esquirla_del_sello_y'); },
       colorHex: 0x72e8ff,
-      iconPath: ITEMS.crystal_shard_main.icon,
-      itemIds: ['crystal_shard_main'],
+      iconPath: ITEMS.shard_half_maren.icon,
+      itemIds: ['shard_half_maren'],
       weaponId: 'weapon.night_verdict',
       armorId: 'armor.frost_mantle',
     };
