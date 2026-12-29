@@ -1,12 +1,13 @@
 # Pendientes (28 de diciembre de 2026)
 
-Última versión publicada: `prueba-28-dic` (Prueba 5). Las decisiones ya tomadas están en `DECISIONES.md`; no se vuelven a preguntar.
+Última versión publicada: `prueba-6` (Prueba 6, 28-12). Las decisiones ya tomadas están en `DECISIONES.md`; no se vuelven a preguntar.
 
 ## Hecho el 28-12
 Especiales de armas (aprobados), compresión para web, rendimiento, selector de idioma con borrador en inglés, archivos grandes divididos, guía de publicación. Detalle en `docs/NOCHE_28.md`.
 
 ## En curso
-- [ ] **Pausa al entrar en zonas:** volver ya es más fluido; falta la primera visita (montar la zona por partes). Ver `docs/rendimiento.md`.
+- [ ] **Primera entrada al Bosque:** queda un tirón de unos 150 ms; la meta es 120. Marisma, Minas y Cumbres ya la cumplen (valor central de tres medidas). Ver `docs/rendimiento.md` y `tools/pruebas/entrada.mjs`.
+- [ ] Comentarios de la Prueba 6: FPS con muchos enemigos, Altar, Abadesa, puerta de catedral, cofre e Ile.
 
 ## Orden de trabajo
 **Aprobado, listo para encargar (`docs/encargos/`):**
