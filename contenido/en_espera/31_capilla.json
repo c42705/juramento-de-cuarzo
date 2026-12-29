@@ -1,0 +1,188 @@
+{
+  "voces": {
+    "grieta_capilla": { "nombre": "Grieta lateral de la Capilla" }
+  },
+  "personajes": {
+    "capilla_grieta": {
+      "zona": "sendero_molino",
+      "x": -1,
+      "z": 6,
+      "radio": 2.2,
+      "etiqueta": [
+        { "si": "marca:capilla_grieta", "pon": "Boquete hacia la Capilla" },
+        { "si": "marca:peaje_pagado o marca:peaje_rechazado o marca:peaje_plazos", "pon": "Grieta lateral (sin necesidad de abrirla)" },
+        { "pon": "Examinar la grieta lateral" }
+      ],
+      "dialogo": [
+        { "si": "marca:peaje_pagado", "pon": "capilla_grieta_pagado" },
+        { "si": "marca:peaje_rechazado", "pon": "capilla_grieta_rechazado" },
+        { "si": "marca:peaje_plazos", "pon": "capilla_grieta_plazos" },
+        { "si": "marca:capilla_grieta", "pon": "capilla_grieta_abierta" },
+        { "pon": "capilla_grieta_examinar" }
+      ]
+    }
+  },
+  "dialogos": {
+    "capilla_plazos_oferta": {
+      "lineas": [
+        {
+          "quien": "recaudador",
+          "gesto": "severo",
+          "texto": "Si no traes las 150 monedas enteras ni te atreves a negarte, la Iglesia conoce otra puerta: el pago a plazos. Apunto tu deuda en el Libro y te dejo pasar a la Capilla con una señal."
+        },
+        {
+          "quien": "recaudador",
+          "gesto": "cauteloso",
+          "texto": "Un primer abono de 50 monedas abre la reja. Quedarán 100 pendientes. Mientras no saldes el resto, tu nombre seguirá en rojo... y el altar no recibe cuentas abiertas."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "Abonar 50 monedas y aceptar el pago a plazos.",
+          "exige": { "cond": "monedas:50", "aviso": "Te faltan monedas (tienes {monedas}/50)." },
+          "haz": [
+            "monedas:-50",
+            "marca:peaje_plazos",
+            "marca:capilla_abierta",
+            "nota:Peaje a plazos: abonaste 50 de 150 monedas. Quedan 100 pendientes en el Libro del Sello."
+          ],
+          "va": "capilla_plazos_acepta"
+        },
+        {
+          "texto": "«Prefiero arreglarlo de otra forma.»"
+        }
+      ]
+    },
+    "capilla_plazos_acepta": {
+      "lineas": [
+        {
+          "quien": "recaudador",
+          "gesto": "solemne",
+          "texto": "Queda escrito: cincuenta cobradas, cien por saldar. Toma esta señal; la reja de la Capilla cede ante ella. No es un salvoconducto ni un perdón: vuelve cuando tengas el resto."
+        },
+        {
+          "quien": "sela",
+          "gesto": "serio",
+          "texto": "Apúntalo bien. La tinta también se cobra."
+        }
+      ],
+      "opciones": [
+        { "texto": "Marcharse" }
+      ]
+    },
+    "capilla_plazos_pendiente": {
+      "lineas": [
+        {
+          "quien": "recaudador",
+          "gesto": "severo",
+          "texto": "Tu línea sigue abierta en el Libro del Sello: te faltan 100 monedas para saldar el peaje del molino. Hasta entonces, puedes cruzar a la Capilla, pero no esperes trato de la casa en Alto Sello."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "Saldar las 100 monedas restantes.",
+          "exige": { "cond": "monedas:100", "aviso": "Te faltan monedas (tienes {monedas}/100)." },
+          "haz": [
+            "monedas:-100",
+            "desmarca:peaje_plazos",
+            "marca:peaje_pagado",
+            "dar:seal_pass",
+            "nota:Peaje del Molino saldado (150 monedas en total): recibiste el Salvoconducto del Sello."
+          ],
+          "va": "capilla_plazos_saldado"
+        },
+        {
+          "texto": "«Todavía no.»"
+        }
+      ]
+    },
+    "capilla_plazos_saldado": {
+      "lineas": [
+        {
+          "quien": "recaudador",
+          "gesto": "solemne",
+          "texto": "Cuenta cerrada. Ciento cincuenta monedas en total. Aquí tienes el Salvoconducto del Sello; ahora tu nombre entra limpio en la Iglesia. Que el Sello te sea leve."
+        }
+      ],
+      "opciones": [
+        { "texto": "Marcharse" }
+      ]
+    },
+    "capilla_grieta_examinar": {
+      "lineas": [
+        {
+          "quien": "grieta_capilla",
+          "gesto": "serio",
+          "texto": "El muro lateral de la Capilla cede al viento y suelta polvo helado. Detrás se oye el eco de la nave. Un golpe fuerte bastaría para abrir paso sin cruzar la reja de Ordo."
+        },
+        {
+          "quien": "sela",
+          "gesto": "cauteloso",
+          "texto": "Si entro por aquí, el peaje seguirá sin resolverse. Solo es un atajo; no borra la cuenta."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "Romper la grieta con un golpe fuerte.",
+          "haz": [
+            "marca:capilla_grieta",
+            "marca:capilla_abierta",
+            "nota:Entraste a la Capilla por la grieta lateral. El Peaje del Molino sigue pendiente."
+          ],
+          "va": "capilla_grieta_abierta"
+        },
+        {
+          "texto": "Dejar la piedra intacta."
+        }
+      ]
+    },
+    "capilla_grieta_abierta": {
+      "lineas": [
+        {
+          "quien": "grieta_capilla",
+          "gesto": "solemne",
+          "texto": "La piedra se parte hacia adentro y deja abierto un paso estrecho hacia la Capilla de la Escarcha. El Libro del Sello sigue sin tu firma; el peaje continúa pendiente."
+        }
+      ],
+      "opciones": [
+        { "texto": "Cruzar hacia la Capilla." }
+      ]
+    },
+    "capilla_grieta_pagado": {
+      "lineas": [
+        {
+          "quien": "grieta_capilla",
+          "gesto": "serio",
+          "texto": "Una fisura vieja recorre el muro lateral de la Capilla. Con el Salvoconducto en la bolsa, no hace falta entrar a golpes."
+        }
+      ],
+      "opciones": [
+        { "texto": "Apartarse." }
+      ]
+    },
+    "capilla_grieta_rechazado": {
+      "lineas": [
+        {
+          "quien": "grieta_capilla",
+          "gesto": "serio",
+          "texto": "Una fisura vieja recorre el muro lateral. Ya le dijiste que no a Ordo; el peaje quedó atrás y no necesitas esconderte aquí."
+        }
+      ],
+      "opciones": [
+        { "texto": "Apartarse." }
+      ]
+    },
+    "capilla_grieta_plazos": {
+      "lineas": [
+        {
+          "quien": "grieta_capilla",
+          "gesto": "serio",
+          "texto": "La piedra cede apenas al tacto. Ya tienes la señal del pago a plazos; la reja principal te dejará pasar mientras saldas la deuda."
+        }
+      ],
+      "opciones": [
+        { "texto": "Apartarse." }
+      ]
+    }
+  }
+}

@@ -1,0 +1,319 @@
+{
+  "voces": {
+    "basto": { "nombre": "Molinero Basto" }
+  },
+  "personajes": {
+    "basto": {
+      "zona": "sendero_molino",
+      "x": -7,
+      "z": 0,
+      "radio": 2.4,
+      "etiqueta": "Hablar con el molinero Basto",
+      "dialogo": [
+        { "si": "marca:peaje_pagado", "pon": "basto_tras_pago" },
+        { "si": "marca:peaje_rechazado", "pon": "basto_tras_rechazo" },
+        { "si": "marca:peaje_plazos", "pon": "basto_tras_plazos" },
+        { "si": "marca:capilla_grieta", "pon": "basto_tras_grieta" },
+        { "si": "empezada:sq_mill_toll", "pon": "basto_espera" },
+        { "si": "marca:basto_conocido", "pon": "basto_idle" },
+        { "pon": "basto_offer" }
+      ]
+    }
+  },
+  "dialogos": {
+    "basto_idle": {
+      "lineas": [
+        {
+          "quien": "basto",
+          "gesto": "serio",
+          "texto": "El molino gira mientras haya grano. Hoy no es buen día para charlas, forastera: el saco está a medias y el recaudador ya me ha mirado la puerta dos veces."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "«¿Qué te exige Ordo?»",
+          "si": ["no marca:peaje_pagado", "no marca:peaje_rechazado", "no empezada:sq_mill_toll"],
+          "va": "basto_offer"
+        },
+        {
+          "texto": "«¿Has visto un cofre viejo por aquí?»",
+          "si": "marca:llave_confesada",
+          "va": "basto_cofre_despues"
+        },
+        { "texto": "«Seguiré mi camino.»" }
+      ]
+    },
+    "basto_offer": {
+      "lineas": [
+        {
+          "quien": "basto",
+          "gesto": "inquieto",
+          "texto": "El recaudador quiere 150 monedas que no tengo. Si no las paga nadie, se llevará el molino... y algo más. No es una forma de hablar: este molino debe algo más que el molino, y lo que debe no se muele. Piénsalo, forastera. Yo ya no tengo con qué pagar."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "«Lo arreglo.»",
+          "haz": ["marca:basto_conocido", "empieza:sq_mill_toll"],
+          "va": "basto_aceptado"
+        },
+        {
+          "texto": "«¿Qué es ese ‹algo más›?»",
+          "haz": ["marca:basto_conocido"],
+          "va": "basto_que_es"
+        },
+        {
+          "texto": "«No es mi problema.»",
+          "haz": ["marca:basto_conocido"]
+        }
+      ]
+    },
+    "basto_que_es": {
+      "lineas": [
+        {
+          "quien": "basto",
+          "gesto": "cauteloso",
+          "texto": "Una deuda que no se paga con harina ni se borra con la muerte del dueño. Hace veinte años cerraron la cuenta del pueblo con tinta roja y un niño de menos. Pregúntale al Anciano si quieres oír el resto; yo solo muelo."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "«Lo arreglo.»",
+          "haz": ["empieza:sq_mill_toll"],
+          "va": "basto_aceptado"
+        },
+        { "texto": "«No es mi problema.»" }
+      ]
+    },
+    "basto_aceptado": {
+      "lineas": [
+        {
+          "quien": "basto",
+          "gesto": "cauteloso",
+          "texto": "Ordo suele estar en el puente del Sendero, antes de la Capilla. Cuando cae el sol cierra el Libro y no atiende razones. Habla con él y que el Sello te acompañe. Yo no tengo nada que darte salvo harina y las gracias."
+        }
+      ],
+      "opciones": [
+        { "texto": "«Iré a verlo.»" }
+      ]
+    },
+    "basto_espera": {
+      "lineas": [
+        {
+          "quien": "basto",
+          "gesto": "inquieto",
+          "texto": "Habla con Ordo antes de que cierre el Libro. Yo bastante tengo con no deber también la harina. Si no pagas tú, nadie va a hacerlo por mí; y el molino no gira solo."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "«¿Has visto un cofre viejo por aquí?»",
+          "si": "marca:llave_confesada",
+          "va": "basto_cofre_despues"
+        },
+        { "texto": "«Todavía lo estoy pensando.»" }
+      ]
+    },
+    "basto_tras_pago": {
+      "lineas": [
+        {
+          "quien": "basto",
+          "gesto": "serio",
+          "texto": "La Iglesia ya tiene su dinero... y tú lo diste. No has pagado mi deuda: has comprado tu entrada. Yo he salvado el molino, sí, pero en el Libro del Sello tu nombre pesa más que el mío. No esperes que te lo agradezca."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "«¿Has visto un cofre viejo por aquí?»",
+          "si": "marca:llave_confesada",
+          "va": "basto_cofre_despues"
+        },
+        { "texto": "«Cada quien cuida sus cuentas.»" }
+      ]
+    },
+    "basto_tras_rechazo": {
+      "lineas": [
+        {
+          "quien": "basto",
+          "gesto": "solemne",
+          "texto": "Ordo se fue con las manos vacías y el molino todavía respira. Gracias. No sé qué le habrás dicho, pero la Iglesia apunta igual al que paga y al que no; solo cambia la página del Libro."
+        },
+        {
+          "quien": "basto",
+          "gesto": "solemne",
+          "texto": "Tú ya no estás dentro de sus puertas. Que el Sello te sea leve, si puede serlo."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "«¿Has visto un cofre viejo por aquí?»",
+          "si": "marca:llave_confesada",
+          "va": "basto_cofre_despues"
+        },
+        { "texto": "«Prefiero quedarme fuera.»" }
+      ]
+    },
+    "basto_tras_plazos": {
+      "lineas": [
+        {
+          "quien": "basto",
+          "gesto": "inquieto",
+          "texto": "Me dijeron que firmaste a plazos con Ordo. Eso no apaga la deuda: solo la parte en pedazos y mete tu nombre debajo del mío. Si la dejas sin cerrar, el Libro no perdona el resto."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "«¿Has visto un cofre viejo por aquí?»",
+          "si": "marca:llave_confesada",
+          "va": "basto_cofre_despues"
+        },
+        { "texto": "«Lo tendré presente.»" }
+      ]
+    },
+    "basto_tras_grieta": {
+      "lineas": [
+        {
+          "quien": "basto",
+          "gesto": "inquieto",
+          "texto": "Se oyó piedra rota hacia la Capilla. No me digas cómo entraste, forastera: si Ordo descubre la grieta, me va a cobrar el muro junto con la harina. La deuda sigue abierta, con tu paso encima."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "«¿Has visto un cofre viejo por aquí?»",
+          "si": "marca:llave_confesada",
+          "va": "basto_cofre_despues"
+        },
+        { "texto": "«Ya veremos quién cobra al final.»" }
+      ]
+    },
+    "basto_cofre_despues": {
+      "lineas": [
+        {
+          "quien": "basto",
+          "gesto": "cauteloso",
+          "texto": "Si te lo dijo el Anciano, entonces ya lo sabes. Ese cofre lleva años ahí atrás, junto al molino. Nunca lo abrí: hay cosas de Vado que pesan más que los sacos de grano."
+        }
+      ],
+      "opciones": [
+        { "texto": "«Gracias.»" }
+      ]
+    },
+    "anciano_confesion": {
+      "lineas": [
+        {
+          "quien": "anciano",
+          "gesto": "solemne",
+          "texto": "El eco del maizal no es un viento cualquiera, forastera. Lleva veinte años llamando a la puerta. No me pidas que te diga qué hay debajo del pozo ni quién bajó primero... Yo estuve allí cuando los prelados de Alto Sello trajeron el Libro."
+        },
+        {
+          "quien": "sela",
+          "gesto": "serio",
+          "texto": "Los prelados no vienen sin cobrar. Diles lo que firmaste, viejo."
+        },
+        {
+          "quien": "anciano",
+          "gesto": "inquieto",
+          "texto": "Vado Ceniza debía trescientas monedas de bronce y dos cosechas enteras. La Iglesia no aceptó el grano. Exigieron carne marcada. La madre de la niña... se ofreció a bajar a la Sima para que no se llevaran a su pequeña. Yo firmé el pliego con cera carmesí."
+        },
+        {
+          "quien": "sela",
+          "gesto": "serio",
+          "texto": "Y la Iglesia se llevó a la niña de todos modos."
+        },
+        {
+          "quien": "anciano",
+          "gesto": "inquieto",
+          "texto": "Se la llevaron a la abadía antes del amanecer. Dijeron que una marcada pertenece al Sello desde que nace. Por eso escondí la llave de cuarzo en el cofre del molino... No fue para guardarla de la Iglesia; fue para no tener la prueba de mi cobardía en casa."
+        },
+        {
+          "quien": "sela",
+          "gesto": "solemne",
+          "texto": "Lo sé. No es una llave: es una deuda que cambia de mano."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "«Iré al molino.»",
+          "haz": ["marca:llave_confesada"]
+        }
+      ]
+    },
+    "anciano_confesion_28dic": {
+      "lineas": [
+        {
+          "quien": "anciano",
+          "gesto": "solemne",
+          "texto": "El eco del maizal no es un viento cualquiera, forastera. Lleva veinte años llamando a la puerta. Yo estuve allí cuando los prelados de Alto Sello trajeron el Libro."
+        },
+        {
+          "quien": "sela",
+          "gesto": "serio",
+          "texto": "Los prelados no vienen sin cobrar. Dime lo que firmaste, viejo."
+        },
+        {
+          "quien": "anciano",
+          "gesto": "inquieto",
+          "texto": "Vado Ceniza debía trescientas monedas de bronce y dos cosechas. La niña quedó como garantía y yo firmé el pliego. La madre de la niña bajó al pozo para pagar el resto y recuperarla... y nunca volvió."
+        },
+        {
+          "quien": "sela",
+          "gesto": "serio",
+          "texto": "Y la Iglesia cerró la cuenta y se quedó con la niña."
+        },
+        {
+          "quien": "anciano",
+          "gesto": "inquieto",
+          "texto": "Se la llevaron a la abadía antes del amanecer. Por eso escondí la llave de cuarzo en el cofre del molino... No fue para guardarla de la Iglesia; fue para no tener la prueba de mi cobardía en casa."
+        },
+        {
+          "quien": "sela",
+          "gesto": "solemne",
+          "texto": "Lo sé. No es una llave: es una deuda que cambia de mano."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "«Iré al molino.»",
+          "haz": ["marca:llave_confesada"]
+        }
+      ]
+    },
+    "anciano_confesion_tras_llave": {
+      "lineas": [
+        {
+          "quien": "anciano",
+          "gesto": "solemne",
+          "texto": "Ya sacaste la llave del molino. No me preguntes si haces bien en bajar: el pozo ya no es asunto mío. Solo recuerda que la deuda no se queda abajo cuando abres el brocal."
+        }
+      ],
+      "opciones": [
+        { "texto": "«Ya lo sé.»" }
+      ]
+    },
+    "anciano_confesion_pozo_forzado": {
+      "lineas": [
+        {
+          "quien": "anciano",
+          "gesto": "inquieto",
+          "texto": "Sentí el temblor hasta en el umbral. Forzaste el sello sin llave... Nunca debí dejar esa piedra al alcance de otra mano marcada. Si buscas entrar en gracia con el altar, ya no vas por buen camino."
+        }
+      ],
+      "opciones": [
+        { "texto": "«No te pedí permiso.»" }
+      ]
+    },
+    "anciano_confesion_pagina": {
+      "lineas": [
+        {
+          "quien": "anciano",
+          "gesto": "solemne",
+          "texto": "Así que encontraste la hoja arrancada... Ahí está todo: las trescientas monedas, las dos cosechas, y un nombre tachado que yo tampoco quise volver a leer. Guárdala o quémala; la cera carmesí sigue siendo la mía."
+        }
+      ],
+      "opciones": [
+        { "texto": "«La tinta no se borra tan fácil.»" }
+      ]
+    }
+  }
+}
