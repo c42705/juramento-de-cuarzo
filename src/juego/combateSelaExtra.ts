@@ -70,7 +70,7 @@ export function triggerPerfectDodge(this: JuramentoGame, attacker?: LiveEnemy): 
 
   // Smooth temporal slow-down (normal: 0.68s @ 0.24; Ojos Abiertos: 1.05s @ 0.16)
   const perfilSlow = this.progress.ojosAbiertos ? ESQUIVA_SLOW_OJOS : ESQUIVA_SLOW_NORMAL;
-  this.fijaSlowMo(perfilSlow.dur, perfilSlow.min, perfilSlow.mesetaFrac, true);
+  this.fijaSlowMo(perfilSlow.dur, perfilSlow);
   this.progress.atb = Math.min(this.maxAtb, this.progress.atb + 0.75);
   this.frostDiscountTimer = 6.0;
   this.imbuedAttackReady = true;

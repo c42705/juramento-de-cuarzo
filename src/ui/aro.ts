@@ -22,7 +22,7 @@ const arco = (r: number, i: number, segs: number): string => {
 };
 const CSS = `
 #aro{--u:max(.74px,calc(min(100vw,177.78dvh)/1920));position:fixed;right:max(calc(4*var(--u)),env(safe-area-inset-right));bottom:max(calc(4*var(--u)),env(safe-area-inset-bottom));width:calc(400*var(--u));height:calc(366*var(--u));z-index:14;pointer-events:none;opacity:0;visibility:hidden;will-change:opacity;transition:opacity .2s,visibility .2s}
-#aro.ver{opacity:1;visibility:visible}
+#aro.ver{opacity:1;visibility:visible}#aro:not(.ver) *{pointer-events:none!important}
 #aro::before{content:'';position:absolute;inset:0;background:radial-gradient(closest-side,rgba(5,6,10,.5),rgba(5,6,10,0))}
 #aro>*{position:absolute}
 #aro svg.barras{left:calc(118*var(--u));top:calc(98*var(--u));width:calc(164*var(--u));height:calc(164*var(--u));overflow:visible}
@@ -135,15 +135,18 @@ export class Aro {
     st.transition = 'none';
     st.opacity = '0.001';
     st.visibility = 'visible';
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      st.transition = '';
-      st.opacity = '';
-      st.visibility = '';
-    }));
+    requestAnimationFrame(() => requestAnimationFrame(() => this.finCalienta()));
+  }
+
+  private finCalienta(): void {
+    const st = this.el.style;
+    st.transition = '';
+    st.opacity = '';
+    st.visibility = '';
   }
 
   pinta(p: PersistentProgress, caras: Cara[], pelea: boolean, rota: boolean, mando: boolean, shieldCooldown = 0): void {
-    if (this.verClase !== pelea) { this.el.classList.toggle('ver', pelea); this.verClase = pelea; }
+    if (this.verClase !== pelea) { if (pelea) this.finCalienta(); this.el.classList.toggle('ver', pelea); this.verClase = pelea; }
     if (!pelea) return;
     this.dibuja(p, caras, rota, mando, shieldCooldown, true);
   }

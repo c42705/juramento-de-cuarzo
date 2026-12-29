@@ -198,12 +198,13 @@ iceWallDefTimer = 0;
 get maxAtb(): number {
   return cargaMaxDe(this.progress);
 }
-fijaSlowMo(dur: number, min: number = ESQUIVA_SLOW_NORMAL.min, mesetaFrac: number = ESQUIVA_SLOW_NORMAL.mesetaFrac, forzar = false): void {
-  if (!forzar && dur < this.perfectDodgeSlowMo) return;
-  this.perfectDodgeSlowMo = dur;
-  this.slowMoDur = dur;
-  this.slowMoMin = min;
-  this.slowMoMesetaFrac = mesetaFrac;
+/** Frena el tiempo. `resta` menor que la duracion del perfil entra a media curva; un freno normal no recorta uno de Ojos Abiertos. */
+fijaSlowMo(resta: number, perfil: { dur: number; min: number; mesetaFrac: number } = ESQUIVA_SLOW_NORMAL): void {
+  if (perfil === ESQUIVA_SLOW_NORMAL && this.slowMoDur > perfil.dur && this.perfectDodgeSlowMo > resta) return;
+  this.perfectDodgeSlowMo = resta;
+  this.slowMoDur = perfil.dur;
+  this.slowMoMin = perfil.min;
+  this.slowMoMesetaFrac = perfil.mesetaFrac;
 }
 imbuedAttackReady = false;
 hitstopTimer = 0;

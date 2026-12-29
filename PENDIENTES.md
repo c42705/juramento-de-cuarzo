@@ -8,6 +8,8 @@
 - Fallo: guardar en las salas de los tres jefes devolvía a Vado Ceniza al cargar. Corregido.
 - Premio del Rey Ciego «Ojos Abiertos» y quinto segmento de ATB.
 
+- Sin resolver: caída ocasional de Sela en `especial_freno` ante Maren y web de 82 MB (tope 80). Ver `docs/MANANA_29-12.md`.
+
 ## Decide el autor (de una en una; imágenes en `.pruebas/manana/`)
 
 1. **Relámpago encadenado:** A rayo quebrado, B látigo curvo o C chispas gruesas (`?relampago=A`).

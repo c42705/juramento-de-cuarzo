@@ -458,7 +458,7 @@ export function updateProximityPrompts(this: JuramentoGame): void {
       }
       this.nearestInteractLabel = portal.label;
       this.nearestInteractAction = () => {
-        transicionZona(() => this.loadZone(portal.targetZone, portal.targetX, portal.targetZ));
+        transicionZona(() => this.loadZone(portal.targetZone, portal.targetX, portal.targetZ), () => this.screen !== 'gameover');
       };
       return;
     }

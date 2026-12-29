@@ -244,9 +244,9 @@ try {
     };
     return {
       esquiva: mide(() => g.triggerPerfectDodge()),
-      parry: mide(() => g.fijaSlowMo(0.56, 0.24)),
-      remate: mide(() => g.fijaSlowMo(0.55, 0.24)),
-      muerte: mide(() => g.fijaSlowMo(0.68, 0.24, 0.26 / 0.68, true)),
+      parry: mide(() => g.fijaSlowMo(0.56)),
+      remate: mide(() => g.fijaSlowMo(0.55)),
+      muerte: mide(() => g.fijaSlowMo(0.68)),
     };
   })()`);
   ok(
@@ -255,6 +255,7 @@ try {
       slowNormal.esquiva.sMin <= 0.241 &&
       slowNormal.esquiva.sMax <= 1 &&
       slowNormal.esquiva.quedo === 0 &&
+      slowNormal.parry.init === 0.56 && slowNormal.parry.dur === 0.68 && slowNormal.remate.dur === 0.68 && // entran a media curva, como en la Prueba 7
       slowNormal.parry.sMin >= 0.24 &&
       slowNormal.parry.sMax <= 1 &&
       slowNormal.remate.sMin >= 0.24 &&
@@ -374,7 +375,7 @@ try {
     g.triggerPerfectDodge();
     const init = g.perfectDodgeSlowMo, dur = g.slowMoDur, min = g.slowMoMin;
     // Un remate mas corto no debe acortar la esquiva de Ojos Abiertos
-    g.fijaSlowMo(0.55, 0.24);
+    g.fijaSlowMo(0.55);
     const trasRemate = { rem: +g.perfectDodgeSlowMo.toFixed(3), dur: +g.slowMoDur.toFixed(3), min: +g.slowMoMin.toFixed(3) };
     let sMin = 1, sMax = 0;
     for (let i = 0; i < Math.ceil(1.05 * 60) + 10; i++) {

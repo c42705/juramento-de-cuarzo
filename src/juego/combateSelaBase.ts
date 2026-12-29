@@ -371,7 +371,7 @@ export function ejecutar(this: JuramentoGame, g: Golpe, p: Pulso, avisa = true):
     if (fin && g.remate) {
       this.magia.remate(elementoDe(wid), pos.x + f.x * 1.3, pos.z + f.y * 1.3, this.rig.side, g.remate);
       this.zoomGolpe = 0.5 + g.remate * 0.25;
-      if (g.remate > 1) this.fijaSlowMo(0.46 + g.remate * 0.03, ESQUIVA_SLOW_NORMAL.min);
+      if (g.remate > 1) this.fijaSlowMo(0.46 + g.remate * 0.03);
       this.audio.playSwordSfx('bloom', { volume: 0.7, rate: 0.92 });
     }
     // ola del Filo del Alba con el tajo pesado suelto

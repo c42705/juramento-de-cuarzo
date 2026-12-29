@@ -25,7 +25,7 @@ function ensena(g: JuramentoGame, S: Senal[]): void {
   for (const s of S) if (s.que === 'aviso') g.hud.toast(rellena(p, s.texto), 3);
   for (const s of S) if (s.que === 'empieza') { activateQuestInSlot(p, s.id); g.refreshQuestMarkers(); }
   const viaje = S.find((s) => s.que === 'viaje');
-  if (viaje?.que === 'viaje') transicionZona(() => g.loadZone(viaje.zona, viaje.x, viaje.z));
+  if (viaje?.que === 'viaje') transicionZona(() => g.loadZone(viaje.zona, viaje.x, viaje.z), () => g.screen !== 'gameover');
   else if (S.some((s) => s.que === 'recarga') && g.currentZone) g.loadZone(g.currentZone.id, g.playerGroup.position.x, g.playerGroup.position.z);
   for (const s of S) {
     if (s.que === 'objeto') {

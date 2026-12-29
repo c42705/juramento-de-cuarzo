@@ -56,8 +56,9 @@ export function estadoFundido(): FaseFundido {
  * Ejecuta el cambio de zona envuelto en un fundido corto: 0,25 s salir -> ejecuta la carga
  * tapada por el negro (sin añadir espera artificial) -> 0,25 s entrar.
  * Si el borrador está apagado o hay efectos reducidos, ejecuta al instante.
+ * `sigue` se mira al terminar de oscurecer: si Sela murió mientras tanto, no se viaja.
  */
-export function transicionZona(ejecuta: () => void): void {
+export function transicionZona(ejecuta: () => void, sigue: () => boolean = () => true): void {
   if (!borradorActivo('fundido') || efectosReducidos()) {
     ejecuta();
     return;
@@ -79,7 +80,7 @@ export function transicionZona(ejecuta: () => void): void {
     temporizador = 0;
     ponFase(el, 'carga');
     try {
-      ejecuta();
+      if (sigue()) ejecuta();
     } finally {
       // Un solo frame para que la nueva zona ya esté dibujada detrás del velo negro antes de abrir
       rafId = window.requestAnimationFrame(() => {
@@ -92,11 +93,11 @@ export function transicionZona(ejecuta: () => void): void {
 
 /**
  * Para llamadas síncronas a loadZone: destapa suavemente (0,25 s) sin retrasar el cambio de zona.
- * Si ya está ocurriendo transicionZona, no interfiere.
+ * Dentro de transicionZona no interfiere; si había un viaje esperando el negro, esta carga lo anula.
  */
 export function destapaFundido(): void {
   if (!borradorActivo('fundido') || efectosReducidos()) return;
-  if (fase === 'salir' || fase === 'carga') return;
+  if (fase === 'carga') return;
   const el = obtenCapa();
   if (!el) return;
 

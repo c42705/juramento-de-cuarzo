@@ -49,6 +49,7 @@ import * as mazmorra from './juego/mazmorra';
 import * as npcs from './juego/npcs';
 import * as estadosSela from './juego/estadosSela';
 
+import { cancelaPreparacion } from './world/zonas/preparador';
 import type { JuramentoGame } from './main';
 export function measureStageSize(this: JuramentoGame): { w: number; h: number } {
     const stageEl = document.getElementById('viewport-16x9');
@@ -110,6 +111,7 @@ export function initRenderer(this: JuramentoGame): void {
       e.preventDefault();
       if (!this.contextoPerdido) this.pausaPrevia = this.paused;
       this.contextoPerdido = true;
+      cancelaPreparacion();
       this.paused = true;
       this.canvas.style.visibility = 'hidden'; // sin contexto el navegador lo pinta de blanco
       window.clearTimeout(this.esperaGrafica);

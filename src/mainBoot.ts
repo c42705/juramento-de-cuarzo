@@ -235,7 +235,7 @@ export async function boot(this: JuramentoGame): Promise<void> {
           if (poiTitle) {
             this.hud.toast(_t('principal.viaje_rapido', { p0: poiTitle }), 2.4);
           }
-        });
+        }, () => this.screen !== 'gameover');
       },
       onBuyItem: (shopId, itemId, kind) => this.buyFromShop(shopId, itemId, kind),
       onSellItem: (itemId, kind) => this.sellInShop(itemId, kind),
