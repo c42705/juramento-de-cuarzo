@@ -303,3 +303,7 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 - Nombre del accesorio de las tres llaves (29-12): «Diezmo de la Tercera Deuda» (combina «Diezmo de Ascenso» y «La Tercera Deuda»). Falta el dibujo.
 - Dibujo del Diezmo de la Tercera Deuda (29-12): C, la balanza con los tres cristales y la moneda.
 - Precios (29-12): Hoja de Vigía Alto 680 → 2.200 y Badajo de Silencio 620 → 1.600. El autor suele terminar con más de 4.000 monedas; pidió que Claude los equilibrara sin tocar el daño.
+- Página de la Abadesa (29-12): al devolverla sin leer, ella avisa antes de que se cierra una puerta al final (Final I). El autor dejó el texto en manos de Claude.
+- Capilla, grieta lateral (29-12): grieta visible y obvia. Al primer golpe salta un diálogo que advierte que romperla tiene consecuencias para la historia; quien juega decide si seguir golpeando hasta romperla (3.000 de vida) o dejarla en paz.
+- Capilla, pago en dos partes: 50 abren la reja y quedan 100 pendientes (cifras de partida). Si no se salda, Final III.
+- Anciano y molinero Basto (29-12): versión A, la del 28-12. La niña quedó como garantía; su madre bajó al pozo a pagar lo que faltaba y nunca volvió. Lenguaje simple con el estilo de siempre (sin nombrar a Maren en la confesión del Anciano).

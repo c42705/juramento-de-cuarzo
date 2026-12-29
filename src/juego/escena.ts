@@ -32,6 +32,7 @@ import { GROUNDED_BILLBOARD_Q, CONTACT_SHADOW_MAT, createGroundedSpriteGeometry,
 import { sesionMaz } from './mazmorra';
 import { devuelveRingMat, liberaDashMat } from './efectos';
 import { capturaAltar, entraAltar, vaciaAltar } from './altarHelado';
+import { reiniciaGrieta } from './capillaGrieta';
 import { cancelaEscenaPuerta, preparaEscenaPuerta } from './puertaAltoSello';
 import type { JuramentoGame } from '../main';
 import { cubierta } from '../world/zonas/piezas';
@@ -516,6 +517,7 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
   }
   this.mazSesion = sesionMaz();
   this.mazGuardas = false;
+  reiniciaGrieta(this);
   const built = this.montaDecorado(zoneId);
   [spawnX, spawnZ] = this.entraMazmorra(spawnX, spawnZ);
   if (zoneId === 'altar_helado') entraAltar(this, altarPrevio);

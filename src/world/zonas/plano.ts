@@ -126,6 +126,36 @@ export function armaCofre(deco: Deco, x: number, z: number): { g: THREE.Group; t
   return { g, tapa };
 }
 
+/** Reutiliza la geometría del muro agrietado de las mazmorras (caso 'x'). */
+export function armaMuroAgrietado(
+  deco: Deco,
+  scenery: import('../scenery').Scenery,
+  color: number,
+  cx: number,
+  cz: number,
+  c = 0,
+  r = 0,
+  alCrearBloque?: (m: THREE.Object3D) => void
+): THREE.Group {
+  const g = deco.pieza(cx, cz, (d) => {
+    const v = ((c * 5 + r * 3) % 4) * 0.04;
+    d.bloque('muro', 1.0, 0.72, 1.7, -0.47, 0.36, 0, 0.03, 0.04);
+    d.bloque('muro', 0.86, 0.6 + v, 1.62, 0.5, 0.3, 0.03, -0.04, -0.05);
+    d.bloque('muro', 0.72, 0.55, 1.5, -0.55, 1.0, -0.04, -0.07, -0.06);
+    d.bloque('muro', 1.05, 0.5, 1.45, 0.38, 0.92 + v, 0.02, 0.08, 0.05);
+    d.bloque('muro', 0.8, 0.34, 1.1, -0.1, 1.38, -0.1, 0.12, 0.2);
+  });
+  if (alCrearBloque) for (const ch of g.children) alCrearBloque(ch);
+  const s1 = createCrystalSpire(0, 0, color, scenery, 0.34, true);
+  s1.position.set(0.02, 0.35, 0.86);
+  g.add(s1);
+  const s2 = createCrystalSpire(0, 0, color, scenery, 0.26, true);
+  s2.position.set(-0.2, 0.9, 0.7);
+  g.add(s2);
+  if (alCrearBloque) { alCrearBloque(s1); alCrearBloque(s2); }
+  return g;
+}
+
 export function levantaPlano(o: Obra, entrada: [number, number], viste?: (m: Mazmorra) => Ropa): void {
   const plano = PLANOS[o.zoneId]!, M = plano.mapa, { deco, group, textures: { scenery } } = o, T = TEMA[plano.tema];
   const en = (c: number, r: number): string => M[r]?.[c] ?? '#', muro = (c: number, r: number): boolean => en(c, r) === '#';
@@ -246,16 +276,7 @@ export function levantaPlano(o: Obra, entrada: [number, number], viste?: (m: Maz
     if (q !== 'h' && ropa?.pieza(p, c, r)) { m.piezas.push(p); continue; }
     switch (q) {
       case 'x':
-        arma((d) => {
-          const v = ((c * 5 + r * 3) % 4) * 0.04;
-          d.bloque('muro', 1.0, 0.72, 1.7, -0.47, 0.36, 0, 0.03, 0.04);
-          d.bloque('muro', 0.86, 0.6 + v, 1.62, 0.5, 0.3, 0.03, -0.04, -0.05);
-          d.bloque('muro', 0.72, 0.55, 1.5, -0.55, 1.0, -0.04, -0.07, -0.06);
-          d.bloque('muro', 1.05, 0.5, 1.45, 0.38, 0.92 + v, 0.02, 0.08, 0.05);
-          d.bloque('muro', 0.8, 0.34, 1.1, -0.1, 1.38, -0.1, 0.12, 0.2);
-        });
-        cristal(T.color, 0.34, 0.35, 0.02, 0.86, true);
-        cristal(T.color, 0.26, 0.9, -0.2, 0.7, true);
+        p.g = armaMuroAgrietado(deco, scenery, T.color, cx, cz, c, r);
         break;
       case 'b':
         arma((d) => ((c + r) % 2 ? d.barrel(0, 0, 1.25) : d.crate(0, 0, (c % 3) * 0.3 - 0.3, 0, 0.95)));

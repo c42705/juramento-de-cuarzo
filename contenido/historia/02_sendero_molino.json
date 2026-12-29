@@ -11,6 +11,14 @@
       "completa": "marca:peaje_pagado o marca:peaje_rechazado",
       "pasos": [
         {
+          "si": ["marca:peaje_plazos", "monedas:100"],
+          "texto": "Ya pagaste 50 monedas. Habla con el Recaudador del Peaje para pagar las 100 que faltan."
+        },
+        {
+          "si": "marca:peaje_plazos",
+          "texto": "Faltan 100 monedas del peaje (tienes {monedas}/100)."
+        },
+        {
           "si": ["en:sendero_molino", "monedas:150"],
           "texto": "Habla con el Recaudador del Peaje junto a la barrera y decide si pagar 150 monedas o rechazarlo."
         },
@@ -45,10 +53,28 @@
       "dialogo": [
         { "si": "marca:peaje_pagado", "pon": "mill_toll_paid_done" },
         { "si": "marca:peaje_rechazado", "pon": "mill_toll_refused_done" },
+        { "si": "marca:peaje_plazos", "pon": "capilla_plazos_pendiente" },
         { "pon": "mill_toll_start" }
       ],
       "imagen": "assets/sprites/npc_recaudador.png",
       "tamano": 2.05
+    },
+    "capilla_grieta": {
+      "zona": "sendero_molino",
+      "x": -4.2,
+      "z": 15.8,
+      "radio": 2.6,
+      "aparece": "no marca:capilla_grieta",
+      "etiqueta": [
+        { "si": "marca:peaje_pagado o marca:peaje_rechazado o marca:peaje_plazos", "pon": "Grieta lateral (sin necesidad de abrirla)" },
+        { "pon": "Examinar la grieta lateral" }
+      ],
+      "dialogo": [
+        { "si": "marca:peaje_pagado", "pon": "capilla_grieta_pagado" },
+        { "si": "marca:peaje_rechazado", "pon": "capilla_grieta_rechazado" },
+        { "si": "marca:peaje_plazos", "pon": "capilla_grieta_plazos" },
+        { "pon": "capilla_grieta_examinar" }
+      ]
     }
   },
   "dialogos": {
@@ -86,6 +112,11 @@
           "va": "mill_toll_no_coins"
         },
         {
+          "texto": "«¿Puedo pagarlo en dos partes?»",
+          "si": ["no marca:peaje_pagado", "no marca:peaje_rechazado", "no marca:peaje_plazos"],
+          "va": "capilla_plazos_oferta"
+        },
+        {
           "texto": "«No pienso pagar ni una moneda a la Iglesia.» (Rechazar el peaje)",
           "si": ["no marca:peaje_pagado", "no marca:peaje_rechazado"],
           "haz": [
@@ -110,6 +141,11 @@
       "opciones": [
         { "texto": "«Volveré cuando reúna las monedas.»" },
         {
+          "texto": "«¿Puedo pagarlo en dos partes?»",
+          "si": ["no marca:peaje_pagado", "no marca:peaje_rechazado", "no marca:peaje_plazos"],
+          "va": "capilla_plazos_oferta"
+        },
+        {
           "texto": "«Mejor aún: no pienso pagarles nada.» (Rechazar el peaje)",
           "haz": [
             "marca:peaje_rechazado",
@@ -119,6 +155,152 @@
             "recarga"
           ]
         }
+      ]
+    },
+    "capilla_plazos_oferta": {
+      "lineas": [
+        {
+          "quien": "recaudador",
+          "gesto": "severo",
+          "texto": "Puedes pagar en dos partes. Con cincuenta monedas te abro la reja de la Capilla."
+        },
+        {
+          "quien": "recaudador",
+          "gesto": "cauteloso",
+          "texto": "Quedarás debiendo cien. Hasta que las pagues, tu nombre seguirá en el Libro y no tendrás salvoconducto."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "Pagar 50 monedas ahora.",
+          "exige": { "cond": "monedas:50", "aviso": "Te faltan monedas (tienes {monedas}/50)." },
+          "haz": [
+            "monedas:-50",
+            "marca:peaje_plazos",
+            "marca:capilla_abierta",
+            "nota:Pagaste 50 de las 150 monedas del peaje. Faltan 100.",
+            "aviso:Reja de la Capilla abierta · Debes 100 monedas"
+          ],
+          "va": "capilla_plazos_acepta"
+        },
+        {
+          "texto": "«Prefiero arreglarlo de otra forma.»"
+        }
+      ]
+    },
+    "capilla_plazos_acepta": {
+      "lineas": [
+        {
+          "quien": "recaudador",
+          "gesto": "solemne",
+          "texto": "Queda escrito: cincuenta pagadas, cien por pagar. La reja está abierta. Vuelve cuando tengas el resto."
+        },
+        {
+          "quien": "sela",
+          "gesto": "serio",
+          "texto": "No lo olvides. El Libro no olvida."
+        }
+      ],
+      "opciones": [
+        { "texto": "Marcharse." }
+      ]
+    },
+    "capilla_plazos_pendiente": {
+      "lineas": [
+        {
+          "quien": "recaudador",
+          "gesto": "severo",
+          "texto": "Todavía debes cien monedas. Puedes entrar a la Capilla, pero en Alto Sello no te harán ningún favor."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "Pagar las 100 que faltan.",
+          "exige": { "cond": "monedas:100", "aviso": "Te faltan monedas (tienes {monedas}/100)." },
+          "haz": [
+            "monedas:-100",
+            "desmarca:peaje_plazos",
+            "marca:peaje_pagado",
+            "dar:seal_pass",
+            "puntos:250",
+            "nota:Peaje del Molino saldado (150 monedas en total): recibiste el Salvoconducto del Sello.",
+            "aviso:Peaje saldado · Salvoconducto del Sello obtenido"
+          ],
+          "va": "capilla_plazos_saldado"
+        },
+        {
+          "texto": "«Todavía no.»"
+        }
+      ]
+    },
+    "capilla_plazos_saldado": {
+      "lineas": [
+        {
+          "quien": "recaudador",
+          "gesto": "solemne",
+          "texto": "Cuenta cerrada. Aquí tienes el Salvoconducto. Que el Sello te sea leve."
+        }
+      ],
+      "opciones": [
+        { "texto": "Marcharse." }
+      ]
+    },
+    "capilla_grieta_examinar": {
+      "lineas": [
+        {
+          "quien": "grieta_capilla",
+          "gesto": "serio",
+          "texto": "El muro está agrietado y detrás hay un hueco. Si lo rompo, puedo entrar a la Capilla sin pasar por Ordo."
+        },
+        {
+          "quien": "sela",
+          "gesto": "cauteloso",
+          "texto": "Pero el peaje seguirá sin pagarse, y eso tendrá consecuencias en mi historia."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "Seguir golpeando hasta romperla."
+        },
+        {
+          "texto": "Dejarla en paz."
+        }
+      ]
+    },
+    "capilla_grieta_pagado": {
+      "lineas": [
+        {
+          "quien": "grieta_capilla",
+          "gesto": "serio",
+          "texto": "El muro está agrietado. Ya tengo el Salvoconducto; no hace falta entrar a golpes."
+        }
+      ],
+      "opciones": [
+        { "texto": "Apartarse." }
+      ]
+    },
+    "capilla_grieta_rechazado": {
+      "lineas": [
+        {
+          "quien": "grieta_capilla",
+          "gesto": "serio",
+          "texto": "El muro está agrietado. Ya le dije que no a Ordo; no necesito esconderme."
+        }
+      ],
+      "opciones": [
+        { "texto": "Apartarse." }
+      ]
+    },
+    "capilla_grieta_plazos": {
+      "lineas": [
+        {
+          "quien": "grieta_capilla",
+          "gesto": "serio",
+          "texto": "El muro está agrietado. Ya pagué la primera parte; la reja está abierta."
+        }
+      ],
+      "opciones": [
+        { "texto": "Apartarse." }
       ]
     },
     "mill_toll_paid_done": {

@@ -23,6 +23,7 @@ import type { JuramentoGame } from '../main';
 import { muestraDerrota, tickAscua } from './dano';
 import { avanzaEscenaPuerta, escenaPuertaActiva } from './puertaAltoSello';
 import { actualizaCamara } from './simulacionCamara';
+import { ocultaBarraGrieta, updateGrieta } from './capillaGrieta';
 import { updateQuartzStorm } from './simulacionTormenta';
 import { idPaso } from './simulacionPaso';
 import { actualizaAmbiente } from './simulacionAmbiente';
@@ -423,7 +424,8 @@ export function stepSimulation(this: JuramentoGame, rawDt: number): void {
   this.updateBichos(dt);
   this.updateNpcs(dt);
   this.updateMazmorra(dt);
-  if (this.screen !== 'playing') return;
+  updateGrieta(this, dt);
+  if (this.screen !== 'playing') { ocultaBarraGrieta(); return; }
 
   // Check Portals & Interactables
   this.updateProximityPrompts();

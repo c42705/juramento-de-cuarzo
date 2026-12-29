@@ -14,6 +14,7 @@
         { "si": ["vencido:maren", "vencido:centinela"], "pon": "ile_ambos" },
         { "si": "vencido:maren", "pon": "ile_tras_sima" },
         { "si": "vencido:centinela", "pon": "ile_tras_vega" },
+        { "si": "marca:pozo_forzado", "pon": "ile_tras_forzar" },
         { "si": "marca:pozo_abierto", "pon": "ile_tras_sello" },
         { "si": "marca:ile_conocida", "pon": "ile_espera" },
         { "pon": "ile_saludo" }
@@ -54,6 +55,15 @@
         { "quien": "ile", "texto": "La encontraste. Con ella el Pozo te dejará bajar. No vayas todavía si no estás lista: prepárate, y ten cuidado. Quiero volver a verte, forastera." }
       ],
       "opciones": [
+        { "texto": "Marcharse" }
+      ]
+    },
+    "ile_tras_forzar": {
+      "lineas": [
+        { "quien": "ile", "texto": "Forzaste el pozo sin llave y el paso se abrió hacia Vega. Pero abajo sigue dormido lo que la Iglesia escondió. Sin la llave de cuarzo no llegarás a la Sima." }
+      ],
+      "opciones": [
+        { "texto": "Mostrar la llave de cuarzo", "si": "tiene:quartz_key", "va": "ile_llave" },
         { "texto": "Marcharse" }
       ]
     },

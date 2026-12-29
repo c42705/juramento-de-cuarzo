@@ -156,6 +156,8 @@ export interface ActiveVfx {
   sinAtb?: boolean;
   /** Visual propio en LegendVfx: sin proyectil, particulas ni destellos */
   sinVfx?: boolean;
+  /** Golpe cuerpo a cuerpo básico de Sela (distinto de especiales y hechizos) */
+  esBasico?: boolean;
 }
 
 export interface DashAfterimage {

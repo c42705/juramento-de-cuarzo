@@ -14,7 +14,10 @@ export function evaluateGateUnlocked(gateId: GateId, progress: PersistentProgres
         (progress.inventory.seal_pass ?? 0) > 0 ||
         progress.millToll === 'paid' ||
         progress.millToll === 'refused' ||
-        progress.bossesDefeated.centinela
+        progress.bossesDefeated.centinela ||
+        (progress.marcas ?? []).includes('peaje_plazos') ||
+        (progress.marcas ?? []).includes('capilla_abierta') ||
+        (progress.marcas ?? []).includes('capilla_grieta')
       );
     case 'gate.judgment_cloister':
       return (

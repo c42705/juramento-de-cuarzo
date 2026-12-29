@@ -42,7 +42,7 @@ Con `no ` delante se niegan. Con ` o ` en medio basta una. En una lista tienen q
 
 ## Marcas del propio juego
 
-`pozo_abierto`, `pozo_forzado`, `barrera_abierta`, `centinela_enfurecido`, `peaje_pagado`, `peaje_rechazado`, `rito_pagado`, `final_visto`, `vela_oeste`, `vela_este`, `vela_sur`, `velas_todas`, `llave_bosque`, `llave_minas`, `llave_cumbres`, `puesta_bosque`, `puesta_minas`, `puesta_cumbres`
+`pozo_abierto`, `pozo_forzado`, `barrera_abierta`, `centinela_enfurecido`, `peaje_pagado`, `peaje_rechazado`, `peaje_plazos`, `capilla_grieta`, `capilla_abierta`, `rito_pagado`, `final_visto`, `vela_oeste`, `vela_este`, `vela_sur`, `velas_todas`, `llave_bosque`, `llave_minas`, `llave_cumbres`, `puesta_bosque`, `puesta_minas`, `puesta_cumbres`
 
 ## Jefes para `vencido`
 
@@ -62,9 +62,11 @@ Con `no ` delante se niegan. Con ` o ` en medio basta una. En una lista tienen q
 - `losa_camino` Losa del camino (sin retrato)
 - `pizarra` Pizarra de la cuadrilla (sin retrato)
 - `aviso_puntal` Aviso clavado en un puntal (sin retrato)
+- `grieta_capilla` Grieta lateral de la Capilla (sin retrato)
 - `abadesa` Abadesa de Alto Sello
 - `pagina_libro` Página del Libro del Sello (sin retrato)
 - `ile` Hermana Ile
+- `basto` Molinero Basto
 
 Gestos: solemne, serio, cauteloso, inquieto, severo, reverente.
 
@@ -75,6 +77,7 @@ Gestos: solemne, serio, cauteloso, inquieto, severo, reverente.
 - `assets/sprites/npc_mercader.png`
 - `abadesa`
 - `ile`
+- `basto`
 
 ## Objetos
 
@@ -205,8 +208,8 @@ x crece hacia el este y z hacia el sur. Para poner a alguien, copia uno de los s
 
 - Rivales: `acolito` Acólito del Sello, `errante` Errante de Cuarzo, `sabueso` Sabueso de Ceniza
 - Salidas: `altar_helado`, `prados_ceniza`, `capilla_escarcha`
-- Personajes y letreros: `toll_collector`
-- Sitios libres: x -1, z 0 (centro, cerca de toll_collector); x 5, z 3 (centro, cerca de toll_collector); x 0, z -6 (norte, cerca de toll_collector); x -1, z 6 (sur, cerca de toll_collector); x -7, z 0 (oeste); x 6, z -4 (este, cerca de toll_collector); x -7, z -6 (norte oeste); x -7, z 6 (sur oeste)
+- Personajes y letreros: `toll_collector`, `capilla_grieta`, `basto`
+- Sitios libres: x -1, z 0 (centro, cerca de toll_collector); x 5, z 3 (centro, cerca de toll_collector); x 0, z -6 (norte, cerca de toll_collector); x -1, z 6 (sur, cerca de toll_collector); x 6, z -4 (este, cerca de toll_collector); x -7, z 4 (oeste, cerca de basto); x -7, z -6 (norte oeste, cerca de basto); x 5, z 9 (sur)
 
 ### `sima_cuarzo` La Sima de Cuarzo
 

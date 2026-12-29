@@ -86,6 +86,18 @@ export interface ZoneQuartzDust {
   speeds: Float32Array;
 }
 
+export interface GrietaCapillaVisual {
+  x: number;
+  z: number;
+  grupo: THREE.Group;
+  etapas: THREE.Object3D[];
+  grietas: THREE.Object3D[];
+  brillo: THREE.MeshBasicMaterial;
+  halo: THREE.Mesh;
+  hueco: THREE.Mesh;
+  portalVisual: THREE.Group;
+}
+
 export interface BuiltZone {
   id: ZoneId;
   group: THREE.Group;
@@ -114,6 +126,7 @@ export interface BuiltZone {
   }>;
   quartzDust?: ZoneQuartzDust;
   mazmorra?: Mazmorra;
+  grieta?: GrietaCapillaVisual;
   fogColor: number;
   fogDensity: number;
   ambientSky: number;
@@ -203,6 +216,7 @@ export function createPortalBeacon(x: number, z: number, color = 0x72e0ee): THRE
 /** Lo que recibe cada zona para levantarse: anade piezas a las listas y ajusta luz, niebla y limites */
 export interface Obra {
   mazmorra?: Mazmorra;
+  grieta?: GrietaCapillaVisual;
   zoneId: ZoneId;
   textures: SharedTextures;
   progress: PersistentProgress;

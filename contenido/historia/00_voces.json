@@ -11,6 +11,7 @@
     "tablon_torcido": { "nombre": "Tablón torcido" },
     "losa_camino": { "nombre": "Losa del camino" },
     "pizarra": { "nombre": "Pizarra de la cuadrilla" },
-    "aviso_puntal": { "nombre": "Aviso clavado en un puntal" }
+    "aviso_puntal": { "nombre": "Aviso clavado en un puntal" },
+    "grieta_capilla": { "nombre": "Grieta lateral de la Capilla" }
   }
 }

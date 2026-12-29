@@ -42,7 +42,7 @@
       "tipo": "principal",
       "titulo": "Segundo Custodio · Maren de la Sima",
       "resumen": "Baja a La Sima de Cuarzo por el Pozo y derrota a Maren",
-      "descripcion": "Baja por el Pozo de Vado Ceniza a [[q:mq_maren:La Sima de Cuarzo]] y derrota a [[q:mq_maren:Maren, Nodriza de la Sima]] para reclamar la Esquirla del Sello.",
+      "descripcion": "Baja por el Pozo de Vado Ceniza a [[q:mq_maren:La Sima de Cuarzo]] y derrota a [[q:mq_maren:Maren, Nodriza de la Sima]] para reclamar su mitad de la Esquirla del Sello.",
       "zona": "sima_cuarzo",
       "jefe": "maren",
       "disponible": "vencido:centinela o vencido:maren o tiene:quartz_key",
@@ -200,6 +200,7 @@
       "disponible": "vencido:rey_ciego",
       "completa": "marca:final_visto",
       "pasos": [
+        { "si": ["por_recoger:rey_ciego", "no tiene:blind_king_crown"], "texto": "Recoge la Corona del Rey Ciego en el suelo de Alto Sello antes de tocar el altar." },
         { "si": "en:alto_sello", "texto": "Acércate al Altar del Cristal Madre al norte del estrado y pulsa E para decidir el final." },
         { "texto": "Regresa a Alto Sello y acércate al Altar del Cristal Madre." }
       ]

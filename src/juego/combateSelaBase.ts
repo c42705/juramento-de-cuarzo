@@ -365,7 +365,7 @@ export function ejecutar(this: JuramentoGame, g: Golpe, p: Pulso, avisa = true):
     if (fin && (p === 'f' || g.remate)) this.audio.suena('sela_esfuerzo');
     const lejos = im.fx === 'giro' ? 0 : im.fx === 'clavar' ? 0.9 : 1.15;
     this.spawnSlashVfx(pos.x + f.x * lejos, pos.z + f.y * lejos, im.radio, Math.round(stats.atk * im.mult * (imbued ? 1.45 : 1)), adv?.element ?? WEAPONS[wid].element, k === 0 ? adv?.status : undefined, adv?.colorHex ?? prof.outerHex, {
-      coreHex: prof.coreHex, sparkHex: prof.sparkHex, particleCount: fin ? 10 : 5, sourceComboStep: Math.min(3, largo), breaksParry: g.rompe, carga: g.carga, remate: fin ? g.remate : undefined,
+      coreHex: prof.coreHex, sparkHex: prof.sparkHex, particleCount: fin ? 10 : 5, sourceComboStep: Math.min(3, largo), breaksParry: g.rompe, carga: g.carga, remate: fin ? g.remate : undefined, esBasico: true,
       ...(ga ? { elementoParticulas: ga.particula, colorParticulas: prof.outerHex, colorPropio: true, segundaParticula: ga.segunda, color2Particulas: prof.sparkHex } : {}),
     });
     if (fin && g.remate) {

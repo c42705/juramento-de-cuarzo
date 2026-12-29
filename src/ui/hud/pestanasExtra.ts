@@ -172,6 +172,8 @@ export function buildJournalTab(this: GameHUD, p: PersistentProgress): void {
       ? _t('menu.pagado_registrada_en_el_libro')
       : p.millToll === 'refused'
       ? _t('menu.rechazado_fuera_del_libro_del')
+      : (p.marcas ?? []).includes('peaje_plazos')
+      ? _t('menu.peaje_plazos_pendiente')
       : _t('menu.sin_resolver');
 
   const availableQuests = getActiveQuests(p);
