@@ -157,6 +157,7 @@ jobs = json.load(sys.stdin)
 res = []
 for j in jobs:
     i, src, tmp, mode = j['i'], j['src'], j['tmp'], j['mode']
+    crop_div = j.get('cropTopDiv')
     try:
         im = Image.open(src)
         n = getattr(im, 'n_frames', 1)
@@ -166,6 +167,8 @@ for j in jobs:
         im.load()
         has_alpha = ('A' in im.getbands()) or ('transparency' in im.info)
         img = im.convert('RGBA') if has_alpha else im.convert('RGB')
+        if crop_div:
+            img = img.crop((0, 0, img.width, img.height // crop_div))
         if mode == 'll':
             img.save(tmp, 'WEBP', lossless=True, exact=True, method=4)
         else:
@@ -191,6 +194,15 @@ for j in jobs:
         res.append({'i': i, 'ok': False, 'keep': True, 'error': str(e)[:180]})
 print(json.dumps(res))
 `;
+// Hojas de Sela usadas unicamente por .insp-sela-sprite (vista previa del menu de equipo):
+// la animacion CSS solo muestra la fila superior (4 cuadros, 1/8 de la altura).
+const SOLO_FILA_SUPERIOR = new Set([
+  'assets/sprites/sela_walk.png',
+  'assets/sprites/sela_rags.png',
+  'assets/sprites/sela_sentinel.png',
+  'assets/sprites/sela_frost.png',
+  'assets/sprites/sela_royal.png',
+]);
 // Pinturas grandes (retratos, fondos, finales, titulo y logotipos/emblemas pintados): q90 con alfa sin perdida.
 // El resto (pixel art, sprites, atlas, iconos y texturas) va sin perdida y se verifica pixel a pixel.
 const esPintura = (p) => /^assets\/ui\/logos\//.test(p) || /(?:^|\/)(?:portrait_[^/]+|sela_portrait|ending_[^/]+|title_[^/]+|logo_sin_fondo)\.png$/i.test(p);
@@ -198,6 +210,7 @@ const pngList = usedList.filter((p) => /\.png$/i.test(p));
 const pngJobs = pngList.map((p, i) => ({
   i, src: path.join(R, p), tmp: path.join(TMP, `png_${i}.webp`),
   mode: esPintura(p) ? 'q90' : 'll',
+  ...(SOLO_FILA_SUPERIOR.has(p) ? { cropTopDiv: 8 } : {}),
 }));
 const lanzaPy = (jobs) => new Promise((resolve, reject) => {
   const ch = spawn('python3', ['-I', '-c', PY_CONV], { stdio: ['pipe', 'pipe', 'pipe'] });
@@ -444,7 +457,13 @@ for (const href of cssLinks) {
     }
     return nuevo ? `url(${q}${nuevo}${q})` : todo;
   });
-  const min = await esbuild.transform(conRutas, { loader: 'css', minify: true, legalComments: 'none' });
+  let cssParaMin = conRutas;
+  if (href === 'estilos/menu.css') {
+    const reSprite = /(\.insp-sela-sprite\s*\{[^}]*?)background-size:\s*400%\s+800%;/;
+    if (!reSprite.test(cssParaMin)) throw new Error('no se encontro background-size: 400% 800% en .insp-sela-sprite');
+    cssParaMin = cssParaMin.replace(reSprite, '$1background-size: 400% 100%;');
+  }
+  const min = await esbuild.transform(cssParaMin, { loader: 'css', minify: true, legalComments: 'none' });
   const buf = Buffer.from(min.code);
   cssBytesDespues += buf.length;
   const dir = path.dirname(href), base = path.basename(href, '.css');

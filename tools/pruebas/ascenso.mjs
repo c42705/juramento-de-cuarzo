@@ -172,7 +172,7 @@ try {
       const sigueAhi = p.ownedEquipment.includes('acc.ascenso') && p.coins === c0;
       return { idx, card, insp, sigueAhi };
     `);
-    ok('ficha en ES muestra Ascenso, borrador, +40 % y −15 % y no se vende', es.idx >= 0 && /Tercera Deuda/i.test(es.card) && /borrador/i.test(es.insp) && /40/.test(es.insp) && /15/.test(es.insp) && es.sigueAhi, es);
+    ok('ficha en ES muestra Diezmo, +40 % y −15 % y no se vende', es.idx >= 0 && /Tercera Deuda/i.test(es.card) && !/borrador/i.test(es.card) && /40/.test(es.insp) && /15/.test(es.insp) && es.sigueAhi, es);
 
     // Comprobar EN
     await ev(`(()=>{localStorage.setItem('juramento_cuarzo_settings_v1',JSON.stringify({idioma:'en'}));return 1})()`);
@@ -195,7 +195,7 @@ try {
       g.closeMenu(false);
       return { idx, card, insp };
     `);
-    ok('ficha en EN muestra Ascent, draft, +40% y −15%', en.hasOwned && enUi.idx >= 0 && /Third Debt/i.test(enUi.card) && /draft/i.test(enUi.insp) && /40%/.test(enUi.insp) && /15%/.test(enUi.insp), enUi);
+    ok('ficha en EN muestra Tithe, +40% y −15%', en.hasOwned && enUi.idx >= 0 && /Third Debt/i.test(enUi.card) && !/draft/i.test(enUi.card) && /40%/.test(enUi.insp) && /15%/.test(enUi.insp), enUi);
     // Volver a ES
     await ev(`(()=>{localStorage.setItem('juramento_cuarzo_settings_v1',JSON.stringify({idioma:'es'}));return 1})()`);
     await nav('#btn-continue');
