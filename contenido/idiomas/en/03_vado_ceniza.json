@@ -36,7 +36,7 @@
   "dialogos.vado_well_confirm.opciones.0.haz.5": "nota:Vado Well forced: The splinter in your palm answered the vein, and the Sentinel awoke enraged in Vega de Cuarzo.",
   "dialogos.vado_well_confirm.opciones.0.haz.6": "aviso:The Well drags you into the Vega arena · Sentinel enraged",
   "dialogos.vado_well_confirm.opciones.1.texto": "Pull your hand back for now.",
-  "dialogos.vado_well_key.lineas.0.texto": "The Quartz Key fits the seal. Beneath, [[q:mq_maren:The Quartz Chasm]] opens. Recommended level: {nivel:maren}.",
+  "dialogos.vado_well_key.lineas.0.texto": "The Quartz Key fits the seal. Beneath, [[q:mq_maren:the Quartz Chasm]] opens. Recommended level: {nivel:maren}.",
   "dialogos.vado_well_key.opciones.0.texto": "Go down the Well.",
   "dialogos.vado_well_key.opciones.0.exige.aviso": "The Quartz Key is required",
   "dialogos.vado_well_key.opciones.1.texto": "Not yet.",
@@ -57,6 +57,6 @@
   "dialogos.vado_merchant_toll.opciones.1.texto": "Show me what you sell.",
   "dialogos.vado_altar_custodian.lineas.0.texto": "The [[q:mq_centinela:Altar of Vado Ceniza]] rests empty. The [[q:mq_centinela:Quartz Sentinel]] now waits in [[q:mq_centinela:Vega de Cuarzo]], behind the crystal barrier.",
   "dialogos.vado_altar_custodian.opciones.0.texto": "Return to the square.",
-  "dialogos.vado_altar_cleared.lineas.0.texto": "The quartz of the altar rests in silence. The first vigil has ended; there remain [[q:mq_maren:The Quartz Chasm]], beneath the Well, and [[q:mq_rey_ciego:Alto Sello]], north of Vega.",
+  "dialogos.vado_altar_cleared.lineas.0.texto": "The quartz of the altar rests in silence. The first vigil has ended; there remain [[q:mq_maren:the Quartz Chasm]], beneath the Well, and [[q:mq_rey_ciego:Alto Sello]], north of Vega.",
   "dialogos.vado_altar_cleared.opciones.0.texto": "Move on."
 }

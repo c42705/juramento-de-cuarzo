@@ -17,7 +17,7 @@
   "dialogos.altar_ready.opciones.1.texto": "Not yet.",
   "dialogos.alto_cleric.opciones.3.texto": "\"What do I need to touch the Altar?\"",
   "dialogos.alto_cleric.opciones.4.texto": "\"I will cross the threshold now.\"",
-  "dialogos.alto_cleric_pagado.lineas.0.texto": "I see the Safe-Conduct. You paid at the mill; here the Seal charges you less.",
+  "dialogos.alto_cleric_pagado.lineas.0.texto": "I see the Seal Pass. You paid at the mill; here the Seal charges you less.",
   "dialogos.alto_cleric_pagado.opciones.0.texto": "See the storehouse.",
   "dialogos.alto_cleric_rechazado.lineas.0.texto": "Your name is not in the Book. I can sell to you, but you will pay more than those enrolled.",
   "dialogos.alto_cleric_rechazado.opciones.0.texto": "See the storehouse."

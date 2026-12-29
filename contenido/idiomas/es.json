@@ -1062,5 +1062,10 @@
   "abadesa.pista_maren": "Mitad de Maren",
   "abadesa.pista_bosque": "Pieza del Bosque",
   "abadesa.pista_minas": "Pieza de las Minas",
-  "abadesa.pista_cumbres": "Pieza de las Cumbres"
+  "abadesa.pista_cumbres": "Pieza de las Cumbres",
+  "ui.aro.cambiar_equipo": "{p0}. Cambiar de equipo",
+  "ui.aro.nv_aria": "{p0}, Nv. {p1}",
+  "ui.aro.carga_aria": "{p0}, {p1} de carga{p2}",
+  "ui.aro.silenciado_aria": ", silenciado",
+  "ui.aro.quedan_aria": "{p0}, quedan {p1}"
 }
