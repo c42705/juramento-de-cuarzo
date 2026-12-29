@@ -7,6 +7,7 @@ import { psGlyph, uiIcon } from '../glyphs';
 import { inputProfile } from '../../systems/inputProfile';
 import { botonEspecial } from '../tutorial';
 import { colorRareza, rareza } from '../objetos';
+import { logoPerfectDodge } from './logos';
 import type { GameHUD } from '../hud';
 
 /** Objetos conseguidos, avisos cortos y pantalla de titulo */
@@ -234,6 +235,13 @@ export function toast(this: GameHUD, msg: string, duration = 2.8, rico = false):
 }
 
 export function showPerfectDodgeBanner(this: GameHUD, subtitle: string, accentColor = '#72e0ee', duration = 1.65): void {
+  const titleEl = this.perfectDodgeBannerEl.querySelector<HTMLElement>('.pd-title');
+  if (titleEl) {
+    const label = _t('html.esquiva_perfecta');
+    const im = logoPerfectDodge(label);
+    if (im) titleEl.replaceChildren(im);
+    else titleEl.textContent = label;
+  }
   this.perfectDodgeSubEl.textContent = subtitle;
   this.perfectDodgeBannerEl.style.setProperty('--pd-accent', accentColor);
   this.perfectDodgeBannerEl.classList.remove('visible');
