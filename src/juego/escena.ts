@@ -19,6 +19,8 @@ import { ATLAS_BICHO, ATLAS_SUBJEFE, ATLAS_SUBJEFE_LLAVES } from '../systems/bic
 import type { ZoneId } from '../types';
 import type { MusicaZona } from '../systems/audio';
 import { muestraLogoZona } from '../ui/hud/logos';
+import { destapaFundido } from '../ui/fundido';
+import { precalientaAro } from '../ui/hud/combate';
 import { NIVEL_ZONA } from '../systems/nivel';
 import { MAP_ROOMS } from '../world/mapData';
 import { subjefeDeZona } from '../data/subjefes';
@@ -33,11 +35,12 @@ import { capturaAltar, entraAltar, vaciaAltar } from './altarHelado';
 import { cancelaEscenaPuerta, preparaEscenaPuerta } from './puertaAltoSello';
 import type { JuramentoGame } from '../main';
 import { cubierta } from '../world/zonas/piezas';
-import { cancelaPreparacion, marcaZonaPreparada, programaPreparacion } from '../world/zonas/preparador';
+import { cancelaPreparacion, marcaZonaPreparada, programaPreparacion, type SubidorGeo } from '../world/zonas/preparador';
 import { brilloCristal } from '../systems/jefeRig';
 import type { Obra } from '../world/zonas/comun';
 
 /** Escena: luces, carga de texturas, estilo del mundo, zonas y Sela */
+let materialesListos = false;
 
 const AMBIENTE_ZONA: Record<ZoneId, string> = {
   vado_ceniza: 'amb_vado',
@@ -493,6 +496,7 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
   this.dashAfterimages = [];
   this.magia.reset();
   this.impactVfx.reset();
+  this.relampago.reset();
   this.resetCombatState(false);
   if (this.currentZone?.id === 'altar_helado' && zoneId !== 'altar_helado') vaciaAltar(this);
 
@@ -572,10 +576,11 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
       muestraLogoZona(zoneId, primera);
     }
     this.avisaNivel(NIVEL_ZONA[zoneId][0]);
+    destapaFundido();
     void saveProgress(this.snapshotProgress());
   }
   marcaZonaPreparada(zoneId, this.textures.scenery.piel?.id ?? '');
-  if (this.todoPrecalentado) programaPreparacion(zoneId, this.textures, this.progress);
+  if (materialesListos) programaPreparacion(zoneId, this.textures, this.progress, creaSubidorGeo(this, () => { this.todoPrecalentado = true; }));
 }
 
 export function isNightTime(this: JuramentoGame): boolean {
@@ -730,6 +735,8 @@ export async function calientaPorPartes(this: JuramentoGame): Promise<void> {
     for (const geo of geometriasBotinPrecalentar()) ctx.grupo.add(new THREE.Mesh(geo, matBotin));
     const capasEstado = capasEstadoPrecalentar(12);
     for (const layer of capasEstado) ctx.grupo.add(layer.mesh);
+    const muestrasRel = this.relampago.creaMuestrasPrecalentar();
+    for (const m of muestrasRel) ctx.grupo.add(m);
     const previo = this.renderer.getRenderTarget();
     this.renderer.setRenderTarget(ctx.rt);
     try { this.renderer.render(ctx.escena, ctx.cam); } finally { this.renderer.setRenderTarget(previo); }
@@ -739,8 +746,57 @@ export async function calientaPorPartes(this: JuramentoGame): Promise<void> {
     liberaMuestra(ctx);
   }
   precalientaIconosBotin.call(this);
-  this.todoPrecalentado = true;
-  if (this.currentZone) programaPreparacion(this.currentZone.id, this.textures, this.progress);
+  precalientaAro.call(this.hud, this.progress);
+  materialesListos = true;
+  if (this.currentZone) programaPreparacion(this.currentZone.id, this.textures, this.progress, creaSubidorGeo(this, () => { this.todoPrecalentado = true; }));
+  else this.todoPrecalentado = true;
+}
+
+/**
+ * Crea un subidor de geometrias reutilizando materiales ya compilados en una escena de muestra 1x1
+ * para subir buffers a la GPU en ratos libres sin compilar nuevos sombreadores ni retener recursos al terminar.
+ */
+function creaSubidorGeo(g: JuramentoGame, alTerminar: () => void): SubidorGeo {
+  const esc = g.textures.scenery;
+  const matCubColor = g.materialesPrecalentados.find((m) => m.customProgramCacheKey?.() === 'cubierta' && !(m as THREE.MeshStandardMaterial).vertexColors) ?? esc.mats.muro;
+  const matCubVCol = g.materialesPrecalentados.find((m) => m.customProgramCacheKey?.() === 'cubierta' && (m as THREE.MeshStandardMaterial).vertexColors) ?? matCubColor;
+  const matVCol = g.materialesPrecalentados.find((m) => m instanceof THREE.MeshStandardMaterial && m.vertexColors && !m.map && m.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey) ?? esc.mats.muro;
+  const matBase = esc.mats.madera ?? esc.mats.muro;
+  let ctx: MuestraCtx | null = null;
+  let vivo = true;
+  return {
+    geo(geo) {
+      if (!vivo) return;
+      if (!ctx) ctx = creaMuestra(g);
+      const m = geo.attributes.suave
+        ? (geo.attributes.color ? matCubVCol : matCubColor)
+        : (geo.attributes.color ? matVCol : matBase);
+      const mesh = new THREE.Mesh(geo, m);
+      mesh.frustumCulled = false;
+      ctx.grupo.add(mesh);
+      const previo = g.renderer.getRenderTarget();
+      const { autoUpdate, needsUpdate } = g.renderer.shadowMap;
+      g.renderer.shadowMap.autoUpdate = false;
+      g.renderer.setRenderTarget(ctx.rt);
+      try {
+        g.renderer.render(ctx.escena, ctx.cam);
+      } finally {
+        g.renderer.setRenderTarget(previo);
+        g.renderer.shadowMap.autoUpdate = autoUpdate;
+        g.renderer.shadowMap.needsUpdate = needsUpdate;
+        ctx.grupo.remove(mesh);
+      }
+    },
+    fin(completo) {
+      if (!vivo) return;
+      vivo = false;
+      if (ctx) {
+        liberaMuestra(ctx);
+        ctx = null;
+      }
+      if (completo) alTerminar();
+    },
+  };
 }
 
 interface MuestraCtx {

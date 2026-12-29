@@ -8,7 +8,7 @@ import { CRAFT_RECIPES, RECETAS_INICIALES, recetasHeredadas } from '../data/reci
 import { deleteState, loadState, saveState } from '@pillowfort/web-kit/platform';
 import { idiomaInicial } from '../i18n';
 import { reparaLlaves } from '../juego/llaves';
-import type { AccessoryId, ArmorId, PersistentProgress, PostFxLevel, SpellId, UserSettings, WeaponId, ZoneId } from '../types';
+import type { AccessoryId, ArmorId, ElementType, PersistentProgress, PostFxLevel, SpellId, UserSettings, WeaponId, ZoneId } from '../types';
 import { leeEquipos } from './equipos';
 import { deEscalaVieja, expParaSubir, nivelInicial, NIVEL_MAX } from './nivel';
 import { vidaMaxima } from './progression';
@@ -345,6 +345,25 @@ export async function loadProgress(clave = SAVE_KEY): Promise<{ hasSave: boolean
     merged.misionesHechas = Array.isArray(raw.misionesHechas)
       ? raw.misionesHechas.filter((x) => typeof x === 'string')
       : Object.keys(MISIONES).filter((k) => completada(merged, k, MISIONES[k]));
+    if (raw.debilidadesVistas && typeof raw.debilidadesVistas === 'object' && !Array.isArray(raw.debilidadesVistas)) {
+      const validos = new Set<string>(['physical', 'fire', 'frost', 'lightning', 'night', 'crystal']);
+      const limpio: Record<string, ElementType[]> = {};
+      for (const [k, v] of Object.entries(raw.debilidadesVistas)) {
+        if (!Array.isArray(v)) continue;
+        const elems = Array.from(new Set(v.filter((x): x is ElementType => typeof x === 'string' && validos.has(x))));
+        if (elems.length > 0) limpio[k] = elems;
+      }
+      if (Object.keys(limpio).length > 0) merged.debilidadesVistas = limpio;
+    } else {
+      delete merged.debilidadesVistas;
+    }
+    if (Array.isArray(raw.jefesVistos)) {
+      const vistos = Array.from(new Set(raw.jefesVistos.filter((x): x is string => typeof x === 'string' && x.length > 0)));
+      if (vistos.length > 0) merged.jefesVistos = vistos;
+      else delete merged.jefesVistos;
+    } else {
+      delete merged.jefesVistos;
+    }
     return { hasSave: true, data: merged };
   } catch {
     return { hasSave: false, data: def };

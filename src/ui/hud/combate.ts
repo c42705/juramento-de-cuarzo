@@ -8,7 +8,8 @@ import { SPELLS } from '../../data/spells';
 import { statusDisplayName } from '../../systems/combat';
 import type { PersistentProgress, SpellId, StatusInstance, StatusType } from '../../types';
 import type { Cara } from '../aro';
-import { romboElemento, envPhaseIcon, envWeatherIcon, psGlyph, statusIcon, type StatusIconType } from '../glyphs';
+import { romboElemento, elementoDeRombo, romboOculto, envPhaseIcon, envWeatherIcon, psGlyph, statusIcon, type StatusIconType } from '../glyphs';
+import { aseguraEstiloBorrador, borradorActivo } from '../borrador';
 import { imagenEstado } from '../iconosEstado';
 import { colorRareza, rotuloRecoger } from '../objetos';
 import { inputProfile } from '../../systems/inputProfile';
@@ -16,6 +17,25 @@ import type { EnvHudInfo, BossHudInfo } from './comun';
 import type { GameHUD } from '../hud';
 
 /** Barras, combo, hechizos y numeros durante el combate */
+
+function armaCarasAro(hud: GameHUD, p: PersistentProgress, objetos: boolean, rebaja: number, silenciado: boolean): Cara[] {
+  const cerrados = huecosDe(p.equippedWeapon, p.level).filter((h) => !h.abierto);
+  let ci = 0;
+  return objetos
+    ? p.quickItems.map((id) => ({ icono: ITEMS[id]?.icon || 'assets/icons/item_potion_minor.png', nombre: ITEMS[id]?.name ?? _t('hud.ranura_vacia'), quedan: p.inventory[id] ?? 0, borde: ITEMS[id] ? colorRareza(ITEMS[id].rarity) : '' }))
+    : Array.from({ length: 4 }, (_, i) => {
+        const sid = p.equippedSpells[i];
+        if (sid && SPELLS[sid]) return { icono: hud.getSpellCardTheme(sid).icon, nombre: SPELLS[sid].name, coste: Math.max(0.5, SPELLS[sid].atbCost - rebaja), apagado: silenciado };
+        const h = cerrados[ci++];
+        return h ? { icono: '', nombre: SPELLS[h.hechizo].name, nivel: h.nivel, bloqueado: true } : { icono: '', get nombre() { return _t('hud.ranura_vacia'); }, nivel: 0, bloqueado: true };
+      });
+}
+
+/** Pre-llena y rasteriza el aro una vez con el titulo en pantalla para evitar el tiron al entrar al primer combate. */
+export function precalientaAro(this: GameHUD, p: PersistentProgress): void {
+  const caras = armaCarasAro(this, p, false, 0, false);
+  this.aro.calienta(p, caras, this.conMando);
+}
 
 export function pulsePlayerStatus(this: GameHUD, type: StatusType): void {
   const el = this.statusesEl.querySelector<HTMLElement>(`[data-status-type="${type}"]`);
@@ -336,18 +356,54 @@ export function updateHud(this: GameHUD,
     if (this.lastBossName !== activeBoss.name) { this.lastBossName = activeBoss.name; this.bossNameEl.textContent = activeBoss.name; }
     const fase = activeBoss.recarga !== undefined ? activeBoss.phaseName : this.enRush ? this.rotuloRush : '';
     if (this.lastBossPhase !== fase) { this.lastBossPhase = fase; this.bossPhaseEl.textContent = fase; }
-    const debil = _t('hud.debil', { p0: activeBoss.weaknessLabel });
-    if (this.lastBossWeakTitle !== debil) {
-      this.lastBossWeakTitle = debil;
+    const roturaOn = borradorActivo('rotura');
+    const vistas = roturaOn ? (activeBoss.debilidadesVistas ?? []) : null;
+    const partesDebil = activeBoss.weaknessLabel.split(' / ');
+    const etiquetaDebil = roturaOn
+      ? partesDebil.map((n) => {
+          const el = elementoDeRombo(n);
+          return el && vistas!.includes(el) ? n : '?';
+        }).join(' / ')
+      : activeBoss.weaknessLabel;
+    const debil = _t('hud.debil', { p0: etiquetaDebil });
+    const weakKey = roturaOn ? `${debil}|${vistas!.join(',')}|${activeBoss.kind ?? ''}` : debil;
+    if (this.lastBossWeakTitle !== weakKey) {
+      this.lastBossWeakTitle = weakKey;
       this.bossWeakEl.title = debil;
       this.bossWeakEl.setAttribute('aria-label', debil);
-      this.bossWeakEl.innerHTML = activeBoss.weaknessLabel.split(' / ').map(romboElemento).join('');
+      this.bossWeakEl.innerHTML = partesDebil.map((n) => {
+        if (!roturaOn) return romboElemento(n);
+        const el = elementoDeRombo(n);
+        return el && vistas!.includes(el) ? romboElemento(n) : romboOculto();
+      }).join('');
     }
     const bhpPct = Math.max(0, Math.min(100, (activeBoss.hp / Math.max(1, activeBoss.maxHp)) * 100));
     const bhpWidth = `${bhpPct}%`;
     if (this.lastBossHpWidth !== bhpWidth) { this.lastBossHpWidth = bhpWidth; this.bossHpFillEl.style.width = bhpWidth; this.bossHpLagEl.style.width = bhpWidth; }
-    const stagWidth = `${Math.max(0, Math.min(100, activeBoss.staggerPct))}%`;
+    const stagPctNum = Math.max(0, Math.min(100, activeBoss.staggerPct));
+    const stagWidth = `${stagPctNum}%`;
     if (this.lastBossStaggerWidth !== stagWidth) { this.lastBossStaggerWidth = stagWidth; this.bossStaggerFillEl.style.width = stagWidth; }
+    if (roturaOn) {
+      if (!this.bossStaggerNumEl || !this.bossStaggerNumEl.isConnected) {
+        aseguraEstiloBorrador();
+        const stage = this.bossHudEl.querySelector('.boss-bar-stage');
+        if (stage) {
+          const sp = document.createElement('span');
+          sp.id = 'boss-stagger-num';
+          sp.className = 'borrador-rotura-num';
+          stage.appendChild(sp);
+          this.bossStaggerNumEl = sp;
+        }
+      }
+      if (this.bossStaggerNumEl) {
+        const stagText = `${Math.round(stagPctNum)}%`;
+        if (this.lastBossStaggerNum !== stagText) {
+          this.lastBossStaggerNum = stagText;
+          this.bossStaggerNumEl.textContent = stagText;
+          this.bossStaggerNumEl.setAttribute('aria-label', _t('borrador.postura_aria', { p0: Math.round(stagPctNum) }));
+        }
+      }
+    }
     if (this.lastBossTitle !== activeBoss.custodianTitle) { this.lastBossTitle = activeBoss.custodianTitle; this.bossTitleEl.textContent = activeBoss.custodianTitle; }
     const ovPct = Math.max(0, Math.min(100, (activeBoss.overloadTimer / Math.max(1, activeBoss.maxOverloadTime)) * 100));
     const ovWidth = `${ovPct}%`;
@@ -403,16 +459,7 @@ export function updateHud(this: GameHUD,
   const carasKey = `${objetos ? 1 : 0}|${rebaja}|${silenciado ? 1 : 0}|${p.equippedWeapon}|${p.level}|${(p.equippedSpells ?? []).join(',')}|${objetos ? p.quickItems.map((id) => `${id}:${p.inventory[id] ?? 0}`).join(',') : ''}`;
   if (carasKey !== this.lastAroKey) {
     this.lastAroKey = carasKey;
-    const cerrados = huecosDe(p.equippedWeapon, p.level).filter((h) => !h.abierto);
-    let ci = 0;
-    this.carasCache = objetos
-      ? p.quickItems.map((id) => ({ icono: ITEMS[id]?.icon || 'assets/icons/item_potion_minor.png', nombre: ITEMS[id]?.name ?? _t('hud.ranura_vacia'), quedan: p.inventory[id] ?? 0, borde: ITEMS[id] ? colorRareza(ITEMS[id].rarity) : '' }))
-      : Array.from({ length: 4 }, (_, i) => {
-          const sid = p.equippedSpells[i];
-          if (sid && SPELLS[sid]) return { icono: this.getSpellCardTheme(sid).icon, nombre: SPELLS[sid].name, coste: Math.max(0.5, SPELLS[sid].atbCost - rebaja), apagado: silenciado };
-          const h = cerrados[ci++];
-          return h ? { icono: '', nombre: SPELLS[h.hechizo].name, nivel: h.nivel, bloqueado: true } : { icono: '', get nombre() { return _t('hud.ranura_vacia'); }, nivel: 0, bloqueado: true };
-        });
+    this.carasCache = armaCarasAro(this, p, objetos, rebaja, silenciado);
   }
   this.aro.pinta(p, this.carasCache, inBattle, activeBoss?.staggered ?? false, this.conMando, shieldCooldown);
 

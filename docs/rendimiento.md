@@ -162,3 +162,88 @@ Metas honestas con carga del equipo:
 - `src/systems/audioMedio.ts`: tope de 6 efectos por ventana de 25 ms y `minGapMs >= 45` en canal de efectos (lanzados reales bajaron de 44–54 a 7–9).
 - `src/mainExtra.ts`: `ajustaCalidad` baja y recupera también `calidadVfx` cuando los fps caen con muchas partículas.
 - `src/juego/escena.ts` y `src/juego/simulacion.ts`: precalentamiento de materiales compartidos/botín/proyectil/estado/halo e iconos en `calientaPorPartes` y actualización única por cuadro de cámara/frustum en `presupuestoVfx`.
+
+---
+
+# Encargo 63: tirón de la primera entrada al Bosque Petrificado
+
+Medido con `tools/pruebas/entrada.mjs` (Chrome headless `--use-angle=gl`, 1600×900, `.pruebas/lead.html`), **en solitario** (sin otra prueba a la vez), **valor central (mediana) de 3 corridas**.
+Objetivo: bajar el peor fotograma al entrar por primera vez a `bosque_petrificado` por debajo de **120 ms**, sin empeorar `marisma_sal`, `minas_cuarzo` ni `cumbres_heladas`, sin cambiar cómo se ve nada y sin alargar la carga inicial más de **0,3 s**.
+
+## Perfil del peor fotograma al entrar al Bosque Petrificado
+
+Se perfilaron dos tramos distintos dentro de la ventana de 1,5 s de `entrada.mjs`:
+
+1. **Fotograma 1 (síncrono, `loadZone` + `stepSimulation` + primer `composer.render()`):** 119,8–163,0 ms antes del arreglo (`perfil_bosque.mjs` = 163,0 ms; `perfil_bosque2.mjs` = 119,8 ms).
+2. **Fotograma 4–5 (diferido, hilo GPU `RendererRasterWorker`):** **165,7–175 ms** tras bajar el fotograma 1 (`trace_167ms.mjs`: `RendererRasterWorker` / `RasterDecoderImpl::DoEndRasterCHROMIUM::Flush` = **126,4 ms** en `relMs = 202,5 ms`).
+
+| Componente | Antes (ms) | Causa exacta |
+|---|---:|---|
+| Compilar sombreadores GLSL (`gl.compileShader` / `linkProgram`) | **0,0** (+0 prog) | Ya precalentados en `precalientaMateriales` / `calientaPorPartes` (150 → 150) |
+| Subir geometría a GPU (`gl.bufferData`, **28,8 MB**, 406–418 llamadas) | **27,3 – 34,9** | Las 24 geometrías compartidas cacheadas por `preparador.ts` (`troncos` ~20,4 MB, `macizo` 4,0 MB, `piedras` ~2,6 MB) se construían en RAM pero **no** se subían a GPU hasta el primer `composer.render()` |
+| `computeBoundingSphere` / `computeBoundingBox` (CPU, perfil 100 µs) | **~15,7** | Esas 24 geometrías compartidas (26,35 MB, 284 093 tris) no tenían `boundingBox`/`boundingSphere` calculados antes del primer dibujado |
+| Resto de `composer.render()` (primer dibujado, VAOs, sync) | **26,3 – 33,5** | Primera pasada por los 130+ objetos nuevos y 16 bloques de matas (`grassCount = 620`) |
+| Sombras (`shadowRender`, 15 llamadas) | **3,2 – 7,3** | Primera pasada de sombras de la zona (incluye `troncos`, `macizo`, `piedras`) |
+| Subir texturas (`gl.texSubImage2D`, 18 llamadas, +5 tex) | **3,4 – 4,5** | Máscara del suelo `uMask` (512×512) y recursos nuevos |
+| Crear geometría y suelo (`montaDecorado`, sin `getImageData`) | **33,4 – 47,3** | `bosquePetrificado` JS (`pieza`, `candil`, `brotes`, `deco.finish`), `deco.ground` (467 `fillRect`), `grassChunks` (~7–8 ms aparte de `getImageData`) |
+| Leer máscara del suelo (`getImageData` en `grassChunks`) | **9,2 – 13,7** | `MaskPainter.read()` ejecuta `getImageData(0, 0, 512, 512)` síncrono (rasteriza los gradientes radiales) |
+| Sprites y enemigos (`spawnEnemy` ×6, `creaNpcs`) | **2,2 – 3,6** | 6 enemigos (`lenador`, `talador`) |
+| `stepSimulation` (primer cuadro) | **9,5 – 11,5** | Primer paso en la zona nueva (frente a 1,2–1,6 ms en régimen) |
+| Otros en `loadZone` (limpiar zona previa, guardar progreso) | **2,6 – 3,2** | `disposeZoneGroup`, `saveProgress`, etc. |
+| **Rasterización de `#aro` en primer combate (`RendererRasterWorker`)** | **126,4** (gap **165,7–175 ms** en fotograma 5) | En `vado_ceniza` `#aro` tiene `visibility: hidden` y está vacío; `bosque_petrificado` es la primera zona con combate de la corrida, así que Chrome rasteriza por primera vez su capa (400×366, `svg.barras`, `drop-shadow`, `box-shadow`, `radial-gradient`, iconos, animación `brilla`) |
+
+Memoria de geometría por zona pesada (`shared` = cacheada en `preparador.ts`):
+
+| Zona | `sharedN` | `sharedMB` | `ownN` | `ownMB` | Triángulos |
+|---|---:|---:|---:|---:|---:|
+| `bosque_petrificado` | 24 | 26,35 | 106 | 1,74 | 284 093 |
+| `marisma_sal` | 7 | 14,43 | 102 | 1,17 | 132 992 |
+| `minas_cuarzo` | 10 | 7,07 | 134 | 1,65 | 92 950 |
+| `cumbres_heladas` | 13 | 16,82 | 112 | 2,10 | 194 019 |
+
+Aislamiento A/B en `bosque_petrificado` (tras el arreglo 1 de `preparador`):
+- base: `175 ms` (fotograma 1: `69 ms`, fotograma 5: `175 ms`)
+- sin `#zona-logo`: `164 ms`
+- sin `grassChunks`: `172 ms`
+- sin audio/toast: `155 ms`
+- sin `backdrop-filter`: `172 ms`
+- sin `#player-hud` / `#boss-hud` / `#combo-hud` / capas flotantes: `173 / 180 / 189 / 185 ms`
+- sin `#aro`: **`69 ms`** (ningún fotograma > 25 ms tras el primero)
+- precalentando `.ver` en `#aro` (aún vacío): **`101 ms`**
+
+## Antes / después (`tools/pruebas/entrada.mjs`, mediana de 3 corridas en solitario)
+
+| Métrica | Antes (3 corridas) | Mediana antes | Solo arreglo 1 (`preparador`) | Final (`preparador` + `Aro` + cierre `todoPrecalentado`) | Mediana después | Cambio |
+|---|---:|---:|---:|---:|---:|---:|
+| Carga hasta el título (ms) | 6963 / 7033 / 7021 | **7021** | 7109 / 6897 / 7162 (**7109**) | 7791 / 7039 / 7169 | **7169** | **+148 ms (+0,15 s)** |
+| `bosque_petrificado` (meta ≤ 120 ms) | 187 / 183 / 206 | **187** | 174 / 171 / 175 (**174**) | 66 / 58 / 64 | **64** | **−123 ms (−65,8 %)** |
+| `marisma_sal` (ms) | 66 / 73 / 99 | **73** | 61 / 61 / 59 (**61**) | 66 / 63 / 61 | **63** | **−10 ms (−13,7 %)** |
+| `minas_cuarzo` (ms) | 65 / 59 / 84 | **65** | 64 / 64 / 68 (**64**) | 59 / 63 / 65 | **63** | **−2 ms (−3,1 %)** |
+| `cumbres_heladas` (ms) | 72 / 64 / 160 | **72** | 55 / 61 / 55 (**55**) | 47 / 53 / 55 | **53** | **−19 ms (−26,4 %)** |
+
+Detalle del fotograma 1 en `bosque_petrificado` (`perfil_bosque2.mjs`, antes → tras arreglo 1):
+- `frame1Gap`: **119,8 → 67,5 ms** (−52,3 ms)
+- `composerRender`: **60,2 → 12,4 ms** (−47,8 ms)
+- `gl.bufferData`: **27,3 ms (28,8 MB) → 0,5 ms (1,27 MB)**
+- `prog`: **150 → 150** (0 sombreadores nuevos compilados)
+
+## Qué se cambió (encargo 63)
+
+- `src/world/zonas/piezas.ts`: helper `geosCacheadas(prefijo)` para obtener las geometrías compartidas cacheadas (`sharedGeoCache` y `cellGeoCache`) de una zona.
+- `src/world/zonas/preparador.ts`: nueva fase `subir` (una geometría por turno de `requestIdleCallback`, con `WeakSet` para no repetir) que precalcula `boundingBox`/`boundingSphere` y llama a un `SubidorGeo` opcional; `cancelaPreparacion()` llama `fin(false)` para liberar el contexto de muestra de forma idempotente sin marcar como terminado.
+- `src/juego/escena.ts`: `creaSubidorGeo(g, alTerminar)` reutiliza una escena de muestra 1×1 y únicamente materiales ya compilados en `materialesPrecalentados` (`cubierta` con/sin `vertexColors`, estándar `vertexColors` o `madera`/`muro`) con `shadowMap.autoUpdate = false` para subir los VBO a GPU sin compilar programas nuevos ni alargar la carga antes del título; `todoPrecalentado` solo pasa a `true` cuando `programaPreparacion` termina y libera su `WebGLRenderTarget` temporal (evitando ruido de recursos en `limpieza.mjs`, `enjambre.mjs` y peleas tempranas). Al final de `calientaPorPartes` llama a `precalientaAro.call(this.hud, this.progress)`.
+- `src/ui/aro.ts` y `src/ui/hud/combate.ts`: `will-change: opacity` en `#aro`, refactor `dibuja(...)` compartido y método `calienta(...)` / `precalientaAro(...)` que rellena y rasteriza `#aro` a `opacity: 0.001; visibility: visible` durante 2 cuadros tras mostrar el título (sin animar `brilla`/`cambia` ni tocar estilos visuales, devolviendo `visibility: hidden` al acabar).
+
+## Pruebas (compilación final)
+
+- `npm run -s check` + `npm run -s contenido`: `RESULTADO: BIEN` (7 avisos existentes en `historia/20_abadesa.json`).
+- `sombreadores.mjs`: `RESULTADO sombreadores: 222 programas, 20 zonas, 23 rivales, 0 fallos`.
+- `fugas.mjs`: `166 geo / 136 tex / 150 prog` estables en 6 vueltas; `Delta vuelta 1 -> 6: geo 0, tex 0, prog 0, heap 0.32 MB, escuchas win/doc 0/0`; `Montaje repetido: 10 zonas, 128/122/108/141/46/108/31/48/94/42 piezas`; `RESULTADO: BIEN`.
+- `limpieza.mjs`: `RESULTADO limpieza: 0 fallos` (`muneco`: `156/105` en las 3 repeticiones, `extras: []`; `bossRush`: `172/114` en las 3 mediciones).
+- `enjambre.mjs --cantidades=12,22 --ms=8000`: `+g=0 +t=0 +p=0` en las 4 escenas (`bosque_petrificado` n=12/22, `cumbres_heladas` n=12/22); `BIEN: todos los topes de recuento cumplidos.`.
+- `especial_visible.mjs`: `RESULTADO especial_visible: 0 fallos`.
+
+## Pendiente / observaciones
+
+- La meta de 120 ms en la primera entrada a `bosque_petrificado` se cumplió con margen (**187 → 64 ms**), y Marisma (73 → 63), Minas (65 → 63) y Cumbres (72 → 53) mejoraron también sin alargar la carga inicial más de 0,3 s (+0,15 s).
+- Margen adicional no necesario por ahora: `MaskPainter.read()` (`getImageData` 512×512, ~9–14 ms) y `grassChunks` (~15 ms totales) en `bosque_petrificado` siguen ejecutándose al entrar; y `preparaCeldas` en `preparador.ts` construye todas las celdas de `troncos` en un solo turno idle (~41 ms en segundo plano durante Vado).

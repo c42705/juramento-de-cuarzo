@@ -346,6 +346,7 @@ const _vfxCopia: ActiveVfx[] = [];
 export function updateVfx(this: JuramentoGame, dt: number): void {
   this.updateBossDrops(dt);
   this.updateCoinPickups(dt);
+  this.relampago.update(dt, this.camera, this.getStageSize().h);
   const px = this.playerGroup.position.x;
   const pz = this.playerGroup.position.z;
 

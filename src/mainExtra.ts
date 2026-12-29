@@ -100,6 +100,7 @@ export function initRenderer(this: JuramentoGame): void {
     this.scene.fog = this.fog;
     this.scene.background = new THREE.Color(0x0d1017);
     this.scene.add(this.vfxGroup);
+    this.vfxGroup.add(this.relampago.group);
 
     this.postfx = createPostFx(this.renderer, this.scene, this.camera, w, h);
 

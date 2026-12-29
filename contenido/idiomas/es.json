@@ -1129,5 +1129,11 @@
   "llaves.veredicto_faltan": "Llevas {p0} de 3. Se forjan juntas para obtener el [[gold:Veredicto Nocturno]].",
   "llaves.veredicto_tres": "Llevas 3 de 3. Se forjan juntas para obtener el [[gold:Veredicto Nocturno]].",
   "juego.combateSela.especial_listo_en_s": "Especial listo en {p0} s",
-  "ui.aro.especial_espera": "{p0} · {p1} · {p2} s"
+  "ui.aro.especial_espera": "{p0} · {p1} · {p2} s",
+  "borrador.minimapa_aria": "Minimapa de {p0}",
+  "borrador.minimapa_salida": "Salida",
+  "borrador.minimapa_mision": "Misión",
+  "borrador.minimapa_jefe": "Jefe",
+  "borrador.postura_aria": "Postura {p0} de 100",
+  "borrador.debil_oculta": "Sin descubrir"
 }

@@ -27,6 +27,7 @@ import { LegendVfx } from './systems/legendVfx';
 import { creaProyectil, liberaProyectil } from './systems/proyectiles';
 import { ComboGuia } from './ui/comboGuia';
 import { BotonArte } from './ui/botonArte';
+import { transicionZona } from './ui/fundido';
 import { inputProfile } from './systems/inputProfile';
 import type { BuiltZone, SharedTextures } from './world/zones';
 import { Scenery, disposeObject, warningTexture } from './world/scenery';
@@ -229,10 +230,12 @@ export async function boot(this: JuramentoGame): Promise<void> {
         }
         this.audio.uiSfx('confirm', 1.0, 'viaje');
         this.closeMenu(false);
-        this.loadZone(zid, spawnX, spawnZ);
-        if (poiTitle) {
-          this.hud.toast(_t('principal.viaje_rapido', { p0: poiTitle }), 2.4);
-        }
+        transicionZona(() => {
+          this.loadZone(zid, spawnX, spawnZ);
+          if (poiTitle) {
+            this.hud.toast(_t('principal.viaje_rapido', { p0: poiTitle }), 2.4);
+          }
+        });
       },
       onBuyItem: (shopId, itemId, kind) => this.buyFromShop(shopId, itemId, kind),
       onSellItem: (itemId, kind) => this.sellInShop(itemId, kind),

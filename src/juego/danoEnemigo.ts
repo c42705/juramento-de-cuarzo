@@ -24,6 +24,7 @@ import { disposeObject } from '../world/scenery';
 import { WEAPON_VFX_PROFILES, type ActiveVfx, empujarDeColisionadores } from './comun';
 import { consumeCupoImpacto, consumeCupoMuerte, escalaCantidad } from '../systems/presupuestoVfx';
 import { musicaDeZona } from './escena';
+import { borradorActivo } from '../ui/borrador';
 import type { JuramentoGame } from '../main';
 
 export function damageEnemy(this: JuramentoGame,
@@ -123,6 +124,22 @@ export function damageEnemy(this: JuramentoGame,
   if (enemy.arch.weakness2 === element) elemMult = Math.max(elemMult, 1.5);
   if (elemMult === 1.0 && (enemy.arch.weakness === element || (enemy.arch.kind === 'rey_ciego' && element === 'crystal'))) {
     elemMult = 1.5;
+  }
+  if (!isDot && (enemy.arch.isBoss || enemy.esSubjefe) && borradorActivo('rotura')) {
+    const esDebilidad =
+      enemy.arch.weakness === element ||
+      enemy.arch.weakness2 === element ||
+      (enemy.arch.kind === 'rey_ciego' && (element === 'crystal' || element === 'fire')) ||
+      (enemy.arch.kind === 'maren' && element === 'fire') ||
+      elemMult > 1.05;
+    if (esDebilidad) {
+      const mapa = this.progress.debilidadesVistas ?? (this.progress.debilidadesVistas = {});
+      const lista = mapa[enemy.arch.kind] ?? (mapa[enemy.arch.kind] = []);
+      if (!lista.includes(element)) {
+        lista.push(element);
+        void saveProgress(this.snapshotProgress());
+      }
+    }
   }
 
   // Elemental Reaction: Fire -> Frozen melts Frozen into instant Burn (1.5x)!

@@ -177,3 +177,16 @@ export function romboElemento(nombre: string): string {
   const [c, d, macizo] = ELEMENTO[ELEMENTO_EN[nombre] ?? nombre] ?? ELEMENTO.Cuarzo;
   return `<svg class="rombo-elemento" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 .8 35.2 18 18 35.2 .8 18Z" fill="color-mix(in srgb,${c} 32%,#0b0f18)" stroke="#d3a565" stroke-width="1.5"/><path transform="translate(18 18) scale(.58) translate(-18 -18)" d="${d}" ${macizo ? 'fill="#fbf7ee"' : 'fill="none" stroke="#fbf7ee" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"'}/></svg>`;
 }
+export function elementoDeRombo(nombre: string): 'fire' | 'frost' | 'lightning' | 'night' | 'crystal' | null {
+  switch (nombre.trim()) {
+    case 'Fuego': case 'Fire': case 'Alba': case 'Dawn': return 'fire';
+    case 'Escarcha': case 'Frost': return 'frost';
+    case 'Tormenta': case 'Storm': return 'lightning';
+    case 'Sombra': case 'Shadow': return 'night';
+    case 'Cuarzo': case 'Quartz': return 'crystal';
+    default: return null;
+  }
+}
+export function romboOculto(): string {
+  return `<svg class="rombo-elemento rombo-oculto" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 .8 35.2 18 18 35.2 .8 18Z" fill="rgba(16,18,26,0.9)" stroke="rgba(181,147,83,0.62)" stroke-width="1.5" stroke-dasharray="3 2"/><text x="18" y="24" text-anchor="middle" fill="#c9be9e" font-family="Spectral,Georgia,serif" font-size="18" font-weight="700">?</text></svg>`;
+}
