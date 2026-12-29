@@ -23,7 +23,10 @@
       "z": 15.6,
       "radio": 2.8,
       "etiqueta": "Hablar con el Clérigo (Antesala · Almacén)",
-      "dialogo": "alto_cleric",
+      "dialogo": [
+        { "si": "vencido:rey_ciego", "pon": "alto_cleric_tras_rey" },
+        { "pon": "alto_cleric" }
+      ],
       "imagen": "assets/sprites/npc_clerigo.png",
       "tamano": 2.05
     }
@@ -68,6 +71,21 @@
         }
       ],
       "opciones": [{ "texto": "«Lo veremos frente a la piedra.»" }]
+    },
+    "alto_cleric_tras_rey": {
+      "lineas": [
+        {
+          "quien": "clerigo",
+          "gesto": "solemne",
+          "texto": "El Rey Ciego cayó. No creí ver ese día. El [[q:mq_altar:Altar del Cristal Madre]] ya espera tu mano."
+        }
+      ],
+      "opciones": [
+        { "texto": "«Muéstrame el almacén del Sello antes de entrar.»", "si": "marca:peaje_pagado", "va": "alto_cleric_pagado" },
+        { "texto": "«Muéstrame el almacén del Sello antes de entrar.»", "si": "marca:peaje_rechazado", "va": "alto_cleric_rechazado" },
+        { "texto": "«Muéstrame el almacén del Sello antes de entrar.»", "si": ["no marca:peaje_pagado", "no marca:peaje_rechazado"], "haz": ["tienda:shop_alto_sello"] },
+        { "texto": "«Seguiré adelante.»" }
+      ]
     },
     "altar_locked": {
       "avisaNivel": "rey_ciego",

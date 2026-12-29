@@ -45,6 +45,7 @@ export function hazEfectos(g: JuramentoGame, efectos: Efecto[] | undefined): voi
   ensena(g, aplica(g.progress, efectos));
   sincronizaAbadesa(g);
   revisaMisiones(g);
+  refrescaPersonajes(g);
 }
 
 /** Cierra y premia las misiones cumplidas; cada una, una sola vez */

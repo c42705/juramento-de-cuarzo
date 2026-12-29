@@ -22,7 +22,12 @@
       "z": -10.2,
       "radio": 3.4,
       "etiqueta": [{ "si": "vencido:centinela", "pon": "Altar de Vado Ceniza (Vigilia cumplida)" }, { "pon": "Altar de Vado Ceniza" }],
-      "dialogo": [{ "si": "vencido:centinela", "pon": "vado_altar_cleared" }, { "pon": "vado_altar_custodian" }]
+      "dialogo": [
+        { "si": ["vencido:centinela", "vencido:maren", "vencido:rey_ciego"], "pon": "vado_altar_todos" },
+        { "si": ["vencido:centinela", "vencido:maren"], "pon": "vado_altar_dos" },
+        { "si": "vencido:centinela", "pon": "vado_altar_cleared" },
+        { "pon": "vado_altar_custodian" }
+      ]
     },
     "vado_well": {
       "zona": "vado_ceniza",
@@ -31,10 +36,16 @@
       "radio": 3.1,
       "etiqueta": [
         { "si": "tiene:quartz_key", "pon": "Bajar por el Pozo con la Llave de cuarzo" },
+        { "si": "marca:pozo_forzado", "pon": "Examinar el Pozo forzado" },
         { "si": "vencido:centinela", "pon": "Examinar el Pozo" },
         { "pon": "Examinar el Pozo Sellado" }
       ],
-      "dialogo": [{ "si": "tiene:quartz_key", "pon": "vado_well_key" }, { "si": "vencido:centinela", "pon": "vado_well_open" }, { "pon": "vado_well_sealed" }]
+      "dialogo": [
+        { "si": "tiene:quartz_key", "pon": "vado_well_key" },
+        { "si": "marca:pozo_forzado", "pon": "vado_well_forzado" },
+        { "si": "vencido:centinela", "pon": "vado_well_open" },
+        { "pon": "vado_well_sealed" }
+      ]
     },
     "vado_elder": {
       "zona": "vado_ceniza",
@@ -42,7 +53,15 @@
       "z": -4.2,
       "radio": 2.3,
       "etiqueta": "Hablar con el Anciano",
-      "dialogo": "vado_elder_start",
+      "dialogo": [
+        { "si": "marca:pagina_leida", "pon": "vado_elder_pagina" },
+        { "si": ["vencido:centinela", "vencido:maren", "vencido:rey_ciego"], "pon": "vado_elder_todos" },
+        { "si": "tiene:quartz_key", "pon": "vado_elder_tras_llave" },
+        { "si": "marca:pozo_forzado", "pon": "vado_elder_pozo_forzado" },
+        { "si": ["vencido:centinela", "vencido:maren"], "pon": "vado_elder_dos" },
+        { "si": "vencido:centinela", "pon": "vado_elder_centinela" },
+        { "pon": "vado_elder_start" }
+      ],
       "imagen": "assets/sprites/npc_clerigo.png",
       "tamano": 2.05,
       "enRuedo": true
@@ -80,7 +99,7 @@
       ],
       "opciones": [
         { "texto": "«Ábreme paso. Me ocuparé del Centinela.»", "va": "vado_elder_debt" },
-        { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "haz": ["marca:llave_confesada"], "va": "vado_elder_oath" },
+        { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "va": "vado_elder_oath" },
         { "texto": "«¿Has escuchado algún rumor sobre reliquias?»", "va": "vado_elder_rumor" },
         { "texto": "«Seguiré mi camino.»" }
       ]
@@ -99,17 +118,118 @@
       "lineas": [
         {
           "quien": "anciano",
-          "gesto": "serio",
-          "texto": "Tres custodios sostienen la vigilia: el [[q:mq_centinela:Centinela de Cuarzo]] en Vega de Cuarzo, [[q:mq_maren:Maren, Nodriza de la Sima]] y [[q:mq_rey_ciego:El Rey Ciego]] en [[q:mq_rey_ciego:Alto Sello]]."
+          "gesto": "solemne",
+          "texto": "Yo estaba aquí cuando los prelados de Alto Sello trajeron el Libro. Hace veinte años, y todavía los oigo llamar a la puerta."
         },
-        { "quien": "sela", "gesto": "solemne", "texto": "Tres nombres grabados en la piedra... y un cuarto que la Iglesia prefirió borrar." },
+        {
+          "quien": "sela",
+          "gesto": "serio",
+          "texto": "Ellos no vienen sin cobrar. Dime qué firmaste, viejo."
+        },
         {
           "quien": "anciano",
           "gesto": "inquieto",
-          "texto": "La llave de cuarzo la escondí en el cofre del molino. No fue para guardarla de la Iglesia; fue para no tenerla en casa."
+          "texto": "El pueblo debía trescientas monedas y dos cosechas. La niña quedó como garantía. Su madre bajó al pozo a pagar lo que faltaba, para recuperarla. Nunca volvió."
+        },
+        {
+          "quien": "sela",
+          "gesto": "serio",
+          "texto": "Y la Iglesia se quedó con la niña."
+        },
+        {
+          "quien": "anciano",
+          "gesto": "inquieto",
+          "texto": "Se la llevaron antes del amanecer. Yo firmé. Después escondí la llave de cuarzo en el cofre del molino. No quería tener en casa la prueba de mi cobardía."
+        },
+        {
+          "quien": "sela",
+          "gesto": "solemne",
+          "texto": "No es una llave. Es una deuda que cambia de mano."
         }
       ],
-      "opciones": [{ "texto": "«Comprobaré si siguen cumpliendo su parte.»" }, { "texto": "«Gracias por el aviso.»" }]
+      "opciones": [
+        {
+          "texto": "«Iré al molino.»",
+          "haz": ["marca:llave_confesada"]
+        }
+      ]
+    },
+    "vado_elder_tras_llave": {
+      "lineas": [
+        {
+          "quien": "anciano",
+          "gesto": "solemne",
+          "texto": "Ya tienes la llave. No te diré si haces bien en bajar. Solo recuerda que la deuda sube contigo."
+        }
+      ],
+      "opciones": [
+        { "texto": "«Ya lo sé.»" }
+      ]
+    },
+    "vado_elder_pozo_forzado": {
+      "lineas": [
+        {
+          "quien": "anciano",
+          "gesto": "inquieto",
+          "texto": "Sentí el temblor desde aquí. Rompiste el sello sin la llave, y el altar no lo va a olvidar."
+        }
+      ],
+      "opciones": [
+        { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "si": "no marca:llave_confesada", "va": "vado_elder_oath" },
+        { "texto": "«No te pedí permiso.»" }
+      ]
+    },
+    "vado_elder_pagina": {
+      "lineas": [
+        {
+          "quien": "anciano",
+          "gesto": "solemne",
+          "texto": "Entonces ya leíste la hoja. Trescientas monedas, dos cosechas y un nombre tachado. La firma de abajo es la mía."
+        }
+      ],
+      "opciones": [
+        { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "si": "no marca:llave_confesada", "va": "vado_elder_oath" },
+        { "texto": "«La tinta no se borra fácil.»" }
+      ]
+    },
+    "vado_elder_centinela": {
+      "lineas": [
+        {
+          "quien": "anciano",
+          "gesto": "solemne",
+          "texto": "El Centinela ya cayó. Aún quedan Maren en la Sima y el Rey Ciego en Alto Sello."
+        }
+      ],
+      "opciones": [
+        { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "si": "no marca:llave_confesada", "va": "vado_elder_oath" },
+        { "texto": "«Seguiré mi camino.»" }
+      ]
+    },
+    "vado_elder_dos": {
+      "lineas": [
+        {
+          "quien": "anciano",
+          "gesto": "solemne",
+          "texto": "El Centinela y Maren han caído. Solo queda el Rey Ciego en Alto Sello."
+        }
+      ],
+      "opciones": [
+        { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "si": "no marca:llave_confesada", "va": "vado_elder_oath" },
+        { "texto": "«Seguiré mi camino.»" }
+      ]
+    },
+    "vado_elder_todos": {
+      "lineas": [
+        {
+          "quien": "anciano",
+          "gesto": "solemne",
+          "texto": "Los tres custodios han caído. Ahora el Altar del Cristal Madre te espera en Alto Sello."
+        }
+      ],
+      "opciones": [
+        { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "si": "no marca:llave_confesada", "va": "vado_elder_oath" },
+        { "texto": "«Seguiré mi camino.»" }
+      ]
     },
     "vado_elder_rumor": {
       "lineas": [
@@ -175,6 +295,23 @@
           "haz": [{ "si": "no marca:pozo_abierto", "haz": ["puntos:150"] }, "marca:pozo_abierto", "viaje:sima_cuarzo:0:16"]
         },
         { "texto": "Aún no." }
+      ]
+    },
+    "vado_well_forzado": {
+      "lineas": [
+        {
+          "quien": "sela",
+          "gesto": "solemne",
+          "texto": "El sello ya está roto. Este paso lleva a Vega de Cuarzo, pero para bajar a La Sima hace falta una llave."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "Volver a Vega de Cuarzo.",
+          "si": "no vencido:centinela",
+          "haz": ["viaje:vega_cuarzo:0:5.2"]
+        },
+        { "texto": "Apartarse del brocal." }
       ]
     },
     "vado_well_open": {
@@ -244,6 +381,26 @@
           "quien": "sela",
           "gesto": "solemne",
           "texto": "El cuarzo del altar reposa en silencio. La primera vigilia ha cedido; quedan [[q:mq_maren:La Sima de Cuarzo]], bajo el Pozo, y [[q:mq_rey_ciego:Alto Sello]], al norte de Vega."
+        }
+      ],
+      "opciones": [{ "texto": "Seguir adelante." }]
+    },
+    "vado_altar_dos": {
+      "lineas": [
+        {
+          "quien": "sela",
+          "gesto": "solemne",
+          "texto": "El cuarzo del altar calla. Ya cayeron el Centinela y Maren. Solo queda [[q:mq_rey_ciego:El Rey Ciego]] en [[q:mq_rey_ciego:Alto Sello]]."
+        }
+      ],
+      "opciones": [{ "texto": "Seguir adelante." }]
+    },
+    "vado_altar_todos": {
+      "lineas": [
+        {
+          "quien": "sela",
+          "gesto": "solemne",
+          "texto": "El cuarzo del altar calla. Los tres custodios han caído. Solo queda el [[q:mq_altar:Altar del Cristal Madre]] en Alto Sello."
         }
       ],
       "opciones": [{ "texto": "Seguir adelante." }]

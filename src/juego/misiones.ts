@@ -17,6 +17,7 @@ import { RECETA_ALTAR_HELADO } from '../data/recipes';
 import { descubreReceta } from './recetas';
 import { interactuaAltar, interactuaReliquiaAltar, portalCerradoAltar } from './altarHelado';
 import { abrePagina, enciendeVela, razonPuertaAltoSello } from './abadesa';
+import { aceptaGrieta, GRIETA_DIALOGO_EXAMINAR, ocultaBarraGrieta } from './capillaGrieta';
 import {
   escenaPuertaActiva,
   iniciaEscenaPuerta,
@@ -205,6 +206,7 @@ export function openDialogue(this: JuramentoGame, nodeId: string, npcId?: string
   if (npcId !== undefined) this.activeNpcId = npcId;
   if (inter !== undefined) this.hablaCon = inter;
   this.screen = 'dialogue';
+  ocultaBarraGrieta();
   this.enfocaNpcEnDialogo();
   this.updateTouchControls();
   this.hud.showDialogue(nodeId, this.progress);
@@ -238,8 +240,13 @@ export function handleDialogueChoice(this: JuramentoGame, choiceIndex: number): 
     return;
   }
   const quien = this.hablaCon;
+  const dialogo = this.activeDialogueId;
   // la tienda conserva a quien atiende
   this.closeDialogue(false, Boolean(o.haz?.some((e) => typeof e === 'string' && e.startsWith('tienda:'))));
+  if (dialogo === GRIETA_DIALOGO_EXAMINAR && choiceIndex === 0) {
+    aceptaGrieta(this);
+    return;
+  }
   hazEfectos(this, o.haz);
   if (!o.aplaza) terminaCharla(this, quien);
 }
@@ -339,6 +346,7 @@ export function updateProximityPrompts(this: JuramentoGame): void {
   // Primero la batalla: con rivales cerca los letreros se apagan; y a espadazos, con uno encima, tampoco se charla ni se abren cofres
   const batalla = bossActive || rivalCerca(this, 7.5), aEspadazos = this.comboResetTimer > 0 && rivalCerca(this, 3.5);
   for (const inter of this.currentZone.interactables) {
+    if (inter.id === 'capilla_grieta' && this.grietaSesion.aceptada) continue;
     if (bossActive && (inter.isArenaNpc || inter.id === 'vado_well' || inter.id === 'vado_altar_custodian')) continue;
     if (aEspadazos || (batalla && LETRERO.test(inter.label))) continue;
     const dInter = Math.hypot(px - inter.x, pz - inter.z);

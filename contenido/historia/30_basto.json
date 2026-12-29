@@ -1,0 +1,194 @@
+{
+  "voces": {
+    "basto": { "nombre": "Molinero Basto", "retrato": "basto" }
+  },
+  "personajes": {
+    "basto": {
+      "zona": "sendero_molino",
+      "x": -7,
+      "z": 0,
+      "radio": 2.4,
+      "imagen": "basto",
+      "tamano": 2.05,
+      "etiqueta": "Hablar con el molinero Basto",
+      "dialogo": [
+        { "si": "marca:peaje_pagado", "pon": "basto_tras_pago" },
+        { "si": "marca:peaje_rechazado", "pon": "basto_tras_rechazo" },
+        { "si": "marca:peaje_plazos", "pon": "basto_tras_plazos" },
+        { "si": "marca:capilla_grieta", "pon": "basto_tras_grieta" },
+        { "si": "marca:basto_acepto", "pon": "basto_espera" },
+        { "pon": "basto_saludo" }
+      ]
+    }
+  },
+  "dialogos": {
+    "basto_saludo": {
+      "lineas": [
+        {
+          "quien": "basto",
+          "gesto": "serio",
+          "texto": "El molino gira mientras haya grano. Hoy el saco está a medias y el recaudador ya me miró la puerta dos veces."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "«¿Qué te exige Ordo?»",
+          "va": "basto_ordo"
+        },
+        {
+          "texto": "«¿Has visto un cofre viejo?»",
+          "si": "marca:llave_confesada",
+          "va": "basto_cofre_despues"
+        },
+        { "texto": "«Sigo mi camino.»" }
+      ]
+    },
+    "basto_ordo": {
+      "lineas": [
+        {
+          "quien": "basto",
+          "gesto": "inquieto",
+          "texto": "Quiere ciento cincuenta monedas que no tengo. Si nadie paga, se lleva el molino. Y este molino debe algo más que el molino."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "«¿Qué más debe?»",
+          "va": "basto_que_es"
+        },
+        {
+          "texto": "«Lo arreglo.»",
+          "haz": ["marca:basto_acepto"],
+          "va": "basto_aceptado"
+        },
+        { "texto": "«No es mi problema.»" }
+      ]
+    },
+    "basto_que_es": {
+      "lineas": [
+        {
+          "quien": "basto",
+          "gesto": "cauteloso",
+          "texto": "Una deuda vieja. Hace veinte años cerraron la cuenta del pueblo, y desde entonces falta una niña. Pregúntale al Anciano. Yo solo muelo."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "«Lo arreglo.»",
+          "haz": ["marca:basto_acepto"],
+          "va": "basto_aceptado"
+        },
+        { "texto": "«No es mi problema.»" }
+      ]
+    },
+    "basto_aceptado": {
+      "lineas": [
+        {
+          "quien": "basto",
+          "gesto": "cauteloso",
+          "texto": "Ordo está en el puente. Habla con él. Yo solo puedo darte harina y las gracias."
+        }
+      ],
+      "opciones": [
+        { "texto": "«Sigo mi camino.»" }
+      ]
+    },
+    "basto_espera": {
+      "lineas": [
+        {
+          "quien": "basto",
+          "gesto": "inquieto",
+          "texto": "Habla con Ordo. Si no pagas tú, nadie lo hará por mí."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "«¿Has visto un cofre viejo?»",
+          "si": "marca:llave_confesada",
+          "va": "basto_cofre_despues"
+        },
+        { "texto": "«Sigo mi camino.»" }
+      ]
+    },
+    "basto_tras_pago": {
+      "lineas": [
+        {
+          "quien": "basto",
+          "gesto": "serio",
+          "texto": "No has pagado mi deuda: has comprado tu entrada. Yo conservo el molino, pero ahora tu nombre está en el Libro."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "«¿Has visto un cofre viejo?»",
+          "si": "marca:llave_confesada",
+          "va": "basto_cofre_despues"
+        },
+        { "texto": "«Sigo mi camino.»" }
+      ]
+    },
+    "basto_tras_rechazo": {
+      "lineas": [
+        {
+          "quien": "basto",
+          "gesto": "solemne",
+          "texto": "Ordo se fue con las manos vacías y el molino sigue aquí. Gracias. Pero la Iglesia también apunta a quien no paga."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "«¿Has visto un cofre viejo?»",
+          "si": "marca:llave_confesada",
+          "va": "basto_cofre_despues"
+        },
+        { "texto": "«Sigo mi camino.»" }
+      ]
+    },
+    "basto_tras_plazos": {
+      "lineas": [
+        {
+          "quien": "basto",
+          "gesto": "inquieto",
+          "texto": "Pagaste solo una parte. Mientras falte el resto, tu nombre está debajo del mío."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "«¿Has visto un cofre viejo?»",
+          "si": "marca:llave_confesada",
+          "va": "basto_cofre_despues"
+        },
+        { "texto": "«Sigo mi camino.»" }
+      ]
+    },
+    "basto_tras_grieta": {
+      "lineas": [
+        {
+          "quien": "basto",
+          "gesto": "inquieto",
+          "texto": "Oí romperse la piedra de la Capilla. No me cuentes cómo entraste. Si Ordo lo descubre, también me cobrará el muro."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "«¿Has visto un cofre viejo?»",
+          "si": "marca:llave_confesada",
+          "va": "basto_cofre_despues"
+        },
+        { "texto": "«Sigo mi camino.»" }
+      ]
+    },
+    "basto_cofre_despues": {
+      "lineas": [
+        {
+          "quien": "basto",
+          "gesto": "cauteloso",
+          "texto": "Si te lo contó el Anciano, ya lo sabes. El cofre está detrás del molino. Yo nunca lo abrí."
+        }
+      ],
+      "opciones": [
+        { "texto": "«Sigo mi camino.»" }
+      ]
+    }
+  }
+}

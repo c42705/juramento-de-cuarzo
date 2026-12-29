@@ -50,6 +50,7 @@ import * as mazmorra from './juego/mazmorra';
 import * as npcs from './juego/npcs';
 import * as estadosSela from './juego/estadosSela';
 import { estadoAltarInicial, sesionAltarVacia, type EstadoAltar, type SesionAltar } from './juego/altarHelado';
+import { grietaSesionVacia, type GrietaSesion } from './juego/capillaGrieta';
 
 import * as mainBoot from './mainBoot';
 import * as mainExtra from './mainExtra';
@@ -260,6 +261,7 @@ mazSesion = mazmorra.sesionMaz();
 mazGuardas = false;
 altar: EstadoAltar = estadoAltarInicial();
 altarSesion: SesionAltar = sesionAltarVacia();
+grietaSesion: GrietaSesion = grietaSesionVacia();
 readonly escenarios = new Map<EstiloMundo, Promise<Scenery>>();
 startingGame = false;
 cargaDiferida: Promise<void> | null = null;

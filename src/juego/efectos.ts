@@ -8,6 +8,7 @@ import { elementoDe } from '../data/combos';
 import { elementoDeTipo } from '../systems/formas';
 import { golpeRival } from '../systems/nivel';
 import { disposeObject, warningTexture } from '../world/scenery';
+import { golpeaGrieta } from './capillaGrieta';
 import { type ActiveVfx, BOSS_CUERPO, GROUNDED_BILLBOARD_Q, createGroundedSpriteGeometry } from './comun';
 import type { JuramentoGame } from '../main';
 
@@ -129,6 +130,8 @@ export function spawnSlashVfx(this: JuramentoGame,
     recargaAtb?: { hecha: boolean; monto?: number };
     /** Golpe de un especial: no devuelve ATB por si mismo */
     sinAtb?: boolean;
+    /** Golpe cuerpo a cuerpo basico de Sela */
+    esBasico?: boolean;
     /** ya lo dibuja LegendVfx: sin particulas ni destello */
     sinVfx?: boolean;
   }
@@ -189,6 +192,7 @@ export function spawnSlashVfx(this: JuramentoGame,
     recargaAtb: opts?.recargaAtb,
     sinAtb: opts?.sinAtb,
     sinVfx: opts?.sinVfx,
+    esBasico: opts?.esBasico,
   });
 }
 
@@ -381,7 +385,10 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
         }
       }
 
-      if (!v.fromEnemy && v.damage > 0) this.golpeaMazmorra(v);
+      if (!v.fromEnemy && v.damage > 0) {
+        this.golpeaMazmorra(v);
+        golpeaGrieta(this, v);
+      }
       if (this.paraMazmorra(v)) v.life = 0;
 
       if (v.fromEnemy && v.owner?.dead && v.owner.arch.isBoss) {

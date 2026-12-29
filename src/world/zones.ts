@@ -115,6 +115,7 @@ export function buildZone(
   };
   for (const a of animatedObjects) marcaDin(a.mesh);
   for (const i of interactables) marcaDin(i.cofre?.tapa);
+  if (o.grieta) { marcaDin(o.grieta.grupo); marcaDin(o.grieta.portalVisual); }
   if (o.mazmorra) {
     for (const p of o.mazmorra.piezas) { marcaDin(p.g); marcaDin(p.parte); }
     for (const v of o.mazmorra.vias) marcaDin(v.carro);
@@ -141,6 +142,7 @@ export function buildZone(
     animatedObjects,
     quartzDust: o.quartzDust,
     mazmorra: o.mazmorra,
+    grieta: o.grieta,
     fogColor: o.fogColor,
     fogDensity: o.fogDensity,
     ambientSky: o.ambientSky,

@@ -11,7 +11,7 @@
   "misiones.mq_centinela.pasos.1.texto": "Head north through Prados de Ceniza to Vega de Cuarzo or use the Sealed Well in Vado Ceniza.",
   "misiones.mq_maren.titulo": "Second Warden · Maren of the Chasm",
   "misiones.mq_maren.resumen": "Descend into the Quartz Chasm through the Well and defeat Maren",
-  "misiones.mq_maren.descripcion": "Descend through the Well of Vado Ceniza into [[q:mq_maren:the Quartz Chasm]] and defeat [[q:mq_maren:Maren, Nurse of the Chasm]] to claim the Seal Shard.",
+  "misiones.mq_maren.descripcion": "Descend through the Well of Vado Ceniza into [[q:mq_maren:the Quartz Chasm]] and defeat [[q:mq_maren:Maren, Nurse of the Chasm]] to claim her half of the Seal Shard.",
   "misiones.mq_maren.pasos.0.texto": "Advance toward the center of the Quartz Chasm and defeat Maren (equip Dawn Edge or use Ember).",
   "misiones.mq_maren.pasos.1.texto": "Descend through the Well of Vado Ceniza with the Quartz Key.",
   "misiones.mq_maren.pasos.2.texto": "Find out in Vado Ceniza where the Quartz Key is. The Elder seems to know something.",
@@ -53,8 +53,9 @@
   "misiones.mq_altar.titulo": "The Fate of the Mother Crystal",
   "misiones.mq_altar.resumen": "Touch the Altar of the Mother Crystal in Alto Sello",
   "misiones.mq_altar.descripcion": "With the Wardens fallen, rest your palm upon the [[q:mq_altar:Altar of the Mother Crystal]] in [[q:mq_altar:Alto Sello]] to seal, shatter, or extinguish the Oath.",
-  "misiones.mq_altar.pasos.0.texto": "Approach the Altar of the Mother Crystal north of the dais and press E to decide the ending.",
-  "misiones.mq_altar.pasos.1.texto": "Return to Alto Sello and approach the Altar of the Mother Crystal.",
+  "misiones.mq_altar.pasos.0.texto": "Pick up the Blind King's Crown on the floor of Alto Sello before touching the altar.",
+  "misiones.mq_altar.pasos.1.texto": "Approach the Altar of the Mother Crystal north of the dais and press E to decide the ending.",
+  "misiones.mq_altar.pasos.2.texto": "Return to Alto Sello and approach the Altar of the Mother Crystal.",
   "misiones.mq_well.pasos.2.texto": "Find the Quartz Key in the mill chest on Sendero del Molino. Without it, the Well can only be forced with 3 Crystal Splinters, and brings you before the enraged Sentinel.",
   "misiones.mq_maren.pasos.3.texto": "Find the Quartz Key in the mill chest on Sendero del Molino."
 }

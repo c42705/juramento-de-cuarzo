@@ -305,3 +305,4 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 - Página de la Abadesa (29-12): al devolverla sin leer, ella avisa antes de que se cierra una puerta al final (Final I). El autor dejó el texto en manos de Claude.
 - Capilla, grieta lateral (29-12): grieta visible y obvia. Al primer golpe salta un diálogo que advierte que romperla tiene consecuencias para la historia; quien juega decide si seguir golpeando hasta romperla (3.000 de vida) o dejarla en paz.
 - Capilla, pago en dos partes: 50 abren la reja y quedan 100 pendientes (cifras de partida). Si no se salda, Final III.
+- Anciano y molinero Basto (29-12): versión A, la del 28-12. La niña quedó como garantía; su madre bajó al pozo a pagar lo que faltaba y nunca volvió. Lenguaje simple con el estilo de siempre (sin nombrar a Maren en la confesión del Anciano).
