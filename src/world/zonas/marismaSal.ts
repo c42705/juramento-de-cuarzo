@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CASILLA, LADO, PLANOS } from '../../data/mazmorras';
 import { createCrystalSpire, type Obra } from './comun';
-import { alturas, azar, caja, cajaUv, candil, charco, cubierta, junta, laminas, macizo, mate, motas, pieDeMuro, pon, roca, suaves, V3 } from './piezas';
+import { alturas, azar, caja, cajaUv, candil, charco, cubierta, encola, encolaGeoFija, encolaMacizoSuave, junta, laminas, macizo, mate, memoGeoFija, motas, pieDeMuro, pon, roca, suaves, tieneGeoFija, V3 } from './piezas';
 import { centro, levantaPlano, type Mazmorra, type Ropa } from './plano';
 
 /** Marisma de Sal: agua que frena, costra que cede y una balsa que se vacia con dos compuertas. Reglas en src/juego/tierras.ts y clima.ts */
@@ -25,16 +25,25 @@ function barca(): THREE.BufferGeometry {
 export function vestirMarisma(o: Obra, m: Mazmorra): Ropa {
   const { group, deco, esc } = o, M = m.plano.mapa, r = azar(91), en = (c: number, f: number): string => M[f]?.[c] ?? '#', libre = (c: number, f: number): boolean => en(c, f) !== '#';
   const agua = (c: number, f: number): boolean => '~='.includes(en(c, f));
+  const KP = `${o.zoneId}_${esc.piel?.id ?? ''}`;
+  const ya = tieneGeoFija(`${KP}_W`) && tieneGeoFija(`${KP}_hierro`) && tieneGeoFija(`${KP}_pilares`) && tieneGeoFija(`${KP}_sal`) && tieneGeoFija(`${KP}_montones`);
   const madera: THREE.BufferGeometry[] = [], hierro: THREE.BufferGeometry[] = [], sal: THREE.BufferGeometry[] = [], montones: THREE.BufferGeometry[] = [], pilares: THREE.BufferGeometry[] = [], juncos: Array<[number, number, number, number]> = [];
   const vieja = new THREE.MeshStandardMaterial({ map: esc.map.madera, color: 0x8a7468, roughness: 0.95, side: THREE.DoubleSide }), blanca = mate(o, 'sal', { color: 0xe2d8d4, roughness: 0.8 });
 
-    const honda = (esc.map.agua as THREE.Texture).clone(); honda.needsUpdate = true; m.agua = honda;
-    const cristal = (x: number, z: number, k: number, y = 0): void => { const q = createCrystalSpire(x, z, ROSA, esc, k); q.position.y = y; group.add(q); if (k > 0.5) m.faroles.push({ x, z: z + 0.8, color: ROSA, k: 0.5 }); };
-    const pilar = (x: number, z: number, h: number, w: number, s: number, y = 0): void => { for (const [a, b, e, t] of [[0, 0, 1, 0.62], [0.14, 0.06, 0.68, 0.97], [-0.3, 0.2, 0.5, 0.4]]) { const g = roca(x + a * w, z + b * w, w * e, h * t, s + Math.round(e * 50), 16, 0.1); g.translate(0, y, 0); pilares.push(g); } deco.sombra(x, z, w * 1.3); };
+    const honda = o.recoge ? esc.map.agua : (esc.map.agua as THREE.Texture).clone();
+    if (!o.recoge) honda.needsUpdate = true;
+    m.agua = honda;
+    const cristal = (x: number, z: number, k: number, y = 0): void => {
+      if (o.recoge) return;
+      const q = createCrystalSpire(x, z, ROSA, esc, k); q.position.y = y; group.add(q); if (k > 0.5) m.faroles.push({ x, z: z + 0.8, color: ROSA, k: 0.5 });
+    };
+    const pilar = (x: number, z: number, h: number, w: number, s: number, y = 0): void => { if (!ya) for (const [a, b, e, t] of [[0, 0, 1, 0.62], [0.14, 0.06, 0.68, 0.97], [-0.3, 0.2, 0.5, 0.4]]) encola(o, () => { const g = roca(x + a * w, z + b * w, w * e, h * t, s + Math.round(e * 50), 16, 0.1); g.translate(0, y, 0); pilares.push(g); }); deco.sombra(x, z, w * 1.3); };
     return {
       muros: () => {
-        const g = macizo(libre, LADO, CASILLA, { alto: 1.05, bajo: 0.36, rugoso: 0.75, semilla: 13, lado: esc.bioma.pared_sal, sube: 0.16, apaga: 0.25, sur: 0.8 }), alto = alturas(g);
-        pon(o, suaves(g), cubierta(o, 'pared_sal', 'sal', { vertexColors: true, color: 0xa89a9c }, 0.68, 0xe4dad8));
+        const macK = `${KP}_mac`, rel = { alto: 1.05, bajo: 0.36, rugoso: 0.75, semilla: 13, lado: esc.bioma.pared_sal, sube: 0.16, apaga: 0.25, sur: 0.8 };
+        if (o.recoge && !tieneGeoFija(macK)) { encolaMacizoSuave(o, macK, libre, LADO, CASILLA, rel); return; }
+        const g = memoGeoFija(macK, () => suaves(macizo(libre, LADO, CASILLA, rel))), alto = alturas(g);
+        pon(o, g, cubierta(o, 'pared_sal', 'sal', { vertexColors: true, color: 0xa89a9c }, 0.68, 0xe4dad8));
         // agujas de sal sobre los ribazos y juncos en las orillas
         let n = 0;
         for (let f = -1; f < LADO + 1; f++) for (let c = -1; c < LADO + 1; c++) {
@@ -51,26 +60,28 @@ export function vestirMarisma(o: Obra, m: Mazmorra): Ropa {
             const v = en(c + a, f + b); if (agua(c + a, f + b)) continue;
             if (r() < (v === '#' ? 0.75 : 0.3)) juncos.push([centro(c) + a * (0.7 + r() * 0.3) + (a ? 0 : (r() - 0.5) * 1.4), centro(f) + b * (0.6 + r() * 0.3) + (b ? 0 : (r() - 0.5) * 1.4), (r() < 0.5 ? -1 : 1) * (1.5 + r() * 0.8), 0]);
             // reborde de sal
-            for (let t = -0.8; t < 1; t += 0.42) if (v !== '#' && r() < 0.6) { const s = 0.12 + r() * 0.17; sal.push(roca(centro(c) + a * (1.02 + r() * 0.25) + (a ? 0 : t), centro(f) + b * (1.02 + r() * 0.25) + (b ? 0 : t), s, s * 0.55, 400 + c * 17 + f * 3 + Math.round(t * 10), 7, 0.3)); }
+            for (let t = -0.8; t < 1; t += 0.42) if (v !== '#' && r() < 0.6) { const s = 0.12 + r() * 0.17, dx = r() * 0.25, dz = r() * 0.25; if (!ya) encola(o, () => { sal.push(roca(centro(c) + a * (1.02 + dx) + (a ? 0 : t), centro(f) + b * (1.02 + dz) + (b ? 0 : t), s, s * 0.55, 400 + c * 17 + f * 3 + Math.round(t * 10), 7, 0.3)); }); }
           }
         }
         // pasarela sobre el agua, con tablas que faltan
         const pz = centro(8);
-        for (let x = -8.2; x < 2.3; x += 0.44) { if (r() < 0.12) continue; madera.push(caja(0.39, 0.08, 1.62 + r() * 0.26, x, 0.2 + r() * 0.03, pz + (r() - 0.5) * 0.12, (r() - 0.5) * 0.05, (r() - 0.5) * 0.1, (r() - 0.5) * 0.07)); }
-        for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { const h = 0.8 + r() * 0.7; madera.push(caja(0.17, h, 0.17, -8 + i * 2, h / 2 - 0.1, pz + s * 0.98, 0, r(), (r() - 0.5) * 0.12)); }
+        for (let x = -8.2; x < 2.3; x += 0.44) { if (r() < 0.12) continue; const zw = r() * 0.26, yw = r() * 0.03, oz = (r() - 0.5) * 0.12, rx = (r() - 0.5) * 0.05, ry = (r() - 0.5) * 0.1, rz = (r() - 0.5) * 0.07; if (!ya) encola(o, () => { madera.push(caja(0.39, 0.08, 1.62 + zw, x, 0.2 + yw, pz + oz, rx, ry, rz)); }); }
+        for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { const h = 0.8 + r() * 0.7, ry = r(), rz = (r() - 0.5) * 0.12; if (!ya) encola(o, () => { madera.push(caja(0.17, h, 0.17, -8 + i * 2, h / 2 - 0.1, pz + s * 0.98, 0, ry, rz)); }); }
         for (let x = -8; x < 2.4; x += 0.8) deco.sombra(x, pz + 0.35, 1);
-        for (const s of [-1, 1]) madera.push(caja(10.4, 0.11, 0.12, -3, 0.12, pz + s * 0.6));
+        if (!ya) encola(o, () => { for (const s of [-1, 1]) madera.push(caja(10.4, 0.11, 0.12, -3, 0.12, pz + s * 0.6)); });
         // eras viejas: diques bajos en cuadricula, palas y un monton recogido
-        for (const [x, z, w, d] of [[13.4, 4.4, 3.2, 2.2], [13.6, -5.4, 2.6, 1.8]]) { for (const s of [-1, 1]) madera.push(caja(w, 0.2, 0.12, x, 0.1, z + (s * d) / 2), caja(0.12, 0.2, d, x + (s * w) / 2, 0.1, z)); 
-          pon(o, charco(x, z, w * 0.47, d * 0.46, x, 0.03, 3), new THREE.MeshStandardMaterial({ map: esc.map.agua, color: 0xe8a8b0, roughness: 0.15 }), false); // salmuera rosada
-          for (const [a, b, h] of [[-0.3 * w, -0.1, 0.62], [0.02 * w, 0.12, 0.85], [0.31 * w, -0.14, 0.54]]) { const q = new THREE.ConeGeometry(h * 0.72, h, 11, 3), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + 0.1 * Math.sin(p.getX(i) * 9 + p.getZ(i) * 7 + a * 5); p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k); } q.computeVertexNormals(); q.translate(x + a, h / 2, z + b); montones.push(q); deco.sombra(x + a, z + b, h * 0.8); }
+        for (const [x, z, w, d] of [[13.4, 4.4, 3.2, 2.2], [13.6, -5.4, 2.6, 1.8]]) { if (!ya) encola(o, () => { for (const s of [-1, 1]) madera.push(caja(w, 0.2, 0.12, x, 0.1, z + (s * d) / 2), caja(0.12, 0.2, d, x + (s * w) / 2, 0.1, z)); });
+          if (!o.recoge) pon(o, charco(x, z, w * 0.47, d * 0.46, x, 0.03, 3), new THREE.MeshStandardMaterial({ map: esc.map.agua, color: 0xe8a8b0, roughness: 0.15 }), false); // salmuera rosada
+          for (const [a, b, h] of [[-0.3 * w, -0.1, 0.62], [0.02 * w, 0.12, 0.85], [0.31 * w, -0.14, 0.54]]) { if (!ya) encola(o, () => { const q = new THREE.ConeGeometry(h * 0.72, h, 11, 3), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + 0.1 * Math.sin(p.getX(i) * 9 + p.getZ(i) * 7 + a * 5); p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k); } q.computeVertexNormals(); q.translate(x + a, h / 2, z + b); montones.push(q); }); deco.sombra(x + a, z + b, h * 0.8); }
           o.colliders.push({ x, z, r: 0.8 }); }
-        madera.push(caja(0.06, 1.2, 0.06, 14.3, 0.62, 3.9, 0.2, 0, -0.35)); hierro.push(caja(0.3, 0.34, 0.04, 14.08, 0.12, 3.76, 0.2, 0, -0.35));
-        // espinazo de un pez enorme, medio comido por la sal
-        for (let i = 0; i < 9; i++) { const u = i / 8, h = 0.5 + 0.95 * Math.sin(0.5 + u * 2.3), x = -15.4 + i * 0.5, z = -1.2 + Math.sin(u * 2) * 0.5; for (const s of [-1, 1]) { const t = new THREE.TorusGeometry(h * 0.62, 0.05, 5, 9, 1.75); t.rotateY(Math.PI / 2); t.scale(1, 1, s); t.translate(x, 0.02, z); pilares.push(t.toNonIndexed()); } }
+        if (!ya) encola(o, () => {
+          madera.push(caja(0.06, 1.2, 0.06, 14.3, 0.62, 3.9, 0.2, 0, -0.35)); hierro.push(caja(0.3, 0.34, 0.04, 14.08, 0.12, 3.76, 0.2, 0, -0.35));
+          // espinazo de un pez enorme, medio comido por la sal
+          for (let i = 0; i < 9; i++) { const u = i / 8, h = 0.5 + 0.95 * Math.sin(0.5 + u * 2.3), x = -15.4 + i * 0.5, z = -1.2 + Math.sin(u * 2) * 0.5; for (const s of [-1, 1]) { const t = new THREE.TorusGeometry(h * 0.62, 0.05, 5, 9, 1.75); t.rotateY(Math.PI / 2); t.scale(1, 1, s); t.translate(x, 0.02, z); pilares.push(t.toNonIndexed()); } }
+        });
         o.colliders.push({ x: -13.4, z: -0.9, r: 0.7 });
       },
-      farol: (x, z) => { const q = candil(o, x, z, x > 0 ? -1 : 1, 2.3); group.add(q.g); deco.sombra(x, z, 0.4); sal.push(roca(x, z, 0.32, 0.26, 33, 8, 0.3)); return { x: x + (x > 0 ? -0.7 : 0.7), z: z + 0.5 }; },
+      farol: (x, z) => { if (!ya) encola(o, () => { sal.push(roca(x, z, 0.32, 0.26, 33, 8, 0.3)); }); if (o.recoge) return; const q = candil(o, x, z, x > 0 ? -1 : 1, 2.3); group.add(q.g); deco.sombra(x, z, 0.4); return { x: x + (x > 0 ? -0.7 : 0.7), z: z + 0.5 }; },
       mueble: (c, f) => { pilar(centro(c), centro(f), 2.1, 0.78, c * 5); cristal(centro(c) + 0.6, centro(f) + 0.6, 0.55); },
       pieza: (p, c, f) => {
         const mete = (q: THREE.BufferGeometry, mat: THREE.Material): THREE.Mesh => { const k = new THREE.Mesh(q, mat); k.castShadow = k.receiveShadow = k.userData.own = true; p.g.add(k); return k; };
@@ -107,13 +118,25 @@ export function vestirMarisma(o: Obra, m: Mazmorra): Ropa {
         }
       },
       cierra: () => {
-        const B = barca().applyMatrix4(new THREE.Matrix4().compose(V3(-3, 0.02, 15.2), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.12, 0.12, 0.05)), V3(1.25, 1.2, 1.35)));
-        const W = junta([B, cajaUv(junta(madera), 1.67)]); pon(o, W, vieja);
-        for (const [g0, cuantas] of [[2.5, 6], [3.5, 3], [0.5, 5], [5.1, 4]]) for (let i = 0; i < cuantas; i++) { const a = g0 + (r() - 0.5) * 0.9, k = 1 + r() * 0.22, t = 0.16 + r() ** 2 * 0.52; sal.push(roca(-3 + Math.cos(a) * 3.05 * k, 15.2 + Math.sin(a) * 1.5 * k, t, t * 0.62, 850 + i + Math.round(g0 * 9), 8, 0.35)); } // la sal se acumulo contra el casco
+        if (o.recoge && !tieneGeoFija(`${KP}_mac`)) return;
+        const buildW = (): THREE.BufferGeometry => {
+          const B = barca().applyMatrix4(new THREE.Matrix4().compose(V3(-3, 0.02, 15.2), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.12, 0.12, 0.05)), V3(1.25, 1.2, 1.35)));
+          return junta([B, cajaUv(junta(madera), 1.67)]);
+        };
+        for (const [g0, cuantas] of [[2.5, 6], [3.5, 3], [0.5, 5], [5.1, 4]]) for (let i = 0; i < cuantas; i++) { const a = g0 + (r() - 0.5) * 0.9, k = 1 + r() * 0.22, t = 0.16 + r() ** 2 * 0.52; if (!ya) encola(o, () => { sal.push(roca(-3 + Math.cos(a) * 3.05 * k, 15.2 + Math.sin(a) * 1.5 * k, t, t * 0.62, 850 + i + Math.round(g0 * 9), 8, 0.35)); }); } // la sal se acumulo contra el casco
         for (const x of [-5, -3, -1]) deco.sombra(x, 15.3, 1.2); for (const [x, z] of [[-5, 15], [-1, 15.2]]) o.colliders.push({ x, z, r: 0.8 });
-        pon(o, junta(hierro), esc.mats.hierro);
-        pon(o, suaves(junta(pilares.map((g) => cajaUv(g, esc.bioma.pared_sal)))), cubierta(o, 'pared_sal', 'sal', { color: 0xe0d6d2 }, 0.8, 0xe8dedc)); pon(o, junta(sal), blanca); pon(o, junta(montones.map((g) => cajaUv(g, esc.bioma.sal * 0.5))), mate(o, 'sal', { color: 0xfffaf8, roughness: 0.7 }));
-        laminas(o, 'juncos', juncos, 0.15);
+        if (o.recoge) {
+          encolaGeoFija(o, `${KP}_W`, buildW);
+          encolaGeoFija(o, `${KP}_hierro`, () => junta(hierro));
+          encolaGeoFija(o, `${KP}_pilares`, () => suaves(junta(pilares.map((g) => cajaUv(g, esc.bioma.pared_sal)))));
+          encolaGeoFija(o, `${KP}_sal`, () => junta(sal));
+          encolaGeoFija(o, `${KP}_montones`, () => junta(montones.map((g) => cajaUv(g, esc.bioma.sal * 0.5))));
+          return;
+        }
+        pon(o, memoGeoFija(`${KP}_W`, buildW), vieja);
+        pon(o, memoGeoFija(`${KP}_hierro`, () => junta(hierro)), esc.mats.hierro);
+        pon(o, memoGeoFija(`${KP}_pilares`, () => suaves(junta(pilares.map((g) => cajaUv(g, esc.bioma.pared_sal))))), cubierta(o, 'pared_sal', 'sal', { color: 0xe0d6d2 }, 0.8, 0xe8dedc)); pon(o, memoGeoFija(`${KP}_sal`, () => junta(sal)), blanca); pon(o, memoGeoFija(`${KP}_montones`, () => junta(montones.map((g) => cajaUv(g, esc.bioma.sal * 0.5)))), mate(o, 'sal', { color: 0xfffaf8, roughness: 0.7 }));
+        laminas(o, 'juncos', juncos, 0.15, `${KP}_juncos`);
       },
     }
 }
@@ -129,7 +152,7 @@ export function marismaSal(o: Obra): void {
   o.sunIntensity = 2.5;
 
   const agua = (c: number, f: number): boolean => '~='.includes(en(c, f));
-  deco.ground({
+  if (!o.recoge) deco.ground({
     base: 'sal', mid: 'agua', path: 'salmuera', scale: [0.2, 0.2, 0.3], rough: 0.8, firme: 0.12, tint: 0xf0ecec,
     paint: (m) => {
       pieDeMuro(m, libre, LADO, CASILLA, 1);
@@ -147,6 +170,7 @@ export function marismaSal(o: Obra): void {
   });
 
   levantaPlano(o, [15, 0], (m: Mazmorra): Ropa => vestirMarisma(o, m));
+  if (o.recoge) return;
 
   for (const [x, z] of [[13, -2.8], [5, 4.6]] as const) { // letreros marisma_* (contenido/)
     deco.bloque('madera', 0.12, 1.2, 0.12, x, 0.6, z - 0.5); deco.bloque('madera', 0.95, 0.6, 0.08, x, 1.08, z - 0.42, 0.05); deco.sombra(x, z - 0.5, 0.4);

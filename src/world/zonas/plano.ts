@@ -132,6 +132,16 @@ export function levantaPlano(o: Obra, entrada: [number, number], viste?: (m: Maz
   const m: Mazmorra = { zona: o.zoneId, plano, solido: new Uint8Array(LADO * LADO), piezas: [], guardas: new Set(), faroles: [], vias: [], telas: [], brotes: [], viento: plano.viento ? { reloj: 0, fase: 'calma', dir: 1, f: 0 } : undefined, color: T.color, luz: T.luz, entrada };
   o.mazmorra = m;
   const ropa = viste?.(m);
+  if (o.recoge && ropa) {
+    ropa.muros();
+    for (let r = 0; r < LADO; r++) for (let c = 0; c < LADO; c++) {
+      const q = en(c, r);
+      if (q === 'p') ropa.farol(centro(c), centro(r));
+      else if (q === 's') ropa.mueble(c, r);
+    }
+    ropa.cierra?.();
+    return;
+  }
 
   // el muro del fondo de cada sala sube al doble: detras solo hay mas muro, asi que no tapa nada
   const fondo = (c: number, r: number): boolean => muro(c, r) && !muro(c, r + 1) && r + 1 < LADO && muro(c, r - 1), alta = (c: number, r: number): boolean => fondo(c, r) || (muro(c, r) && muro(c, r - 1) && c >= 0 && c < LADO && (fondo(c - 1, r) || fondo(c + 1, r))), lleno = (c: number, r: number): boolean => fondo(c, r) || (alta(c, r) && fondo(c - 1, r) && fondo(c + 1, r));

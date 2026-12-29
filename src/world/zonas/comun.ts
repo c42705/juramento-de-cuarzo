@@ -229,4 +229,6 @@ export interface Obra {
   ambientIntensity: number;
   sunColor: number;
   sunIntensity: number;
+  /** Modo preparacion en segundo plano: encola pasos pesados en vez de ejecutarlos de golpe */
+  recoge?: Array<() => void>;
 }
