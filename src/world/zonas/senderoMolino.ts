@@ -3,7 +3,6 @@ import { t as _t } from '../../i18n/index';
 import { createPortalBeacon, colisionaTramo, type Obra } from './comun';
 import { warningTexture } from '../scenery';
 import { armaMuroAgrietado } from './plano';
-import { construyeCapillaRuinas } from './capillaRuinas';
 
 export const GRIETA_CAPILLA_X = -4.2;
 export const GRIETA_CAPILLA_Z = 15.8;
@@ -42,8 +41,8 @@ export function senderoMolino(o: Obra): void {
   }
 
   for (const [tx, tz, sc] of [
-    [-13.5, -12.5, 1.35], [-12.6, 12.2, 1.25], [13.5, -12.0, 1.3], [14.0, 12.2, 1.35],
-    [-4.5, -11.8, 1.2], [-9.4, 6.8, 1.2], [9.5, -9.8, 1.15], [9.8, 10.2, 1.15],
+    [-13.5, -12.5, 1.35], [-11.0, 13.0, 1.25], [13.5, -12.0, 1.3], [14.0, 12.2, 1.35],
+    [-4.5, -11.8, 1.2], [-3.8, 11.5, 1.2], [9.5, -9.8, 1.15], [9.8, 10.2, 1.15],
   ]) {
     deco.pine(tx, tz, sc);
     colliders.push({ x: tx, z: tz, r: 1.15 });
@@ -65,8 +64,18 @@ export function senderoMolino(o: Obra): void {
   const gz = GRIETA_CAPILLA_Z;
   const rota = (progress.marcas ?? []).includes('capilla_grieta');
 
-  // Costado en ruinas de la Capilla de la Escarcha (misma piedra fría que Vega y Capilla)
-  const ruinas = construyeCapillaRuinas(o, gx, gz);
+  // Contrafuertes laterales fijos de piedra de la Capilla
+  deco.pieza(gx, gz, (d) => {
+    d.bloque('muro', 1.65, 2.25, 1.35, -1.85, 1.12, 0);
+    d.bloque('muro', 1.65, 2.25, 1.35, 1.85, 1.12, 0);
+    d.bloque('muro', 1.85, 0.24, 1.55, -1.85, 2.28, 0);
+    d.bloque('muro', 1.85, 0.24, 1.55, 1.85, 2.28, 0);
+    d.bloque('muro', 5.35, 0.48, 1.55, 0, 2.18, 0);
+    d.bloque('muro', 0.42, 0.3, 0.42, -1.45, 0.15, -0.95, 0, 0.3);
+    d.bloque('muro', 0.36, 0.24, 0.38, 1.35, 0.12, -0.9, 0, -0.4);
+  });
+  colliders.push({ x: gx - 2.25, z: gz, r: 0.68 }, { x: gx - 1.45, z: gz, r: 0.68 });
+  colliders.push({ x: gx + 1.45, z: gz, r: 0.68 }, { x: gx + 2.25, z: gz, r: 0.68 });
 
   // Hueco oscuro helado detrás de la grieta para que se note de lejos que hay paso detrás
   const huecoMat = new THREE.MeshBasicMaterial({ color: 0x050912, side: THREE.DoubleSide });
@@ -116,15 +125,6 @@ export function senderoMolino(o: Obra): void {
   });
   group.remove(tapaSup);
   grupoGrieta.add(tapaSup);
-
-  // Tinta la piedra rompible con el mismo material de la capilla para que sea parte del mismo muro
-  for (const ch of [grupoGrieta, tapaSup]) {
-    ch.traverse((obj) => {
-      if (obj instanceof THREE.Mesh && obj.material === textures.scenery.mats.muro) {
-        obj.material = ruinas.matMuro;
-      }
-    });
-  }
 
   const cristalAlto = grupoGrieta.children.find((ch) => ch instanceof THREE.Mesh && ch.position.y > 0.7);
   const etapas: THREE.Object3D[] = [tapaSup];
