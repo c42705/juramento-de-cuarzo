@@ -100,7 +100,7 @@
   "equipos.acc.silence_clapper.description": "Old felt-wrapped clapper that hushed the bells during winter vigils. Grants poise and resolve on the summits. (DEF +6, HP +40, MAG +6, SPD +1.5)",
   "equipos.acc.ascenso.name": "Tithe of the Third Debt",
   "equipos.acc.ascenso.popupCategory": "Relic · United Seal",
-  "equipos.acc.ascenso.description": "[Draft] Relic formed by fusing the three keys at the Alto Sello gate. Provisional name, icon, and sounds.",
+  "equipos.acc.ascenso.description": "Born when the three keys melted together at the gate of Alto Sello. It grants strength, but always takes its share.",
   "objetos.potion_minor.name": "Minor Potion",
   "objetos.potion_minor.description": "Restores 40 HP, plus more based on Sela's level. Usable in the field and in battle.",
   "objetos.potion_major.name": "Major Potion",

@@ -503,7 +503,7 @@
       "sellValue": 0,
       "icon": "assets/icons/acc_ascenso.png",
       "popupCategory": "Reliquia · Sello Unido",
-      "description": "[Borrador] Reliquia nacida al fundir las tres llaves en la puerta de Alto Sello. Nombre, icono y sonidos provisionales."
+      "description": "Nació al fundirse las tres llaves en la puerta de Alto Sello. Da fuerza, pero siempre cobra su parte."
     }
   },
   "objetos": {

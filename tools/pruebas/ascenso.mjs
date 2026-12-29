@@ -124,7 +124,7 @@ try {
         popupStats,
       };
     `);
-    ok('al fundir las 3 llaves en la puerta entrega acc.ascenso una sola vez con aviso', tras.puestas && tras.marcaDado && tras.countOwned === 1 && tras.popupOpen && /Ascenso/i.test(tras.popupName) && /40/.test(tras.popupPassive) && /15/.test(tras.popupPassive), tras);
+    ok('al fundir las 3 llaves en la puerta entrega acc.ascenso una sola vez con aviso', tras.puestas && tras.marcaDado && tras.countOwned === 1 && tras.popupOpen && /Tercera Deuda/i.test(tras.popupName) && /40/.test(tras.popupPassive) && /15/.test(tras.popupPassive), tras);
   }
 
   // 2. Migración de partida vieja: con 3 llaves puestas sin ascenso_dado -> entrega una vez y no repite
