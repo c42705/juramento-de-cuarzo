@@ -311,3 +311,4 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 - Nueva Partida Plus, mapa (29-12): C, se conservan el mapa y todos los viajes rápidos; los destinos que saltarían partes de la historia quedan bloqueados hasta abrir su puerta en esa partida.
 - Nueva Partida Plus, partes del Veredicto (29-12): B, se conservan las que ya se tenían aunque no se haya forjado la espada; sus cofres dan premios genéricos (monedas y materiales).
 - Nueva Partida Plus, vueltas (29-12): A, un solo nivel de dificultad; se puede repetir las veces que se quiera, con contador, sin que los enemigos suban más.
+- Textos (29-12): A, simplificar solo lo que explica (misiones, avisos, pistas y personajes comunes). La Abadesa, los custodios (Maren, Centinela, Rey Ciego) y los finales conservan su voz: ahí solo se corrigen errores.
