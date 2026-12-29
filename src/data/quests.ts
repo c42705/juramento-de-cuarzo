@@ -1,6 +1,8 @@
 import { MISIONES, PERSONAJES } from '../contenido/carga';
 import { completada, cumple, disponible, llevas, objetivoDe, rellena } from '../contenido/motor';
 import type { MisionDatos } from '../contenido/tipos';
+import { t as _t } from '../i18n/index';
+import { faltanFragmentos, listaPistasFragmentosHtml } from '../juego/fragmentos';
 import type { PersistentProgress, ZoneId } from '../types';
 
 export type QuestType = 'main' | 'side';
@@ -26,11 +28,21 @@ export interface QuestDef {
 /** Personaje o sitio que lleva la señal flotante segun por donde vaya la mision */
 export interface QuestTarget { zone: ZoneId; interactable?: string }
 
-function siguientePaso(p: PersistentProgress, id: string, m: MisionDatos): string {
+function pasoSegunContenido(p: PersistentProgress, id: string, m: MisionDatos): string {
   const o = objetivoDe(p, id, m);
   if (o) return rellena(p, o.texto, { llevas: llevas(p, id, o), cantidad: o.cantidad ?? 1 });
   const x = (m.pasos ?? []).find((q) => cumple(p, q.si));
   return x ? rellena(p, x.texto, { hechas: (x.cuenta ?? []).filter((c) => cumple(p, c)).length }) : m.resumen;
+}
+
+function siguientePaso(p: PersistentProgress, id: string, m: MisionDatos): string {
+  if (id === 'mq_centinela' && !p.barreraVegaAbierta) {
+    const pozo = `<div class="mision-pozo" style="margin-top:6px;opacity:0.9;">${pasoSegunContenido(p, id, m)}</div>`;
+    // La lista de los tres sustituye al paso mientras falten; el camino del Pozo sigue debajo
+    if (faltanFragmentos(p).length === 0) return _t('fragmentos.mision_paso_tres') + pozo;
+    return listaPistasFragmentosHtml(p) + pozo;
+  }
+  return pasoSegunContenido(p, id, m);
 }
 
 /** Escritas en contenido/historia/: aqui solo toman la forma que usan el diario y las señales */

@@ -269,3 +269,8 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 
 - **Reparto confirmado:** Garza, Mastín y Confesor dan los fragmentos de la barrera del Centinela (Vega de Cuarzo); Viejo, Perforador y Juez dan las llaves de la puerta de Alto Sello.
 - Cada fragmento es un objeto visible, con ventana propia: qué es, qué abre, cuántos faltan, pista de dónde están los otros y dónde se usan. Las llaves se explican igual.
+
+### Fragmentos y barrera de fuego (28-12, noche)
+> Como los tres abren al primer custodio y es de fuego, utiliza algo relacionado y también cambia el color de la barrera para que tenga sentido, que tengan esa misma línea.
+
+- La barrera de Vega lleva los tonos del Centinela (dorado y brasa). El dibujo del fragmento sigue esa línea: borradores antes de meterlo.

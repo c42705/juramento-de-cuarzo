@@ -198,7 +198,12 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
   if (enemy.esSubjefe && subCaido) {
     this.progress.subjefesVencidos[subCaido.fragmento] = true;
     this.progress.subjefeCayo[subCaido.fragmento] = this.progress.horasMundo;
-    this.hud.toast(`${enemy.arch.name} derrotado`, 2.4);
+    const fragSello = subCaido.fragmento as 'garza' | 'mastin' | 'confesor';
+    if (!subCaido.llave && !this.progress.fragmentos?.[fragSello]) {
+      this.hud.toast(_t('fragmentos.derrotado_aviso', { p0: enemy.arch.name }), 3.5);
+    } else {
+      this.hud.toast(`${enemy.arch.name} derrotado`, 2.4);
+    }
     if (enemy.nocturno) {
       this.progress.inventory.vein_core = (this.progress.inventory.vein_core ?? 0) + 1;
       this.hud.enqueueAcquisitionPopup(buildItemAcquisitionPayload('vein_core'));
