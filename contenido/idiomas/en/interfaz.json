@@ -1158,5 +1158,9 @@
   "menu.ojos_abiertos_titulo": "Open Eyes",
   "menu.ojos_abiertos_sub": "Blind King's reward · Max ATB {p0}",
   "menu.ojos_abiertos_badge": "Active",
-  "menu.ojos_abiertos_desc": "Perfect dodge slows time more strongly and permanently grants a fifth ATB segment."
+  "menu.ojos_abiertos_desc": "Perfect dodge slows time more strongly and permanently grants a fifth ATB segment.",
+  "ascenso.resumen": "+40% boss dmg · −15% max HP [draft]",
+  "ascenso.ficha": "[Draft] +40% damage vs. custodians, bosses, and sub-bosses. Spends 100 coins and 1 quartz dust once at fight start; if either is missing, nothing is spent and no bonus damage is granted. While equipped, max HP drops by 15%. No cost in Boss Rush or practice.",
+  "ascenso.pagado": "[Draft] Ascent active: −100 coins, −1 quartz dust.",
+  "ascenso.sin_recursos": "[Draft] Ascent lacked resources: nothing spent, no bonus damage."
 }

@@ -27,6 +27,7 @@ import {
 import { ordenArma, refrescaHechizos } from '../systems/equipos';
 import { transicionZona } from '../ui/fundido';
 import { vidaMaxima } from '../systems/progression';
+import { multVidaAscenso } from './ascenso';
 import { saveProgress } from '../systems/storage';
 import type { PersistentProgress } from '../types';
 import { evaluateGateUnlocked } from '../world/mapData';
@@ -36,13 +37,15 @@ import type { QuestMarkerEntry } from './comun';
 import type { JuramentoGame } from '../main';
 
 function aplicaSubidaNivel(this: JuramentoGame, nivelAntes: number, abiertosAntes: string[], avisar: boolean): string[] {
+  const mult = multVidaAscenso(this.progress.equippedAccessory);
   this.progress.maxHp = vidaMaxima(
     this.progress.level,
     EQUIPMENT[this.progress.equippedArmor]?.hpBonus ?? 0,
-    EQUIPMENT[this.progress.equippedAccessory]?.hpBonus ?? 0
+    EQUIPMENT[this.progress.equippedAccessory]?.hpBonus ?? 0,
+    mult
   );
-  const subeVida = crecimiento(this.progress.level).hp - crecimiento(nivelAntes).hp;
-  this.progress.hp = Math.max(0, Math.min(this.progress.maxHp, this.progress.hp + subeVida));
+  const subeVida = Math.round((crecimiento(this.progress.level).hp - crecimiento(nivelAntes).hp) * mult);
+  this.progress.hp = Math.max(this.progress.hp > 0 ? 1 : 0, Math.min(this.progress.maxHp, this.progress.hp + subeVida));
   refrescaHechizos(this.progress);
   const nuevos = abiertosDe(this.progress.equippedWeapon, this.progress.level).filter((sid) => !abiertosAntes.includes(sid));
   const nombres = nuevos.map((sid) => SPELLS[sid]?.name).filter(Boolean);

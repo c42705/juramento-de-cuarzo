@@ -216,7 +216,7 @@ export function killEnemy(this: JuramentoGame, enemy: LiveEnemy): void {
     this.audio.playBgm(musicaDeZona(zoneId), 1600);
   }
   const xp = enemy.esSubjefe
-    ? EXP.subjefe(enemy.nivel) * (enemy.nocturno ? 2 : 1)
+    ? EXP.subjefe(enemy.nivel, Boolean(subCaido?.llave)) * (enemy.nocturno ? 2 : 1)
     : enemy.arch.isBoss
     ? EXP.custodio(enemy.nivel)
     : EXP.comun(enemy.nivel);

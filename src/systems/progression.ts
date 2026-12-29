@@ -76,8 +76,8 @@ export const nivelArma = (w: Parameters<typeof poderArma>[0]): number => nivelOb
 export const nivelEquipo = (g: Parameters<typeof poderEquipo>[0]): number => nivelObjeto(poderEquipo(g));
 
 /** Vida maxima base (120) mas el crecimiento de nivel y los bonus de armadura y reliquia */
-export function vidaMaxima(nivel: number, hpArmadura = 0, hpReliquia = 0): number {
-  return 120 + crecimiento(nivel).hp + hpArmadura + hpReliquia;
+export function vidaMaxima(nivel: number, hpArmadura = 0, hpReliquia = 0, mult = 1): number {
+  return Math.max(1, Math.round((120 + crecimiento(nivel).hp + hpArmadura + hpReliquia) * mult));
 }
 
 /** Nivel de lo que lleva Sela: media de filo, armadura y reliquia (la ranura vacia cuenta 0) */

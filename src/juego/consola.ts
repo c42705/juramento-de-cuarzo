@@ -8,6 +8,7 @@ import { applyStatus, hasStatus } from '../systems/combat';
 import { escalaNivel, NIVEL_MAX } from '../systems/nivel';
 import { ponArma, refrescaHechizos } from '../systems/equipos';
 import { calculateEquipmentIP, vidaMaxima } from '../systems/progression';
+import { multVidaAscenso } from './ascenso';
 import { clampCameraDistance, clampDofIntensity, clampFontScale, clampMusicVolume, clampPostFxLevel, clampSfxVolume, clampTimeScale, clampUiSfxVolume, clampVoiceVolume } from '../systems/storage';
 import type { EstiloMundo } from '../data/estilos';
 import type { ArmorId, AccessoryId, EndingId, MenuTabId, StatusType, WeaponId, ZoneId } from '../types';
@@ -173,10 +174,11 @@ export function registerWindowGame(this: JuramentoGame): void {
       self.progress.maxHp = vidaMaxima(
         self.progress.level,
         EQUIPMENT[self.progress.equippedArmor]?.hpBonus ?? 0,
-        EQUIPMENT[self.progress.equippedAccessory]?.hpBonus ?? 0
+        EQUIPMENT[self.progress.equippedAccessory]?.hpBonus ?? 0,
+        multVidaAscenso(self.progress.equippedAccessory)
       );
       self.progress.hp = Math.max(
-        0,
+        self.progress.hp > 0 ? 1 : 0,
         Math.min(self.progress.maxHp, self.progress.hp + (self.progress.maxHp - maxAntes))
       );
       refrescaHechizos(self.progress);
@@ -187,9 +189,10 @@ export function registerWindowGame(this: JuramentoGame): void {
       self.progress.maxHp = vidaMaxima(
         self.progress.level,
         EQUIPMENT[self.progress.equippedArmor]?.hpBonus ?? 0,
-        EQUIPMENT[self.progress.equippedAccessory]?.hpBonus ?? 0
+        EQUIPMENT[self.progress.equippedAccessory]?.hpBonus ?? 0,
+        multVidaAscenso(self.progress.equippedAccessory)
       );
-      self.progress.hp = Math.min(self.progress.hp, self.progress.maxHp);
+      if (self.progress.hp > 0) self.progress.hp = Math.max(1, Math.min(self.progress.hp, self.progress.maxHp));
       self.applyEquippedArmorSprite();
     },
     /** Combate de prueba contra el custodio de una zona, aunque ya este vencido */

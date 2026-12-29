@@ -122,17 +122,18 @@ export function buildEquipmentTab(this: GameHUD, p: PersistentProgress): void {
       const previewSheet = g.slot === 'armor' ? (g.spriteSheet ?? equippedSheet) : equippedSheet;
       const nivel = nivelEquipo(g);
       const vacia = gid === 'acc.none';
-      const cambio = equipped ? '' : comparaNivel(nivel, nivelPuesto(p, g.slot));
+      const esAscenso = gid === 'acc.ascenso';
+      const cambio = equipped || esAscenso ? '' : comparaNivel(nivel, nivelPuesto(p, g.slot));
       entries.push({
         id: gid,
         name: g.name,
         rareza: vacia ? undefined : g.rarity,
-        sub: vacia ? _t('menu.ranura_vacia') : _t('menu.nv__2', { p0: rareza(g.rarity), p1: nivel, p2: bonos(g) }),
+        sub: vacia ? _t('menu.ranura_vacia') : esAscenso ? `${rareza(g.rarity)} · ${_t('ascenso.resumen')}` : _t('menu.nv__2', { p0: rareza(g.rarity), p1: nivel, p2: bonos(g) }),
         badge: equipped ? _t('menu.equipado') : cambio,
         badgeClass: equipped ? undefined : _t('menu.nivel'),
         badgeGold: equipped,
         icon: g.icon,
-        sortValue: poderEquipo(g),
+        sortValue: esAscenso ? 999 : poderEquipo(g),
         primaryLabel: equipped ? _t('menu.equipado') : _t('menu.equipar'),
         primaryDisabled: equipped,
         onPrimary: () => this.cb.onEquipGear(gid),
@@ -140,16 +141,19 @@ export function buildEquipmentTab(this: GameHUD, p: PersistentProgress): void {
           this.wrapInspector(`
               ${cabeceraObjeto(
                 g,
-                vacia ? _t('menu.ranura_vacia') : _t('menu.nivel_strong_strong__2', { p0: g.slot === 'armor' ? _t('menu.armadura') : _t('menu.reliquia'), p1: nivel, p2: cambio }),
+                vacia ? _t('menu.ranura_vacia') : esAscenso ? _t('menu.reliquia') : _t('menu.nivel_strong_strong__2', { p0: g.slot === 'armor' ? _t('menu.armadura') : _t('menu.reliquia'), p1: nivel, p2: cambio }),
                 _t('menu.div_class_insp_sela_preview__2', { p0: previewSheet })
               )}
-              <div class="insp-stats-row">
+              ${esAscenso
+                ? `<div class="insp-stats-row"><span class="insp-stat">${_t('ascenso.resumen')}</span></div>`
+                : `<div class="insp-stats-row">
                 <span class="insp-stat">${uiIcon('shield', '18px')} ${g.def}</span>
                 <span class="insp-stat">${uiIcon('heart', '18px')} +${g.hpBonus}</span>
                 <span class="insp-stat">${uiIcon('resonance', '18px')} +${g.mag}</span>
                 <span class="insp-stat">${uiIcon('speed', '18px')} +${g.spd}</span>
-              </div>
+              </div>`}
               <p class="insp-lore">${g.description}</p>
+              ${esAscenso ? `<div class="insp-passive">${_t('ascenso.ficha')}</div>` : ''}
               <div class="insp-actions">
                 <button class="rpg-action-btn" data-insp-primary type="button" ${equipped ? 'disabled' : ''}>
                   ${psGlyph('cross')} ${equipped ? _t('menu.equipado') : _t('menu.equipar')}

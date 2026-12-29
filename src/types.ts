@@ -88,7 +88,8 @@ export type AccessoryId =
   | 'acc.salt_shell'
   | 'acc.dull_amber_seal'
   | 'acc.geode_lens'
-  | 'acc.silence_clapper';
+  | 'acc.silence_clapper'
+  | 'acc.ascenso';
 
 export type SpellId =
   | 'ember'

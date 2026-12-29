@@ -96,24 +96,32 @@ export function avisoNivel(recomendado: number, nivelSela: number): AvisoNivel {
  * Progresion hasta nivel 80-90 (docs/analisis_progresion.md, apartado 6 y correcciones del encargo).
  * Todos los numeros de experiencia, niveles de rivales, vida comun y dano enemigo viven aqui, juntos y comentados.
  *
- * 1) EXP: base de un comun de nivel n = round(10 + 0,25 * n^2). El factor unico FACTOR_EXP se ajusta con
- *    tools/contenido/progresion.mjs para que una pasada normal (sin repetir combates) deje a Sela en 28+-3 antes del
- *    Centinela, 50+-4 antes de Maren y 80-88 antes del Rey Ciego. Subjefes y custodios cobran en proporcion a su nivel;
- *    misiones y cofres principales, segun el nivel de su zona. Las partidas guardadas conservan su nivel (nivelInicial).
+ * 1) EXP: base de un comun de nivel n = round(10 + 0,25 * n^2). Hasta NIVEL_CORTE_EXP (34) se usa FACTOR_EXP (0,8) y por
+ *    encima FACTOR_EXP_ALTO (0,57), y los tres subjefes de las llaves (Viejo, Perforador, Juez) multiplican por
+ *    EXP_MULT_LLAVE (2) en vez de EXP_MULT.subjefe (8). Asi, en una pasada completa con secundarias se llega al Centinela
+ *    en ~28, a Maren en ~46, al Rey Ciego en ~81, y al terminar (+EXP.custodio y +NIVELES_OJOS = 5) en 89 exacto
+ *    (85 sin misiones secundarias). Las partidas guardadas conservan su nivel (nivelInicial / raw.level).
  */
 export const FACTOR_EXP = 0.8;
+/** Nivel a partir del cual (segundo tramo, desde Claustro) se aplica FACTOR_EXP_ALTO. */
+export const NIVEL_CORTE_EXP = 34;
+export const FACTOR_EXP_ALTO = 0.57;
+const factorExpDe = (nivel: number): number => (nivel > NIVEL_CORTE_EXP ? FACTOR_EXP_ALTO : FACTOR_EXP);
 /** EXP base por nivel de un comun: round(10 + 0,25 * nivel^2). */
 export const expBase = (nivel: number): number => Math.round(10 + 0.25 * nivel * nivel);
-/** EXP de un rival comun de nivel n (curva base x factor global). */
-export const expComun = (nivel: number): number => Math.round(expBase(nivel) * FACTOR_EXP);
+/** EXP de un rival comun de nivel n (curva base x factor del tramo). */
+export const expComun = (nivel: number): number => Math.round(expBase(nivel) * factorExpDe(nivel));
 /** Multiplos de la curva por tipo de premio: subjefes/custodios con su nivel; misiones/cofres con el de su zona. */
 export const EXP_MULT = { subjefe: 8, custodio: 3, mision: 2, cofre: 1 } as const;
+/** Multiplo de los tres subjefes con llave (Viejo, Perforador, Juez); Garza, Mastin y Confesor conservan EXP_MULT.subjefe (8). */
+export const EXP_MULT_LLAVE = 2;
 export const EXP = {
   comun: expComun,
-  subjefe: (nivel: number): number => Math.round(expBase(nivel) * EXP_MULT.subjefe * FACTOR_EXP),
-  custodio: (nivel: number): number => Math.round(expBase(nivel) * EXP_MULT.custodio * FACTOR_EXP),
-  mision: (nivelZona: number): number => Math.round(expBase(nivelZona) * EXP_MULT.mision * FACTOR_EXP),
-  cofre: (nivelZona: number): number => Math.round(expBase(nivelZona) * EXP_MULT.cofre * FACTOR_EXP),
+  subjefe: (nivel: number, esLlave = nivel > NIVEL_CORTE_EXP): number =>
+    Math.round(expBase(nivel) * (esLlave ? EXP_MULT_LLAVE : EXP_MULT.subjefe) * factorExpDe(nivel)),
+  custodio: (nivel: number): number => Math.round(expBase(nivel) * EXP_MULT.custodio * factorExpDe(nivel)),
+  mision: (nivelZona: number): number => Math.round(expBase(nivelZona) * EXP_MULT.mision * factorExpDe(nivelZona)),
+  cofre: (nivelZona: number): number => Math.round(expBase(nivelZona) * EXP_MULT.cofre * factorExpDe(nivelZona)),
 };
 
 /** Custodios: Centinela 28, Maren 50 y Rey Ciego adaptativo 80-100 (su nivel fijo de tabla es el minimo 80). */
