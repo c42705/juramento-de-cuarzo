@@ -7,7 +7,7 @@ const NUM: Record<Forma, number> = { ola: 0, llama: 1, carambano: 2, rayo: 3, no
 const POR_ELEMENTO: Record<ElementType, Forma> = { physical: 'ola', fire: 'llama', frost: 'carambano', lightning: 'rayo', night: 'noche', crystal: 'esquirla' };
 
 const FRAG = `
-  uniform float uT, uForma;
+  uniform float uT, uForma, uTope;
   uniform vec3 uColor;
   varying vec2 vUv;
   float h(float n) { return fract(sin(n * 127.1) * 43758.5453); }
@@ -81,6 +81,7 @@ const FRAG = `
     float esFuego = 1.0 - smoothstep(0.19, 0.21, uColor.b);
     vec3 claro = mix(v, vec3(0.95, 0.42, 0.07), esFuego * 0.8); // el fuego aclara hacia el amarillo
     vec3 c = luz > 1.0 ? mix(claro, vec3(0.95, 0.92, 0.86), (luz - 1.0) * 0.8) : v * luz;
+    c *= min(1.0, uTope / max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 0.001)); // el tope evita el resplandor del bloom
     gl_FragColor = vec4(c, alfa);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -96,7 +97,7 @@ function nuevoProyectil(): THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
-    uniforms: { uT: { value: 0 }, uForma: { value: 0 }, uColor: { value: new THREE.Color() } },
+    uniforms: { uT: { value: 0 }, uForma: { value: 0 }, uTope: { value: 9 }, uColor: { value: new THREE.Color() } },
   });
   const m = new THREE.Mesh(geo, mat);
   m.renderOrder = 38;
@@ -118,21 +119,16 @@ export function materialProyectilMuestra(): THREE.ShaderMaterial {
   return mat;
 }
 
-/** Multiplicador opcional solo de tamaño dibujado para poderes de Sela (?poderes=1.35 / ?poderes=1.7); nunca altera daño ni alcance. */
-export const ESCALA_PODERES = (() => {
-  try {
-    const v = Number(new URLSearchParams(location.search).get('poderes'));
-    return Number.isFinite(v) && v >= 0.5 && v <= 3 ? v : 1;
-  } catch {
-    return 1;
-  }
-})();
+/** Decidido por el autor (29-12): los proyectiles de Sela se dibujan un 35 % mayores y con menos brillo. No cambia daño ni alcance. */
+export const TAM_PODER_SELA = 1.35;
+export const TOPE_BRILLO_SELA = 0.9;
 
-export function creaProyectil(element: ElementType, color: number, vx: number, vz: number, tam: number, camara: THREE.Quaternion, forma: Forma = POR_ELEMENTO[element]): THREE.Mesh {
+export function creaProyectil(element: ElementType, color: number, vx: number, vz: number, tam: number, camara: THREE.Quaternion, forma: Forma = POR_ELEMENTO[element], topeBrillo = 9): THREE.Mesh {
   const m = pool.pop() ?? nuevoProyectil();
   const u = m.material.uniforms;
   u.uT.value = Math.random() * 9;
   u.uForma.value = NUM[forma];
+  u.uTope.value = topeBrillo;
   (u.uColor.value as THREE.Color).setHex(color);
   m.quaternion.copy(camara);
   m.rotateZ(Math.atan2(-vz * 0.75, vx)); // el fondo se ve encogido desde arriba

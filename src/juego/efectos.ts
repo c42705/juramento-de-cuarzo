@@ -1,7 +1,7 @@
 import { t as _t } from '../i18n/index';
 import type { LiveEnemy } from '../systems/combat';
 import * as THREE from 'three';
-import { ESCALA_PODERES, creaProyectil, liberaProyectil, type Forma } from '../systems/proyectiles';
+import { TAM_PODER_SELA, TOPE_BRILLO_SELA, creaProyectil, liberaProyectil, type Forma } from '../systems/proyectiles';
 import { RIG_W, RIG_H, RIG_M_POR_PX, RIG_PAD } from '../systems/selaRig';
 import type { ElementType } from '../types';
 import { elementoDe } from '../data/combos';
@@ -205,12 +205,11 @@ export function spawnRingVfx(this: JuramentoGame,
 ): void {
   const mat = sacaRingMat(color);
   const mesh = new THREE.Mesh(RING_GEO, mat);
-  const esc = fromEnemy ? 1 : ESCALA_PODERES;
-  mesh.scale.setScalar(radius * 0.35 * esc);
+  mesh.scale.setScalar(radius * 0.35);
   mesh.position.set(x, 0.35, z);
   this.vfxGroup.add(mesh);
 
-  this.vfxParticles.ringBurst(x, 0.45, z, radius, color, 26, { elemento: elementoDeTipo(element), protegido: !fromEnemy, escalaTam: esc });
+  this.vfxParticles.ringBurst(x, 0.45, z, radius, color, 26, { elemento: elementoDeTipo(element), protegido: !fromEnemy });
   this.vfxParticles.flash(x, 1.8, z, color, 26, 0.32);
 
   const owner = fromEnemy ? this.atacante : undefined;
@@ -255,9 +254,9 @@ export function spawnProjectileVfx(this: JuramentoGame,
   extra?: { statusDuration?: number; poiseMult?: number; noCombo?: boolean; recargaAtb?: { hecha: boolean }; elementoParticulas?: import('../systems/formas').ElementoParticula | 'escarcha'; colorPropio?: boolean; sinVfx?: boolean }
 ): void {
   const sinVfx = Boolean(extra?.sinVfx);
-  const esc = fromEnemy ? 1 : ESCALA_PODERES;
+  const esc = fromEnemy ? 1 : TAM_PODER_SELA;
   const tamBase = forma === 'ola' ? 2.3 : fromEnemy ? 1.25 : 1.6;
-  const mesh: THREE.Object3D = sinVfx ? new THREE.Object3D() : creaProyectil(element, color, vx, vz, tamBase * esc, this.camera.quaternion, forma);
+  const mesh: THREE.Object3D = sinVfx ? new THREE.Object3D() : creaProyectil(element, color, vx, vz, tamBase * esc, this.camera.quaternion, forma, fromEnemy ? undefined : TOPE_BRILLO_SELA);
   mesh.position.set(x, 0.95, z);
   this.vfxGroup.add(mesh);
 
@@ -357,7 +356,7 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
       v.mesh.position.z += v.vz * dt;
       if (v.expand) {
         const progress = 1 - v.life / v.maxLife;
-        v.mesh.scale.setScalar(v.radius * (0.35 + progress * 0.9) * (v.fromEnemy ? 1 : ESCALA_PODERES));
+        v.mesh.scale.setScalar(v.radius * (0.35 + progress * 0.9));
       } else if (v.vx !== 0 || v.vz !== 0) {
         const u = ((v.mesh as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms;
         if (u?.uForma) u.uT.value += dt;
@@ -371,7 +370,6 @@ export function updateVfx(this: JuramentoGame, dt: number): void {
             spread: 0.15,
             elemento: elementoDeTipo(v.element),
             protegido: !v.fromEnemy,
-            escalaTam: v.fromEnemy ? 1 : ESCALA_PODERES,
           });
         }
       }

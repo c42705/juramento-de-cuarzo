@@ -122,3 +122,7 @@
 | `ice_wall` | 55743 (51.25×70.83%, 54.9, 0.56s) | 54359 (51.25×67.5%, 55.2, 1.15s) | 54051 (51.25×67.78%, 53.6, 0.9s, +3) | 54202 (51.25×67.78%, 54.3, 1.15s, +26) |
 | `night_veil` | 12586 (24.69×36.94%, 30.1, 0.56s) | 11650 (24.38×35.56%, 27.3, 0.42s) | 11557 (24.38×33.89%, 27.3, 0.3s, +3) | 11626 (24.38×35.83%, 27.4, 0.42s, +26) |
 | `abyssal_eclipse` | 157577 (100×100%, 10.7, 0.3s) | 157143 (100×100%, 13.7, 0.3s) | 157117 (100×100%, 13.8, 0.3s, +3) | 157067 (100×100%, 13.7, 0.3s, +26) |
+
+## Decisión del autor (29-12)
+
+Proyectiles de Sela un 35 % mayores (`TAM_PODER_SELA`) y con menos brillo y resplandor (`TOPE_BRILLO_SELA`). Los anillos no crecen: su tamaño marca el alcance. El parámetro `?poderes=` se quitó.

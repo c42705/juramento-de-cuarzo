@@ -16,7 +16,6 @@ import { NUM_ELEM, efectosReducidos } from '../systems/legendVfx';
 import { elementoDeTipo } from '../systems/formas';
 import { WEAPON_VFX_PROFILES, SON_ARMA, GOLPE_ARMA, type ActiveVfx, BOSS_ALCANCE, BOSS_CUERPO, empujarDeColisionadores } from './comun';
 import { ESPECIALES, danoBaseEspecial, multDanoEspecial, multAlcanceEspecial, recargaEspecial, escalaFinalEspecial, multUltimoFilo, reparteDano, PASIVA_VADO } from '../data/especiales';
-import { ESCALA_PODERES } from '../systems/proyectiles';
 import type { JuramentoGame } from '../main';
 
 /** Lo que hace Sela en combate: cadenas, remates, escudo, esquiva, armas legendarias y hechizos */
@@ -250,7 +249,7 @@ export function castSpellSlot(this: JuramentoGame, slotIndex: number): void {
       .slice(0, maxTargets);
     if (targets.length > 0) {
       for (const t of targets) {
-        this.vfxParticles.ringBurst(t.x, 1.0, t.z, 2.0, hexColor, 18, { protegido: true, escalaTam: ESCALA_PODERES });
+        this.vfxParticles.ringBurst(t.x, 1.0, t.z, 2.0, hexColor, 18, { protegido: true });
         this.vfxParticles.flash(t.x, 1.4, t.z, hexColor, 26, 0.25);
         this.damageEnemy(t, scaledEffect, sp.element, sp.appliesStatus === 'haste' ? undefined : sp.appliesStatus, false, {
           breaksParry: true,
