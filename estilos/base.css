@@ -61,6 +61,8 @@ html, body {
   background: #0d1017;
   transform: translateZ(0);
   contain: layout style paint;
+  container-type: size;
+  container-name: stage;
   flex-shrink: 0;
 }
 

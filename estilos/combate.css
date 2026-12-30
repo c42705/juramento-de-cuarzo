@@ -1123,14 +1123,15 @@ body:has(#anuncio > *) #toast-banner { opacity: 0; }
 #zona-logo .grande {
   left: 50%;
   top: 42%;
-  width: min(58vw, 760px);
-  height: 50vh;
+  width: min(58%, 760px);
+  height: 50cqh;
   animation: zonaGrande 3.5s ease-out forwards;
 }
 #zona-logo .derrota {
   left: 50%;
   top: 34%;
-  width: min(40vw, 460px);
+  width: min(40%, 460px);
+  max-height: 50cqh;
   animation: zonaGrande 2.6s ease-out forwards;
 }
 #zona-logo .chico {
@@ -1246,3 +1247,79 @@ body:has(#boss-hud.visible) #toast-banner { top: max(150px, calc(env(safe-area-i
 @media (max-width: 860px), (pointer: coarse) { .rombo-elemento { width: 22px; height: 22px; } .boss-status-slot { width: 24px; height: 24px; } .boss-overload-sec { font-size: 16px; } }
 /* con un custodio delante no estorban ni el reloj ni los encargos */
 #hud:has(#boss-hud.visible) #quest-tracker, #hud:has(#boss-hud.visible) #hud-env-pill { opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
+
+/* Escenario horizontal compacto (844x390 -> 693x390): deja hueco limpio entre jefe, aro y boton Arte */
+@container stage (max-height: 460px) {
+  #boss-hud {
+    top: max(8px, env(safe-area-inset-top));
+    width: min(340px, 50cqw);
+  }
+  #player-hud {
+    bottom: max(108px, calc(env(safe-area-inset-bottom) + 98px));
+  }
+  .player-bar-stage {
+    width: clamp(190px, 34cqw, 240px);
+  }
+  #quest-tracker {
+    top: max(8px, env(safe-area-inset-top));
+    right: max(8px, env(safe-area-inset-right));
+    max-width: min(210px, 32cqw);
+  }
+  .qt-slot { padding: 3px 6px; }
+  .qt-obj { font-size: 10px; line-height: 1.2; }
+}
+
+/* Escenario vertical compacto (390x844 -> 390x219): el mando virtual vive debajo en la banda negra */
+@container stage (max-height: 260px) {
+  #hud-env-pill {
+    top: 4px;
+    left: 6px;
+    padding: 1px 5px;
+    font-size: 10px;
+  }
+  #boss-hud {
+    top: 4px;
+    width: min(220px, 58cqw);
+  }
+  .boss-hud-name { font-size: 11px; }
+  .boss-flourish { height: 8px; }
+  .rombo-elemento { width: 18px; height: 18px; }
+  #player-hud {
+    bottom: 6px;
+    left: 6px;
+    gap: 2px;
+  }
+  .player-bar-stage {
+    width: 132px;
+  }
+  .player-status-slot { width: 20px; height: 20px; }
+  .player-hp-overlay { padding: 0 4px 0 8px; }
+  .player-hp-tag, .player-hp-val { font-size: 10px; }
+  #quest-tracker {
+    top: 4px;
+    right: 4px;
+    max-width: 244px;
+    gap: 2px;
+  }
+  .qt-slot { padding: 2px 5px; }
+  .qt-obj {
+    font-size: 10px;
+    line-height: 1.15;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  #toast-banner,
+  body:has(#boss-hud.visible) #toast-banner,
+  body:has(#quest-tracker.visible):not(:has(#boss-hud.visible)) #toast-banner {
+    top: 62px;
+    left: 6px;
+    transform: none;
+    max-width: 222px;
+    font-size: 10px;
+    line-height: 1.2;
+    padding: 3px 6px;
+    text-align: left;
+  }
+}

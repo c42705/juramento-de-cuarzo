@@ -85,6 +85,10 @@ function aseguraBarraDom(): boolean {
         background: linear-gradient(90deg, #48b8dc, #9ef4ff);
         transition: width 0.08s linear;
       }
+      @container stage (max-height: 260px) {
+        #grieta-barra { width: 96px; padding: 2px 4px; }
+        #grieta-barra .gb-texto { font-size: 10px; }
+      }
     `;
     document.head.appendChild(st);
   }

@@ -27,6 +27,12 @@ export function openMenu(this: JuramentoGame, tab?: MenuTabId, fromTitle = false
   } else if (this.screen === 'playing' && estadoFundido() === 'salir') {
     return;
   }
+  this.keys.clear();
+  this.attackHeld = false;
+  this.chargeTime = 0;
+  this.menuHeldDirX = 0;
+  this.menuHeldDirY = 0;
+  this.kbNavCooldown = 0;
   this.screen = 'menu';
   this.updateTouchControls();
   const inBattle = this.enemies.some((e) => !e.dead);
@@ -71,6 +77,12 @@ export function closeMenu(this: JuramentoGame, playCancelSfx = true): void {
 
 export function openShop(this: JuramentoGame, shopId: 'shop_vado' | 'shop_alto_sello'): void {
   if (this.screen === 'playing' && estadoFundido() === 'salir') return;
+  this.keys.clear();
+  this.attackHeld = false;
+  this.chargeTime = 0;
+  this.menuHeldDirX = 0;
+  this.menuHeldDirY = 0;
+  this.kbNavCooldown = 0;
   this.activeShopId = shopId;
   this.screen = 'shop';
   this.updateTouchControls();

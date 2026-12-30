@@ -347,7 +347,7 @@
     gap: 4px;
   }
   .title-logo-wrap {
-    height: 54dvh;
+    height: 54cqh;
     min-height: 185px;
     margin-bottom: -4px;
   }
@@ -360,6 +360,39 @@
     padding: 4px 26px;
     font-size: calc(15px * var(--ui-font-scale));
     letter-spacing: 0.15em;
+  }
+  .title-footer-prompts {
+    display: none;
+  }
+}
+
+/* Portrait phones (e.g. 390x844 -> stage 390x219) */
+@container stage (max-height: 260px) {
+  #title-screen {
+    padding: 4px 10px 6px;
+  }
+  .title-stage {
+    gap: 2px;
+    justify-content: space-between;
+  }
+  .title-logo-wrap {
+    height: 108px;
+    min-height: 0;
+    max-width: 90%;
+    margin-bottom: 0;
+  }
+  .title-menu {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 4px 12px;
+    padding: 2px 10px;
+  }
+  .title-btn {
+    min-width: 0;
+    min-height: 44px;
+    padding: 2px 14px;
+    font-size: calc(12px * var(--ui-font-scale));
+    letter-spacing: 0.08em;
   }
   .title-footer-prompts {
     display: none;
