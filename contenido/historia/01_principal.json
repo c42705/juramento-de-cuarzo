@@ -4,20 +4,23 @@
       "tipo": "principal",
       "titulo": "El Pozo de Vado Ceniza",
       "resumen": "Abre el Pozo con la Llave de cuarzo, o fuérzalo",
-      "descripcion": "La Llave de cuarzo abre el mecanismo del [[q:mq_well:pozo]]; la boca antigua de la Sima guarda lo que se enterró hace veinte años.",
+      "descripcion": "La Llave de cuarzo abre el [[q:mq_well:pozo]]. Abajo, en la Sima, sigue lo que enterraron hace veinte años.",
       "zona": "vado_ceniza",
       "senala": "vado_well",
       "tambienSenala": "vado_elder",
       "disponible": "siempre",
       "completa": "marca:pozo_abierto o vencido:maren o visitada:sima_cuarzo",
       "pasos": [
-        { "si": "tiene:quartz_key", "texto": "Usa la Llave de cuarzo en el Pozo de Vado Ceniza (lado oeste de la plaza) para bajar a La Sima." },
+        {
+          "si": "tiene:quartz_key",
+          "texto": "Usa la Llave de cuarzo en el Pozo de Vado Ceniza (lado oeste de la plaza) para bajar a La Sima."
+        },
         {
           "si": "no marca:llave_confesada",
           "texto": "Averigua en Vado Ceniza dónde está la Llave de cuarzo. El Anciano parece saber algo."
         },
         {
-          "texto": "Busca la Llave de cuarzo en el cofre del molino, en el Sendero del Molino. Sin ella, el Pozo solo se fuerza con 3 Astillas de cristal, y lleva ante el Centinela enfurecido."
+          "texto": "Busca la Llave de cuarzo en el cofre del molino, en el Sendero del Molino. Sin ella, el Pozo se fuerza con 3 Astillas de cristal y lleva al Centinela enfurecido."
         }
       ]
     },
@@ -35,7 +38,9 @@
           "si": "en:vega_cuarzo",
           "texto": "Abre la barrera con los tres fragmentos o cruza el Pozo Sellado, y derrota al Centinela de Cuarzo en el ruedo."
         },
-        { "texto": "Avanza al norte por Prados de Ceniza hasta Vega de Cuarzo o usa el Pozo Sellado de Vado Ceniza." }
+        {
+          "texto": "Avanza al norte por Prados de Ceniza hasta Vega de Cuarzo o usa el Pozo Sellado de Vado Ceniza."
+        }
       ]
     },
     "mq_maren": {
@@ -48,10 +53,21 @@
       "disponible": "vencido:centinela o vencido:maren o tiene:quartz_key",
       "completa": "vencido:maren",
       "pasos": [
-        { "si": "en:sima_cuarzo", "texto": "Avanza hacia el centro de La Sima de Cuarzo y derrota a Maren (equipa Filo del Alba o usa Ascua)." },
-        { "si": "tiene:quartz_key", "texto": "Baja por el Pozo de Vado Ceniza con la Llave de cuarzo." },
-        { "si": "no marca:llave_confesada", "texto": "Averigua en Vado Ceniza dónde está la Llave de cuarzo. El Anciano parece saber algo." },
-        { "texto": "Busca la Llave de cuarzo en el cofre del molino, en el Sendero del Molino." }
+        {
+          "si": "en:sima_cuarzo",
+          "texto": "Avanza hacia el centro de La Sima de Cuarzo y derrota a Maren (equipa Filo del Alba o usa Ascua)."
+        },
+        {
+          "si": "tiene:quartz_key",
+          "texto": "Baja por el Pozo de Vado Ceniza con la Llave de cuarzo."
+        },
+        {
+          "si": "no marca:llave_confesada",
+          "texto": "Averigua en Vado Ceniza dónde está la Llave de cuarzo. El Anciano parece saber algo."
+        },
+        {
+          "texto": "Busca la Llave de cuarzo en el cofre del molino, en el Sendero del Molino."
+        }
       ]
     },
     "mq_llaves_sello": {
@@ -61,94 +77,213 @@
       "descripcion": "La puerta de [[q:mq_llaves_sello:Alto Sello]] en Vega de Cuarzo pide tres llaves: Bosque Petrificado, Minas de Cuarzo y Cumbres Heladas. Consíguelas y colócalas en sus huecos.",
       "zona": "vega_cuarzo",
       "disponible": "vencido:maren o vencido:rey_ciego",
-      "completa": ["marca:puesta_bosque", "marca:puesta_minas", "marca:puesta_cumbres"],
+      "completa": [
+        "marca:puesta_bosque",
+        "marca:puesta_minas",
+        "marca:puesta_cumbres"
+      ],
       "pasos": [
         {
-          "si": ["marca:llave_bosque","no marca:puesta_bosque","marca:llave_minas","no marca:puesta_minas","marca:puesta_cumbres"],
-          "texto": "La de las Cumbres Heladas ya está colocada. Llevas las llaves del Bosque Petrificado y de las Minas de Cuarzo; ve a la puerta y colócalas."
+          "si": [
+            "marca:llave_bosque",
+            "no marca:puesta_bosque",
+            "marca:llave_minas",
+            "no marca:puesta_minas",
+            "marca:puesta_cumbres"
+          ],
+          "texto": "La llave de las Cumbres Heladas ya está puesta. Lleva a la puerta las del Bosque Petrificado y las Minas de Cuarzo."
         },
         {
-          "si": ["marca:llave_bosque","no marca:puesta_bosque","marca:puesta_minas","marca:llave_cumbres","no marca:puesta_cumbres"],
+          "si": [
+            "marca:llave_bosque",
+            "no marca:puesta_bosque",
+            "marca:puesta_minas",
+            "marca:llave_cumbres",
+            "no marca:puesta_cumbres"
+          ],
           "texto": "La de las Minas de Cuarzo ya está colocada. Llevas las llaves del Bosque Petrificado y de las Cumbres Heladas; ve a la puerta y colócalas."
         },
         {
-          "si": ["marca:puesta_bosque","marca:llave_minas","no marca:puesta_minas","marca:llave_cumbres","no marca:puesta_cumbres"],
+          "si": [
+            "marca:puesta_bosque",
+            "marca:llave_minas",
+            "no marca:puesta_minas",
+            "marca:llave_cumbres",
+            "no marca:puesta_cumbres"
+          ],
           "texto": "La del Bosque Petrificado ya está colocada. Llevas las llaves de las Minas de Cuarzo y de las Cumbres Heladas; ve a la puerta y colócalas."
         },
         {
-          "si": ["marca:llave_bosque","no marca:puesta_bosque","marca:puesta_minas","marca:puesta_cumbres"],
+          "si": [
+            "marca:llave_bosque",
+            "no marca:puesta_bosque",
+            "marca:puesta_minas",
+            "marca:puesta_cumbres"
+          ],
           "texto": "Las de las Minas de Cuarzo y de las Cumbres Heladas ya están colocadas. Llevas la llave del Bosque Petrificado; ve a la puerta y colócala."
         },
         {
-          "si": ["marca:puesta_bosque","marca:llave_minas","no marca:puesta_minas","marca:puesta_cumbres"],
+          "si": [
+            "marca:puesta_bosque",
+            "marca:llave_minas",
+            "no marca:puesta_minas",
+            "marca:puesta_cumbres"
+          ],
           "texto": "Las del Bosque Petrificado y de las Cumbres Heladas ya están colocadas. Llevas la llave de las Minas de Cuarzo; ve a la puerta y colócala."
         },
         {
-          "si": ["marca:puesta_bosque","marca:puesta_minas","marca:llave_cumbres","no marca:puesta_cumbres"],
+          "si": [
+            "marca:puesta_bosque",
+            "marca:puesta_minas",
+            "marca:llave_cumbres",
+            "no marca:puesta_cumbres"
+          ],
           "texto": "Las del Bosque Petrificado y de las Minas de Cuarzo ya están colocadas. Llevas la llave de las Cumbres Heladas; ve a la puerta y colócala."
         },
         {
-          "si": ["marca:llave_bosque","no marca:puesta_bosque","marca:puesta_minas","no marca:llave_cumbres","no marca:puesta_cumbres"],
+          "si": [
+            "marca:llave_bosque",
+            "no marca:puesta_bosque",
+            "marca:puesta_minas",
+            "no marca:llave_cumbres",
+            "no marca:puesta_cumbres"
+          ],
           "texto": "La de las Minas de Cuarzo ya está colocada. Ya llevas la llave del Bosque Petrificado. Falta la de las Cumbres Heladas."
         },
         {
-          "si": ["marca:llave_bosque","no marca:puesta_bosque","no marca:llave_minas","no marca:puesta_minas","marca:puesta_cumbres"],
+          "si": [
+            "marca:llave_bosque",
+            "no marca:puesta_bosque",
+            "no marca:llave_minas",
+            "no marca:puesta_minas",
+            "marca:puesta_cumbres"
+          ],
           "texto": "La de las Cumbres Heladas ya está colocada. Ya llevas la llave del Bosque Petrificado. Falta la de las Minas de Cuarzo."
         },
         {
-          "si": ["marca:puesta_bosque","marca:llave_minas","no marca:puesta_minas","no marca:llave_cumbres","no marca:puesta_cumbres"],
+          "si": [
+            "marca:puesta_bosque",
+            "marca:llave_minas",
+            "no marca:puesta_minas",
+            "no marca:llave_cumbres",
+            "no marca:puesta_cumbres"
+          ],
           "texto": "La del Bosque Petrificado ya está colocada. Ya llevas la llave de las Minas de Cuarzo. Falta la de las Cumbres Heladas."
         },
         {
-          "si": ["marca:puesta_bosque","no marca:llave_minas","no marca:puesta_minas","marca:llave_cumbres","no marca:puesta_cumbres"],
+          "si": [
+            "marca:puesta_bosque",
+            "no marca:llave_minas",
+            "no marca:puesta_minas",
+            "marca:llave_cumbres",
+            "no marca:puesta_cumbres"
+          ],
           "texto": "La del Bosque Petrificado ya está colocada. Ya llevas la llave de las Cumbres Heladas. Falta la de las Minas de Cuarzo."
         },
         {
-          "si": ["no marca:llave_bosque","no marca:puesta_bosque","marca:llave_minas","no marca:puesta_minas","marca:puesta_cumbres"],
+          "si": [
+            "no marca:llave_bosque",
+            "no marca:puesta_bosque",
+            "marca:llave_minas",
+            "no marca:puesta_minas",
+            "marca:puesta_cumbres"
+          ],
           "texto": "La de las Cumbres Heladas ya está colocada. Ya llevas la llave de las Minas de Cuarzo. Falta la del Bosque Petrificado."
         },
         {
-          "si": ["no marca:llave_bosque","no marca:puesta_bosque","marca:puesta_minas","marca:llave_cumbres","no marca:puesta_cumbres"],
+          "si": [
+            "no marca:llave_bosque",
+            "no marca:puesta_bosque",
+            "marca:puesta_minas",
+            "marca:llave_cumbres",
+            "no marca:puesta_cumbres"
+          ],
           "texto": "La de las Minas de Cuarzo ya está colocada. Ya llevas la llave de las Cumbres Heladas. Falta la del Bosque Petrificado."
         },
         {
-          "si": ["marca:puesta_bosque","marca:puesta_minas","no marca:llave_cumbres","no marca:puesta_cumbres"],
+          "si": [
+            "marca:puesta_bosque",
+            "marca:puesta_minas",
+            "no marca:llave_cumbres",
+            "no marca:puesta_cumbres"
+          ],
           "texto": "Las del Bosque Petrificado y de las Minas de Cuarzo ya están colocadas. Falta la de las Cumbres Heladas."
         },
         {
-          "si": ["marca:puesta_bosque","no marca:llave_minas","no marca:puesta_minas","marca:puesta_cumbres"],
+          "si": [
+            "marca:puesta_bosque",
+            "no marca:llave_minas",
+            "no marca:puesta_minas",
+            "marca:puesta_cumbres"
+          ],
           "texto": "Las del Bosque Petrificado y de las Cumbres Heladas ya están colocadas. Falta la de las Minas de Cuarzo."
         },
         {
-          "si": ["no marca:llave_bosque","no marca:puesta_bosque","marca:puesta_minas","marca:puesta_cumbres"],
+          "si": [
+            "no marca:llave_bosque",
+            "no marca:puesta_bosque",
+            "marca:puesta_minas",
+            "marca:puesta_cumbres"
+          ],
           "texto": "Las de las Minas de Cuarzo y de las Cumbres Heladas ya están colocadas. Falta la del Bosque Petrificado."
         },
         {
-          "si": ["marca:puesta_bosque","no marca:llave_minas","no marca:puesta_minas","no marca:llave_cumbres","no marca:puesta_cumbres"],
+          "si": [
+            "marca:puesta_bosque",
+            "no marca:llave_minas",
+            "no marca:puesta_minas",
+            "no marca:llave_cumbres",
+            "no marca:puesta_cumbres"
+          ],
           "texto": "La del Bosque Petrificado ya está colocada. Faltan las de las Minas de Cuarzo y de las Cumbres Heladas."
         },
         {
-          "si": ["no marca:llave_bosque","no marca:puesta_bosque","marca:puesta_minas","no marca:llave_cumbres","no marca:puesta_cumbres"],
+          "si": [
+            "no marca:llave_bosque",
+            "no marca:puesta_bosque",
+            "marca:puesta_minas",
+            "no marca:llave_cumbres",
+            "no marca:puesta_cumbres"
+          ],
           "texto": "La de las Minas de Cuarzo ya está colocada. Faltan las del Bosque Petrificado y de las Cumbres Heladas."
         },
         {
-          "si": ["no marca:llave_bosque","no marca:puesta_bosque","no marca:llave_minas","no marca:puesta_minas","marca:puesta_cumbres"],
+          "si": [
+            "no marca:llave_bosque",
+            "no marca:puesta_bosque",
+            "no marca:llave_minas",
+            "no marca:puesta_minas",
+            "marca:puesta_cumbres"
+          ],
           "texto": "La de las Cumbres Heladas ya está colocada. Faltan las del Bosque Petrificado y de las Minas de Cuarzo."
         },
         {
-          "si": ["marca:llave_bosque","marca:llave_minas","marca:llave_cumbres"],
+          "si": [
+            "marca:llave_bosque",
+            "marca:llave_minas",
+            "marca:llave_cumbres"
+          ],
           "texto": "Llevas las tres llaves. Ve al pie de la puerta de Vega de Cuarzo y colócalas."
         },
         {
-          "si": ["marca:llave_bosque","marca:llave_minas"],
+          "si": [
+            "marca:llave_bosque",
+            "marca:llave_minas"
+          ],
           "texto": "Falta la llave de las Cumbres Heladas. Ya llevas las del Bosque Petrificado y las Minas de Cuarzo."
         },
         {
-          "si": ["marca:llave_bosque","marca:llave_cumbres"],
+          "si": [
+            "marca:llave_bosque",
+            "marca:llave_cumbres"
+          ],
           "texto": "Falta la llave de las Minas de Cuarzo. Ya llevas las del Bosque Petrificado y las Cumbres Heladas."
         },
         {
-          "si": ["marca:llave_minas","marca:llave_cumbres"],
+          "si": [
+            "marca:llave_minas",
+            "marca:llave_cumbres"
+          ],
           "texto": "Falta la llave del Bosque Petrificado. Ya llevas las de las Minas de Cuarzo y las Cumbres Heladas."
         },
         {
@@ -185,24 +320,43 @@
       ],
       "completa": "vencido:rey_ciego",
       "pasos": [
-        { "si": "en:alto_sello", "texto": "Enfrenta y derrota al Rey Ciego frente al altar carmesí (débil a Cristal y Fuego)." },
-        { "si": "en:vega_cuarzo", "texto": "Toma el portal carmesí al norte de Vega de Cuarzo para subir a Alto Sello." },
-        { "texto": "Ve a Vega de Cuarzo y cruza el portal norte hacia Alto Sello." }
+        {
+          "si": "en:alto_sello",
+          "texto": "Enfrenta y derrota al Rey Ciego frente al altar carmesí (débil a Cuarzo y Fuego)."
+        },
+        {
+          "si": "en:vega_cuarzo",
+          "texto": "Toma el portal carmesí al norte de Vega de Cuarzo para subir a Alto Sello."
+        },
+        {
+          "texto": "Ve a Vega de Cuarzo y cruza el portal norte hacia Alto Sello."
+        }
       ]
     },
     "mq_altar": {
       "tipo": "principal",
       "titulo": "El Destino del Cristal Madre",
       "resumen": "Toca el Altar del Cristal Madre en Alto Sello",
-      "descripcion": "Con los custodios caídos, apoya tu palma sobre el [[q:mq_altar:Altar del Cristal Madre]] en [[q:mq_altar:Alto Sello]] para sellar, quebrar o extinguir el Juramento.",
+      "descripcion": "Con los custodios vencidos, apoya la palma en el [[q:mq_altar:Altar del Cristal Madre]] en [[q:mq_altar:Alto Sello]] y decide el destino del Juramento.",
       "zona": "alto_sello",
       "senala": "mother_altar",
       "disponible": "vencido:rey_ciego",
       "completa": "marca:final_visto",
       "pasos": [
-        { "si": ["por_recoger:rey_ciego", "no tiene:blind_king_crown"], "texto": "Recoge la Corona del Rey Ciego en el suelo de Alto Sello antes de tocar el altar." },
-        { "si": "en:alto_sello", "texto": "Acércate al Altar del Cristal Madre al norte del estrado y pulsa E para decidir el final." },
-        { "texto": "Regresa a Alto Sello y acércate al Altar del Cristal Madre." }
+        {
+          "si": [
+            "por_recoger:rey_ciego",
+            "no tiene:blind_king_crown"
+          ],
+          "texto": "Recoge la Corona del Rey Ciego en el suelo de Alto Sello antes de tocar el altar."
+        },
+        {
+          "si": "en:alto_sello",
+          "texto": "Acércate al Altar del Cristal Madre al norte del estrado y pulsa E ante el altar."
+        },
+        {
+          "texto": "Regresa a Alto Sello y acércate al Altar del Cristal Madre."
+        }
       ]
     }
   }

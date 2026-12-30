@@ -65,7 +65,7 @@ try {
     await talla(a, h); await ev(`game.interno.openShop('shop_alto_sello')`);
     for (const q of ['buy', 'sell', 'craft']) { await tienda(q); await w(150); if (a === 1366) await foto('tienda_' + q); await repasa('tienda ' + q, '#shop-modal', 'navigateShop', 'shopEntries'); }
     await ev('game.interno.closeShop()');
-    for (const q of ['weapons', 'armor', 'accessory']) { await menu('equipment'); await ev(`(()=>{const h=game.interno.hud;h.equipSubCat='${q}';h.menuSelectedIdx=0;h.refreshMenuView()})()`); await enMenu({ weapons: 'Alba', armor: 'Regalia', accessory: 'Anillo' }[q]); await w(150); await foto('equipo_' + q); await repasa('equipo ' + q, '#menu-modal', 'navigateMenu', 'menuEntries'); }
+    for (const q of ['weapons', 'armor', 'accessory']) { await menu('equipment'); await ev(`(()=>{const h=game.interno.hud;h.equipSubCat='${q}';h.menuSelectedIdx=0;h.refreshMenuView()})()`); await enMenu({ weapons: 'Alba', armor: 'Atavío', accessory: 'Anillo' }[q]); await w(150); await foto('equipo_' + q); await repasa('equipo ' + q, '#menu-modal', 'navigateMenu', 'menuEntries'); }
     for (const q of ['inventory', 'attributes', 'skills', 'craft', 'journal', 'map', 'system']) { await menu(q); await w(150); await foto(q); await repasa(q, '#menu-modal', 'navigateMenu', 'menuEntries'); }
     await ev('game.interno.closeMenu()');
   }

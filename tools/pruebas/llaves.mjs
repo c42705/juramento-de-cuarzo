@@ -138,7 +138,7 @@ try {
   // Vencer, comprobar aviso de cofre, abrir cofre, capturar ventana_una.png, verificar llave_ambar + verdict_part_1, salir
   await ev(`(()=>{const g=game.interno,e=g.enemies.find(e=>e.arch.kind==='viejo_ambar');window.__ultimoToast='';const orig=g.hud.toast.bind(g.hud);g.hud.toast=(m,...r)=>{if(/cofre/i.test(m))window.__ultimoToast=m;return orig(m,...r);};e.hp=1;g.damageEnemy(e,9999,'fire');g.hud.toast=orig;game.sim(1.2);return 1})()`);
   const av1 = await ev(`window.__ultimoToast`);
-  ve(/Viejo del Ámbar.*derrotado.*reja del cofre/i.test(av1), 'Viejo: aviso al vencer anuncia que la reja del cofre se abrió', av1);
+  ve(/Viejo del Ámbar.*cayó.*reja del cofre/i.test(av1), 'Viejo: aviso al vencer anuncia que la reja del cofre se abrió', av1);
   await ir(-1, -15);
   await usaPieza();
   await w(350);

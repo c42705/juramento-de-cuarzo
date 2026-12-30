@@ -77,7 +77,7 @@ try {
 
   // 1. Aviso al vencer al subjefe: fragmento pendiente (3,5 s) y fragmento ya conseguido (como hoy)
   const mata = await J(`(()=>{const g=game.interno; game.nivel(99); FR.pon({garza:false,mastin:false,confesor:false}); const r=FR.meta('balsa_hundida'); g.progress.fragmentos.garza=true; FR.pon({garza:true,mastin:false,confesor:false}); g.progress.fragmentos.garza=true; g.loadZone('balsa_hundida',0,17); g.screen='playing'; const e=g.enemies.find(e=>e.esSubjefe); const n=e.arch.name; e.hp=1; g.damageEnemy(e,999999,'crystal'); const r2={nombre:n,toast:g.hud.toastEl.textContent,timer:+g.hud.toastTimer.toFixed(2)}; FR.limpia(); return JSON.stringify({r,r2});})()`);
-  ve(mata.r.toast === 'Garza Blanca del Salar derrotado. La reja del cofre se ha abierto.' && Math.abs(mata.r.timer - 3.5) < 0.05 && mata.r.ven, 'al vencer con fragmento pendiente avisa de la reja del cofre, 3,5 s', mata.r);
+  ve(mata.r.toast === 'Garza Blanca del Salar cayó. La reja del cofre se ha abierto.' && Math.abs(mata.r.timer - 3.5) < 0.05 && mata.r.ven, 'al vencer con fragmento pendiente avisa de la reja del cofre, 3,5 s', mata.r);
   ve(mata.r2.toast === 'Garza Blanca del Salar derrotado' && Math.abs(mata.r2.timer - 2.4) < 0.05, 'al vencer con fragmento ya conseguido conserva el aviso de siempre', mata.r2);
 
   // 2. Los seis órdenes posibles y el texto exacto de la ventana con 1, 2 y 3

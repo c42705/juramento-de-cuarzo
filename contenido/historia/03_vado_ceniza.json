@@ -10,8 +10,13 @@
       "disponible": "siempre",
       "completa": "tiene:weapon.vado_blade o tiene:weapon.quartz_dagger o tiene:armor.ash_vest o tiene:acc.swift_boots",
       "pasos": [
-        { "si": "en:vado_ceniza", "texto": "Habla con el Mercader junto al puesto del lado este y adquiere un filo o pieza de equipo." },
-        { "texto": "Regresa a Vado Ceniza y visita al Mercader en su puesto del lado derecho de la plaza." }
+        {
+          "si": "en:vado_ceniza",
+          "texto": "Habla con el Mercader junto al puesto del lado este y adquiere un filo o pieza de equipo."
+        },
+        {
+          "texto": "Regresa a Vado Ceniza y visita al Mercader en su puesto del lado derecho de la plaza."
+        }
       ]
     }
   },
@@ -21,12 +26,38 @@
       "x": 0,
       "z": -10.2,
       "radio": 3.4,
-      "etiqueta": [{ "si": "vencido:centinela", "pon": "Altar de Vado Ceniza (Vigilia cumplida)" }, { "pon": "Altar de Vado Ceniza" }],
+      "etiqueta": [
+        {
+          "si": "vencido:centinela",
+          "pon": "Altar de Vado Ceniza (Vigilia cumplida)"
+        },
+        {
+          "pon": "Altar de Vado Ceniza"
+        }
+      ],
       "dialogo": [
-        { "si": ["vencido:centinela", "vencido:maren", "vencido:rey_ciego"], "pon": "vado_altar_todos" },
-        { "si": ["vencido:centinela", "vencido:maren"], "pon": "vado_altar_dos" },
-        { "si": "vencido:centinela", "pon": "vado_altar_cleared" },
-        { "pon": "vado_altar_custodian" }
+        {
+          "si": [
+            "vencido:centinela",
+            "vencido:maren",
+            "vencido:rey_ciego"
+          ],
+          "pon": "vado_altar_todos"
+        },
+        {
+          "si": [
+            "vencido:centinela",
+            "vencido:maren"
+          ],
+          "pon": "vado_altar_dos"
+        },
+        {
+          "si": "vencido:centinela",
+          "pon": "vado_altar_cleared"
+        },
+        {
+          "pon": "vado_altar_custodian"
+        }
       ]
     },
     "vado_well": {
@@ -35,16 +66,38 @@
       "z": -1.2,
       "radio": 3.1,
       "etiqueta": [
-        { "si": "tiene:quartz_key", "pon": "Bajar por el Pozo con la Llave de cuarzo" },
-        { "si": "marca:pozo_forzado", "pon": "Examinar el Pozo forzado" },
-        { "si": "vencido:centinela", "pon": "Examinar el Pozo" },
-        { "pon": "Examinar el Pozo Sellado" }
+        {
+          "si": "tiene:quartz_key",
+          "pon": "Bajar por el Pozo con la Llave de cuarzo"
+        },
+        {
+          "si": "marca:pozo_forzado",
+          "pon": "Examinar el Pozo forzado"
+        },
+        {
+          "si": "vencido:centinela",
+          "pon": "Examinar el Pozo Sellado"
+        },
+        {
+          "pon": "Examinar el Pozo Sellado"
+        }
       ],
       "dialogo": [
-        { "si": "tiene:quartz_key", "pon": "vado_well_key" },
-        { "si": "marca:pozo_forzado", "pon": "vado_well_forzado" },
-        { "si": "vencido:centinela", "pon": "vado_well_open" },
-        { "pon": "vado_well_sealed" }
+        {
+          "si": "tiene:quartz_key",
+          "pon": "vado_well_key"
+        },
+        {
+          "si": "marca:pozo_forzado",
+          "pon": "vado_well_forzado"
+        },
+        {
+          "si": "vencido:centinela",
+          "pon": "vado_well_open"
+        },
+        {
+          "pon": "vado_well_sealed"
+        }
       ]
     },
     "vado_elder": {
@@ -54,13 +107,49 @@
       "radio": 2.3,
       "etiqueta": "Hablar con el Anciano",
       "dialogo": [
-        { "si": ["vencido:centinela", "vencido:maren", "vencido:rey_ciego"], "pon": "vado_elder_todos" },
-        { "si": ["vencido:centinela", "vencido:maren"], "pon": "vado_elder_dos" },
-        { "si": "vencido:centinela", "pon": "vado_elder_centinela" },
-        { "si": ["marca:pagina_leida", "no marca:vado_elder_pagina_visto"], "pon": "vado_elder_pagina" },
-        { "si": ["tiene:quartz_key", "no marca:vado_elder_tras_llave_visto"], "pon": "vado_elder_tras_llave" },
-        { "si": ["marca:pozo_forzado", "no marca:vado_elder_pozo_forzado_visto"], "pon": "vado_elder_pozo_forzado" },
-        { "pon": "vado_elder_start" }
+        {
+          "si": [
+            "vencido:centinela",
+            "vencido:maren",
+            "vencido:rey_ciego"
+          ],
+          "pon": "vado_elder_todos"
+        },
+        {
+          "si": [
+            "vencido:centinela",
+            "vencido:maren"
+          ],
+          "pon": "vado_elder_dos"
+        },
+        {
+          "si": "vencido:centinela",
+          "pon": "vado_elder_centinela"
+        },
+        {
+          "si": [
+            "marca:pagina_leida",
+            "no marca:vado_elder_pagina_visto"
+          ],
+          "pon": "vado_elder_pagina"
+        },
+        {
+          "si": [
+            "tiene:quartz_key",
+            "no marca:vado_elder_tras_llave_visto"
+          ],
+          "pon": "vado_elder_tras_llave"
+        },
+        {
+          "si": [
+            "marca:pozo_forzado",
+            "no marca:vado_elder_pozo_forzado_visto"
+          ],
+          "pon": "vado_elder_pozo_forzado"
+        },
+        {
+          "pon": "vado_elder_start"
+        }
       ],
       "imagen": "assets/sprites/npc_clerigo.png",
       "tamano": 2.05,
@@ -94,14 +183,25 @@
         {
           "quien": "anciano",
           "gesto": "cauteloso",
-          "texto": "El Cristal recuerda cada firma. Tres subjefes guardan los fragmentos de la barrera de Vega; o fuerza el [[q:mq_well:Pozo Sellado]] con la palma y tres Astillas de cristal."
+          "texto": "El Cristal recuerda cada firma. Tres guardianes guardan los fragmentos para abrir Vega; si no, puedes forzar el [[q:mq_well:Pozo Sellado]] con tres Astillas de cristal."
         }
       ],
       "opciones": [
-        { "texto": "«Ábreme paso. Me ocuparé del Centinela.»", "va": "vado_elder_debt" },
-        { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "va": "vado_elder_oath" },
-        { "texto": "«¿Has escuchado algún rumor sobre reliquias?»", "va": "vado_elder_rumor" },
-        { "texto": "«Seguiré mi camino.»" }
+        {
+          "texto": "«Ábreme paso. Me ocuparé del Centinela.»",
+          "va": "vado_elder_debt"
+        },
+        {
+          "texto": "«¿Qué mantiene dormido al Cristal Madre?»",
+          "va": "vado_elder_oath"
+        },
+        {
+          "texto": "«¿Has escuchado algún rumor sobre reliquias?»",
+          "va": "vado_elder_rumor"
+        },
+        {
+          "texto": "«Seguiré mi camino.»"
+        }
       ]
     },
     "vado_elder_debt": {
@@ -109,10 +209,14 @@
         {
           "quien": "anciano",
           "gesto": "inquieto",
-          "texto": "Si aún no llevas equipo suficiente, ¿por qué no preguntas al [[q:sq_vado_merchant:Mercader de Vado Ceniza]] en el puesto del este? Cuando estés lista, reúne los tres fragmentos en Marisma, Cripta y Capilla, o apoya la mano en el [[q:mq_well:Pozo Sellado]]."
+          "texto": "Si te falta equipo, habla con el [[q:sq_vado_merchant:Mercader de Vado Ceniza]], al este. Luego busca los tres fragmentos en Marisma, Cripta y Capilla, o fuerza el [[q:mq_well:Pozo Sellado]]."
         }
       ],
-      "opciones": [{ "texto": "«No te preocupes. Sé exactamente cuánto pesa un sello.»" }]
+      "opciones": [
+        {
+          "texto": "«No te preocupes. Sé exactamente cuánto pesa un sello.»"
+        }
+      ]
     },
     "vado_elder_oath": {
       "lineas": [
@@ -150,7 +254,9 @@
       "opciones": [
         {
           "texto": "«Iré al molino.»",
-          "haz": ["marca:llave_confesada"]
+          "haz": [
+            "marca:llave_confesada"
+          ]
         }
       ]
     },
@@ -163,8 +269,19 @@
         }
       ],
       "opciones": [
-        { "texto": "«¿Has escuchado algún rumor sobre reliquias?»", "va": "vado_elder_rumor", "haz": ["marca:vado_elder_tras_llave_visto"] },
-        { "texto": "«Ya lo sé.»", "haz": ["marca:vado_elder_tras_llave_visto"] }
+        {
+          "texto": "«¿Has escuchado algún rumor sobre reliquias?»",
+          "va": "vado_elder_rumor",
+          "haz": [
+            "marca:vado_elder_tras_llave_visto"
+          ]
+        },
+        {
+          "texto": "«Ya lo sé.»",
+          "haz": [
+            "marca:vado_elder_tras_llave_visto"
+          ]
+        }
       ]
     },
     "vado_elder_pozo_forzado": {
@@ -176,9 +293,27 @@
         }
       ],
       "opciones": [
-        { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "si": "no marca:llave_confesada", "va": "vado_elder_oath", "haz": ["marca:vado_elder_pozo_forzado_visto"] },
-        { "texto": "«¿Has escuchado algún rumor sobre reliquias?»", "va": "vado_elder_rumor", "haz": ["marca:vado_elder_pozo_forzado_visto"] },
-        { "texto": "«No te pedí permiso.»", "haz": ["marca:vado_elder_pozo_forzado_visto"] }
+        {
+          "texto": "«¿Qué mantiene dormido al Cristal Madre?»",
+          "si": "no marca:llave_confesada",
+          "va": "vado_elder_oath",
+          "haz": [
+            "marca:vado_elder_pozo_forzado_visto"
+          ]
+        },
+        {
+          "texto": "«¿Has escuchado algún rumor sobre reliquias?»",
+          "va": "vado_elder_rumor",
+          "haz": [
+            "marca:vado_elder_pozo_forzado_visto"
+          ]
+        },
+        {
+          "texto": "«No te pedí permiso.»",
+          "haz": [
+            "marca:vado_elder_pozo_forzado_visto"
+          ]
+        }
       ]
     },
     "vado_elder_pagina": {
@@ -190,9 +325,27 @@
         }
       ],
       "opciones": [
-        { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "si": "no marca:llave_confesada", "va": "vado_elder_oath", "haz": ["marca:vado_elder_pagina_visto"] },
-        { "texto": "«¿Has escuchado algún rumor sobre reliquias?»", "va": "vado_elder_rumor", "haz": ["marca:vado_elder_pagina_visto"] },
-        { "texto": "«La tinta no se borra fácil.»", "haz": ["marca:vado_elder_pagina_visto"] }
+        {
+          "texto": "«¿Qué mantiene dormido al Cristal Madre?»",
+          "si": "no marca:llave_confesada",
+          "va": "vado_elder_oath",
+          "haz": [
+            "marca:vado_elder_pagina_visto"
+          ]
+        },
+        {
+          "texto": "«¿Has escuchado algún rumor sobre reliquias?»",
+          "va": "vado_elder_rumor",
+          "haz": [
+            "marca:vado_elder_pagina_visto"
+          ]
+        },
+        {
+          "texto": "«La tinta no se borra fácil.»",
+          "haz": [
+            "marca:vado_elder_pagina_visto"
+          ]
+        }
       ]
     },
     "vado_elder_centinela": {
@@ -204,9 +357,18 @@
         }
       ],
       "opciones": [
-        { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "si": "no marca:llave_confesada", "va": "vado_elder_oath" },
-        { "texto": "«¿Has escuchado algún rumor sobre reliquias?»", "va": "vado_elder_rumor" },
-        { "texto": "«Seguiré mi camino.»" }
+        {
+          "texto": "«¿Qué mantiene dormido al Cristal Madre?»",
+          "si": "no marca:llave_confesada",
+          "va": "vado_elder_oath"
+        },
+        {
+          "texto": "«¿Has escuchado algún rumor sobre reliquias?»",
+          "va": "vado_elder_rumor"
+        },
+        {
+          "texto": "«Seguiré mi camino.»"
+        }
       ]
     },
     "vado_elder_dos": {
@@ -218,9 +380,18 @@
         }
       ],
       "opciones": [
-        { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "si": "no marca:llave_confesada", "va": "vado_elder_oath" },
-        { "texto": "«¿Has escuchado algún rumor sobre reliquias?»", "va": "vado_elder_rumor" },
-        { "texto": "«Seguiré mi camino.»" }
+        {
+          "texto": "«¿Qué mantiene dormido al Cristal Madre?»",
+          "si": "no marca:llave_confesada",
+          "va": "vado_elder_oath"
+        },
+        {
+          "texto": "«¿Has escuchado algún rumor sobre reliquias?»",
+          "va": "vado_elder_rumor"
+        },
+        {
+          "texto": "«Seguiré mi camino.»"
+        }
       ]
     },
     "vado_elder_todos": {
@@ -232,9 +403,18 @@
         }
       ],
       "opciones": [
-        { "texto": "«¿Qué mantiene dormido al Cristal Madre?»", "si": "no marca:llave_confesada", "va": "vado_elder_oath" },
-        { "texto": "«¿Has escuchado algún rumor sobre reliquias?»", "va": "vado_elder_rumor" },
-        { "texto": "«Seguiré mi camino.»" }
+        {
+          "texto": "«¿Qué mantiene dormido al Cristal Madre?»",
+          "si": "no marca:llave_confesada",
+          "va": "vado_elder_oath"
+        },
+        {
+          "texto": "«¿Has escuchado algún rumor sobre reliquias?»",
+          "va": "vado_elder_rumor"
+        },
+        {
+          "texto": "«Seguiré mi camino.»"
+        }
       ]
     },
     "vado_elder_rumor": {
@@ -242,10 +422,14 @@
         {
           "quien": "anciano",
           "gesto": "cauteloso",
-          "texto": "Escuché un rumor sobre el [[q:sq_frost_fang:Colmillo de Escarcha]]: si vas al [[q:sq_frost_fang:Sendero del Molino]] al este de los Prados y cruzas más allá del peaje, hallarás el [[q:sq_frost_fang:Altar Helado]]. Su escarcha debilita al [[q:mq_centinela:Centinela de Cuarzo]]."
+          "texto": "Dicen que el [[q:sq_frost_fang:Colmillo de Escarcha]] está en el [[q:sq_frost_fang:Altar Helado]], pasando el peaje del [[q:sq_frost_fang:Sendero del Molino]]. Su frío debilita al [[q:mq_centinela:Centinela de Cuarzo]]."
         }
       ],
-      "opciones": [{ "texto": "«Lo tendré presente.»" }]
+      "opciones": [
+        {
+          "texto": "«Lo tendré presente.»"
+        }
+      ]
     },
     "vado_well_sealed": {
       "avisaNivel": "centinela",
@@ -253,10 +437,18 @@
         {
           "quien": "sela",
           "gesto": "serio",
-          "texto": "Una aguja de cuarzo azulado obstruye el brocal del [[q:mq_well:Pozo Sellado]]. Al acercar tu mano izquierda, la astilla de tu palma vibra con un pulso frío y familiar. Nivel recomendado: {nivel:centinela}."
+          "texto": "Un cuarzo azul cierra el [[q:mq_well:Pozo Sellado]]. Al acercar la mano izquierda, la astilla de tu palma vibra con frío. Nivel recomendado: {nivel:centinela}."
         }
       ],
-      "opciones": [{ "texto": "Apoyar la palma izquierda (gasta 3 Astillas de cristal).", "va": "vado_well_confirm" }, { "texto": "Retirar la mano por ahora." }]
+      "opciones": [
+        {
+          "texto": "Apoyar la palma izquierda (gasta 3 Astillas de cristal).",
+          "va": "vado_well_confirm"
+        },
+        {
+          "texto": "Retirar la mano por ahora."
+        }
+      ]
     },
     "vado_well_confirm": {
       "avisaNivel": "centinela",
@@ -264,13 +456,16 @@
         {
           "quien": "sela",
           "gesto": "serio",
-          "texto": "La palma responde: el Pozo te llevará al ruedo de [[q:mq_centinela:Vega de Cuarzo]], dentro de la barrera. El [[q:mq_centinela:Centinela de Cuarzo]] saldrá enfurecido (+40 % vida, +15 % daño). Nivel recomendado: {nivel:centinela}. ¿Forzar el sello?"
+          "texto": "Si fuerzas el sello, el Pozo te lleva directo al [[q:mq_centinela:Centinela de Cuarzo]] en [[q:mq_centinela:Vega de Cuarzo]], pero saldrá enfurecido (+40 % vida, +15 % daño). Nivel recomendado: {nivel:centinela}. ¿Forzarlo?"
         }
       ],
       "opciones": [
         {
           "texto": "Sí, forzar el sello con 3 Astillas de cristal.",
-          "exige": { "cond": "tiene:crystal_splinter:3", "aviso": "Faltan Astillas de cristal (tienes {tengo:crystal_splinter}/3)" },
+          "exige": {
+            "cond": "tiene:crystal_splinter:3",
+            "aviso": "Faltan Astillas de cristal (tienes {tengo:crystal_splinter}/3)"
+          },
           "haz": [
             "quitar:crystal_splinter:3",
             "marca:centinela_enfurecido",
@@ -282,7 +477,9 @@
             "viaje:vega_cuarzo:0:5.2"
           ]
         },
-        { "texto": "Retirar la mano por ahora." }
+        {
+          "texto": "Retirar la mano por ahora."
+        }
       ]
     },
     "vado_well_key": {
@@ -297,10 +494,24 @@
       "opciones": [
         {
           "texto": "Bajar por el Pozo.",
-          "exige": { "cond": "tiene:quartz_key", "aviso": "Hace falta la Llave de cuarzo" },
-          "haz": [{ "si": "no marca:pozo_abierto", "haz": ["puntos:150"] }, "marca:pozo_abierto", "viaje:sima_cuarzo:0:16"]
+          "exige": {
+            "cond": "tiene:quartz_key",
+            "aviso": "Hace falta la Llave de cuarzo"
+          },
+          "haz": [
+            {
+              "si": "no marca:pozo_abierto",
+              "haz": [
+                "puntos:150"
+              ]
+            },
+            "marca:pozo_abierto",
+            "viaje:sima_cuarzo:0:16"
+          ]
         },
-        { "texto": "Aún no." }
+        {
+          "texto": "Aún no."
+        }
       ]
     },
     "vado_well_forzado": {
@@ -315,9 +526,13 @@
         {
           "texto": "Volver a Vega de Cuarzo.",
           "si": "no vencido:centinela",
-          "haz": ["viaje:vega_cuarzo:0:5.2"]
+          "haz": [
+            "viaje:vega_cuarzo:0:5.2"
+          ]
         },
-        { "texto": "Apartarse del brocal." }
+        {
+          "texto": "Apartarse del brocal."
+        }
       ]
     },
     "vado_well_open": {
@@ -328,7 +543,11 @@
           "texto": "El sello del Pozo sigue en su sitio. Hace falta una llave de cuarzo. Alguien en Vado tiene que saber dónde está."
         }
       ],
-      "opciones": [{ "texto": "Apartarse del brocal." }]
+      "opciones": [
+        {
+          "texto": "Apartarse del brocal."
+        }
+      ]
     },
     "vado_merchant": {
       "lineas": [
@@ -337,7 +556,11 @@
           "gesto": "cauteloso",
           "texto": "Si subes hacia los Prados, no vayas sin pociones ni filo nuevo. El polvo de cuarzo mella el acero en una sola noche."
         },
-        { "quien": "sela", "gesto": "serio", "texto": "Necesito pertrechos que resistan la veta y noticias frescas de los caminos del norte." },
+        {
+          "quien": "sela",
+          "gesto": "serio",
+          "texto": "Necesito pertrechos que resistan la veta y noticias frescas de los caminos del norte."
+        },
         {
           "quien": "mercader",
           "gesto": "cauteloso",
@@ -345,10 +568,23 @@
         }
       ],
       "opciones": [
-        { "texto": "«Muéstrame lo que tienes.»", "haz": ["tienda:shop_vado"] },
-        { "texto": "«¿Qué se rumorea en los caminos?»", "va": "vado_merchant_rumor" },
-        { "texto": "«¿Sabes algo del peaje del molino?»", "va": "vado_merchant_toll" },
-        { "texto": "«Ahora no.»" }
+        {
+          "texto": "«Muéstrame lo que tienes.»",
+          "haz": [
+            "tienda:shop_vado"
+          ]
+        },
+        {
+          "texto": "«¿Qué se rumorea en los caminos?»",
+          "va": "vado_merchant_rumor"
+        },
+        {
+          "texto": "«¿Sabes algo del peaje del molino?»",
+          "va": "vado_merchant_toll"
+        },
+        {
+          "texto": "«Ahora no.»"
+        }
       ]
     },
     "vado_merchant_rumor": {
@@ -356,7 +592,7 @@
         {
           "quien": "mercader",
           "gesto": "inquieto",
-          "texto": "Escuché un rumor sobre los Prados de Ceniza: si cruzas el camino del norte durante una tormenta de cuarzo, un Errante de Cuarzo aparecerá entre la bruma cargando polvo y monedas. Si te faltan fondos, allí podrás reunirlos."
+          "texto": "En tormenta de cuarzo sale un Errante de Cuarzo al norte de los Prados. Trae polvo y monedas, por si te hacen falta."
         },
         {
           "quien": "mercader",
@@ -364,7 +600,17 @@
           "texto": "Guarda tus monedas si piensas subir. Dicen que el altar pide cinco mil."
         }
       ],
-      "opciones": [{ "texto": "«Buen dato. Veré tu mercancía primero.»", "haz": ["tienda:shop_vado"] }, { "texto": "«Gracias por el aviso.»" }]
+      "opciones": [
+        {
+          "texto": "«Buen dato. Veré tu mercancía primero.»",
+          "haz": [
+            "tienda:shop_vado"
+          ]
+        },
+        {
+          "texto": "«Gracias por el aviso.»"
+        }
+      ]
     },
     "vado_merchant_toll": {
       "lineas": [
@@ -374,7 +620,17 @@
           "texto": "Al este de los Prados, en el [[q:sq_mill_toll:Sendero del Molino]], el [[q:sq_mill_toll:Recaudador del Peaje]] cobra 150 monedas por inscribir tu nombre en el [[q:sq_mill_toll:Libro del Sello]]. Más allá descansa el [[q:sq_frost_fang:Colmillo de Escarcha]]."
         }
       ],
-      "opciones": [{ "texto": "«Un nombre en el Libro siempre acaba cobrándose.»" }, { "texto": "«Muéstrame lo que vendes.»", "haz": ["tienda:shop_vado"] }]
+      "opciones": [
+        {
+          "texto": "«Un nombre en el Libro siempre acaba cobrándose.»"
+        },
+        {
+          "texto": "«Muéstrame lo que vendes.»",
+          "haz": [
+            "tienda:shop_vado"
+          ]
+        }
+      ]
     },
     "vado_altar_custodian": {
       "lineas": [
@@ -384,7 +640,11 @@
           "texto": "El [[q:mq_centinela:Altar de Vado Ceniza]] reposa vacío. El [[q:mq_centinela:Centinela de Cuarzo]] espera ahora en [[q:mq_centinela:Vega de Cuarzo]], tras la barrera de cristal."
         }
       ],
-      "opciones": [{ "texto": "Volver a la plaza." }]
+      "opciones": [
+        {
+          "texto": "Volver a la plaza."
+        }
+      ]
     },
     "vado_altar_cleared": {
       "lineas": [
@@ -394,7 +654,11 @@
           "texto": "El cuarzo del altar reposa en silencio. La primera vigilia ha cedido; quedan [[q:mq_maren:La Sima de Cuarzo]], bajo el Pozo, y [[q:mq_rey_ciego:Alto Sello]], al norte de Vega."
         }
       ],
-      "opciones": [{ "texto": "Seguir adelante." }]
+      "opciones": [
+        {
+          "texto": "Seguir adelante."
+        }
+      ]
     },
     "vado_altar_dos": {
       "lineas": [
@@ -404,7 +668,11 @@
           "texto": "El cuarzo del altar calla. Ya cayeron el Centinela y Maren. Solo queda [[q:mq_rey_ciego:El Rey Ciego]] en [[q:mq_rey_ciego:Alto Sello]]."
         }
       ],
-      "opciones": [{ "texto": "Seguir adelante." }]
+      "opciones": [
+        {
+          "texto": "Seguir adelante."
+        }
+      ]
     },
     "vado_altar_todos": {
       "lineas": [
@@ -414,7 +682,11 @@
           "texto": "El cuarzo del altar calla. Los tres custodios han caído. Solo queda el [[q:mq_altar:Altar del Cristal Madre]] en Alto Sello."
         }
       ],
-      "opciones": [{ "texto": "Seguir adelante." }]
+      "opciones": [
+        {
+          "texto": "Seguir adelante."
+        }
+      ]
     }
   }
 }

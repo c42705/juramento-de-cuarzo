@@ -74,7 +74,7 @@
       "etiqueta": "Descender a Cripta de la Ceniza",
       "luz": "#ff7838",
       "puerta": "gate.ash_crypt",
-      "cerrado": "Portón de Ceniza sellado. Rompe primero el sello del Pozo de Vado Ceniza."
+      "cerrado": "La reja de la Cripta de la Ceniza se abre desde los Prados."
     },
     "salida_sendero_molino_prados_ceniza": { "zona": "sendero_molino", "x": -19.5, "z": 0, "a": "prados_ceniza", "llegaX": 16.2, "llegaZ": 0, "etiqueta": "Volver a Prados de Ceniza", "luz": "#72e0ee" },
     "salida_sendero_molino_capilla_escarcha": {
@@ -126,7 +126,7 @@
       "luz": "#d94a4a",
       "puerta": "gate.alto_sello_ascent",
       "pide": "crystal_shard_main",
-      "cerrado": "El sello de Alto Sello rechaza tu paso. Recoge la Esquirla del Sello en La Sima."
+      "cerrado": "Requiere la Esquirla (mitades de la Abadesa y de Maren) y las tres llaves en la puerta."
     },
     "salida_sima_cuarzo_vega_cuarzo": { "zona": "sima_cuarzo", "x": 19.5, "z": 0, "a": "vega_cuarzo", "llegaX": -16.2, "llegaZ": 0, "etiqueta": "Salir hacia Vega de Cuarzo", "luz": "#72e0ee" },
     "salida_sima_cuarzo_minas_cuarzo": {

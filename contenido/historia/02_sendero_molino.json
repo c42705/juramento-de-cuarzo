@@ -4,14 +4,17 @@
       "tipo": "secundaria",
       "titulo": "El Peaje del Molino",
       "resumen": "Habla con el Recaudador en Sendero del Molino (150 monedas o rechazar)",
-      "descripcion": "Al este de Prados de Ceniza, el [[q:sq_mill_toll:Recaudador del Peaje]] vigila el [[q:sq_mill_toll:Sendero del Molino]]. Decide si pagar 150 monedas por el [[q:sq_mill_toll:Libro del Sello]] o rechazar el cobro.",
+      "descripcion": "Al este de Prados de Ceniza está el [[q:sq_mill_toll:Recaudador del Peaje]], en el [[q:sq_mill_toll:Sendero del Molino]]. Paga 150 monedas por el [[q:sq_mill_toll:Libro del Sello]] o niégate.",
       "zona": "sendero_molino",
       "senala": "toll_collector",
       "disponible": "siempre",
       "completa": "marca:peaje_pagado o marca:peaje_rechazado",
       "pasos": [
         {
-          "si": ["marca:peaje_plazos", "monedas:100"],
+          "si": [
+            "marca:peaje_plazos",
+            "monedas:100"
+          ],
           "texto": "Ya pagaste 50 monedas. Habla con el Recaudador del Peaje para pagar las 100 que faltan."
         },
         {
@@ -19,12 +22,23 @@
           "texto": "Faltan 100 monedas del peaje (tienes {monedas}/100)."
         },
         {
-          "si": ["en:sendero_molino", "monedas:150"],
+          "si": [
+            "en:sendero_molino",
+            "monedas:150"
+          ],
           "texto": "Habla con el Recaudador del Peaje junto a la barrera y decide si pagar 150 monedas o rechazarlo."
         },
-        { "si": "en:sendero_molino", "texto": "Habla con el Recaudador del Peaje (tienes {monedas}/150 monedas; consigue más o rechaza el peaje)." },
-        { "si": "en:prados_ceniza", "texto": "Toma el camino y portal al este de Prados de Ceniza hacia Sendero del Molino." },
-        { "texto": "Ve a Prados de Ceniza y cruza al este hacia Sendero del Molino para hablar con el Recaudador." }
+        {
+          "si": "en:sendero_molino",
+          "texto": "Habla con el Recaudador del Peaje (tienes {monedas}/150 monedas; consigue más o rechaza el peaje)."
+        },
+        {
+          "si": "en:prados_ceniza",
+          "texto": "Toma el camino y portal al este de Prados de Ceniza hacia Sendero del Molino."
+        },
+        {
+          "texto": "Ve a Prados de Ceniza y cruza al este hacia Sendero del Molino para hablar con el Recaudador."
+        }
       ]
     },
     "sq_frost_fang": {
@@ -37,9 +51,17 @@
       "disponible": "siempre",
       "completa": "tiene:weapon.frost_fang",
       "pasos": [
-        { "si": "en:altar_helado", "texto": "Coge la llama de los braseros, enciende los seis y vence las tres oleadas para romper el hielo del altar." },
-        { "si": "en:sendero_molino", "texto": "Cruza la barrera hacia el extremo este y entra al Altar Helado." },
-        { "texto": "Ve a Sendero del Molino (este de Prados de Ceniza) y entra al Altar Helado del extremo este." }
+        {
+          "si": "en:altar_helado",
+          "texto": "Toma la llama de los braseros, enciende los seis y vence las tres oleadas para romper el hielo del altar."
+        },
+        {
+          "si": "en:sendero_molino",
+          "texto": "Cruza la barrera hacia el extremo este y entra al Altar Helado."
+        },
+        {
+          "texto": "Ve a Sendero del Molino (este de Prados de Ceniza) y entra al Altar Helado del extremo este."
+        }
       ]
     }
   },
@@ -51,10 +73,21 @@
       "radio": 2.7,
       "etiqueta": "Hablar con el Recaudador del Peaje",
       "dialogo": [
-        { "si": "marca:peaje_pagado", "pon": "mill_toll_paid_done" },
-        { "si": "marca:peaje_rechazado", "pon": "mill_toll_refused_done" },
-        { "si": "marca:peaje_plazos", "pon": "capilla_plazos_pendiente" },
-        { "pon": "mill_toll_start" }
+        {
+          "si": "marca:peaje_pagado",
+          "pon": "mill_toll_paid_done"
+        },
+        {
+          "si": "marca:peaje_rechazado",
+          "pon": "mill_toll_refused_done"
+        },
+        {
+          "si": "marca:peaje_plazos",
+          "pon": "capilla_plazos_pendiente"
+        },
+        {
+          "pon": "mill_toll_start"
+        }
       ],
       "imagen": "assets/sprites/npc_recaudador.png",
       "tamano": 2.05
@@ -66,14 +99,30 @@
       "radio": 2.6,
       "aparece": "no marca:capilla_grieta",
       "etiqueta": [
-        { "si": "marca:peaje_pagado o marca:peaje_rechazado o marca:peaje_plazos", "pon": "Grieta lateral (sin necesidad de abrirla)" },
-        { "pon": "Examinar la grieta lateral" }
+        {
+          "si": "marca:peaje_pagado o marca:peaje_rechazado o marca:peaje_plazos",
+          "pon": "Grieta lateral"
+        },
+        {
+          "pon": "Examinar la grieta lateral"
+        }
       ],
       "dialogo": [
-        { "si": "marca:peaje_pagado", "pon": "capilla_grieta_pagado" },
-        { "si": "marca:peaje_rechazado", "pon": "capilla_grieta_rechazado" },
-        { "si": "marca:peaje_plazos", "pon": "capilla_grieta_plazos" },
-        { "pon": "capilla_grieta_examinar" }
+        {
+          "si": "marca:peaje_pagado",
+          "pon": "capilla_grieta_pagado"
+        },
+        {
+          "si": "marca:peaje_rechazado",
+          "pon": "capilla_grieta_rechazado"
+        },
+        {
+          "si": "marca:peaje_plazos",
+          "pon": "capilla_grieta_plazos"
+        },
+        {
+          "pon": "capilla_grieta_examinar"
+        }
       ]
     }
   },
@@ -85,11 +134,15 @@
           "gesto": "severo",
           "texto": "Alto ahí, caminante. Este puente del [[q:sq_mill_toll:Sendero del Molino]] pertenece a la Iglesia."
         },
-        { "quien": "sela", "gesto": "serio", "texto": "Siempre un libro, siempre un cobro. ¿Cuánto cuesta cruzar sin que anoten mi rostro?" },
+        {
+          "quien": "sela",
+          "gesto": "serio",
+          "texto": "Siempre un libro, siempre un cobro. ¿Cuánto cuesta cruzar sin que anoten mi rostro?"
+        },
         {
           "quien": "recaudador",
           "gesto": "severo",
-          "texto": "Por 150 monedas inscribo tu nombre en el [[q:sq_mill_toll:Libro del Sello]] y te doy salvoconducto en Alto Sello. Sin tinta, no hay paso oficial."
+          "texto": "Por 150 monedas anoto tu nombre en el [[q:sq_mill_toll:Libro del Sello]] y te doy salvoconducto en Alto Sello. Sin tinta, no entras."
         },
         {
           "quien": "recaudador",
@@ -100,7 +153,11 @@
       "opciones": [
         {
           "texto": "Pagar 150 monedas y registrarte en el Libro del Sello.",
-          "si": ["no marca:peaje_pagado", "no marca:peaje_rechazado", "monedas:150"],
+          "si": [
+            "no marca:peaje_pagado",
+            "no marca:peaje_rechazado",
+            "monedas:150"
+          ],
           "haz": [
             "monedas:-150",
             "marca:peaje_pagado",
@@ -113,17 +170,28 @@
         },
         {
           "texto": "«No tengo 150 monedas todavía.»",
-          "si": ["no marca:peaje_pagado", "no marca:peaje_rechazado", "no monedas:150"],
+          "si": [
+            "no marca:peaje_pagado",
+            "no marca:peaje_rechazado",
+            "no monedas:150"
+          ],
           "va": "mill_toll_no_coins"
         },
         {
           "texto": "«¿Puedo pagarlo en dos partes?»",
-          "si": ["no marca:peaje_pagado", "no marca:peaje_rechazado", "no marca:peaje_plazos"],
+          "si": [
+            "no marca:peaje_pagado",
+            "no marca:peaje_rechazado",
+            "no marca:peaje_plazos"
+          ],
           "va": "capilla_plazos_oferta"
         },
         {
           "texto": "«No pienso pagar ni una moneda a la Iglesia.» (Rechazar el peaje)",
-          "si": ["no marca:peaje_pagado", "no marca:peaje_rechazado"],
+          "si": [
+            "no marca:peaje_pagado",
+            "no marca:peaje_rechazado"
+          ],
           "haz": [
             "marca:peaje_rechazado",
             "puntos:250",
@@ -132,7 +200,9 @@
             "recarga"
           ]
         },
-        { "texto": "«Volveré más tarde.»" }
+        {
+          "texto": "«Volveré más tarde.»"
+        }
       ]
     },
     "mill_toll_no_coins": {
@@ -140,14 +210,20 @@
         {
           "quien": "recaudador",
           "gesto": "severo",
-          "texto": "Parece que no tienes 150 monedas encima. Vuelve cuando tengas la suma completa; si necesitas vender polvo o pertrechos, ¿por qué no preguntas al [[q:sq_vado_merchant:Mercader de Vado Ceniza]] o cazas errantes en los Prados?"
+          "texto": "No traes las 150 monedas. Vuelve cuando las juntes. Puedes venderle cosas al [[q:sq_vado_merchant:Mercader de Vado Ceniza]] o cazar errantes en los Prados."
         }
       ],
       "opciones": [
-        { "texto": "«Volveré cuando reúna las monedas.»" },
+        {
+          "texto": "«Volveré cuando reúna las monedas.»"
+        },
         {
           "texto": "«¿Puedo pagarlo en dos partes?»",
-          "si": ["no marca:peaje_pagado", "no marca:peaje_rechazado", "no marca:peaje_plazos"],
+          "si": [
+            "no marca:peaje_pagado",
+            "no marca:peaje_rechazado",
+            "no marca:peaje_plazos"
+          ],
           "va": "capilla_plazos_oferta"
         },
         {
@@ -178,7 +254,10 @@
       "opciones": [
         {
           "texto": "Pagar 50 monedas ahora.",
-          "exige": { "cond": "monedas:50", "aviso": "Te faltan monedas (tienes {monedas}/50)." },
+          "exige": {
+            "cond": "monedas:50",
+            "aviso": "Te faltan monedas (tienes {monedas}/50)."
+          },
           "haz": [
             "monedas:-50",
             "marca:peaje_plazos",
@@ -207,7 +286,9 @@
         }
       ],
       "opciones": [
-        { "texto": "Marcharse." }
+        {
+          "texto": "Marcharse."
+        }
       ]
     },
     "capilla_plazos_pendiente": {
@@ -221,7 +302,10 @@
       "opciones": [
         {
           "texto": "Pagar las 100 que faltan.",
-          "exige": { "cond": "monedas:100", "aviso": "Te faltan monedas (tienes {monedas}/100)." },
+          "exige": {
+            "cond": "monedas:100",
+            "aviso": "Te faltan monedas (tienes {monedas}/100)."
+          },
           "haz": [
             "monedas:-100",
             "desmarca:peaje_plazos",
@@ -247,7 +331,9 @@
         }
       ],
       "opciones": [
-        { "texto": "Marcharse." }
+        {
+          "texto": "Marcharse."
+        }
       ]
     },
     "capilla_grieta_examinar": {
@@ -255,12 +341,12 @@
         {
           "quien": "grieta_capilla",
           "gesto": "serio",
-          "texto": "El muro está agrietado y detrás hay un hueco. Si lo rompo, puedo entrar a la Capilla sin pasar por Ordo."
+          "texto": "El muro está agrietado y detrás hay un hueco. Si lo rompo, puedo entrar a la Capilla sin pasar por el Recaudador."
         },
         {
           "quien": "sela",
           "gesto": "cauteloso",
-          "texto": "Pero el peaje seguirá sin pagarse, y eso tendrá consecuencias en mi historia."
+          "texto": "Pero el peaje seguirá sin pagarse, y eso tendrá consecuencias más adelante."
         }
       ],
       "opciones": [
@@ -281,7 +367,9 @@
         }
       ],
       "opciones": [
-        { "texto": "Apartarse." }
+        {
+          "texto": "Apartarse."
+        }
       ]
     },
     "capilla_grieta_rechazado": {
@@ -289,11 +377,13 @@
         {
           "quien": "grieta_capilla",
           "gesto": "serio",
-          "texto": "El muro está agrietado. Ya le dije que no a Ordo; no necesito esconderme."
+          "texto": "El muro está agrietado. Ya le dije que no al Recaudador; no necesito esconderme."
         }
       ],
       "opciones": [
-        { "texto": "Apartarse." }
+        {
+          "texto": "Apartarse."
+        }
       ]
     },
     "capilla_grieta_plazos": {
@@ -305,7 +395,9 @@
         }
       ],
       "opciones": [
-        { "texto": "Apartarse." }
+        {
+          "texto": "Apartarse."
+        }
       ]
     },
     "mill_toll_paid_done": {
@@ -313,30 +405,42 @@
         {
           "quien": "recaudador",
           "gesto": "solemne",
-          "texto": "Tu nombre ya figura en el Libro del Sello, forastera. Cuando llegues a [[q:mq_altar:Alto Sello]], la piedra y el almacén de la Iglesia te reconocerán como parte de la casa."
+          "texto": "Tu nombre ya está en el Libro del Sello, forastera. En [[q:mq_altar:Alto Sello]] y en su almacén te tratarán como de la casa."
         }
       ],
-      "opciones": [{ "texto": "«Eso espero. Cada casa responde por sus cuentas.»" }]
+      "opciones": [
+        {
+          "texto": "«Eso espero. Cada casa responde por sus cuentas.»"
+        }
+      ]
     },
     "mill_toll_refused_done": {
       "lineas": [
         {
           "quien": "recaudador",
           "gesto": "severo",
-          "texto": "Lo dejaste claro: no me ayudarás ni pagarás el registro. No vuelvas por aquí. Para la Iglesia eres una deudora sin rostro; sigue tu camino hacia [[q:mq_maren:La Sima de Cuarzo]] bajo tu propio riesgo."
+          "texto": "Ya quedó claro que no vas a pagar. No vuelvas. Para la Iglesia eres una deudora sin nombre; ve a [[q:mq_maren:La Sima de Cuarzo]] por tu cuenta."
         }
       ],
-      "opciones": [{ "texto": "«Prefiero entrar sin deberles el recibo.»" }]
+      "opciones": [
+        {
+          "texto": "«Prefiero entrar sin deberles el recibo.»"
+        }
+      ]
     },
     "altar_helado_pista": {
       "lineas": [
         {
           "quien": "sela",
           "gesto": "solemne",
-          "texto": "Tres armas nacieron del Juramento: alba, escarcha y noche. Llévalas juntas al altar."
+          "texto": "Tres armas sirven al Juramento: alba, escarcha y noche. Llévalas juntas al altar."
         }
       ],
-      "opciones": [{ "texto": "Retroceder." }]
+      "opciones": [
+        {
+          "texto": "Retroceder."
+        }
+      ]
     }
   }
 }

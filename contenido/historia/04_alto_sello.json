@@ -7,14 +7,27 @@
       "radio": 3.4,
       "etiqueta": [
         {
-          "si": ["tiene:blind_king_crown o vencido:rey_ciego", "tiene:blind_king_crown o no por_recoger:rey_ciego"],
-          "pon": "Tocar el Altar del Cristal Madre (Decidir Final)"
+          "si": [
+            "tiene:blind_king_crown o vencido:rey_ciego",
+            "tiene:blind_king_crown o no por_recoger:rey_ciego"
+          ],
+          "pon": "Tocar el Altar del Cristal Madre"
         },
-        { "pon": "Altar del Cristal Madre (Sellado)" }
+        {
+          "pon": "Altar del Cristal Madre (Sellado)"
+        }
       ],
       "dialogo": [
-        { "si": ["tiene:blind_king_crown o vencido:rey_ciego", "tiene:blind_king_crown o no por_recoger:rey_ciego"], "pon": "altar_ready" },
-        { "pon": "altar_locked" }
+        {
+          "si": [
+            "tiene:blind_king_crown o vencido:rey_ciego",
+            "tiene:blind_king_crown o no por_recoger:rey_ciego"
+          ],
+          "pon": "altar_ready"
+        },
+        {
+          "pon": "altar_locked"
+        }
       ]
     },
     "alto_cleric": {
@@ -24,8 +37,13 @@
       "radio": 2.8,
       "etiqueta": "Hablar con el Clérigo (Antesala · Almacén)",
       "dialogo": [
-        { "si": "vencido:rey_ciego", "pon": "alto_cleric_tras_rey" },
-        { "pon": "alto_cleric" }
+        {
+          "si": "vencido:rey_ciego",
+          "pon": "alto_cleric_tras_rey"
+        },
+        {
+          "pon": "alto_cleric"
+        }
       ],
       "imagen": "assets/sprites/npc_clerigo.png",
       "tamano": 2.05
@@ -39,38 +57,93 @@
           "gesto": "inquieto",
           "texto": "Detente en la antesala, forastera. No cruces ese umbral a la ligera: tras las columnas heladas aguarda [[q:mq_rey_ciego:El Rey Ciego]]."
         },
-        { "quien": "sela", "gesto": "serio", "texto": "El frío del cuarzo se siente incluso desde aquí. ¿Por qué te quedas fuera de la cámara?" },
+        {
+          "quien": "sela",
+          "gesto": "serio",
+          "texto": "El frío del cuarzo se siente incluso desde aquí. ¿Por qué te quedas fuera de la cámara?"
+        },
         {
           "quien": "clerigo",
           "gesto": "severo",
-          "texto": "Porque nadie sin la marca sobrevive al segundo despertar del Rey. Si cae de rodillas, aléjate: el pulso del sello te repelerá antes de que se alce con el doble de furia. Abastécete aquí antes de cruzar la puerta."
+          "texto": "Nadie sin la marca sobrevive al segundo despertar del Rey. Si cae de rodillas, aléjate: se levantará más furioso. Prepárate aquí antes de pasar."
         }
       ],
       "opciones": [
-        { "texto": "«Muéstrame el almacén del Sello antes de entrar.»", "si": "marca:peaje_pagado", "va": "alto_cleric_pagado" },
-        { "texto": "«Muéstrame el almacén del Sello antes de entrar.»", "si": "marca:peaje_rechazado", "va": "alto_cleric_rechazado" },
-        { "texto": "«Muéstrame el almacén del Sello antes de entrar.»", "si": ["no marca:peaje_pagado", "no marca:peaje_rechazado"], "haz": ["tienda:shop_alto_sello"] },
-        { "texto": "«¿Qué necesito para tocar el Altar?»", "va": "alto_cleric_2" },
-        { "texto": "«Cruzaré el umbral ahora.»" }
+        {
+          "texto": "«Muéstrame el almacén del Sello antes de entrar.»",
+          "si": "marca:peaje_pagado",
+          "va": "alto_cleric_pagado"
+        },
+        {
+          "texto": "«Muéstrame el almacén del Sello antes de entrar.»",
+          "si": "marca:peaje_rechazado",
+          "va": "alto_cleric_rechazado"
+        },
+        {
+          "texto": "«Muéstrame el almacén del Sello antes de entrar.»",
+          "si": [
+            "no marca:peaje_pagado",
+            "no marca:peaje_rechazado"
+          ],
+          "haz": [
+            "tienda:shop_alto_sello"
+          ]
+        },
+        {
+          "texto": "«¿Qué necesito para tocar el Altar?»",
+          "va": "alto_cleric_2"
+        },
+        {
+          "texto": "«Cruzaré el umbral ahora.»"
+        }
       ]
     },
     "alto_cleric_pagado": {
-      "lineas": [{ "quien": "clerigo", "texto": "Veo el Salvoconducto. Pagaste en el molino; aquí el Sello te cobra menos." }],
-      "opciones": [{ "texto": "Ver el almacén.", "haz": ["tienda:shop_alto_sello"] }]
+      "lineas": [
+        {
+          "quien": "clerigo",
+          "texto": "Veo el Salvoconducto. Pagaste en el molino; aquí el Sello te cobra menos."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "Ver el almacén.",
+          "haz": [
+            "tienda:shop_alto_sello"
+          ]
+        }
+      ]
     },
     "alto_cleric_rechazado": {
-      "lineas": [{ "quien": "clerigo", "gesto": "severo", "texto": "Tu nombre no está en el Libro. Puedo venderte, pero pagarás más que los inscritos." }],
-      "opciones": [{ "texto": "Ver el almacén.", "haz": ["tienda:shop_alto_sello"] }]
+      "lineas": [
+        {
+          "quien": "clerigo",
+          "gesto": "severo",
+          "texto": "Tu nombre no está en el Libro. Puedo venderte, pero pagarás más que los inscritos."
+        }
+      ],
+      "opciones": [
+        {
+          "texto": "Ver el almacén.",
+          "haz": [
+            "tienda:shop_alto_sello"
+          ]
+        }
+      ]
     },
     "alto_cleric_2": {
       "lineas": [
         {
           "quien": "clerigo",
           "gesto": "inquieto",
-          "texto": "Mientras [[q:mq_rey_ciego:El Rey Ciego]] siga custodiando la nave interior, el [[q:mq_altar:Altar del Cristal Madre]] rechazará tu mano. Prepara fuego, cristal y bálsamos en esta antesala antes de cruzar el arco."
+          "texto": "Mientras [[q:mq_rey_ciego:El Rey Ciego]] siga vivo, el [[q:mq_altar:Altar del Cristal Madre]] no responderá. Equípate aquí con fuego, cristal y bálsamos."
         }
       ],
-      "opciones": [{ "texto": "«Lo veremos frente a la piedra.»" }]
+      "opciones": [
+        {
+          "texto": "«Lo veremos frente a la piedra.»"
+        }
+      ]
     },
     "alto_cleric_tras_rey": {
       "lineas": [
@@ -81,10 +154,29 @@
         }
       ],
       "opciones": [
-        { "texto": "«Muéstrame el almacén del Sello antes de entrar.»", "si": "marca:peaje_pagado", "va": "alto_cleric_pagado" },
-        { "texto": "«Muéstrame el almacén del Sello antes de entrar.»", "si": "marca:peaje_rechazado", "va": "alto_cleric_rechazado" },
-        { "texto": "«Muéstrame el almacén del Sello antes de entrar.»", "si": ["no marca:peaje_pagado", "no marca:peaje_rechazado"], "haz": ["tienda:shop_alto_sello"] },
-        { "texto": "«Seguiré adelante.»" }
+        {
+          "texto": "«Muéstrame el almacén del Sello antes de entrar.»",
+          "si": "marca:peaje_pagado",
+          "va": "alto_cleric_pagado"
+        },
+        {
+          "texto": "«Muéstrame el almacén del Sello antes de entrar.»",
+          "si": "marca:peaje_rechazado",
+          "va": "alto_cleric_rechazado"
+        },
+        {
+          "texto": "«Muéstrame el almacén del Sello antes de entrar.»",
+          "si": [
+            "no marca:peaje_pagado",
+            "no marca:peaje_rechazado"
+          ],
+          "haz": [
+            "tienda:shop_alto_sello"
+          ]
+        },
+        {
+          "texto": "«Seguiré adelante.»"
+        }
       ]
     },
     "altar_locked": {
@@ -96,7 +188,11 @@
           "texto": "La veta carmesí rechaza tu mano. Vuelve cuando hayas derrotado al [[q:mq_rey_ciego:Rey Ciego]] frente a este altar."
         }
       ],
-      "opciones": [{ "texto": "Retroceder." }]
+      "opciones": [
+        {
+          "texto": "Retroceder."
+        }
+      ]
     },
     "altar_ready": {
       "avisaNivel": "rey_ciego",
@@ -111,15 +207,38 @@
         {
           "texto": "Dejar cinco mil monedas sobre la piedra y firmar en el Libro del Sello.",
           "si": [
-            "marca:peaje_pagado", "monedas:5000", "noche", "no marca:pozo_forzado", "no marca:rito_pagado", "marca:barrera_abierta",
-            "vencido:garza", "vencido:mastin", "vencido:confesor", "vencido:viejo", "vencido:perforador", "vencido:juez",
-            "tiene:weapon.sun_edge", "tiene:weapon.frost_fang", "tiene:weapon.night_verdict",
+            "marca:peaje_pagado",
+            "monedas:5000",
+            "noche",
+            "no marca:pozo_forzado",
+            "no marca:rito_pagado",
+            "marca:barrera_abierta",
+            "vencido:garza",
+            "vencido:mastin",
+            "vencido:confesor",
+            "vencido:viejo",
+            "vencido:perforador",
+            "vencido:juez",
+            "tiene:weapon.sun_edge",
+            "tiene:weapon.frost_fang",
+            "tiene:weapon.night_verdict",
             "marca:pagina_leida o tiene:pagina_libro_sello"
           ],
-          "haz": ["monedas:-5000", "marca:rito_pagado", "final"]
+          "haz": [
+            "monedas:-5000",
+            "marca:rito_pagado",
+            "final"
+          ]
         },
-        { "texto": "Apoyar la palma marcada sobre el Cristal Madre.", "haz": ["final"] },
-        { "texto": "Aún no." }
+        {
+          "texto": "Apoyar la palma marcada sobre el Cristal Madre.",
+          "haz": [
+            "final"
+          ]
+        },
+        {
+          "texto": "Aún no."
+        }
       ]
     }
   }
