@@ -60,7 +60,28 @@ const CSS = `
 #aro.cambia .arma img{animation:aro-gira .36s cubic-bezier(.2,1.3,.4,1)}@keyframes aro-gira{0%{transform:scale(.3) rotate(calc(var(--g)*-150deg));filter:brightness(3)}}
 #aro.cambia .cara{animation:aro-vuelta .28s var(--d,0ms) cubic-bezier(.2,.8,.3,1) backwards}@keyframes aro-vuelta{0%{transform:perspective(300px) rotateY(calc(var(--g)*88deg));filter:brightness(2.2)}}
 #aro .b1{--d:0ms}#aro .b0{--d:40ms}#aro .b2{--d:40ms}#aro .b3{--d:80ms}
-@media (pointer:coarse){#aro{--u:max(.56px,calc(min(100vw,177.78dvh)/2100));bottom:max(96px,calc(env(safe-area-inset-bottom) + 86px))}#aro .bolsa{display:grid}#aro .bt,#aro .especial{display:none}}
+@media (pointer:coarse){#aro{--u:max(.56px,calc(min(100cqw,177.78cqh)/2100));bottom:max(96px,calc(env(safe-area-inset-bottom) + 86px))}#aro .bolsa{display:grid}#aro .bt,#aro .especial{display:none}}
+@container stage (max-height:460px){
+  #aro{width:158px;height:154px;right:max(6px,env(safe-area-inset-right));bottom:max(106px,calc(env(safe-area-inset-bottom) + 96px))}
+  #aro svg.barras{left:42px;top:40px;width:74px;height:74px}
+  #aro .arma{left:53px;top:51px;width:52px;height:52px}
+  #aro .b{width:44px;height:44px}
+  #aro .b0{left:112px;top:55px}#aro .b1{left:57px;top:2px}#aro .b2{left:2px;top:55px}#aro .b3{left:57px;top:108px}
+  #aro .bolsa{left:2px;top:108px;bottom:auto;width:44px;height:44px}
+  #aro .coste{top:46px;gap:3px}#aro .b1 .coste{top:-8px}#aro .coste i{width:6px;height:6px}
+  #aro .quedan{right:-4px;top:-4px;min-width:18px;font-size:11px;line-height:16px;padding:0 3px}#aro .b2 .quedan{left:-4px}
+  #aro .nv{font-size:10px}
+  #aro .flecha{display:none}
+}
+@container stage (max-height:260px){
+  #aro{width:148px;height:144px;right:4px;bottom:6px}
+  #aro svg.barras{left:37px;top:35px;width:74px;height:74px}
+  #aro .arma{left:48px;top:46px;width:52px;height:52px}
+  #aro .b{width:44px;height:44px}
+  #aro .b0{left:102px;top:50px}#aro .b1{left:52px;top:0}#aro .b2{left:2px;top:50px}#aro .b3{left:52px;top:100px}
+  #aro .bolsa{left:2px;top:100px;bottom:auto;width:44px;height:44px}
+  #aro .flecha{display:none}
+}
 @media (prefers-reduced-motion:reduce){#aro *{animation-duration:.01s!important}}
 `;
 

@@ -242,7 +242,9 @@ export function refreshMenuView(this: GameHUD): void {
 
   // Update active top tab
   this.menuTabsEl.querySelectorAll<HTMLButtonElement>('.rpg-tab').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.tab === this.activeMenuTab);
+    const active = btn.dataset.tab === this.activeMenuTab;
+    btn.classList.toggle('active', active);
+    if (active) btn.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   });
 
   this.menuSectionTitle.textContent = MENU_TAB_TITLES[this.activeMenuTab];

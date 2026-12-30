@@ -117,31 +117,31 @@ const CSS_INTERFAZ = `
   #minimapa {
     top: max(40px, calc(env(safe-area-inset-top) + 34px));
     left: max(10px, env(safe-area-inset-left));
-    width: 154px;
+    width: 170px;
     padding: 4px 6px 5px;
   }
   .mm-titulo {
-    font-size: 9.5px;
+    font-size: 10px;
     margin-bottom: 3px;
     padding-bottom: 2px;
   }
   .mm-lienzo {
-    width: 140px;
+    width: 156px;
     height: 78px;
   }
   .mm-leyenda {
-    font-size: 8.5px;
+    font-size: 10px;
     line-height: 1.25;
-    gap: 2px 5px;
+    gap: 2px 6px;
     margin-top: 3px;
   }
   .mm-ico {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
   }
   .mm-ico-svg {
-    width: 8.5px;
-    height: 8px;
+    width: 9px;
+    height: 8.5px;
   }
   #hud:has(#boss-hud.visible) #minimapa {
     opacity: 0;
@@ -149,10 +149,33 @@ const CSS_INTERFAZ = `
   }
   body:has(#quest-tracker.visible):not(:has(#boss-hud.visible)) #toast-banner {
     top: max(126px, calc(env(safe-area-inset-top) + 126px));
-    max-width: min(320px, 46vw);
+    max-width: min(320px, 46%);
     font-size: calc(11.5px * var(--ui-font-scale, 1));
     line-height: 1.25;
     padding: 4px 10px;
+  }
+}
+@container stage (max-height: 260px) {
+  #minimapa {
+    top: 26px;
+    left: 6px;
+    width: 126px;
+    padding: 3px 4px;
+  }
+  .mm-titulo {
+    font-size: 10px;
+    margin-bottom: 2px;
+    padding-bottom: 1px;
+  }
+  .mm-lienzo {
+    width: 116px;
+    height: 46px;
+  }
+  .mm-leyenda {
+    font-size: 10px;
+    line-height: 1.15;
+    gap: 1px 4px;
+    margin-top: 2px;
   }
 }
 
