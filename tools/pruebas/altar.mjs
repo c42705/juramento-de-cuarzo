@@ -262,7 +262,7 @@ try {
     AT.usar(e.x,e.z);g.invulnTimer=0;g.parryWindowTimer=0;g.blockActive=false;g.damagePlayer(5);const golpe={llama:g.altar.llama,flama:!!(g.altarSesion.flamaSela&&g.altarSesion.flamaSela.visible)};
     AT.usar(e.x,e.z);g.dodgeCooldown=0;g.dodgeTimer=0;g.staggerBlock=0;g.stoneTimer=0;g.performDodge();const esq={llama:g.altar.llama,flama:!!(g.altarSesion.flamaSela&&g.altarSesion.flamaSela.visible)};
     return JSON.stringify({trasCoger,lejos,fin,golpe,esq});})()`));
-  ve(/Coger la llama/.test(llama.trasCoger.label || '') && llama.trasCoger.llama === 6 && llama.trasCoger.flama && llama.trasCoger.padre, 'con E se coge la llama (dura 6 s) y se ve sobre Sela', llama.trasCoger);
+  ve(/Tomar la llama/.test(llama.trasCoger.label || '') && llama.trasCoger.llama === 6 && llama.trasCoger.flama && llama.trasCoger.padre, 'con E se coge la llama (dura 6 s) y se ve sobre Sela', llama.trasCoger);
   ve(llama.lejos.frio === 0 && llama.lejos.llama > 1.5, 'llevando la llama el frio no sube', llama.lejos);
   ve(llama.fin.t > 5.85 && llama.fin.t < 6.25 && llama.fin.llama === 0 && !llama.fin.flama && llama.fin.frio > 0, 'la llama se pierde a los 6 s y el frio vuelve a subir', llama.fin);
   ve(llama.golpe.llama === 0 && !llama.golpe.flama, 'la llama se pierde al recibir un golpe', llama.golpe);
@@ -374,8 +374,8 @@ try {
     return JSON.stringify({restBajo,tras,trasSin,trasCon});})()`));
   ve(avivar.restBajo < 20 && avivar.restBajo > 18, 'el brasero baja de 20 s antes de poder avivarse', avivar.restBajo);
   ve(/Avivar el brasero/.test(avivar.tras.label||'') && avivar.tras.rest > 23.8 && avivar.tras.llama > 5.5 && avivar.tras.hecha, 'con llama, E aviva el brasero y lo devuelve a su duracion', avivar.tras);
-  ve(/Coger la llama/.test(avivar.trasSin.label||'') && avivar.trasSin.llama === 6, 'sin llama, E sobre un brasero encendido coge la llama', avivar.trasSin);
-  ve(/Coger la llama/.test(avivar.trasCon.label||'') && !/Avivar/.test(avivar.trasCon.label||''), 'con llama y mas de 20 s no aparece Avivar', avivar.trasCon);
+  ve(/Tomar la llama/.test(avivar.trasSin.label||'') && avivar.trasSin.llama === 6, 'sin llama, E sobre un brasero encendido coge la llama', avivar.trasSin);
+  ve(/Tomar la llama/.test(avivar.trasCon.label||'') && !/Avivar/.test(avivar.trasCon.label||''), 'con llama y mas de 20 s no aparece Avivar', avivar.trasCon);
 
   // 8e. Alcance 1,7 m y siempre el brasero mas cercano
   const alcance = JSON.parse(await ev(`(()=>{const g=game.interno;AT.fresh();AT.clearFrio();g.altarSesion.frioPausa=120;
@@ -394,7 +394,7 @@ try {
     a.x=orig.ax;a.z=orig.az;a.g.position.set(orig.agx,0,orig.agz);b.x=orig.bx;b.z=orig.bz;b.g.position.set(orig.bgx,0,orig.bgz);
     return JSON.stringify({lejos,cerca,labCercaA,labCercaB});})()`));
   ve(!/Brasero apagado|Encender/.test(alcance.lejos||'') && /Brasero apagado/.test(alcance.cerca||''), 'a 1,72 m no se interactua y a 1,65 m si', alcance);
-  ve(/Coger la llama/.test(alcance.labCercaA||'') && /Brasero apagado/.test(alcance.labCercaB||''), 'entre dos braseros en alcance elige siempre el mas cercano', alcance);
+  ve(/Tomar la llama/.test(alcance.labCercaA||'') && /Brasero apagado/.test(alcance.labCercaB||''), 'entre dos braseros en alcance elige siempre el mas cercano', alcance);
 
   // 8f. Se llega a los siete braseros con 1,7 m con el choque del brasero activo
   const llega = JSON.parse(await ev(`(()=>{const g=game.interno;AT.fresh();AT.clearFrio();g.altarSesion.frioPausa=120;

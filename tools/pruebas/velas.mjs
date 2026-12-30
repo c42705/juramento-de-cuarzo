@@ -131,7 +131,7 @@ try {
   ok('2ª vela encendida (cualquier orden): aparece la página', await ev(`AV.g.progress.marcas.includes('pagina_aparecio') && AV.g.currentZone.interactables.some(i=>i.id==='pagina_libro_sello')`));
   await ev(`AV.pagina();`);
   const nodosLeer = await ev(`JSON.stringify(AV.habla('Leerla','Guardarla'))`);
-  ok('Leerla: conserva página y la anota literal en bitácora', await ev(`AV.g.progress.inventory.pagina_libro_sello===1 && AV.g.progress.marcas.includes('pagina_leida') && AV.g.progress.journalNotes.some(n=>n.includes('Año 1421')&&n.includes('colateral de pago')&&n.includes('Cuenta cerrada'))`), nodosLeer);
+  ok('Leerla: conserva página y la anota literal en bitácora', await ev(`AV.g.progress.inventory.pagina_libro_sello===1 && AV.g.progress.marcas.includes('pagina_leida') && AV.g.progress.journalNotes.some(n=>n.includes('Año 1421')&&n.includes('garantía de pago')&&n.includes('Cuenta cerrada'))`), nodosLeer);
 
   await ev(`AV.vela('oeste');`);
   await w(500);

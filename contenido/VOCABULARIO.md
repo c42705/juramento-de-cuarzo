@@ -83,7 +83,7 @@ Gestos: solemne, serio, cauteloso, inquieto, severo, reverente.
 
 - `potion_minor` Poción menor (consumible, 25 monedas)
 - `potion_major` Poción mayor (consumible, 65 monedas)
-- `antidote` Sal de Purga / Antídoto (consumible, 20 monedas)
+- `antidote` Sal de Purga (consumible, 20 monedas)
 - `balsamo_sal` Bálsamo de sal (consumible, 30 monedas)
 - `resina_templada` Resina templada (consumible, 45 monedas)
 - `diapason_cuarzo` Diapasón de cuarzo (consumible, 40 monedas)
@@ -130,7 +130,7 @@ Gestos: solemne, serio, cauteloso, inquieto, severo, reverente.
 - `armor.frost_mantle` Manto de Escarcha
 - `armor.gallery_plates` Placas de Galería
 - `armor.bell_mail` Cota de la Campana
-- `armor.eternal_regalia` Regalia del Sello Eterno
+- `armor.eternal_regalia` Atavío del Sello Eterno
 - `acc.none` Sin accesorio
 - `acc.ember_ring` Anillo de ascua
 - `acc.swift_boots` Botas veloces

@@ -142,7 +142,7 @@ export function buildSystemTab(this: GameHUD): void {
       badge: POSTFX_NIVELES[grainLevel],
       get primaryLabel() { return _t('sistema.restablecer_no'); },
       onPrimary: () => {
-        this.cb.onFilmGrainChange(0);
+        this.cb.onFilmGrainChange(1);
         this.refreshMenuView();
       },
       onLeft: () => {
@@ -173,7 +173,7 @@ export function buildSystemTab(this: GameHUD): void {
       badge: POSTFX_NIVELES[chromaLevel],
       get primaryLabel() { return _t('sistema.restablecer_no'); },
       onPrimary: () => {
-        this.cb.onChromaticAberrationChange(0);
+        this.cb.onChromaticAberrationChange(1);
         this.refreshMenuView();
       },
       onLeft: () => {

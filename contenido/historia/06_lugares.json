@@ -1,53 +1,410 @@
 {
   "rivales": {
-    "prados_sab_1": { "zona": "prados_ceniza", "tipo": "sabueso", "x": -4.8, "z": -2.5 },
-    "prados_err_1": { "zona": "prados_ceniza", "tipo": "errante", "x": 6.5, "z": -6.8 },
-    "prados_sab_2": { "zona": "prados_ceniza", "tipo": "sabueso", "x": 8.5, "z": 4.5 },
-    "prados_err_2": { "zona": "prados_ceniza", "tipo": "errante", "x": -7.5, "z": -11.5 },
-    "molino_aco_1": { "zona": "sendero_molino", "tipo": "acolito", "x": -5.2, "z": -3.4 },
-    "molino_err_1": { "zona": "sendero_molino", "tipo": "errante", "x": 9.8, "z": 4.2 },
-    "molino_sab_1": { "zona": "sendero_molino", "tipo": "sabueso", "x": 11.5, "z": -4.5 },
-    "vega_err_1": { "zona": "vega_cuarzo", "tipo": "errante", "x": -6.5, "z": -3, "aparece": "vencido:centinela" },
-    "vega_aco_1": { "zona": "vega_cuarzo", "tipo": "acolito", "x": 6.5, "z": -3.5, "aparece": "vencido:centinela" },
-    "sima_err_1": { "zona": "sima_cuarzo", "tipo": "errante", "x": -3.5, "z": -6, "aparece": "vencido:maren" },
-    "sima_err_2": { "zona": "sima_cuarzo", "tipo": "errante", "x": -3.5, "z": 6, "aparece": "vencido:maren" }
+    "prados_sab_1": {
+      "zona": "prados_ceniza",
+      "tipo": "sabueso",
+      "x": -4.8,
+      "z": -2.5
+    },
+    "prados_err_1": {
+      "zona": "prados_ceniza",
+      "tipo": "errante",
+      "x": 6.5,
+      "z": -6.8
+    },
+    "prados_sab_2": {
+      "zona": "prados_ceniza",
+      "tipo": "sabueso",
+      "x": 8.5,
+      "z": 4.5
+    },
+    "prados_err_2": {
+      "zona": "prados_ceniza",
+      "tipo": "errante",
+      "x": -7.5,
+      "z": -11.5
+    },
+    "molino_aco_1": {
+      "zona": "sendero_molino",
+      "tipo": "acolito",
+      "x": -5.2,
+      "z": -3.4
+    },
+    "molino_err_1": {
+      "zona": "sendero_molino",
+      "tipo": "errante",
+      "x": 9.8,
+      "z": 4.2
+    },
+    "molino_sab_1": {
+      "zona": "sendero_molino",
+      "tipo": "sabueso",
+      "x": 11.5,
+      "z": -4.5
+    },
+    "vega_err_1": {
+      "zona": "vega_cuarzo",
+      "tipo": "errante",
+      "x": -6.5,
+      "z": -3,
+      "aparece": "vencido:centinela"
+    },
+    "vega_aco_1": {
+      "zona": "vega_cuarzo",
+      "tipo": "acolito",
+      "x": 6.5,
+      "z": -3.5,
+      "aparece": "vencido:centinela"
+    },
+    "sima_err_1": {
+      "zona": "sima_cuarzo",
+      "tipo": "errante",
+      "x": -3.5,
+      "z": -6,
+      "aparece": "vencido:maren"
+    },
+    "sima_err_2": {
+      "zona": "sima_cuarzo",
+      "tipo": "errante",
+      "x": -3.5,
+      "z": 6,
+      "aparece": "vencido:maren"
+    }
   },
   "cofres": {
-    "vado_ceniza_suelto_0": { "zona": "vado_ceniza", "x": -17, "z": -18.5, "objeto": "potion_minor", "cantidad": 2, "monedas": 20, "giro": -0.5, "clave": "suelto_0" },
-    "vado_ceniza_suelto_1": { "zona": "vado_ceniza", "x": 18, "z": -17.5, "objeto": "antidote", "cantidad": 2, "monedas": 25, "giro": 0.4, "clave": "suelto_1" },
-    "prados_ceniza_suelto_0": { "zona": "prados_ceniza", "x": -13.5, "z": -18.5, "objeto": "potion_minor", "cantidad": 2, "monedas": 30, "giro": -0.5, "clave": "suelto_0" },
-    "prados_ceniza_suelto_1": { "zona": "prados_ceniza", "x": 18.5, "z": -14, "objeto": "quartz_dust", "cantidad": 3, "monedas": 25, "giro": 0.4, "clave": "suelto_1" },
-    "prados_ceniza_suelto_2": { "zona": "prados_ceniza", "x": 12.5, "z": 19, "objeto": "crystal_splinter", "cantidad": 1, "monedas": 40, "giro": 0.1, "clave": "suelto_2" },
-    "sendero_molino_suelto_0": { "zona": "sendero_molino", "x": 17.5, "z": 18.5, "objeto": "potion_minor", "cantidad": 2, "monedas": 35, "giro": -0.5, "clave": "suelto_0" },
-    "sendero_molino_suelto_1": { "zona": "sendero_molino", "x": 18.5, "z": -12, "objeto": "cracked_bolt", "cantidad": 1, "monedas": 30, "giro": 0.4, "clave": "suelto_1" },
-    "sendero_molino_suelto_2": { "zona": "sendero_molino", "x": -14.5, "z": 18, "objeto": "quartz_dust", "cantidad": 4, "monedas": 45, "giro": 0.1, "clave": "suelto_2" },
-    "vega_cuarzo_suelto_0": { "zona": "vega_cuarzo", "x": -18.5, "z": -15, "objeto": "potion_major", "cantidad": 1, "monedas": 50, "giro": -0.5, "clave": "suelto_0" },
-    "vega_cuarzo_suelto_1": { "zona": "vega_cuarzo", "x": 16.5, "z": -18.5, "objeto": "cracked_bolt", "cantidad": 1, "monedas": 60, "giro": 0.4, "clave": "suelto_1" },
-    "vega_cuarzo_suelto_2": { "zona": "vega_cuarzo", "x": -15.5, "z": 18.5, "objeto": "crystal_splinter", "cantidad": 2, "monedas": 40, "giro": 0.1, "clave": "suelto_2" },
-    "sima_cuarzo_suelto_0": { "zona": "sima_cuarzo", "x": -18, "z": -17, "objeto": "potion_major", "cantidad": 2, "monedas": 70, "giro": -0.5, "clave": "suelto_0" },
-    "sima_cuarzo_suelto_1": { "zona": "sima_cuarzo", "x": 18.5, "z": -13.5, "objeto": "elemental_catalyst", "cantidad": 1, "monedas": 60, "giro": 0.4, "clave": "suelto_1" },
-    "sima_cuarzo_suelto_2": { "zona": "sima_cuarzo", "x": -13.5, "z": 18.5, "objeto": "crystal_splinter", "cantidad": 2, "monedas": 80, "giro": 0.1, "clave": "suelto_2" },
-    "alto_sello_suelto_0": { "zona": "alto_sello", "x": -18.5, "z": -14.5, "objeto": "potion_major", "cantidad": 2, "monedas": 90, "giro": -0.5, "clave": "suelto_0" },
-    "alto_sello_suelto_1": { "zona": "alto_sello", "x": 15.5, "z": -18.5, "objeto": "elemental_catalyst", "cantidad": 1, "monedas": 110, "giro": 0.4, "clave": "suelto_1" },
-    "cripta_ceniza_suelto_0": { "zona": "cripta_ceniza", "x": -15, "z": -7, "objeto": "quartz_dust", "cantidad": 4, "monedas": 35, "giro": -0.5, "clave": "suelto_0" },
-    "cripta_ceniza_suelto_1": { "zona": "cripta_ceniza", "x": -11, "z": 1, "objeto": "potion_minor", "cantidad": 2, "monedas": 30, "giro": 0.4, "clave": "suelto_1" },
-    "capilla_escarcha_suelto_0": { "zona": "capilla_escarcha", "x": -5, "z": 11, "objeto": "cracked_bolt", "cantidad": 1, "monedas": 45, "giro": -0.5, "clave": "suelto_0" },
-    "capilla_escarcha_suelto_1": { "zona": "capilla_escarcha", "x": 9, "z": -7, "objeto": "potion_major", "cantidad": 1, "monedas": 40, "giro": 0.4, "clave": "suelto_1" },
-    "claustro_juicio_suelto_0": { "zona": "claustro_juicio", "x": 19, "z": -5, "objeto": "potion_major", "cantidad": 2, "monedas": 90, "giro": -0.5, "clave": "suelto_0" },
-    "claustro_juicio_suelto_1": { "zona": "claustro_juicio", "x": 13, "z": -13, "objeto": "elemental_catalyst", "cantidad": 1, "monedas": 90, "giro": 0.4, "clave": "suelto_1" },
-    "minas_cuarzo_suelto_0": { "zona": "minas_cuarzo", "x": -9, "z": -17, "objeto": "elemental_catalyst", "cantidad": 1, "monedas": 55, "giro": -0.5, "clave": "suelto_0" },
-    "minas_cuarzo_suelto_1": { "zona": "minas_cuarzo", "x": 15, "z": -15, "objeto": "quartz_dust", "cantidad": 5, "monedas": 60, "giro": 0.4, "clave": "suelto_1" },
-    "marisma_sal_suelto_0": { "zona": "marisma_sal", "x": -17, "z": -5, "objeto": "antidote", "cantidad": 2, "monedas": 45, "giro": -0.5, "clave": "suelto_0" },
-    "marisma_sal_suelto_1": { "zona": "marisma_sal", "x": -13, "z": 11, "objeto": "cracked_bolt", "cantidad": 1, "monedas": 50, "giro": 0.4, "clave": "suelto_1" },
-    "cumbres_heladas_suelto_0": { "zona": "cumbres_heladas", "x": -5, "z": -17, "objeto": "potion_major", "cantidad": 1, "monedas": 60, "giro": -0.5, "clave": "suelto_0" },
-    "cumbres_heladas_suelto_1": { "zona": "cumbres_heladas", "x": 5, "z": -17, "objeto": "crystal_splinter", "cantidad": 2, "monedas": 65, "giro": 0.4, "clave": "suelto_1" },
-    "bosque_petrificado_suelto_0": { "zona": "bosque_petrificado", "x": 15, "z": 11, "objeto": "potion_major", "cantidad": 1, "monedas": 55, "giro": -0.5, "clave": "suelto_0" },
-    "bosque_petrificado_suelto_1": { "zona": "bosque_petrificado", "x": -5, "z": 11, "objeto": "cracked_bolt", "cantidad": 1, "monedas": 60, "giro": 0.4, "clave": "suelto_1" },
-    "cofre_perno": { "zona": "prados_ceniza", "x": -17.4, "z": 7.6, "objeto": "cracked_bolt", "cantidad": 1, "radio": 2.1, "giro": 0.5 },
-    "cofre_llave": { "zona": "sendero_molino", "x": -10.5, "z": -9.6, "objeto": "quartz_key", "cantidad": 1, "radio": 2.1, "giro": 0.35, "etiqueta": "Abrir el cofre del molino", "vacio": "tiene:quartz_key", "abre": "marca:llave_confesada" }
+    "vado_ceniza_suelto_0": {
+      "zona": "vado_ceniza",
+      "x": -17,
+      "z": -18.5,
+      "objeto": "potion_minor",
+      "cantidad": 2,
+      "monedas": 20,
+      "giro": -0.5,
+      "clave": "suelto_0"
+    },
+    "vado_ceniza_suelto_1": {
+      "zona": "vado_ceniza",
+      "x": 18,
+      "z": -17.5,
+      "objeto": "antidote",
+      "cantidad": 2,
+      "monedas": 25,
+      "giro": 0.4,
+      "clave": "suelto_1"
+    },
+    "prados_ceniza_suelto_0": {
+      "zona": "prados_ceniza",
+      "x": -13.5,
+      "z": -18.5,
+      "objeto": "potion_minor",
+      "cantidad": 2,
+      "monedas": 30,
+      "giro": -0.5,
+      "clave": "suelto_0"
+    },
+    "prados_ceniza_suelto_1": {
+      "zona": "prados_ceniza",
+      "x": 18.5,
+      "z": -14,
+      "objeto": "quartz_dust",
+      "cantidad": 3,
+      "monedas": 25,
+      "giro": 0.4,
+      "clave": "suelto_1"
+    },
+    "prados_ceniza_suelto_2": {
+      "zona": "prados_ceniza",
+      "x": 12.5,
+      "z": 19,
+      "objeto": "crystal_splinter",
+      "cantidad": 1,
+      "monedas": 40,
+      "giro": 0.1,
+      "clave": "suelto_2"
+    },
+    "sendero_molino_suelto_0": {
+      "zona": "sendero_molino",
+      "x": 17.5,
+      "z": 18.5,
+      "objeto": "potion_minor",
+      "cantidad": 2,
+      "monedas": 35,
+      "giro": -0.5,
+      "clave": "suelto_0"
+    },
+    "sendero_molino_suelto_1": {
+      "zona": "sendero_molino",
+      "x": 18.5,
+      "z": -12,
+      "objeto": "cracked_bolt",
+      "cantidad": 1,
+      "monedas": 30,
+      "giro": 0.4,
+      "clave": "suelto_1"
+    },
+    "sendero_molino_suelto_2": {
+      "zona": "sendero_molino",
+      "x": -14.5,
+      "z": 18,
+      "objeto": "quartz_dust",
+      "cantidad": 4,
+      "monedas": 45,
+      "giro": 0.1,
+      "clave": "suelto_2"
+    },
+    "vega_cuarzo_suelto_0": {
+      "zona": "vega_cuarzo",
+      "x": -18.5,
+      "z": -15,
+      "objeto": "potion_major",
+      "cantidad": 1,
+      "monedas": 50,
+      "giro": -0.5,
+      "clave": "suelto_0"
+    },
+    "vega_cuarzo_suelto_1": {
+      "zona": "vega_cuarzo",
+      "x": 16.5,
+      "z": -18.5,
+      "objeto": "cracked_bolt",
+      "cantidad": 1,
+      "monedas": 60,
+      "giro": 0.4,
+      "clave": "suelto_1"
+    },
+    "vega_cuarzo_suelto_2": {
+      "zona": "vega_cuarzo",
+      "x": -15.5,
+      "z": 18.5,
+      "objeto": "crystal_splinter",
+      "cantidad": 2,
+      "monedas": 40,
+      "giro": 0.1,
+      "clave": "suelto_2"
+    },
+    "sima_cuarzo_suelto_0": {
+      "zona": "sima_cuarzo",
+      "x": -18,
+      "z": -17,
+      "objeto": "potion_major",
+      "cantidad": 2,
+      "monedas": 70,
+      "giro": -0.5,
+      "clave": "suelto_0"
+    },
+    "sima_cuarzo_suelto_1": {
+      "zona": "sima_cuarzo",
+      "x": 18.5,
+      "z": -13.5,
+      "objeto": "elemental_catalyst",
+      "cantidad": 1,
+      "monedas": 60,
+      "giro": 0.4,
+      "clave": "suelto_1"
+    },
+    "sima_cuarzo_suelto_2": {
+      "zona": "sima_cuarzo",
+      "x": -13.5,
+      "z": 18.5,
+      "objeto": "crystal_splinter",
+      "cantidad": 2,
+      "monedas": 80,
+      "giro": 0.1,
+      "clave": "suelto_2"
+    },
+    "alto_sello_suelto_0": {
+      "zona": "alto_sello",
+      "x": -18.5,
+      "z": -14.5,
+      "objeto": "potion_major",
+      "cantidad": 2,
+      "monedas": 90,
+      "giro": -0.5,
+      "clave": "suelto_0"
+    },
+    "alto_sello_suelto_1": {
+      "zona": "alto_sello",
+      "x": 15.5,
+      "z": -18.5,
+      "objeto": "elemental_catalyst",
+      "cantidad": 1,
+      "monedas": 110,
+      "giro": 0.4,
+      "clave": "suelto_1"
+    },
+    "cripta_ceniza_suelto_0": {
+      "zona": "cripta_ceniza",
+      "x": -15,
+      "z": -7,
+      "objeto": "quartz_dust",
+      "cantidad": 4,
+      "monedas": 35,
+      "giro": -0.5,
+      "clave": "suelto_0"
+    },
+    "cripta_ceniza_suelto_1": {
+      "zona": "cripta_ceniza",
+      "x": -11,
+      "z": 1,
+      "objeto": "potion_minor",
+      "cantidad": 2,
+      "monedas": 30,
+      "giro": 0.4,
+      "clave": "suelto_1"
+    },
+    "capilla_escarcha_suelto_0": {
+      "zona": "capilla_escarcha",
+      "x": -5,
+      "z": 11,
+      "objeto": "cracked_bolt",
+      "cantidad": 1,
+      "monedas": 45,
+      "giro": -0.5,
+      "clave": "suelto_0"
+    },
+    "capilla_escarcha_suelto_1": {
+      "zona": "capilla_escarcha",
+      "x": 9,
+      "z": -7,
+      "objeto": "potion_major",
+      "cantidad": 1,
+      "monedas": 40,
+      "giro": 0.4,
+      "clave": "suelto_1"
+    },
+    "claustro_juicio_suelto_0": {
+      "zona": "claustro_juicio",
+      "x": 19,
+      "z": -5,
+      "objeto": "potion_major",
+      "cantidad": 2,
+      "monedas": 90,
+      "giro": -0.5,
+      "clave": "suelto_0"
+    },
+    "claustro_juicio_suelto_1": {
+      "zona": "claustro_juicio",
+      "x": 13,
+      "z": -13,
+      "objeto": "elemental_catalyst",
+      "cantidad": 1,
+      "monedas": 90,
+      "giro": 0.4,
+      "clave": "suelto_1"
+    },
+    "minas_cuarzo_suelto_0": {
+      "zona": "minas_cuarzo",
+      "x": -9,
+      "z": -17,
+      "objeto": "elemental_catalyst",
+      "cantidad": 1,
+      "monedas": 55,
+      "giro": -0.5,
+      "clave": "suelto_0"
+    },
+    "minas_cuarzo_suelto_1": {
+      "zona": "minas_cuarzo",
+      "x": 15,
+      "z": -15,
+      "objeto": "quartz_dust",
+      "cantidad": 5,
+      "monedas": 60,
+      "giro": 0.4,
+      "clave": "suelto_1"
+    },
+    "marisma_sal_suelto_0": {
+      "zona": "marisma_sal",
+      "x": -17,
+      "z": -5,
+      "objeto": "antidote",
+      "cantidad": 2,
+      "monedas": 45,
+      "giro": -0.5,
+      "clave": "suelto_0"
+    },
+    "marisma_sal_suelto_1": {
+      "zona": "marisma_sal",
+      "x": -13,
+      "z": 11,
+      "objeto": "cracked_bolt",
+      "cantidad": 1,
+      "monedas": 50,
+      "giro": 0.4,
+      "clave": "suelto_1"
+    },
+    "cumbres_heladas_suelto_0": {
+      "zona": "cumbres_heladas",
+      "x": -5,
+      "z": -17,
+      "objeto": "potion_major",
+      "cantidad": 1,
+      "monedas": 60,
+      "giro": -0.5,
+      "clave": "suelto_0"
+    },
+    "cumbres_heladas_suelto_1": {
+      "zona": "cumbres_heladas",
+      "x": 5,
+      "z": -17,
+      "objeto": "crystal_splinter",
+      "cantidad": 2,
+      "monedas": 65,
+      "giro": 0.4,
+      "clave": "suelto_1"
+    },
+    "bosque_petrificado_suelto_0": {
+      "zona": "bosque_petrificado",
+      "x": 15,
+      "z": 11,
+      "objeto": "potion_major",
+      "cantidad": 1,
+      "monedas": 55,
+      "giro": -0.5,
+      "clave": "suelto_0"
+    },
+    "bosque_petrificado_suelto_1": {
+      "zona": "bosque_petrificado",
+      "x": -5,
+      "z": 11,
+      "objeto": "cracked_bolt",
+      "cantidad": 1,
+      "monedas": 60,
+      "giro": 0.4,
+      "clave": "suelto_1"
+    },
+    "cofre_perno": {
+      "zona": "prados_ceniza",
+      "x": -17.4,
+      "z": 7.6,
+      "objeto": "cracked_bolt",
+      "cantidad": 1,
+      "radio": 2.1,
+      "giro": 0.5
+    },
+    "cofre_llave": {
+      "zona": "sendero_molino",
+      "x": -10.5,
+      "z": -9.6,
+      "objeto": "quartz_key",
+      "cantidad": 1,
+      "radio": 2.1,
+      "giro": 0.35,
+      "etiqueta": "Abrir el cofre del molino",
+      "vacio": "tiene:quartz_key",
+      "abre": "marca:llave_confesada"
+    }
   },
   "salidas": {
-    "salida_vado_ceniza_prados_ceniza": { "zona": "vado_ceniza", "x": 0, "z": -19.2, "a": "prados_ceniza", "llegaX": 0, "llegaZ": 16.5, "etiqueta": "Hacia Prados de Ceniza", "luz": "#72e0ee" },
+    "salida_vado_ceniza_prados_ceniza": {
+      "zona": "vado_ceniza",
+      "x": 0,
+      "z": -19.2,
+      "a": "prados_ceniza",
+      "llegaX": 0,
+      "llegaZ": 16.5,
+      "etiqueta": "Hacia Prados de Ceniza",
+      "luz": "#72e0ee"
+    },
     "salida_vado_ceniza_bosque_petrificado": {
       "zona": "vado_ceniza",
       "x": 0,
@@ -60,10 +417,46 @@
       "puerta": "gate.petrified_forest",
       "cerrado": "Una raíz de piedra cierra el camino. Tiembla al compás del Centinela: véncelo y cederá."
     },
-    "salida_vado_ceniza_marisma_sal": { "zona": "vado_ceniza", "x": -18.6, "z": 3.2, "a": "marisma_sal", "llegaX": 14.8, "llegaZ": 0, "etiqueta": "Hacia la Marisma de Sal", "luz": "#ffb8c8" },
-    "salida_prados_ceniza_vado_ceniza": { "zona": "prados_ceniza", "x": 0, "z": 19.6, "a": "vado_ceniza", "llegaX": 0, "llegaZ": -16, "etiqueta": "Volver a Vado Ceniza", "luz": "#72e0ee" },
-    "salida_prados_ceniza_vega_cuarzo": { "zona": "prados_ceniza", "x": 0, "z": -19.6, "a": "vega_cuarzo", "llegaX": 0, "llegaZ": 16.5, "etiqueta": "Hacia Vega de Cuarzo", "luz": "#f29544" },
-    "salida_prados_ceniza_sendero_molino": { "zona": "prados_ceniza", "x": 19.6, "z": 0, "a": "sendero_molino", "llegaX": -16.5, "llegaZ": 0, "etiqueta": "Hacia Sendero del Molino", "luz": "#d6b67c" },
+    "salida_vado_ceniza_marisma_sal": {
+      "zona": "vado_ceniza",
+      "x": -18.6,
+      "z": 3.2,
+      "a": "marisma_sal",
+      "llegaX": 14.8,
+      "llegaZ": 0,
+      "etiqueta": "Hacia la Marisma de Sal",
+      "luz": "#ffb8c8"
+    },
+    "salida_prados_ceniza_vado_ceniza": {
+      "zona": "prados_ceniza",
+      "x": 0,
+      "z": 19.6,
+      "a": "vado_ceniza",
+      "llegaX": 0,
+      "llegaZ": -16,
+      "etiqueta": "Volver a Vado Ceniza",
+      "luz": "#72e0ee"
+    },
+    "salida_prados_ceniza_vega_cuarzo": {
+      "zona": "prados_ceniza",
+      "x": 0,
+      "z": -19.6,
+      "a": "vega_cuarzo",
+      "llegaX": 0,
+      "llegaZ": 16.5,
+      "etiqueta": "Hacia Vega de Cuarzo",
+      "luz": "#f29544"
+    },
+    "salida_prados_ceniza_sendero_molino": {
+      "zona": "prados_ceniza",
+      "x": 19.6,
+      "z": 0,
+      "a": "sendero_molino",
+      "llegaX": -16.5,
+      "llegaZ": 0,
+      "etiqueta": "Hacia Sendero del Molino",
+      "luz": "#d6b67c"
+    },
     "salida_prados_ceniza_cripta_ceniza": {
       "zona": "prados_ceniza",
       "x": -19.6,
@@ -74,9 +467,18 @@
       "etiqueta": "Descender a Cripta de la Ceniza",
       "luz": "#ff7838",
       "puerta": "gate.ash_crypt",
-      "cerrado": "Portón de Ceniza sellado. Rompe primero el sello del Pozo de Vado Ceniza."
+      "cerrado": "La reja de la Cripta de la Ceniza se abre desde los Prados."
     },
-    "salida_sendero_molino_prados_ceniza": { "zona": "sendero_molino", "x": -19.5, "z": 0, "a": "prados_ceniza", "llegaX": 16.2, "llegaZ": 0, "etiqueta": "Volver a Prados de Ceniza", "luz": "#72e0ee" },
+    "salida_sendero_molino_prados_ceniza": {
+      "zona": "sendero_molino",
+      "x": -19.5,
+      "z": 0,
+      "a": "prados_ceniza",
+      "llegaX": 16.2,
+      "llegaZ": 0,
+      "etiqueta": "Volver a Prados de Ceniza",
+      "luz": "#72e0ee"
+    },
     "salida_sendero_molino_capilla_escarcha": {
       "zona": "sendero_molino",
       "x": 0,
@@ -90,7 +492,16 @@
       "pide": "seal_pass",
       "cerrado": "Capilla sellada. Resuelve antes el Peaje del Molino."
     },
-    "salida_vega_cuarzo_prados_ceniza": { "zona": "vega_cuarzo", "x": 0, "z": 19.6, "a": "prados_ceniza", "llegaX": 0, "llegaZ": -16.5, "etiqueta": "Volver a Prados de Ceniza", "luz": "#72e0ee" },
+    "salida_vega_cuarzo_prados_ceniza": {
+      "zona": "vega_cuarzo",
+      "x": 0,
+      "z": 19.6,
+      "a": "prados_ceniza",
+      "llegaX": 0,
+      "llegaZ": -16.5,
+      "etiqueta": "Volver a Prados de Ceniza",
+      "luz": "#72e0ee"
+    },
     "salida_vega_cuarzo_sima_cuarzo": {
       "zona": "vega_cuarzo",
       "x": -19.6,
@@ -126,9 +537,18 @@
       "luz": "#d94a4a",
       "puerta": "gate.alto_sello_ascent",
       "pide": "crystal_shard_main",
-      "cerrado": "El sello de Alto Sello rechaza tu paso. Recoge la Esquirla del Sello en La Sima."
+      "cerrado": "Requiere la Esquirla (mitades de la Abadesa y de Maren) y las tres llaves en la puerta."
     },
-    "salida_sima_cuarzo_vega_cuarzo": { "zona": "sima_cuarzo", "x": 19.5, "z": 0, "a": "vega_cuarzo", "llegaX": -16.2, "llegaZ": 0, "etiqueta": "Salir hacia Vega de Cuarzo", "luz": "#72e0ee" },
+    "salida_sima_cuarzo_vega_cuarzo": {
+      "zona": "sima_cuarzo",
+      "x": 19.5,
+      "z": 0,
+      "a": "vega_cuarzo",
+      "llegaX": -16.2,
+      "llegaZ": 0,
+      "etiqueta": "Salir hacia Vega de Cuarzo",
+      "luz": "#72e0ee"
+    },
     "salida_sima_cuarzo_minas_cuarzo": {
       "zona": "sima_cuarzo",
       "x": 0,
@@ -141,19 +561,137 @@
       "puerta": "gate.quartz_mines",
       "cerrado": "El latido de Maren sella el derrumbe. Vence a la Nodriza para abrir las Minas."
     },
-    "salida_sima_cuarzo_vado_ceniza": { "zona": "sima_cuarzo", "x": 0, "z": 19.5, "a": "vado_ceniza", "llegaX": -5.8, "llegaZ": 2.6, "etiqueta": "Subir por el Pozo a Vado Ceniza", "luz": "#72e0ee" },
-    "salida_alto_sello_vega_cuarzo": { "zona": "alto_sello", "x": 0, "z": 19.6, "a": "vega_cuarzo", "llegaX": 0, "llegaZ": -16.5, "etiqueta": "Volver a Vega de Cuarzo", "luz": "#72e0ee" },
-    "salida_cripta_ceniza_prados_ceniza": { "zona": "cripta_ceniza", "x": 19.5, "z": 0, "a": "prados_ceniza", "llegaX": -16.2, "llegaZ": 0, "etiqueta": "Volver a Prados de Ceniza", "luz": "#ff7838" },
-    "salida_cripta_ceniza_camara_horno": { "zona": "cripta_ceniza", "x": -13, "z": 15, "a": "camara_horno", "llegaX": 0, "llegaZ": 17, "etiqueta": "Entrar a la Cámara del Horno", "luz": "#ff7a38" },
-    "salida_capilla_escarcha_sendero_molino": { "zona": "capilla_escarcha", "x": 0, "z": -19.5, "a": "sendero_molino", "llegaX": 0, "llegaZ": 16.2, "etiqueta": "Volver a Sendero del Molino", "luz": "#6ee8ff" },
-    "salida_capilla_escarcha_abside_coro": { "zona": "capilla_escarcha", "x": 3, "z": 15, "a": "abside_coro", "llegaX": 0, "llegaZ": 17, "etiqueta": "Entrar al Ábside del Coro", "luz": "#6ee8ff" },
-    "salida_claustro_juicio_vega_cuarzo": { "zona": "claustro_juicio", "x": -19.5, "z": 0, "a": "vega_cuarzo", "llegaX": 16.2, "llegaZ": 0, "etiqueta": "Volver a Vega de Cuarzo", "luz": "#c87aff" },
-    "salida_claustro_juicio_cumbres_heladas": { "zona": "claustro_juicio", "x": -10, "z": -19.5, "a": "cumbres_heladas", "llegaX": 0.5, "llegaZ": 16.5, "etiqueta": "Subir a las Cumbres Heladas", "luz": "#a8dcff", "radio": 2 },
-    "salida_minas_cuarzo_sima_cuarzo": { "zona": "minas_cuarzo", "x": 0, "z": 19.5, "a": "sima_cuarzo", "llegaX": 0, "llegaZ": -16.4, "etiqueta": "Volver a la Sima de Cuarzo", "luz": "#58c8f0" },
-    "salida_marisma_sal_vado_ceniza": { "zona": "marisma_sal", "x": 18, "z": 0, "a": "vado_ceniza", "llegaX": -15.4, "llegaZ": 3.2, "etiqueta": "Volver a Vado Ceniza", "luz": "#72e0ee" },
-    "salida_marisma_sal_balsa_hundida": { "zona": "marisma_sal", "x": -1, "z": 15, "a": "balsa_hundida", "llegaX": 0, "llegaZ": 17, "etiqueta": "Bajar a la Balsa Hundida", "luz": "#ffb8c8" },
-    "salida_cumbres_heladas_claustro_juicio": { "zona": "cumbres_heladas", "x": 0, "z": 19.5, "a": "claustro_juicio", "llegaX": -10, "llegaZ": -16.4, "etiqueta": "Bajar al Claustro del Juicio", "luz": "#c87aff" },
-    "salida_bosque_petrificado_vado_ceniza": { "zona": "bosque_petrificado", "x": 0, "z": -19.4, "a": "vado_ceniza", "llegaX": 0, "llegaZ": 16.2, "etiqueta": "Volver a Vado Ceniza", "luz": "#72e0ee" },
+    "salida_sima_cuarzo_vado_ceniza": {
+      "zona": "sima_cuarzo",
+      "x": 0,
+      "z": 19.5,
+      "a": "vado_ceniza",
+      "llegaX": -5.8,
+      "llegaZ": 2.6,
+      "etiqueta": "Subir por el Pozo a Vado Ceniza",
+      "luz": "#72e0ee"
+    },
+    "salida_alto_sello_vega_cuarzo": {
+      "zona": "alto_sello",
+      "x": 0,
+      "z": 19.6,
+      "a": "vega_cuarzo",
+      "llegaX": 0,
+      "llegaZ": -16.5,
+      "etiqueta": "Volver a Vega de Cuarzo",
+      "luz": "#72e0ee"
+    },
+    "salida_cripta_ceniza_prados_ceniza": {
+      "zona": "cripta_ceniza",
+      "x": 19.5,
+      "z": 0,
+      "a": "prados_ceniza",
+      "llegaX": -16.2,
+      "llegaZ": 0,
+      "etiqueta": "Volver a Prados de Ceniza",
+      "luz": "#ff7838"
+    },
+    "salida_cripta_ceniza_camara_horno": {
+      "zona": "cripta_ceniza",
+      "x": -13,
+      "z": 15,
+      "a": "camara_horno",
+      "llegaX": 0,
+      "llegaZ": 17,
+      "etiqueta": "Entrar a la Cámara del Horno",
+      "luz": "#ff7a38"
+    },
+    "salida_capilla_escarcha_sendero_molino": {
+      "zona": "capilla_escarcha",
+      "x": 0,
+      "z": -19.5,
+      "a": "sendero_molino",
+      "llegaX": 0,
+      "llegaZ": 16.2,
+      "etiqueta": "Volver a Sendero del Molino",
+      "luz": "#6ee8ff"
+    },
+    "salida_capilla_escarcha_abside_coro": {
+      "zona": "capilla_escarcha",
+      "x": 3,
+      "z": 15,
+      "a": "abside_coro",
+      "llegaX": 0,
+      "llegaZ": 17,
+      "etiqueta": "Entrar al Ábside del Coro",
+      "luz": "#6ee8ff"
+    },
+    "salida_claustro_juicio_vega_cuarzo": {
+      "zona": "claustro_juicio",
+      "x": -19.5,
+      "z": 0,
+      "a": "vega_cuarzo",
+      "llegaX": 16.2,
+      "llegaZ": 0,
+      "etiqueta": "Volver a Vega de Cuarzo",
+      "luz": "#c87aff"
+    },
+    "salida_claustro_juicio_cumbres_heladas": {
+      "zona": "claustro_juicio",
+      "x": -10,
+      "z": -19.5,
+      "a": "cumbres_heladas",
+      "llegaX": 0.5,
+      "llegaZ": 16.5,
+      "etiqueta": "Subir a las Cumbres Heladas",
+      "luz": "#a8dcff",
+      "radio": 2
+    },
+    "salida_minas_cuarzo_sima_cuarzo": {
+      "zona": "minas_cuarzo",
+      "x": 0,
+      "z": 19.5,
+      "a": "sima_cuarzo",
+      "llegaX": 0,
+      "llegaZ": -16.4,
+      "etiqueta": "Volver a la Sima de Cuarzo",
+      "luz": "#58c8f0"
+    },
+    "salida_marisma_sal_vado_ceniza": {
+      "zona": "marisma_sal",
+      "x": 18,
+      "z": 0,
+      "a": "vado_ceniza",
+      "llegaX": -15.4,
+      "llegaZ": 3.2,
+      "etiqueta": "Volver a Vado Ceniza",
+      "luz": "#72e0ee"
+    },
+    "salida_marisma_sal_balsa_hundida": {
+      "zona": "marisma_sal",
+      "x": -1,
+      "z": 15,
+      "a": "balsa_hundida",
+      "llegaX": 0,
+      "llegaZ": 17,
+      "etiqueta": "Bajar a la Balsa Hundida",
+      "luz": "#ffb8c8"
+    },
+    "salida_cumbres_heladas_claustro_juicio": {
+      "zona": "cumbres_heladas",
+      "x": 0,
+      "z": 19.5,
+      "a": "claustro_juicio",
+      "llegaX": -10,
+      "llegaZ": -16.4,
+      "etiqueta": "Bajar al Claustro del Juicio",
+      "luz": "#c87aff"
+    },
+    "salida_bosque_petrificado_vado_ceniza": {
+      "zona": "bosque_petrificado",
+      "x": 0,
+      "z": -19.4,
+      "a": "vado_ceniza",
+      "llegaX": 0,
+      "llegaZ": 16.2,
+      "etiqueta": "Volver a Vado Ceniza",
+      "luz": "#72e0ee"
+    },
     "salida_balsa_hundida_marisma_sal": {
       "zona": "balsa_hundida",
       "x": 0,

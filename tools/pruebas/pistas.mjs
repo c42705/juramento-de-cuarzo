@@ -64,8 +64,8 @@ const PISTAS = [
     inter: 'pagina_libro_sello',
     dialogo: 'abadesa_pagina_encontrada',
     pre: 'velas',
-    es: 'Falta una hoja en el Libro. Léela antes de subir.',
-    en: 'A page is missing from the Book. Read it before you climb.',
+    es: 'Quien suba al altar debería saber lo que dice.',
+    en: 'Whoever climbs to the altar should know what it says.',
   },
   {
     mision: 'sq_peaks',
@@ -88,8 +88,8 @@ const PISTAS = [
     zona: 'altar_helado',
     inter: 'shrine_frost_fang',
     dialogo: 'altar_helado_pista',
-    es: 'Tres armas nacieron del Juramento: alba, escarcha y noche. Llévalas juntas al altar.',
-    en: 'Three weapons were born of the Oath: dawn, frost, and night. Bring them together to the altar.',
+    es: 'Tres armas sirven al Juramento: alba, escarcha y noche. Llévalas juntas al altar.',
+    en: 'Three weapons serve the Oath: dawn, frost, and night. Bring them together to the altar.',
   },
 ];
 
