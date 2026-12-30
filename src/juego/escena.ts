@@ -17,6 +17,7 @@ import type { EstiloMundo } from '../data/estilos';
 import { atlasJefe, atlasesJefe } from '../systems/jefeRig';
 import { ATLAS_BICHO, ATLAS_SUBJEFE, ATLAS_SUBJEFE_LLAVES, atlasSubjefeDe } from '../systems/bichoRig';
 import { cargaFachada } from '../world/zonas/fachadaCatedral';
+import { creaMaterialesCapilla } from '../world/zonas/capillaExterior';
 import type { ZoneId } from '../types';
 import type { MusicaZona } from '../systems/audio';
 import { muestraLogoZona } from '../ui/hud/logos';
@@ -714,6 +715,9 @@ export async function precalientaMateriales(this: JuramentoGame): Promise<void> 
     new THREE.MeshStandardMaterial({ map: mapA, emissiveMap: mapB, emissive: 0xffffff, emissiveIntensity: 1.5, alphaTest: 0.5, vertexColors: true, side: S, roughness: 0.92 }),
   ];
   for (const m of extra) m.userData.shared = true;
+  const matsCapilla = Object.values(creaMaterialesCapilla(esc, mapA, mapB, mapA, mapB));
+  for (const m of matsCapilla) m.userData.shared = true;
+  extra.push(...matsCapilla);
   if (esc.map.mata) extra.push(esc.begin(new THREE.Group()).grassMat());
   extra.push(esc.crystalMaterial(0xffffff));
   // Materiales de efectos, estado, botin, proyectil y halo: se calientan en calientaPorPartes para no compilar en pelea

@@ -316,3 +316,36 @@ Metas: ningún cuadro > 150 ms (**cumplida**, máx. 77,4 ms) y mediana CPU < 16 
 | `raiz_padre` peor cuadro (ms) | 83,4 / 85,4 / 92,0 | **85,4** | 95,6 / 97,4 / 88,1 | **95,6** | **+10,2** (subida única de `subjefes_llaves.webp` 2048×1188 en `onImageLoad`) |
 
 Capturas verificadas visualmente iguales antes y después en `vega_cuarzo`, `sima_cuarzo`, `raiz_padre` y `bosque_petrificado` (`.pruebas/cap95/`).
+
+---
+
+# Encargo 96: tirón de la capilla en `sendero_molino` y barra `#grieta-barra`
+
+Medido en Chrome headless `--use-angle=gl`, 1600×900, `.pruebas/lead.html`, esperando `game.interno.todoPrecalentado` antes de entrar por primera vez a `sendero_molino` (**3 corridas antes y 3 después**).
+
+## 1. Precalentamiento de la capilla (`sendero_molino`)
+
+- **Causa**: los 5 materiales con recorte de oclusión en `src/world/zonas/capillaExterior.ts` (`capilla_piedra_ocl`, `capilla_teja_pizarra_ocl`, `capilla_nieve_ocl`, `capilla_centro_ocl`, `capilla_vid_ocl`) no estaban en `precalientaMateriales()` (`src/juego/escena.ts`) y compilaban 5 programas al entrar a `sendero_molino`.
+- **Cambio**: se extrajo `creaMaterialesCapilla(esc, mapCentro, mapCentroLuz, mapTramo, mapTramoLuz)` en `src/world/zonas/capillaExterior.ts` y se agregaron los 5 materiales (`userData.shared = true`) a `extra` en `precalientaMateriales()` para compilarse junto con `calientaPorPartes()` (igual que `matMancha` y `cargaFachada`). No hizo falta repartir geometrías porque `loadZone` ya rondaba 80–102 ms y no había ningún cuadro > 150 ms tras eliminar los 5 enlaces de shader.
+
+| Métrica (`sendero_molino`, 3 corridas) | Antes | Med. antes | Después | Med. después | Cambio |
+|---|---:|---:|---:|---:|---:|
+| `prog0 → prog1` (`+prog`) | `153→158` (`+5`) ×3 | **+5** | `163→163` (`0`) ×3 | **0** | **−5** |
+| `gl.linkProgram` al entrar | `5 / 5 / 5` | **5** | `0 / 0 / 0` | **0** | **−5** |
+| `tex0 → tex1` (`+tex`) | `102→103` (`+1`) ×3 | **+1** | `103→103` (`0`) ×3 | **0** | **−1** |
+| `loadZone` (ms) | `102,2 / 93,4 / 77,0` | **93,4** | `80,9 / 85,2 / 84,1` | **84,1** | **−10,0 %** |
+| Peor cuadro en 5 s (`maxGap`, ms) | `633,3 / 583,3 / 550,1` | **583,3** | `83,4 / 100,0 / 83,3` | **83,4** | **−85,7 %** |
+
+Metas: **0 programas nuevos** (cumplida) y **ningún cuadro > 150 ms** (cumplida, máx. **100,0 ms**). Aspecto visual verificado igual en `.pruebas/cap96/capilla_antes.png` y `.pruebas/cap96/capilla_despues.png`.
+
+## 2. Barra `#grieta-barra` y pruebas
+
+- `src/juego/capillaGrieta.ts`: `actualizaBarraGrieta` ahora limita la posición de `#grieta-barra` (sin modificar su CSS) al espacio libre entre `#minimapa` y `#aro` y dentro de `#viewport-16x9` con margen de `4 px` (en `390x844`, escenario `390x219`, `#minimapa` termina en `x=132`, `#aro` empieza en `x=238` y la barra de `96 px` queda en `[136..234]`).
+- `tools/pruebas/pantallas.mjs`: se añadieron comprobaciones de visibilidad, bordes y solape de `#grieta-barra` en ambos extremos (`juego_grieta_aro` con Sela en `(-12, 17)` y `juego_grieta_minimapa` en `(4, 17)`) para los 4 tamaños e idiomas ES/EN. Además se amplió de 40 a 120 iteraciones la espera de la transición CSS de `0,3 s` de `#quest-tracker` al abrir `#boss-hud` en el paso `jefe`, ya que `calientaPorPartes()` seguía corriendo y dejaba `#quest-tracker` a media transición (`opacity: 0.42` / `0.65`) al agotar 1 s, sin aflojar ninguna comprobación de solape ni visibilidad.
+- Pruebas finales:
+  - `npm run -s check`: sin errores.
+  - `pantallas.mjs` ×3 seguidas: `RESUMEN pantallas: 0 fallos · errores: 0` en las 3 corridas.
+  - `capilla.mjs`: `RESUMEN capilla.mjs: 25 ok, 0 fallos`.
+  - `sombreadores.mjs`: `RESULTADO sombreadores: 237 programas, 20 zonas, 23 rivales, 0 fallos`.
+  - `fugas.mjs`: `Delta vuelta 1 -> 6: geo 0, tex 0, prog 0, heap 0.89 MB, escuchas win/doc 0/0` (`195 geo / 128 tex / 163 prog`), `RESULTADO: BIEN`.
+  - `interfaz.mjs`: `RESULTADO interfaz: 0 fallos`.
