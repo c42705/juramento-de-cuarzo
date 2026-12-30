@@ -29,6 +29,7 @@ function creaMat(additive: boolean): THREE.ShaderMaterial {
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
+    forceSinglePass: true,
     blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
   });
   mat.userData.shared = true;

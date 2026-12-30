@@ -9,6 +9,7 @@ import { botonEspecial } from '../tutorial';
 import { colorRareza, rareza } from '../objetos';
 import { logoPerfectDodge } from './logos';
 import type { GameHUD } from '../hud';
+import { precalientaBossHud } from './combate';
 
 /** Objetos conseguidos, avisos cortos y pantalla de titulo */
 
@@ -168,6 +169,8 @@ export function showTitle(this: GameHUD, visible: boolean, showHud = !visible): 
   this.hudEl.classList.toggle('visible', showHud);
   if (visible) {
     this.syncTitleFocus();
+  } else if (showHud) {
+    precalientaBossHud.call(this);
   }
 }
 

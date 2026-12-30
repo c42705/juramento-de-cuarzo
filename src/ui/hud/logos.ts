@@ -140,6 +140,11 @@ export function dibujaFlotante(el: HTMLElement, texto: string, tipo: TipoFlotant
 
 let quitaAnuncio = 0;
 let esperaNivel = 0;
+let onCambioAnuncio: (() => void) | null = null;
+/** Registra una funcion para invalidar la cache de geometria de #anuncio solo cuando cambia */
+export function alCambiarAnuncio(cb: () => void): void {
+  onCambioAnuncio = cb;
+}
 
 /** Devuelve false si el texto no es un anuncio. El nuevo sustituye al anterior: nunca hay dos a la vez. */
 export function muestraAnuncio(texto: string): boolean {
@@ -166,7 +171,8 @@ export function muestraAnuncio(texto: string): boolean {
     t.className = a.tono;
     t.textContent = texto;
     capa.replaceChildren(t);
-    quitaAnuncio = window.setTimeout(() => capa.replaceChildren(), 1000);
+    onCambioAnuncio?.();
+    quitaAnuncio = window.setTimeout(() => { capa.replaceChildren(); onCambioAnuncio?.(); }, 1000);
     return true;
   }
   const im = new Image();
@@ -177,10 +183,12 @@ export function muestraAnuncio(texto: string): boolean {
     t.className = im.className;
     t.textContent = texto;
     im.replaceWith(t);
+    onCambioAnuncio?.();
   };
   im.src = rutaAsset(`${BASE}${archivo}.png`);
   capa.replaceChildren(im);
-  quitaAnuncio = window.setTimeout(() => capa.replaceChildren(), 1000);
+  onCambioAnuncio?.();
+  quitaAnuncio = window.setTimeout(() => { capa.replaceChildren(); onCambioAnuncio?.(); }, 1000);
   return true;
 }
 

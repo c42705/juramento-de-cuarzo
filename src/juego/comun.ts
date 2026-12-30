@@ -285,6 +285,7 @@ export function createOcclusionSilhouetteMaterial(
     depthFunc: THREE.GreaterDepth,
     depthWrite: false,
     side: THREE.DoubleSide,
+    forceSinglePass: true,
     uniforms: {
       uMap: { value: tex },
       uColor: { value: new THREE.Color(colorHex) },

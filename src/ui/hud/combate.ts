@@ -1,6 +1,6 @@
 import { t as _t } from '../../i18n/index';
 import { rutaAsset } from '../../systems/rutas';
-import { dibujaFlotante, muestraAnuncio } from './logos';
+import { alCambiarAnuncio, dibujaFlotante, muestraAnuncio } from './logos';
 import { ITEMS } from '../../data/items';
 import { huecosDe } from '../../data/hechizosArma';
 import { getTrackedQuests } from '../../data/quests';
@@ -35,6 +35,42 @@ function armaCarasAro(hud: GameHUD, p: PersistentProgress, objetos: boolean, reb
 export function precalientaAro(this: GameHUD, p: PersistentProgress): void {
   const caras = armaCarasAro(this, p, false, 0, false);
   this.aro.calienta(p, caras, this.conMando);
+}
+
+let bossHudCalentado = false;
+/** Decodifica las imagenes y rasteriza #boss-hud una vez a opacidad casi nula para evitar el tiron GPU en el primer jefe. */
+export function precalientaBossHud(this: GameHUD): void {
+  if (bossHudCalentado) return;
+  const el = this.bossHudEl;
+  if (!el || el.classList.contains('visible')) return;
+  bossHudCalentado = true;
+  const imgs = [...el.querySelectorAll<HTMLImageElement>('img')];
+  void Promise.all(imgs.map((im) => im.decode?.().catch(() => {}) ?? Promise.resolve())).then(() => {
+    if (el.classList.contains('visible')) return;
+    const st = el.style;
+    const prevTransition = st.transition;
+    const prevDisplay = st.display;
+    const prevOpacity = st.opacity;
+    const prevVisibility = st.visibility;
+    const prevWillChange = st.willChange;
+    st.transition = 'none';
+    st.willChange = 'opacity';
+    st.display = 'flex';
+    st.opacity = '0.001';
+    st.visibility = 'visible';
+    const restaura = (): void => {
+      st.transition = prevTransition;
+      st.willChange = prevWillChange;
+      st.display = prevDisplay;
+      st.opacity = prevOpacity;
+      st.visibility = prevVisibility;
+    };
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => requestAnimationFrame(restaura));
+    } else {
+      window.setTimeout(restaura, 34);
+    }
+  });
 }
 
 export function pulsePlayerStatus(this: GameHUD, type: StatusType): void {
@@ -157,17 +193,13 @@ function apila(x: number, y: number, w: number, h: number): { x: number; y: numb
 let anuncioRectCache: DOMRect | null = null;
 let anuncioRectValido = false;
 const medidasFlotantes = new Map<string, { w: number; h: number }>();
+alCambiarAnuncio(() => { anuncioRectValido = false; });
 
 function leeAnuncioRect(): DOMRect | null {
   if (!anuncioRectValido) {
     anuncioRectValido = true;
     const node = document.querySelector('#anuncio > *');
     anuncioRectCache = node ? node.getBoundingClientRect() : null;
-    if (typeof requestAnimationFrame === 'function') {
-      requestAnimationFrame(() => { anuncioRectValido = false; });
-    } else {
-      window.setTimeout(() => { anuncioRectValido = false; }, 16);
-    }
   }
   return anuncioRectCache;
 }

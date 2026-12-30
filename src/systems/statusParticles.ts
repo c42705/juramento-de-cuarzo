@@ -60,6 +60,12 @@ const _cStart = new THREE.Color();
 const _cMid = new THREE.Color();
 const _cEnd = new THREE.Color();
 const _cOut = new THREE.Color();
+const ATTR_DINAMICOS = ['aOffset', 'aColor', 'aParams'] as const;
+const ATTR_ESTATICOS = ['aForma', 'aExtra'] as const;
+function primerLibre(lista: SimParticle[]): SimParticle | undefined {
+  for (let i = 0; i < lista.length; i++) if (!lista[i].active) return lista[i];
+  return undefined;
+}
 export class StatusParticleRig {
   readonly group = new THREE.Group();
   emitting = false;
@@ -78,6 +84,7 @@ export class StatusParticleRig {
   private sparkParticles: SimParticle[] = [];
   private sparkLayer: ReturnType<typeof createBillboardLayer>;
   private sparkSpawnAccum = 0;
+  private sparkDirty = false;
   private ultimasVivas = 0;
   private disposed = false;
 
@@ -166,6 +173,7 @@ export class StatusParticleRig {
       }
     }
     if (spawned > 0) {
+      this.sparkDirty = true;
       this.group.visible = true;
     }
   }
@@ -266,6 +274,8 @@ export class StatusParticleRig {
 
   update(dt: number): void {
     // 1. Spawn new particles when emitting
+    let spawnoBase = false;
+    let spawnoSpark = false;
     if (this.emitting && this.activeKinds.length > 0) {
       const avgLife = 0.5;
       const cant = this.activeKinds.reduce((n, k) => n + cantidadDeEstado(k), 0) / Math.max(1, this.activeKinds.length);
@@ -284,11 +294,12 @@ export class StatusParticleRig {
       while (this.baseSpawnAccum >= 1) {
         this.baseSpawnAccum -= 1;
         if (activasBase >= maxBase) break;
-        const slot = this.baseParticles.find((p) => !p.active);
+        const slot = primerLibre(this.baseParticles);
         if (slot) {
           const kind = this.pickNextActiveKind();
           this.spawnParticle(slot, STATUS_PARTICLE_PRESETS[kind] ?? STATUS_PARTICLE_PRESETS.burn, false, 1.0, kind);
           activasBase++;
+          spawnoBase = true;
         } else {
           break;
         }
@@ -298,11 +309,12 @@ export class StatusParticleRig {
       while (this.sparkSpawnAccum >= 1) {
         this.sparkSpawnAccum -= 1;
         if (activasSpark >= maxSpark) break;
-        const slot = this.sparkParticles.find((p) => !p.active);
+        const slot = primerLibre(this.sparkParticles);
         if (slot) {
           const kind = this.pickNextActiveKind();
           this.spawnParticle(slot, STATUS_PARTICLE_PRESETS[kind] ?? STATUS_PARTICLE_PRESETS.burn, true, 1.0, kind);
           activasSpark++;
+          spawnoSpark = true;
         } else {
           break;
         }
@@ -439,13 +451,24 @@ export class StatusParticleRig {
     this.baseLayer.mesh.visible = vivasBase > 0;
     this.sparkLayer.mesh.visible = vivasSpark > 0;
     if (vivasBase > 0) {
-      for (const k of ['aOffset', 'aColor', 'aParams', 'aForma', 'aExtra']) {
-        (this.baseLayer.geo.getAttribute(k) as THREE.InstancedBufferAttribute).needsUpdate = true;
+      for (let i = 0; i < ATTR_DINAMICOS.length; i++) {
+        (this.baseLayer.geo.getAttribute(ATTR_DINAMICOS[i]) as THREE.InstancedBufferAttribute).needsUpdate = true;
+      }
+      if (spawnoBase || this.ultimasVivas === 0) {
+        for (let i = 0; i < ATTR_ESTATICOS.length; i++) {
+          (this.baseLayer.geo.getAttribute(ATTR_ESTATICOS[i]) as THREE.InstancedBufferAttribute).needsUpdate = true;
+        }
       }
     }
     if (vivasSpark > 0) {
-      for (const k of ['aOffset', 'aColor', 'aParams', 'aForma', 'aExtra']) {
-        (this.sparkLayer.geo.getAttribute(k) as THREE.InstancedBufferAttribute).needsUpdate = true;
+      for (let i = 0; i < ATTR_DINAMICOS.length; i++) {
+        (this.sparkLayer.geo.getAttribute(ATTR_DINAMICOS[i]) as THREE.InstancedBufferAttribute).needsUpdate = true;
+      }
+      if (spawnoSpark || this.ultimasVivas === 0 || this.sparkDirty) {
+        this.sparkDirty = false;
+        for (let i = 0; i < ATTR_ESTATICOS.length; i++) {
+          (this.sparkLayer.geo.getAttribute(ATTR_ESTATICOS[i]) as THREE.InstancedBufferAttribute).needsUpdate = true;
+        }
       }
     }
   }
