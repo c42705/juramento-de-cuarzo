@@ -292,6 +292,7 @@ try {
   await J(`g.loadZone('vado_ceniza',0,6);for(const e of g.enemies){e.dead=true;try{g.scene.remove(e.group)}catch{}}g.enemies=[];g.closeMenu?.(false);g.closeShop?.(false);if(g.screen==='dialogue')g.closeDialogue?.(true);g.screen='playing';g.paused=false;
     g.playerStatuses=[{type:'brine',remaining:30},{type:'petrify',remaining:30,charges:2},{type:'silence',remaining:30},{type:'bleed',remaining:30}];g.statusProtection={};p.hp=p.maxHp;game.sim(0.05);return true`);
   await w(700);
+  fs.mkdirSync(`${R}/.pruebas/estados`, { recursive: true });
   fs.writeFileSync(`${R}/.pruebas/estados/juego.png`, Buffer.from((await c('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'));
 
   // Menú donde se explican los estados + captura
