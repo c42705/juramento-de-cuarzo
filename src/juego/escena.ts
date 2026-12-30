@@ -15,7 +15,8 @@ import { precalientaHaloBicho } from './bichos';
 import { daForma, FORMA } from '../systems/formas';
 import type { EstiloMundo } from '../data/estilos';
 import { atlasJefe, atlasesJefe } from '../systems/jefeRig';
-import { ATLAS_BICHO, ATLAS_SUBJEFE, ATLAS_SUBJEFE_LLAVES } from '../systems/bichoRig';
+import { ATLAS_BICHO, ATLAS_SUBJEFE, ATLAS_SUBJEFE_LLAVES, atlasSubjefeDe } from '../systems/bichoRig';
+import { cargaFachada } from '../world/zonas/fachadaCatedral';
 import type { ZoneId } from '../types';
 import type { MusicaZona } from '../systems/audio';
 import { muestraLogoZona } from '../ui/hud/logos';
@@ -309,6 +310,7 @@ export function buildPlayerRig(this: JuramentoGame): void {
     transparent: true,
     alphaTest: 0.45,
     side: THREE.DoubleSide,
+    forceSinglePass: true,
     roughness: 0.85,
     metalness: 0.05,
     emissive: new THREE.Color(0x000000),
@@ -439,8 +441,17 @@ export function montaDecorado(this: JuramentoGame, zoneId: ZoneId): BuiltZone {
 export function cargaAtlasSubjefes(this: JuramentoGame, ruta: string = ATLAS_SUBJEFE): THREE.Texture {
   let tex = this.spriteTexCache.get(ruta);
   if (!tex) {
-    tex = this.texLoader.load(ruta, (t) => { t.colorSpace = THREE.SRGBColorSpace; this.renderer.initTexture(t); });
+    tex = this.texLoader.load(ruta, (t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.magFilter = THREE.NearestFilter;
+      t.minFilter = THREE.NearestFilter;
+      t.generateMipmaps = false;
+      this.renderer.initTexture(t);
+    });
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.NearestFilter;
+    tex.generateMipmaps = false;
     this.spriteTexCache.set(ruta, tex);
   }
   return tex;
@@ -525,8 +536,9 @@ export function loadZone(this: JuramentoGame, zoneId: ZoneId, spawnX: number, sp
   // Spawn NPCs
   this.creaNpcs(built);
 
-  // El atlas de subjefes se carga solo al entrar en su sala
-  if (subjefeDeZona(zoneId)) cargaAtlasSubjefes.call(this);
+  // El atlas del subjefe se carga solo al entrar en su sala (y solo el que usa ese subjefe)
+  const subZona = subjefeDeZona(zoneId);
+  if (subZona) cargaAtlasSubjefes.call(this, atlasSubjefeDe(subZona.id));
 
   // Spawn enemies & bosses
   for (const sp of refuerza(built, this.progress, [spawnX, spawnZ], (s) => ENEMY_ARCHETYPES[s.kind].isBoss)) {
@@ -640,12 +652,12 @@ export async function precalientaMateriales(this: JuramentoGame): Promise<void> 
   const S = THREE.DoubleSide;
 
   // Cristal de rivales/custodios (brilloCristal): mismo material que crea spawnEnemy
-  const matCristal = new THREE.MeshStandardMaterial({ map: mapA, transparent: true, alphaTest: 0.3, side: S, roughness: 0.8, emissive: 0x000000, emissiveMap: mapB });
+  const matCristal = new THREE.MeshStandardMaterial({ map: mapA, transparent: true, alphaTest: 0.3, side: S, forceSinglePass: true, roughness: 0.8, emissive: 0x000000, emissiveMap: mapB });
   brilloCristal(matCristal, this.relojJefe);
   matCristal.userData.shared = true;
   mats.add(matCristal);
   // NPC y enemigos sin esqueleto: material con contraluz (addRimLight)
-  const matNpc = new THREE.MeshStandardMaterial({ map: mapA, transparent: true, alphaTest: 0.45, side: S, roughness: 0.85 });
+  const matNpc = new THREE.MeshStandardMaterial({ map: mapA, transparent: true, alphaTest: 0.45, side: S, forceSinglePass: true, roughness: 0.85 });
   addRimLight(matNpc);
   matNpc.userData.shared = true;
   mats.add(matNpc);
@@ -668,6 +680,9 @@ export async function precalientaMateriales(this: JuramentoGame): Promise<void> 
     new THREE.MeshBasicMaterial({ map: mapA }),
     new THREE.MeshBasicMaterial({ map: mapA, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }),
     new THREE.MeshBasicMaterial({ map: mapA, transparent: true, side: S, depthWrite: false, blending: THREE.AdditiveBlending }),
+    new THREE.MeshBasicMaterial({ map: mapA, transparent: true, side: S, forceSinglePass: true, depthWrite: false, blending: THREE.AdditiveBlending }),
+    new THREE.MeshBasicMaterial({ map: mapA, transparent: true, side: S, forceSinglePass: true, depthWrite: false }),
+    new THREE.MeshBasicMaterial({ map: mapA, vertexColors: true, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending, side: S, forceSinglePass: true }),
     new THREE.MeshBasicMaterial({ map: mapA, transparent: true, alphaTest: 0.1, side: S, depthWrite: false }),
     new THREE.MeshBasicMaterial({ map: mapA, side: S }),
     new THREE.MeshBasicMaterial({ map: mapA, side: THREE.BackSide }),
@@ -742,6 +757,8 @@ export async function calientaPorPartes(this: JuramentoGame): Promise<void> {
   }
   precalientaIconosBotin.call(this);
   precalientaAro.call(this.hud, this.progress);
+  void cargaFachada().then((t) => { for (const x of Object.values(t)) this.renderer.initTexture(x); }).catch(() => {});
+  for (const im of document.querySelectorAll<HTMLImageElement>('#boss-hud img')) void im.decode?.().catch(() => {});
   materialesListos = true;
   if (this.currentZone) programaPreparacion(this.currentZone.id, this.textures, this.progress, creaSubidorGeo(this, () => { this.todoPrecalentado = true; }));
   else this.todoPrecalentado = true;

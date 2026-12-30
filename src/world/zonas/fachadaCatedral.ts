@@ -222,6 +222,7 @@ export function fachadaCatedral(o: Obra): void {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
+    forceSinglePass: true,
   });
 
   let liberada = false;

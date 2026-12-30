@@ -247,3 +247,72 @@ Detalle del fotograma 1 en `bosque_petrificado` (`perfil_bosque2.mjs`, antes →
 
 - La meta de 120 ms en la primera entrada a `bosque_petrificado` se cumplió con margen (**187 → 64 ms**), y Marisma (73 → 63), Minas (65 → 63) y Cumbres (72 → 53) mejoraron también sin alargar la carga inicial más de 0,3 s (+0,15 s).
 - Margen adicional no necesario por ahora: `MaskPainter.read()` (`getImageData` 512×512, ~9–14 ms) y `grassChunks` (~15 ms totales) en `bosque_petrificado` siguen ejecutándose al entrar; y `preparaCeldas` en `preparador.ts` construye todas las celdas de `troncos` en un solo turno idle (~41 ms en segundo plano durante Vado).
+
+---
+
+# Encargo 95: tirones en Bosque (`enjambre`), programas en Vega y entradas de Sima / Raíz Padre
+
+Medido en Chrome headless `--use-angle=gl`, 1600×900, calidad fija 1.0, con la máquina libre (carga ~2,6–4,3), alternando **3 corridas antes** (`.pruebas/antes95.html`) y **3 corridas después** (`.pruebas/desp95.html`).
+
+## Hallazgos medidos antes de tocar
+
+1. **Bosque Petrificado (`enjambre` con 12 y 22 enemigos)**:
+   - Con la máquina libre no se reprodujeron cuadros de 850–1.178 ms (en la línea base el máximo con 12 fue **74,7–153,5 ms** y con 22 fue **28,5–40,4 ms**; los 850–1.178 ms previos coincidieron con carga externa del equipo).
+   - Perfil CDP (`bosque_petrificado:22`, 25 737 muestras): `getParameters` **6,2 %** + `getProgram` **3,9 %** + `setProgram` **2,1 %** = **12,2 %** del total (~25 % de JS activo), `BichoRig.update` **3,0 %**, `getBoundingClientRect` **1,3 %**, `bufferSubData` **0,9 %** + `upload` **0,7 %**.
+   - Causa principal: en Three.js 0.186, los materiales `transparent: true, side: THREE.DoubleSide` sin `forceSinglePass: true` (`statusParticles` base/spark, `spriteMesh` de Sela/enemigos/NPC, `silhouetteMesh`, `tRing`, `COIN_RING_MAT`, `poolLootRing`) se dibujan en **dos pasadas** (`BackSide` y `FrontSide`) ejecutando `material.needsUpdate = true` dos veces por cuadro y disparando `getParameters`/`getProgram`/`setProgram`.
+   - Además, `StatusParticleRig.update` subía los 5 atributos (incluidos `aForma` y `aExtra`, que son fijos tras nacer) en cada cuadro (~202–257 `bufferSubData`/cuadro con 22 enemigos) y creaba arreglos/closures por cuadro (`GC > 2 ms`: **16 eventos / 84,1 ms** con 12 enemigos).
+   - `spawnFloatingNumber` invalidaba la caché de `#anuncio` en cada `requestAnimationFrame`, forzando `getBoundingClientRect()` tras `appendChild`.
+   - En la primera escena `n=12` persiste un único cuadro de **70,6–77,4 ms** (`outside` sin evento > 18 ms en `devtools.timeline`/`v8`/`gpu`).
+2. **`vega_cuarzo` (+2 programas al entrar)**:
+   - `matMancha` en `src/world/zonas/fachadaCatedral.ts` (`MeshBasicMaterial` con `map`, `vertexColors: true`, `transparent: true`, `depthWrite: false`, `blending: THREE.AdditiveBlending`, `side: THREE.DoubleSide`) no estaba precalentado en `precalientaMateriales()` y compilaba **2 programas** (`FrontSide` y `BackSide`/`flipSided`: máscaras `8389632,8389635` y `8389632,8393731`).
+   - Además, `fachada_centro.webp` (16,7 ms), `fachada_tramo.webp` (10,2 ms) y `fachada_tramo_luz.webp` (5,7 ms) se subían a GPU al entrar.
+3. **`sima_cuarzo` (peor cuadro en 5 s)**:
+   - Traza A/B (`Tracing`): sin `#boss-hud` **106,9 ms** (`RendererRasterWorker 101,1 ms`); normal **287,5 ms** (`RendererRasterWorker 287,4 ms`, `RasterDecoderImpl::DoEndRasterCHROMIUM::Flush 285,2 ms`). Misma causa que `#aro` en el encargo 63: la primera rasterización de `#boss-hud` (`bar_frame.png` 430 KB + `filter: drop-shadow`).
+4. **`raiz_padre` (peor entrada / 5 s)**:
+   - `loadZone` tardaba **142,5–158,5 ms** (`8,58 MB` de buffers) por no estar en `PESADAS` (`preparador.ts`).
+   - Además, `escena.ts` llamaba siempre `cargaAtlasSubjefes()` con `ATLAS_SUBJEFE` por defecto (`subjefes.webp`, 2048×724, **50,4 ms** en `onImageLoad` y sin `generateMipmaps = false`) incluso en `raiz_padre`, `veta_madre` y `campanario_viento`, que solo usan `ATLAS_SUBJEFE_LLAVES` (`subjefes_llaves.webp`, 2048×1188, **76–92,5 ms** en `onImageLoad`).
+5. **Hallazgo adicional fuera del alcance del encargo**: `sendero_molino` añade **5 programas** al entrar (materiales con `customProgramCacheKey` `capilla_p`, `capilla_t`, `capilla_n`, `capilla_cent`, `capilla_vid_`, pico `556,2 ms` en el barrido de 20 zonas). No se modificó en este encargo.
+
+## Cambios aplicados
+
+- `src/systems/statusParticlesBillboard.ts`, `src/juego/comun.ts`, `src/juego/enemigosSpawn.ts`, `src/juego/npcs.ts`, `src/juego/botin.ts`, `src/juego/escena.ts`, `src/world/zonas/fachadaCatedral.ts`: `forceSinglePass: true` en materiales planos/billboard/aditivos `transparent + DoubleSide` (`BASE_MAT`, `SPARK_MAT`, `matMancha`, `tRing`, `COIN_RING_MAT`, `poolLootRing`, `selaMesh`, `enemy.spriteMesh`, NPC y `createOcclusionSilhouetteMaterial`).
+- `src/systems/statusParticles.ts`: solo sube `aForma`/`aExtra` cuando nace una partícula o dispara `triggerTickBurst`; reemplaza arreglos literales y `.find(...)` por constantes y bucle simple (0 asignaciones por cuadro).
+- `src/ui/hud/logos.ts` y `src/ui/hud/combate.ts`: invalida `anuncioRectCache` solo cuando cambia `#anuncio` (no en cada `requestAnimationFrame`).
+- `src/juego/escena.ts`: precalienta la variante `matMancha` (`forceSinglePass: true`) y las variantes `forceSinglePass` de `tRing`/botín; precarga texturas de `cargaFachada()` en `calientaPorPartes`; en `loadZone` carga solo `atlasSubjefeDe(subZona.id)` y en `cargaAtlasSubjefes` aplica `NearestFilter` + `generateMipmaps = false`.
+- `src/world/zonas/preparador.ts`: añade `raiz_padre` (`rp`) a `PESADAS`.
+- `src/ui/hud/combate.ts` y `src/ui/hud/avisos.ts`: `precalientaBossHud()` decodifica las imágenes de `#boss-hud` y lo rasteriza 2 cuadros a `opacity: 0.001` al entrar en partida.
+
+## Resultados (3 corridas antes y 3 después, alternadas)
+
+### `bosque_petrificado` (`enjambre.mjs --cantidades=12,22 --ms=8000`)
+
+| Métrica | Antes (3 corridas) | Med. antes | Después (3 corridas) | Med. después | Cambio |
+|---|---:|---:|---:|---:|---:|
+| `n=12` CPU med (ms) | 5,1 / 6,1 / 5,6 | **5,6** | 4,2 / 4,4 / 4,0 | **4,2** | **−25,0 %** |
+| `n=12` CPU p99 (ms) | 11,5 / 16,6 / 12,0 | **12,0** | 10,2 / 11,7 / 9,3 | **10,2** | **−15,0 %** |
+| `n=12` `fmax` (ms) | 89,9 / 153,5 / 88,9 | **89,9** | 76,1 / 77,4 / 70,6 | **76,1** | **−15,4 %** |
+| `n=12` draw calls | 397 / 417 / 407 | **407** | 374 / 363 / 387 | **374** | **−33** |
+| `n=12` FPS | 56,5 / 53,4 / 56,6 | **56,5** | 57,2 / 58,0 / 59,0 | **58,0** | **+1,5** |
+| `n=22` CPU med (ms) | 6,8 / 7,2 / 6,8 | **6,8** | 5,1 / 5,2 / 5,3 | **5,2** | **−23,5 %** |
+| `n=22` CPU p99 (ms) | 12,9 / 13,3 / 12,8 | **12,9** | 12,2 / 11,3 / 10,1 | **11,3** | **−12,4 %** |
+| `n=22` `fmax` (ms) | 40,4 / 28,5 / 33,2 | **33,2** | 35,6 / 33,1 / 30,6 | **33,1** | **−0,3 %** |
+| `n=22` draw calls | 445 / 460 / 447 | **447** | 424 / 397 / 443 | **424** | **−23** |
+| `n=22` FPS | 55,2 / 58,0 / 55,1 | **55,2** | 57,0 / 58,2 / 58,2 | **58,2** | **+3,0** |
+
+En `diag_enjambre.mjs`: `bufferSubData`/cuadro bajó de 137–164 → **106–131** (`n=12`) y 202–257 → **152–183** (`n=22`); eventos `GC > 2 ms` en `n=12` bajaron de 16 (84,1 ms) → **3 (6,9 ms)**.
+Metas: ningún cuadro > 150 ms (**cumplida**, máx. 77,4 ms) y mediana CPU < 16 ms con 12 (**cumplida**, 4,2 ms).
+
+### `vega_cuarzo`, `sima_cuarzo` y `raiz_padre` (primeros 5 s tras entrar)
+
+| Zona / métrica | Antes (3 corridas) | Med. antes | Después (3 corridas) | Med. después | Cambio |
+|---|---:|---:|---:|---:|---:|
+| `vega_cuarzo` `+prog` | 2 / 2 / 2 | **2** | 0 / 0 / 0 | **0** | **−2** |
+| `vega_cuarzo` `glT` (ms) | 59,1 / 55,8 / 60,4 | **59,1** | 18,3 / 18,7 / 19,0 | **18,7** | **−68,4 %** |
+| `vega_cuarzo` peor cuadro (ms) | 102,3 / 108,0 / 104,2 | **104,2** | 51,2 / 57,4 / 59,8 | **57,4** | **−44,9 %** |
+| `sima_cuarzo` peor cuadro (ms) | 169,4 / 185,0 / 199,9 | **185,0** | 36,9 / 58,6 / 35,6 | **36,9** | **−80,1 %** |
+| `raiz_padre` `loadZone` (ms) | 142,5 / 155,9 / 158,5 | **155,9** | 47,5 / 40,6 / 27,4 | **40,6** | **−74,0 %** |
+| `raiz_padre` `glT` (ms) | 137,5 / 135,3 / 144,1 | **137,5** | 89,7 / 95,2 / 76,1 | **89,7** | **−34,8 %** |
+| `raiz_padre` `glB` (MB) | 8,58 / 8,58 / 8,58 | **8,58** | 4,72 / 4,72 / 4,72 | **4,72** | **−45,0 %** |
+| `raiz_padre` peor cuadro (ms) | 83,4 / 85,4 / 92,0 | **85,4** | 95,6 / 97,4 / 88,1 | **95,6** | **+10,2** (subida única de `subjefes_llaves.webp` 2048×1188 en `onImageLoad`) |
+
+Capturas verificadas visualmente iguales antes y después en `vega_cuarzo`, `sima_cuarzo`, `raiz_padre` y `bosque_petrificado` (`.pruebas/cap95/`).

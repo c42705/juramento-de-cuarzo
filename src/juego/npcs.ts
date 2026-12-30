@@ -62,6 +62,7 @@ export function creaNpcs(this: JuramentoGame, built: BuiltZone): void {
       transparent: true,
       alphaTest: 0.45,
       side: THREE.DoubleSide,
+      forceSinglePass: true,
       roughness: 0.85,
     });
     addRimLight(mat);

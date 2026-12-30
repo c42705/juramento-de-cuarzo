@@ -32,6 +32,7 @@ const COIN_RING_MAT = new THREE.MeshBasicMaterial({
   transparent: true,
   opacity: 0.65,
   side: THREE.DoubleSide,
+  forceSinglePass: true,
   depthWrite: false,
   blending: THREE.AdditiveBlending,
 });
@@ -85,6 +86,7 @@ function sacaLootRing(color: number): THREE.MeshBasicMaterial {
     transparent: true,
     opacity: 0.78,
     side: THREE.DoubleSide,
+    forceSinglePass: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });

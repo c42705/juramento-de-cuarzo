@@ -58,6 +58,7 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
     transparent: true,
     alphaTest: 0.4,
     side: THREE.DoubleSide,
+    forceSinglePass: true,
     roughness: 0.8,
     emissive: new THREE.Color(0x000000),
   });
@@ -95,6 +96,7 @@ export function spawnEnemy(this: JuramentoGame, id: string, kind: keyof typeof E
     transparent: true,
     opacity: 0,
     side: THREE.DoubleSide,
+    forceSinglePass: true,
     depthWrite: false,
   });
   const tRing = new THREE.Mesh(TELEGRAPH_GEO, tMat);

@@ -7,6 +7,7 @@ import type { Obra, SharedTextures } from './comun';
 import { cumbresHeladas } from './cumbresHeladas';
 import { marismaSal } from './marismaSal';
 import { minasCuarzo } from './minasCuarzo';
+import { raizPadre } from './raizPadre';
 import { geosCacheadas, tieneGeoFija } from './piezas';
 
 /** Zonas con geometria pesada que conviene preparar en ratos libres antes de su primera visita. */
@@ -15,8 +16,9 @@ const PESADAS: Partial<Record<ZoneId, { fn: (o: Obra) => void; pref: string }>> 
   marisma_sal: { fn: marismaSal, pref: 'marisma_sal' },
   minas_cuarzo: { fn: minasCuarzo, pref: 'mq' },
   cumbres_heladas: { fn: cumbresHeladas, pref: 'ch' },
+  raiz_padre: { fn: raizPadre, pref: 'rp' },
 };
-const ORDEN_PESADAS: ZoneId[] = ['bosque_petrificado', 'marisma_sal', 'minas_cuarzo', 'cumbres_heladas'];
+const ORDEN_PESADAS: ZoneId[] = ['bosque_petrificado', 'marisma_sal', 'minas_cuarzo', 'cumbres_heladas', 'raiz_padre'];
 const PRESUPUESTO_MS = 10;
 
 const hechas = new Set<string>();
