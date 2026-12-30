@@ -3,6 +3,7 @@
 import { crearPerfil, registrarNavegador, limpiarPerfil } from './perfil.mjs';
 import { spawn } from 'child_process'; import fs from 'fs'; import path from 'path';
 const R = path.resolve(import.meta.dirname, '../..'), O = R + '/.pruebas/objetos', w = (ms) => new Promise((r) => setTimeout(r, ms));
+fs.mkdirSync(O, { recursive: true });
 const PW = 9300 + process.pid % 200, PD = PW + 300, perfil = crearPerfil();
 const srv = spawn('python3', ['-I', '-m', 'http.server', PW, '--bind', '127.0.0.1', '--directory', R], { stdio: 'ignore' });
 const ch = spawn('google-chrome', ['--headless=new', `--remote-debugging-port=${PD}`, `--user-data-dir=${perfil}`, '--window-size=1920,1167', '--mute-audio', '--no-first-run', '--ignore-gpu-blocklist', '--use-angle=gl', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', 'about:blank'], { stdio: 'ignore' });

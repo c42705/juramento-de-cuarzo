@@ -74,6 +74,17 @@ const ACTIONS: Record<SelaAction, ActionDef> = {
  * Compone a Sela por capas (cuerpo / arma / brazo) en un lienzo pequeno que usan el sprite,
  * la silueta de oclusion y las estelas. Solo redibuja cuando cambia el cuadro o el equipo.
  */
+const ALIAS_CUERPO: Record<string, string> = {
+  cloister_brigandine: 'sentinel_cuirass',
+  gallery_plates: 'frost_mantle',
+  bell_mail: 'frost_mantle',
+};
+const ALIAS_ARMA: Record<string, string> = {
+  gray_resin_blade: 'ash_greatsword',
+  deep_vein_saber: 'salt_saber',
+  high_watch_blade: 'quartz_estoc',
+};
+
 export class SelaRig {
   readonly canvas = document.createElement('canvas');
   readonly texture: THREE.CanvasTexture;
@@ -142,8 +153,10 @@ export class SelaRig {
 
   /** Carga solo lo equipado; mientras llega, se sigue viendo lo anterior. */
   async equip(armor: ArmorId, weapon: WeaponId): Promise<void> {
-    const a = armor.slice('armor.'.length);
-    const w = weapon.slice('weapon.'.length);
+    const aRaw = armor.slice('armor.'.length);
+    const wRaw = weapon.slice('weapon.'.length);
+    const a = ALIAS_CUERPO[aRaw] ?? aRaw;
+    const w = ALIAS_ARMA[wRaw] ?? wRaw;
     this.wanted = `${a}|${w}`;
     await Promise.all([this.load(`cuerpo_${a}_a`), this.load(`cuerpo_${a}_b`), this.load(`arma_${w}`)]);
     if (this.wanted !== `${a}|${w}`) return;
