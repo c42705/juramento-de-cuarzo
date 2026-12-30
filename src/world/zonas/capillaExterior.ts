@@ -65,6 +65,69 @@ export function brilloSuaveTex(): THREE.CanvasTexture {
   return t;
 }
 
+const TEJA_PIZARRA_FRAG = `float lumT = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+     diffuseColor.rgb = vec3(lumT) * vec3(0.42, 0.50, 0.66);`;
+
+/** Crea los 5 materiales con recorte de oclusion de la capilla (compartido con precalientaMateriales). */
+export function creaMaterialesCapilla(
+  esc: Obra['esc'],
+  mapCentro?: THREE.Texture,
+  mapCentroLuz?: THREE.Texture,
+  mapTramo?: THREE.Texture,
+  mapTramoLuz?: THREE.Texture
+): {
+  matPiedra: THREE.MeshStandardMaterial;
+  matTeja: THREE.MeshStandardMaterial;
+  matNieve: THREE.MeshStandardMaterial;
+  matCentro: THREE.MeshStandardMaterial;
+  matVidrieras: THREE.MeshStandardMaterial;
+} {
+  const matPiedra = (esc.mats.cantera as THREE.MeshStandardMaterial).clone();
+  matPiedra.userData = {};
+  matPiedra.color.setHex(0x697689);
+  matPiedra.roughness = 0.86;
+  aplicaTransparenciaOclusion(matPiedra, 'capilla_piedra_ocl');
+
+  // Desatura el rojo de teja hacia pizarra azul-gris gotica conservando relieves y juntas
+  const matTeja = (esc.mats.teja as THREE.MeshStandardMaterial).clone();
+  matTeja.userData = {};
+  matTeja.color.setHex(0xffffff);
+  matTeja.roughness = 0.78;
+  aplicaTransparenciaOclusion(matTeja, 'capilla_teja_pizarra_ocl', TEJA_PIZARRA_FRAG);
+
+  const matNieve = new THREE.MeshStandardMaterial({
+    map: esc.map.nieve16,
+    color: 0xd0e0f6,
+    roughness: 0.8,
+  });
+  aplicaTransparenciaOclusion(matNieve, 'capilla_nieve_ocl');
+
+  const matCentro = new THREE.MeshStandardMaterial({
+    map: mapCentro ?? null,
+    emissiveMap: mapCentroLuz ?? null,
+    roughness: 0.85,
+    metalness: 0.08,
+    alphaTest: 0.05,
+    color: 0x4b5868,
+    emissive: new THREE.Color(0x88dcff),
+    emissiveIntensity: 0,
+  });
+  aplicaTransparenciaOclusion(matCentro, 'capilla_centro_ocl');
+
+  const matVidrieras = new THREE.MeshStandardMaterial({
+    map: mapTramo ?? null,
+    emissiveMap: mapTramoLuz ?? null,
+    roughness: 0.82,
+    metalness: 0.06,
+    color: 0x526478,
+    emissive: new THREE.Color(0x76d6ff),
+    emissiveIntensity: 0,
+  });
+  aplicaTransparenciaOclusion(matVidrieras, 'capilla_vid_ocl');
+
+  return { matPiedra, matTeja, matNieve, matCentro, matVidrieras };
+}
+
 /** Aplica el mismo recorte por trama de puntos que scenery.ts cuando la capilla tapa a Sela */
 function aplicaTransparenciaOclusion(
   mat: THREE.MeshStandardMaterial,
@@ -499,49 +562,7 @@ export function capillaExterior(o: Obra): void {
   // ------------------------------------------------------------------
   // 5. MATERIALES (reutilizando existentes + pizarra fria + transparencia)
   // ------------------------------------------------------------------
-  const matPiedra = (esc.mats.cantera as THREE.MeshStandardMaterial).clone();
-  matPiedra.userData = {};
-  matPiedra.color.setHex(0x697689);
-  matPiedra.roughness = 0.86;
-  aplicaTransparenciaOclusion(matPiedra, 'capilla_piedra_ocl');
-
-  // Desatura el rojo de teja hacia pizarra azul-gris gotica conservando relieves y juntas
-  const matTeja = (esc.mats.teja as THREE.MeshStandardMaterial).clone();
-  matTeja.userData = {};
-  matTeja.color.setHex(0xffffff);
-  matTeja.roughness = 0.78;
-  aplicaTransparenciaOclusion(
-    matTeja,
-    'capilla_teja_pizarra_ocl',
-    `float lumT = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-     diffuseColor.rgb = vec3(lumT) * vec3(0.42, 0.50, 0.66);`
-  );
-
-  const matNieve = new THREE.MeshStandardMaterial({
-    map: esc.map.nieve16,
-    color: 0xd0e0f6,
-    roughness: 0.8,
-  });
-  aplicaTransparenciaOclusion(matNieve, 'capilla_nieve_ocl');
-
-  const matCentro = new THREE.MeshStandardMaterial({
-    roughness: 0.85,
-    metalness: 0.08,
-    alphaTest: 0.05,
-    color: 0x4b5868,
-    emissive: new THREE.Color(0x88dcff),
-    emissiveIntensity: 0,
-  });
-  aplicaTransparenciaOclusion(matCentro, 'capilla_centro_ocl');
-
-  const matVidrieras = new THREE.MeshStandardMaterial({
-    roughness: 0.82,
-    metalness: 0.06,
-    color: 0x526478,
-    emissive: new THREE.Color(0x76d6ff),
-    emissiveIntensity: 0,
-  });
-  aplicaTransparenciaOclusion(matVidrieras, 'capilla_vid_ocl');
+  const { matPiedra, matTeja, matNieve, matCentro, matVidrieras } = creaMaterialesCapilla(esc);
 
   // ------------------------------------------------------------------
   // 6. ENSAMBLAJE EN UN SOLO GRUPO

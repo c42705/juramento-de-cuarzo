@@ -238,6 +238,15 @@ export function golpeaGrieta(g: JuramentoGame, v: ActiveVfx): boolean {
   return true;
 }
 
+function rectVisibleEnEscenario(el: HTMLElement | null, vr: DOMRect): { l: number; t: number; r: number; b: number } | null {
+  if (!el || !el.isConnected || el.hidden) return null;
+  const cs = getComputedStyle(el);
+  if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return null;
+  const r = el.getBoundingClientRect();
+  if (r.width <= 1 || r.height <= 1) return null;
+  return { l: r.left - vr.left, t: r.top - vr.top, r: r.right - vr.left, b: r.bottom - vr.top };
+}
+
 function actualizaBarraGrieta(g: JuramentoGame): void {
   const vis = g.currentZone?.grieta;
   const s = g.grietaSesion;
@@ -258,11 +267,48 @@ function actualizaBarraGrieta(g: JuramentoGame): void {
     return;
   }
   barraEl.hidden = false;
-  barraEl.style.left = `${Math.round(pt.sx)}px`;
-  barraEl.style.top = `${Math.round(pt.sy)}px`;
   const pct = Math.max(0, Math.min(100, (s.hp / s.maxHp) * 100));
   barraFillEl.style.width = `${pct.toFixed(1)}%`;
   barraTextoEl.textContent = `${s.hp} / ${s.maxHp}`;
+
+  const vp = document.getElementById('viewport-16x9');
+  let sx = pt.sx;
+  let sy = pt.sy;
+  if (vp) {
+    const vr = vp.getBoundingClientRect();
+    const w = barraEl.offsetWidth || 96;
+    const h = barraEl.offsetHeight || 25;
+    const pad = 4;
+    const gap = 4;
+    const mm = rectVisibleEnEscenario(document.getElementById('minimapa'), vr);
+    const aro = rectVisibleEnEscenario(document.getElementById('aro'), vr);
+    let minL = pad;
+    let maxR = vr.width - pad;
+    if (mm && aro) {
+      const libreIzq = mm.r + gap;
+      const libreDer = aro.l - gap;
+      if (libreDer - libreIzq >= w) {
+        minL = Math.max(minL, libreIzq);
+        maxR = Math.min(maxR, libreDer);
+      } else if (aro.l - mm.r >= w) {
+        const medio = (mm.r + aro.l) * 0.5;
+        minL = medio - w * 0.5;
+        maxR = medio + w * 0.5;
+      }
+    } else if (mm && maxR - (mm.r + gap) >= w) {
+      minL = Math.max(minL, mm.r + gap);
+    } else if (aro && (aro.l - gap) - minL >= w) {
+      maxR = Math.min(maxR, aro.l - gap);
+    }
+    const minCx = Math.ceil(minL + w * 0.5);
+    const maxCx = Math.floor(maxR - w * 0.5);
+    sx = minCx <= maxCx ? Math.max(minCx, Math.min(maxCx, sx)) : Math.round((minL + maxR) * 0.5);
+    const minCy = Math.ceil(pad + h);
+    const maxCy = Math.floor(vr.height - pad);
+    sy = minCy <= maxCy ? Math.max(minCy, Math.min(maxCy, sy)) : Math.round((pad + h + vr.height - pad) * 0.5);
+  }
+  barraEl.style.left = `${Math.round(sx)}px`;
+  barraEl.style.top = `${Math.round(sy)}px`;
 }
 
 export function updateGrieta(g: JuramentoGame, dt: number): void {

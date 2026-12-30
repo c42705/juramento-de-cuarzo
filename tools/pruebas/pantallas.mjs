@@ -115,7 +115,7 @@ const AUDIT_FN = `window.__auditaPantallas = (opts) => {
 
   // 2. Solapes entre paneles distintos del HUD / pantallas
   const paresSolape = [];
-  if (pantalla === 'jefe' || pantalla === 'juego' || pantalla === 'boss_rush') {
+  if (pantalla === 'jefe' || pantalla.startsWith('juego') || pantalla === 'boss_rush') {
     paresSolape.push(
       ['#hud-env-pill', '#minimapa'],
       ['#hud-env-pill', '#quest-tracker'],
@@ -519,7 +519,7 @@ try {
       })()`);
       await ev(`(async () => {
         const qt = document.getElementById('quest-tracker');
-        for (let i = 0; i < 40 && qt && getComputedStyle(qt).visibility !== 'hidden' && parseFloat(getComputedStyle(qt).opacity) > 0.05; i++) {
+        for (let i = 0; i < 120 && qt && getComputedStyle(qt).visibility !== 'hidden' && parseFloat(getComputedStyle(qt).opacity) > 0.05; i++) {
           await new Promise(r => setTimeout(r, 25));
         }
       })()`);
@@ -539,6 +539,24 @@ try {
       })()`);
       await w(420);
       await audita('08', pCfg, idioma, 'juego');
+      // Comprobar #grieta-barra en ambos extremos horizontales (cerca de #aro y cerca de #minimapa)
+      for (const [tagExt, nombreExt, px, pz] of [
+        ['08a', 'juego_grieta_aro', -12, 17],
+        ['08b', 'juego_grieta_minimapa', 4, 17],
+      ]) {
+        const visBar = await ev(`(() => {
+          const g = game.interno;
+          g.playerGroup.position.set(${px}, 0, ${pz});
+          g.camFocusX = ${px}; g.camFocusZ = ${pz};
+          g.camera.position.set(${px}, 0.85 + g.smoothCamDist, ${pz} + g.smoothCamDist);
+          g.camera.lookAt(${px}, 0.85, ${pz});
+          g.stepSimulation(0.016);
+          const b = document.getElementById('grieta-barra');
+          return Boolean(b && !b.hidden && getComputedStyle(b).display !== 'none');
+        })()`);
+        ok(`${pCfg.id} ${idioma} ${nombreExt} visible`, visBar);
+        await audita(tagExt, pCfg, idioma, nombreExt);
+      }
 
       // 9. Muerte (caida con ascuas)
       await ev(`(() => {
