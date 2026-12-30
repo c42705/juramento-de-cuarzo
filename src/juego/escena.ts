@@ -736,15 +736,22 @@ export async function precalientaMateriales(this: JuramentoGame): Promise<void> 
  */
 export async function calientaPorPartes(this: JuramentoGame): Promise<void> {
   const todos = this.materialesPrecalentados;
+  const enTitulo = (): boolean => this.screen === 'title';
+  const respiro = (): Promise<void> => new Promise((r) => {
+    if (enTitulo() || !window.requestIdleCallback) window.setTimeout(r, enTitulo() ? 4 : 16);
+    else window.requestIdleCallback(() => r(), { timeout: 120 });
+  });
   const ctx = creaMuestra(this);
   try {
-    for (let i = 0; i < todos.length; i += 8) {
-      await new Promise<void>((r) => window.setTimeout(r, 4));
-      const tanda = todos.slice(i, i + 8);
+    for (let i = 0; i < todos.length;) {
+      await respiro();
+      // en el titulo, de 8 en 8; ya jugando, de uno en uno: una tanda entera congelaba la partida casi un segundo
+      const tanda = todos.slice(i, i + (enTitulo() ? 8 : 1));
+      i += tanda.length;
       await ejecutaMuestra(this, ctx, tanda, true);
       calientaProgramas.call(this, tanda);
     }
-    await new Promise<void>((r) => window.setTimeout(r, 4));
+    await respiro();
     const matBotin = materialesBotinPrecalentar()[0];
     for (const geo of geometriasBotinPrecalentar()) ctx.grupo.add(new THREE.Mesh(geo, matBotin));
     const capasEstado = capasEstadoPrecalentar(24);
