@@ -19,7 +19,7 @@ const FRANJA = 25 / 307; // media anchura del contrafuerte en la textura del tra
 const TRAMOS_POR_LADO = 6; // llega a +/-33.8 m, muy por fuera de los limites de la zona (+/-22)
 const ANCHO_TOTAL = ANCHO_CENTRO + TRAMOS_POR_LADO * 2 * ANCHO_TRAMO;
 
-type TexFachada = {
+export type TexFachada = {
   tramo: THREE.Texture;
   tramoLuz: THREE.Texture;
   centro: THREE.Texture;
@@ -54,7 +54,7 @@ function creaTex(im: HTMLImageElement): THREE.Texture {
 }
 
 /** Texturas compartidas entre entradas a la zona: se cargan una vez, como las de la puerta */
-function cargaFachada(): Promise<TexFachada> {
+export function cargaFachada(): Promise<TexFachada> {
   if (cacheTex) return Promise.resolve(cacheTex);
   if (!cargaTex) {
     cargaTex = Promise.all([
