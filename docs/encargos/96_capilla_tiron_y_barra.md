@@ -1,0 +1,4 @@
+# 96 · Tirón de la capilla y barra de la grieta
+1. Al entrar a `sendero_molino`, la capilla nueva (`src/world/zonas/capillaExterior.ts`) compila 5 programas (`capilla_p`, `_t`, `_n`, `_cent`, `_vid_`) y da un cuadro de 556 ms. Precaliéntalos igual que `matMancha` y `cargaFachada` en `src/juego/escena.ts`, y reparte geometrías si hace falta. Meta: 0 programas nuevos al entrar y ningún cuadro de más de 150 ms, 3 medidas antes y 3 después. Mismo aspecto.
+2. En 390x844 la barra `#grieta-barra` se encima con `#aro` o `#minimapa` según la posición de Sela (`src/juego/capillaGrieta.ts`). Limítala al espacio libre entre ambos en cualquier tamaño, sin cambiar su estilo. `pantallas` debe pasar 3 veces seguidas y comprobar la barra en los dos extremos.
+Pruebas: check, `pantallas` x3, `capilla`, `sombreadores`, `fugas`, `interfaz`. Actualiza `docs/rendimiento.md`.
