@@ -414,11 +414,14 @@ try {
     const el = jefe.arch.weakness;
     g.damageEnemy(jefe, 100, el, undefined, false);
     g.stepSimulation(0.016);
-    await new Promise(r => setTimeout(r, 120));
+    // el letrero se dibuja en el siguiente cuadro: se mide cuanto tarda, con tope de 500 ms
+    const t0 = performance.now(), ocultosAntes = ${roturaOculta.ocultos};
+    while (document.querySelectorAll('#boss-hud-weak .rombo-oculto').length >= ocultosAntes && performance.now() - t0 < 500) await new Promise(r => requestAnimationFrame(r));
+    const ms = Math.round(performance.now() - t0);
     const ocultosDespues = document.querySelectorAll('#boss-hud-weak .rombo-oculto').length;
     const vistas = g.progress.debilidadesVistas?.centinela ?? [];
     const title = document.getElementById('boss-hud-weak')?.getAttribute('aria-label') ?? '';
-    return { el, ocultosDespues, vistas, title };
+    return { el, ms, ocultosDespues, vistas, title };
   })()`);
   ok('Rotura descubre debilidad al golpearla', roturaVista.vistas.includes(roturaVista.el) && roturaVista.ocultosDespues < roturaOculta.ocultos, roturaVista);
   await shot('05_rotura_descubierta.png');

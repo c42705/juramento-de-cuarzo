@@ -316,3 +316,4 @@ Retrato nuevo de Ile: bloqueado por la cuota de imágenes de Gemini (vuelve haci
 - Capilla completa del Sendero del Molino (29-12): aprobada como está.
 - Ile tras la Vega (29-12): B, «Ese hombre no era un monstruo, por mucho que la Iglesia lo predique como tal.» Sustituye a «no era una cueva» del guion original.
 - Nueva Partida Plus, distintivo (29-12): B, insignia «NG+» en título y Atributos, más niebla fría y luz azulada, como en `.pruebas/laminas/plus.jpg`. Entrada por los dos lados (título y créditos): propuesta en la misma pregunta, sin objeción del autor.
+- Nombre del juego (29-12): B, «Finalcristal · El juramento de los ojos abiertos» en todas partes, como el logotipo. «juramento-de-cuarzo» queda solo como nombre técnico del repositorio.

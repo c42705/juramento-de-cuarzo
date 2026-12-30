@@ -1,4 +1,4 @@
-# Novedades de la Prueba 8
+# Finalcristal · El juramento de los ojos abiertos: novedades de la Prueba 8
 
 Resumen de cambios para quienes prueban esta versión (sin revelar la historia).
 
